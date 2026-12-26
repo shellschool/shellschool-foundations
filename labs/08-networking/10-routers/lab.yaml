@@ -1,0 +1,59 @@
+schema_version: 1
+id: 10-routers
+title: Routers and the way between networks
+summary: Two sites, two routers, and no way between them. Set up interfaces, write routes in both directions, and follow a packet from hop to hop.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [routing, default gateway, static route, routing table, longest prefix match]
+objectives: [Read a routing table on Linux and on a router, Set up the interfaces of a router, Write static routes and a default route, Explain why the way back matters]
+standards: {nist: [SP 800-53 SC-7, NICE K0221], cis: [Control 12]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [netlab, terminal, r1, r2, guide, yard1]
+  open: [netlab]
+  banner: false
+  notify: {title: "The yard gets connected", body: "ops: the line from the office to the yard is in, and the new router r2 hangs on the wall. It has no settings yet. Please bring both sites together.", icon: netrt}
+  files:
+    - {path: /home/learner/routes.txt, content: "Plan for the yard\n=================\nOffice            10.20.4.0/24   router r1, 10.20.4.1\nLine r1 to r2     10.20.0.0/30   r1 = 10.20.0.1   r2 = 10.20.0.2\nYard              10.20.7.0/24   router r2, 10.20.7.1\n\nr2: Gi0/0 = line, Gi0/1 = yard\n", age: 0}
+  net:
+    me: pc1
+    title: Office and yard
+    about: Two networks with a line between the two routers.
+    lock: true
+    ports: true
+    devices:
+      pc1: {type: pc, at: [90, 90], ip: 10.20.4.21/24, info: Your computer in the office, hosts: {yard1: 10.20.7.30}}
+      web01: {type: server, at: [90, 240], ip: 10.20.4.20/24, gw: 10.20.4.1, info: The web server, services: {http: {body: "Harbourline intranet\n"}}}
+      sw1: {type: switch, at: [230, 150]}
+      r1: {type: router, at: [380, 150], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 10.20.0.1/30}, eth2: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: eth2, info: The router of the office}
+      isp: {type: internet, at: [380, 20], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, hosts: {198.51.100.10: {name: www.example, ms: 24, services: {http: {body: "Hello from the other side of the sea.\n"}}}}}
+      r2: {type: router, at: [540, 270], ifs: {eth0: {up: false}, eth1: {up: false}, eth2: {up: false}}, info: The new router of the yard}
+      sw2: {type: switch, at: [670, 330]}
+      yard1: {type: pc, at: [610, 440], ip: 10.20.7.30/24, gw: 10.20.7.1, info: The computer in the yard, hosts: {web01: 10.20.4.20}}
+      scale1: {type: camera, at: [760, 440], ip: 10.20.7.40/24, gw: 10.20.7.1, info: The camera at the weighbridge}
+    cables: ["pc1 sw1", "web01 sw1", "sw1:8 r1:eth0", ["r1:eth2", "isp:eth0", {cat: fibre, len: 900}], ["r1:eth1", "r2:eth0", {cat: fibre, len: 700}], "r2:eth1 sw2:8", "yard1 sw2", "scale1 sw2"]
+    notes: [{at: [20, 40], w: 420, h: 260, text: "Office 10.20.4.0/24", tone: 0}, {at: [480, 215], w: 350, h: 290, text: "Yard 10.20.7.0/24", tone: 1}]
+checks:
+  - {id: noway, title: "Ping `198.51.100.10` from `pc1`. What does your computer say?", type: answer_submitted, prompt: The message, accept: ["network is unreachable", "ping: connect: network is unreachable", "connect: network is unreachable", unreachable], verify: "ping -c 1 198.51.100.10 2>&1"}
+  - {id: gate, title: "Give `pc1` its default gateway", type: simulated_state, condition: "gw(pc1, 10.20.4.1)"}
+  - {id: connected, title: "Open `r1` and show its routing table. How many networks are directly connected (**C**)?", type: answer_submitted, prompt: Number, accept: ["3", three]}
+  - {id: last, title: "To which address does `r1` send everything that it does not know?", type: answer_submitted, prompt: Address, accept: [203.0.113.1]}
+  - {id: line, title: "Set up `r2`: Gi0/0 gets the address `10.20.0.2/30`, and is switched on", type: simulated_state, condition: "addr(r2, 10.20.0.2/30) && port(r2, eth0, on)"}
+  - {id: yard, title: "Then Gi0/1 for the yard: `10.20.7.1/24`, switched on", type: simulated_state, condition: "addr(r2, 10.20.7.1/24) && port(r2, eth1, on)"}
+  - {id: hello, title: "Do the two routers see each other? Ping `10.20.0.2` from `r1`", type: simulated_state, condition: "pinged(r1, 10.20.0.2)"}
+  - {id: lost, title: "Ping `yard1` from `pc1`. No answer. To which address does `r1` send the packet?", detail: "`traceroute -n 10.20.7.30`", type: answer_submitted, prompt: Address of the second hop, accept: [203.0.113.1], verify: "traceroute -n -m 2 10.20.7.30 | awk '/^ *2 /{print $2}'"}
+  - {id: there, title: "Tell `r1` the way to the yard", type: simulated_state, condition: "route(r1, 10.20.7.0/24, 10.20.0.2)"}
+  - {id: back, title: "Still no answer, because `r2` does not know the way back. Give `r2` a default route to `r1`", type: simulated_state, condition: "route(r2, default, 10.20.0.1) || route(r2, 10.20.4.0/24, 10.20.0.1)"}
+  - {id: works, title: "Reach `yard1` from `pc1`", type: simulated_state, condition: "pinged(pc1, yard1)"}
+  - {id: hops, title: "Follow the way with `traceroute`. In which line does `yard1` itself appear?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "traceroute -n 10.20.7.30 | tail -1 | awk '{print $1}'"}
+  - {id: longest, title: "For `10.20.7.30`, two lines in the table of `r1` fit now: 0.0.0.0/0 and 10.20.7.0/24. Which prefix wins?", type: answer_submitted, prompt: Prefix, accept: ["/24", "24", 10.20.7.0/24]}
+  - {id: keep, title: Save the configuration of both routers, type: simulated_state, condition: "saved(r1) && saved(r2)"}
+flags: []
+quiz:
+  - {id: q1, prompt: What does a router look at to choose the way?, options: [The source MAC address, "The destination IP address", The port number, The name of the computer], correct: 1, explanation: "It compares the destination with its routing table, line by line."}
+  - {id: q2, prompt: "Several routes fit. Which one does the router take?", options: [The first in the list, The newest, "The one with the longest prefix, so the most exact one", The fastest cable], correct: 2, explanation: "10.20.7.0/24 describes the target more exactly than 0.0.0.0/0. This rule is called longest prefix match."}
+  - {id: q3, prompt: "Your ping reaches the server, but no answer comes back. What is often the reason?", options: ["The server or a router on the way does not know the way back", Your keyboard, The ping was too small, The server has no name], correct: 0, explanation: "Every packet is routed on its own. The answer needs routes in the opposite direction."}
+  - {id: q4, prompt: "What does 0.0.0.0/0 mean in a routing table?", options: [An error, "Everything that no other line fits: the default route", The router itself, A switched off interface], correct: 1, explanation: "No bit has to be the same, so every address fits. Because the prefix is 0, all other routes win against it."}
+  - {id: q5, prompt: What changes when a router passes a packet on?, options: [The destination IP address, The content, "The MAC addresses and the TTL", Nothing], correct: 2, explanation: "The packet goes into a new Ethernet frame for the next cable, and the TTL goes down by 1."}

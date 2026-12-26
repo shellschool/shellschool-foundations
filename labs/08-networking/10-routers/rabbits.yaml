@@ -1,0 +1,20 @@
+- id: youtube
+  title: "How Pakistan switched off YouTube"
+  story: "In February 2008, Pakistan wanted to block YouTube inside the country. A provider wrote a route that led to nowhere, and by mistake told the whole world. Because it was more exact than the real one, it won. YouTube was gone worldwide for about two hours."
+  clue: "Send a whole network into the void: a static route that you know is wrong, on r1, for 198.51.100.0."
+  when: "route(r1, 198.51.100.0/24)"
+  try: ["[r1] enable", "[r1] configure terminal", "[r1] ip route 198.51.100.0 255.255.255.0 10.20.0.2"]
+  link: ["YouTube hijacking, a case study", "https://www.ripe.net/about-us/news/youtube-hijacking-a-ripe-ncc-ris-case-study/"]
+- id: loopy
+  title: "Tennis with packets"
+  story: "Two routers each believe that the other one knows the way. So they play the packet back and forth, until its TTL reaches 0. Without this counter, the packet would still be flying tomorrow. That is why it was invented."
+  clue: "Ping an address that does not exist, in a network that nobody has: 10.20.99.1. Do it after r1 has a second default idea: ip route 10.20.99.0 255.255.255.0 10.20.0.2."
+  when: "route(r1, 10.20.99.0/24)"
+  try: ["[r1] enable", "[r1] configure terminal", "[r1] ip route 10.20.99.0 255.255.255.0 10.20.0.2"]
+- id: imp
+  title: "The refrigerator that routed"
+  story: "The first routers were called IMPs, interface message processors. Each was as large as a refrigerator, weighed about 400 kilograms, and had steel eyes on top for a crane. The first one arrived in Los Angeles in 1969. It had 12 kilobytes of memory."
+  clue: "Ask a router for its version. It is proud of its hardware."
+  when: "typed(/^sh\\w* ver\\w*/)"
+  try: ["[r1] show version"]
+  link: ["Interface Message Processor", "https://en.wikipedia.org/wiki/Interface_Message_Processor"]
