@@ -1,6 +1,8 @@
 // Quayside, the web shop of Harbourline. Options: { tls, broken, variant, headers, log, http2, cacheFor, slowHero, https: 'redirect' | 'both' }
 import { CSS, PIC, doc, head, html, raw } from './look.js';
 export const PRODUCTS = [[1, 'Mooring rope, 20 m', 18.5, 41, 'rope', 'deck'], [2, 'Yellow raincoat', 64, 12, 'coat', 'clothes'], [3, 'Enamel mug', 9.5, 230, 'mug', 'galley'], [4, 'Shipping crate, small', 22, 75, 'crate', 'packing'], [5, 'Packing tape, 6 rolls', 11.9, 310, 'tape', 'packing'], [6, 'Brass compass', 48, 7, 'compass', 'deck'], [7, 'Dock gloves', 14, 96, 'gloves', 'clothes'], [8, 'Storm lantern', 39, 18, 'lantern', 'deck'], [9, 'Signal flags, set', 27.5, 22, 'flags', 'deck'], [10, 'Bubble wrap, 50 m', 19, 58, 'wrap', 'packing'], [11, 'Wool cap', 16, 64, 'cap', 'clothes'], [12, 'Pocket knife', 29, 0, 'knife', 'deck']].map(([id, name, price, stock, pic, group]) => ({ id, name, price, stock, pic, group }));
+// text that gzip cannot make much smaller, like the data that a drawing program leaves inside a picture
+const heavy = (n) => { let a = 99, s = ''; while (s.length < n) s += ((a = (a * 1103515245 + 12345) >>> 0) >>> 3).toString(36); return s.slice(0, n); };
 export const money = (n) => '£' + Number(n).toFixed(2);
 export const NAV = [['Start', '/'], ['Products', '/products'], ['Cart', '/cart'], ['Contact', '/contact'], ['Sign in', '/login']];
 export const appJs = `// Quayside, small script for every page
@@ -18,7 +20,7 @@ export function frame(q, { title, body, H = '', status }) { const s = q.session;
 export const cards = (L) => html`<ul class="grid">${L.map((p) => html`<li class="card"><img src="/img/${p.pic}.svg" alt="${p.name}"><a href="/products/${p.id}">${p.name}</a><span class="price">${money(p.price)}</span></li>\n`)}</ul>`;
 export default function shop(o = {}) {
   const find = (db, id) => db.products.find((p) => String(p.id) === String(id)); const files = { '/static/app.css': { body: CSS, cache: 'public, max-age=3600', age: 16 }, '/static/app.js': { body: appJs, cache: 'public, max-age=3600', age: 16 }, '/robots.txt': { body: 'User-agent: *\nDisallow: /cart\nDisallow: /account\n', age: 200 }, '/favicon.ico': { body: PIC.crate, type: 'image/svg+xml', cache: 'public, max-age=86400' } }; for (const [k, v] of Object.entries(PIC)) if (k !== 'flags' || !o.broken) files[`/img/${k}.svg`] = { body: v, cache: 'public, max-age=86400', age: 90 };
-  if (o.broken) files['/img/ship.svg'] = { body: PIC.ship + `<!-- ${'harbour '.repeat(5200)}-->\n`, cache: 'public, max-age=86400', age: 90 };
+  if (o.broken) files['/img/ship.svg'] = { body: PIC.ship + `<!-- ${heavy(56000)} -->\n`, cache: 'public, max-age=86400', age: 90 };
   return {
     name: 'shop', hosts: ['shop.harbourline.lab', ...(o.names ?? [])], ip: '10.20.4.20', tls: { cn: 'shop.harbourline.lab', san: ['shop.harbourline.lab', 'www.harbourline.lab'], o: 'Harbourline Logistics', c: 'GB', ...(o.cert ?? {}) }, h3: o.h3, alpn: o.alpn, log: o.log, headers: o.headers, rtt: 16, files, cookie: 'quay_sid', maxBody: o.maxBody,
     db: { products: structuredClone(PRODUCTS), orders: [], messages: [], users: { mira: { pass: 'Lantern-Quay-7', name: 'Mira Okafor', role: 'customer' }, priya: { pass: 'North-Depot-52', name: 'Priya Raman', role: 'staff' } }, today: { date: '2026-11-18', high_tide: '14:52', ships: 6 } },

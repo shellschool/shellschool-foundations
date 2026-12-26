@@ -37,8 +37,8 @@ Every file has its own **status**. 200 means "here it is". 404 means "I do not h
 The customer has a slow line. There, the size of the files counts. Size means the number of bytes that travel over the network. The page itself is often small, and one picture is larger than all the rest together.
 ? The list can sort itself.
 ? Click the title `Size` once for the smallest first, and again for the largest first.
-? The largest file is **ship.svg**, more than 40 kB. The other pictures have less than 1 kB each.
-~ ans app.css: The style sheet is number two. Sort by size: click the title twice.
+? The largest file is **ship.svg**, more than 15 kB even after packing. The other pictures have less than 1 kB each.
+~ ans app.css: The style sheet is not the first one. Sort by size: click the title twice.
 # Look into one request
 ## head > The DevTools
 A click on a line opens the details. The server sends some information about itself and about the file before the content. These lines are called **headers**, and you will learn many of them in this module.
@@ -61,9 +61,10 @@ A name is made for people. The network needs a number, so the first step is alwa
 ~ ans 10.20.4.17: That is your own computer. Ask for the name of the shop.
 # See it like the customer
 ## slow > Reading the waterfall
-You sit next to the server. The customer sits on a ship, and every message goes up to a satellite and back. The DevTools can make your line just as slow. Look how the bars change, and which parts grow.
-? In the bar over the list, there is a menu with `Office line`.
-? Choose `Slow satellite`, then reload the page with F5 or the round arrow.
+Your browser has kept a copy of most files, so they appear at once. A new customer has no copies, and on a ship every message goes up to a satellite and back. The DevTools can show you both. Look which bars grow.
+? In the bar over the list, there is a box `No cache`, and a menu with `Office line`.
+? Tick `No cache`, choose `Slow satellite`, then reload the page with F5 or the round arrow.
+~ if tide.line == slow: That is the slow line, but most files came out of the cache. Tick `No cache` and reload.
 ~ if dev.line == slow: The slow line is chosen. Now reload the page, so that everything is fetched again.
 ~ if dev.line == off: Now the browser is offline. Choose `Slow satellite`.
 ## source > The source and the living page

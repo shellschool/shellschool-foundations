@@ -84,7 +84,7 @@ Two rules help in most cases:
 1. **Many short bars, one after the other:** the way is long. Fewer requests help.
 2. **One long bar with a long end:** the file is too large. Make it smaller.
 
-You can choose another line in the DevTools, for example `Slow satellite`. Do this before you say that a page is fast. The developers sit next to the server, the customers do not.
+You can choose another line in the DevTools, for example `Slow satellite`. Do this before you say that a page is fast. The developers sit next to the server, the customers do not. Tick `No cache` as well: your browser keeps copies of files, and a new visitor has none. Then every file travels again, and you see the page like somebody who comes for the first time.
 
 ## The source and the living page
 `View page source` shows the text exactly as the server sent it. The panel **Elements** shows the page as it is now. A script may have changed it in the meantime.
@@ -110,7 +110,7 @@ A page can look fine and still have errors. Each file has its own status. When a
 7. Click the first request and find the response header `Server`.
 8. Open the tab `Timing`.
 9. In the terminal, `dig +short shop.harbourline.lab`.
-10. Choose `Slow satellite` in the DevTools and reload the page.
+10. Tick `No cache`, choose `Slow satellite`, and reload the page.
 11. Open the source of the page and look for the high tide.
 12. Look for the request of the type fetch.
 

@@ -6,13 +6,18 @@ export const dev = async (u, panel = 'net') => { await u.app('tide'); if (await 
 export const row = async (u, part, tab) => { await dev(u); const r = u.p.locator(`${T} .dv-r[data-u*="${part}"]`).last(); await r.click(); if (tab) await u.p.click(`${T} .dv-st [data-t=${tab}]`); await u.sleep(120); };
 export const reload = async (u) => { await u.p.click(`${T} .td-bar [aria-label=Reload]`); await u.sleep(100); await still(u); await u.sleep(100); };
 export const inPage = (u) => u.p.frameLocator(`${T} .td-view:not([hidden]) .td-frame`).frameLocator('iframe');
-export const line = async (u, name) => { await dev(u); await u.p.selectOption(`${T} [aria-label="Speed of the line"]`, name); };
+const shut = async (u) => { await dev(u); const x = u.p.locator(`${T} .dv-st [aria-label="Close the details"]`); if (await x.isVisible()) await x.click(); };
+export const line = async (u, name) => { await shut(u); await u.p.selectOption(`${T} [aria-label="Speed of the line"]`, name); };
+export const tick = async (u, text, on = true) => { await shut(u); await u.p.locator(`${T} .dv-top label`, { hasText: text }).locator('input').setChecked(on); };
 export const menu = async (u, text) => { await u.p.locator('.menu button, .ctx button, [role=menu] button, [role=menuitem]').filter({ hasText: text }).first().click(); await u.sleep(150); };
 // HTTP Workbench: send(u, 'GET / HTTP/1.1\nHost: x\n\n', { host, auto })
 export const bench = async (u, raw, { host, auto, http } = {}) => { await u.app('bench'); const B = '.app-bench'; if (http !== undefined) await u.p.selectOption(`${B} [aria-label=Protocol]`, http ? 'http' : 'https'); if (host) await u.p.fill(`${B} .host`, host); if (auto !== undefined) await u.p.locator(`${B} .wb-t input[type=checkbox]`).setChecked(auto); await u.p.fill(`${B} .wb-e`, raw); await u.p.click(`${B} .wb-t .btn.pri`); await u.sleep(350); };
 export const lens = async (u, tab) => { await u.app('lens'); await u.p.locator('.app-lens .apptabs button').nth(tab).click(); await u.sleep(80); };
 const SHOP = 'https://shop.harbourline.lab';
+const G = (path = '/', host = 'shop.harbourline.lab', m = 'GET', more = '') => `${m} ${path} HTTP/1.1\nHost: ${host}\nAccept: */*\n${more}\n`;
 export default {
-  '01-opening-a-page/open': (u) => go(u, SHOP + '/'), '01-opening-a-page/tools': (u) => dev(u), '01-opening-a-page/timing': (u) => row(u, 'ship.svg', 'timing'), '01-opening-a-page/slow': async (u) => { await line(u, 'slow'); await reload(u); },
+  '01-opening-a-page/open': (u) => go(u, SHOP + '/'), '01-opening-a-page/tools': (u) => dev(u), '01-opening-a-page/timing': (u) => row(u, 'ship.svg', 'timing'), '01-opening-a-page/slow': async (u) => { await line(u, 'slow'); await tick(u, 'No cache'); await reload(u); },
+  '02-urls/enc': async (u) => { await lens(u, 2); await u.p.locator('.app-lens .seg button').first().click(); await u.p.fill('.app-lens [aria-label="Plain text"]', '50% off & more'); },
+  '03-the-request/send': (u) => bench(u, G()), '03-the-request/path': (u) => bench(u, G('/products')), '03-the-request/space': (u) => bench(u, G('/search?q=wool%20cap')), '03-the-request/colon': (u) => bench(u, G().replace('Accept:', 'Accept :')), '03-the-request/two': (u) => bench(u, G() + G('/robots.txt')),
 };
 void [report, menu, lens, bench, inPage];
