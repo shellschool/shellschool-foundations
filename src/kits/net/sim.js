@@ -10,7 +10,7 @@ export class Sim {
   peek() { while (this.h[0]?.dead) this.pop(); return this.h[0]?.t; }
   pop() { const h = this.h, top = h[0], x = h.pop(); if (h.length) { let i = 0; for (;;) { let c = 2 * i + 1; if (c >= h.length) break; if (c + 1 < h.length && less(h[c + 1], h[c])) c++; if (less(x, h[c])) break; h[i] = h[c]; i = c; } h[i] = x; } return top; }
   step() { if (this.peek() === undefined) return false; const e = this.pop(); this.now = e.t; e.dead = true; if (!e.bg) this.live--; e.fn(); return true; }
-  run(until = Infinity, budget = 2e5, stop) { let n = 0; for (;;) { const t = this.peek(); if (t === undefined || t > until) { if (until !== Infinity) this.now = Math.max(this.now, until); return n; } if (stop?.() || n >= budget) return n; if (until === Infinity && !this.live) return n; this.step(); n++; } }
+  run(until = Infinity, budget = 2e5, stop) { let n = 0; for (;;) { if (stop?.()) return n; const t = this.peek(); if (t === undefined || t > until) { if (until !== Infinity) this.now = Math.max(this.now, until); return n; } if (n >= budget) return n; if (until === Infinity && !this.live) return n; this.step(); n++; } }
 }
 const less = (a, b) => a.t < b.t || (a.t === b.t && a.n < b.n);
 
