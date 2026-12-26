@@ -8,7 +8,7 @@ const OPS = ['**=', '//=', '>>=', '<<=', '...', '!=', '->', '+=', '-=', '*=', '/
 const IDS = /[\p{L}\p{Nl}_]/u, IDC = /[\p{L}\p{Nl}\p{Mn}\p{Mc}\p{Nd}\p{Pc}_]/u;
 const CLOSE = { ')': '(', ']': '[', '}': '{' };
 export class Lexer {
-  constructor(src) { this.s = src; this.p = 0; this.line = 1; this.ls = 0; this.T = []; this.par = []; }
+  constructor(src) { this.s = src; this.p = 0; this.line = 1; this.ls = 0; this.T = []; this.par = []; this.warn = []; }
   err(msg, l, c, el, ec, kind) { return new PySyntax(msg, l ?? this.line, c ?? this.p - this.ls, el, ec, kind); }
   push(t, v, l, c, extra) { const k = { t, v, l, c, el: this.line, ec: this.p - this.ls, lv: this.par.length, ...extra }; this.T.push(k); return k; }
   run() {
@@ -18,7 +18,7 @@ export class Lexer {
         if (bol && !this.par.length) { // indentation
           bol = false; let col = 0, a = 0; const st = this.p; for (;; this.p++) { const ch = s[this.p]; if (ch === ' ') { col++; a++; } else if (ch === '\t') { col = (Math.floor(col / 8) + 1) * 8; a++; } else if (ch === '\f') { col = 0; a = 0; } else break; }
           const ch = s[this.p]; if (ch === '#' || ch === '\n' || ch === '\r' || ch === undefined || (ch === '\\' && s[this.p + 1] === '\n')) { if (ch === undefined) { /* end */ } else { if (ch === '#') while (this.p < s.length && s[this.p] !== '\n') this.p++; if (s[this.p] === '\\') { this.p++; } if (s[this.p] === '\r') this.p++; if (s[this.p] === '\n') { this.p++; this.line++; this.ls = this.p; bol = true; } if (this.p < s.length) continue; } }
-          else { const top = ind.at(-1); if (col === top) { if (a !== alt.at(-1)) throw this.err('inconsistent use of tabs and spaces in indentation', this.line, this.lineEnd(), undefined, undefined, 'TabError'); } else if (col > top) { if (a <= alt.at(-1)) throw this.err('inconsistent use of tabs and spaces in indentation', this.line, this.lineEnd(), undefined, undefined, 'TabError'); ind.push(col); alt.push(a); this.push('in', s.slice(st, this.p), this.line, 0); } else { while (ind.length > 1 && col < ind.at(-1)) { ind.pop(); alt.pop(); this.push('out', '', this.line, this.p - this.ls); } if (col !== ind.at(-1)) throw this.err('unindent does not match any outer indentation level', this.line, this.lineEnd(), undefined, undefined, 'IndentationError'); if (a !== alt.at(-1)) throw this.err('inconsistent use of tabs and spaces in indentation', this.line, this.lineEnd(), undefined, undefined, 'TabError'); } }
+          else { const top = ind.at(-1); if (col === top) { if (a !== alt.at(-1)) throw this.err('inconsistent use of tabs and spaces in indentation', this.line, this.lineEnd(), this.line, -1, 'TabError'); } else if (col > top) { if (a <= alt.at(-1)) throw this.err('inconsistent use of tabs and spaces in indentation', this.line, this.lineEnd(), this.line, -1, 'TabError'); ind.push(col); alt.push(a); this.push('in', s.slice(st, this.p), this.line, 0); } else { while (ind.length > 1 && col < ind.at(-1)) { ind.pop(); alt.pop(); this.push('out', '', this.line, this.p - this.ls); } if (col !== ind.at(-1)) throw this.err('unindent does not match any outer indentation level', this.line, this.lineEnd(), undefined, undefined, 'IndentationError'); if (a !== alt.at(-1)) throw this.err('inconsistent use of tabs and spaces in indentation', this.line, this.lineEnd(), this.line, -1, 'TabError'); } }
         }
         const ch = s[this.p];
         if (ch === undefined) break;
@@ -52,7 +52,7 @@ export class Lexer {
   }
   number() {
     const s = this.s, st = this.p, l = this.line, c = st - this.ls; let m; const bad = (msg, a = this.p) => this.err(msg, l, a - this.ls, l, a - this.ls + 1);
-    if ((m = /^0([xXoObB])/.exec(s.slice(st, st + 2)))) { const [name, re] = { x: ['hexadecimal', /[0-9a-fA-F]/], o: ['octal', /[0-7]/], b: ['binary', /[01]/] }[m[1].toLowerCase()]; this.p += 2; let v = ''; while (re.test(s[this.p] ?? '') || (s[this.p] === '_' && re.test(s[this.p + 1] ?? ''))) { if (s[this.p] !== '_') v += s[this.p]; this.p++; } const x = s[this.p] ?? ''; if (/[0-9]/.test(x)) throw bad(`invalid digit '${x}' in ${name} literal`); if (!v || /[\w]/.test(x)) { if (!v || !/^(and|in|is|or|not|if|else|for)\b/.test(s.slice(this.p))) throw bad(`invalid ${name} literal`, this.p - (v ? 1 : 0)); } const b = BigInt(`0${m[1].toLowerCase()}${v}`); return this.push('num', s.slice(st, this.p), l, c, { x: b <= 9007199254740991n ? Number(b) : b }); }
+    if ((m = /^0([xXoObB])/.exec(s.slice(st, st + 2)))) { const [name, re] = { x: ['hexadecimal', /[0-9a-fA-F]/], o: ['octal', /[0-7]/], b: ['binary', /[01]/] }[m[1].toLowerCase()]; this.p += 2; let v = ''; while (re.test(s[this.p] ?? '') || (s[this.p] === '_' && re.test(s[this.p + 1] ?? ''))) { if (s[this.p] !== '_') v += s[this.p]; this.p++; } const x = s[this.p] ?? ''; if (/[0-9]/.test(x)) throw bad(`invalid digit '${x}' in ${name} literal`); if (!v || /[\w]/.test(x)) { if (!v || !/^(and|in|is|or|not|if|else|for)\b/.test(s.slice(this.p))) throw bad(`invalid ${name} literal`, this.p - 1); } const b = BigInt(`0${m[1].toLowerCase()}${v}`); return this.push('num', s.slice(st, this.p), l, c, { x: b <= 9007199254740991n ? Number(b) : b }); }
     m = /^(?:(\d(?:_?\d)*)?(\.(?:\d(?:_?\d)*)?)?)([eE][+-]?\d(?:_?\d)*)?/.exec(s.slice(st, st + 5000)); this.p += m[0].length; const t = m[0].replace(/_/g, ''); const nx = s[this.p] ?? '';
     if (nx === 'j' || nx === 'J') { this.p++; throw this.err('complex numbers are not part of this simulation', l, c, l, this.p - this.ls); }
     if (/[\p{L}_0-9]/u.test(nx) && !/^(and|in|is|or|not|if|else|for)\b/.test(s.slice(this.p, this.p + 6))) throw bad('invalid decimal literal', this.p - 1);
@@ -64,12 +64,12 @@ export class Lexer {
     if (f) { const parts = this.fbody(q, raw, l, c, false); return this.push('fstr', '', l, c, { parts }); }
     const st = this.p; for (;;) { const ch = s[this.p]; if (ch === undefined || (ch === '\n' && q.length === 1)) throw this.unterminated(q, l, c, ''); if (ch === '\\') { this.p++; if (s[this.p] === '\r' && s[this.p + 1] === '\n') this.p++; if (s[this.p] === '\n') { this.line++; this.ls = this.p + 1; } this.p++; continue; } if (s.startsWith(q, this.p)) break; if (ch === '\n') { this.line++; this.ls = this.p + 1; } this.p++; }
     const body = s.slice(st, this.p); this.p += q.length; if (b && /[^\x00-\x7f]/.test(body)) throw this.err('bytes can only contain ASCII literal characters', l, c, this.line, this.p - this.ls);
-    const k = { b }; k.x = raw ? body.replace(/\r\n/g, '\n') : unescape(body, b, (m, off, n) => this.err(m, l, c, this.line, this.p - this.ls)); return this.push('str', '', l, c, k);
+    const k = { b }; k.x = raw ? body.replace(/\r\n/g, '\n') : unescape(body, b, (m, off, n) => this.err(m, l, c, this.line, this.p - this.ls), (x) => this.warn.push({ l, m: `invalid escape sequence '\\${x}'` })); return this.push('str', '', l, c, k);
   }
   unterminated(q, l, c, f) { let n = this.line; if (q.length === 3) { n = this.s.split('\n').length - (this.s.endsWith('\n') ? 1 : 0); if (n < l) n = l; const e = this.err(`unterminated triple-quoted ${f}string literal (detected at line ${n})`, l, c); e.more = true; return e; } return this.err(`unterminated ${f}string literal (detected at line ${this.line})`, l, c); }
   // the inside of an f-string, up to the closing quote (or up to } in a format specification). Returns [text | { toks, conv, spec, eq }]
   fbody(q, raw, l, c, spec) {
-    const s = this.s, out = []; let t = ''; const flush = () => { if (t) out.push(raw ? t : unescape(t, false, (m) => this.err(m, l, c, this.line, this.p - this.ls))); t = ''; };
+    const s = this.s, out = []; let t = ''; const flush = () => { if (t) out.push(raw ? t : unescape(t, false, (m) => this.err(m, l, c, this.line, this.p - this.ls), (x) => this.warn.push({ l, m: `invalid escape sequence '\\${x}'` }))); t = ''; };
     for (;;) {
       const ch = s[this.p]; if (ch === undefined || (ch === '\n' && (q.length === 1 || (spec && q.length === 1)))) { if (spec) throw this.err("f-string: expecting '}'", this.line, this.p - this.ls - 1); throw this.unterminated(q, l, c, 'f-'); }
       if (s.startsWith(q, this.p)) { if (spec) throw this.err("f-string: expecting '}'"); this.p += q.length; flush(); return out; }
@@ -83,10 +83,10 @@ export class Lexer {
     const s = this.s; const T = this.T, par = this.par; const l0 = this.line, c0 = this.p - this.ls; this.p++; const st = this.p; this.T = []; this.par = []; let conv = null, spec = null, eq = null; const tl = this.line, tc = this.p - this.ls;
     try {
       for (;;) {
-        const ch = s[this.p]; if (ch === undefined || (ch === '\n' && q.length === 1 && !this.par.length)) throw this.err(this.T.length ? "f-string: expecting '}'" : "'{' was never closed", this.T.length ? this.line : l0, this.T.length ? this.p - this.ls - 1 : c0);
+        const ch = s[this.p]; if (ch === undefined || (ch === '\n' && q.length === 1 && !this.par.length)) throw this.err("'{' was never closed", l0, c0);
         if (ch === '\n') { this.p++; this.line++; this.ls = this.p; continue; } if (/\s/.test(ch)) { this.p++; continue; } if (ch === '#') throw this.err("f-string expression part cannot include '#'"); if (ch === '\\') throw this.err('unexpected character after line continuation character', this.line, this.p - this.ls + 1);
         if (!this.par.length) {
-          if (s.startsWith(q, this.p) && this.T.length) throw this.err("f-string: expecting '}'"); if (s.startsWith(q, this.p) && q.length === 1 && s.slice(this.p + 1).indexOf(q) < 0) throw this.err("f-string: expecting a valid expression after '{'", l0, c0); if (ch === '}') { if (!this.T.length) throw this.err("f-string: valid expression required before '}'"); break; }
+          if (s.startsWith(q, this.p) && this.T.length) throw this.err("f-string: expecting '}'"); if (s.startsWith(q, this.p) && q.length === 1 && s.slice(this.p + 1).split('\n')[0].indexOf(q) < 0) throw this.err("f-string: expecting '}'"); if (ch === '}') { if (!this.T.length) throw this.err("f-string: valid expression required before '}'"); break; }
           if (ch === '!' && s[this.p + 1] !== '=') { if (!this.T.length) throw this.err("f-string: valid expression required before '!'"); break; } if (ch === ':') { if (!this.T.length) throw this.err("f-string: valid expression required before ':'"); break; }
           if (ch === '=' && s[this.p + 1] !== '=' && /^=\s*[}!:]/.test(s.slice(this.p, this.p + 40))) { this.p++; while (/\s/.test(s[this.p])) this.p++; eq = s.slice(st, this.p); break; }
         }
@@ -100,13 +100,13 @@ export class Lexer {
 }
 const ESC = { n: '\n', t: '\t', r: '\r', '\\': '\\', "'": "'", '"': '"', a: '\x07', b: '\b', f: '\f', v: '\v', '\n': '' };
 const NAMES = { 'SNAKE': 0x1f40d, 'BULLET': 0x2022, 'CHECK MARK': 0x2713, 'EURO SIGN': 0x20ac, 'NO-BREAK SPACE': 0xa0, 'ZERO WIDTH SPACE': 0x200b, 'EM DASH': 0x2014, 'DEGREE SIGN': 0xb0, 'GREEK SMALL LETTER ALPHA': 0x3b1 };
-export function unescape(t, bytes, err) {
+export function unescape(t, bytes, err, warn) {
   if (!t.includes('\\')) return t.replace(/\r\n/g, '\n'); t = t.replace(/\r\n/g, '\n'); let o = '';
   for (let i = 0; i < t.length; i++) { const ch = t[i]; if (ch !== '\\') { o += ch; continue; } const e = t[++i]; if (ESC[e] !== undefined) { o += ESC[e]; continue; } let m;
     if ((m = /^[0-7]{1,3}/.exec(t.slice(i, i + 3)))) { o += String.fromCharCode(parseInt(m[0], 8) & (bytes ? 255 : 511)); i += m[0].length - 1; continue; }
     if (e === 'x') { m = /^[0-9a-fA-F]{2}/.exec(t.slice(i + 1, i + 3)); if (!m) { const n = /^[0-9a-fA-F]*/.exec(t.slice(i + 1, i + 3))[0].length; throw err(bytes ? `(value error) invalid \\x escape at position ${i - 1}` : `(unicode error) 'unicodeescape' codec can't decode bytes in position ${i - 1}-${i + n}: truncated \\xXX escape`); } o += String.fromCharCode(parseInt(m[0], 16)); i += 2; continue; }
     if (!bytes && (e === 'u' || e === 'U')) { const w = e === 'u' ? 4 : 8; m = new RegExp(`^[0-9a-fA-F]{${w}}`).exec(t.slice(i + 1)); if (!m || parseInt(m[0], 16) > 0x10ffff) { const n = /^[0-9a-fA-F]*/.exec(t.slice(i + 1, i + 1 + w))[0].length; throw err(`(unicode error) 'unicodeescape' codec can't decode bytes in position ${i - 1}-${i + n}: ${m ? 'illegal Unicode character' : `truncated \\${e}${'X'.repeat(w)} escape`}`); } o += String.fromCodePoint(parseInt(m[0], 16)); i += w; continue; }
     if (!bytes && e === 'N') { m = /^\{([^}]*)\}/.exec(t.slice(i + 1)); const k = m && NAMES[m[1].toUpperCase()]; if (!k) throw err(`(unicode error) 'unicodeescape' codec can't decode bytes in position ${i - 1}-${i + (m?.[0].length ?? 0)}: ${m ? 'unknown Unicode character name' : 'malformed \\N character escape'}`); o += String.fromCodePoint(k); i += m[0].length; continue; }
-    o += '\\' + (e ?? '');
+    if (warn && e !== undefined) { warn(e); warn = null; } o += '\\' + (e ?? '');
   } return o;
 }

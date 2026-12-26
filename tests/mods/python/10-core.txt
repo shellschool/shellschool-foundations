@@ -1,0 +1,235 @@
+print("Hello, Harbourline")
+print(2 + 3 * 4, 7 / 2, 7 // 2, 7 % 2, 2 ** 10, -7 // 2, -7 % 3, 7.5 // 2, 1e3, 1e16, 1e-5, 0.1 + 0.2)
+print(10 / 5, 3.0, 1_000_000, 0xff, 0b1010, 0o17, 1.5e300 * 1e10, float('inf'), -0.0)
+print(2 ** 100, 2 ** -1, (-2) ** 3, 10 ** 20 // 3, 123456789012345678901234567890 % 97)
+print(round(2.5), round(3.5), round(2.675, 2), round(1234, -2), round(-1.5), abs(-3.2), divmod(17, 5), divmod(-17, 5), pow(3, 4, 5), pow(3, -1, 11))
+print(int("42"), int("ff", 16), int("0b101", 0), int(-3.9), float("3.5"), int(" 12 "), bool(""), bool("0"), bool([]), bool([0]))
+print(max(3, 7, 5), min("pear", "apple"), sum([1, 2, 3.5]), sum(range(101)))
+print(5 & 3, 5 | 3, 5 ^ 3, ~5, 1 << 10, 1024 >> 3, 0xffffffff & 0xf0f0f0f0f0)
+print(3 == 3.0, 3 is not None, 1 < 2 < 3, 1 < 3 > 2, "a" < "b", [1, 2] < [1, 3], (1, 2) == (1, 2.0))
+print(True + True, True * 5, not 0, 1 and 2, 0 or "x", None or 0, 1 if 0 else 2)
+#---
+name = "harbourline"
+print(name.upper(), name.title(), name.capitalize(), len(name), name[0], name[-1], name[2:5], name[::-1], name[::2], name[-4:])
+print(name.find("line"), name.find("zzz"), name.index("b"), name.count("r"), name.replace("r", "R", 1), "bour" in name)
+print("a,b,,c".split(","), " a  b c ".split(), "a b c".split(" ", 1), "x=1;y=2".partition(";"), "a.b.c".rpartition("."), "a.b.c".rsplit(".", 1))
+print("  hi  ".strip() + "|", "xxhixx".strip("x"), "www.example.com".lstrip("w."), "file.txt".removesuffix(".txt"), "pre-x".removeprefix("pre-"))
+print("-".join(["a", "b", "c"]), "abc".center(9, "*"), "7".zfill(3), "-7".zfill(4), "ab".ljust(5) + "|", "ab".rjust(5))
+print("abc".isalpha(), "123".isdigit(), "a1".isalnum(), " ".isspace(), "Abc".isupper(), "abc".islower(), "Hello World".istitle(), "x_1".isidentifier())
+print("line1\nline2\r\nline3".splitlines(), "a\tb".expandtabs(4), "Hello".swapcase(), "ß".upper(), "É".lower())
+print("tab\there", 'it\'s', "say \"hi\"", r"raw\n", "\x41\u00e9\U0001F40D", "a" "b", """multi
+line""")
+print(repr("it's"), repr('say "hi"'), repr("both ' and \""), repr("new\nline\t\x00\x7f\xa0é"), repr(b"by\x00te'"))
+print("%s is %d years, %.2f, %5d|%-5d|%05d %x %X %o %e %%" % ("Mira", 34, 3.14159, 42, 42, 42, 255, 255, 8, 12345.678))
+print("{} {} {}".format(1, 2, 3), "{0} {1} {0}".format("a", "b"), "{x} {y}".format(x=1, y=2), "{:>8}|{:<8}|{:^8}|".format("r", "l", "c"), "{0[1]} {1.real}".format([1, 2], 5))
+n = 1234567.891; w = 12
+print(f"{n:,.2f} {n:.0f} {n:e} {n:g} {42:05d} {42:b} {42:#x} {42:#010b} {0.256:.1%} {42:+d} {-42: d} {n:>20,.1f}| {'x':*^7} {42:_>6} {1000000:_} {w:{w}} {n:{w}.{3}}")
+print(f"{name!r} {name=} {n = :.1f} {'a' + 'b'} {{literal}} {3 > 2} {name[0]} {[x for x in range(3)]} {dict(a=1)['a']} {name!r:>15}")
+print("abc" * 3, "a" + "b", "abc" == "abc", "é" == "\u0065\u0301", ord("A"), chr(9731), "a" not in "b")
+print(str(3.0), str(1e100), str(1/3), str(100000000000000000.0), str(123456789.123456789), 5e-324, 1.7976931348623157e308)
+print("Straße".encode(), "é".encode("latin-1"), b"abc".decode(), b"\xc3\xa9".decode("utf-8"), "€".encode("utf-8").hex(), bytes([72, 105]), bytes(3), bytearray(b"ab"), b"a,b".split(b","), b"abc"[0], b"abc"[1:])
+#---
+L = [3, 1, 2]
+L.append(4); L.insert(0, 9); L.extend([7, 8]); print(L, len(L))
+L.remove(9); print(L.pop(), L.pop(0), L, L.index(2), L.count(4))
+L.sort(); print(L); L.sort(reverse=True); print(L); L.reverse(); print(L, sorted(L, reverse=True), list(reversed(L)))
+M = L; M.append(100); print(L, M is L, L[:] is L, L == L[:]); C = L.copy(); C.clear(); print(C, L)
+print(L[1:3], L[-2:], L[::2], L[::-1], L[10:], L[-100:2]); L[1:3] = [0]; print(L); del L[0]; print(L); L[len(L):] = [5, 6]; print(L); L[::2] = [1] * len(L[::2]); print(L)
+print([1, 2] + [3], [0] * 5, [[0] * 2 for _ in range(2)], [1, 2] * 2, 3 in [1, 2, 3])
+a, b = 1, 2; a, b = b, a; print(a, b); first, *rest = [1, 2, 3, 4]; print(first, rest); *init, last = "abc"; print(init, last); (x, y), z = (1, 2), 3; print(x, y, z)
+t = (1, 2, 3); print(t, t[0], t[1:], (1,), (), t + (4,), t * 2, len(t), 2 in t, tuple([1, 2]), t.index(2), t.count(3))
+print([x * x for x in range(10) if x % 2], [(i, j) for i in range(2) for j in range(2)], [w.upper() for w in ("a", "b")], {x: x ** 2 for x in range(4)}, {c for c in "hello"} == set("helo"))
+print(list(range(5)), list(range(2, 10, 3)), list(range(5, 0, -1)), range(10)[3], range(0, 10, 2), len(range(0, 10, 3)), 4 in range(0, 10, 2))
+print(list(enumerate("ab")), list(enumerate("ab", start=1)), list(zip([1, 2, 3], "abc")), list(zip([1], [2, 3])), list(map(len, ["a", "bb"])), list(filter(None, [0, 1, "", "a"])))
+print(any([0, 1]), all([1, 0]), any([]), all([]), sorted(["b", "A", "c"]), sorted(["b", "A", "c"], key=str.lower), sorted([(2, "b"), (1, "z"), (2, "a")]), min([4, 2], default=0), max([], default="none"), max("apple", "fig", key=len))
+m = [[1, 2], [3, 4]]; print([list(r) for r in zip(*m)], sum(m, []), [n for r in m for n in r])
+import copy
+d1 = copy.deepcopy(m); d1[0][0] = 99; s1 = copy.copy(m); s1[0][0] = 77; print(m, d1, s1)
+#---
+d = {"host": "files01", "port": 22}
+d["user"] = "ops"; print(d, len(d), d["host"], d.get("nope"), d.get("nope", 0), "port" in d, 22 in d, 22 in d.values())
+for k in d: print(k, end=" ")
+print(); print(list(d), list(d.keys()), list(d.values()), list(d.items()), d.keys(), d.values(), d.items())
+for k, v in d.items(): print(f"{k}={v}")
+d.update({"port": 2222}, extra=True); print(d, d.pop("extra"), d.pop("zzz", None), d.setdefault("tags", []), d); del d["tags"]; print(d.popitem(), d)
+print({"a": 1} | {"b": 2}, dict([("x", 1), ("y", 2)]), dict(a=1), dict(zip("ab", [1, 2])), dict.fromkeys("ab", 0), {**{"a": 1}, "b": 2}, {1: "int", 1.0: "float", True: "bool"})
+print(sorted({"b": 1, "a": 2}.items(), key=lambda kv: kv[1], reverse=True), {"a": 1} == {"a": 1.0}, max({"a": 3, "b": 9}.items(), key=lambda kv: kv[1]))
+s = {1, 2, 3}; s.add(3); s.add(4); s.discard(9); s.remove(1); print(s, len(s), 2 in s, {1, 2} | {2, 3}, {1, 2} & {2, 3}, {1, 2} - {2}, {1, 2} ^ {2, 3}, {1} <= {1, 2}, {1, 2}.isdisjoint({3}), set(), frozenset([1]), {1, 2}.union([5], (6,)), {1, 2, 3}.issuperset([1]))
+print(set([3, 1, 2, 3]), {22, 80, 443, 8080}, sorted({"b", "a"}), {5, 1, 9, 17, 33}, set(range(20)), {80, 443, 22, 21, 25, 3306, 8443})
+counts = {}
+for w in "the cat the dog the end".split(): counts[w] = counts.get(w, 0) + 1
+print(counts); nested = {"a": {"b": [1, {"c": 2}]}}; print(nested["a"]["b"][1]["c"], nested)
+try: {[1]: 2}
+except TypeError as e: print(e)
+#---
+for i in range(3):
+    if i == 1: continue
+    print(i)
+else: print("done")
+for i in range(5):
+    if i == 2: break
+else: print("never")
+n = 0
+while n < 3: n += 1
+else: print("while else", n)
+while True:
+    n -= 1
+    if n < 0: break
+print(n, i)
+x = 15
+if x % 15 == 0: print("FizzBuzz")
+elif x % 5 == 0: print("Buzz")
+else: print(x)
+def grade(p):
+    match p:
+        case 22 | 2222: return "ssh"
+        case int() if p > 1000: return "high"
+        case [a, *rest]: return f"list {a} {rest}"
+        case {"port": q, **more}: return f"dict {q} {more}"
+        case "x": return "ex"
+        case (float() | None) as z: return f"z={z}"
+        case _: return "other"
+for v in (22, 2222, 5000, 80, [1, 2, 3], {"port": 1, "a": 2}, "x", None, 1.5, "yy", ()): print(grade(v))
+if (m := len("abc")) > 2: print("walrus", m)
+print([y for x in range(5) if (y := x * 2) > 4], y)
+pass
+print(1 if x > 3 else 0, x > 3 and "big" or "small"); a = b = c = 0; a += 1; b -= 1; c |= 6; print(a, b, c); q = 7; q //= 2; q **= 3; q %= 5; q <<= 2; print(q)
+#---
+def greet(name, greeting="Hello", *args, sep=", ", **kw):
+    "Say hello."
+    return greeting + sep + name + str(args) + str(kw)
+print(greet("Mira"), greet("Mira", "Hi", 1, 2, sep="-", x=3), greet(greeting="Yo", name="P"), greet.__name__, greet.__doc__, greet.__defaults__)
+def add(a, b): return a + b
+args = (1, 2); kw = {"a": 5, "b": 6}; print(add(*args), add(**kw), add(1, *[2]), (lambda a, b=2: a * b)(3))
+def nothing(): pass
+print(nothing())
+def counter():
+    n = 0
+    def inc(by=1):
+        nonlocal n
+        n += by
+        return n
+    return inc
+c = counter(); c(); c(5); print(c())
+total = 0
+def bump():
+    global total
+    total += 1
+bump(); bump(); print(total)
+def fact(n): return 1 if n < 2 else n * fact(n - 1)
+print(fact(20), fact(30), fact(50))
+def bad(x, acc=[]): acc.append(x); return acc
+print(bad(1), bad(2)); fs = [lambda: i for i in range(3)]; print([f() for f in fs]); fs = [lambda i=i: i for i in range(3)]; print([f() for f in fs])
+def gen(n):
+    for i in range(n): yield i
+    return "end"
+g = gen(3); print(next(g), list(g), next(g, "empty"), sum(x * 2 for x in gen(4)), [*gen(2), *gen(1)])
+def outer(): r = yield from gen(2); print("r", r); yield "z"
+print(list(outer())); print((lambda *a, **k: (a, k))(1, 2, z=3)); 
+def deco(f):
+    def wrap(*a, **k): print("call", f.__name__, a, k); return f(*a, **k)
+    return wrap
+@deco
+def mul(a, b=2): return a * b
+print(mul(3), mul(3, b=4), mul.__name__)
+def pos(a, /, b, *, c): return a, b, c
+print(pos(1, 2, c=3), pos(1, b=2, c=3)); print(callable(pos), type(pos), type(print), type(3), type(int), type(None), type(gen(1)), type(len), type([].append))
+def ann(x: int, y: "str" = "a") -> list[int]: ...
+print(ann.__annotations__, ann(1)); print(list[int], dict[str, int], int | None, list[str] | None)
+#---
+class Host:
+    """A computer."""
+    count = 0
+    def __init__(self, name, ip="0.0.0.0"):
+        self.name = name; self.ip = ip; self._open = set(); Host.count += 1
+    def open(self, *ports): self._open.update(ports); return self
+    @property
+    def ports(self): return sorted(self._open)
+    @ports.setter
+    def ports(self, v): self._open = set(v)
+    @classmethod
+    def parse(cls, line): n, i = line.split(); return cls(n, i)
+    @staticmethod
+    def valid(ip): return ip.count(".") == 3
+    def __repr__(self): return f"Host({self.name!r}, {self.ip!r})"
+    def __str__(self): return self.name
+    def __eq__(self, o): return isinstance(o, Host) and self.ip == o.ip
+    def __hash__(self): return hash(self.ip)
+    def __lt__(self, o): return self.name < o.name
+    def __len__(self): return len(self._open)
+    def __contains__(self, p): return p in self._open
+    def __iter__(self): return iter(self.ports)
+    def __getitem__(self, i): return self.ports[i]
+    def __bool__(self): return True
+    def __call__(self, x): return x * 2
+    def __add__(self, o): return Host(self.name + o.name)
+class Web(Host):
+    def __init__(self, *a): super().__init__(*a); self.open(80, 443)
+    def open(self, *p): print("web open", p); return super().open(*p)
+h = Host("files01", "10.20.4.17").open(22, 445); w = Web("web01", "10.20.4.20"); print(h, repr(h), [h, w], h.ports, w.ports, len(w), 22 in h, list(h), h[0], h == Host("x", "10.20.4.17"), sorted([w, h]), h(4), h + w, Host.count, Host.parse("a 1.2.3.4").ip, Host.valid("1.2"))
+h.ports = [1]; print(h.ports, isinstance(w, Host), issubclass(Web, Host), type(w).__name__, Web.__mro__, Web.__bases__, h.__dict__ if False else sorted(vars(h)), hasattr(h, "zz"), getattr(h, "zz", 5), h.__class__, Host.__doc__, {h: 1}[Host("q", "10.20.4.17")])
+setattr(h, "zz", 1); print(h.zz); del h.zz; print(hasattr(h, "zz"))
+class V:
+    __slots__ = ("x",)
+    def __init__(s, x): s.x = x
+    def __iadd__(s, o): s.x += o; return s
+    def __radd__(s, o): return o + s.x
+    def __mul__(s, o): return V(s.x * o)
+    __rmul__ = __mul__
+    def __neg__(s): return V(-s.x)
+    def __enter__(s): print("enter"); return s
+    def __exit__(s, *a): print("exit", a[0]); return True
+    def __getattr__(s, n): return "no " + n
+v = V(1); v += 2; print(v.x, 10 + v, (v * 3).x, (2 * v).x, (-v).x, v.foo)
+with v as q: print(q is v); raise ValueError("gone")
+print("after")
+class A: pass
+print(A(), A)
+class E(Exception): pass
+try: raise E("a", 1)
+except E as e: print(e, e.args, repr(e), str(E()), str(E("x")))
+class Meta(type):
+    def __new__(m, n, b, d): d["tag"] = n.lower(); return super().__new__(m, n, b, d)
+class Z(metaclass=Meta): pass
+print(Z.tag, type(Z))
+#---
+def f(x):
+    try:
+        r = 10 / x
+    except ZeroDivisionError as e:
+        print("zero:", e); return "z"
+    except (TypeError, ValueError) as e:
+        print(type(e).__name__, e); raise
+    else: print("ok", r); return r
+    finally: print("finally")
+print(f(2), f(0))
+try: f("a")
+except TypeError: print("outer")
+try:
+    try: int("x")
+    except ValueError as e: raise RuntimeError("bad") from e
+except RuntimeError as e: print(repr(e.__cause__), e.__context__ is e.__cause__)
+def g():
+    for i in range(3):
+        try: 
+            if i == 1: continue
+            if i == 2: return i
+        finally: print("f", i)
+print(g())
+def h():
+    try: return 1
+    finally: return 2
+print(h())
+try: assert 1 == 2, "maths"
+except AssertionError as e: print("assert", e)
+import sys
+try: sys.exit(3)
+except SystemExit as e: print("exit", e.code)
+try: raise KeyError("k")
+except LookupError as e: print(e, repr(e), e.args)
+try: [][1]
+except IndexError as e: print(e)
+try: None.foo
+except AttributeError as e: print(e)
+e = ValueError("a"); e.add_note("note 1"); print(e.__notes__)
+raise e

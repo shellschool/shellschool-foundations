@@ -39,6 +39,10 @@ export class Proc {
   // ----- files -----
   abs(p) { return normalize(p, this.cwd); }
   save(path, d, { append, node, bytes, enc, shown }) { try { if (bytes) { const x = asData(d); this.vfs.write(path, x.data, this.who, { bin: x.bin }); } else if (append && !node?.bin) this.vfs.write(path, d, this.who, { append: true }); else { if (!/^utf-?8$/i.test(enc ?? 'utf-8')) { const x = asData(vmEnc(d, enc)); this.vfs.write(path, x.data, this.who, { bin: x.bin }); } else this.vfs.write(path, append ? node.data + d : d, this.who); } } catch (e) { if (e instanceof FSErr) { const { oserr } = OSE; oserr(e.code, shown); } throw e; } this.note?.('wrote', path); }
+  reap() { // CPython closes a file as soon as nothing refers to it: open("a.txt", "w").write("x") is complete at once
+    if (!this.files.size) return; const seen = new Set(); const look = (v, d) => { if (v === null || typeof v !== 'object' || seen.has(v)) return; seen.add(v); if (d > 3 || seen.size > 20000) return; if (v instanceof PyList || v instanceof PyTuple) v.a.forEach((x) => look(x, d + 1)); else if (v instanceof PyDict) v.vals().forEach((x) => look(x, d + 1)); else if (v instanceof PyMethod) look(v.self, d); else if (v.d instanceof PyDict && !(v instanceof PyClass)) look(v.d, d + 1); };
+    for (const th of this.vm.threads) for (let f = th.f; f; f = f.back) { f.L?.forEach((x) => look(x, 0)); f.C?.forEach((c) => look(c?.v, 0)); if (f.G) for (const v of f.G.vals()) look(v, 0); if (f.N) for (const v of f.N.vals()) look(v, 0); for (let i = 0; i < Math.min(f.sp ?? 0, f.S?.length ?? 0); i++) look(f.S[i], 0); } for (const f of [...this.files]) if (!seen.has(f)) { f.flush(); f.closed = true; this.files.delete(f); }
+  }
   random(n, zero) { const b = new Uint8Array(n); if (!zero) crypto.getRandomValues(b); return b; }
   openFn() { return sg('open', 'file mode=r buffering=-1 encoding=None errors=None newline=None closefd=True opener=None', (a, vm) => OSE.open(vm, a)); }
   // ----- the sys module -----

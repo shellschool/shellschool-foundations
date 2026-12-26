@@ -9,12 +9,12 @@ export function parse(src, { mode = 'exec' } = {}) { const L = new Lexer(src.rep
 class Parser {
   constructor(L) { this.L = L; this.T = L.T; this.p = 0; this.t = this.T[0]; if (this.t?.t === 'err') this.fail(); }
   next() { const t = this.t; this.last = t; this.t = this.T[++this.p]; if (this.t?.t === 'err') { this.pend = true; } return t; }
-  fail(msg, a, b, kind) { // a syntax error at the current token, or from node a to node b
-    if (msg) { a ??= this.t; b ??= a; const E = new PySyntax(msg, a.l, a.c, b.el, b.ec, kind); if (this.t.t === 'end') E.more = true; throw E; }
+  fail(msg, a, b, kind) { // a syntax error at the current token, or from node a to node b. As in CPython, a mistake that the tokenizer finds later in the text wins
+    if (msg) { a ??= this.t; b ??= a; const E = new PySyntax(msg, a.l, a.c, b.el, b.ec, kind); const o = this.L.open, z = this.T.at(-1); if (this.t.t === 'end') E.more = true; else if (z.t === 'err' && !this.trying) { if (!(z.e.more && this.t.t !== 'err')) throw z.e; throw z.e; } if (o && !this.trying && (this.t.l > o.l || !this.T.slice(this.p + 1).some((x) => !['nl', 'end', 'out'].includes(x.t)))) { const U = new PySyntax(`'${o.v}' was never closed`, o.l, o.c); U.more = E.more; throw U; } throw E; }
     const t = this.t; if (t.t === 'err') { if (this.L.open && !t.e.more && !/paren|unmatched|unterminated/.test(t.e.message) && this.L.open.l < t.l) { /* the tokenizer error wins */ } throw t.e; } const o = this.L.open;
-    const err = this.T.at(-1); if (err.t === 'err' && /^(unmatched|closing|unterminated)/.test(err.e.message)) throw err.e;
+    const err = this.T.at(-1); if (err.t === 'err') throw err.e;
     if (o && (t.l > o.l || t.t === 'nl' || t.t === 'end')) { const E = new PySyntax(`'${o.v}' was never closed`, o.l, o.c); E.more = !this.T.slice(this.p).some((x) => !['nl', 'end', 'out'].includes(x.t)); throw E; }
-    if (t.t === 'in') throw new PySyntax('unexpected indent', t.l, this.eol(t.l), undefined, undefined, 'IndentationError'); if (t.t === 'out') { const n = this.T[this.p + 1] ?? t; throw new PySyntax('invalid syntax', n.l, n.c, n.el, n.ec); }
+    if (t.t === 'in') throw new PySyntax('unexpected indent', t.l, this.eol(t.l), t.l, -1, 'IndentationError'); if (t.t === 'out') { const n = this.T[this.p + 1] ?? t; throw new PySyntax('invalid syntax', n.l, n.c, n.el, n.ec); }
     const E = new PySyntax('invalid syntax', t.l, t.c, t.el, Math.max(t.ec, t.c + 1)); if (t.t === 'end') E.more = true; throw E;
   }
   eol(l) { return (this.L.s.split('\n')[l - 1] ?? '').length; }
@@ -22,14 +22,14 @@ class Parser {
   soft(v) { return this.t.t === 'name' && this.t.v === v; }
   eat(v) { if (this.is(v)) { this.next(); return true; } return false; }
   need(v) { if (this.is(v)) return this.next(); this.fail(); }
-  colon() { if (this.is(':')) return this.next(); if (this.t.t === 'err') this.fail(); if (this.is('=') && this.lastExpr) { /* if x = 3: */ } if (this.L.open && (this.t.l > this.L.open.l || this.t.t === 'nl')) this.fail(); this.fail("expected ':'"); }
+  colon(forced) { if (this.is(':')) return this.next(); if (!forced && this.t.t !== 'nl') this.fail(); if (this.t.t === 'err') this.fail(); if (this.is('=') && this.lastExpr) { /* if x = 3: */ } if (this.L.open && (this.t.l > this.L.open.l || this.t.t === 'nl')) this.fail(); this.fail("expected ':'"); }
   mk(k, a, o) { const z = this.last ?? a; return { k, l: a.l, c: a.c, el: z.el, ec: z.ec, ...o }; }
   // ---- statements ----
-  file() { const body = []; while (this.t.t !== 'end') { if (this.t.t === 'nl') { this.next(); continue; } if (this.t.t === 'in') this.fail('unexpected indent', { l: this.t.l, c: this.eol(this.t.l), el: this.t.l, ec: this.eol(this.t.l) + 1 }, undefined, 'IndentationError'); body.push(...this.stmt()); } return { k: 'Module', body, l: 1, c: 0 }; }
+  file() { const body = []; while (this.t.t !== 'end') { if (this.t.t === 'nl') { this.next(); continue; } if (this.t.t === 'in') this.fail('unexpected indent', { l: this.t.l, c: this.eol(this.t.l), el: this.t.l, ec: -1 }, undefined, 'IndentationError'); body.push(...this.stmt()); } return { k: 'Module', body, l: 1, c: 0 }; }
   evalInput() { if (this.t.t === 'in') this.next(); const e = this.exprs(); while (this.t.t === 'nl' || this.t.t === 'out') this.next(); if (this.t.t !== 'end') this.fail(); return { k: 'Expression', body: e, l: 1, c: 0 }; }
   block(what, at) { // after the colon
     if (this.t.t !== 'nl') return this.simple(); this.next(); if (this.t.t !== 'in') { const t = this.t; const E = new PySyntax(`expected an indented block after ${what} on line ${at.l}`, t.l, t.c, t.el, Math.max(t.ec, t.c + 1), 'IndentationError'); if (t.t === 'err') this.fail(); if (t.t === 'end' || (t.t === 'out' && this.T[this.p + 1]?.t === 'end')) E.more = true; if (t.t === 'end' || t.t === 'out') { const n = this.T.slice(this.p).find((x) => x.t !== 'out'); E.l = n.l; E.c = n.c; E.el = n.el; E.ec = Math.max(n.ec, n.c + 1); if (n.t === 'end') { const ls = this.L.s.replace(/\n$/, '').split('\n'); E.l = ls.length; E.c = ls.at(-1).length; E.ec = E.c + 1; E.el = E.l; } } throw E; }
-    this.next(); const body = []; while (this.t.t !== 'out' && this.t.t !== 'end') { if (this.t.t === 'nl') { this.next(); continue; } if (this.t.t === 'in') this.fail('unexpected indent', { l: this.t.l, c: this.eol(this.t.l), el: this.t.l, ec: this.eol(this.t.l) + 1 }, undefined, 'IndentationError'); body.push(...this.stmt()); } if (this.t.t === 'out') { const z = this.last; this.next(); this.last = z; } return body;
+    this.next(); const body = []; while (this.t.t !== 'out' && this.t.t !== 'end') { if (this.t.t === 'nl') { this.next(); continue; } if (this.t.t === 'in') this.fail('unexpected indent', { l: this.t.l, c: this.eol(this.t.l), el: this.t.l, ec: -1 }, undefined, 'IndentationError'); body.push(...this.stmt()); } if (this.t.t === 'out') { const z = this.last; this.next(); this.last = z; } return body;
   }
   stmt() {
     const t = this.t; if (t.t === 'kw') switch (t.v) {
@@ -45,7 +45,7 @@ class Parser {
   afterExpr(s) { // a better message when a line goes on where it should end
     const e = s?.k === 'Expr' ? s.v : null; if (e?.k === 'Name' && ['print', 'exec'].includes(e.id) && !['=', '.', '[', '('].includes(this.t.v) && ['name', 'num', 'str', 'fstr', 'kw'].includes(this.t.t)) { const a = this.quiet(() => this.exprs()); if (a) this.fail(`Missing parentheses in call to '${e.id}'. Did you mean ${e.id}(...)?`, e, a); }
   }
-  quiet(f) { const p = this.p, t = this.t, l = this.last; try { return f(); } catch (e) { if (!(e instanceof PySyntax)) throw e; this.p = p; this.t = t; this.last = l; return null; } }
+  quiet(f) { const p = this.p, t = this.t, l = this.last, q = this.trying; this.trying = true; try { return f(); } catch (e) { if (!(e instanceof PySyntax)) throw e; this.p = p; this.t = t; this.last = l; return null; } finally { this.trying = q; } }
   small() {
     const t = this.t; if (t.t === 'kw') switch (t.v) {
       case 'pass': case 'break': case 'continue': this.next(); return this.mk(t.v[0].toUpperCase() + t.v.slice(1), t);
@@ -59,9 +59,9 @@ class Parser {
       case 'else': case 'elif': case 'except': case 'finally': case 'in': case 'is': case 'and': case 'or': case 'as': this.fail();
     }
     if (t.t === 'name' && t.v === 'type' && this.T[this.p + 1]?.t === 'name' && this.T[this.p + 2]?.v === '=') { this.next(); const n = this.next(); this.next(); const v = this.expr(); return this.mk('Assign', t, { targets: [{ ...n, k: 'Name', id: n.v }], v }); }
-    const a = this.exprs(true); const nx = this.t;
+    const wal = () => { if (this.t.t === 'name' && this.T[this.p + 1]?.v === ':=') { this.next(); this.fail(); } }; wal(); const a = this.exprs(true); const nx = this.t;
     if (nx.t === 'op') {
-      if (nx.v === '=') { const parts = [a]; while (this.eat('=')) parts.push(this.is('yield') ? this.yieldExpr() : this.exprs(true)); const v = parts.pop(); for (const x of parts) this.target(x, 'assign', "here. Maybe you meant '==' instead of '='?"); return this.mk('Assign', t, { targets: parts, v }); }
+      if (nx.v === '=') { const parts = [a]; while (this.eat('=')) { wal(); parts.push(this.is('yield') ? this.yieldExpr() : this.exprs(true)); } const v = parts.pop(); for (const x of parts) this.target(x, 'assign', "here. Maybe you meant '==' instead of '='?"); return this.mk('Assign', t, { targets: parts, v }); }
       if (AUG.has(nx.v)) { if (!['Name', 'Attr', 'Sub'].includes(a.k)) this.fail(`'${nameOf(a)}' is an illegal expression for augmented assignment`, a); this.next(); const v = this.is('yield') ? this.yieldExpr() : this.exprs(); return this.mk('Aug', t, { target: a, op: nx.v.slice(0, -1), v }); }
       if (nx.v === ':') { if (a.k === 'Name' || a.k === 'Attr' || a.k === 'Sub') { if (this.T[this.p + 1]?.t === 'nl') this.fail(); this.next(); const ann = this.expr(); const v = this.eat('=') ? (this.is('yield') ? this.yieldExpr() : this.exprs(true)) : null; return this.mk('Ann', t, { target: a, ann, v }); } if (a.k === 'List' || a.k === 'Tuple') { if (this.T[this.p + 1]?.t !== 'nl') this.fail(`only single target (not ${a.k.toLowerCase()}) can be annotated`, a); } }
     }
@@ -72,7 +72,7 @@ class Parser {
   dotted() { let s = this.ident(); while (this.eat('.')) s += '.' + this.ident(); return s; }
   fromImport() {
     const t = this.next(); let level = 0; while (this.is('.') || this.is('...')) level += this.next().v.length; const mod = level && this.is('import') ? '' : this.dotted(); this.need('import'); if (this.is('*')) { this.next(); return this.mk('From', t, { mod, level, names: [{ name: '*', as: null }] }); }
-    const par = this.eat('('); const names = []; if (this.t.t === 'nl') this.fail("Expected one or more names after 'import'"); do { if (par && this.is(')')) break; const a = this.t; const name = this.ident(); names.push(this.mk('alias', a, { name, as: this.eat('as') ? this.ident() : null })); } while (this.eat(',') && !(this.t.t === 'nl' && this.fail('trailing comma not allowed without surrounding parentheses'))); if (par) this.need(')'); return this.mk('From', t, { mod, level, names });
+    const par = this.eat('('); const names = []; if (this.t.t === 'nl') this.fail(); do { if (par && this.is(')')) break; const a = this.t; const name = this.ident(); names.push(this.mk('alias', a, { name, as: this.eat('as') ? this.ident() : null })); } while (this.eat(',') && !(this.t.t === 'nl' && this.fail('trailing comma not allowed without surrounding parentheses'))); if (par) this.need(')'); return this.mk('From', t, { mod, level, names });
   }
   target(n, how, tail = '') { // may this stand on the left of = ?
     switch (n.k) { case 'Name': if (n.id === '__debug__') this.fail('cannot assign to __debug__', n); return; case 'Attr': case 'Sub': return; case 'Tuple': case 'List': for (const x of n.v) this.target(x, how, ''); return; case 'Star': if (how === 'delete') this.fail('cannot delete starred', n); this.target(n.v, how); return;
@@ -80,13 +80,13 @@ class Parser {
   }
   cond() { const e = this.named(); if (this.is('=') ) { const b = this.T[this.p + 1]; void b; if (e.k === 'Name' || ['Num', 'Str', 'Const', 'Call', 'Attr', 'Sub', 'Bin', 'Cmp', 'Bool', 'Un'].includes(e.k)) { this.next(); const r = this.quiet(() => this.bitor()); if (r && !this.is('=') && !this.is(':=')) { const m = e.k === 'Name' ? "invalid syntax. Maybe you meant '==' or ':=' instead of '='?" : e.k === 'Attr' || e.k === 'Sub' ? `cannot assign to ${nameOf(e)} here. Maybe you meant '==' instead of '='?` : ['List', 'Tuple', 'Const'].includes(e.k) ? 'invalid syntax' : `cannot assign to ${nameOf(e)} here. Maybe you meant '==' instead of '='?`; this.fail(m, e, e.k === 'Name' ? r : e); } this.fail(); } } return e; }
   ifs() { const t = this.next(); const test = this.cond(); this.colon(); const body = this.block(`'${t.v}' statement`, t); let els = []; if (this.is('elif')) els = [this.ifs()]; else els = this.elses(); return this.mk('If', t, { test, body, els }); }
-  elses() { if (!this.is('else')) return []; const t = this.next(); this.colon(); return this.block("'else' statement", t); }
+  elses() { if (!this.is('else')) return []; const t = this.next(); this.colon(true); return this.block("'else' statement", t); }
   fors() { const t = this.next(); const target = this.targetList(); if (!this.is('in')) { this.target(target, 'assign'); this.fail(); } this.target(target, 'assign'); this.next(); const it = this.exprs(true); this.colon(); const body = this.block("'for' statement", t); const els = this.elses(); return this.mk('For', t, { target, it, body, els }); }
   targetList() { const a = this.t; const one = () => { if (this.is('*')) { const s = this.next(); return this.mk('Star', s, { v: this.bitor() }); } return this.bitor(); }; const x = [one()]; let tup = false; while (this.eat(',')) { tup = true; if (this.is('in') || this.is('=')) break; x.push(one()); } return tup ? this.mk('Tuple', a, { v: x }) : x[0]; }
   trys() {
-    const t = this.next(); this.colon(); const body = this.block("'try' statement", t); const hs = []; let els = [], fin = [];
+    const t = this.next(); this.colon(true); const body = this.block("'try' statement", t); const hs = []; let els = [], fin = [];
     while (this.is('except')) { const e = this.next(); let type = null, name = null; const star = this.eat('*'); if (star) this.fail('except* is not part of this simulation', e); if (!this.is(':')) { if (this.t.t === 'nl') this.colon(); type = this.expr(); if (this.is(',')) { const x = this.exprsFrom(type); if (this.is(':') || this.is('as')) this.fail('multiple exception types must be parenthesized', type, x); this.fail(); } if (this.eat('as')) name = this.ident(); } this.colon(); hs.push(this.mk('Handler', e, { type, name, body: this.block("'except' statement", e) })); }
-    if (hs.length && this.is('else')) { const e = this.next(); this.colon(); els = this.block("'else' statement", e); } if (this.is('finally')) { const e = this.next(); this.colon(); fin = this.block("'finally' statement", e); } if (!hs.length && !fin.length) { const at = this.t.t === 'out' ? this.T.slice(this.p).find((x) => x.t !== 'out') : this.t; this.fail("expected 'except' or 'finally' block", at); } hs.slice(0, -1).forEach((h) => { if (!h.type) this.fail("default 'except:' must be last", h); }); return this.mk('Try', t, { body, hs, els, fin });
+    if (hs.length && this.is('else')) { const e = this.next(); this.colon(true); els = this.block("'else' statement", e); } if (this.is('finally')) { const e = this.next(); this.colon(true); fin = this.block("'finally' statement", e); } if (!hs.length && !fin.length) { const at = this.t.t === 'out' ? this.T.slice(this.p).find((x) => x.t !== 'out') : this.t; this.fail("expected 'except' or 'finally' block", at); } hs.slice(0, -1).forEach((h) => { if (!h.type) this.fail("default 'except:' must be last", h); }); return this.mk('Try', t, { body, hs, els, fin });
   }
   withs() {
     const t = this.next(); const items = []; const item = () => { const a = this.expr(); let as = null; if (this.eat('as')) { as = this.is('(') || this.is('[') ? this.atomExpr() : this.targetOne(); this.target(as, 'assign'); } items.push({ e: a, as }); };
@@ -94,7 +94,7 @@ class Parser {
   }
   targetOne() { return this.atomExpr(); }
   def(decs) {
-    const t = this.next(); const nm = this.t; const name = this.ident(); let tps = null; if (this.is('[')) tps = this.typeParams(); if (!this.is('(')) this.fail("expected '('"); this.next(); const args = this.params(')'); this.need(')'); const ret = this.eat('->') ? this.expr() : null; this.colon(); const body = this.block(`function definition`, t); void nm; return this.mk('Def', t, { name, args, ret, body, decs, tps });
+    const t = this.next(); const nm = this.t; const name = this.ident(); let tps = null; if (this.is('[')) tps = this.typeParams(); if (!this.is('(')) this.fail("expected '('"); this.next(); const args = this.params(')'); this.need(')'); const ret = this.eat('->') ? this.expr() : null; this.colon(true); const body = this.block(`function definition`, t); void nm; return this.mk('Def', t, { name, args, ret, body, decs, tps });
   }
   typeParams() { this.next(); const out = []; while (!this.is(']')) { this.eat('*') || this.eat('**'); out.push(this.ident()); if (this.eat(':')) this.expr(); if (!this.eat(',')) break; } this.need(']'); return out; }
   cls(decs) { const t = this.next(); const name = this.ident(); if (this.is('[')) this.typeParams(); let args = [], kws = []; if (this.eat('(')) { ({ args, kws } = this.callArgs()); this.need(')'); } this.colon(); return this.mk('Class', t, { name, bases: args, kws, body: this.block('class definition', t), decs }); }
@@ -136,7 +136,7 @@ class Parser {
     if (this.t.lv > 0 && this.t.t !== 'nl' && !this.noComma) this.comma(a); return a;
   }
   comma(a) { // two values next to each other inside brackets
-    const t = this.t; if (!(t.t === 'name' || t.t === 'num' || t.t === 'str' || t.t === 'fstr' || (t.t === 'kw' && ['None', 'True', 'False', 'not', 'lambda'].includes(t.v))) || (a.k === 'Name' && (SOFT.has(a.id) || ((t.t === 'str' || t.t === 'fstr'))))) return; if (a.k === 'Name' && ['print', 'exec'].includes(a.id)) return; if (this.inF) return; const save = [this.p, this.t, this.last]; const n = this.noComma; this.noComma = true; const b = this.quiet(() => this.expr()); this.noComma = n; [this.p, this.t, this.last] = save; if (b) this.fail('invalid syntax. Perhaps you forgot a comma?', a, b);
+    const t = this.t; if (!(t.t === 'name' || t.t === 'num' || t.t === 'str' || t.t === 'fstr' || (t.t === 'kw' && ['None', 'True', 'False', 'not', 'lambda'].includes(t.v))) || (a.k === 'Name' && (SOFT.has(a.id) || ((t.t === 'str' || t.t === 'fstr'))))) return; if (a.k === 'Name' && ['print', 'exec'].includes(a.id)) return; const save = [this.p, this.t, this.last]; const n = this.noComma; this.noComma = true; const b = this.quiet(() => this.expr()); this.noComma = n; [this.p, this.t, this.last] = save; if (b) this.fail('invalid syntax. Perhaps you forgot a comma?', a, b);
   }
   disj() { const t = this.t; const x = [this.conj()]; while (this.eat('or')) x.push(this.conj()); return x.length > 1 ? this.mk('Bool', t, { op: 'or', v: x }) : x[0]; }
   conj() { const t = this.t; const x = [this.inv()]; while (this.eat('and')) x.push(this.inv()); return x.length > 1 ? this.mk('Bool', t, { op: 'and', v: x }) : x[0]; }
@@ -163,7 +163,7 @@ class Parser {
     while (!this.is(')')) {
       const t = this.t; if (this.is('**')) { this.next(); kws.push({ name: null, v: this.expr(), l: t.l, c: t.c }); dbl = true; }
       else if (this.is('*')) { this.next(); const v = this.expr(); if (dbl) this.fail('iterable argument unpacking follows keyword argument unpacking', t, v); args.push(this.mk('Star', t, { v })); }
-      else if (t.t === 'name' && this.T[this.p + 1]?.v === '=' ) { this.next(); const eq = this.next(); if (seen.has(t.v)) this.fail(`keyword argument repeated: ${t.v}`, t); seen.add(t.v); if (this.is(',') || this.is(')')) this.fail('expected argument value expression', t, eq); kws.push({ name: t.v, v: this.expr(), l: t.l, c: t.c }); kw = t; if (this.isFor()) this.fail("invalid syntax. Maybe you meant '==' or ':=' instead of '='?", t, eq); }
+      else if (t.t === 'name' && this.T[this.p + 1]?.v === '=' ) { this.next(); const eq = this.next(); if (seen.has(t.v)) { const z = this.quiet(() => this.expr()); this.fail(`keyword argument repeated: ${t.v}`, t, z ?? t); } seen.add(t.v); if (this.is(',') || this.is(')')) this.fail('expected argument value expression', t, eq); kws.push({ name: t.v, v: this.expr(), l: t.l, c: t.c }); kw = t; if (this.isFor()) this.fail("invalid syntax. Maybe you meant '==' or ':=' instead of '='?", t, eq); }
       else {
         const e = this.named(); if (this.isFor()) { const g = this.comp('GenExp', e, e, null); if (args.length || kws.length || (this.is(',') && this.T[this.p + 1]?.v !== ')')) this.fail('Generator expression must be parenthesized', e, g); args.push(g); }
         else if (this.is('=')) { const n = e.k === 'Const' ? `cannot assign to ${nameOf(e)}` : 'expression cannot contain assignment, perhaps you meant "=="?'; this.fail(n, e.k === 'Const' ? e : e, e.k === 'Const' ? this.t : this.t); }
@@ -204,5 +204,5 @@ class Parser {
     const t = this.t; const parts = []; let b = null, f = false; while (this.t.t === 'str' || this.t.t === 'fstr') { const x = this.next(); const isB = !!x.b; if (b !== null && b !== isB) this.fail('cannot mix bytes and nonbytes literals', t); b = isB; if (x.t === 'fstr') { f = true; parts.push(...x.parts.map((q) => this.part(q))); } else parts.push(x.x); }
     if (!f) return this.mk(b ? 'Bytes' : 'Str', t, { v: parts.join('') }); const out = []; for (const q of parts) if (typeof q === 'string' && typeof out.at(-1) === 'string') out[out.length - 1] += q; else if (q !== '') out.push(q); return this.mk('FStr', t, { v: out });
   }
-  part(q) { if (typeof q === 'string') return q; const s = [this.T, this.p, this.t, this.last, this.noComma, this.compIf, this.inF]; this.T = q.toks; this.p = 0; this.t = q.toks[0]; this.last = null; this.noComma = this.compIf = false; this.inF = true; let e; try { e = this.exprs(true); if (this.t.t !== 'end') { if (this.t.t === 'err') this.fail(); this.fail(`f-string: expecting ${this.is('=') ? "'!', or ':', or '}'" : "'=', or '!', or ':', or '}'"}`); } } catch (x) { if (x instanceof PySyntax && x.message === 'invalid syntax') { x.message = 'f-string: ' + (q.toks[0] === this.t ? `expecting a valid expression after '{'` : 'invalid syntax'); } throw x; } finally { [this.T, this.p, this.t, this.last, this.noComma, this.compIf, this.inF] = s; } return { k: 'FVal', v: e, conv: q.conv, spec: q.spec ? q.spec.map((x) => this.part(x)) : null, eq: q.eq, l: q.l, c: q.c, el: q.el, ec: q.ec }; }
+  part(q) { if (typeof q === 'string') return q; const s = [this.T, this.p, this.t, this.last, this.noComma, this.compIf, this.inF]; this.T = q.toks; this.p = 0; this.t = q.toks[0]; this.last = null; this.noComma = this.compIf = false; this.inF = true; let e; try { e = this.exprs(true); if (this.t.t !== 'end') { if (this.t.t === 'err') this.fail(); const st = this.p; this.p = 0; this.t = q.toks[0]; const x = this.quiet(() => this.expr()); if (x && this.p === st) { const y = this.quiet(() => this.expr()); if (y) this.fail('invalid syntax. Perhaps you forgot a comma?', x, y); } this.p = st; this.t = q.toks[st]; this.fail(`f-string: expecting ${this.is('=') ? "'!', or ':', or '}'" : "'=', or '!', or ':', or '}'"}`); } } catch (x) { if (x instanceof PySyntax && x.message === 'invalid syntax') { x.message = 'f-string: ' + (q.toks[0] === this.t ? `expecting a valid expression after '{'` : 'invalid syntax'); } throw x; } finally { [this.T, this.p, this.t, this.last, this.noComma, this.compIf, this.inF] = s; } return { k: 'FVal', v: e, conv: q.conv, spec: q.spec ? q.spec.map((x) => this.part(x)) : null, eq: q.eq, l: q.l, c: q.c, el: q.el, ec: q.ec }; }
 }
