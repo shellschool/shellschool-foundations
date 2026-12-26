@@ -1598,4 +1598,239 @@ def unified_diff(a, b, fromfile="", tofile="", fromfiledate="", tofiledate="", n
         yield f"@@ -{r(G[0][1], la)} +{r(G[0][2], lb)} @@{lineterm}"
         for k, i, j in G: yield k + (b[j] if k == "+" else a[i])
 `;
+P.http = String.raw`
+from enum import IntEnum as _I
+class HTTPStatus(_I):
+    CONTINUE = 100; OK = 200; CREATED = 201; ACCEPTED = 202; NO_CONTENT = 204; MOVED_PERMANENTLY = 301; FOUND = 302; SEE_OTHER = 303; NOT_MODIFIED = 304; TEMPORARY_REDIRECT = 307; PERMANENT_REDIRECT = 308; BAD_REQUEST = 400; UNAUTHORIZED = 401; FORBIDDEN = 403; NOT_FOUND = 404; METHOD_NOT_ALLOWED = 405; REQUEST_TIMEOUT = 408; CONFLICT = 409; GONE = 410; IM_A_TEAPOT = 418; TOO_MANY_REQUESTS = 429; INTERNAL_SERVER_ERROR = 500; NOT_IMPLEMENTED = 501; BAD_GATEWAY = 502; SERVICE_UNAVAILABLE = 503; GATEWAY_TIMEOUT = 504
+    @property
+    def phrase(self): return {200: "OK", 418: "I'm a Teapot"}.get(self.value, self.name.replace("_", " ").title())
+__path__ = []
+`;
+P['http.client'] = String.raw`
+from _http import request as _req
+import io as _io
+class HTTPException(Exception): pass
+class BadStatusLine(HTTPException): pass
+class RemoteDisconnected(ConnectionResetError, BadStatusLine): pass
+class IncompleteRead(HTTPException): pass
+class HTTPMessage:
+    def __init__(self, L): self._h = L
+    def get(self, k, d=None): return next((v for n, v in self._h if n.lower() == k.lower()), d)
+    def get_all(self, k, d=None): return [v for n, v in self._h if n.lower() == k.lower()] or d
+    __getitem__ = get
+    def __contains__(self, k): return self.get(k) is not None
+    def items(self): return list(self._h)
+    def keys(self): return [k for k, v in self._h]
+    def values(self): return [v for k, v in self._h]
+    def __iter__(self): return iter(self.keys())
+    def __len__(self): return len(self._h)
+    def get_content_type(self): return self.get("Content-Type", "text/plain").split(";")[0].strip().lower()
+    def get_content_charset(self, d=None): c = self.get("Content-Type", ""); return c.partition("charset=")[2].strip('"') or d
+    def __str__(self): return "".join(f"{k}: {v}\n" for k, v in self._h) + "\n"
+class HTTPResponse(_io.BytesIO):
+    def __init__(self, status, reason, headers, body, url=""): super().__init__(body); self.status = self.code = status; self.reason = self.msg = reason; self.headers = self.msg = HTTPMessage(headers); self.url = url; self.version = 11
+    def getheader(self, k, d=None): return self.headers.get(k, d)
+    def getheaders(self): return self.headers.items()
+    def info(self): return self.headers
+    def geturl(self): return self.url
+    def getcode(self): return self.status
+    def __repr__(self): return "<http.client.HTTPResponse object at 0x7f1a2c40d0f0>"
+def _call(method, host, port, path, headers, body, timeout, tls):
+    if isinstance(body, str): body = body.encode("iso-8859-1")
+    h = {k: str(v) for k, v in headers.items()}
+    if body is not None and not any(k.lower() == "content-length" for k in h): h["Content-Length"] = str(len(body))
+    r = _req(method, host, port, path or "/", [(k, v) for k, v in h.items()], body, timeout, tls)
+    if r[0] == "bad": raise BadStatusLine(r[1]) if r[1] else RemoteDisconnected("Remote end closed connection without response")
+    if r[0] == "notls": raise OSError("[SSL: WRONG_VERSION_NUMBER] wrong version number (_ssl.c:1000)")
+    if r[0] == "tls": return (400, "Bad Request", [("Server", "nginx/1.24.0 (Ubuntu)"), ("Content-Type", "text/html")], b"<h1>400 Bad Request</h1>\nThe plain HTTP request was sent to HTTPS port\n")
+    return r
+class HTTPConnection:
+    default_port = 80; _tls = False
+    def __init__(self, host, port=None, timeout=None, **k):
+        if port is None and ":" in host: host, _, port = host.partition(":")
+        self.host = host; self.port = int(port or self.default_port); self.timeout = timeout; self._r = None
+    def connect(self): pass
+    def request(self, method, url, body=None, headers={}, **k): self._r = _call(method, self.host, self.port, url, {"Host": self.host, "Accept-Encoding": "identity", **headers}, body, self.timeout, self._tls)
+    def getresponse(self):
+        if self._r is None: raise HTTPException("Idle")
+        r = HTTPResponse(*self._r); self._r = None; return r
+    def close(self): pass
+class HTTPSConnection(HTTPConnection): default_port = 443; _tls = True
+`;
+P['urllib.error'] = String.raw`
+class URLError(OSError):
+    def __init__(self, reason, filename=None): self.args = reason,; self.reason = reason
+    def __str__(self): return f"<urlopen error {self.reason}>"
+class HTTPError(URLError):
+    def __init__(self, url, code, msg, hdrs, fp): self.code = self.status = code; self.msg = self.reason = msg; self.hdrs = self.headers = hdrs; self.fp = fp; self.filename = self.url = url; self.args = ()
+    def __str__(self): return f"HTTP Error {self.code}: {self.msg}"
+    def __repr__(self): return f"<HTTPError {self.code}: {self.msg!r}>"
+    def read(self, n=-1): return self.fp.read(n)
+    def getcode(self): return self.code
+    def info(self): return self.headers
+    def close(self): pass
+    def __enter__(self): return self
+    def __exit__(self, *a): pass
+`;
+P['urllib.request'] = String.raw`
+from http.client import _call, HTTPResponse as _R
+from urllib.error import URLError, HTTPError
+from urllib.parse import urlsplit as _s, urljoin as _j, quote, unquote, urlencode
+from _tools import trail as _t
+class Request:
+    def __init__(self, url, data=None, headers={}, origin_req_host=None, unverifiable=False, method=None):
+        self.full_url = url; self.data = data; self.headers = {k.capitalize(): v for k, v in headers.items()}; self.method = method; u = _s(url); self.type = u.scheme; self.host = u.netloc; self.selector = (u.path or "/") + ("?" + u.query if u.query else "")
+        if not u.scheme: raise ValueError(f"unknown url type: {url!r}")
+    def add_header(self, k, v): self.headers[k.capitalize()] = v
+    def get_header(self, k, d=None): return self.headers.get(k, d)
+    def has_header(self, k): return k in self.headers
+    def header_items(self): return list(self.headers.items())
+    def get_method(self): return self.method or ("POST" if self.data is not None else "GET")
+    def get_full_url(self): return self.full_url
+_OPEN = [("urllib/request.py", 215, "urlopen", "return opener.open(url, data, timeout)", "opener.open(url, data, timeout)"), ("urllib/request.py", 515, "open", "response = self._open(req, data)", "self._open(req, data)")]
+_FAIL = [("urllib/request.py", 215, "urlopen", "return opener.open(url, data, timeout)", "opener.open(url, data, timeout)"), ("urllib/request.py", 521, "open", "response = meth(req, response)", "meth(req, response)"), ("urllib/request.py", 630, "http_response", "response = self.parent.error("), ("urllib/request.py", 559, "error", "return self._call_chain(*args)", "self._call_chain(*args)"), ("urllib/request.py", 639, "http_error_default", "raise HTTPError(req.full_url, code, msg, hdrs, fp)")]
+def urlopen(url, data=None, timeout=None, *, context=None, **k):
+    r = Request(url) if isinstance(url, str) else url
+    if data is not None: r.data = data
+    if isinstance(r.data, str): raise TypeError("POST data should be bytes, an iterable of bytes, or a file object. It cannot be of type str.")
+    m = r.get_method(); target = r.full_url; body = r.data; n = 0
+    while True:
+        u = _s(target)
+        if u.scheme not in ("http", "https"):
+            raise _t(URLError(f"unknown url type: {u.scheme}"), _OPEN)
+        h = {"Accept-encoding": "identity", "Host": u.netloc, "User-agent": "Python-urllib/3.12", **r.headers}
+        if body is not None: h.setdefault("Content-type", "application/x-www-form-urlencoded")
+        try: s, reason, hs, b = _call(m, u.hostname or "", u.port or (443 if u.scheme == "https" else 80), (u.path or "/") + ("?" + u.query if u.query else ""), h, body, timeout, u.scheme == "https")
+        except OSError as e:
+            if isinstance(e, TimeoutError) and "read" in str(e): raise
+            raise _t(URLError(_t(e, [("urllib/request.py", 1344, "do_open", "h.request(req.get_method(), req.selector, req.data, headers,"), ("http/client.py", 1331, "request", "self._send_request(method, url, body, headers, encode_chunked)"), ("socket.py", 837, "create_connection", "sock.connect(sa)")])), _OPEN + [("urllib/request.py", 1347, "do_open", "raise URLError(err)")])
+        resp = _R(s, reason, hs, b, target); loc = resp.headers.get("Location")
+        if s in (301, 302, 303, 307, 308) and loc and m in ("GET", "HEAD", "POST"):
+            n += 1
+            if n > 10: raise HTTPError(target, s, "The HTTP server returned a redirect error that would lead to an infinite loop.\nThe last 30x error message was:\n" + reason, resp.headers, resp)
+            target = _j(target, loc)
+            if s < 307: body = None; m = "GET" if m == "POST" else m
+            continue
+        if not 200 <= s < 300: raise _t(HTTPError(target, s, reason, resp.headers, resp), _FAIL)
+        return resp
+def urlretrieve(url, filename=None, *a):
+    r = urlopen(url)
+    with open(filename, "wb") as f: f.write(r.read())
+    return filename, r.headers
+def build_opener(*h):
+    class O:
+        addheaders = []
+        def open(self, u, data=None, timeout=None): return urlopen(u, data, timeout)
+    return O()
+`;
+P.requests = String.raw`
+import json as _json, time as _time, datetime as _dt
+from http.client import _call, HTTPException as _HE
+from urllib.parse import urlsplit as _s, urlencode as _q, urljoin as _j, urlunsplit as _u
+from base64 import b64encode as _b
+__version__ = "2.31.0"
+class RequestException(IOError):
+    def __init__(self, *a, response=None, request=None): super().__init__(*a); self.response = response; self.request = request
+class HTTPError(RequestException): pass
+class ConnectionError(RequestException): pass
+class Timeout(RequestException): pass
+class ConnectTimeout(ConnectionError, Timeout): pass
+class ReadTimeout(Timeout): pass
+class TooManyRedirects(RequestException): pass
+class MissingSchema(RequestException, ValueError): pass
+class InvalidSchema(RequestException, ValueError): pass
+class InvalidURL(RequestException, ValueError): pass
+class SSLError(ConnectionError): pass
+class JSONDecodeError(RequestException, _json.JSONDecodeError):
+    def __init__(self, *a): _json.JSONDecodeError.__init__(self, *a)
+for _c in (RequestException, HTTPError, ConnectionError, Timeout, ConnectTimeout, ReadTimeout, TooManyRedirects, MissingSchema, InvalidSchema, InvalidURL, SSLError, JSONDecodeError): _c.__module__ = "requests.exceptions"
+class CaseInsensitiveDict:
+    def __init__(self, items=()): self._d = {k.lower(): (k, v) for k, v in items}
+    def __getitem__(self, k): return self._d[k.lower()][1]
+    def __setitem__(self, k, v): self._d[k.lower()] = (k, v)
+    def get(self, k, d=None): return self._d.get(k.lower(), (k, d))[1]
+    def __contains__(self, k): return k.lower() in self._d
+    def items(self): return list(self._d.values())
+    def keys(self): return [k for k, v in self._d.values()]
+    def values(self): return [v for k, v in self._d.values()]
+    def update(self, o):
+        for k, v in o.items(): self[k] = v
+    def __iter__(self): return iter(self.keys())
+    def __len__(self): return len(self._d)
+    def __repr__(self): return repr(dict(self._d.values()))
+class Response:
+    def __init__(self, status, reason, headers, body, url): self.status_code = status; self.reason = reason; self.headers = CaseInsensitiveDict(headers); self.content = body; self.url = url; self.history = []; self.encoding = "utf-8" if "utf-8" in self.headers.get("Content-Type", "") else "ISO-8859-1" if "text" in self.headers.get("Content-Type", "") else None; self.elapsed = _dt.timedelta(0); self.request = None; self.cookies = {}
+    @property
+    def text(self): return self.content.decode(self.encoding or "utf-8", "replace")
+    @property
+    def ok(self): return self.status_code < 400
+    @property
+    def is_redirect(self): return "location" in self.headers and self.status_code in (301, 302, 303, 307, 308)
+    def json(self, **k):
+        try: return _json.loads(self.text, **k)
+        except _json.JSONDecodeError as e: raise JSONDecodeError(e.msg, e.doc, e.pos)
+    def iter_lines(self): return iter(self.content.splitlines())
+    def iter_content(self, n=1): return iter([self.content[i:i + n] for i in range(0, len(self.content), n)])
+    def raise_for_status(self):
+        if 400 <= self.status_code < 600: raise HTTPError(f"{self.status_code} {'Client' if self.status_code < 500 else 'Server'} Error: {self.reason} for url: {self.url}", response=self)
+    def close(self): pass
+    def __bool__(self): return self.ok
+    def __enter__(self): return self
+    def __exit__(self, *a): pass
+    def __repr__(self): return f"<Response [{self.status_code}]>"
+class Session:
+    def __init__(self): self.headers = CaseInsensitiveDict([("User-Agent", "python-requests/2.31.0"), ("Accept-Encoding", "gzip, deflate"), ("Accept", "*/*"), ("Connection", "keep-alive")]); self.auth = None; self.cookies = {}; self.params = {}; self.verify = True
+    def __enter__(self): return self
+    def __exit__(self, *a): pass
+    def close(self): pass
+    def request(self, method, url, params=None, data=None, headers=None, cookies=None, files=None, auth=None, timeout=None, allow_redirects=True, proxies=None, hooks=None, stream=None, verify=None, cert=None, json=None):
+        u = _s(url)
+        if not u.scheme: raise MissingSchema(f"Invalid URL {url!r}: No scheme supplied. Perhaps you meant https://{url}?")
+        if u.scheme not in ("http", "https"): raise InvalidSchema(f"No connection adapters were found for {url!r}")
+        if not u.hostname: raise InvalidURL(f"Invalid URL {url!r}: No host supplied")
+        q = "&".join(x for x in (u.query, _q(params, doseq=True) if isinstance(params, (dict, list)) else params or "") if x); target = _u((u.scheme, u.netloc, u.path or "/", q, u.fragment)); h = dict(self.headers.items()); h.update(headers or {}); body = None
+        if json is not None: body = _json.dumps(json).encode(); h.setdefault("Content-Type", "application/json")
+        elif data is not None: body = data.encode() if isinstance(data, str) else data if isinstance(data, bytes) else _q(data, doseq=True).encode(); (isinstance(data, (str, bytes)) or h.setdefault("Content-Type", "application/x-www-form-urlencoded"))
+        a = auth or self.auth
+        if a: h["Authorization"] = "Basic " + _b(f"{a[0]}:{a[1]}".encode()).decode()
+        ck = {**self.cookies, **(cookies or {})}
+        if ck: h["Cookie"] = "; ".join(f"{k}={v}" for k, v in ck.items())
+        hist = []; t = timeout[0] if isinstance(timeout, tuple) else timeout; t0 = _time.perf_counter()
+        while True:
+            u = _s(target); port = u.port or (443 if u.scheme == "https" else 80); path = (u.path or "/") + ("?" + u.query if u.query else ""); pool = f"HTTP{'S' if u.scheme == 'https' else ''}ConnectionPool(host={u.hostname!r}, port={port})"; obj = f"<urllib3.connection.HTTP{'S' if u.scheme == 'https' else ''}Connection object at 0x7f1a2c40d0f0>"
+            try: s, reason, hs, b = _call(method, u.hostname, port, path, {"Host": u.netloc, **h}, body, t, u.scheme == "https")
+            except TimeoutError: raise ConnectTimeout(f"{pool}: Max retries exceeded with url: {path} (Caused by ConnectTimeoutError({obj}, 'Connection to {u.hostname} timed out. (connect timeout={t})'))") if path != "/slow" else ReadTimeout(f"{pool}: Read timed out. (read timeout={t})")
+            except _HE as e: raise ConnectionError(("Connection aborted.", e))
+            except OSError as e:
+                w = f"NameResolutionError(\"{obj}: Failed to resolve {u.hostname!r} ({e})\")" if type(e).__name__ == "gaierror" else f"NewConnectionError('{obj}: Failed to establish a new connection: {e}')"
+                raise ConnectionError(f"{pool}: Max retries exceeded with url: {path} (Caused by {w})")
+            r = Response(s, reason, hs, b, target); r.elapsed = _dt.timedelta(seconds=_time.perf_counter() - t0); c = r.headers.get("Set-Cookie")
+            if c: k, _, v = c.split(";")[0].partition("="); self.cookies[k] = v; r.cookies = {k: v}
+            if r.is_redirect and allow_redirects:
+                if len(hist) >= 30: raise TooManyRedirects("Exceeded 30 redirects.")
+                hist.append(r); target = _j(target, r.headers["Location"])
+                if s < 307 and method != "HEAD": method = "GET"; body = None
+                continue
+            r.history = hist; return r
+    def get(self, url, **k): return self.request("GET", url, **k)
+    def post(self, url, data=None, json=None, **k): return self.request("POST", url, data=data, json=json, **k)
+    def put(self, url, data=None, **k): return self.request("PUT", url, data=data, **k)
+    def patch(self, url, data=None, **k): return self.request("PATCH", url, data=data, **k)
+    def delete(self, url, **k): return self.request("DELETE", url, **k)
+    def options(self, url, **k): return self.request("OPTIONS", url, **k)
+    def head(self, url, **k): k.setdefault("allow_redirects", False); return self.request("HEAD", url, **k)
+def request(method, url, **k): return Session().request(method, url, **k)
+def get(url, params=None, **k): return request("GET", url, params=params, **k)
+def post(url, data=None, json=None, **k): return request("POST", url, data=data, json=json, **k)
+def put(url, data=None, **k): return request("PUT", url, data=data, **k)
+def patch(url, data=None, **k): return request("PATCH", url, data=data, **k)
+def delete(url, **k): return request("DELETE", url, **k)
+def head(url, **k): k.setdefault("allow_redirects", False); return request("HEAD", url, **k)
+def options(url, **k): return request("OPTIONS", url, **k)
+class codes: ok = 200; created = 201; not_found = 404; forbidden = 403; unauthorized = 401
+import sys as _sys
+exceptions = type(_sys)("requests.exceptions")
+for _c in (RequestException, HTTPError, ConnectionError, Timeout, ConnectTimeout, ReadTimeout, TooManyRedirects, MissingSchema, InvalidSchema, InvalidURL, SSLError, JSONDecodeError): setattr(exceptions, _c.__name__, _c)
+_sys.modules["requests.exceptions"] = exceptions; __path__ = []
+`;
 export default P;

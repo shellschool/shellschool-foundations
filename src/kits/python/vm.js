@@ -95,7 +95,7 @@ export class VM {
   }
   *buildG(c, a, kw, nw) { const o = yield* this.callG(nw instanceof PyStatic ? nw.f : nw, [c, ...a], kw); if (isa(o, c)) { const i = lookup(typeOf(o), '__init__'); if (i !== undefined && i !== T.object.d.get('__init__')) yield* this.callG(i, [o, ...a], kw); } return o; }
   *primG(c, b, a, kw, init) { // class X(int), class P(tuple)
-    const mine = init instanceof PyFunc; const v = yield* this.callG(b.make, a, mine ? null : kw); const o = this.wrapPrim(c, v); if (mine) yield* this.callG(init, [o, ...a], kw); return o;
+    const mine = init instanceof PyFunc; const v = yield* this.callG(b.make, mine && b.kit ? [] : a, mine ? null : kw); const o = this.wrapPrim(c, v); if (mine) yield* this.callG(init, [o, ...a], kw); return o;
   }
   wrapPrim(c, v) { if (v instanceof PyTuple) { const t = new PyTuple(v.a); t.cls = c; t.d = null; return t; } if (v instanceof PySet) { const s = new PySet(v.fz); s.m = v.m; s.cls = c; return s; } if (v instanceof PyObj) { v.cls = c; return v; } const o = new PyObj(c); o.v = v; return o; }
   // ---------- iteration ----------
