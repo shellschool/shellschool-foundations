@@ -1,0 +1,21 @@
+- id: home
+  title: "There is no place like it"
+  story: "Programmers have doormats that say: there is no place like 127.0.0.1. All 16,777,214 addresses from 127.0.0.1 to 127.255.255.254 lead home, not only the first one. That is a whole /8 network, reserved in the 1980s for talking to yourself."
+  clue: "Use another way home: `ping -c 1` any address between 127.0.0.2 and 127.255.255.254."
+  when: "ping ~ /^127\\.(?!0\\.0\\.1$)/"
+  try: ["ping -c 1 127.42.42.42"]
+  link: ["Localhost", "https://en.wikipedia.org/wiki/Localhost"]
+- id: antirez
+  title: "The demo that ran away"
+  story: "Redis was written in 2009 by Salvatore Sanfilippo from Sicily, because his web statistics were too slow. For years, many servers had it open on the internet without a password. Attackers did not even need a trick: they could simply ask it to write a file for them."
+  clue: "Talk to the cache directly: use `redis-cli` in the container `cache`."
+  when: "tried(/redis-cli/)"
+  try: ["docker exec cache redis-cli ping"]
+  link: ["Redis", "https://en.wikipedia.org/wiki/Redis"]
+- id: blackpearl
+  title: "Knock, knock"
+  story: "Postgres has port 5432, Redis has 6379. Ask your phone keypad about the second one: the author chose the keys for MERZ, after Alessia Merz, a showgirl on Italian television, whose silly sentences had become a word among his friends for clever nonsense."
+  clue: "Look up the port of the cache: ask `docker port`, `grep` or `ss` for `6379`."
+  when: "tried(/6379/)"
+  try: ["docker ps | grep 6379"]
+  link: ["Salvatore Sanfilippo", "https://en.wikipedia.org/wiki/Salvatore_Sanfilippo"]
