@@ -80,8 +80,10 @@ A policy does not repair anything. A program that crashes at the start will cras
 
 ```
 docker update --restart unless-stopped web
-docker update --memory 128m web
+docker update --memory 128m --memory-swap 128m web
 ```
+
+`--memory-swap` is the limit for memory and **swap** together. Swap is space on the disk that is used when the memory is full. With the same number for both, the container gets no swap.
 
 ## Clean up
 | Command | Removes |
@@ -104,7 +106,7 @@ docker update --memory 128m web
 7. `docker logs import`: /data/manifest.csv
 8. `docker logs berths-new`, `docker rm -f berths-new`
 9. `docker update --restart unless-stopped berths`
-10. `docker update --memory 128m berths`
+10. `docker update --memory 128m --memory-swap 128m berths`
 11. `docker stop sleeper`, `docker ps -a`: 137
 12. `docker run --rm python:3.12-slim python --version`
 13. `docker container prune`

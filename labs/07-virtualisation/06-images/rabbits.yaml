@@ -1,0 +1,21 @@
+- id: cryptohub
+  title: "Free images, with a miner inside"
+  story: "In 2017 and 2018, an account called docker123321 published 17 images on Docker Hub, named like Tomcat or MySQL. They were pulled more than 5 million times. Inside, a hidden program mined Monero coins for the attackers, worth about 90,000 dollars."
+  clue: "Search on Docker Hub for a `tomcat` or `mysql`, or try to pull one."
+  when: "typed(/docker search .*(tomcat|mysql|cron)/i) || tried(/docker (pull|run) .*(docker123321|tomcat|mysql)/)"
+  try: ["docker search tomcat"]
+  link: ["The report from 2018", "https://arstechnica.com/information-technology/2018/06/backdoored-images-downloaded-5-million-times-finally-removed-from-docker-hub/"]
+- id: scratch
+  title: "Built on nothing"
+  story: "The smallest base image is called `scratch`, and it contains nothing at all: no shell, no files, zero bytes. You cannot pull it. You can only build on it. The image hello-world does that. It is a single small program, alone in an empty world."
+  clue: "Try to pull the image that is nothing: `scratch`."
+  when: "tried(/docker (pull|run|image pull) .*\\bscratch\\b/)"
+  try: ["docker pull scratch"]
+  link: ["scratch on Docker Hub", "https://hub.docker.com/_/scratch"]
+- id: birthday
+  title: "More images than atoms"
+  story: "A digest has 256 bits. That makes about 10 to the power of 77 possible fingerprints, close to the number of atoms in the visible universe. Nobody has ever found two different files with the same SHA-256. For its older brother SHA-1, it happened in 2017."
+  clue: "Write a whole digest by hand: show images without shortening their IDs."
+  when: "typed(/docker (images|image ls|ps|inspect).*--no-trunc/)"
+  try: ["docker images --no-trunc"]
+  link: ["SHA-2", "https://en.wikipedia.org/wiki/SHA-2"]

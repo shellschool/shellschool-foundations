@@ -70,9 +70,10 @@ Now berths. If the program crashes in the night, or files01 restarts, it should 
 ## memory > Restart policies and limits
 One hungry container can take the memory of all others. So every container should have a limit. berths needs about 15 MB, so 128 is plenty.
 ? It is the same command as before, with another option.
-? `--memory`, or short `-m`. Write the size with an m.
-? `docker update --memory 128m berths`. `docker stats --no-stream` shows the limit.
-! docker update --memory 128m berths
+? `--memory 128m`. The error message then asks for a second option, `--memory-swap`.
+? `docker update --memory 128m --memory-swap 128m berths`. `docker stats --no-stream` shows the limit.
+! docker update --memory 128m --memory-swap 128m berths
+~ cmd /docker update (?!.*swap).*(-m|--memory)/: Read the error. The swap limit has to be set at the same time: add `--memory-swap 128m`.
 ## stubborn > Exit codes
 `docker stop` asks politely with SIGTERM and waits 10 seconds. `sleep` as the first process does not listen, so docker has to use force. A good program closes its files when it is asked, and ends in a moment.
 ? Start it, stop it, and look at `docker ps -a`.
