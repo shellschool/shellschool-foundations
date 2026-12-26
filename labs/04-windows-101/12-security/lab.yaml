@@ -1,0 +1,46 @@
+schema_version: 1
+id: 12-security
+title: Harden this laptop
+summary: The protection is off, updates are missing and the disk can be read by anybody. Make this laptop fit for the outside world.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [windows, defender, updates, bitlocker, execution policy, hardening]
+objectives: [Check and repair the virus protection, Explain what an exclusion does, Encrypt a drive and keep the key, Use execution policies for what they are]
+standards: {mitre_attack: [T1562.001, T1553.005, T1059.001, T1210], nist: [SP 800-123, SP 800-111], cwe: [CWE-311]}
+lesson: lesson.md
+desktop:
+  machine: win
+  term: psadmin
+  apps: [psadmin, powershell, winsec, files, editor, guide]
+  open: [winsec]
+  smb1: true
+  defender: {rt: false, tamper: false, exc: ['C:\Users\Public'], sig: 23, ver: 1.417.90.0}
+  updates:
+    - {id: KB5046740, title: Cumulative update for Windows 11, about: "Closes 72 weaknesses. Two of them are being used by attackers.", kind: Security Update}
+    - {id: KB890830, title: Malicious Software Removal Tool, about: "Monthly check for common malware.", kind: Update}
+  files:
+    - {path: 'C:\Users\Public\Music\free-codec.exe', exe: 49, strings: ["SHELLSCHOOL-TEST-THREAT:Trojan:Win32/LabCodec.A", "harmless lab sample"], age: 12}
+    - {path: 'C:\Users\mira\Documents\hello.ps1', content: "Write-Output \"Hello from a script on $env:COMPUTERNAME\"\n", age: 3}
+    - {path: 'C:\Users\mira\Downloads\tide-report.ps1', content: "# Shows the next tides. Written by Priya, ask her before you change it.\n$t = '06:12 high', '12:25 low', '18:40 high'\n$t | ForEach-Object { \"Tide: $_\" }\n", zone: "https://intranet.harbourline.lab/tools/tide-report.ps1", age: 1}
+checks:
+  - {id: stat, title: "Is the real-time protection of Defender switched on?", type: answer_submitted, prompt: Yes or no, accept: ["no", "false", "off"], verify: "[psadmin] (Get-MpComputerStatus).RealTimeProtectionEnabled"}
+  - {id: on, title: "Switch it on", type: simulated_state, condition: rtp(on)}
+  - {id: exc, title: "Defender does not look into one folder. Which one?", type: answer_submitted, prompt: Folder, accept: ['C:\Users\Public', 'C:\Users\Public\'], verify: "[psadmin] (Get-MpPreference).ExclusionPath"}
+  - {id: rex, title: "Remove this exclusion", type: simulated_state, condition: noexc()}
+  - {id: sig, title: "The virus patterns are 23 days old. Fetch new ones", type: simulated_state, condition: sigfresh()}
+  - {id: scan, title: "Scan the computer. What is the threat called that Defender finds?", type: answer_submitted, prompt: Name, accept: ["trojan:win32/labcodec.a", "labcodec.a", labcodec], verify: ["[psadmin] Remove-MpPreference -ExclusionPath C:\\Users\\Public", "[psadmin] Start-MpScan", "[psadmin] (Get-MpThreat).ThreatName"]}
+  - {id: upd, title: "Install the updates that are waiting", detail: "In the window **Windows Security**, under Windows Update.", type: simulated_state, condition: updated_()}
+  - {id: smb, title: "The old protocol SMB 1 is still on. Switch it off", type: simulated_state, condition: smb1off()}
+  - {id: bit, title: "This laptop travels a lot. Encrypt drive C:", type: simulated_state, condition: encrypted(C)}
+  - {id: pol, title: "Run `C:\\Users\\mira\\Documents\\hello.ps1` in the normal window. Which error comes?", detail: "The last line of the error.", type: answer_submitted, prompt: FullyQualifiedErrorId, accept: [unauthorizedaccess, unauthorized access]}
+  - {id: rs, title: "Allow your own scripts, for your account only: `RemoteSigned`", type: simulated_state, condition: "expol(CurrentUser, RemoteSigned)"}
+  - {id: unb, title: "`tide-report.ps1` in Downloads is still blocked. Read it first, then unblock it and run it", type: simulated_state, condition: "read(/C/Users/mira/Downloads/tide-report.ps1) && nostream(C:\\Users\\mira\\Downloads\\tide-report.ps1, Zone.Identifier) && script == /C/Users/mira/Downloads/tide-report.ps1"}
+  - {id: lock, title: "Let the screen saver ask for the password: set `ScreenSaverIsSecure` to 1", detail: "Key: `HKCU:\\Control Panel\\Desktop`, in the normal window.", type: simulated_state, condition: "reg(HKCU\\Control Panel\\Desktop, ScreenSaverIsSecure, 1)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Is the execution policy a protection against attackers?", options: ["Yes, nothing runs without permission", "No. It prevents accidents, but anybody can go around it with one option", "Only with administrator rights", "Yes, if it is set to Restricted"], correct: 1, explanation: "`powershell -ExecutionPolicy Bypass` is enough. The makers themselves call it a safety feature, not a security boundary."}
+  - {id: q2, prompt: "What does BitLocker protect against?", options: ["Viruses", "Phishing", "Somebody who has the laptop or the disk in the hand", "Wrong passwords"], correct: 2, explanation: "While Windows is running and you are signed in, the files are readable. Encryption helps when the device is lost or stolen."}
+  - {id: q3, prompt: "Where should the BitLocker recovery key be?", options: ["In a file on the same drive", "On a note under the laptop", "Nowhere", "In another safe place, for example in the directory of the company or printed in a safe"], correct: 3, explanation: "Without the key, the data are lost after a change of the hardware. With the key on the laptop, the encryption is worthless."}
+  - {id: q4, prompt: "Why do attackers add exclusions to Defender?", options: ["To make the computer faster", "So that their files in that folder are not checked", "To install updates", "By mistake"], correct: 1, explanation: "It is quieter than switching the protection off. Event 5007 in the Defender log shows such changes."}
+  - {id: q5, prompt: "Why should SMB 1 be off?", options: ["It is old, not encrypted, and worms like WannaCry spread through a hole in it", "It uses too much paper", "It is only for Linux", "It needs a licence"], correct: 0, explanation: "SMB 1 is from the 1980s. New Windows versions no longer install it by default."}

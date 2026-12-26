@@ -1,0 +1,63 @@
+schema_version: 1
+id: 08-permissions
+title: NTFS permissions and shares
+summary: Decide who may read, change and share a folder, repair one that nobody can open, and close a hole that would hand over the computer.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [windows, ntfs, acl, smb, shares]
+objectives: [Read an access control list, Give and take rights with icacls, Combine share and NTFS permissions, Find a file that everyone can change but the system runs]
+standards: {mitre_attack: [T1222.001, T1135, T1574, T1039], cwe: [CWE-276, CWE-732], nist: [SP 800-53 AC-6]}
+lesson: lesson.md
+desktop:
+  machine: win
+  term: psadmin
+  apps: [psadmin, powershell, files, usersapp, guide]
+  open: [powershell]
+  users:
+    lena: {full: Lena Brandt, pw: Tide-Table-2026, last: 1d}
+    omar: {full: Omar Haddad, pw: Night-Shift-2026, last: 1d}
+  groups:
+    Planning: {desc: Plans the berths, members: [lena, omar]}
+  files:
+    - {path: 'C:\Data', dir: true, age: 200}
+    - {path: 'C:\Data\Payroll', dir: true, age: 200}
+    - {path: 'C:\Data\Payroll\salaries-2026.csv', content: "Name,Euro per month\nMira Okafor,(removed)\nOmar Haddad,(removed)\n", age: 20}
+    - {path: 'C:\Data\Payroll\bonus.txt', content: "Bonus list. Not for everybody.\n", age: 20}
+    - {path: 'C:\Data\Timetables', dir: true, age: 200}
+    - {path: 'C:\Data\Timetables\november.txt', content: "MV Solveig 06:10\nMV Aurelia 13:45\n", age: 18}
+    - {path: 'C:\Data\Plans', dir: true, age: 100, acl: ['admins:F', 'system:F', 'Planning:M']}
+    - {path: 'C:\Data\Plans\new-berth.txt', content: "Berth 5 will be 220 metres long.\n", age: 40, acl: ['-omar:R', 'admins:F', 'system:F', 'Planning:M']}
+    - {path: 'C:\Data\Archive', dir: true, age: 900, owner: marcus, acl: ['marcus:F']}
+    - {path: 'C:\Data\Archive\contracts-2019.txt', content: "Contracts of 2019\nCrane 3: Lantern Systems, until 2027\n", age: 900, owner: marcus, acl: ['marcus:F']}
+    - {path: 'C:\Data\Scans', dir: true, age: 60, acl: ['admins:F', 'system:F', 'users:RX']}
+    - {path: 'C:\Tools', dir: true, age: 150, acl: ['admins:F', 'system:F', 'users:RX']}
+    - {path: 'C:\Tools\backup.cmd', content: "@echo off\nrobocopy C:\\Data D:\\Backup /mir\n", age: 150, acl: ['everyone:M', 'admins:F', 'system:F', 'users:RX']}
+    - {path: 'C:\Tools\cleanup.cmd', content: "@echo off\ndel /q C:\\Windows\\Temp\\*.tmp\n", age: 150}
+    - {path: 'C:\Tools\readme.txt', content: "Both scripts run every night as SYSTEM.\nops@harbourline.lab\n", age: 150}
+  shares:
+    - {name: Scans, path: 'C:\Data\Scans', desc: From the scanner, acl: [[Everyone, Allow, Full]]}
+  tasks:
+    - {name: Nightly backup, exe: 'C:\Tools\backup.cmd', user: SYSTEM, level: Highest, trig: [{type: Daily, at: "01:30"}], author: Harbourline IT}
+checks:
+  - {id: read, title: "Open `C:\\Data\\Payroll\\bonus.txt` in the normal window. Should everybody be able to?", type: simulated_state, condition: "read(/C/Data/Payroll/bonus.txt)"}
+  - {id: who, title: "Look at the permissions of `C:\\Data\\Payroll`. Which right does the group `Users` have?", detail: "`icacls` shows it in brackets at the end.", type: answer_submitted, prompt: Letters, accept: [rx, "(rx)", readandexecute, read and execute, "(i)(oi)(ci)(rx)"], verify: "[psadmin] ((icacls C:\\Data\\Payroll | Select-String 'BUILTIN.Users') -replace '.*\\((\\w+)\\)\\s*$','$1')"}
+  - {id: inh, title: "The rights come from the folder above. What letter marks an inherited entry?", type: answer_submitted, prompt: Letter, accept: [i, "(i)"]}
+  - {id: grp, title: "Make a group `Payroll`, and put `priya` into it", type: simulated_state, condition: "lgroup(Payroll) && lmember(Payroll, priya)"}
+  - {id: cut, title: "Cut `C:\\Data\\Payroll` off from the folder above, and keep the current entries for now", type: simulated_state, condition: "noinherit(C:\\Data\\Payroll)"}
+  - {id: give, title: "Let the group `Payroll` change files there, and take the rights of `Users` and `Authenticated Users` away", type: simulated_state, condition: "can(C:\\Data\\Payroll\\bonus.txt, priya, M) && noace(C:\\Data\\Payroll, Users) && noace(C:\\Data\\Payroll, Authenticated Users)"}
+  - {id: test, title: "Test it: try to read `bonus.txt` again in the normal window", type: simulated_state, condition: "pserror ~ /Unauthorized/ && noace(C:\\Data\\Payroll, Users)"}
+  - {id: deny, title: "Omar is in the group `Planning` like Lena, but cannot open `C:\\Data\\Plans\\new-berth.txt`. Which kind of entry stops him?", type: answer_submitted, prompt: One word, accept: [deny, a deny entry, "(deny)"], verify: "[psadmin] ((Get-Acl C:\\Data\\Plans\\new-berth.txt).Access | Where-Object IdentityReference -like '*omar').AccessControlType"}
+  - {id: own, title: "Nobody can open `C:\\Data\\Archive`, not even you. Become its owner, then give yourself the right to read", detail: "Do it with everything inside: `/r` and `/t`.", type: simulated_state, condition: "read(/C/Data/Archive/contracts-2019.txt)"}
+  - {id: hidden, title: "List the shares. What is the hidden share for the whole drive C: called?", type: answer_submitted, prompt: Share, accept: ["c$"], verify: "[psadmin] (Get-SmbShare | Where-Object Path -eq 'C:\\').Name"}
+  - {id: eff, title: "The share `Scans` gives `Everyone` full rights. The folder gives `Users` read. What can Omar really do over the network?", type: answer_submitted, prompt: One word, accept: [read, only read, read only, lesen]}
+  - {id: share, title: "Share `C:\\Data\\Timetables` as `Timetables`, so that `Users` can read it", type: simulated_state, condition: "shareacc(Timetables, Users, Read) && noshareacc(Timetables, Everyone)"}
+  - {id: hole, title: "Two scripts in `C:\\Tools` run every night as SYSTEM. Everyone may change one of them. Which one?", type: answer_submitted, prompt: File, accept: [backup.cmd, 'C:\Tools\backup.cmd'], verify: "[psadmin] (Get-ChildItem C:\\Tools\\*.cmd | Where-Object { (Get-Acl $_.FullName).Access.IdentityReference -contains 'Everyone' }).Name"}
+  - {id: close, title: "Close this hole", type: simulated_state, condition: "noace(C:\\Tools\\backup.cmd, Everyone) && can(C:\\Tools\\backup.cmd, SYSTEM, RX)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A person has Allow from one group and Deny from another. What wins?", options: ["Allow", "Deny", "The older one", "Windows asks"], correct: 1, explanation: "Deny entries are checked first. Use them rarely, because they are easily forgotten. It is better not to allow in the first place."}
+  - {id: q2, prompt: "The share says Change, the folder says Read. What can people do over the network?", options: ["Change", "Nothing", "Read", "Full control"], correct: 2, explanation: "Both are checked, and the stricter one decides. On the computer itself, only the NTFS permissions count."}
+  - {id: q3, prompt: "Why is it dangerous when everyone can change a script that SYSTEM runs?", options: ["Anybody can write commands into it, and they run with full rights", "The script gets slower", "It cannot be deleted", "It is not dangerous"], correct: 0, explanation: "One line in the script, and one night later the attacker is SYSTEM. Such files are among the first things a tester looks for."}
+  - {id: q4, prompt: "What does `(OI)(CI)` mean in an entry?", options: ["Only for the owner", "It is forbidden", "It is only for programs", "Files and folders below get the same right"], correct: 3, explanation: "Object Inherit and Container Inherit. Without them, the right holds only for this one folder."}
+  - {id: q5, prompt: "What does the `$` at the end of a share name do?", options: ["It costs money", "The share does not appear in lists on the network", "It is encrypted", "It is read-only"], correct: 1, explanation: "Hidden is not protected. Whoever knows the name and is an administrator can open `C$`."}

@@ -3327,9 +3327,6 @@ ${" ".repeat(26)}` : `  ${f}`.padEnd(26)) + d + "\n").join(""));
 }
 
 export {
-  CATS,
-  readMan,
-  MAN,
   FSErr,
   toBytes,
   normalize,
@@ -3349,6 +3346,9 @@ export {
   opts,
   BUILTINS,
   complete,
+  CATS,
+  readMan,
+  MAN,
   PERF,
   C,
   cmds,
