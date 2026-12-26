@@ -1,0 +1,41 @@
+schema_version: 1
+id: 10-processes-and-jobs
+title: Processes and jobs
+summary: See what is running, stop what should not be, and keep long jobs alive after you leave.
+track: core
+difficulty: intermediate
+estimated_minutes: 25
+tags: [linux, processes, signals, jobs]
+objectives: [Read ps and top, Stop processes with the right signal, Run jobs in the background]
+standards: {mitre_attack: [T1057, T1496]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  apps: [terminal, taskmgr, guide]
+  open: [terminal]
+  procs:
+    - {pid: 3301, user: marcus, name: reindex, cmd: "/opt/tools/reindex --all --forever", cpu: 96.4, mem: 6.1, rss: 244120, vsz: 512000, stat: R, time: "211:07", start: "Nov17", stubborn: true}
+    - {pid: 3410, user: learner, name: oldsync, cmd: "/home/learner/bin/oldsync --depot north", start: "Nov12", rss: 5100}
+    - {pid: 3411, user: learner, name: oldsync, cmd: "/home/learner/bin/oldsync --depot south", start: "Nov12", rss: 5100}
+    - {pid: 3412, user: learner, name: oldsync, cmd: "/home/learner/bin/oldsync --depot east", start: "Nov12", rss: 5100}
+checks:
+  - {id: ps, title: "What is the process ID of the nginx master process?", detail: "`ps aux | grep nginx`", type: answer_submitted, prompt: PID, accept: ["934"], verify: "ps aux | grep '[n]ginx: master' | awk '{print $2}'"}
+  - {id: tree, title: Draw the tree of processes, detail: "`pstree`", type: simulated_state, condition: "ran(pstree) || typed(/^ps .*(f|--forest)/)"}
+  - {id: top, title: "Something is using almost a whole CPU core. What is it called?", detail: "Open `top`. Leave with `q`.", type: answer_submitted, prompt: Process name, accept: [reindex, "/opt/tools/reindex"], verify: "ps aux --sort=-%cpu | awk 'NR==2{print $11}'"}
+  - {id: who, title: Which user started it?, type: answer_submitted, prompt: User, accept: [marcus]}
+  - {id: kill9, title: "Stop it. A polite request will not be enough", detail: "It belongs to somebody else, so use `sudo`. Try `kill` first, then `kill -9`.", type: simulated_state, condition: noproc(reindex)}
+  - {id: pkill, title: "Three copies of `oldsync` are left over from last week. Stop all of them with one command", detail: "`pkill` or `killall` works by name.", type: simulated_state, condition: "noproc(oldsync) && typed(/^(pkill|killall) /)"}
+  - {id: bg, title: "Start `sleep 300` in the background, then list your jobs", detail: "`&` at the end, then `jobs`.", type: simulated_state, condition: job-bg && ran(jobs)}
+  - {id: stop, title: "Start `sleep 200` normally, pause it with Ctrl+Z, and let it continue in the background", detail: "`bg` continues the last paused job.", type: simulated_state, condition: ctrlz && ran(bg)}
+  - {id: fg, title: "Bring a job back with `fg` and end it with Ctrl+C", type: simulated_state, condition: "tried(/^fg/) && ctrlc"}
+  - {id: nohup, title: "Start `sleep 500` so that it survives when you log out", detail: "`nohup command &`", type: simulated_state, condition: "typed(/^nohup .*&\\s*$/)"}
+  - {id: nice, title: "Run something with a lower priority", detail: "`nice -n 10 command`", type: simulated_state, condition: ran(nice) || ran(renice)}
+flags: []
+hints:
+  - {unlocks_after_seconds: 40, cost_points: 5, text: "In `top`, the busiest process is at the top. `ps aux --sort=-%cpu | head` shows the same list once."}
+  - {unlocks_after_seconds: 100, cost_points: 5, text: "`sudo kill -9 3301`. The signal 9 cannot be ignored. `pkill oldsync` stops all three."}
+  - {unlocks_after_seconds: 170, cost_points: 10, text: "Type `sleep 200`, press Ctrl+Z, type `bg`. Then `fg` and Ctrl+C. Then `nohup sleep 500 &` and `nice -n 10 ls`."}
+quiz:
+  - {id: q1, prompt: "Why try `kill` before `kill -9`?", options: [It is shorter, Signal 15 lets the program save and clean up. Signal 9 does not, Signal 9 needs root, There is no difference], correct: 1, explanation: Signal 9 is handled by the kernel. The program never gets a chance to react.}
+  - {id: q2, prompt: What does a load average of 4.0 mean on a computer with 4 cores?, options: [It is broken, On average all cores are busy and nothing is waiting, It is 4% busy, Four users are logged in], correct: 1, explanation: Compare the load with the number of cores. More than that means things are waiting.}
+  - {id: q3, prompt: You close an SSH window while a long copy is running. What happens without nohup?, options: [It continues, It gets a hangup signal and usually stops, It pauses, It restarts], correct: 1, explanation: "`nohup`, `tmux` and services exist for this."}

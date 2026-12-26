@@ -1,0 +1,44 @@
+schema_version: 1
+id: 10-the-slow-laptop
+title: "Case file: the slow laptop"
+summary: Mira's laptop is hot, loud and slow. Use everything you have learned to find out why.
+track: core
+difficulty: intermediate
+estimated_minutes: 35
+tags: [incident-response, malware, capstone]
+objectives: [Run a small investigation from start to finish, Remove malware so it does not come back, Write a clear report]
+standards: {mitre_attack: [T1496, T1036.005, T1547.001, T1204.002, T1059.001], nist: [SP 800-61]}
+lesson: lesson.md
+desktop: {machine: ws, world: {infected: true}, apps: [taskmgr, files, hex, trace, report, editor], open: [taskmgr], notify: {title: "Ticket 2291: laptop very slow", body: "From Mira: the fan has been screaming since I opened an invoice this morning. Can you look?"}}
+report:
+  title: Incident report, ticket 2291
+  intro: Fill in what you found. Every answer is somewhere on this computer.
+  fields:
+    - {label: Name of the malicious process, accept: ["svch0st.exe", "svch0st"], wrong: "Look very closely at the letters. System names use the letter o."}
+    - {label: Process that started it, accept: ["powershell.exe", "powershell"], wrong: Open its details and read Started by.}
+    - {label: Document program at the top of that chain, accept: ["docwriter.exe", "docwriter"], wrong: Now open the details of the parent.}
+    - {label: Folder it runs from, help: The last folder name is enough., accept: ["Updater", "/roaming\\\\updater\\\\?$/"], wrong: Use Open file location.}
+    - {label: Server it talks to, help: Look inside the program or beside it., accept: ["203.0.113.50", "203.0.113.50:3333", "/203\\.0\\.113\\.50/"], wrong: "There is a config file in the same folder. The Hex Viewer also shows it."}
+    - {label: How it survives a restart, options: [A scheduled task, A start-up entry called System Updater, A changed boot order, It does not], accept: [A start-up entry called System Updater], wrong: Check the third tab in Task Manager.}
+    - {label: What it was doing, options: [Encrypting files for ransom, Mining cryptocurrency, Sending spam, Updating the system], accept: [Mining cryptocurrency], wrong: "Think about pool, user=wallet and threads in its data. And a CPU at 80%."}
+  success: Clear, complete and backed by evidence. Mira gets her laptop back.
+  flag: "SHELLSCHOOL{case_closed_ws07}"
+checks:
+  - {id: sort, title: Find the process using the most CPU, detail: Sort by the CPU column., type: simulated_state, condition: tm.sorted}
+  - {id: name, title: "Open its details. Check the name, the path and the publisher", type: simulated_state, condition: "tm.props:svch0st.exe"}
+  - {id: hexd, title: Look inside the program with the Hex Viewer, detail: "Open its folder, then right-click the file.", type: simulated_state, condition: hex.open == svch0st.exe}
+  - {id: flag1, title: Find the flag in its data, type: flag_submitted, flag_id: flag-1}
+  - {id: stop, title: "Stop it, and make sure it stays stopped", detail: "If you only end the process, something starts it again.", type: simulated_state, condition: noproc(svch0st.exe) && noproc(powershell.exe)}
+  - {id: su, title: Remove the way it starts with the computer, type: simulated_state, condition: "startup.off:System Updater == true"}
+  - {id: rm, title: Delete the program, type: simulated_state, condition: gone(/C/Users/mira/AppData/Roaming/Updater/svch0st.exe)}
+  - {id: rep, title: Submit the incident report, type: simulated_state, condition: report.ok}
+flags:
+  - {id: flag-1, value: "SHELLSCHOOL{one_zero_too_many}", points: 100, awarded_for: Reading the configuration inside a coin miner}
+hints:
+  - {unlocks_after_seconds: 60, cost_points: 5, text: "svch0st.exe is spelled with a zero. The real one has an o, and lives in System32."}
+  - {unlocks_after_seconds: 120, cost_points: 5, text: "Right-click the process and choose Open file location. There you can open the program in the Hex Viewer and search for SHELLSCHOOL."}
+  - {unlocks_after_seconds: 200, cost_points: 10, text: "A hidden powershell.exe restarts it. End powershell.exe with End process tree, then both are gone. Turn off System Updater on the Start-up apps tab, and delete the file from its folder."}
+quiz:
+  - {id: q1, prompt: Why was ending the process not enough?, options: [Task Manager was broken, "Its parent was watching and started it again", It was a system process, The CPU was too fast], correct: 1, explanation: Stop the parent first or end the whole tree. Then remove what starts it at sign-in.}
+  - {id: q2, prompt: What would you do before cleaning a real machine?, options: [Restart it straight away, "Take it off the network and keep evidence such as memory, disk and logs", Delete the user, Nothing], correct: 1, explanation: Restarting and deleting destroy evidence. Contain first and collect and then clean.}
+  - {id: q3, prompt: How did it most likely get in?, options: [Through the fan, Mira opened a fake invoice that ran a hidden command, A cosmic ray, Through the keyboard], correct: 1, explanation: "Document, then shell, then malware. It is one of the most common chains there is."}

@@ -1,0 +1,30 @@
+schema_version: 1
+id: 05-memory-and-addresses
+title: Memory, addresses and a famous bug
+summary: Read raw memory, translate an address by hand, and become admin by typing too much.
+track: core
+difficulty: intermediate
+estimated_minutes: 25
+tags: [memory, virtual-memory, paging, buffer-overflow]
+objectives: [Read variables from raw memory, Translate a virtual address with a page table, Explain and fix a buffer overflow]
+standards: {cwe: [CWE-121, CWE-120, CWE-242], mitre_attack: [T1203]}
+lesson: lesson.md
+desktop: {machine: ws, apps: [memory, bits], open: [memory]}
+checks:
+  - {id: name, title: Find the variable called score in raw memory, detail: Click its bytes., type: simulated_state, condition: mem.var == score}
+  - {id: score, title: What number is stored there?, detail: Little-endian. The Byte Workbench can help., type: answer_submitted, prompt: Score, accept: ["1337", "1,337"]}
+  - {id: page, title: "Find the page table row for the address 0x00403A10", type: simulated_state, condition: mem.row}
+  - {id: phys, title: Work out the physical address, type: simulated_state, condition: mem.translated}
+  - {id: over, title: Sign in as admin without a password, detail: "The program never checks how long your name is.", type: simulated_state, condition: mem.overflow}
+  - {id: crash, title: Type an even longer name and crash the program, type: simulated_state, condition: mem.crash}
+  - {id: safe, title: Switch to the safe version and show that the same trick fails, detail: Use a name of more than 16 letters., type: simulated_state, condition: mem.fixed}
+flags: []
+hints:
+  - {unlocks_after_seconds: 40, cost_points: 5, text: "39 05 00 00 read from right to left is 00 00 05 39, or 0x0539."}
+  - {unlocks_after_seconds: 90, cost_points: 5, text: "The last three hex digits are the offset, A10. The rest is the page, 00403. Look that up and glue the offset back on: 0x001F2 and A10."}
+  - {unlocks_after_seconds: 150, cost_points: 10, text: "The name has room for 16 bytes. Type exactly 17 to 20 letters and press Sign in. With more than 20 you also overwrite the return address, and the program crashes."}
+quiz:
+  - {id: q1, prompt: What makes a buffer overflow possible?, options: [Too little RAM, Copying data without checking that it fits, A slow CPU, Using hexadecimal], correct: 1, explanation: The extra bytes do not vanish. They land on whatever is next in memory.}
+  - {id: q2, prompt: Two programs both use the address 0x00403000. What happens?, options: [They overwrite each other, Each has its own page table so they reach different places in RAM, The computer stops, The second one waits], correct: 1, explanation: Virtual memory keeps programs apart. It is one of the most important protections in the system.}
+  - {id: q3, prompt: What is a page fault?, options: [A printing error, The page is not in RAM right now so the kernel steps in, A virus, A broken memory stick], correct: 1, explanation: The kernel loads the page and the program carries on. If the page is not allowed at all the program is stopped.}
+  - {id: q4, prompt: Why do attackers aim for the return address?, options: [It holds the password, It decides where the CPU goes next, It is the biggest value, It is easy to read], correct: 1, explanation: Control the return address and you control what the program runs next.}

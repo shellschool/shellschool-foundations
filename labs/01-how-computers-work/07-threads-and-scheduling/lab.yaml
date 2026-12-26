@@ -1,0 +1,30 @@
+schema_version: 1
+id: 07-threads-and-scheduling
+title: Threads, scheduling and races
+summary: Be the scheduler, spread work over cores, and lose money to a race condition.
+track: core
+difficulty: intermediate
+estimated_minutes: 20
+tags: [threads, scheduler, race-condition, locks]
+objectives: [Compare scheduling rules, Explain why more cores do not always help, Spot and fix a race condition]
+standards: {cwe: [CWE-362, CWE-367]}
+lesson: lesson.md
+desktop: {machine: ws, apps: [sched], open: [sched]}
+checks:
+  - {id: fcfs, title: Run the processes first come first served, type: simulated_state, condition: sched.fcfs}
+  - {id: wait, title: How long did the mouse click wait before it ran?, type: answer_submitted, prompt: Milliseconds, accept: ["22", "22 ms", "22ms"]}
+  - {id: rr, title: Use round robin so that the click starts within 4 ms, type: simulated_state, condition: sched.snappy}
+  - {id: q1, title: Set the time slice to 1 ms. How many context switches does it take?, type: answer_submitted, prompt: Context switches, accept: ["21"]}
+  - {id: bal, title: Spread the seven threads so no core is above 100%, detail: Second tab. Drag them between cores., type: simulated_state, condition: sched.balanced}
+  - {id: lost, title: Run two threads without a lock and lose some deposits, detail: Third tab., type: simulated_state, condition: race.lost}
+  - {id: lock, title: Turn on the lock and get exactly 2000, type: simulated_state, condition: race.locked}
+flags: []
+hints:
+  - {unlocks_after_seconds: 30, cost_points: 5, text: "Choose a rule and press Run. The table under the chart shows how long each process waited."}
+  - {unlocks_after_seconds: 80, cost_points: 5, text: "A shorter time slice makes the click start sooner, but causes more switching."}
+  - {unlocks_after_seconds: 130, cost_points: 10, text: "One way to balance: video encode alone, page layout with network, physics with audio, search index with spell check."}
+quiz:
+  - {id: q1, prompt: What is a context switch?, options: [Changing the wallpaper, Saving one thread and loading another so the core can run it, Restarting the computer, Moving to a new network], correct: 1, explanation: Each switch costs a little time in which no real work is done.}
+  - {id: q2, prompt: Why did deposits go missing without a lock?, options: [The bank stole them, Both threads read the same old balance and one overwrote the other, The CPU made a mistake, The number was too big], correct: 1, explanation: Read then change then write is three steps. If another thread gets in between them an update is lost.}
+  - {id: q3, prompt: A web shop checks your balance and then takes the money. You send two orders at the same moment. What might happen?, options: [Nothing, Both checks pass before either payment is taken, The shop closes, One order is always refused], correct: 1, explanation: This is a real attack. It is called a race condition or time of check to time of use.}
+  - {id: q4, prompt: Two threads each hold a lock the other one needs. What is that called?, options: [Balance, Deadlock, Cache miss, Overflow], correct: 1, explanation: Both wait forever. Programs avoid it by always taking locks in the same order.}

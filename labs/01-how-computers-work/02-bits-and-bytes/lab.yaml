@@ -1,0 +1,31 @@
+schema_version: 1
+id: 02-bits-and-bytes
+title: Read raw bytes
+summary: Flip bits, read hex, and catch a program pretending to be a PDF.
+track: core
+difficulty: beginner
+estimated_minutes: 25
+tags: [binary, hex, ascii, file-signatures]
+objectives: [Convert between binary decimal hex and text, Read a hex dump, Identify a file by its signature instead of its name]
+standards: {mitre_attack: [T1036.008, T1204.002], nist: [SP 800-86]}
+lesson: lesson.md
+desktop: {machine: ws, apps: [bits, hex, files, editor], open: [bits]}
+checks:
+  - {id: s, title: Use the switches to make the letter S, detail: "In ASCII, S is number 83.", type: simulated_state, condition: bits.value == 83 && bits.flips >= 1}
+  - {id: max, title: Find the biggest number one byte can hold, detail: Turn every switch on., type: answer_submitted, prompt: Biggest value, accept: ["255"]}
+  - {id: hexq, title: Work out what hex 2F is in decimal, detail: "Check it in the Byte Workbench.", type: answer_submitted, prompt: 2F in decimal, accept: ["47"]}
+  - {id: pdf, title: "Open the crane manual in the Hex Viewer and select its first 4 bytes", detail: Drag across the bytes. The file is in Downloads., type: simulated_state, condition: "hex.head:manual-berth-crane.pdf"}
+  - {id: fake, title: One file in Downloads is a program in disguise. Mark it as suspicious, detail: Compare the first bytes with the signature table. Mark only that one., type: simulated_state, condition: hex.flagged == invoice-4471.pdf}
+  - {id: flag, title: Find the flag hidden inside that file, detail: "It starts with SHELLSCHOOL. The Find box searches text.", type: flag_submitted, flag_id: flag-1}
+  - {id: le, title: "Read a number stored backwards: what is 39 05 as a little-endian number?", detail: The smallest byte comes first. Swap the bytes and convert., type: answer_submitted, prompt: Decimal value, accept: ["1337", "1,337"]}
+flags:
+  - {id: flag-1, value: "SHELLSCHOOL{names_lie_bytes_dont}", points: 100, awarded_for: Reading the strings inside a disguised program}
+hints:
+  - {unlocks_after_seconds: 40, cost_points: 5, text: "83 is 64 + 16 + 2 + 1. Turn on exactly those four switches."}
+  - {unlocks_after_seconds: 90, cost_points: 5, text: "A real PDF starts with 25 50 44 46, which reads as %PDF. A Windows program starts with 4D 5A, which reads as MZ."}
+  - {unlocks_after_seconds: 150, cost_points: 10, text: "Open invoice-4471.pdf. It starts with MZ. Press Mark as suspicious, then type SHELLSCHOOL in the Find box and press Enter."}
+quiz:
+  - {id: q1, prompt: Why do people write bytes in hexadecimal?, options: [It uses less memory, Two hex digits always match exactly one byte, Computers think in base 16, It is encrypted], correct: 1, explanation: "One hex digit stands for four bits, so every byte is exactly two digits."}
+  - {id: q2, prompt: A file is called holiday.jpg and starts with 4D 5A. What is it?, options: [A JPEG with a rare header, A Windows program with a misleading name, A broken picture, A ZIP archive], correct: 1, explanation: The name is only a label. The first bytes show what the file really is.}
+  - {id: q3, prompt: "What is binary 0100 0001 in hex?", options: ["41", "14", "65", "81"], correct: 0, explanation: "0100 is 4 and 0001 is 1, so 41. It is also the letter A."}
+  - {id: q4, prompt: Is text written in Base64 or hex protected from readers?, options: ["Yes, both are encryption", "No, anyone can turn it back", "Only hex is", "Only Base64 is"], correct: 1, explanation: Encoding changes how data looks. Encryption needs a key.}

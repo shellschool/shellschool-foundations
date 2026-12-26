@@ -1,0 +1,40 @@
+schema_version: 1
+id: 04-reading-files
+title: Read anything
+summary: Peek at huge logs without drowning in them, compare two versions, and read what is hidden in a program.
+track: core
+difficulty: beginner
+estimated_minutes: 25
+tags: [linux, logs, less, diff, strings]
+objectives: [Pick the right command for the size of the file, Search inside a pager, Compare files and look inside binary ones]
+standards: {mitre_attack: [T1005, T1027], nist: [SP 800-92]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  apps: [terminal, files, editor, guide]
+  open: [terminal]
+  files:
+    - {path: /home/learner/configs/sshd-monday.conf, content: "Port 22\nLoginGraceTime 2m\nPermitRootLogin no\nMaxAuthTries 6\nPubkeyAuthentication yes\nPasswordAuthentication yes\nX11Forwarding no\nPrintMotd no\n", age: 2}
+    - {path: /home/learner/configs/sshd-tuesday.conf, content: "Port 22\nLoginGraceTime 2m\nPermitRootLogin yes\nMaxAuthTries 6\nPubkeyAuthentication yes\nPasswordAuthentication yes\nX11Forwarding no\nPrintMotd no\n", age: 1}
+    - {path: /home/learner/configs/updater, binary: true, mode: "755", content: "\x7fELF\x02\x01\x01\0\0\0\0\0\0\0\0\0\x03\0>\0%NOISE5%\0/lib64/ld-linux-x86-64.so.2\0libc.so.6\0puts\0connect\0\0Checking for updates...\0http://203.0.113.50/check\0SHELLSCHOOL{strings_tell_tales}\0%NOISE6%"}
+checks:
+  - {id: cat, title: "Print `notes.txt` with line numbers", detail: "Look for an option of `cat`, or use `nl`.", type: simulated_state, condition: "typed(/^(cat -\\w*n\\w* |nl )/) && read(/home/learner/notes.txt)"}
+  - {id: head, title: "Show only the first 5 lines of `/var/log/auth.log`", type: simulated_state, condition: "typed(/^head (-n ?5|-5) .*auth\\.log/)"}
+  - {id: tail, title: "Show only the last 3 lines of `/var/log/auth.log`", type: simulated_state, condition: "typed(/^tail (-n ?3|-3) .*auth\\.log/)"}
+  - {id: wc, title: "How many lines does `/var/log/syslog` have?", detail: "`wc` counts lines, words and bytes.", type: answer_submitted, prompt: Lines, accept: ["340"], verify: "wc -l < /var/log/syslog"}
+  - {id: less, title: "Open `/var/log/syslog` in `less`. Search for ERROR, jump to the end, then leave", detail: "`/ERROR` and Enter, `G` for the end, `q` to leave.", type: simulated_state, condition: pager-search && pager-end && pager-quit}
+  - {id: follow, title: "Follow the log live with `tail -f`, then stop", type: simulated_state, condition: "tried(/^tail .*-\\w*f/) && ctrlc"}
+  - {id: diff, title: "The ssh settings changed between Monday and Tuesday. Which setting?", detail: "Compare the two files in `configs`.", type: answer_submitted, prompt: Setting, accept: [PermitRootLogin, "PermitRootLogin yes"], wrong: "Lines that start with < come from the first file, and > from the second."}
+  - {id: hexd, title: "Look at the first bytes of `configs/updater` in hex", detail: "`xxd` or `hexdump -C`. Pipe it into `head` so it stops early.", type: simulated_state, condition: "typed(/^(xxd|hexdump) .*updater/)"}
+  - {id: str, title: Find the flag inside that program without running it, detail: "`strings` prints only the readable parts.", type: flag_submitted, flag_id: flag-1}
+  - {id: tac, title: "Print the end of a file first, using `tac`", type: simulated_state, condition: ran(tac)}
+flags:
+  - {id: flag-1, value: "SHELLSCHOOL{strings_tell_tales}", points: 100, awarded_for: Reading strings in a binary}
+hints:
+  - {unlocks_after_seconds: 40, cost_points: 5, text: "`head -n 5 file` and `tail -n 3 file` take the number after `-n`."}
+  - {unlocks_after_seconds: 100, cost_points: 5, text: "`wc -l /var/log/syslog` counts lines. `diff configs/sshd-monday.conf configs/sshd-tuesday.conf` shows only what differs."}
+  - {unlocks_after_seconds: 160, cost_points: 10, text: "`xxd configs/updater | head`, then `strings configs/updater`. The flag is near the end."}
+quiz:
+  - {id: q1, prompt: A log file is 4 GB. Which command do you open it with?, options: [cat, less, nano, tac], correct: 1, explanation: "`less` reads only what it shows. `cat` would print for minutes."}
+  - {id: q2, prompt: "What does `tail -f` do?", options: [Shows the first lines, Keeps running and prints new lines as they are written, Deletes the end, Formats the file], correct: 1, explanation: Perfect for watching a log while you test something in another window.}
+  - {id: q3, prompt: "Why is `strings` a good first step with an unknown program?", options: [It runs it safely, "It shows addresses, messages and file names without running it", It removes viruses, It decrypts it], correct: 1, explanation: Looking is safe. Running is not.}

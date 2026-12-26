@@ -1,0 +1,29 @@
+schema_version: 1
+id: 03-inside-the-cpu
+title: Step through a CPU
+summary: Run a program one tick at a time, fix a bug in it, then make a number overflow.
+track: core
+difficulty: beginner
+estimated_minutes: 25
+tags: [cpu, assembly, registers, integer-overflow]
+objectives: [Explain fetch decode and execute, Follow registers flags and the program counter, Explain an integer overflow]
+standards: {cwe: [CWE-190, CWE-191]}
+lesson: lesson.md
+desktop: {machine: ws, apps: [cpu], open: [cpu]}
+checks:
+  - {id: cycle, title: "Press Step three times to complete one fetch, decode, execute cycle", type: simulated_state, condition: cpu.stepped}
+  - {id: sum, title: Run sum.asm to the end. What does it show?, type: answer_submitted, prompt: Number on the display, accept: ["15"]}
+  - {id: bytes, title: "Memory holds the program itself. What are its first two bytes?", detail: "Reset, then look at the start of memory. Write them as hex, like 1A 2B.", type: answer_submitted, prompt: First two bytes, accept: ["10 00", "1000", "0x10 0x00"]}
+  - {id: fix, title: "Fix checkout.asm so it shows 42", detail: Change one instruction. Keep the price and the delivery cost as they are., type: simulated_state, condition: cpu.fixed}
+  - {id: wrap, title: "In wallet.asm, add 60 coins instead of 50", detail: A byte cannot hold 260. Watch what happens to the wallet., type: simulated_state, condition: cpu.wrapped}
+  - {id: left, title: How many coins does the wallet show now?, type: answer_submitted, prompt: Coins, accept: ["4"]}
+flags: []
+hints:
+  - {unlocks_after_seconds: 40, cost_points: 5, text: "Press Reset before you run a program again. The speed slider makes Run faster."}
+  - {unlocks_after_seconds: 90, cost_points: 5, text: "The price plus delivery should be added. Look at the third instruction in checkout.asm."}
+  - {unlocks_after_seconds: 150, cost_points: 10, text: "Change SUB A, B to ADD A, B. In wallet.asm change ADD A, 50 to ADD A, 60, then run it: 260 minus 256 leaves 4."}
+quiz:
+  - {id: q1, prompt: What does the program counter hold?, options: [How many programs are open, The address of the next instruction, The result of the last sum, The clock speed], correct: 1, explanation: Whoever controls the program counter controls what runs next. Many exploits aim for exactly that.}
+  - {id: q2, prompt: "A one-byte counter holds 255. You add 1. What does it hold?", options: ["256", "255", "0", "The program always stops"], correct: 2, explanation: It wraps round to zero. The CPU turns on a flag but carries on.}
+  - {id: q3, prompt: How does the CPU tell instructions and data apart in memory?, options: [By colour, It cannot. Both are bytes, Data is stored backwards, Instructions are encrypted], correct: 1, explanation: If data ends up where the program counter points, the CPU will try to run it. Modern systems mark data pages as not executable to stop this.}
+  - {id: q4, prompt: Why does JNZ jump back in the loop?, options: [It always jumps, Because the last result was not zero, Because register A is zero, Because of the carry flag], correct: 1, explanation: The subtraction sets the zero flag. JNZ looks at that flag.}

@@ -1,0 +1,29 @@
+schema_version: 1
+id: 08-system-calls
+title: Watch a program talk to the kernel
+summary: Trace a free weather app, catch it reading saved passwords, and block it.
+track: core
+difficulty: intermediate
+estimated_minutes: 20
+tags: [system-calls, kernel, tracing, infostealer]
+objectives: [Explain user mode and kernel mode, Record and filter system calls, Spot behaviour that does not fit a program]
+standards: {mitre_attack: [T1555.003, T1041], nist: [SP 800-83]}
+lesson: lesson.md
+desktop: {machine: ws, apps: [trace, weather, files], open: [trace]}
+checks:
+  - {id: "on", title: Start recording system calls, type: simulated_state, condition: trace.on}
+  - {id: run, title: Open Weather Now while the tracer is recording, type: simulated_state, condition: trace.on && app(weather)}
+  - {id: filter, title: Show only the calls made by weather.exe, type: simulated_state, condition: trace.filter == weather.exe}
+  - {id: file, title: "It reads one file that has nothing to do with weather. Which?", detail: The file name is enough., type: answer_submitted, prompt: File name, accept: ["Saved Logins.db", "/saved logins(\\.db)?$/"]}
+  - {id: ip, title: Which address does it then send data to?, detail: "The forecast server is api.weathernow.test. This is a different one.", type: answer_submitted, prompt: IP address, accept: ["203.0.113.50", "203.0.113.50:8443"]}
+  - {id: block, title: "Block weather.exe from reading that file, then refresh the app", detail: "Select the call and press Block this. Then press Refresh in Weather Now.", type: simulated_state, condition: trace.denied-file}
+flags: []
+hints:
+  - {unlocks_after_seconds: 40, cost_points: 5, text: "Press Start recording first. Then open Weather Now from the desktop or the taskbar. If you were late, press Refresh inside the app."}
+  - {unlocks_after_seconds: 90, cost_points: 5, text: "Choose weather.exe in the program list. Read the Target column of every ReadFile line."}
+  - {unlocks_after_seconds: 140, cost_points: 10, text: "Saved Logins.db belongs to the browser. Select that line and press Block this. The stolen data goes to 203.0.113.50."}
+quiz:
+  - {id: q1, prompt: Why must a program ask the kernel to open a file?, options: [To be polite, So the kernel can check permissions and protect everyone else, Because files are far away, It does not have to], correct: 1, explanation: In user mode a program cannot touch hardware directly. Every request passes one gate and that gate can say no.}
+  - {id: q2, prompt: What is a system call?, options: [A phone call to support, A request from a program to the kernel, A crash report, A restart], correct: 1, explanation: Opening files and sending data and starting programs all go through system calls.}
+  - {id: q3, prompt: Why is tracing useful even when you cannot read a program's code?, options: [It makes the program faster, It shows what the program does whatever it claims, It removes viruses, It shows the source code], correct: 1, explanation: Behaviour is hard to hide. This is how sandboxes and endpoint security tools work.}
+  - {id: q4, prompt: The weather app ran as Mira. Why could it read her browser's passwords?, options: [It guessed her password, "Programs normally run with all the rights of the user who started them", The kernel was broken, Weather apps are always trusted], correct: 1, explanation: That is why least privilege and app sandboxes and separate accounts matter.}

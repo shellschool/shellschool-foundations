@@ -1,0 +1,38 @@
+schema_version: 1
+id: 05-nano-and-vim
+title: Edit files with nano and vim
+summary: One editor you can use right away, and one that is on every server. Learn to leave both.
+track: core
+difficulty: beginner
+estimated_minutes: 25
+tags: [linux, editors, vim, nano]
+objectives: [Edit and save with nano, Use the vim modes without panic, Change many lines at once]
+standards: {mitre_attack: [T1565.001]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  apps: [terminal, files, guide]
+  open: [terminal]
+  files:
+    - {path: /home/learner/shopping.txt, content: "coffee\nmilk\nrope\nlantern oil\n"}
+    - {path: /home/learner/app.conf, content: "# berth display settings\nname=berth-display\nlisten_port=8080\nadmin_port=8080\nstatus_port=8080\ndebug=true\ncolour=green\n"}
+    - {path: /home/learner/letter.txt, content: "Dear harbour master,\n\nDELETE THIS LINE\nThe lantern on berth 4 is broken.\nPlease send somebody.\n\nYours, Mira\n"}
+checks:
+  - {id: n1, title: "Open `shopping.txt` in nano, add a line that says `biscuits`, and save", detail: "Ctrl+O then Enter saves. Ctrl+X leaves.", type: simulated_state, condition: "nano-saved && has(/home/learner/shopping.txt, /^biscuits$/m)"}
+  - {id: n2, title: "In nano, search for a word with Ctrl+W", type: simulated_state, condition: nano-search}
+  - {id: v1, title: "Open `letter.txt` in vim and leave again without changing anything", detail: "Type `:q` and press Enter.", type: simulated_state, condition: vim-quit}
+  - {id: v2, title: "In vim, delete the line `DELETE THIS LINE` with `dd`", detail: "Move onto it with the arrow keys first. Then save with `:wq`.", type: simulated_state, condition: "vim-dd && !has(/home/learner/letter.txt, /DELETE THIS LINE/) && has(/home/learner/letter.txt, /lantern on berth 4/)"}
+  - {id: v3, title: "Add `P.S. Bring a ladder.` at the end of the letter and save", detail: "`G` goes to the last line and `o` opens a new one below it. Escape ends typing.", type: simulated_state, condition: "vim-insert && has(/home/learner/letter.txt, /ladder/)"}
+  - {id: v4, title: "Undo something with `u`, and copy a line with `yy` and `p`", type: simulated_state, condition: vim-u && vim-yy && vim-p}
+  - {id: v5, title: "Make a mess in any file, then leave without saving", detail: "`:q!` throws your changes away.", type: simulated_state, condition: vim-force}
+  - {id: v6, title: "In `app.conf`, change every 8080 to 8443 with one command", detail: "`:%s/old/new/g` replaces everywhere. Then save.", type: simulated_state, condition: "vim-sub && has(/home/learner/app.conf, /listen_port=8443\\nadmin_port=8443\\nstatus_port=8443/)"}
+  - {id: v7, title: "Also set `debug` to `false` and save", detail: "Search with `/debug`.", type: simulated_state, condition: "has(/home/learner/app.conf, /^debug=false$/m)"}
+flags: []
+hints:
+  - {unlocks_after_seconds: 40, cost_points: 5, text: "In nano you type straight away. In vim you start in normal mode, where letters are commands. Press `i` to type and Escape to stop typing."}
+  - {unlocks_after_seconds: 100, cost_points: 5, text: "If vim acts strangely, press Escape once or twice. Then `:q!` and Enter always gets you out."}
+  - {unlocks_after_seconds: 170, cost_points: 10, text: "`vim app.conf`, then `:%s/8080/8443/g` Enter, `/debug` Enter, `:s/true/false/` Enter, `:wq` Enter."}
+quiz:
+  - {id: q1, prompt: "You are typing in vim, but letters do strange things. Why?", options: [The keyboard is broken, You are in normal mode where keys are commands, The file is read-only, Caps lock is off], correct: 1, explanation: "Press `i` to get into insert mode."}
+  - {id: q2, prompt: How do you leave vim and throw away your changes?, options: [Ctrl+X, ":wq", ":q!", Ctrl+C], correct: 2, explanation: "`:q` refuses if there are changes. The `!` means you are sure."}
+  - {id: q3, prompt: Why learn vim at all?, options: [It is prettier, "A simple form of it is on almost every Unix system, even tiny ones", It is newer, It is required by law], correct: 1, explanation: On a broken server or a small device it may be the only editor there is.}

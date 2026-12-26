@@ -1,0 +1,27 @@
+schema_version: 1
+id: 04-memory-speed
+title: The race to feed the CPU
+summary: Sort storage by speed, then watch a cache turn slow code into fast code.
+track: core
+difficulty: beginner
+estimated_minutes: 15
+tags: [cache, latency, performance, side-channels]
+objectives: [Order registers cache RAM and disks by speed, Explain cache hits and misses, Say why timing can leak secrets]
+standards: {cwe: [CWE-1300, CWE-385]}
+lesson: lesson.md
+desktop: {machine: ws, apps: [cache], open: [cache]}
+checks:
+  - {id: sort, title: "Drag the eight kinds of storage into order, fastest first", type: simulated_state, condition: cache.sorted}
+  - {id: row, title: "In the cache simulator, read the data row by row", type: simulated_state, condition: cache.row}
+  - {id: rowq, title: What hit rate did that give?, type: answer_submitted, prompt: Hit rate in percent, accept: ["75", "75%"]}
+  - {id: col, title: Now read the same data column by column, type: simulated_state, condition: cache.col >= 0}
+  - {id: best, title: Find a pattern with a hit rate above 90%, type: simulated_state, condition: cache.small > 90}
+  - {id: why, title: "RAM takes 80 ns and L1 cache takes 1 ns. How many times faster is L1?", type: answer_submitted, prompt: Times faster, accept: ["80", "80x", "80 times"]}
+flags: []
+hints:
+  - {unlocks_after_seconds: 30, cost_points: 5, text: "Inside the core comes first: registers, then L1, L2, L3. After that RAM, then the drives, then the network."}
+  - {unlocks_after_seconds: 80, cost_points: 5, text: "A cache works best when you use the same small set of data again and again."}
+quiz:
+  - {id: q1, prompt: Why is RAM not simply made as fast as L1 cache?, options: [Nobody tried, "Fast memory is expensive, power hungry and has to be small and close to the core", RAM is faster already, It would be illegal], correct: 1, explanation: So computers use a little fast memory and a lot of slower memory.}
+  - {id: q2, prompt: What is a cache line?, options: [A queue of programs, The small block that is always moved together, A cable on the board, A line of code], correct: 1, explanation: "On most CPUs it is 64 bytes. Ask for one byte and its neighbours come too."}
+  - {id: q3, prompt: How can a cache leak a secret?, options: [It prints it on the screen, An attacker can time a read and learn whether someone else used that data, It stores passwords as text files, It cannot], correct: 1, explanation: Fast means it was cached. That is a timing side channel. Spectre and Meltdown used this idea.}

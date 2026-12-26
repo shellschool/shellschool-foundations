@@ -1,0 +1,42 @@
+schema_version: 1
+id: 09-permissions
+title: Users and permissions
+summary: Decide who may read, change and run. Fix five real mistakes, and use root without fear.
+track: core
+difficulty: intermediate
+estimated_minutes: 30
+tags: [linux, permissions, sudo, setuid]
+objectives: [Read and set permissions in letters and numbers, Use sudo well, Find dangerous permissions]
+standards: {mitre_attack: [T1222.002, T1548.001, T1548.003], cwe: [CWE-732]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  apps: [terminal, perms, files, guide]
+  open: [terminal]
+  files:
+    - {path: /home/learner/report.sh, mode: "644", content: "#!/bin/bash\necho \"Disk use on $(hostname):\"\ndf -h | grep /srv\n"}
+    - {path: /home/learner/keys/id_backup, mode: "644", content: "-----BEGIN OPENSSH PRIVATE KEY-----\nthis-is-a-simulated-key-and-opens-nothing\n-----END OPENSSH PRIVATE KEY-----\n"}
+    - {path: /srv/share/payments.csv, owner: priya, group: analysts, mode: "666", content: "date,to,amount\n2026-11-02,crane parts,1200\n"}
+    - {path: /srv/www/intranet/upload, dir: true, owner: root, group: root, mode: "755"}
+checks:
+  - {id: id, title: "Which group, shared with priya and marcus, are you in?", detail: "`id` or `groups`, then look in `/etc/group`.", type: answer_submitted, prompt: Group, accept: [analysts]}
+  - {id: calc, title: "In the Permission Calculator, set: owner reads and writes, group reads, others nothing", type: simulated_state, condition: perm.mode == 640}
+  - {id: x, title: "Make `report.sh` executable for you, and run it", detail: "Start it as `./report.sh`.", type: simulated_state, condition: "typed(/^(\\.\\/|~\\/|\\/home\\/learner\\/)report\\.sh/)"}
+  - {id: key, title: "`keys/id_backup` is a private key that everyone can read. Make it yours alone", detail: "Only the owner may read and write.", type: simulated_state, condition: "perm(/home/learner/keys/id_backup, rw-------)"}
+  - {id: ww, title: "Find the file under `/srv` that anyone can change", detail: "`find /srv -type f -perm -o+w`", type: answer_submitted, prompt: File name, accept: [payments.csv, "/srv/share/payments.csv"], verify: "basename $(find /srv -type f -perm -o+w)"}
+  - {id: fix, title: "Take away write access for others on that file", detail: "It belongs to priya, so you need `sudo`. The password is shellschool.", type: simulated_state, condition: "perm(/srv/share/payments.csv, rw-rw-r--) || perm(/srv/share/payments.csv, rw-rw----) || perm(/srv/share/payments.csv, rw-r-----) || perm(/srv/share/payments.csv, rw-r--r--)"}
+  - {id: own, title: "The web server cannot write to `/srv/www/intranet/upload`. Give the folder to user and group `www-data`", type: simulated_state, condition: "owner(/srv/www/intranet/upload, www-data:www-data)"}
+  - {id: shadow, title: "Try to read `/etc/shadow` as yourself, then with `sudo`", type: simulated_state, condition: "tried(/^cat \\/etc\\/shadow/) && typed(/^sudo .*\\/etc\\/shadow/)"}
+  - {id: suid, title: "How many setuid programs does this computer have?", detail: "They run as their owner, which is root. `-perm -4000`", type: answer_submitted, prompt: Programs, accept: ["3", three], verify: "find / -type f -perm -4000 2>/dev/null | wc -l"}
+  - {id: umask, title: "Set your umask so that new files are private, then create `diary.txt`", type: simulated_state, condition: "perm(/home/learner/diary.txt, rw-------) && ran(umask)"}
+  - {id: root, title: "Become root, look at who you are, then go back to being yourself", detail: "`sudo -i`, `whoami`, `exit`", type: simulated_state, condition: became && left}
+flags: []
+hints:
+  - {unlocks_after_seconds: 50, cost_points: 5, text: "`chmod +x report.sh` adds execute. `chmod 600 keys/id_backup` leaves only the owner."}
+  - {unlocks_after_seconds: 110, cost_points: 5, text: "`sudo chmod o-w /srv/share/payments.csv` and `sudo chown www-data:www-data /srv/www/intranet/upload`."}
+  - {unlocks_after_seconds: 180, cost_points: 10, text: "`umask 077`, then `touch diary.txt`. If the file already exists, remove it first, because umask only affects new files."}
+quiz:
+  - {id: q1, prompt: "What does `chmod 750 script.sh` allow?", options: ["Everyone can run it", "Owner everything, group read and run, others nothing", "Owner read only", "Group can change it"], correct: 1, explanation: "7 is 4+2+1, 5 is 4+1 and 0 is nothing."}
+  - {id: q2, prompt: "Why is `chmod 777` nearly always the wrong fix?", options: [It is slow, It lets every user and every hacked service change the file, It does not work on folders, It removes the owner], correct: 1, explanation: Find out who needs access and give it to that user or group only.}
+  - {id: q3, prompt: On a folder what does execute mean?, options: [The folder can be run, You may enter it and reach what is inside, You may delete it, Nothing], correct: 1, explanation: Read lets you list the names. Execute lets you go in.}
+  - {id: q4, prompt: Why do attackers look for setuid programs?, options: [They are fast, A flaw in one can give them root, They hold passwords, They are hidden], correct: 1, explanation: The program runs with its owner's rights no matter who starts it.}

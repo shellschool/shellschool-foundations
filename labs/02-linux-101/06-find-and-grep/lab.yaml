@@ -1,0 +1,48 @@
+schema_version: 1
+id: 06-find-and-grep
+title: Find anything
+summary: Search a whole server by name, size, age and owner, then search inside files with grep.
+track: core
+difficulty: beginner
+estimated_minutes: 25
+tags: [linux, find, grep, regex]
+objectives: [Search by any property of a file, Search text with patterns, Act on every match]
+standards: {mitre_attack: [T1083, T1552.001]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  apps: [terminal, files, guide]
+  open: [terminal]
+  files:
+    - {path: /var/cache/depot/north/old/lost-manifest.txt, owner: root, content: "Container HLXU884120, berth 2. Found behind the vending machine.\n", age: 30}
+    - {path: /srv/share/draft-budget.txt, owner: marcus, group: analysts, content: "do not share yet\n", age: 6}
+    - {path: /etc/cron.d/night-job, owner: root, content: "15 3 * * * root /usr/local/bin/night-job.sh\n", age: 0.3}
+    - {path: /home/learner/scratch/one.tmp, content: "1\n"}
+    - {path: /home/learner/scratch/two.tmp, content: "2\n"}
+    - {path: /home/learner/scratch/deep/three.tmp, content: "3\n"}
+    - {path: /home/learner/scratch/keep.txt, content: "keep me\n"}
+    - {path: /opt/harbour-sync/doc/old/CHANGES, owner: root, content: "2.6 faster retries\n2.5 fixed depot names\nbuild tag SHELLSCHOOL{grep_finds_it_all}\n2.4 first public version\n", age: 200}
+checks:
+  - {id: name, title: "Somewhere on this computer is `lost-manifest.txt`. Which folder is it in?", detail: "`find / -name ...` looks everywhere. Add `2>/dev/null` to hide the permission errors.", type: answer_submitted, prompt: Full path of the folder, accept: ["/var/cache/depot/north/old", "/var/cache/depot/north/old/", "/var/cache/depot/north/old/lost-manifest.txt"]}
+  - {id: conf, title: "How many files under `/etc` end in `.conf`?", type: answer_submitted, prompt: Files, accept: ["3", three], verify: "find /etc -name '*.conf' -type f 2>/dev/null | wc -l"}
+  - {id: size, title: "Which file under `/var/log` is larger than 100 KB?", detail: "`-size +100k`", type: answer_submitted, prompt: File name, accept: [access.log, "/var/log/nginx/access.log"]}
+  - {id: new, title: "Something in `/etc` changed in the last day. What?", detail: "`-mtime -1` means less than one day ago. Attackers love this folder.", type: answer_submitted, prompt: File name, accept: [night-job, "/etc/cron.d/night-job"], wrong: "Add -type f so you only see files."}
+  - {id: own, title: "Which file in `/srv/share` belongs to marcus?", detail: "`-user`", type: answer_submitted, prompt: File name, accept: [draft-budget.txt, "/srv/share/draft-budget.txt"]}
+  - {id: exec, title: "Delete every `.tmp` file under `scratch`, and nothing else, with one `find` command", detail: "`-delete`, or `-exec rm {} \\;`. Run it without the delete part first.", type: simulated_state, condition: "typed(/^find .*(-delete|-exec)/) && gone(/home/learner/scratch/one.tmp) && gone(/home/learner/scratch/two.tmp) && gone(/home/learner/scratch/deep/three.tmp) && exists(/home/learner/scratch/keep.txt)"}
+  - {id: which, title: "Find out which file runs when you type `python3`", type: simulated_state, condition: "typed(/^(which|whereis|type|command -v) .*python3/)"}
+  - {id: g1, title: "How many lines in `/var/log/syslog` contain `error`, in any mix of capitals?", detail: "`-i` ignores case and `-c` counts.", type: answer_submitted, prompt: Lines, accept: ["43"], verify: "grep -ic error /var/log/syslog"}
+  - {id: g2, title: "A password is written in a file under `/etc`. Which file?", detail: "`grep -r` searches a whole folder.", type: answer_submitted, prompt: Path, accept: ["/etc/harbour-sync/sync.conf", sync.conf]}
+  - {id: g3, title: "Show `/etc/ssh/sshd_config` without comments and empty lines", detail: "`-v` turns a match around. `^#` means a hash at the start and `^$` an empty line.", type: simulated_state, condition: "typed(/^e?grep .*-\\w*v.*sshd_config/)"}
+  - {id: g4, title: "Print a line of the log together with the lines around it", detail: "`-A 2` after, `-B 2` before, `-C 2` both.", type: simulated_state, condition: "typed(/grep .*-[ABC] ?\\d/)"}
+  - {id: flag, title: "One file under `/opt` holds a flag. Find it", type: flag_submitted, flag_id: flag-1}
+flags:
+  - {id: flag-1, value: "SHELLSCHOOL{grep_finds_it_all}", points: 100, awarded_for: Searching a folder tree by content}
+hints:
+  - {unlocks_after_seconds: 40, cost_points: 5, text: "Quote the pattern so the shell leaves it alone: `find /etc -name '*.conf'`. Add `| wc -l` to count."}
+  - {unlocks_after_seconds: 100, cost_points: 5, text: "`find /etc -type f -mtime -1 2>/dev/null` and `find /srv/share -user marcus`."}
+  - {unlocks_after_seconds: 170, cost_points: 10, text: "`grep -ri password /etc 2>/dev/null` finds the password file. `grep -r SHELLSCHOOL /opt` finds the flag."}
+quiz:
+  - {id: q1, prompt: "What is the difference between `find` and `grep`?", options: [None, "`find` searches for files and `grep` searches inside them", "`grep` is only for logs", "`find` is newer"], correct: 1, explanation: "Together they are powerful: `find` picks the files and `grep` reads them."}
+  - {id: q2, prompt: "`locate` is much faster than `find`. What is the catch?", options: [It costs money, It reads a list made earlier so new files may be missing, It only works as root, It deletes files], correct: 1, explanation: "`updatedb` refreshes the list, usually once a day."}
+  - {id: q3, prompt: "What does `2>/dev/null` do?", options: [Deletes errors from the disk, Throws error messages away and keeps the normal output, Runs the command twice, Hides everything], correct: 1, explanation: "`/dev/null` swallows whatever you send it."}
+  - {id: q4, prompt: A program keeps its password in a plain text file. What should happen?, options: [Nothing. It is in /etc, "Restrict who can read it, and better, move it to a secrets manager", Rename the file, Hide it with a dot], correct: 1, explanation: Searching for passwords in files is one of the first things an attacker does after getting in.}
