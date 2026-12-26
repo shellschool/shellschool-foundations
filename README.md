@@ -48,7 +48,8 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 - **Mission** shows one task at a time, in small groups. Each task has a short explanation and a link to the right part of the lesson, and ticks itself off when you do the work.
 - **Near misses get an answer.** Type something close, and the lab tells you what is missing.
 - **Hints** sit beside each task: two to four, from a gentle nudge to the exact steps. After the last one, "Show answer" gives the answer itself and can fill it in or type it. `npm run answers` runs every one of them.
-- **Lesson** and **Quiz** sit beside the computer, so you can read and try at the same time.
+- **Lesson, mission, quiz**, in this order. A lab counts as 100% when the lesson is read, every task is done and every question is answered.
+- **Write-ups** for every lab are in [writeups](./writeups/README.md). Try the lab first.
 - **Rabbit holes**: 101 optional detours. Every lab keeps its own in `rabbits.yaml` (at least two, and the build refuses a repeated story, clue or link). Each module has one more `rabbits.yaml` for those that work anywhere in it.
 
 The Linux terminal supports 229 commands, with pipes, redirection, variables, scripts, jobs, nano, vim, ssh and more.

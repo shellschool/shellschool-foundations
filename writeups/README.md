@@ -1,0 +1,48 @@
+# Write-ups
+
+The complete solution of every lab: each task, why it works, the commands and the answer. **Try the lab first.** You learn more from ten minutes of being stuck than from reading this.
+
+## 1. How computers work
+
+1. [Build and boot a PC](./01-how-computers-work/01-build-and-boot.md)
+2. [Read raw bytes](./01-how-computers-work/02-bits-and-bytes.md)
+3. [Step through a CPU](./01-how-computers-work/03-inside-the-cpu.md)
+4. [The race to feed the CPU](./01-how-computers-work/04-memory-speed.md)
+5. [Memory, addresses and a famous bug](./01-how-computers-work/05-memory-and-addresses.md)
+6. [Processes and the task manager](./01-how-computers-work/06-processes.md)
+7. [Threads, scheduling and races](./01-how-computers-work/07-threads-and-scheduling.md)
+8. [Watch a program talk to the kernel](./01-how-computers-work/08-system-calls.md)
+9. [Deleted is not gone](./01-how-computers-work/09-disks-and-files.md)
+10. [Case file: the slow laptop](./01-how-computers-work/10-the-slow-laptop.md)
+
+## 2. Linux 101
+
+1. [Meet the shell](./02-linux-101/01-meet-the-shell.md)
+2. [Finding your way around](./02-linux-101/02-finding-your-way.md)
+3. [Make, move and remove](./02-linux-101/03-files-and-folders.md)
+4. [Read anything](./02-linux-101/04-reading-files.md)
+5. [Edit files with nano and vim](./02-linux-101/05-nano-and-vim.md)
+6. [Find anything](./02-linux-101/06-find-and-grep.md)
+7. [Pipes and redirection](./02-linux-101/07-pipes-and-redirection.md)
+8. [Cut, sort, sed and awk](./02-linux-101/08-text-tools.md)
+9. [Users and permissions](./02-linux-101/09-permissions.md)
+10. [Processes, jobs and system health](./02-linux-101/10-processes-and-jobs.md)
+11. [Your shell and your first scripts](./02-linux-101/11-shell-and-scripts.md)
+12. [Archives, packages and the network](./02-linux-101/12-archives-packages-network.md)
+13. [Case file: the break-in on web01](./02-linux-101/13-the-break-in.md)
+
+## 3. Linux administration
+
+1. [Services that stay up](./03-linux-administration/01-services.md)
+2. [Jobs on a schedule](./03-linux-administration/02-schedules.md)
+3. [Read what the server tells you](./03-linux-administration/03-logs.md)
+4. [People and privileges](./03-linux-administration/04-accounts.md)
+5. [SSH, keys and locked doors](./03-linux-administration/05-ssh.md)
+6. [Packages, updates and trust](./03-linux-administration/06-packages.md)
+7. [Disks that grow](./03-linux-administration/07-disks.md)
+8. [Network settings and a firewall](./03-linux-administration/08-network.md)
+9. [Boot, kernel and recovery](./03-linux-administration/09-boot.md)
+10. [Why is this server so slow?](./03-linux-administration/10-performance.md)
+11. [Harden a server](./03-linux-administration/11-hardening.md)
+12. [Backups that really work](./03-linux-administration/12-backups.md)
+13. [Case file: a very bad Monday](./03-linux-administration/13-bad-monday.md)
