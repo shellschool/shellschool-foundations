@@ -14,7 +14,8 @@ const cab = async (u, a, b) => { await lab(u); await u.p.evaluate(([a, b]) => { 
 const swap = async (u, a, b) => { await cab(u, a, b); await btn(u, 'netlab', 'Replace with a new cable'); };
 const del = async (u, a, b) => { await cab(u, a, b); await u.p.click('.nl-bar [data-a=del]'); await u.sleep(150); };
 const pkt = async (u, t) => { await u.p.locator('.pk-r', { hasText: t }).first().click(); await u.sleep(120); }; const filt = async (u, t) => { await u.app('packets'); await u.p.fill('.pk-fb .pk-fi', t); await u.p.press('.pk-fb .pk-fi', 'Enter'); await u.sleep(120); };
-export { pkt, filt, del, setIp, addD, twoR, lab, cab, swap, dev, btn, tool, two, power, type, js, api };
+const drill = async (u, k, n) => { await u.app('subnets'); await u.p.click('.app-subnets [data-tab=drill]'); await u.p.selectOption('.sb-dt select', k); for (let i = 0; i < n; i++) { const a = await u.p.evaluate(() => __lab.desk.wm.wins.find((x) => x.app === 'subnets').inst.api.q().a[0]); if (await u.p.locator('.sb-yn').count()) await u.p.locator('.sb-yn button').nth(a === 'yes' ? 0 : 1).click(); else { await u.p.fill('.sb-f input', a); await u.p.press('.sb-f input', 'Enter'); } await u.p.click('.sb-q [data-a=next]'); await u.sleep(60); } };
+export { drill, pkt, filt, del, setIp, addD, twoR, lab, cab, swap, dev, btn, tool, two, power, type, js, api };
 export default {
   '01-what-is-a-network/look': (u) => dev(u, 'sw1'),
   '01-what-is-a-network/first': (u) => two(u, 'ping', 'pc1', 'pc2'),
@@ -42,5 +43,7 @@ export default {
   '05-layers/http': async (u, c, p) => { await filt(u, ''); await u.app('terminal'); await u.t('curl http://web01/'); await u.app('packets'); await u.sleep(300); await pkt(u, 'GET'); },
   '05-layers/stats': async (u, c, p) => { await u.app('packets'); await p.click('.pk-m button:has-text("Statistics")'); await p.click('.ctx button:has-text("Protocol Hierarchy")'); await p.keyboard.press('Escape'); },
   '05-layers/save': async (u, c, p) => { await u.app('packets'); await p.click('.pk-tb [data-a=save]'); await u.sleep(150); await p.click('.dlg [type=submit]'); await u.sleep(200); },
+  '06-ipv4-and-binary/bits': async (u, c, p) => { await u.app('subnets'); for (const k of [0, 1, 4, 6]) await p.locator('.sb-b').nth(k).click(); },
+  '06-ipv4-and-binary/todec': (u) => drill(u, 'dec', 3), '06-ipv4-and-binary/tobin': (u) => drill(u, 'bin', 3),
 };
 void report;
