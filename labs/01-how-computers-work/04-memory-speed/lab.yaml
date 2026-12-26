@@ -7,7 +7,7 @@ difficulty: beginner
 estimated_minutes: 15
 tags: [cache, latency, performance, side-channels]
 objectives: [Order registers cache RAM and disks by speed, Explain cache hits and misses, Say why timing can leak secrets]
-standards: {cwe: [CWE-1300, CWE-385]}
+standards: {cwe: [CWE-1420, CWE-208]}
 lesson: lesson.md
 desktop: {machine: ws, apps: [cache], open: [cache]}
 checks:

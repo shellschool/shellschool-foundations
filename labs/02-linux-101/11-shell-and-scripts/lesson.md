@@ -15,6 +15,7 @@
 | `env`, `printenv` | List what is exported |
 | `read NAME` | Ask the user |
 | `$(( 2 + 3 ))` | Calculate |
+| `printf "%s\n" "$NAME"` | Print with exact formatting |
 
 Important ones: `HOME`, `USER`, `PATH`, `PWD`, `SHELL`, `PS1` (your prompt).
 
@@ -23,7 +24,7 @@ Important ones: `HOME`, `USER`, `PATH`, `PWD`, `SHELL`, `PS1` (your prompt).
 ## Settings that stay
 `~/.bashrc` runs every time you open a shell. Put aliases, variables and `PATH` changes there, then run `source ~/.bashrc` to load it now. Attackers know this file too: a line hidden in it runs every time you log in.
 
-An **alias** is a short name: `alias ll='ls -la'`. `type ll` shows what a name really is.
+An **alias** is a short name: `alias ll='ls -la'`. `type ll` shows what a name really is, and `unalias ll` removes it.
 
 ## A script
 ```bash
@@ -55,6 +56,8 @@ The first line, the **shebang**, says which program should read the rest. `chmod
 | `[ "$a" -gt 5 ]` | Number is greater. Also `-lt`, `-eq`, `-ne` |
 | `if command; then` | The command worked |
 
+`[ ... ]` is a command too. Its other name is `test`, and `man test` lists every check.
+
 ## Repeating
 ```bash
 for f in reports/*.txt; do
@@ -64,6 +67,8 @@ done
 while read -r name; do
     echo "server: $name"
 done < servers.txt
+
+for i in $(seq 1 5); do echo "try $i"; done
 ```
 
 ## Good habits

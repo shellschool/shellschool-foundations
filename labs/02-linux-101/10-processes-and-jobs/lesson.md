@@ -1,4 +1,4 @@
-# Processes and jobs
+# Processes, jobs and system health
 
 ## What you'll learn
 - How to read a process list
@@ -48,6 +48,17 @@ In `ps aux`, look at **USER**, **PID**, **%CPU**, **%MEM**, **STAT** and **COMMA
 - `time cmd` tells you how long it took.
 - `timeout 10 cmd` stops it after ten seconds.
 
+## Is the machine healthy?
+| Command | Answers |
+|---|---|
+| `df -h` | How full is each disk? |
+| `du -sh folder` | How big is this folder? `du -sh * \| sort -h` finds the largest |
+| `free -h` | How much memory is left? Look at the column **available** |
+| `lsblk` | Which disks and partitions exist? |
+| `lscpu` | Which processor, and how many cores? |
+
+A full disk breaks more servers than attackers do. Databases stop and logs go missing, often in the middle of the night.
+
 ## Walkthrough
 1. `ps aux | grep nginx`: the master is 934.
 2. `pstree`
@@ -59,6 +70,8 @@ In `ps aux`, look at **USER**, **PID**, **%CPU**, **%MEM**, **STAT** and **COMMA
 8. `fg`, Ctrl+C
 9. `nohup sleep 500 &`
 10. `nice -n 10 ls`
+11. `df -h`: 78% on `/`
+12. `du -sh /var/* | sort -h`, then `free -h`
 
 ## Further reading
 - [Linux manual: signal(7)](https://man7.org/linux/man-pages/man7/signal.7.html)

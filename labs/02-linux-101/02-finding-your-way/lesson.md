@@ -45,6 +45,7 @@ A **relative** path starts from where you are: `log/syslog`, if you are in `/var
 | `tree` | Draw a folder and everything below it. `-L 2` limits the depth |
 | `pushd`, `popd`, `dirs` | Remember folders on a stack, and go back |
 | `realpath` | Turn any path into a full one |
+| `readlink` | Show where a link points |
 | `basename`, `dirname` | The last part of a path, or all but the last |
 
 ## Reading `ls -l`

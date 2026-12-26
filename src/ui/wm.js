@@ -13,7 +13,7 @@ export class WM {
   area() { const i = this.insets(), r = this.layer.getBoundingClientRect(); return { x: i.l, y: i.t, w: r.width - i.l - i.r, h: r.height - i.t - i.b, ox: r.left, oy: r.top }; }
   open({ id, title, icon, w = 720, h: hh = 480, min = [320, 200], body, from, max = false, x, y, onClose, resizable = true }) {
     const A = this.area(); w = Math.min(w, A.w - 16); hh = Math.min(hh, A.h - 16);
-    const k = this.cas++ % 6; x ??= A.x + clamp((A.w - w) / 2 + (k - 2) * 26, 8, Math.max(8, A.w - w - 8)); y ??= A.y + clamp((A.h - hh) / 2 + (k - 2) * 22, 8, Math.max(8, A.h - hh - 8));
+    const k = this.cas++ % 6; const gut = A.w - w > 116 && !small() ? 100 : 0; x ??= A.x + gut + clamp((A.w - gut - w) / 2 + (k - 2) * 26, 8, Math.max(8, A.w - gut - w - 8)); y ??= A.y + clamp((A.h - hh) / 2 + (k - 2) * 22, 8, Math.max(8, A.h - hh - 8));
     const win = { id, title, icon, x, y, w, h: hh, min, state: 'normal', from, onClose };
     const name = h('span.win-t', {}, title);
     const btn = (n, l, f) => h('button.win-b.' + n, { type: 'button', ariaLabel: `${l} ${title}`, title: l, onClick: (e) => { e.stopPropagation(); f(); } }, line(n));

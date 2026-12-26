@@ -1,12 +1,12 @@
 schema_version: 1
 id: 10-processes-and-jobs
-title: Processes and jobs
-summary: See what is running, stop what should not be, and keep long jobs alive after you leave.
+title: Processes, jobs and system health
+summary: See what is running and how full the machine is, stop what should not be, and keep long jobs alive after you leave.
 track: core
 difficulty: intermediate
-estimated_minutes: 25
+estimated_minutes: 30
 tags: [linux, processes, signals, jobs]
-objectives: [Read ps and top, Stop processes with the right signal, Run jobs in the background]
+objectives: [Read ps and top, Stop processes with the right signal, Run jobs in the background, Check disk and memory]
 standards: {mitre_attack: [T1057, T1496]}
 lesson: lesson.md
 desktop:
@@ -30,6 +30,8 @@ checks:
   - {id: fg, title: "Bring a job back with `fg` and end it with Ctrl+C", type: simulated_state, condition: "tried(/^fg/) && ctrlc"}
   - {id: nohup, title: "Start `sleep 500` so that it survives when you log out", detail: "`nohup command &`", type: simulated_state, condition: "typed(/^nohup .*&\\s*$/)"}
   - {id: nice, title: "Run something with a lower priority", detail: "`nice -n 10 command`", type: simulated_state, condition: ran(nice) || ran(renice)}
+  - {id: df, title: "How full is the main disk, the one mounted on `/`?", detail: "`df -h` lists every file system.", type: answer_submitted, prompt: Percent used, accept: ["78", "78%"], verify: "df -h / | awk 'NR==2{print $5}'"}
+  - {id: du, title: "Find out which folder in `/var` is the largest, and how much memory is free", detail: "`du -sh /var/* | sort -h`, then `free -h`.", type: simulated_state, condition: "typed(/^(sudo )?du /) && ran(free)"}
 flags: []
 hints:
   - {unlocks_after_seconds: 40, cost_points: 5, text: "In `top`, the busiest process is at the top. `ps aux --sort=-%cpu | head` shows the same list once."}

@@ -7,7 +7,7 @@ difficulty: beginner
 estimated_minutes: 20
 tags: [processes, process-tree, startup]
 objectives: [Explain what a process is, Follow parents and children, Tell a normal system process from an odd one]
-standards: {mitre_attack: [T1057, T1547.001], nist: [SP 800-61]}
+standards: {mitre_attack: [T1057, T1547.001], nist: [SP 800-61r3]}
 lesson: lesson.md
 desktop: {machine: ws, apps: [taskmgr, files], open: [taskmgr]}
 checks:

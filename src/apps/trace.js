@@ -8,7 +8,7 @@ export function tracer(m) { // shared by every window on this computer
   if (m.tracer) return m.tracer; const T = (m.tracer = { rows: [], on: false, subs: new Set(), rules: [], n: 0, push(e) { const ex = this.rules.find((r) => r.proc === e.proc && r.target === e.target); if (ex) e.result = 'ACCESS DENIED'; e.result ??= 'SUCCESS'; if (this.on) { e.id = ++this.n; e.t = m.now(); this.rows.push(e); if (this.rows.length > 2500) this.rows.splice(0, 500); for (const f of this.subs) f(e); } return e.result === 'SUCCESS'; } }); T.timer = setInterval(() => { if (!T.on) return; for (let i = 0; i < 1 + Math.random() * 3; i++) { const [p, c, o, t] = NOISE[Math.floor(Math.random() * NOISE.length)]; const pr = m.procs.list.find((x) => x.name === p); if (pr) T.push({ proc: p, pid: pr.pid, cat: c, op: o, target: t }); } }, 320); return T;
 }
 export default {
-  title: 'Call Tracer', w: 960, h: 560, min: [440, 320], desc: 'system calls syscalls kernel monitor',
+  title: 'Call Tracer', w: 940, h: 560, min: [440, 320], desc: 'system calls syscalls kernel monitor',
   create(el, ctx) {
     const m = ctx.machine, S = ctx.state, T = tracer(m); let fp = '', fc = '', ft = '', sel = null, pinned = true, q = 0; const body = h('div.ct-b', { tabIndex: 0, ariaLabel: 'Calls' }), side = h('div.ct-s'), ring = h('div.ct-ring', { ariaHidden: 'true' }), cnt = h('span.dim'); const show = (t) => (t.startsWith('/C') ? showPath(m, t) : t);
     const dots = h('div.ct-dots'); ring.append(h('div.ct-u', {}, 'User mode: your programs'), dots, h('div.ct-k', {}, 'Kernel mode: files, network, devices'));

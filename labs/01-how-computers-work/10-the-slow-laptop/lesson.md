@@ -30,5 +30,5 @@ This is a **capstone**: fewer instructions, more thinking. You have already used
 9. Open Incident Report and fill it in.
 
 ## Further reading
-- [NIST SP 800-61: Computer Security Incident Handling Guide](https://csrc.nist.gov/pubs/sp/800/61/r2/final)
+- [NIST SP 800-61 Rev. 3: Incident Response Recommendations](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
 - [MITRE ATT&CK T1496: Resource Hijacking](https://attack.mitre.org/techniques/T1496/)

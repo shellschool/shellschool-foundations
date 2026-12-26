@@ -40,5 +40,5 @@ Overwriting a big file takes time, so the system skips it. It removes the **entr
 6. Press Rebuild file again. There is nothing left.
 
 ## Further reading
-- [NIST SP 800-88: Guidelines for Media Sanitization](https://csrc.nist.gov/pubs/sp/800/88/r1/final)
+- [NIST SP 800-88 Rev. 2: Guidelines for Media Sanitization](https://csrc.nist.gov/pubs/sp/800/88/r2/final)
 - [MITRE ATT&CK T1070.004: File Deletion](https://attack.mitre.org/techniques/T1070/004/)

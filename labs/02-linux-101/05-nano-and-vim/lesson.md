@@ -17,6 +17,8 @@ Type, and it types. The bottom two lines list the keys. `^` means Ctrl.
 | `Ctrl+C` | Show where you are |
 
 ## vim
+`vim` is the improved version of `vi`, which is older and even more common. What you learn here works in both.
+
 vim has **modes**. It starts in normal mode, where every key is a command. That feels wrong for a day and fast for the rest of your life.
 
 | Mode | Get there with | For |

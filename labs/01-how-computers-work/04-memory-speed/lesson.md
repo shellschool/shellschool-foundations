@@ -34,5 +34,5 @@ Time is information. If reading an address is fast, someone used it recently. In
 5. 80 divided by 1 is 80.
 
 ## Further reading
-- [CWE-1300: Improper Protection of Physical Side Channels](https://cwe.mitre.org/data/definitions/1300.html)
+- [CWE-1420: Exposure of Sensitive Information during Transient Execution](https://cwe.mitre.org/data/definitions/1420.html)
 - [Meltdown and Spectre](https://meltdownattack.com/)

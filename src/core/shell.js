@@ -511,7 +511,7 @@ export class Shell {
     };
     try {
       for (const r of node.redirs) {
-        if (r.op === '<') { const [name] = await this.expandItems(r.w.items); const p = this.abs(name); o.in = p === '/dev/null' ? '' : this.vfs.read(p, this.who); this.note('redirect', '<'); this.note('read', p); }
+        if (r.op === '<') { const [name] = await this.expandItems(r.w.items); if (!name) { io.err(`bash: ${r.w.raw}: ambiguous redirect\n`); return 1; } const p = this.abs(name); o.in = p === '/dev/null' ? '' : this.vfs.read(p, this.who); this.note('redirect', '<'); this.note('read', p); }
         else if (r.op === '<<<') o.in = (await this.expandItems(r.w.items, { split: false }))[0] + '\n';
         else if (r.op === '<<') { o.in = r.quoted ? r.body : (await this.expandStr(r.body.replace(/\\/g, '\\\\'))); this.note('redirect', '<<'); }
         else if (r.op === '2>&1') { o.err = o.out; this.note('redirect', '2>&1'); }
@@ -582,6 +582,7 @@ export class Shell {
     } catch (e) {
       if (e instanceof FSErr) { io.err(`${hit?.kind === 'path' && name.includes('/') ? 'bash' : name}: ${hit?.kind === 'path' && name.includes('/') ? name + ': ' : e.path ? this.pretty(e.path) + ': ' : ''}${e.message}\n`); code = hit?.kind === 'path' && name.includes('/') ? 127 : 1; }
       else if (e instanceof Usage) { io.err(e.message + '\n'); code = e.code; }
+      else if (!this.strict && [TypeError, RangeError, SyntaxError].some((K) => e instanceof K)) { console.debug(name, args, e); io.err(`${name}: invalid argument\n`); code = 2; } // never let odd input break the terminal
       else throw e;
     }
     this.note('ran', name, args, code ?? 0, io);

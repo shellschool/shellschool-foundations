@@ -7,7 +7,7 @@ difficulty: intermediate
 estimated_minutes: 20
 tags: [storage, file-systems, forensics, data-recovery]
 objectives: [Explain partitions blocks and file systems, Recover a deleted file, Erase data so it stays erased]
-standards: {mitre_attack: [T1070.004], nist: [SP 800-88]}
+standards: {mitre_attack: [T1070.004], nist: [SP 800-88r2]}
 lesson: lesson.md
 desktop: {machine: ws, apps: [disk], open: [disk]}
 checks:

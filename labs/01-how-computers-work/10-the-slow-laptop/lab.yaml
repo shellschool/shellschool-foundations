@@ -7,7 +7,7 @@ difficulty: intermediate
 estimated_minutes: 35
 tags: [incident-response, malware, capstone]
 objectives: [Run a small investigation from start to finish, Remove malware so it does not come back, Write a clear report]
-standards: {mitre_attack: [T1496, T1036.005, T1547.001, T1204.002, T1059.001], nist: [SP 800-61]}
+standards: {mitre_attack: [T1496, T1036.005, T1547.001, T1204.002, T1059.001], nist: [SP 800-61r3]}
 lesson: lesson.md
 desktop: {machine: ws, world: {infected: true}, apps: [taskmgr, files, hex, trace, report, editor], open: [taskmgr], notify: {title: "Ticket 2291: laptop very slow", body: "From Mira: the fan has been screaming since I opened an invoice this morning. Can you look?"}}
 report:

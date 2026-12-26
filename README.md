@@ -1,29 +1,72 @@
-# Shell School — [Domain Name]
+# Shell School: Foundations
 
-Part of [Shell School](https://github.com/shellschool) — free, browser-only, hands-on cybersecurity training.
+Part of [Shell School](https://shellschool.net), free, hands-on cybersecurity training in the browser.
 
-## What you'll learn
+**Start here: [shellschool.net/shellschool-foundations](https://shellschool.net/shellschool-foundations/)**
 
-<!-- 2-4 line summary of this domain's scope -->
+Every lab opens a complete simulated computer: windows you can drag, snap and resize, a terminal, a file manager, and tools that all share the same files and processes. Nothing to install, no account, and progress stays in your browser.
 
 ## Modules
 
 | # | Module | Labs | Status |
 |---|--------|------|--------|
-| 1 | _(placeholder)_ | | 🚧 |
+| 1 | How computers work | 10 | Ready |
+| 2 | Linux 101 | 13 | Ready |
+| 3 | Linux administration | | In build |
+| 4 | Windows 101 | | In build |
+| 5 | Bash and PowerShell scripting | | In build |
+| 6 | Python for security | | In build |
+| 7 | Virtualisation, containers and cloud | | In build |
+| 8 | Networking fundamentals | | In build |
+| 9 | TCP, UDP and ports | | In build |
+| 10 | DNS, DHCP, NAT and routing | | In build |
+| 11 | Common protocols | | In build |
+| 12 | Packet analysis | | In build |
+| 13 | Firewalls, VPNs and proxies | | In build |
+| 14 | HTTP in depth | | In build |
+| 15 | Cookies, sessions and tokens | | In build |
+| 16 | HTML, JavaScript and DevTools | | In build |
+| 17 | Web architecture | | In build |
+| 18 | Databases and SQL | | In build |
+| 19 | Security concepts | | In build |
+| 20 | Cryptography | | In build |
+| 21 | Authentication and access control | | In build |
+| 22 | OWASP Top 10 | | In build |
+| 23 | Vulnerability management | | In build |
+| 24 | Frameworks and careers | | In build |
+| 25 | Pentest methodology | | In build |
+| 26 | Git and GitHub | | In build |
+| 27 | Text and data wrangling | | In build |
+| 28 | Active Directory | | In build |
+| 29 | Secure SDLC and threat modelling | | In build |
+| 30 | Security operations | | In build |
+| 31 | Compliance and standards | | In build |
+| 32 | Toolkit and lab hygiene | | In build |
 
-## How labs work
+## How a lab works
 
-Every lab is a self-contained, interactive browser simulation — no VM, no install. Click, type, and explore a realistic recreation of the tools professionals use.
+- **Mission** lists the objectives. They tick themselves off when you do the work.
+- **Hints** unlock over time and cost points. The last one leads to a full walkthrough.
+- **Lesson** and **Quiz** sit beside the computer, so you can read and try at the same time.
+- **Rabbit holes** are hidden in every module: 24 so far.
 
-## Coverage
+The Linux terminal supports 146 commands, with pipes, redirection, variables, scripts, jobs, nano, vim, ssh and more.
 
-See [COVERAGE.md](./COVERAGE.md) for the full mapping of this domain's modules to industry standards (OWASP, MITRE ATT&CK, NIST, etc.) and current build status.
+## Run it yourself
 
-## Contributing
+```
+npm install
+npm run build     # checks every lab, then writes the site to docs/
+npm run serve     # http://localhost:8123
+npm test          # shell tests, answers, odd input, and every lab played in Chrome
+```
 
-Found a bug in a lab, a UX issue, or have a module suggestion? Please open an issue using one of the templates provided.
+Labs are plain text: `labs/<module>/<lab>/lab.yaml` and `lesson.md`. See [COVERAGE.md](./COVERAGE.md) for standards and test results.
 
-## License
+## Rules for content
 
-MIT — see [LICENSE](./LICENSE).
+All computers, companies, people and data are fictional. Addresses come from ranges reserved for documentation or private networks. Malware is described and simulated, never included. Authorised testing only.
+
+## Licence
+
+MIT, see [LICENSE](./LICENSE). Fonts are under the SIL Open Font Licence, see `public/fonts`.

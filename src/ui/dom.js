@@ -22,7 +22,7 @@ export const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 export const EASE = 'cubic-bezier(.2,.85,.25,1)';
 export function anim(el, frames, o) { if (!el.animate) return Promise.resolve(); const a = el.animate(frames, { duration: calm() ? 1 : o.duration ?? 200, easing: o.easing ?? EASE, fill: o.fill ?? 'none', delay: calm() ? 0 : o.delay ?? 0 }); return a.finished.catch(() => {}); }
 export const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-export const small = () => innerWidth < 760;
+export const small = () => innerWidth < 900;
 // Drag helper: calls move(dx, dy, ev) and end(ev, moved). Works for mouse, pen and touch.
 export function drag(ev, { move, end, start, threshold = 3, cursor }) {
   if (ev.button) return; const x0 = ev.clientX, y0 = ev.clientY; let on = false; const id = ev.pointerId; const shield = h('div.shield', { style: { cursor: cursor ?? 'grabbing' } });

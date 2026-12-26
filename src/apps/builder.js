@@ -19,7 +19,7 @@ const SOCK = { cpu: { x: 292, y: 112, w: 96, h: 96, name: 'CPU socket', ok: ['cp
 const WHY = { cpu: 'The CPU only fits the square socket with the lever.', cooler: 'The cooler goes on top of the CPU.', ram1: 'Memory sticks fit the tall narrow slots beside the CPU.', ram2: 'Memory sticks fit the tall narrow slots beside the CPU.', ssd: 'This drive slides into the short M.2 slot.', gpu: 'The graphics card needs the long PCIe x16 slot near the bottom.', psu: 'The wide 24-pin cable plugs into the right edge of the board.' };
 
 export default {
-  title: 'PC Workbench', w: 980, h: 620, min: [520, 400], max: false, desc: 'build computer hardware',
+  title: 'PC Workbench', w: 940, h: 620, min: [520, 400], max: false, desc: 'build computer hardware',
   create(el, ctx) {
     const S = ctx.state; const inst = {}; let held = null, mode = 'bench', timers = [], fw = { order: ['usb', 'nvme', 'net'], secure: false }; const wait = (ms, f) => timers.push(setTimeout(f, calm() ? Math.min(ms, 200) : ms)); const stopAll = () => { timers.forEach(clearTimeout); timers = []; };
     const tray = h('div.pb-tray'), svg = s('svg', { viewBox: '0 0 720 540', class: 'pb-board', role: 'img', 'aria-label': 'Motherboard' }), info = h('div.pb-info', { role: 'status' }), screen = h('div.pb-screen', { hidden: true }); const pw = h('button.btn.pri', { type: 'button', onClick: () => power() }, line('power', 16), ' Power on');
