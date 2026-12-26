@@ -9,7 +9,8 @@
     "build": "node scripts/build.mjs",
     "serve": "node scripts/serve.mjs",
     "test": "node tests/shell.test.mjs && node tests/verify.test.mjs && node tests/fuzz.test.mjs && node tests/extras.mjs && node tests/play.mjs desktop laptop tablet phone",
-    "deploy": "node scripts/build.mjs && rm -rf ../shellschool.github.io/foundations && cp -r docs ../shellschool.github.io/foundations"
+    "deploy": "node scripts/build.mjs && rm -rf ../shellschool.github.io/foundations && cp -r docs ../shellschool.github.io/foundations",
+    "answers": "node tests/answers.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

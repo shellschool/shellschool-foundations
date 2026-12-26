@@ -4,6 +4,7 @@
 ? Three letters: create, zip, file.
 ? First the letters, then the name of the archive, then the folder. The archive ends in .tar.gz.
 ? `tar -czf project.tar.gz project`
+! tar -czf project.tar.gz project
 ~ cmd /^tar -?czf project project/: The name of the archive comes first: `project.tar.gz`, then the folder.
 ~ cmd /^tar -?cz project/: The `f` is missing. It says that a file name follows.
 ~ prog tar
@@ -12,12 +13,15 @@ Change the **c** to **t** and tar shows the table of contents. Nothing gets writ
 ? Only one letter changes. "t" is for table of contents.
 ? Replace the c with a t. You do not need the folder this time.
 ? `tar -tzf project.tar.gz`
+! tar -tzf project.tar.gz
 ~ cmd /^tar -?x/: That unpacks it. To only look, use `t` instead of `x`.
 ## untar > Archives
 **x** extracts. It unpacks into the folder you are in, unless you add `-C` and another folder.
 ? Make the folder first.
 ? Now the letter is x, for extract. `-C` with a capital C says where to unpack.
 ? `mkdir restored`, then `tar -xzf project.tar.gz -C restored`
+! mkdir restored
+! tar -xzf project.tar.gz -C restored
 ~ cmd /^tar -?\w*x(?!.*-C)/: It unpacked right here. Add `-C restored` to choose the folder.
 ~ cmd /-C restored/: Does the folder exist? Make it first with `mkdir restored`.
 ## gz > Archives
@@ -25,6 +29,9 @@ Change the **c** to **t** and tar shows the table of contents. Nothing gets writ
 ? `gzip` replaces the file, so work on a copy: `cp notes.txt n.txt`.
 ? After `gzip n.txt` you have n.txt.gz. There is a `cat` for zipped files.
 ? `cp notes.txt n.txt`, `gzip n.txt`, `zcat n.txt.gz`
+! cp notes.txt n.txt
+! gzip n.txt
+! zcat n.txt.gz
 ~ cmd /^gzip /: Packed. Now read it without unpacking: `zcat` and the name ending in .gz.
 ~ cmd /^cat .*\.gz/: Those are the packed bytes. Use `zcat`.
 # Install software
@@ -33,6 +40,8 @@ On Ubuntu, software comes from a trusted, signed collection. `apt update` fetche
 ? Refresh the list first, then install. Both need `sudo`.
 ? `sudo apt update`, and then `sudo apt install` and the name. Answer the question with y.
 ? `sudo apt update`, `sudo apt install htop`, then `y`. The password is `shellschool`.
+! sudo apt update
+! sudo apt install -y htop
 ~ cmd /^apt(-get)? /: Only root may change the system. Put `sudo` in front.
 ~ cmd /^sudo apt(-get)? install/: Installed. Now also run `sudo apt update`. Normally that comes first, so you get the newest version.
 ~ cmd /^sudo apt(-get)? update/: The list is fresh. Now install it: `sudo apt install htop`.
@@ -69,6 +78,7 @@ A **port** is a numbered door, and a service waits behind it. `ss -tln` lists th
 ? You want a file, not text on the screen.
 ? `wget` and the full address. The file lands in the folder you are in.
 ? `wget http://intranet.harbourline.lab/tools/checklist.txt`, then `cat checklist.txt`
+! wget http://intranet.harbourline.lab/tools/checklist.txt
 ~ cmd /^curl (?!.*-\w*[oO]).*checklist/: That prints it on the screen. Add `-O` to save it, or use `wget`.
 # Work on another computer
 ## ssh > Moving data
@@ -76,10 +86,14 @@ A **port** is a numbered door, and a service waits behind it. `ss -tln` lists th
 ? `ssh`, then who you want to be, an @, and the name of the computer.
 ? `ssh learner@backup01`. Type `yes` for the fingerprint. The password is `shellschool`, and you do not see it while typing.
 ? When the prompt says backup01, type `ls /backups`, then `exit`.
+! ssh learner@backup01
+! ls /backups
+! exit
 ~ if ssh && !left: You are on backup01 now. Look around with `ls /backups`, then type `exit`.
 ## scp > Moving data
 `scp` copies files over ssh. The colon after the computer's name is what makes it another computer. Nothing after the colon means your home there.
 ? It works like `cp`, but the target is on another computer.
 ? The target is written as `user@computer:`. The colon at the end is important.
 ? `scp project.tar.gz learner@backup01:`
+! scp project.tar.gz learner@backup01:
 ~ cmd /^scp [^:]*$/: Without a colon it makes a copy on this computer, with a strange name. Remove that file, and add `:` at the end.

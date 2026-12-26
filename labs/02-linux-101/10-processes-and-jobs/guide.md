@@ -11,6 +11,7 @@ Every process was started by another one. `pstree` draws the family, with proces
 ? The command is `ps` and `tree` in one word.
 ? It needs no options.
 ? Type `pstree`. You can also use `ps aux --forest`.
+! pstree
 ## top > Looking
 `top` is a live list, with the busiest process first. It updates by itself until you press `q`.
 ? There is a live list with the busiest process first.
@@ -28,6 +29,7 @@ Before you stop something, find out whose it is. It may be important to them. Th
 ? You need its PID. Find it with `pgrep reindex` or in `top`.
 ? Try the polite way first: `sudo kill` and the number. Then check with `pgrep reindex` whether it is gone.
 ? It ignores you, so type `sudo kill -9 3301`. The password is `shellschool`.
+! sudo kill -9 3301
 ~ cmd /^kill .*3301/: It belongs to marcus, so you are not allowed. Put `sudo` in front.
 ~ cmd /^sudo kill (-15 )?3301/: It ignored the polite request. Now use `-9`.
 ## pkill > Signals
@@ -35,6 +37,7 @@ Finding three PIDs by hand is slow. `pkill name` stops every process with that n
 ? You could look up three numbers. Or you use the name.
 ? Check what matches with `pgrep -l oldsync`. Then use the command that kills by name.
 ? `pkill oldsync`
+! pkill oldsync
 ~ cmd /^kill /: That works one at a time. `pkill oldsync` stops all of them at once.
 # Run things in the background
 ## bg > Jobs
@@ -42,6 +45,8 @@ A long command blocks your terminal. Put `&` at the end, and it runs in the back
 ? One character at the end sends it to the background.
 ? It is `&`. Then ask for the list of your jobs.
 ? `sleep 300 &`, then `jobs`
+! sleep 300 &
+! jobs
 ~ cmd /^sleep 300$/: That blocks the terminal. Stop it with Ctrl+C, and add `&` at the end.
 ~ cmd /^sleep 300 ?&/: It is running in the background. Now type `jobs` to see it.
 ## stop > Jobs
@@ -61,6 +66,7 @@ When you log out, your programs get a hang-up signal and stop. `nohup` protects 
 ? The name means "no hang-up".
 ? It goes in front of the command, and the `&` still goes at the end.
 ? `nohup sleep 500 &`
+! nohup sleep 500 &
 ~ cmd /^nohup [^&]*$/: That holds your terminal. Stop it with Ctrl+C, and add `&` at the end.
 ~ cmd /^sleep 500/: Put `nohup` in front, so that it survives.
 ## nice > Priority and time
@@ -68,6 +74,7 @@ A backup should not slow down everybody else. A higher **nice** value means "I c
 ? The command is called `nice`, because it is nice to the others.
 ? `-n` and a number, then the command. Higher means more patient.
 ? `nice -n 10 ls`
+! nice -n 10 ls
 ~ prog nice
 # Is the machine healthy?
 ## df > Is the machine healthy?
@@ -82,5 +89,7 @@ A full disk breaks servers in strange ways, so check it early. `-h` makes the nu
 ? Two commands: one for folders, one for memory.
 ? "du" stands for "disk usage". `du -sh /var/*` measures each folder, and `| sort -h` puts the largest last.
 ? `du -sh /var/* | sort -h`, then `free -h`
+! du -sh /var/* | sort -h
+! free -h
 ~ cmd /^du /: Good. Now look at the memory with `free -h`.
 ~ cmd /^free/: That is the memory. Now measure the folders with `du -sh /var/*`.

@@ -4,12 +4,14 @@
 ? `cat` prints the file. Which option adds numbers?
 ? `man cat` lists it. The option is the first letter of "number".
 ? Type `cat -n notes.txt`
+! cat -n notes.txt
 ~ cmd /^cat notes\.txt$/: That prints it. Now add the option for line numbers: `-n`.
 ## head > Pick by size
 Logs can be millions of lines long. `head` shows only the beginning, and `-n` sets how many lines. For example, `head -n 20 file`.
 ? The command for the beginning of a file is named after a part of the body.
 ? `head` shows 10 lines unless you say how many with `-n`.
 ? Type `head -n 5 /var/log/auth.log`
+! head -n 5 /var/log/auth.log
 ~ cmd /^head \/var\/log\/auth\.log$/: That shows ten lines, which is the default. Add `-n 5`.
 ~ prog head
 ## tail > Pick by size
@@ -17,6 +19,7 @@ New lines are added at the end of a log, so the end is usually what matters. `ta
 ? It is the opposite of head.
 ? The option is the same: `-n` and the number of lines.
 ? Type `tail -n 3 /var/log/auth.log`. These are the three newest entries.
+! tail -n 3 /var/log/auth.log
 ~ cmd /^tail \/var\/log\/auth\.log$/: That shows ten lines. Add `-n 3`.
 ~ prog tail
 ## wc > Pick by size
@@ -54,6 +57,7 @@ A program is not text, so `cat` would fill the screen with nonsense. `xxd` shows
 ? You want to see bytes, not text. Which command did the lesson name for that?
 ? `xxd` prints them in hex. The file is long, so send the result to `head`.
 ? Type `xxd configs/updater | head`. The first bytes say ELF, which means a Linux program.
+! xxd configs/updater | head
 ~ cmd /^cat .*updater/: That is a program, not text. If your screen looks strange, type `clear`. Then use `xxd configs/updater | head`.
 ## str > Binary files
 `strings` prints only the readable parts of a file. It is often the first thing an analyst does with an unknown program, because nothing gets executed.
@@ -66,4 +70,5 @@ A program is not text, so `cat` would fill the screen with nonsense. `xxd` shows
 ? Write "cat" backwards.
 ? It prints the last line first. Any text file will do.
 ? Type `tac notes.txt`
+! tac notes.txt
 ~ prog tac

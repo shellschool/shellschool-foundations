@@ -37,6 +37,7 @@ Every file has an owner. After somebody leaves, or an account is hacked, this sh
 ? First make a list of exactly the files you want to delete. Nothing more.
 ? `find scratch -name '*.tmp'` shows three files. If the list is right, add one word at the end.
 ? `find scratch -name '*.tmp' -delete`. keep.txt stays, because its name does not match.
+! find scratch -name '*.tmp' -delete
 ~ cmd /^find scratch -name '?\*\.tmp'?$/: That is the right list. Now add `-delete` at the end.
 ~ cmd /^find scratch -delete/: Careful: that matches everything, also keep.txt. Always include the name.
 ~ cmd /^rm .*\*\.tmp/: That misses the one in the folder below. Let `find` do it.
@@ -45,6 +46,7 @@ When you type a name, the shell searches a list of folders and runs the first ma
 ? The question in one word: "which?"
 ? `which` and the name of the command. `type` and `whereis` work too.
 ? Type `which python3`. It answers /usr/bin/python3.
+! which python3
 # Search inside files
 ## g1 > `grep`
 `grep` prints the lines that contain a word: `grep word file`. Add `-i` to ignore capitals and `-c` to get only the number.
@@ -64,12 +66,14 @@ With `-r`, `grep` searches every file below a folder and prints the name in fron
 ? You want everything except two kinds of lines. Which option turns a search around?
 ? It is `-v`. A comment starts with #, so the pattern is `^#`. An empty line has nothing between start and end: `^$`.
 ? `grep -vE '^#|^$' /etc/ssh/sshd_config`. Now you see only the settings that count.
+! grep -vE '^#|^$' /etc/ssh/sshd_config
 ~ cmd /^cat .*sshd_config/: Now let `grep` remove the noise. Start with `grep -v '^#' /etc/ssh/sshd_config`.
 ## g4 > `grep`
 One line seldom tells the whole story. `-A` shows lines after the match, `-B` before it, and `-C` on both sides.
 ? Search syslog for ERROR, and ask for some lines around each match.
 ? `-C` and a number shows that many lines before and after.
 ? `grep -C 2 ERROR /var/log/syslog`
+! grep -C 2 ERROR /var/log/syslog
 ~ cmd /^grep -[abc] ?\d/: Those letters have to be capitals here.
 ## flag > `grep`
 You know what the text looks like, but not where it is. All flags start with the same word, so search for that.

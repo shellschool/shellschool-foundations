@@ -4,11 +4,14 @@ You are always inside some **folder**, and commands work there unless you say ot
 ? The three letters stand for "print working directory".
 ? "Directory" is just another word for folder.
 ? Type `pwd`. The answer is `/home/learner`, which is your home.
+! pwd
 ## root > One tree
 Linux has no drive letters. Everything hangs from one folder at the top, called `/`. `cd` changes folder and `ls` lists what is in it.
 ? It takes two commands: go there, then look.
 ? `cd` goes to a folder. The name of the top folder is a single slash.
 ? Type `cd /`, then `ls`. You see folders such as etc, home, usr and var.
+! cd /
+! ls
 ~ cmd /^cd root/: `root` is the name of a user. The top of the tree is just a slash: `cd /`.
 ~ cmd /^cd \/$/: You are at the top. Now type `ls` to see what is there.
 ~ cmd /^cd \\/: Linux uses the forward slash: `cd /`.
@@ -17,6 +20,7 @@ A path that starts with `/` is **absolute**: it begins at the top and works from
 ? `cd` again, but this time with the full path.
 ? Start with a slash, then write each folder with a slash in between. For example `cd /etc/ssh`.
 ? Type `cd /var/log`. Your prompt changes to show where you are.
+! cd /var/log
 ~ cmd /^cd var\/log/: That works only from the top, because it has no slash in front. Type the full path: `cd /var/log`.
 ~ cmd /^cd log/: Use the full path this time, starting with a slash.
 ## big > Reading `ls -l`
@@ -33,6 +37,8 @@ A path that starts with `/` is **absolute**: it begins at the top and works from
 ? From /var/log, one step up is /var, and two steps up is /.
 ? `..` is one step up. Put a slash between two of them.
 ? Go to /var/log if you are not there. Then type `cd ../..`
+! cd /var/log
+! cd ../..
 ~ cmd /^cd \.\.$/: That went up one. Go back into /var/log and do both steps in one command.
 ~ cmd /^cd \/$/: You arrived, but with the full path. Go back to /var/log and use two dots.
 ## dash > Paths
@@ -40,12 +46,14 @@ When you work in two places, `cd -` jumps back to the previous one. Use it again
 ? There is a short way back to the last folder, with a single character.
 ? It is `cd`, a space and a minus sign. It also prints where you land.
 ? Type `cd -`
+! cd -
 ~ cmd /^cd-/: Put a space between `cd` and the dash.
 ## home > Paths
 Your own files live in your **home folder**. It has a short name, `~`. And `cd` with nothing after it always goes there.
 ? What happens if you do not tell `cd` where to go?
 ? It takes you home. No name needed.
 ? Type `cd` and press Enter. Two letters.
+! cd
 ~ cmd /^cd \/home\/learner/: Right place, long way. Try `cd` with nothing after it.
 ~ cmd /^cd \/home\/?$/: That folder holds everybody's homes. Yours is one step further. Try just `cd`.
 # Find what is hidden
@@ -69,6 +77,8 @@ Names that start with a dot are left out of a normal listing. That keeps setting
 ? These are like `cd`, but they remember where you were.
 ? `pushd` goes somewhere and saves the old place. `popd` takes no folder: it knows where to go.
 ? Type `pushd /etc`, then `popd`.
+! pushd /etc
+! popd
 ~ cmd /^pushd/: You are in /etc. Now type `popd` to come back.
 ~ cmd /^cd \/etc/: That moved you, but nothing was remembered. Use `pushd /etc`.
 ## hier > One tree

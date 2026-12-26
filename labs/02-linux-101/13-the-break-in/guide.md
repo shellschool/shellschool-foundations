@@ -4,6 +4,9 @@ Everything you do on a hacked computer changes it. So copy the logs first and ta
 ? Make a folder first. Both logs are under /var/log.
 ? auth.log is directly in /var/log, and access.log is in /var/log/nginx. Copy both with one `cp`.
 ? `mkdir evidence`, `cp /var/log/auth.log /var/log/nginx/access.log evidence/`, `sha256sum evidence/*`
+! mkdir evidence
+! cp /var/log/auth.log /var/log/nginx/access.log evidence/
+! sha256sum evidence/*
 ~ if exists(/home/learner/evidence/auth.log) && !exists(/home/learner/evidence/access.log): One of two. The web log is in /var/log/nginx.
 ~ if exists(/home/learner/evidence/auth.log) && exists(/home/learner/evidence/access.log): Both are copied. Now run `sha256sum evidence/*`.
 # Follow the trail
@@ -19,6 +22,7 @@ One address links the two logs. You found it in the login log. Now see what the 
 ? You have the address. Search the web log for it.
 ? The web log is /var/log/nginx/access.log, or your copy in evidence. Read the requests from top to bottom, like a story.
 ? `grep 198.51.100.201 /var/log/nginx/access.log`. They uploaded something, used .thumbs.php, and downloaded export.tar.gz.
+! grep 198.51.100.201 /var/log/nginx/access.log
 ~ cmd /^grep .*Failed/: Many addresses fail. Take the one that got in, and search the web log for it.
 ## proc > Where attackers hide on Linux
 Attackers give programs boring names. Real kernel threads appear in square brackets, like `[kswapd0]`. One entry has a similar name but shows a path to a file.
@@ -39,6 +43,8 @@ If you only stop the program, it comes back. Something starts it again every few
 ? There are two jobs: stop the program, and find what starts it.
 ? Scheduled jobs are in /etc/cron.d. `sudo find /etc -type f -mtime -1` shows which file is new.
 ? `sudo kill 40188`, then `sudo rm /etc/cron.d/logcheck`. The password is `shellschool`.
+! sudo kill 40188
+! sudo rm /etc/cron.d/logcheck
 ~ if noproc(kworker): It has stopped for now. Find out what would start it again: `sudo find /etc -type f -mtime -1`.
 ~ if gone(/etc/cron.d/logcheck): The scheduled job is gone. The program itself is still running.
 ~ cmd /^kill /: It belongs to deploy, so you need `sudo`.
@@ -47,6 +53,7 @@ The web shell lets them run commands through the website, and the hidden program
 ? You know both paths already: one from the web log, one from the process list.
 ? The website is in /srv/www/site, and uploads go to the folder uploads. `ls -la` shows the hidden file.
 ? `sudo rm /srv/www/site/uploads/.thumbs.php /tmp/.x/kworker`
+! sudo rm /srv/www/site/uploads/.thumbs.php /tmp/.x/kworker
 ~ if gone(/tmp/.x/kworker): The program is gone. The web shell is still in the uploads folder.
 ~ if gone(/srv/www/site/uploads/.thumbs.php): The web shell is gone. The hidden program is still in /tmp/.x.
 ## keys > Where attackers hide on Linux
@@ -54,6 +61,7 @@ An SSH key in `authorized_keys` opens the account without a password, even after
 ? Keys are in the home of the account, in the folder .ssh. Look at the file with `sudo cat`.
 ? There are two lines. The comment at the end says who each key belongs to. Remove only the one you do not recognise.
 ? `sudo sed -i '/nowhere/d' /home/deploy/.ssh/authorized_keys` deletes the line that contains "nowhere". `sudo nano` works too.
+! sudo sed -i '/nowhere/d' /home/deploy/.ssh/authorized_keys
 ~ if gone(/home/deploy/.ssh/authorized_keys): Now the build server cannot get in either. Press Reset if you want to try again, and remove only one line.
 ~ cmd /^(cat|nano|vim|sed) .*authorized_keys/: This file belongs to deploy, so you need `sudo`.
 ## pw > Brute force
@@ -61,6 +69,7 @@ They guessed the old password, so they know it. A long one made of random words 
 ? It is the command for passwords, with the name of the account behind it.
 ? You are changing somebody else's password, so you need `sudo`.
 ? `sudo passwd deploy`, then type the new password twice. Eight characters or more.
+! sudo passwd deploy
 ~ cmd /^passwd/: That would change your own password. Use `sudo passwd deploy`.
 # Report it
 ## rep > A plan

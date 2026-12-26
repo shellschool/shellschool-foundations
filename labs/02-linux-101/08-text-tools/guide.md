@@ -42,12 +42,14 @@ Web servers write one line per request. Spaces separate the columns, and that is
 ? `tr` has no file name. It works on what comes through a pipe.
 ? First print the name with `hostname`, then send it on. `tr` needs two sets: from and to.
 ? `hostname | tr a-z A-Z` prints FILES01.
+! hostname | tr a-z A-Z
 ~ cmd /^tr /: `tr` waits for input. Pipe something into it: `hostname | tr a-z A-Z`. Press Ctrl+C if it is waiting.
 ## sed1 > sed in five lines
 `sed` edits text as it flows past. With `-n` it stays quiet, and `p` prints only the lines you name. For example, `sed -n '3,5p' file`.
 ? `sed` can print a range of lines.
 ? `-n` keeps it quiet, and `10,12p` prints from line 10 to line 12.
 ? Type `sed -n '10,12p' /etc/passwd`
+! sed -n '10,12p' /etc/passwd
 ~ cmd /^sed ['"]?10,12p/: Those lines appear twice, because `sed` prints everything by default. Add `-n`.
 ~ cmd /^sed -n ['"]?10p/: That is one line. For a range, write `10,12p`.
 ## sed2 > sed in five lines
@@ -55,6 +57,7 @@ Web servers write one line per request. Spaces separate the columns, and that is
 ? First see what it would do: `sed 's/localhost/10.20.4.25/g' app.env`. The file does not change yet.
 ? If the output looks right, add the option that edits the file in place.
 ? `sed -i 's/localhost/10.20.4.25/g' app.env`, then `cat app.env` to check.
+! sed -i 's/localhost/10.20.4.25/g' app.env
 ~ cmd /^sed (?!.*-i)['"]?s\/localhost/: That shows the result, but the file is unchanged. Add `-i`.
 ~ prog sed
 ## col > Tools
@@ -62,6 +65,7 @@ Web servers write one line per request. Spaces separate the columns, and that is
 ? The command is called `column`.
 ? It needs two options: `-t` for a table and `-s,` because commas separate the values.
 ? `column -t -s, /srv/share/shipments.csv | head`
+! column -t -s, /srv/share/shipments.csv | head
 # Check what you downloaded
 ## b64 > Encoding, hashing, encryption
 **Base64** writes any data with plain letters and numbers. It looks like a secret code, but anyone can turn it back. It is not encryption.

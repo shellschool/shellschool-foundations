@@ -4,6 +4,7 @@ The **terminal** is a window where you type **commands**. Type one word, press E
 ? Read the command aloud as a question: "Who am I?"
 ? Click in the black window so that the cursor blinks. Then type the question as one word, in small letters.
 ? Type `whoami` and press Enter. The answer is **learner**, the account you are using.
+! whoami
 ~ cmd /^who am i/i: Almost. As a command it is one word: `whoami`.
 ~ cmd /^WHOAMI/: Capital letters matter here. Type it in small letters.
 ~ cmd /^who$/: That lists everybody who is logged in. For yourself, type `whoami`.
@@ -33,6 +34,7 @@ Words after a command are its **arguments**: they say what to work on. `cal 3 20
 ? `echo` prints back whatever stands behind it.
 ? For example, `echo good morning` prints "good morning".
 ? Type `echo` and your name, such as `echo Mira`, and press Enter.
+! echo good morning
 ~ cmd /^say /: The command is called `echo`, not `say`.
 # Find help
 ## man > Getting help
@@ -48,6 +50,7 @@ Often you know what you want, but not what it is called. `apropos` searches the 
 ? Which command searches all manuals at once? It is named after the French "à propos", meaning "about".
 ? Type `apropos` and one word that describes what you need.
 ? Type `apropos checksum`. You get three commands that make checksums. `man -k checksum` does the same.
+! apropos checksum
 ~ cmd /^apropos$/: Add the word you are looking for: `apropos checksum`.
 ~ cmd /^man checksum/: `man` needs the exact name of a command. To search, use `apropos checksum`.
 # Get faster
@@ -73,5 +76,7 @@ Some programs never end by themselves. Ctrl+C asks the running program to stop. 
 ? Two commands. The names are what you would expect.
 ? First show the list of old commands, then clean the screen.
 ? Type `history`, press Enter, then type `clear`, or press Ctrl+L.
+! history
+! clear
 ~ if ran(history): Good. Now clear the screen with `clear` or Ctrl+L.
 ~ if ran(clear) && !ran(history): The screen is clear. Now type `history`, and clear it once more.
