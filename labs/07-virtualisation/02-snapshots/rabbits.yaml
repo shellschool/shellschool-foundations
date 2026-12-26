@@ -1,0 +1,21 @@
+- id: venom
+  title: "Out through the floppy drive"
+  story: "In 2015, a researcher found a way out of virtual machines: a bug in the virtual floppy drive, in code from 2004 that nobody needed any more. It was called VENOM. In some products the bad code stayed reachable even when the drive was switched off."
+  clue: "Somebody in testbox still looks for an old kind of disk. Try to list or mount `/dev/fd0`."
+  when: "tried(/\\/dev\\/fd0\\b/)"
+  try: ["ls /dev/fd0"]
+  link: ["VENOM", "https://en.wikipedia.org/wiki/VENOM"]
+- id: savescum
+  title: "Save, fail, load, repeat"
+  story: "Gamers call it save scumming: save before the hard part, and load again until it works. You have just done it with a whole computer. Developers of some games fight it. System administrators call it change management."
+  clue: "Return to the same moment again and again. Three more returns are enough."
+  when: "sw.returns >= 5"
+  try: ["slipway controlvm testbox poweroff", "slipway snapshot testbox take a", "slipway snapshot testbox restore a", "slipway snapshot testbox restore a", "slipway snapshot testbox restore a", "slipway snapshot testbox restore a", "slipway snapshot testbox restore a"]
+  link: ["Saved games", "https://en.wikipedia.org/wiki/Saved_game"]
+- id: dolly
+  title: "Hello, Dolly"
+  story: "Dolly the sheep, born in 1996, was the first mammal cloned from an adult cell. She was named after the singer Dolly Parton. Out of 277 attempts, she was the only lamb that lived. Slipway has a better success rate."
+  clue: "Give a clone the name of the most famous sheep."
+  when: "vm(dolly)"
+  try: ["slipway controlvm testbox poweroff", "slipway clonevm testbox --name dolly --register"]
+  link: ["Dolly the sheep", "https://en.wikipedia.org/wiki/Dolly_(sheep)"]

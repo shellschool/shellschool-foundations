@@ -8,14 +8,14 @@
 - id: bluepill
   title: "You take the blue pill"
   story: "In 2006, Joanna Rutkowska showed Blue Pill: malware that slips a hypervisor under a running Windows, so that the whole system goes on, inside a virtual machine, and never notices. The name comes from The Matrix, of course."
-  clue: "In a console or terminal, take the pill that shows you the truth: `red pill`."
+  clue: "In any terminal, take the pill that shows you the truth: `red pill`."
   when: "tried(/^(take +)?(the +)?(red|blue)[ -]?pill\\b/i)"
   try: ["red pill"]
   link: ["Blue Pill", "https://en.wikipedia.org/wiki/Blue_Pill_(software)"]
 - id: jslinux
   title: "A PC in a web page"
   story: "In 2011, Fabrice Bellard wrote a complete PC in JavaScript and started Linux in a browser tab. He is also the author of QEMU, the program behind many virtual machines, and of FFmpeg, and he once held the record for the digits of pi."
-  clue: "Put the rescue disc into the drive of any machine."
+  clue: "Put the rescue disc into the optical drive of any machine."
   when: "vmLike(web-test, iso, /rescue/) || vmLike(berth-old, iso, /rescue/) || vmLike(tide-board, iso, /rescue/)"
-  try: ["slipway set web-test --iso rescue-disc.iso"]
+  try: ["slipway storageattach web-test --storagectl SATA --port 1 --type dvddrive --medium ISOs/rescue-disc.iso"]
   link: ["Start Linux in your browser", "https://bellard.org/jslinux/"]

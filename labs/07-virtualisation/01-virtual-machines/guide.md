@@ -17,29 +17,29 @@ The question is always the same: what was installed on the hardware first? If th
 ## mem > Two views of the same machine
 Slipway is the manager for the machines on bench01. The window and the command `slipway` show the same things, so use what you like better. The memory of a machine is taken from the memory of the host.
 ? Click web-test in the list on the left.
-? The tab Overview has a line called Memory. 1 GB is 1024 MB.
-? **2048** MB, which is 2 GB. `slipway info web-test` says it in MB.
+? Look at Details, block System, line Base Memory.
+? It is **2048** MB. In the terminal, `slipway showvminfo web-test` prints it as Memory size.
 ~ ans 12288: That is berth-old, the other machine.
 ## left > Sharing the host
 Memory is set aside when a machine starts. So before you start one more, look at what is left. The host needs some for itself too.
-? `slipway host` prints a small table. In the window, look at the bottom of the list on the left.
-? The last number in the line Memory is what is free.
+? `slipway list hostinfo` describes bench01. In the window, look below the list of machines.
+? You look for the line Memory available.
 ? 16384 in total, 3072 for bench01 itself, 2048 for web-test. **11264** MB are left.
 ~ ans 16384: That is all the memory of the computer. Part of it is in use.
 ~ ans 5120: That is what is in use. How much is free?
 # Inside and outside
 ## inside > Two views of the same machine
-The console is the screen and the keyboard of the virtual machine. What you type there happens inside. The command `systemd-detect-virt` asks: am I real? It looks at the names of the devices, the same way some malware does.
-? In Slipway, choose web-test, then the tab Console. It looks like a terminal, because it is the screen of a server without a desktop.
+Each machine has a window with its screen. What you type there happens inside. The command `systemd-detect-virt` asks: am I real? It looks at the names of the devices, the same way some malware does.
+? In Slipway, select web-test and press Show. It looks like a terminal, because it is the screen of a server without a desktop.
 ? Click into the black area, type `systemd-detect-virt`, and press Enter.
 ? The prompt must say `learner@web-test`. There, run `systemd-detect-virt`. It prints kvm.
-! slipway console web-test
-! [slipway] systemd-detect-virt
-~ if detect-virt == host: You asked bench01, and it said none: it is a real computer. Now ask in the console of web-test, in the window Slipway.
+! slipway startvm web-test --type separate
+! [vmwin] systemd-detect-virt
+~ if detect-virt == host: You asked bench01, and it said none: it is a real computer. Now ask in the window of web-test.
 ## threads > Two views of the same machine
 The guest knows nothing about the eight threads of the host. It sees only what it was given.
 ? The command is short: number of processors.
-? `nproc` in the console of web-test.
+? `nproc` in the window of web-test.
 ? It prints **2**. On bench01, the same command prints 8.
 ~ ans 8: That is bench01. Ask inside web-test.
 ## file > Two views of the same machine
@@ -49,7 +49,7 @@ Now go back to the terminal of bench01. For the host, a virtual machine is only 
 ? It is **web-test.qcow2**.
 ~ ans web-test.xml: That one is a small text file with the settings. The disk is the other one.
 ## thin > Sharing the host
-This disk is a growing one. The guest sees 20 GB, but the file holds only what was written so far. That saves space. It is also a promise that the host may not be able to keep, if all guests fill their disks.
+This disk is dynamically allocated: it grows. The guest sees 20 GB, but the file holds only what was written so far. That saves space. It is also a promise that the host may not be able to keep, if all guests fill their disks.
 ? Ask for the size of the file. You know commands for that from Linux 101.
 ? `ls -lh` or `du -h` with the path of the file. `qemu-img info` shows both sizes.
 ? `qemu-img info ~/VMs/web-test/web-test.qcow2`. The virtual size is 20 GiB, the disk size is much less.
@@ -59,42 +59,45 @@ This disk is a growing one. The guest sees 20 GB, but the file holds only what w
 ## full > Sharing the host
 berth-old was built on a larger computer. When you start it, Slipway tries to set aside 12288 MB, and there is not enough. Machines can get more or less memory, but only while they are off.
 ? Click berth-old, then Start. Read the message.
-? Open Settings, move the slider for Memory to 4 GB, and press Save settings at the bottom. Then Start.
-? In the terminal it is: `slipway start berth-old`, `slipway set berth-old --memory 4096`, and again `slipway start berth-old`.
-! slipway start berth-old
-! slipway set berth-old --memory 4096
-! slipway start berth-old
+? Press Settings, choose the page System, and write 4096 as Base Memory. Press OK, then Start.
+? In the terminal it is: `slipway startvm berth-old`, `slipway modifyvm berth-old --memory 4096`, and again `slipway startvm berth-old`.
+! slipway startvm berth-old
+! slipway modifyvm berth-old --memory 4096
+! slipway startvm berth-old
 ~ if vmis(berth-old, mem, 4096) && !vm-nomem: Good. But start it once with its old memory first, to see the message. Or is it running already?
-~ if vm-nomem == berth-old && !vmis(berth-old, mem, 4096): You saw the message. Now go to Settings and give it 4 GB, that is 4096 MB. Press Save settings.
+~ if vm-nomem == berth-old && !vmis(berth-old, mem, 4096): You saw the message. Now open Settings, System, and give it 4096 MB. Press OK.
 ~ if vm-nomem == berth-old && vmis(berth-old, mem, 4096): The memory is right. Now start it.
 # Build your own
 ## make > The life of a machine
 Now you choose the hardware. A new machine is empty, like a computer fresh from the box. So it also needs a disc in the drive, from which the system can be installed.
-? The button New machine is at the top of the list on the left.
-? Name: tide-board. Disc: Ubuntu Server. Then use the plus and minus buttons next to the sliders. Leave the box for all the space empty.
-? tide-board, Ubuntu Server 24.04 LTS, 2 processors, 2 GB, 10 GB, NAT, Create. Or: `slipway create tide-board --cpu 2 --memory 2048 --disk 10 --iso ubuntu-24.04-server.iso`
-! slipway create tide-board --cpu 2 --memory 2048 --disk 10 --iso ubuntu-24.04-server.iso
-~ if vm(tide-board) && vmis(tide-board, disk.kind, thick): This disk took all its space at once. Delete the machine, and leave that box empty this time.
-~ if vm(tide-board) && !vmLike(tide-board, iso, /ubuntu/) && !vmis(tide-board, os, ubuntu): The drive is empty or has another disc in it. Choose the Ubuntu disc in Settings.
-~ if vm(tide-board): The machine is there. Compare the numbers under Overview: 2 processors, 2 GB, 10 GB. You can change them in Settings, but a disk only grows.
+? The button New is in the toolbar.
+? Name: tide-board. ISO Image: ubuntu-24.04-server.iso. You can type the numbers next to the sliders. Leave Pre-allocate Full Size empty.
+? tide-board, ubuntu-24.04-server.iso, Base Memory 2048, Processors 2, disk 10 GB, **Finish**. The answer below does the same with commands.
+! slipway createvm --name tide-board --ostype Ubuntu_64 --register
+! slipway modifyvm tide-board --memory 2048 --cpus 2 --nic1 nat
+! slipway createmedium disk --filename ~/VMs/tide-board/tide-board.qcow2 --size 10240
+! slipway storageattach tide-board --storagectl SATA --port 1 --type dvddrive --medium ~/ISOs/ubuntu-24.04-server.iso
+~ if vm(tide-board) && vmis(tide-board, disk.kind, thick): This disk took all its space at once. Remove the machine, and leave Pre-allocate Full Size empty this time.
+~ if vm(tide-board) && !vmLike(tide-board, iso, /ubuntu/) && !vmis(tide-board, os, ubuntu): The drive is empty or has another disc in it. Choose the Ubuntu ISO in Settings, Storage.
+~ if vm(tide-board): The machine is there. Compare the numbers under Details: 2 processors, 2048 MB, 10 GB. You can change them in Settings, but a disk only grows.
 ## install > The life of a machine
 The machine starts, finds an empty disk, and boots from the disc. The installer writes the system to the virtual disk. The disk of bench01 is safe. After that you take the disc out, or it would start the installer again.
-? Choose tide-board, press Start, and look at the Console.
-? The name of the computer is fine as it is. Press Install, and wait for the end.
-? Start. In the Console press Install. When it is finished, press Take the disc out and restart, and wait until the prompt appears.
-~ if vmstate(tide-board, off) && !vmis(tide-board, os, ubuntu): It is off. Press Start, and the installer appears in the Console.
-~ if vmis(tide-board, os, ubuntu): Ubuntu is on the disk. Now take the disc out and restart, with the button in the Console.
+? Select tide-board, and press Start. Its window opens.
+? The name of the server is fine as it is. Press Install, and wait for the end.
+? Start. In the window press Install. When it is finished, press Remove the medium and reboot now, and wait until the prompt appears.
+~ if vmstate(tide-board, off) && !vmis(tide-board, os, ubuntu): It is off. Press Start, and the installer appears in its window.
+~ if vmis(tide-board, os, ubuntu): Ubuntu is on the disk. Now remove the medium and reboot, with the button in the window.
 ## chassis > Two views of the same machine
 A chassis is the case of a computer: desktop, laptop, server. Your new machine has none. `hostnamectl` shows what the system believes about itself.
-? Type it in the console of tide-board, not in the terminal of bench01.
+? Type it in the window of tide-board, not in the terminal of bench01.
 ? Look at the line Chassis.
 ? It says **vm**, for virtual machine.
 ~ ans kvm: That is the line Virtualization, the technology. The chassis is one line higher.
 ~ ans server: That may be true for bench01. What does the guest say?
 ## clean > The life of a machine
-A clean shutdown gives programs time to save their work. Cutting the power is like pulling the plug, and is only for machines that no longer answer.
-? There are two buttons. Only one of them is polite.
-? Shut down in the window, `slipway stop tide-board` in the terminal, or `sudo poweroff` inside.
-? Press **Shut down**. If you have cut the power already, start it again, and shut it down.
-! slipway stop tide-board
-~ if vm-poweroff == tide-board && vmstate(tide-board, off): You cut the power. Start it again, watch how it repairs its disk, and then use Shut down.
+A clean shutdown gives programs time to save their work. Power Off is like pulling the plug, and is only for machines that no longer answer. ACPI is the standard behind the power button.
+? The button Stop has three choices. Only one of them asks the guest politely.
+? In the window it is Machine, ACPI Shutdown. Inside the guest, `sudo poweroff` does the same.
+? Press Stop, then **ACPI Shutdown**. Or: `slipway controlvm tide-board acpipowerbutton`
+! slipway controlvm tide-board acpipowerbutton
+~ if vm-poweroff == tide-board && vmstate(tide-board, off): You cut the power. Start it again, watch how it repairs its disk, and then use ACPI Shutdown.
