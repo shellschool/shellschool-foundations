@@ -95,4 +95,4 @@ export class Proc {
   }
 }
 let vmEnc = null; const OSE = {}; export const wire = (o) => { Object.assign(OSE, o); vmEnc = o.encode; };
-export { excText, onlyLine, stackText, parse, PySyntax, synErr, toCode, dirOf, Ready, Frame, FN, bi, idOf, PyObj, PyClass, PyMethod, PyFunc, PyExc, Code, lookup, typeOf, tname, flo };
+export { excText, onlyLine, stackText, parse, PySyntax, synErr, toCode, dirOf, Ready, Frame, FN, bi, idOf, PyObj, PyClass, PyMethod, PyFunc, PyExc, Code, lookup, typeOf, tname, flo, repr, str };

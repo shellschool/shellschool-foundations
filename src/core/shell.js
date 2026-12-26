@@ -589,7 +589,7 @@ export class Shell {
     return code ?? 0;
   }
   async script(text, name, args, io, path, flags = {}) {
-    const sb = /^#!\s*(\S+)(?:\s+(\S+))?/.exec(text); const by = basename(sb?.[1] === '/usr/bin/env' ? sb[2] ?? '' : sb?.[1] ?? 'bash'); if (!['bash', 'sh', 'dash'].includes(by) && !flags.forced) { if (this.cmds[by]?.runsScripts) return this.invoke([by, name, ...args], io); io.err(`${name}: this lab can run bash scripts, but not ${by} scripts\n`); return 126; }
+    const sb = /^#!\s*(\S+)(?:\s+(\S+))?/.exec(text); const by = basename(sb?.[1] === '/usr/bin/env' ? sb[2] ?? '' : sb?.[1] ?? 'bash'); if (!['bash', 'sh', 'dash'].includes(by) && !flags.forced) { if (this.cmds[by]?.runsScripts) return this.invoke([by, name.includes('/') ? name : path, ...args], io); io.err(`${name}: this lab can run bash scripts, but not ${by} scripts\n`); return 126; }
     const s = { flags: this.flags, pos: this.pos, sn: this.scriptName, vars: { ...this.vars }, cwd: this.cwd, funcs: { ...this.funcs }, aliases: this.aliases };
     this.pos = args; this.scriptName = name; this.aliases = {}; this.flags = { ...flags };
     for (const k of Object.keys(this.vars)) if (!this.exported.has(k)) delete this.vars[k];
