@@ -13,7 +13,8 @@ const api = (u, app, f, ...a) => u.p.evaluate(([app, f, a]) => { const w = __lab
 const cab = async (u, a, b) => { await lab(u); await u.p.evaluate(([a, b]) => { const n = __lab.machine.netsim; __lab.desk.wm.wins.find((w) => w.app === 'netlab').inst.api.pick('cab', n.linkOf(a, b)); }, [a, b]); await u.sleep(150); };
 const swap = async (u, a, b) => { await cab(u, a, b); await btn(u, 'netlab', 'Replace with a new cable'); };
 const del = async (u, a, b) => { await cab(u, a, b); await u.p.click('.nl-bar [data-a=del]'); await u.sleep(150); };
-export { del, setIp, addD, twoR, lab, cab, swap, dev, btn, tool, two, power, type, js, api };
+const pkt = async (u, t) => { await u.p.locator('.pk-r', { hasText: t }).first().click(); await u.sleep(120); }; const filt = async (u, t) => { await u.app('packets'); await u.p.fill('.pk-fb .pk-fi', t); await u.p.press('.pk-fb .pk-fi', 'Enter'); await u.sleep(120); };
+export { pkt, filt, del, setIp, addD, twoR, lab, cab, swap, dev, btn, tool, two, power, type, js, api };
 export default {
   '01-what-is-a-network/look': (u) => dev(u, 'sw1'),
   '01-what-is-a-network/first': (u) => two(u, 'ping', 'pc1', 'pc2'),
@@ -34,5 +35,12 @@ export default {
   '03-build-a-network/router': (u) => two(u, 'cable', 'sw1', 'r1'),
   '04-mac-and-switches/direct': async (u) => { await del(u, 'kiosk1', 'hub1'); await two(u, 'cable', 'kiosk1', 'sw1'); },
   '04-mac-and-switches/alarm': async (u, c, p) => { await del(u, 'kiosk1', 'sw1'); await two(u, 'cable', 'kiosk1', 'hub1'); for (const d of ['guest1', 'kiosk1']) await typeIn(p, d, 'ping -c 1 -W 1 web01'); },
+  '05-layers/start': async (u, c, p) => { await u.app('packets'); await p.dblclick('.pk-ifs [data-if="pc1:eth0"]'); },
+  '05-layers/first': async (u, c, p) => { await u.app('terminal'); await u.t('ping -c 1 web01'); await u.app('packets'); await u.sleep(300); await pkt(u, 'ICMP'); },
+  '05-layers/ttl': async (u, c, p) => { await u.app('packets'); await p.locator('.pk-n[data-f=ip] .pk-x').click(); await p.locator('.pk-n[data-f="ip.ttl"]').click(); },
+  '05-layers/filter': async (u, c, p) => { await filt(u, 'icmp'); },
+  '05-layers/http': async (u, c, p) => { await filt(u, ''); await u.app('terminal'); await u.t('curl http://web01/'); await u.app('packets'); await u.sleep(300); await pkt(u, 'GET'); },
+  '05-layers/stats': async (u, c, p) => { await u.app('packets'); await p.click('.pk-m button:has-text("Statistics")'); await p.click('.ctx button:has-text("Protocol Hierarchy")'); await p.keyboard.press('Escape'); },
+  '05-layers/save': async (u, c, p) => { await u.app('packets'); await p.click('.pk-tb [data-a=save]'); await u.sleep(150); await p.click('.dlg [type=submit]'); await u.sleep(200); },
 };
 void report;
