@@ -1,4 +1,5 @@
 // Runs the command behind every answer in the Linux labs and checks that the lab accepts what it prints.
+import './mods/shim.mjs';
 import { existsSync, readFileSync, readdirSync } from 'node:fs'; import yaml from 'js-yaml'; import { make } from './shell.test.mjs'; 
 import { cmds } from '../src/core/commands.js'; const KITS = {}; let n = 0, bad = 0;
 for (const mod of readdirSync(new URL('../labs/', import.meta.url)).filter((x) => /^\d/.test(x) && x !== '01-how-computers-work')) { const D = new URL(`../labs/${mod}/`, import.meta.url);

@@ -1,0 +1,49 @@
+schema_version: 1
+id: 01-first-program
+title: Your first program
+summary: Talk to Python at its prompt, write a program in the editor, run it, and learn to read the message when it breaks.
+track: core
+difficulty: beginner
+estimated_minutes: 35
+tags: [python, prompt, editor, print, input, traceback]
+objectives: [Use the interactive prompt, Write and run a program, Ask the user for something, Read an error message]
+standards: {nist: [SP 800-181]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [python]
+  apps: [terminal, pyedit, files, guide]
+  open: [pyedit, terminal]
+  banner: false
+  files:
+    - {path: /home/learner/berth.py, content: "# Tells the crane driver where the next ship goes\nship = \"Northwind\"\nberth = 4\nprint(\"Next ship:\", shp)\nprint(\"Berth:\", berth)\n", age: 3}
+  python:
+    tests:
+      hello: {file: hello.py, title: "Prints one line: Hello, Harbourline", cases: [{name: prints the greeting, out: "Hello, Harbourline"}]}
+      greet:
+        file: greet.py
+        title: "Asks for a name and greets that person"
+        solution: "name = input(\"What is your name? \")\nprint(\"Welcome aboard,\", name)\n"
+        cases:
+          - {name: greets Mira, stdin: "Mira\n", has: ["Welcome aboard", Mira]}
+          - {name: greets Lena Brandt, stdin: "Lena Brandt\n", has: [Lena Brandt], say: "The program has to use what the person types, not a fixed name."}
+      berth: {file: berth.py, title: "Runs to its end without an error", cases: [{name: prints both lines, has: ["Next ship: Northwind", "Berth: 4"], code: 0}]}
+checks:
+  - {id: ver, title: "Which version of Python is on this server?", type: answer_submitted, prompt: Version, accept: ["3.12.3", "Python 3.12.3"], verify: "python3 --version"}
+  - {id: start, title: "Start Python in the terminal and add 17 and 25", type: simulated_state, condition: "replLike(/^\\s*17\\s*\\+\\s*25|^\\s*25\\s*\\+\\s*17/)"}
+  - {id: power, title: "How many passwords are possible with exactly 8 small letters? Let Python work out 26 to the power of 8", type: answer_submitted, prompt: Number, accept: ["208827064576", "208,827,064,576", "208_827_064_576"], verify: "python3 -c 'print(26 ** 8)'"}
+  - {id: var, title: "Store 22 under the name `port`. Then let Python show `port + 1`", type: simulated_state, condition: "replLike(/^\\s*port\\s*=\\s*22\\s*(#.*)?$/) && replLike(/^\\s*(print\\()?\\s*port\\s*\\+\\s*1/)"}
+  - {id: helpme, title: "Ask Python for help about `print`. What is the name of the argument that stands between the values?", type: answer_submitted, prompt: Argument, accept: [sep], verify: "python3 -c 'help(print)' | grep -A1 '^ *sep' | head -1"}
+  - {id: leave, title: "Leave the Python prompt and get back to your shell", type: simulated_state, condition: pyrepl-left}
+  - {id: hello, title: "Write a program `hello.py` that prints `Hello, Harbourline`, and run it", type: simulated_state, condition: passes(hello)}
+  - {id: greet, title: "Write `greet.py`: it asks for a name with `input()` and answers `Welcome aboard,` and the name", detail: "Use the editor. The tests of the lab run by themselves when you run the program.", type: simulated_state, condition: passes(greet)}
+  - {id: line, title: "Run `berth.py`. In which line does Python find the mistake?", type: answer_submitted, prompt: Line, accept: ["4", "line 4", four], verify: "python3 berth.py 2>&1 | grep -o 'line [0-9]*'"}
+  - {id: fix, title: "Repair `berth.py`, so that it prints both lines", type: simulated_state, condition: passes(berth)}
+  - {id: direct, title: "Make `hello.py` start with `./hello.py`, like any other command", type: simulated_state, condition: "typed(/^(\\.\\/|~\\/|\\/home\\/learner\\/)hello\\.py/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `>>>` tell you?", options: [An error has happened, "You are at the Python prompt, not in the shell", The program is still running, You are root], correct: 1, explanation: "The shell shows `$`. Python shows `>>>`, and `...` when it waits for the rest of a block."}
+  - {id: q2, prompt: "A program prints `NameError: name 'prot' is not defined. Did you mean: 'port'?` What happened?", options: [A module is missing, The file does not exist, A name was used that nobody had given a value], correct: 2, explanation: "Python only knows names that were assigned before. Usually it is a typing mistake, and Python even suggests the right name."}
+  - {id: q3, prompt: Where do you start to read an error message of Python?, options: ["At the last line: it says what went wrong", At the first line, "In the middle", It does not matter], correct: 0, explanation: "The last line has the kind of the error and a sentence. The lines above it say where it happened."}
+  - {id: q4, prompt: "What does `input()` always give you, even when the person types 42?", options: [A number, "Text", True or False], correct: 1, explanation: "It is text. To calculate with it, you change it first: `int(input())`."}
+  - {id: q5, prompt: "`print(\"port\")` and `print(port)`: what is the difference?", options: ["The first prints the word port, the second prints the value stored under that name", None, The second is an error in every program], correct: 0, explanation: "Quotes make text. Without quotes it is a name, and Python looks up its value."}

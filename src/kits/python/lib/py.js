@@ -1239,4 +1239,5 @@ def uuid1(node=None, clock_seq=None): return UUID(bytes=_os.urandom(16), version
 def uuid5(ns, name): return UUID(bytes=_h.sha1(ns.bytes + name.encode()).digest()[:16], version=5)
 NAMESPACE_DNS = UUID("6ba7b810-9dad-11d1-80b4-00c04fd430c8"); NAMESPACE_URL = UUID("6ba7b811-9dad-11d1-80b4-00c04fd430c8")
 `;
+P.antigravity = 'print("The real Python opens a comic in your browser now. Here you stay on the ground.")\n'; P.__hello__ = 'def main(): print("Hello world!")\nif __name__ == "__main__": main()\n';
 export default P;

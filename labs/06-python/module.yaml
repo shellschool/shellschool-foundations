@@ -1,0 +1,7 @@
+id: 06-python
+number: 6
+title: Python for security
+tagline: Write small programs that read logs, talk to servers and take the boring work off your hands.
+skills: [Prompt and programs, Text and numbers, Lists and dictionaries, Functions, Files, Errors and debugging, JSON and CSV, Regular expressions, Command-line tools, Hashes and bytes, Network, Classes and tests, Safe code]
+summary: You begin with one line at the prompt and end with your own tools. Every program runs in a real terminal, with the messages that Python really gives, and every lab uses it for something a security team does.
+qc: [19, 19, 19, 13, 9, 9, 5]
