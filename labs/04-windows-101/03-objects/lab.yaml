@@ -1,0 +1,42 @@
+schema_version: 1
+id: 03-objects
+title: Objects and the pipeline
+summary: Ask precise questions with a few short commands. Filter, sort, count, group and compare anything Windows knows.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [windows, powershell, pipeline, csv, json]
+objectives: [Look inside an object, Filter sort and count with the pipeline, Read and write CSV and JSON, Compare two states of a system]
+standards: {mitre_attack: [T1059.001], nist: [NICE S0195]}
+lesson: lesson.md
+desktop:
+  machine: win
+  term: powershell
+  startAt: 'C:\Users\mira\Documents'
+  apps: [powershell, files, editor, guide]
+  open: [powershell]
+  files:
+    - {path: 'C:\Users\mira\Documents\crane-jobs.csv', content: "Crane,Ship,Tons,Minutes\n1,MV Solveig,410,95\n2,MV Aurelia,280,70\n1,MV Northwind,655,140\n3,MV Corvina,120,35\n2,MV Solveig,390,88\n4,MV Halcyon,505,121\n1,MV Aurelia,300,72\n3,MV Northwind,610,133\n2,MV Halcyon,95,31\n4,MV Corvina,330,79\n", age: 1}
+    - {path: 'C:\Users\mira\Documents\gate.json', content: "{\n  \"name\": \"North gate\",\n  \"open\": true,\n  \"camera\": { \"model\": \"QuayCam 4\", \"address\": \"10.20.9.14\", \"port\": 8554 },\n  \"guards\": [\"Omar\", \"Lena\", \"Tomas\"]\n}\n", age: 5}
+    - {path: 'C:\Users\mira\Documents\ships-monday.txt', content: "MV Aurelia\nMV Corvina\nMV Halcyon\nMV Northwind\nMV Solveig\n", age: 2}
+    - {path: 'C:\Users\mira\Documents\ships-tuesday.txt', content: "MV Aurelia\nMV Corvina\nMV Nightjar\nMV Northwind\nMV Solveig\n", age: 1}
+checks:
+  - {id: gm, title: "Which parts does a service have? Ask with `Get-Member`", type: simulated_state, condition: "typed(/(get-service|gsv)\\b.*\\|\\s*(get-member|gm)\\b/i)"}
+  - {id: fl, title: "On which other service does the Print Spooler depend? Show **all** its properties", detail: "Its short name is `Spooler`.", type: answer_submitted, prompt: Short name, accept: [rpcss], verify: "(Get-Service Spooler).ServicesDependedOn"}
+  - {id: sel, title: "List all processes, but only with their name and their number", type: simulated_state, condition: "typed(/(get-process|gps|ps)\\b.*\\|\\s*(select-object|select|format-table|ft)\\s+(-property\\s+)?((process)?name\\s*,\\s*id|id\\s*,\\s*(process)?name)\\s*$/i)"}
+  - {id: where, title: "How many services are stopped right now?", type: answer_submitted, prompt: Number, accept: ["7", seven], verify: "(Get-Service | Where-Object Status -eq Stopped).Count"}
+  - {id: sort, title: "Which program needs the most memory? Sort by `WS`", type: answer_submitted, prompt: Name, accept: [browser, browser.exe, tidebrowser], verify: "(Get-Process | Sort-Object WS -Descending | Select-Object -First 1).Name"}
+  - {id: group, title: "How many of your processes were made by Tide Software?", detail: "Group them by `Company`.", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "(Get-Process | Group-Object Company | Where-Object Name -eq 'Tide Software').Count"}
+  - {id: csv, title: "`crane-jobs.csv` lists ten jobs. How many tons did crane 1 lift in total?", type: answer_submitted, prompt: Tons, accept: ["1365", "1,365", "1.365"], verify: "(Import-Csv crane-jobs.csv | Where-Object Crane -eq 1 | Measure-Object Tons -Sum).Sum"}
+  - {id: json, title: "At which port does the camera of the north gate listen? Read `gate.json` as an object", type: answer_submitted, prompt: Port, accept: ["8554"], verify: "(Get-Content gate.json -Raw | ConvertFrom-Json).camera.port"}
+  - {id: exp, title: "Save all services as `services.csv`, so that you can compare them next week", type: simulated_state, condition: "wLike(C:\\Users\\mira\\Documents\\services.csv, /\"?Spooler\"?/) && wLike(C:\\Users\\mira\\Documents\\services.csv, /,/)"}
+  - {id: each, title: "Print the numbers 1 to 5, each multiplied by 12", detail: "`1..5` makes the numbers.", type: simulated_state, condition: "typed(/1\\.\\.5\\s*\\|\\s*(foreach-object|foreach|%)\\s*\\{.*\\$(_|psitem)\\s*\\*\\s*12|1\\.\\.5\\s*\\|\\s*(foreach-object|foreach|%)\\s*\\{.*12\\s*\\*\\s*\\$(_|psitem)/i)"}
+  - {id: diff, title: "Compare the ships of Monday and Tuesday. Which one is new?", type: answer_submitted, prompt: Ship, accept: [mv nightjar, nightjar], verify: "(Compare-Object (Get-Content ships-monday.txt) (Get-Content ships-tuesday.txt) | Where-Object SideIndicator -eq '=>').InputObject"}
+  - {id: calc, title: "Show the three largest processes with their memory in megabytes", detail: "A calculated column has the form `@{n='MB'; e={...}}`.", type: simulated_state, condition: "typed(/(get-process|gps|ps)\\b(?=.*-first 3)(?=.*sort)(?=.*@\\{\\s*(n|name|l|label)\\s*=.*(e|expression)\\s*=\\s*\\{.*1mb)/i)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `$_` stand for in `Where-Object { $_.Status -eq 'Running' }`?", options: ["The last error", "The object that is being looked at right now", "The first column", "A file"], correct: 1, explanation: "The objects come through the pipe one after another. `$_` is always the current one."}
+  - {id: q2, prompt: "You want to write processes into a CSV file. Which line is right?", options: ["`Get-Process | Format-Table | Export-Csv p.csv`", "`Get-Process > Export-Csv`", "`Get-Process | Export-Csv p.csv -NoTypeInformation`", "`Export-Csv Get-Process`"], correct: 2, explanation: "Format commands turn objects into instructions for the screen. Use them only at the very end, never before an export."}
+  - {id: q3, prompt: "Which operator means \"greater than\"?", options: ["`>`", "`-gt`", "`=>`", "`-greater`"], correct: 1, explanation: "`>` writes into a file. This is a classic mistake: `5 > 3` makes a file called 3."}
+  - {id: q4, prompt: "How do you find out which properties an object has?", options: ["Pipe it to `Get-Member`", "Pipe it to `Out-Null`", "`Get-Help Properties`", "You have to guess"], correct: 0, explanation: "`Get-Member` lists the names and the methods. `Format-List *` shows them with their values."}
+  - {id: q5, prompt: "In `Compare-Object old new`, what does `=>` mean?", options: ["The line is in both", "The line is only in the first", "The line is greater", "The line is only in the second"], correct: 3, explanation: "The arrow points to the side where it was found. `=>` is new, `<=` has disappeared."}

@@ -1,0 +1,48 @@
+schema_version: 1
+id: 02-files
+title: Files, folders and what they hide
+summary: Move, copy, search and delete with PowerShell, then find out where a download came from and whether it is genuine.
+track: core
+difficulty: beginner
+estimated_minutes: 40
+tags: [windows, powershell, files, hashes, signatures]
+objectives: [Work with files and folders in PowerShell, See hidden files and hidden streams, Check a download with a hash and a signature, Search text in many files]
+standards: {mitre_attack: [T1564.001, T1564.004, T1553.005, T1204.002], cwe: [CWE-494]}
+lesson: lesson.md
+desktop:
+  machine: win
+  term: powershell
+  apps: [powershell, files, editor, guide]
+  open: [powershell]
+  files:
+    - {path: 'C:\Users\mira\Documents\door-codes.txt', attr: HA, content: "Back door of the office: ask Priya, not me\nI changed them again\n", age: 31}
+    - {path: 'C:\Users\mira\Documents\old-rota.txt', content: "Rota of 2025\nMira: Monday to Thursday\nLena: Friday\n", age: 300}
+    - {path: 'C:\Users\mira\Documents\costs-berth4.csv', content: "Item,Euro\nFenders,1800\nPaint,240\nRope,615\n", age: 8}
+    - {path: 'C:\Users\mira\Documents\~draft1.tmp', content: "tmp", age: 2}
+    - {path: 'C:\Users\mira\Documents\~draft2.tmp', content: "tmp", age: 2}
+    - {path: 'C:\Users\mira\Documents\~draft3.tmp', content: "tmp", age: 1}
+    - {path: 'C:\Users\mira\Documents\arrivals.log', content: "2026-11-16 06:10 MV Solveig      berth 2\n2026-11-16 13:45 MV Aurelia      berth 1\n2026-11-17 05:30 MV Northwind    berth 3\n2026-11-17 19:20 MV Corvina      berth 2\n2026-11-18 04:55 MV Halcyon      berth 1\n", age: 0}
+    - {path: 'C:\Users\mira\Downloads\tidetable-setup.exe', exe: 41, zone: "https://tidetables.example/download/tidetable-setup.exe", pub: Tide Software, age: 1}
+    - {path: 'C:\Users\mira\Downloads\tidetable-setup-fast.exe', exe: 57, zone: "https://free-soft-mirror.example/get.php?id=881", age: 1}
+    - {path: 'C:\Users\mira\Downloads\checksums.txt', content: "Tide Software, official SHA256 checksums\n\n347C0BAD172D9A6A0521F9960835CBC34A82E33587D5FFE91101C6849D9ED5B8  tidetable-setup.exe\n", age: 1, zone: "https://tidetables.example/checksums.txt"}
+checks:
+  - {id: go, title: "Go to the folder Documents", type: simulated_state, condition: "at(/C/Users/mira/Documents)"}
+  - {id: hid, title: "There is a hidden file in this folder. What is it called?", type: answer_submitted, prompt: File name, accept: [door-codes.txt, door-codes], verify: ["cd Documents", "(Get-ChildItem -Hidden).Name"]}
+  - {id: mk, title: "Make a folder called `Berth4` in Documents", type: simulated_state, condition: "isdir(/C/Users/mira/Documents/Berth4)"}
+  - {id: cp, title: "Copy both CSV files into it, with one command", type: simulated_state, condition: "wexists(C:\\Users\\mira\\Documents\\Berth4\\costs-berth4.csv) && wexists(C:\\Users\\mira\\Documents\\Berth4\\budget-2026.csv) && wexists(C:\\Users\\mira\\Documents\\budget-2026.csv)"}
+  - {id: ren, title: "`old-rota.txt` has a bad name. Call it `rota-2025.txt`", type: simulated_state, condition: "wexists(C:\\Users\\mira\\Documents\\rota-2025.txt) && wgone(C:\\Users\\mira\\Documents\\old-rota.txt)"}
+  - {id: tail, title: "Which ship arrived last? Show only the last line of `arrivals.log`", type: answer_submitted, prompt: Ship, accept: [mv halcyon, halcyon]}
+  - {id: find, title: "How many lines of `C:\\ProgramData\\ShipSync\\sync.log` contain ERROR?", type: answer_submitted, prompt: Number, accept: ["11", eleven], verify: "(Select-String ERROR C:\\ProgramData\\ShipSync\\sync.log).Count"}
+  - {id: del, title: "Delete the three `.tmp` files. First let PowerShell say what it would do", detail: "Use `-WhatIf`, then run it again without.", type: simulated_state, condition: "typed(/tmp.*-wh?a?t?i?f?|-wh?a?t?i?f?.*tmp/i) && wgone(C:\\Users\\mira\\Documents\\~draft1.tmp) && wgone(C:\\Users\\mira\\Documents\\~draft2.tmp) && wgone(C:\\Users\\mira\\Documents\\~draft3.tmp)"}
+  - {id: zone, title: "Two setup files are in Downloads. From which website came `tidetable-setup-fast.exe`?", detail: "Windows wrote it into a hidden stream called `Zone.Identifier`.", type: answer_submitted, prompt: Website, accept: [free-soft-mirror.example, "/^(https?:\\/\\/)?free-soft-mirror\\.example(\\/.*)?$/"], verify: "(Get-Content Downloads\\tidetable-setup-fast.exe -Stream Zone.Identifier | Select-String HostUrl).Line.Split('/')[2]"}
+  - {id: hash, title: "The maker published a checksum. Which of the two files is the genuine one?", detail: "Compare the hashes with `checksums.txt`.", type: answer_submitted, prompt: File name, accept: [tidetable-setup.exe, tidetable-setup], verify: "(Get-ChildItem Downloads\\*.exe | Where-Object { (Get-Content Downloads\\checksums.txt -Raw) -match (Get-FileHash $_.FullName).Hash }).Name"}
+  - {id: sign, title: "What does Windows say about the signature of the other one?", type: answer_submitted, prompt: Status, accept: [notsigned, not signed], verify: "(Get-AuthenticodeSignature Downloads\\tidetable-setup-fast.exe).Status"}
+  - {id: rm, title: "Delete the file that is not genuine", type: simulated_state, condition: "wgone(C:\\Users\\mira\\Downloads\\tidetable-setup-fast.exe) && wexists(C:\\Users\\mira\\Downloads\\tidetable-setup.exe)"}
+  - {id: zip, title: "Pack the folder `Berth4` into `Berth4.zip`", type: simulated_state, condition: "wexists(C:\\Users\\mira\\Documents\\Berth4.zip)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "`Get-ChildItem` shows nothing special, but you suspect a hidden file. What do you add?", options: ["`-All`", "`-Force`", "`-Recurse`", "`-Visible`"], correct: 1, explanation: "`-Force` also shows hidden and system files. `-Hidden` shows only the hidden ones."}
+  - {id: q2, prompt: "What does the stream `Zone.Identifier` tell you?", options: ["Who owns the file", "That the file came from another computer, and often the exact address", "That the file is a virus", "The time zone"], correct: 1, explanation: "Windows marks downloads with it. Because of this mark, Windows warns before it starts such a program."}
+  - {id: q3, prompt: "The hash of your download matches the one on the maker's website. What does that prove?", options: ["The file is exactly the one that the website describes", "The program has no weaknesses", "The program is free", "Nobody else has downloaded it"], correct: 0, explanation: "The two are identical. If the website itself was attacked, the hash could be wrong as well. A signature protects better."}
+  - {id: q4, prompt: "What is `-WhatIf` good for?", options: ["It asks a colleague", "It undoes the last command", "It shows what a command would do, without doing it", "It makes commands faster"], correct: 2, explanation: "Most commands that change something know it. Use it before every delete with a star in it."}
+  - {id: q5, prompt: "Where do files go that you delete with `Remove-Item`?", options: ["Into the recycle bin", "To Downloads", "Into a backup", "They are gone"], correct: 3, explanation: "Only the desktop uses the recycle bin. The command line deletes at once."}

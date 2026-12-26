@@ -3086,6 +3086,12 @@ button.sw.on i {
   color: var(--mut);
   display: flex;
 }
+.f-acl {
+  list-style: none;
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+}
 .f-main {
   flex: 1;
   min-height: 0;

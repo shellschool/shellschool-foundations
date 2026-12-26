@@ -1,0 +1,7 @@
+id: 04-windows-101
+number: 4
+title: Windows 101
+tagline: Look behind the desktop of the system that most companies run on.
+skills: [PowerShell, Files and permissions, Processes and services, Registry, Accounts, Event logs, Autostart, Network and firewall, Defender]
+summary: Most office computers run Windows, so most attacks end there. You learn the system from the inside with PowerShell and the built-in tools, protect a laptop, and find out what happened on it.
+qc: [20, 18, 17, 14, 9, 9, 5]

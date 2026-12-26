@@ -1,0 +1,25 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+
+- id: iloveyou
+  title: "A love letter for millions"
+  story: "In May 2000, millions opened a mail with the file LOVE-LETTER-FOR-YOU.TXT.vbs. Windows hid the last part of the name, so it looked like a harmless text. It was a script. It overwrote pictures and sent itself to everybody in the address book."
+  clue: "Give a file two endings, so that it only looks like a text."
+  when: "tried(/\\.txt\\.(vbs|exe|js|scr)\\b/i)"
+  try: ["New-Item love-letter.txt.vbs"]
+  link: ["The ILOVEYOU worm", "https://en.wikipedia.org/wiki/ILOVEYOU"]
+
+- id: easteregg
+  title: "A gift inside a file"
+  story: "The first famous Easter egg was hidden in a game from 1980. The company did not let its programmers sign their work, so Warren Robinett built a secret room with his name in it. A 15-year-old found it."
+  clue: "Hide a message in a stream of your own: `Set-Content` can write one."
+  when: "typed(/(set-content|add-content|sc|out-file).*-stream|echo.*>\\s*\\S+:\\w+/i)"
+  try: ["Set-Content Documents\\meeting-notes.txt -Stream secret -Value hello"]
+  link: ["The first Easter egg", "https://en.wikipedia.org/wiki/Adventure_(1980_video_game)"]
+
+- id: longpath
+  title: "260 characters are enough for everybody"
+  story: "For decades, a path in Windows could have 260 characters and not one more. Developers with deep folders could not even delete them. The limit can be switched off since 2016, but many programs still trust it."
+  clue: "Make a folder whose name is far too long. Hold a key down for a while."
+  when: "tried(/^(mkdir|md|ni|new-item) \\S{70,}/i)"
+  try: ["mkdir aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"]
+  link: ["The limit, explained by the maker", "https://learn.microsoft.com/en-us/windows/win32/fileio/maximum-file-path-limitation"]
