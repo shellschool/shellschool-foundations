@@ -28,19 +28,15 @@ checks:
   - {id: size, title: "Which file under `/var/log` is larger than 100 KB?", detail: "`-size +100k`", type: answer_submitted, prompt: File name, accept: [access.log, "/var/log/nginx/access.log"]}
   - {id: new, title: "Something in `/etc` changed in the last day. What?", detail: "`-mtime -1` means less than one day ago. Attackers love this folder.", type: answer_submitted, prompt: File name, accept: [night-job, "/etc/cron.d/night-job"], wrong: "Add -type f so you only see files."}
   - {id: own, title: "Which file in `/srv/share` belongs to marcus?", detail: "`-user`", type: answer_submitted, prompt: File name, accept: [draft-budget.txt, "/srv/share/draft-budget.txt"]}
-  - {id: exec, title: "Delete every `.tmp` file under `scratch`, and nothing else, with one `find` command", detail: "`-delete`, or `-exec rm {} \\;`. Run it without the delete part first.", type: simulated_state, condition: "typed(/^find .*(-delete|-exec)/) && gone(/home/learner/scratch/one.tmp) && gone(/home/learner/scratch/two.tmp) && gone(/home/learner/scratch/deep/three.tmp) && exists(/home/learner/scratch/keep.txt)"}
+  - {id: exec, title: "Delete every `.tmp` file under `scratch`, and nothing else, with one `find` command", type: simulated_state, condition: "typed(/^find .*(-delete|-exec)/) && gone(/home/learner/scratch/one.tmp) && gone(/home/learner/scratch/two.tmp) && gone(/home/learner/scratch/deep/three.tmp) && exists(/home/learner/scratch/keep.txt)"}
   - {id: which, title: "Find out which file runs when you type `python3`", type: simulated_state, condition: "typed(/^(which|whereis|type|command -v) .*python3/)"}
-  - {id: g1, title: "How many lines in `/var/log/syslog` contain `error`, in any mix of capitals?", detail: "`-i` ignores case and `-c` counts.", type: answer_submitted, prompt: Lines, accept: ["43"], verify: "grep -ic error /var/log/syslog"}
-  - {id: g2, title: "A password is written in a file under `/etc`. Which file?", detail: "`grep -r` searches a whole folder.", type: answer_submitted, prompt: Path, accept: ["/etc/harbour-sync/sync.conf", sync.conf]}
-  - {id: g3, title: "Show `/etc/ssh/sshd_config` without comments and empty lines", detail: "`-v` turns a match around. `^#` means a hash at the start and `^$` an empty line.", type: simulated_state, condition: "typed(/^e?grep .*-\\w*v.*sshd_config/)"}
-  - {id: g4, title: "Print a line of the log together with the lines around it", detail: "`-A 2` after, `-B 2` before, `-C 2` both.", type: simulated_state, condition: "typed(/grep .*-[ABC] ?\\d/)"}
+  - {id: g1, title: "How many lines in `/var/log/syslog` contain `error`, in any mix of capitals?", type: answer_submitted, prompt: Lines, accept: ["43"], verify: "grep -ic error /var/log/syslog"}
+  - {id: g2, title: "A password is written in a file under `/etc`. Which file?", type: answer_submitted, prompt: Path, accept: ["/etc/harbour-sync/sync.conf", sync.conf]}
+  - {id: g3, title: "Show `/etc/ssh/sshd_config` without comments and empty lines", type: simulated_state, condition: "typed(/^e?grep .*-\\w*v.*sshd_config/)"}
+  - {id: g4, title: "Print a line of the log together with the lines around it", type: simulated_state, condition: "typed(/grep .*-[ABC] ?\\d/)"}
   - {id: flag, title: "One file under `/opt` holds a flag. Find it", type: flag_submitted, flag_id: flag-1}
 flags:
   - {id: flag-1, value: "SHELLSCHOOL{grep_finds_it_all}", points: 100, awarded_for: Searching a folder tree by content}
-hints:
-  - {unlocks_after_seconds: 40, cost_points: 5, text: "Quote the pattern so the shell leaves it alone: `find /etc -name '*.conf'`. Add `| wc -l` to count."}
-  - {unlocks_after_seconds: 100, cost_points: 5, text: "`find /etc -type f -mtime -1 2>/dev/null` and `find /srv/share -user marcus`."}
-  - {unlocks_after_seconds: 170, cost_points: 10, text: "`grep -ri password /etc 2>/dev/null` finds the password file. `grep -r SHELLSCHOOL /opt` finds the flag."}
 quiz:
   - {id: q1, prompt: "What is the difference between `find` and `grep`?", options: [None, "`find` searches for files and `grep` searches inside them", "`grep` is only for logs", "`find` is newer"], correct: 1, explanation: "Together they are powerful: `find` picks the files and `grep` reads them."}
   - {id: q2, prompt: "`locate` is much faster than `find`. What is the catch?", options: [It costs money, It reads a list made earlier so new files may be missing, It only works as root, It deletes files], correct: 1, explanation: "`updatedb` refreshes the list, usually once a day."}

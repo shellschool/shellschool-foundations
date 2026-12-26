@@ -1,0 +1,16 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: nanosecond
+  title: "A nanosecond you can hold"
+  story: "Computer pioneer Grace Hopper handed out pieces of wire about 30 cm long. That is the furthest a signal can travel in one nanosecond, and why memory has to sit close to the CPU."
+  clue: "Read memory with no plan at all."
+  when: "cache.rnd"
+  link: ["Meet Grace Hopper", "https://en.wikipedia.org/wiki/Grace_Hopper"]
+
+- id: eons
+  title: "The slowest computer ever built"
+  story: "Every single row is in the wrong place, and that takes skill. On this computer the CPU would ask another continent for each number, so one second of normal work would take years. Programmers learn these speeds from a famous list."
+  clue: "Get the speed ladder exactly backwards."
+  when: "cache.reversed"
+  link: ["The famous list", "https://gist.github.com/jboner/2841832"]

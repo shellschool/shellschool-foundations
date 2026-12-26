@@ -1,0 +1,16 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: uselesscat
+  title: "The Useless Use of Cat Award"
+  story: "You piped cat into a program that can open files by itself. In the 1990s, Usenet readers handed out an award for this. It works perfectly well, so be proud of your prize."
+  clue: "Pipe `cat` into something that did not need it."
+  when: "typed(/^cat \\S+ *\\| *(grep|head|tail|wc|less|sort|nl|tac)\\b/)"
+  link: ["The rules of the award", "https://en.wikipedia.org/wiki/Cat_(Unix)"]
+
+- id: lessmore
+  title: "Less is more"
+  story: "`more` shows a file page by page, but at first it could not go back. So someone wrote a better one and called it `less`. Since then, less does more than more."
+  clue: "Use the older brother of `less`."
+  when: "ran(more)"
+  link: ["The history of less", "https://en.wikipedia.org/wiki/Less_(Unix)"]

@@ -1,0 +1,16 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: elevendays
+  title: "The eleven missing days"
+  story: "In September 1752, Britain and its colonies changed calendars. People went to bed on the 2nd and woke up on the 14th. Your terminal still remembers."
+  clue: "Look at the calendar for September 1752."
+  when: "typed(/^cal .*1752/)"
+  link: ["Why they vanished", "https://en.wikipedia.org/wiki/Calendar_(New_Style)_Act_1750"]
+
+- id: eliza
+  title: "Pleased to meet you"
+  story: "The shell does not do small talk, but computers have tried. In 1966 a program called ELIZA answered people like a therapist, using simple tricks. Some users felt that it really understood them."
+  clue: "Say hello to the shell. Be polite."
+  when: "tried(/^(hello|hi|hey|please|thanks|thank|good (morning|evening))\\b/i)"
+  link: ["Meet ELIZA", "https://en.wikipedia.org/wiki/ELIZA"]

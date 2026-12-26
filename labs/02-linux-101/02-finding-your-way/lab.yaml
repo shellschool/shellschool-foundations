@@ -18,22 +18,18 @@ desktop:
     - {path: /home/learner/.attic/old-keys.txt, content: "Nothing here any more.\n", age: 3}
 checks:
   - {id: pwd, title: Ask which folder you are in, detail: "`pwd` stands for print working directory.", type: simulated_state, condition: ran(pwd)}
-  - {id: root, title: "Go to the top of the tree and list it", detail: "The top is called `/`.", type: simulated_state, condition: listed(/) || typed(/^ls.* \/$/)}
+  - {id: root, title: "Go to the top of the tree and list it", type: simulated_state, condition: listed(/) || typed(/^ls.* \/$/)}
   - {id: abs, title: "Go to `/var/log` using its full path", type: simulated_state, condition: "typed(/^cd \\/var\\/log\\/?$/)"}
   - {id: big, title: Which is the largest file in this folder?, detail: "Combine three options of `ls`: long, human sizes, sort by size.", type: answer_submitted, prompt: File name, accept: [auth.log], verify: "ls -S /var/log | head -1"}
-  - {id: rel, title: Go up two folders in one step, detail: "`..` means the folder above.", type: simulated_state, condition: "typed(/^cd \\.\\.\\/\\.\\.\\/?$/)"}
-  - {id: dash, title: Jump back to where you were, detail: "`cd -` goes to the previous folder.", type: simulated_state, condition: typed(/^cd -$/)}
+  - {id: rel, title: Go up two folders in one step, type: simulated_state, condition: "typed(/^cd \\.\\.\\/\\.\\.\\/?$/)"}
+  - {id: dash, title: Jump back to where you were, type: simulated_state, condition: typed(/^cd -$/)}
   - {id: home, title: Go home in the fewest keys, type: simulated_state, condition: "typed(/^cd( ~\\/?)?$/)"}
-  - {id: hid, title: "Your home has a hidden folder. Find it and read the letter inside", detail: "`ls -a` shows names that start with a dot.", type: flag_submitted, flag_id: flag-1}
-  - {id: tree, title: "How many files are there under `/srv`, counting all folders?", detail: "`tree` draws the whole thing and counts for you.", type: answer_submitted, prompt: Files, accept: ["5", five], verify: "find /srv -type f | wc -l"}
+  - {id: hid, title: "Your home has a hidden folder. Find it and read the letter inside", type: flag_submitted, flag_id: flag-1}
+  - {id: tree, title: "How many files are there under `/srv`, counting all folders?", type: answer_submitted, prompt: Files, accept: ["5", five], verify: "find /srv -type f | wc -l"}
   - {id: stack, title: "Visit `/etc` with `pushd`, then come back with `popd`", type: simulated_state, condition: typed(/^pushd /) && ran(popd)}
   - {id: hier, title: Which top-level folder holds system-wide settings?, type: answer_submitted, prompt: Folder, accept: ["/etc", etc, "/etc/"]}
 flags:
   - {id: flag-1, value: "SHELLSCHOOL{dots_hide_names}", points: 100, awarded_for: Finding a hidden folder}
-hints:
-  - {unlocks_after_seconds: 40, cost_points: 5, text: "`cd /` goes to the top. `ls` on its own lists the folder you are in."}
-  - {unlocks_after_seconds: 90, cost_points: 5, text: "`ls -lhS` lists the largest file first. `cd ../..` goes up two folders."}
-  - {unlocks_after_seconds: 150, cost_points: 10, text: "`ls -a ~` shows a folder called .attic. Then `cat ~/.attic/letter.txt`."}
 quiz:
   - {id: q1, prompt: "You are in /home/learner. Where does `cd ../priya` take you?", options: [/priya, /home/priya, /home/learner/priya, Nowhere], correct: 1, explanation: Up one to /home and then down into priya.}
   - {id: q2, prompt: "What makes /var/log an absolute path?", options: [It is long, It starts with a slash, It has no spaces, It is a folder], correct: 1, explanation: An absolute path starts at the top of the tree and works from anywhere.}

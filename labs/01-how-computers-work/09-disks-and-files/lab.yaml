@@ -13,16 +13,12 @@ desktop: {machine: ws, apps: [disk], open: [disk]}
 checks:
   - {id: efi, title: Which partition does the firmware read first?, detail: Click the partitions at the top., type: answer_submitted, prompt: Partition name, accept: ["EFI", "EFI system", "/^efi( system)?( partition)?$/", "ESP"]}
   - {id: del, title: "Delete payroll-notes.txt and empty the recycle bin", type: simulated_state, condition: "disk.deleted:payroll-notes.txt"}
-  - {id: rec, title: Bring the file back from its three blocks, detail: "Red hatched squares. Read them, add them in the right order, then rebuild.", type: simulated_state, condition: disk.recovered}
+  - {id: rec, title: Bring the file back from its three blocks, type: simulated_state, condition: disk.recovered}
   - {id: flag, title: Read the archive password in the recovered file, type: flag_submitted, flag_id: flag-1}
   - {id: wipe, title: Overwrite the free space, type: simulated_state, condition: disk.wiped}
   - {id: no, title: Try to rebuild it again and fail, type: simulated_state, condition: disk.norecover}
 flags:
   - {id: flag-1, value: "SHELLSCHOOL{deleted_is_not_gone}", points: 100, awarded_for: Recovering a deleted file from raw blocks}
-hints:
-  - {unlocks_after_seconds: 40, cost_points: 5, text: "Point at a file in the list to light up its blocks. Payroll notes uses three, spread over the disk."}
-  - {unlocks_after_seconds: 90, cost_points: 5, text: "Read each block. One starts with a title. One ends with END OF FILE. The third goes between them."}
-  - {unlocks_after_seconds: 150, cost_points: 10, text: "The order is block 141, block 38, block 207."}
 quiz:
   - {id: q1, prompt: What happens when you empty the recycle bin?, options: [The data is overwritten with zeros, The file system forgets the name and marks the blocks as free, The disk is formatted, The file moves to another disk], correct: 1, explanation: The contents stay until something else is written in the same place.}
   - {id: q2, prompt: Your disk has a crypto key you must destroy. What is the most reliable way on an SSD?, options: [Delete it, Rename it, "Use full disk encryption from the start, then erase the key", Defragment], correct: 2, explanation: An SSD moves data around by itself so overwriting may miss copies. Without the key encrypted data is noise.}

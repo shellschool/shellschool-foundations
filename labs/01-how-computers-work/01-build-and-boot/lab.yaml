@@ -14,15 +14,11 @@ checks:
   - {id: cpu, title: Fit the processor and its cooler, detail: The order matters., type: simulated_state, condition: pc.cpu && pc.cooler}
   - {id: ram, title: Put both memory sticks where they run in dual channel, detail: The board manual says A2 and B2., type: simulated_state, condition: pc.dual}
   - {id: rest, title: "Fit the SSD, the graphics card and the power cable", type: simulated_state, condition: pc.rest}
-  - {id: post, title: Press power and get past the self-test, detail: Four lights on the board show which part is being tested., type: simulated_state, condition: pc.post}
-  - {id: usb, title: Find out what the machine starts if you change nothing, detail: Let the firmware screen time out., type: simulated_state, condition: pc.usbboot || pc.blocked}
+  - {id: post, title: Press power and get past the self-test, type: simulated_state, condition: pc.post}
+  - {id: usb, title: Find out what the machine starts if you change nothing, type: simulated_state, condition: pc.usbboot || pc.blocked}
   - {id: fw, title: "In firmware setup, put the SSD first and turn on Secure Boot", type: simulated_state, condition: pc.secure && pc.first == nvme}
   - {id: boot, title: Boot all the way to Mira's login screen, type: simulated_state, condition: pc.booted}
 flags: []
-hints:
-  - {unlocks_after_seconds: 40, cost_points: 5, text: "The CPU goes in the square socket first. The cooler sits on top of it, so it has to wait."}
-  - {unlocks_after_seconds: 90, cost_points: 5, text: "If a light stays red, power off and look at that part. DRAM is memory, VGA is graphics, BOOT is the drive."}
-  - {unlocks_after_seconds: 150, cost_points: 10, text: "Power on and press Enter setup before the firmware screen times out. Drag the NVMe drive to the top, switch on Secure Boot, then choose Save and exit."}
 quiz:
   - {id: q1, prompt: Which part loses everything it holds when the power goes off?, options: [RAM, SSD, Firmware chip, Hard disk], correct: 0, explanation: RAM needs power to remember. That is why unsaved work is lost in a power cut.}
   - {id: q2, prompt: What does Secure Boot check?, options: [That you typed the right password, That the boot loader has a trusted signature, That the disk is encrypted, That antivirus is up to date], correct: 1, explanation: The firmware refuses to start a boot loader that is not signed by someone it trusts.}

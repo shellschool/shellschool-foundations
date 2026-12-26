@@ -19,10 +19,6 @@ checks:
   - {id: start, title: Stop its helper from starting with the computer, type: simulated_state, condition: "startup.off:Tunes helper == true"}
   - {id: guard, title: "The antivirus is running, but something about it is wrong. What?", detail: Read the description in its details. How many days old is it?, type: answer_submitted, prompt: Days since the last update, accept: ["214", "214 days"]}
 flags: []
-hints:
-  - {unlocks_after_seconds: 40, cost_points: 5, text: "Type svchost in the filter box and count the rows."}
-  - {unlocks_after_seconds: 90, cost_points: 5, text: "Double-click a process to open its details. The line Started by names the parent."}
-  - {unlocks_after_seconds: 140, cost_points: 5, text: "Start-up apps is the third tab at the top of Task Manager."}
 quiz:
   - {id: q1, prompt: What is the difference between a program and a process?, options: [None, A program is a file and a process is that program running, A process is smaller, Programs run faster], correct: 1, explanation: One program can run as many processes. The browser does this for every tab.}
   - {id: q2, prompt: "A word processor starts a command shell with no window. What should you think?", options: [Normal, That is odd. Look closer, The computer needs more RAM, The shell is broken], correct: 1, explanation: Documents do not need a shell. An odd parent and child pair is one of the best warning signs there is.}

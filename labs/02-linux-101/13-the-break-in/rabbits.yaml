@@ -1,0 +1,16 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: cuckoo
+  title: "The cuckoo's egg"
+  story: "You read the intruder's own history. In 1986 Clifford Stoll looked into 75 cents of missing computer time. It led him to a hacker who was selling secrets to the KGB, and he caught him by quietly reading along."
+  clue: "Read what the intruder typed."
+  when: "tried(/bash_history/)"
+  link: ["Read about the hunt", "https://en.wikipedia.org/wiki/The_Cuckoo's_Egg_(book)"]
+
+- id: hackback
+  title: "Do not hack back"
+  story: "You tried to reach the attacker. In real life that can warn them, hit an innocent person whose computer was taken over, and break the law. This address is safe: like 555 phone numbers in films, it is reserved for examples."
+  clue: "Knock on the attacker's door."
+  when: "tried(/^(sudo )?(ping|curl|wget|nc|nmap|ssh|telnet|whois|dig|traceroute)\\b.*(198\\.51\\.100|203\\.0\\.113)/)"
+  link: ["Addresses for examples", "https://en.wikipedia.org/wiki/Reserved_IP_addresses"]

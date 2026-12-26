@@ -1,0 +1,16 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: pizza
+  title: "The most expensive pizza ever"
+  story: "This file tells the miner where to send its coins. On 22 May 2010, someone paid 10,000 bitcoins for two pizzas, then worth about 40 dollars. People still celebrate Bitcoin Pizza Day."
+  clue: "Read the settings file that lies next to the fake."
+  when: "read(/C/Users/mira/AppData/Roaming/Updater/config.ini)"
+  link: ["The man who bought them", "https://en.bitcoin.it/wiki/Pizza"]
+
+- id: initials
+  title: "He signed every program"
+  story: "The first two bytes of every Windows program are MZ. They are the initials of Mark Zbikowski, one of the people who built MS-DOS. His signature is on billions of files, including this malware."
+  clue: "Search the fake for the two letters that every Windows program begins with."
+  when: "hex.found == mz"
+  link: ["Mark Zbikowski", "https://en.wikipedia.org/wiki/Mark_Zbikowski"]

@@ -21,22 +21,18 @@ desktop:
     - {path: /home/learner/reports/mar.txt, content: "march\n"}
     - {path: /home/learner/reports/nov.txt, content: "november, keep\n"}
 checks:
-  - {id: out, title: "Save the date in a file called `log.txt`", detail: "`>` writes to a file and replaces what was there.", type: simulated_state, condition: "typed(/^date\\s*>\\s*(~\\/)?log\\.txt/) && exists(/home/learner/log.txt)"}
-  - {id: app, title: "Add the output of `uptime` below it", detail: "`>>` adds to the end.", type: simulated_state, condition: "has(/home/learner/log.txt, /2026[\\s\\S]*load average/)"}
+  - {id: out, title: "Save the date in a file called `log.txt`", type: simulated_state, condition: "typed(/^date\\s*>\\s*(~\\/)?log\\.txt/) && exists(/home/learner/log.txt)"}
+  - {id: app, title: "Add the output of `uptime` below it", type: simulated_state, condition: "has(/home/learner/log.txt, /2026[\\s\\S]*load average/)"}
   - {id: in, title: "Feed `hosts.txt` into `sort` with `<`", type: simulated_state, condition: "typed(/sort.*<\\s*(~\\/)?hosts\\.txt/)"}
-  - {id: err, title: "Search `/etc` with `find` and throw only the error messages away", detail: "Errors travel on stream 2.", type: simulated_state, condition: "tried(/^find \\/.*2>\\s*\\/dev\\/null/)"}
+  - {id: err, title: "Search `/etc` with `find` and throw only the error messages away", type: simulated_state, condition: "tried(/^find \\/.*2>\\s*\\/dev\\/null/)"}
   - {id: both, title: "Save the output and the errors of `ls /etc /nope` in `both.txt`", type: simulated_state, condition: "has(/home/learner/both.txt, /passwd/) && has(/home/learner/both.txt, /cannot access/)"}
-  - {id: pipe, title: "How many lines does `ls /etc` print? Let another command count them", detail: "`|` sends the output of one command into the next.", type: answer_submitted, prompt: Lines, accept: ["27"], verify: "ls /etc | wc -l"}
+  - {id: pipe, title: "How many lines does `ls /etc` print? Let another command count them", type: answer_submitted, prompt: Lines, accept: ["27"], verify: "ls /etc | wc -l"}
   - {id: uniq, title: "Which host appears most often in `hosts.txt`? Count with a pipeline", detail: "`sort | uniq -c | sort -rn` is the most useful pipeline there is.", type: answer_submitted, prompt: Host, accept: [web01], verify: "sort hosts.txt | uniq -c | sort -rn | head -1 | awk '{print $2}'"}
-  - {id: tee, title: "See the sorted list and save it to `sorted.txt` at the same time", detail: "`tee` copies what passes through it into a file.", type: simulated_state, condition: "typed(/\\|\\s*tee /) && has(/home/learner/sorted.txt, /^api\\nbackup01/)"}
+  - {id: tee, title: "See the sorted list and save it to `sorted.txt` at the same time", type: simulated_state, condition: "typed(/\\|\\s*tee /) && has(/home/learner/sorted.txt, /^api\\nbackup01/)"}
   - {id: and, title: "Make a folder `out` and go into it, but only if making it worked", type: simulated_state, condition: "typed(/^mkdir \\S*out\\/?\\s*&&\\s*cd /)"}
-  - {id: sub, title: "Print a sentence that contains the output of `whoami`", detail: "`$( )` puts the output of a command in the middle of another.", type: simulated_state, condition: "typed(/^echo .*\\$\\(whoami\\)/)"}
-  - {id: xargs, title: "`old-reports.txt` lists files to delete. Delete them all with `xargs`", detail: "`xargs` turns lines of input into arguments. Go home first.", type: simulated_state, condition: "typed(/xargs.*\\brm\\b/) && gone(/home/learner/reports/jan.txt) && gone(/home/learner/reports/mar.txt) && exists(/home/learner/reports/nov.txt)"}
+  - {id: sub, title: "Print a sentence that contains the output of `whoami`", type: simulated_state, condition: "typed(/^echo .*\\$\\(whoami\\)/)"}
+  - {id: xargs, title: "`old-reports.txt` lists files to delete. Delete them all with `xargs`", detail: "Go home first with `cd`.", type: simulated_state, condition: "typed(/xargs.*\\brm\\b/) && gone(/home/learner/reports/jan.txt) && gone(/home/learner/reports/mar.txt) && exists(/home/learner/reports/nov.txt)"}
 flags: []
-hints:
-  - {unlocks_after_seconds: 40, cost_points: 5, text: "`date > log.txt`, then `uptime >> log.txt`."}
-  - {unlocks_after_seconds: 100, cost_points: 5, text: "`ls /etc /nope > both.txt 2>&1` sends stream 2 to the same place as stream 1. The order matters."}
-  - {unlocks_after_seconds: 160, cost_points: 10, text: "`sort hosts.txt | uniq -c | sort -rn`, `sort hosts.txt | tee sorted.txt`, and `cat old-reports.txt | xargs rm`."}
 quiz:
   - {id: q1, prompt: "What is wrong with `sort names.txt > names.txt`?", options: [Nothing, The shell empties the file before sort can read it, sort cannot write files, It sorts twice], correct: 1, explanation: "Write to another name, or use `sort -o names.txt names.txt`."}
   - {id: q2, prompt: Which stream carries error messages?, options: ["0", "1", "2", "3"], correct: 2, explanation: "0 is input, 1 is normal output and 2 is errors."}

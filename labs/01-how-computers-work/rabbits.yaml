@@ -1,0 +1,14 @@
+# Rabbit holes that work anywhere in this module.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: rick
+  title: "You know the rules"
+  story: "That address was on the screen before you clicked. Reading a link first is the cheapest security habit there is."
+  clue: "Open a link that says you should not open it."
+  raised: true
+
+- id: freeram
+  title: "Never going to give you RAM"
+  story: "You can add storage from the cloud, but nobody can email you a memory stick. If a download promises hardware, it is after something else."
+  clue: "There is a very generous program in a Downloads folder."
+  raised: true

@@ -19,21 +19,17 @@ desktop:
     - {path: /home/learner/reports/tuesday.txt, content: "berth 4 door open at night\n"}
     - {path: /home/learner/reports/wednesday.txt, content: "all quiet\n"}
 checks:
-  - {id: var, title: "Store your favourite port in a variable called `PORT` and print it", detail: "No spaces around `=`. Read it back with a dollar sign.", type: simulated_state, condition: "typed(/^PORT=\\S+/) && typed(/echo .*\\$\\{?PORT/)"}
+  - {id: var, title: "Store your favourite port in a variable called `PORT` and print it", type: simulated_state, condition: "typed(/^PORT=\\S+/) && typed(/echo .*\\$\\{?PORT/)"}
   - {id: env, title: "Which variable holds the list of folders the shell searches for programs?", detail: "`env` prints them all.", type: answer_submitted, prompt: Variable, accept: [PATH, "$PATH"]}
-  - {id: exp, title: "Make `PORT` visible to programs you start", detail: "`export`", type: simulated_state, condition: "typed(/^export PORT/)"}
-  - {id: code, title: "Run `ls /nope`, then print its exit code. What is it?", detail: "`$?` holds the exit code of the last command. 0 means it worked.", type: answer_submitted, prompt: Exit code, accept: ["2"], verify: "ls /nope 2>/dev/null; echo $?"}
+  - {id: exp, title: "Make `PORT` visible to programs you start", type: simulated_state, condition: "typed(/^export PORT/)"}
+  - {id: code, title: "Run `ls /nope`, then print its exit code. What is it?", type: answer_submitted, prompt: Exit code, accept: ["2"], verify: "ls /nope 2>/dev/null; echo $?"}
   - {id: al, title: "Make an alias `logs` that goes to `/var/log`, and make it permanent", detail: "Add the line to the end of `~/.bashrc`, then load it with `source`.", type: simulated_state, condition: "has(/home/learner/.bashrc, /alias logs=/) && sourced"}
   - {id: s1, title: "Write `hello.sh`. It should greet the name you give it, and you should be able to run it with `./hello.sh Mira`", detail: "First line `#!/bin/bash`. The first argument is `$1`. Do not forget `chmod +x`.", type: simulated_state, condition: "has(/home/learner/hello.sh, /^#!\\/bin\\/(ba)?sh[\\s\\S]*\\$\\{?1/) && typed(/^\\.\\/hello\\.sh \\S+/)"}
   - {id: s2, title: "Write `count.sh`. It should print how many reports in `reports` do not say `all quiet`", detail: "Use `$( )` and `grep -L` or a loop. Run it with `bash count.sh`.", type: simulated_state, condition: "has(/home/learner/count.sh, /grep|for/) && typed(/^(bash |\\.\\/)count\\.sh/)"}
   - {id: s3, title: "Write `check.sh`. It should ping every server in `servers.txt` once and print `up` or `down` for each", detail: "Read the file with a loop, then use `if ping -c 1 ...; then`.", type: simulated_state, condition: "has(/home/learner/check.sh, /(for|while)[\\s\\S]*ping[\\s\\S]*(done)/) && has(/home/learner/check.sh, /if|&&/) && typed(/^(bash |\\.\\/)check\\.sh/)"}
-  - {id: safe, title: "Run a script with `bash -x` to watch every step", detail: "This is the easiest way to find a bug.", type: simulated_state, condition: "typed(/^bash -x /)"}
+  - {id: safe, title: "Run a script with `bash -x` to watch every step", type: simulated_state, condition: "typed(/^bash -x /)"}
   - {id: path, title: "Move `hello.sh` to `~/bin`, add that folder to `PATH`, and run `hello.sh` from anywhere", detail: "`export PATH=\"$HOME/bin:$PATH\"`", type: simulated_state, condition: "exists(/home/learner/bin/hello.sh) && path-changed && typed(/^hello\\.sh/)"}
 flags: []
-hints:
-  - {unlocks_after_seconds: 60, cost_points: 5, text: "`echo \"alias logs='cd /var/log'\" >> ~/.bashrc`, then `source ~/.bashrc`. Two arrows, or you will erase the file."}
-  - {unlocks_after_seconds: 150, cost_points: 5, text: "hello.sh has two lines: `#!/bin/bash` and `echo \"Hello, $1\"`. Write it with nano, vim or the Text Editor."}
-  - {unlocks_after_seconds: 260, cost_points: 10, text: "check.sh: `for s in $(cat servers.txt); do if ping -c 1 $s > /dev/null; then echo \"$s up\"; else echo \"$s down\"; fi; done`. count.sh: `grep -L 'all quiet' reports/*.txt | wc -l`."}
 quiz:
   - {id: q1, prompt: "What does `NAME = Mira` do in bash?", options: [Sets the variable, "Fails, because bash looks for a program called NAME", Compares two values, Prints Mira], correct: 1, explanation: No spaces around the equals sign.}
   - {id: q2, prompt: "Why write `\"$file\"` with quotes in a script?", options: [It looks better, Names with spaces stay in one piece, It is faster, Quotes are required], correct: 1, explanation: "Without quotes, `my file.txt` becomes two arguments."}

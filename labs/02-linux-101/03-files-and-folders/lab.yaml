@@ -25,22 +25,18 @@ desktop:
     - {path: /home/learner/inbox/tmp/b.tmp, content: "x\n"}
     - {path: /home/learner/inbox/empty, dir: true}
 checks:
-  - {id: mk, title: "In your home, make a folder `case` with `logs`, `notes` and `evidence` inside", detail: "One command can do it: `mkdir -p` with braces, like `x/{a,b}`.", type: simulated_state, condition: isdir(/home/learner/case/logs) && isdir(/home/learner/case/notes) && isdir(/home/learner/case/evidence)}
+  - {id: mk, title: "In your home, make a folder `case` with `logs`, `notes` and `evidence` inside", type: simulated_state, condition: isdir(/home/learner/case/logs) && isdir(/home/learner/case/notes) && isdir(/home/learner/case/evidence)}
   - {id: touch, title: "Create an empty file `case/notes/day1.txt`", type: simulated_state, condition: exists(/home/learner/case/notes/day1.txt)}
-  - {id: cp, title: "Copy all three log files from `inbox` to `case/logs` in one command", detail: "`*.log` matches every name that ends in .log.", type: simulated_state, condition: "typed(/^cp .*\\*/) && exists(/home/learner/case/logs/door.log) && exists(/home/learner/case/logs/gate.log) && exists(/home/learner/case/logs/crane.log) && exists(/home/learner/inbox/door.log)"}
+  - {id: cp, title: "Copy all three log files from `inbox` to `case/logs` in one command", type: simulated_state, condition: "typed(/^cp .*\\*/) && exists(/home/learner/case/logs/door.log) && exists(/home/learner/case/logs/gate.log) && exists(/home/learner/case/logs/crane.log) && exists(/home/learner/inbox/door.log)"}
   - {id: mv, title: "Move `photo.jpg` to `case/evidence` and name it `door.jpg`", type: simulated_state, condition: exists(/home/learner/case/evidence/door.jpg) && gone(/home/learner/inbox/photo.jpg)}
-  - {id: sp, title: "Copy the file with a space in its name to `case/notes`", detail: "The shell splits words at spaces, so use quotes.", type: simulated_state, condition: exists(/home/learner/case/notes/meeting notes.txt)}
+  - {id: sp, title: "Copy the file with a space in its name to `case/notes`", type: simulated_state, condition: exists(/home/learner/case/notes/meeting notes.txt)}
   - {id: what, title: "`inbox/mystery` has no ending. What kind of picture is it?", detail: "Ask `file`.", type: answer_submitted, prompt: Format, accept: [PNG, "PNG image", ".png", "PNG image data"]}
   - {id: rmd, title: "Remove the empty folder with `rmdir`, and `inbox/tmp` with everything in it", type: simulated_state, condition: typed(/^rmdir /) && gone(/home/learner/inbox/empty) && gone(/home/learner/inbox/tmp)}
-  - {id: dash, title: "Delete the file called `-old.txt`", detail: "`rm` thinks a name that starts with a dash is an option.", type: simulated_state, condition: gone(/home/learner/inbox/-old.txt)}
+  - {id: dash, title: "Delete the file called `-old.txt`", type: simulated_state, condition: gone(/home/learner/inbox/-old.txt)}
   - {id: ln, title: "Make a link called `today` in your home that points to `case/notes/day1.txt`", type: simulated_state, condition: islink(/home/learner/today)}
   - {id: hard, title: "Give `case/logs/door.log` a second name, `case/evidence/door.log`, with a hard link", detail: "Then compare them with `ls -li`. Same inode, same file.", type: simulated_state, condition: "typed(/^ln (?!.*-s)/) && exists(/home/learner/case/evidence/door.log)"}
   - {id: bak, title: "Copy the whole `case` folder to `case-backup`", type: simulated_state, condition: exists(/home/learner/case-backup/logs/door.log)}
 flags: []
-hints:
-  - {unlocks_after_seconds: 40, cost_points: 5, text: "`mkdir -p case/{logs,notes,evidence}` makes all four folders."}
-  - {unlocks_after_seconds: 100, cost_points: 5, text: "`cp \"inbox/meeting notes.txt\" case/notes/` copies the file with the space. `rm -r` removes a folder and what is in it."}
-  - {unlocks_after_seconds: 160, cost_points: 10, text: "`rm inbox/-old.txt` works because the path no longer starts with a dash. Inside the folder, use `rm ./-old.txt`. Links: `ln -s case/notes/day1.txt today`, and without `-s` for a hard link."}
 quiz:
   - {id: q1, prompt: "What does `rm` do with the files it removes?", options: [Moves them to a recycle bin, Removes them. There is no undo, Archives them, Asks you to confirm each one], correct: 1, explanation: "Use `rm -i` to be asked, and list with `ls` first when you use a wildcard."}
   - {id: q2, prompt: "You delete a file that has a second hard link. What happens to the data?", options: [It is gone, It stays until the last name is removed, The link breaks, It moves to /tmp], correct: 1, explanation: Both names point to the same inode. A symbolic link would break.}

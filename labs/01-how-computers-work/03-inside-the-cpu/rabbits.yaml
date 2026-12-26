@@ -1,0 +1,16 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: killscreen
+  title: "The level nobody can finish"
+  story: "Pac-Man counts levels in one byte. Reach level 256 and the counter wraps, half the maze turns to garbage, and the game cannot go on. Players call it the kill screen."
+  clue: "Make a one-byte wallet overflow."
+  when: "cpu.wrapped"
+  link: ["See kill screens", "https://en.wikipedia.org/wiki/Kill_screen"]
+
+- id: hcf
+  title: "Halt and catch fire"
+  story: "Your program will never finish. Engineers used to joke about a secret instruction, HCF, that stopped the CPU and set it on fire. Some real chips did have undocumented codes that locked them up completely."
+  clue: "Write a program for the CPU that never ends, and let it run."
+  when: "cpu.forever"
+  link: ["The story of HCF", "https://en.wikipedia.org/wiki/Halt_and_Catch_Fire_(computing)"]

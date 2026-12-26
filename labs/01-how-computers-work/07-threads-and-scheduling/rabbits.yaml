@@ -1,0 +1,23 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: therac
+  title: "When a race condition is deadly serious"
+  story: "In the 1980s a race condition in the Therac-25 radiation machine gave patients massive overdoses. It is one of the main reasons engineers take timing bugs so seriously."
+  clue: "Lose some money to bad timing."
+  when: "race.lost"
+  link: ["The Therac-25 story", "https://en.wikipedia.org/wiki/Therac-25"]
+
+- id: mars
+  title: "The bug on Mars"
+  story: "Locks cause bugs of their own. In 1997 the Mars Pathfinder lander kept restarting, because an unimportant task held a lock that an important task was waiting for. Engineers found the bug on a copy on Earth and sent the fix to Mars."
+  clue: "Fix the bank with a lock. Then look up at the sky."
+  when: "race.locked"
+  link: ["What really happened on Mars", "https://www.cs.cornell.edu/courses/cs614/1999sp/papers/pathfinder.html"]
+
+- id: starved
+  title: "Still waiting since 1967"
+  story: "If short jobs always go first, a long one may wait forever. That is called starvation. An old story, perhaps only a rumour, says that when MIT switched off a computer in 1973, they found a job from 1967 that had never had its turn."
+  clue: "Try the rule that no task in this lab asks for."
+  when: "sched.sjf"
+  link: ["Starvation", "https://en.wikipedia.org/wiki/Starvation_(computer_science)"]

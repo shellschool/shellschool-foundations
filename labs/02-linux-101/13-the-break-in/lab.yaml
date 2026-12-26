@@ -50,7 +50,7 @@ checks:
   - {id: ev, title: "Before anything else, copy `auth.log` and the nginx `access.log` into a folder `evidence` in your home", detail: "Then make checksums of the copies with `sha256sum`.", type: simulated_state, condition: "exists(/home/learner/evidence/auth.log) && exists(/home/learner/evidence/access.log) && ran(sha256sum)"}
   - {id: in, title: "Find the successful password login. At what time was it?", detail: "Hours and minutes are enough.", type: answer_submitted, prompt: "Time, like 14:05", accept: ["02:02", "/^0?2:02(:\\d\\d)?( utc)?$/"], verify: "grep 'Accepted password' /var/log/auth.log | awk '{print $3}' | cut -c1-5"}
   - {id: web, title: "See everything that address did on the website", detail: "Search the web log for the attacker's address.", type: simulated_state, condition: "typed(/198\\.51\\.100\\.201.*access\\.log/)"}
-  - {id: proc, title: "A process pretends to be part of the kernel. What is its process ID?", detail: "Real kernel threads have names in square brackets and no file on disk.", type: answer_submitted, prompt: PID, accept: ["40188"], verify: "pgrep -u deploy kworker"}
+  - {id: proc, title: "A process pretends to be part of the kernel. What is its process ID?", type: answer_submitted, prompt: PID, accept: ["40188"], verify: "pgrep -u deploy kworker"}
   - {id: flag, title: "Look inside that program without running it", type: flag_submitted, flag_id: flag-1}
   - {id: kill, title: "Stop it, and remove the job that starts it again", detail: "Use `sudo`. The password is shellschool.", type: simulated_state, condition: "noproc(kworker) && gone(/etc/cron.d/logcheck)"}
   - {id: shell, title: "Remove the web shell and the hidden program", type: simulated_state, condition: "gone(/srv/www/site/uploads/.thumbs.php) && gone(/tmp/.x/kworker)"}
@@ -59,10 +59,6 @@ checks:
   - {id: rep, title: Submit the incident report, type: simulated_state, condition: report.ok}
 flags:
   - {id: flag-1, value: "SHELLSCHOOL{not_a_kernel_thread}", points: 100, awarded_for: Unmasking a disguised process}
-hints:
-  - {unlocks_after_seconds: 90, cost_points: 5, text: "`grep 'Accepted password' /var/log/auth.log` shows the one login that matters. Normal staff use keys, and their lines say publickey."}
-  - {unlocks_after_seconds: 200, cost_points: 5, text: "`grep 198.51.100.201 /var/log/nginx/access.log`, `ps aux | grep kworker`, `sudo find /etc /srv /tmp /home -type f -mtime -1`."}
-  - {unlocks_after_seconds: 330, cost_points: 10, text: "`strings /tmp/.x/kworker`. `sudo kill 40188`, `sudo rm /etc/cron.d/logcheck /tmp/.x/kworker /srv/www/site/uploads/.thumbs.php`. `sudo sed -i '/nowhere/d' /home/deploy/.ssh/authorized_keys`. `sudo passwd deploy`."}
 quiz:
   - {id: q1, prompt: Why copy the logs before you clean up?, options: [To save space, "Cleaning changes the system, and the attacker may still be able to delete the originals", It is faster, Copies are easier to read], correct: 1, explanation: Evidence first. The checksum shows later that nobody changed your copy.}
   - {id: q2, prompt: You killed the process and changed the password. Are you done?, options: ["Yes", "No, the SSH key and the cron job still let them back in", Only if you restart, Only if the logs are empty], correct: 1, explanation: Attackers leave several ways back. Find all of them before you close any of them loudly.}

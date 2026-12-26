@@ -1,0 +1,16 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: fortytwo
+  title: "The answer to everything"
+  story: "You found 42. In ASCII, 42 is the asterisk, which on a command line means \"whatever you like\". Coincidence? The author said yes."
+  clue: "Set a byte to the answer to life, the universe and everything."
+  when: "bits.value == 42"
+  link: ["Why 42?", "https://en.wikipedia.org/wiki/42_(number)"]
+
+- id: bell
+  title: "A byte you can hear"
+  story: "Number 7 in ASCII is not a letter. It is BEL, and it rang a real bell on old teleprinters to wake the operator. Your terminal still beeps because of it."
+  clue: "Set a byte to the character that rings."
+  when: "bits.value == 7"
+  link: ["The bell character", "https://en.wikipedia.org/wiki/Bell_character"]

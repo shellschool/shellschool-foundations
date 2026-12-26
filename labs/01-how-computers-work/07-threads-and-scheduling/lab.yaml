@@ -19,10 +19,6 @@ checks:
   - {id: lost, title: Run two threads without a lock and lose some deposits, detail: Third tab., type: simulated_state, condition: race.lost}
   - {id: lock, title: Turn on the lock and get exactly 2000, type: simulated_state, condition: race.locked}
 flags: []
-hints:
-  - {unlocks_after_seconds: 30, cost_points: 5, text: "Choose a rule and press Run. The table under the chart shows how long each process waited."}
-  - {unlocks_after_seconds: 80, cost_points: 5, text: "A shorter time slice makes the click start sooner, but causes more switching."}
-  - {unlocks_after_seconds: 130, cost_points: 10, text: "One way to balance: video encode alone, page layout with network, physics with audio, search index with spell check."}
 quiz:
   - {id: q1, prompt: What is a context switch?, options: [Changing the wallpaper, Saving one thread and loading another so the core can run it, Restarting the computer, Moving to a new network], correct: 1, explanation: Each switch costs a little time in which no real work is done.}
   - {id: q2, prompt: Why did deposits go missing without a lock?, options: [The bank stole them, Both threads read the same old balance and one overwrote the other, The CPU made a mistake, The number was too big], correct: 1, explanation: Read then change then write is three steps. If another thread gets in between them an update is lost.}

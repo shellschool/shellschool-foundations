@@ -15,18 +15,14 @@ checks:
   - {id: host, title: What is this computer called?, detail: "The command is `hostname`.", type: answer_submitted, prompt: Host name, accept: [files01], verify: hostname}
   - {id: up, title: How many days has it been running?, detail: "Try `uptime`.", type: answer_submitted, prompt: Days, accept: ["41", "41 days"]}
   - {id: cal, title: Which weekday is 25 December 2026?, detail: "`cal` takes a month and a year.", type: answer_submitted, prompt: Weekday, accept: [Friday, Fri]}
-  - {id: echo, title: Make the computer say your name, detail: "`echo` prints whatever you give it.", type: simulated_state, condition: "typed(/^echo\\s+\\S/)"}
-  - {id: man, title: "Read the manual for `ls`. Which option sorts by size?", detail: "Type `man ls`. Scroll with the arrow keys or Space, search with `/`, leave with `q`.", type: answer_submitted, prompt: Option, accept: ["-S", "S", "ls -S"]}
-  - {id: apr, title: "You need a checksum, but do not know the command. Search the manuals", detail: "`apropos` searches every manual for a word.", type: simulated_state, condition: ran(apropos) || typed(/^man -k/)}
+  - {id: echo, title: Make the computer say your name, type: simulated_state, condition: "typed(/^echo\\s+\\S/)"}
+  - {id: man, title: "Read the manual for `ls`. Which option sorts by size?", detail: "Type `man ls`. Scroll with the arrow keys or Space, search with `/`, leave with `q`.", type: answer_submitted, prompt: Option, accept: ["-S", "S", "ls -S"], exact_case: true}
+  - {id: apr, title: "You need a checksum, but do not know the command. Search the manuals", type: simulated_state, condition: ran(apropos) || typed(/^man -k/)}
   - {id: tab, title: "Read welcome.txt without typing the whole name", detail: "Type `cat wel`, then press Tab.", type: simulated_state, condition: tab && read(/home/learner/welcome.txt)}
   - {id: hist, title: Bring back an old command with the up arrow and run it, type: simulated_state, condition: history-arrow}
-  - {id: stop, title: "Run `yes`, then stop it", detail: "It never ends by itself. Hold Ctrl and press C.", type: simulated_state, condition: "tried(/^yes/) && ctrlc"}
+  - {id: stop, title: "Run `yes`, then stop it", type: simulated_state, condition: "tried(/^yes/) && ctrlc"}
   - {id: list, title: "List everything you typed, then clear the screen", detail: "`history`, then `clear` or Ctrl+L.", type: simulated_state, condition: ran(history) && (ran(clear) || ctrll)}
 flags: []
-hints:
-  - {unlocks_after_seconds: 30, cost_points: 5, text: "Click inside the terminal first. Commands are case-sensitive, so type them in small letters."}
-  - {unlocks_after_seconds: 90, cost_points: 5, text: "`uptime` prints a line that starts with the time, then the number of days. `cal 12 2026` shows December."}
-  - {unlocks_after_seconds: 150, cost_points: 10, text: "In the manual for ls, the line `-S` says largest first. Type `apropos checksum` for the search."}
 quiz:
   - {id: q1, prompt: "In `ls -l /etc`, what is `-l`?", options: [The command, An option that changes how the command works, An argument naming what to work on, The prompt], correct: 1, explanation: "Command first, then options, then arguments."}
   - {id: q2, prompt: What does the $ at the end of the prompt mean?, options: [Commands cost money, You are a normal user. Root usually gets a hash sign, The last command failed, The shell is busy], correct: 1, explanation: When you see a hash sign you are root and nothing will ask if you are sure.}

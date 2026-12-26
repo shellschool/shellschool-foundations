@@ -1,0 +1,16 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: gardenhose
+  title: "Like a garden hose"
+  story: "Four pipes in one line! In 1964 Doug McIlroy wrote that programs should screw together like pieces of garden hose. Nine years later Unix got the pipe, and you have just used it exactly as he imagined."
+  clue: "Join five commands in a single line."
+  when: "typed(/[^|]\\|[^|]+\\|[^|]+\\|[^|]+\\|[^|]/)"
+  link: ["The history of pipes", "https://en.wikipedia.org/wiki/Pipeline_(Unix)"]
+
+- id: yesman
+  title: "The fastest yes in the world"
+  story: "`yes` prints one letter forever, but people have tuned it for years. On a good computer, the GNU version can print several gigabytes of y every second. Nobody needs that. Everybody loves it."
+  clue: "Agree with everything, but only the first few times."
+  when: "typed(/^yes\\b.*\\|/)"
+  link: ["About yes", "https://en.wikipedia.org/wiki/Yes_(Unix)"]

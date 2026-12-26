@@ -1,0 +1,16 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: caesar
+  title: "Caesar's secret"
+  story: "You moved every letter 13 places. Julius Caesar used 3. Do it twice and you are back at the start, so ROT13 protects nothing. People used it to hide the ends of films and the answers to puzzles."
+  clue: "Turn a into n, and n into a."
+  when: "tried(/\\btr\\b.*(n-z.*a-m|a-m.*n-z)/i)"
+  link: ["ROT13", "https://en.wikipedia.org/wiki/ROT13"]
+
+- id: shattered
+  title: "Two files, one fingerprint"
+  story: "MD5 and SHA-1 are old. In 2017 researchers made two different PDF files with exactly the same SHA-1 fingerprint, so a fake can pass as the original. That is why this lab uses SHA-256."
+  clue: "Check a file with an older kind of fingerprint."
+  when: "tried(/\\b(md5sum|sha1sum)\\b/)"
+  link: ["See the two files", "https://shattered.io/"]

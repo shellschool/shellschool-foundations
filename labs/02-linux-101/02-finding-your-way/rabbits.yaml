@@ -1,0 +1,16 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: drives
+  title: "Where are A and B?"
+  story: "Linux has no drive letters: everything hangs under one slash. Windows starts at C because A and B were for floppy disks. The floppies are gone, and the gap is still there."
+  clue: "Try to go to the C drive."
+  when: "tried(/^cd [a-z]:/i)"
+  link: ["Drive letters", "https://en.wikipedia.org/wiki/Drive_letter_assignment"]
+
+- id: devnull
+  title: "The black hole"
+  story: "You found /dev, where devices look like files. /dev/null swallows everything and gives nothing back. /dev/full always claims to be full, so programmers can test what happens then."
+  clue: "Visit the place where unwanted data goes."
+  when: "tried(/\\/dev\\/(null|zero|full|random|urandom)/)"
+  link: ["The null device", "https://en.wikipedia.org/wiki/Null_device"]

@@ -1,0 +1,23 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: vimexit
+  title: "You escaped"
+  story: "Millions of people have looked up how to leave vim. You are free. Tell the others."
+  clue: "Get into vim. Then get out."
+  when: "vim-quit"
+  link: ["Millions of visitors", "https://stackoverflow.com/questions/11828270/how-do-i-exit-vim"]
+
+- id: emacs
+  title: "Editor wars"
+  story: "People have argued about vi and Emacs since the 1980s. Real programmers, of course, use butterflies."
+  clue: "Ask for the other editor."
+  raised: true
+  link: ["Real programmers", "https://xkcd.com/378/"]
+
+- id: edstd
+  title: "The standard text editor"
+  story: "You met ed, from 1969. It was made for printers, not screens, and its favourite error message is a single question mark. An old joke says that a great user will know what is wrong."
+  clue: "Start the oldest editor of all. Its name has two letters."
+  when: "tried(/^ed\\b/)"
+  link: ["About ed", "https://en.wikipedia.org/wiki/Ed_(text_editor)"]

@@ -45,10 +45,11 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 
 ## How a lab works
 
-- **Mission** lists the objectives. They tick themselves off when you do the work.
-- **Hints** unlock over time and cost points. The last one leads to a full walkthrough.
+- **Mission** shows one task at a time, in small groups. Each task has a short explanation and a link to the right part of the lesson, and ticks itself off when you do the work.
+- **Near misses get an answer.** Type something close, and the lab tells you what is missing.
+- **Hints** sit beside each task: two to four, from a gentle nudge to the exact steps. The first is free, the next cost a point, and the last costs three.
 - **Lesson** and **Quiz** sit beside the computer, so you can read and try at the same time.
-- **Rabbit holes** are hidden in every module: 24 so far.
+- **Rabbit holes**: 58 optional detours. Every lab keeps its own in `rabbits.yaml` (at least two, and the build refuses a repeated story, clue or link). Each module has one more `rabbits.yaml` for those that work anywhere in it.
 
 The Linux terminal supports 146 commands, with pipes, redirection, variables, scripts, jobs, nano, vim, ssh and more.
 
@@ -61,7 +62,7 @@ npm run serve     # http://localhost:8123
 npm test          # shell tests, answers, odd input, and every lab played in Chrome
 ```
 
-Labs are plain text: `labs/<module>/<lab>/lab.yaml` and `lesson.md`. See [COVERAGE.md](./COVERAGE.md) for standards and test results.
+Labs are plain text: `labs/<module>/<lab>/` holds `lab.yaml` (tasks and checks), `guide.md` (explanations and replies to near misses) and `lesson.md`. See [COVERAGE.md](./COVERAGE.md) for standards and test results.
 
 ## Rules for content
 

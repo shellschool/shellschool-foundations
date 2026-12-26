@@ -1,0 +1,16 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: steam
+  title: "The scariest line of code"
+  story: "In 2015 a script in Steam for Linux deleted a folder whose name was in a variable. When the variable was empty, the command became: delete everything. The programmer had even written \"Scary!\" above that line."
+  clue: "Tell `rm` to delete whatever a variable says."
+  when: "tried(/\\brm\\b.*\\$\\{?\\w/)"
+  link: ["What went wrong", "https://www.pcworld.com/article/2871653/scary-steam-for-linux-bug-erases-all-the-personal-files-on-your-pc.html"]
+
+- id: fizz
+  title: "Fizz, buzz, hired"
+  story: "Count to 100, but say Fizz for multiples of 3 and Buzz for multiples of 5. This children's game became the most famous question in job interviews for programmers. You know enough now to write it."
+  clue: "Make a script named after a bubbly game for children."
+  when: "tried(/fizz/i)"
+  link: ["Fizz buzz", "https://en.wikipedia.org/wiki/Fizz_buzz"]

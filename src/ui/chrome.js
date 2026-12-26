@@ -2,7 +2,7 @@
 import { h } from './dom.js';
 import { line } from './icons.js';
 import { soundOn, setSound } from './sound.js';
-import MODS from '../gen/labs.json';
+import MODS from '../gen/labs.json' with { type: 'json' };
 export { MODS };
 export const labKey = (l) => `${l.module}/${l.id}`;
 export const findLab = (m, l) => { const M = MODS.find((x) => x.id === m); return M && [M, M.labs.find((x) => x.id === l)]; };

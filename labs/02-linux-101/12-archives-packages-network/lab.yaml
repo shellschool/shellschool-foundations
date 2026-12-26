@@ -20,8 +20,8 @@ desktop:
     - {path: /home/learner/project/data/tides.csv, content: "time,metres\n04:12,1.1\n10:31,4.6\n16:40,1.0\n22:58,4.4\n"}
 checks:
   - {id: tar, title: "Pack the folder `project` into `project.tar.gz`", detail: "`tar -czf archive folder`. Create, zip, file.", type: simulated_state, condition: "exists(/home/learner/project.tar.gz) && typed(/^tar /)"}
-  - {id: list, title: "List what is inside without unpacking it", detail: "Always look before you unpack somebody else's archive.", type: simulated_state, condition: "typed(/^tar -?\\w*t\\w* /) || typed(/^tar --list/)"}
-  - {id: untar, title: "Unpack it into a new folder called `restored`", detail: "The folder must exist first. `-C` chooses where to unpack.", type: simulated_state, condition: "exists(/home/learner/restored/project/data/tides.csv)"}
+  - {id: list, title: "List what is inside without unpacking it", type: simulated_state, condition: "typed(/^tar -?\\w*t\\w* /) || typed(/^tar --list/)"}
+  - {id: untar, title: "Unpack it into a new folder called `restored`", detail: "The folder must exist first.", type: simulated_state, condition: "exists(/home/learner/restored/project/data/tides.csv)"}
   - {id: gz, title: "Compress a copy of `notes.txt` with `gzip`, and read it with `zcat` without unpacking", type: simulated_state, condition: "typed(/^(zcat|gunzip -c|gzip -\\w*c\\w*d?) /) && ran(gzip)"}
   - {id: apt, title: "Update the package list and install `htop`", detail: "Changing the system needs `sudo`. The password is shellschool.", type: simulated_state, condition: "exists(/usr/bin/htop) && typed(/apt(-get)? update/)"}
   - {id: ip, title: "What is this computer's address on `eth0`?", detail: "`ip a`", type: answer_submitted, prompt: IP address, accept: ["10.20.4.17", "10.20.4.17/24"], verify: "hostname -I | awk '{print $1}'"}
@@ -32,10 +32,6 @@ checks:
   - {id: ssh, title: "Log in to `backup01` with ssh, look at `/backups`, and come back", detail: "`ssh learner@backup01`. Say yes to the fingerprint. The password is shellschool.", type: simulated_state, condition: ssh && left}
   - {id: scp, title: "Copy `project.tar.gz` to your home on `backup01`", detail: "`scp file user@host:` and do not forget the colon.", type: simulated_state, condition: scp-up}
 flags: []
-hints:
-  - {unlocks_after_seconds: 50, cost_points: 5, text: "`tar -czf project.tar.gz project`, `tar -tzf project.tar.gz`, `mkdir restored`, `tar -xzf project.tar.gz -C restored`."}
-  - {unlocks_after_seconds: 120, cost_points: 5, text: "`cp notes.txt n.txt`, `gzip n.txt`, `zcat n.txt.gz`. Then `sudo apt update` and `sudo apt install htop`."}
-  - {unlocks_after_seconds: 200, cost_points: 10, text: "`ssh learner@backup01`, `ls /backups`, `exit`, then `scp project.tar.gz learner@backup01:`."}
 quiz:
   - {id: q1, prompt: "What do the letters in `tar -xzf` mean?", options: [Nothing, "Extract, gzip, file", "Exclude, zip, folder", "Execute, zero, force"], correct: 1, explanation: "`c` creates, `t` lists and `x` extracts."}
   - {id: q2, prompt: The first time you ssh to a server it shows a fingerprint. Why?, options: [It is decoration, So you can check that you are talking to the right server, To slow you down, It is your password], correct: 1, explanation: If the fingerprint changes later ssh warns you. Someone could be in the middle.}

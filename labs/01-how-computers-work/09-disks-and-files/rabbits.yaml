@@ -1,0 +1,16 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: system32
+  title: "Delete System32 to go faster"
+  story: "You tried to delete the kernel. An old internet prank told people that removing System32 makes a computer faster. It does make it do a lot less."
+  clue: "Try to delete a file the system is using."
+  when: "disk.kernel"
+  link: ["The oldest bad advice", "https://knowyourmeme.com/memes/delete-system32"]
+
+- id: thirtyfive
+  title: "Thirty-five times, to be sure"
+  story: "Once was enough. In 1996 a paper described 35 rounds of overwriting for the disks of that time, and people have been over-cleaning ever since. For a modern hard disk, a single pass is generally enough. SSDs need their own erase command."
+  clue: "Clean what is already clean."
+  when: "disk.cleanagain"
+  link: ["The 35 passes", "https://en.wikipedia.org/wiki/Gutmann_method"]
