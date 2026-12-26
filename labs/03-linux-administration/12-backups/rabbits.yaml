@@ -1,0 +1,26 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: moontapes
+  title: "The moon landing, erased"
+  story: "The best recording of the first steps on the moon is gone. In the 1970s and 80s, NASA was short of magnetic tapes, so old ones were erased and used again. The original tapes of Apollo 11 were probably among them. Nobody had written on them: keep."
+  clue: "Make space by throwing away the oldest backups."
+  when: "gone(/srv/archive/daily/2026-11-09)"
+  try: ["sudo rm -r /srv/archive/daily/2026-11-09"]
+  link: ["The missing tapes", "https://en.wikipedia.org/wiki/Apollo_11_missing_tapes"]
+
+- id: arctic
+  title: "A backup for a thousand years"
+  story: "Deep in a mine in Svalbard, near the North Pole, lies a copy of the open code of the world. In 2020, GitHub put 21 terabytes there, on film that should last 1000 years, with a guide for finders who may never have seen a computer."
+  clue: "Where would you store something for 1000 years? Type the name of a very cold group of islands."
+  when: "tried(/svalbard|arctic|spitsbergen/i)"
+  try: ["svalbard"]
+  link: ["Visit the Arctic Code Vault", "https://archiveprogram.github.com/arctic-vault/"]
+
+- id: myspace
+  title: "Fifty million songs, gone"
+  story: "In 2019, Myspace said sorry: while moving to new servers, it had lost all music that people had uploaded in twelve years. More than 50 million songs, by 14 million artists. For many bands, it was the only copy."
+  clue: "Delete the newest backup instead of the oldest. Only here, please."
+  when: "gone(/srv/archive/daily/2026-11-17)"
+  try: ["sudo rm -r /srv/archive/daily/2026-11-17"]
+  link: ["What happened", "https://en.wikipedia.org/wiki/Myspace"]

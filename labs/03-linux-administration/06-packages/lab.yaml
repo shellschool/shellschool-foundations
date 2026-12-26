@@ -1,0 +1,60 @@
+schema_version: 1
+id: 06-packages
+title: Packages, updates and trust
+summary: Repair a broken package source, update a server without surprises, and find a program that somebody has secretly replaced.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [linux, apt, dpkg, updates, supply-chain]
+objectives: [Repair package sources, Update safely and hold back what must wait, Find out where a file comes from, Detect a changed program]
+standards: {mitre_attack: [T1195.002, T1554, T1072], nist: [SP 800-40r4], cis: [Control 7]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true}
+  apps: [terminal, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Ticket 2298: updates fail since August", body: "From ops: files01 has not had a single update for three months. The database team asks you not to touch postgresql-16 this week.", icon: report}
+  files:
+    - {path: /etc/apt/sources.list.d/crane-tools.list, owner: root, content: "# a tool that somebody tried in July\ndeb http://download.crane-tools.example/apt stable main\n", age: 160}
+    - {path: /etc/apt/sources.list, owner: root, content: "deb http://archive.ubuntu.test/ubuntu noble main universe\ndeb http://archive.ubuntu.test/ubuntu noble-updates main universe\ndeb http://security.ubuntu.test/ubuntu noble-security main universe\n", age: 220}
+    - {path: /etc/apt/apt.conf.d/20auto-upgrades, owner: root, content: "APT::Periodic::Update-Package-Lists \"0\";\nAPT::Periodic::Unattended-Upgrade \"0\";\n", age: 220}
+  pkgs:
+    curl: {ver: 8.5.0-2ubuntu10.4, later: {cand: 8.5.0-2ubuntu10.6, from: noble-updates}, d: command line tool for transferring data with URL syntax, files: [/usr/bin/curl], kb: 227}
+    openssl: {ver: 3.0.13-0ubuntu3.4, later: {cand: 3.0.13-0ubuntu3.6, from: noble-security}, d: Secure Sockets Layer toolkit, files: [/usr/bin/openssl], kb: 1003}
+    tzdata: {ver: 2026a-0ubuntu0.24.04, later: {cand: 2026c-0ubuntu0.24.04, from: noble-updates}, d: time zone and daylight-saving time data, kb: 274}
+    linux-image-generic: {ver: 6.8.0-49.49, later: {cand: 6.8.0-50.51, from: noble-security}, d: Generic Linux kernel image, kb: 14320}
+    postgresql-16: {ver: 16.4-0ubuntu0.24.04.2, later: {cand: 16.6-0ubuntu0.24.04.1, from: noble-security}, d: "The World's Most Advanced Open Source Relational Database", files: [/usr/lib/postgresql/16/bin/postgres], kb: 15600}
+    nginx: {ver: 1.24.0-2ubuntu7.1, d: small and powerful web server, files: [/usr/sbin/nginx], kb: 520}
+    iproute2: {ver: 6.1.0-1ubuntu6, d: networking and traffic control tools, files: [/usr/bin/ip, /usr/bin/ss], kb: 1120}
+    lsof: {ver: 4.95.0-1build3, d: utility to list open files, files: [/usr/bin/lsof], bad: /usr/bin/lsof, kb: 248}
+    procps: {ver: 4.0.4-4ubuntu3, d: /proc file system utilities, files: [/usr/bin/ps, /usr/bin/top, /usr/bin/free], kb: 708}
+    openssh-server: {ver: 9.6p1-3ubuntu13.5, d: secure shell server, files: [/usr/sbin/sshd], kb: 509}
+    tcpdump: {st: un, ver: 4.99.4-3ubuntu4, d: command-line network traffic analyzer, files: [/usr/bin/tcpdump], deps: [libpcap0.8t64], kb: 479}
+    libpcap0.8t64: {st: un, ver: 1.10.4-4.1ubuntu3, d: system interface for user-level packet capture, kb: 151}
+    telnetd: {ver: 0.17+2.5-3ubuntu4, d: old and insecure remote login server, files: [/usr/sbin/telnetd], deps: [openbsd-inetd], conf: {/etc/telnetd.conf: "# login without encryption\nport 23\n"}, kb: 44}
+    openbsd-inetd: {ver: 0.20221205-2, auto: true, d: OpenBSD Internet Superserver, files: [/usr/sbin/inetd], conf: {/etc/inetd.conf: "telnet stream tcp nowait root /usr/sbin/telnetd\n"}, kb: 36}
+    unattended-upgrades: {ver: 2.9.1+nmu4ubuntu1, d: automatic installation of security upgrades, kb: 52}
+checks:
+  - {id: bad, title: "`sudo apt update` fails. Which file contains the broken source?", type: answer_submitted, prompt: File name, accept: [crane-tools.list, /etc/apt/sources.list.d/crane-tools.list], verify: "grep -l crane-tools /etc/apt/sources.list.d/*"}
+  - {id: upd, title: "Switch that source off, and fetch the package lists without an error", type: simulated_state, condition: "apt == update || apt-ok"}
+  - {id: count, title: How many packages can be upgraded?, type: answer_submitted, prompt: Number, accept: ["5"]}
+  - {id: sec, title: "Three of them are security updates. Two are the database and the kernel. What is the third?", type: answer_submitted, prompt: Package, accept: [openssl]}
+  - {id: hold, title: "The database team needs time. Hold back `postgresql-16`", type: simulated_state, condition: "pkg(postgresql-16, hold)"}
+  - {id: up, title: "Install all other updates", type: simulated_state, condition: "pkgver(openssl, 3.0.13-0ubuntu3.6) && pkgver(curl, 8.5.0-2ubuntu10.6) && pkgver(postgresql-16, 16.4-0ubuntu0.24.04.2)"}
+  - {id: boot, title: "The server wants a restart now. Which package is the reason?", type: answer_submitted, prompt: Package, accept: [linux-image-generic]}
+  - {id: own, title: "Which package did the program `/usr/bin/ss` come from?", type: answer_submitted, prompt: Package, accept: [iproute2], verify: "dpkg -S /usr/bin/ss | cut -d: -f1"}
+  - {id: ver, title: "Which version of `nginx` is installed?", type: answer_submitted, prompt: Version, accept: [1.24.0-2ubuntu7.1, "1.24.0", nginx/1.24.0], verify: "apt-cache policy nginx | awk '/Installed/{print $2}'"}
+  - {id: inst, title: "Install `tcpdump`. What else comes with it?", type: answer_submitted, prompt: Package, accept: [libpcap0.8t64, libpcap0.8, libpcap]}
+  - {id: dbg, title: "Compare the installed programs with their packages. Which program has been changed?", type: answer_submitted, prompt: Full path, accept: [/usr/bin/lsof, lsof], verify: "sudo dpkg -V | awk '{print $2}'"}
+  - {id: fix, title: "Put the original back", type: simulated_state, condition: "pkg(lsof, clean)"}
+  - {id: purge, title: "`telnetd` sends passwords in the open. Remove it, together with its configuration", type: simulated_state, condition: "pkg(telnetd, gone) && gone(/etc/telnetd.conf)"}
+  - {id: auto, title: "Something was installed only because `telnetd` needed it. Remove that as well", type: simulated_state, condition: "!pkg(openbsd-inetd, installed)"}
+  - {id: daily, title: "Let the server install security updates by itself from now on", detail: "`/etc/apt/apt.conf.d/20auto-upgrades`", type: simulated_state, condition: "has(/etc/apt/apt.conf.d/20auto-upgrades, /Unattended-Upgrade \"1\"/) && has(/etc/apt/apt.conf.d/20auto-upgrades, /Update-Package-Lists \"1\"/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the difference between `apt update` and `apt upgrade`?", options: ["None", "update fetches the list, upgrade installs", "upgrade fetches the list, update installs", "update is only for root"], correct: 1, explanation: "Without a fresh list, `upgrade` does not know that there is something new."}
+  - {id: q2, prompt: Why is a package from the official source safer than a script from a website?, options: [It is smaller, "It is signed, and the computer checks the signature", It is always newer, It needs no root], correct: 1, explanation: "A changed package no longer fits its signature, and apt refuses it. A script that you pipe into bash is checked by nobody."}
+  - {id: q3, prompt: "What is the difference between `remove` and `purge`?", options: [purge is faster, "purge also deletes the configuration files", remove deletes everything, There is none], correct: 1, explanation: "Forgotten configuration can contain passwords. `dpkg -l` shows such leftovers as `rc`."}
+  - {id: q4, prompt: You held back a package. What must not happen now?, options: [A restart, "That everybody forgets it. Held packages get no security updates either", A new kernel, Nothing], correct: 1, explanation: "Write down why, and until when. `apt-mark showhold` lists them."}

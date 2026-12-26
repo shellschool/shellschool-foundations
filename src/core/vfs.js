@@ -49,6 +49,7 @@ export class VFS {
   can(n, need, who) {
     if (!who || who.name === 'root') return need !== 'x' || n.t === 'd' || (n.mode & 0o111) !== 0;
     const bit = { r: 4, w: 2, x: 1 }[need];
+    if (n.acl && n.u !== who.name) { if (n.acl.u[who.name] !== undefined) return (n.acl.u[who.name] & bit) !== 0; const g = Object.keys(n.acl.g).filter((x) => who.groups.includes(x)); if (g.some((x) => n.acl.g[x] & bit)) return true; }
     const cls = n.u === who.name ? 6 : who.groups.includes(n.g) ? 3 : 0;
     return ((n.mode >> cls) & bit) !== 0;
   }
@@ -104,6 +105,7 @@ export class VFS {
     if (n) {
       if (n.t === 'd') throw new FSErr('EISDIR', path);
       if (!this.can(n, 'w', who)) throw new FSErr('EACCES', path);
+      if (!append) delete n.fake;
       n.data = append ? n.data + data : data; n.bin = append ? n.bin || /\x00/.test(data) : bin || /\x00/.test(data); n.m = m ?? this.now(); delete n.dyn;
     } else {
       const { dir, name } = this.parentOf(path, who);
@@ -212,7 +214,7 @@ export class VFS {
   size(n) {
     if (n.t === 'd') return 4096;
     if (n.t === 'l') return n.target.length;
-    return n.dyn ? n.dyn().length : byteLen(n);
+    return n.fake ?? (n.dyn ? n.dyn().length : byteLen(n));
   }
   *descend(path, who, depth = 0, onErr) {
     const n = this.get(path, { who, follow: false });

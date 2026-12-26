@@ -1,0 +1,85 @@
+schema_version: 1
+id: 03-logs
+title: Read what the server tells you
+summary: Follow events across services, find out why the server once restarted, and keep the logs from filling the disk.
+track: core
+difficulty: intermediate
+estimated_minutes: 40
+tags: [linux, logs, journald, rsyslog, logrotate]
+objectives: [Filter the journal by service time and level, Find the reason for an old restart, Send messages to their own file, Rotate logs before they fill the disk]
+standards: {mitre_attack: [T1070.002, T1562.006], nist: [SP 800-92]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true}
+  apps: [terminal, logview, editor, files, guide]
+  open: [terminal]
+  banner: false
+  files:
+    - {path: /usr/lib/systemd/system/quay-cam.service, owner: root, content: "[Unit]\nDescription=Records the cameras on the quay\n\n[Service]\nExecStart=/opt/quay-cam/recorder\nRestart=always\n\n[Install]\nWantedBy=multi-user.target\n", age: 200}
+    - {path: /opt/quay-cam/recorder, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE6%", age: 200}
+  services:
+    - {unit: quay-cam, state: active, since: 41d, enabled: true, id: quay-cam}
+  journal:
+    - {at: "2026-10-08T02:12:44", boot: -1, id: kernel, pri: 6, msg: "eth0: link is up, 1000 Mbps full duplex"}
+    - {at: "2026-10-08T02:30:01", boot: -1, id: CRON, pid: 38801, msg: "(root) CMD (/opt/harbour-sync/bin/sync.sh)"}
+    - {at: "2026-10-08T02:58:20", boot: -1, id: sshd, pid: 802, msg: "Connection from 10.20.4.8 port 50112 on 10.20.4.17 port 22"}
+    - {at: "2026-10-08T03:00:52", boot: -1, id: systemd-logind, pid: 733, pri: 5, msg: "Power key pressed short."}
+    - {at: "2026-10-08T03:00:52", boot: -1, id: systemd-logind, pid: 733, pri: 5, msg: "Powering off..."}
+    - {at: "2026-10-08T03:00:53", boot: -1, id: systemd, pid: 1, msg: "Stopping nginx.service - A high performance web server and a reverse proxy server..."}
+    - {at: "2026-10-08T03:00:55", boot: -1, id: systemd, pid: 1, msg: "Reached target poweroff.target - System Power Off."}
+    - {at: "2026-10-08T03:00:55", boot: -1, id: systemd-journald, pid: 391, msg: "Journal stopped"}
+    - {at: "2026-11-17T22:14:09", id: kernel, pri: 4, msg: "blk_update_request: slow response, dev vdb, 4120 ms"}
+    - {at: "2026-11-18T01:07:33", id: kernel, pri: 3, msg: "I/O error, dev vdb, sector 88214528 op 0x0:(READ) flags 0x80700 phys_seg 1 prio class 2"}
+    - {at: "2026-11-18T01:07:34", id: kernel, pri: 3, msg: "I/O error, dev vdb, sector 88214536 op 0x0:(READ) flags 0x0 phys_seg 1 prio class 2"}
+    - {at: "2026-11-18T01:07:35", id: kernel, pri: 4, msg: "EXT4-fs warning (device vdb1): ext4_end_bio:343: I/O error 10 reading from inode 131"}
+    - {at: "2026-11-18T03:42:10", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T03:45:42", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 5 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T03:49:38", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T03:52:26", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 5 lost: no route to host 10.20.9.15"}
+    - {at: "2026-11-18T03:57:34", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T04:04:38", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T04:13:54", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T04:18:46", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T04:26:54", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T04:31:10", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T04:36:18", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T04:44:06", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.15"}
+    - {at: "2026-11-18T04:50:02", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T04:54:46", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 5 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T04:58:10", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T05:03:18", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.15"}
+    - {at: "2026-11-18T05:07:34", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 5 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T05:15:18", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T05:21:46", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T05:27:02", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T05:30:22", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T05:38:22", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.15"}
+    - {at: "2026-11-18T05:45:34", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 5 lost: no route to host 10.20.9.15"}
+    - {at: "2026-11-18T05:51:06", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.15"}
+    - {at: "2026-11-18T05:55:26", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T05:59:46", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 5 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T06:03:58", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T06:12:58", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.15"}
+    - {at: "2026-11-18T06:20:22", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.12"}
+    - {at: "2026-11-18T06:23:50", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.15"}
+    - {at: "2026-11-18T06:28:26", id: quay-cam, unit: quay-cam, pid: 1420, pri: 3, msg: "camera 2 lost: no route to host 10.20.9.15"}
+checks:
+  - {id: unit, title: "Show only the last 20 lines of the SSH service", type: simulated_state, condition: "typed(/^(sudo )?journalctl (?=.*-u ?ssh)(?=.*(-n ?20|--lines=20))/) || typed(/^(sudo )?journalctl (?=.*--unit=ssh)(?=.*(-n ?20|--lines=20))/)"}
+  - {id: err, title: "Which service has written the most errors since midnight?", type: answer_submitted, prompt: Service name, accept: [quay-cam, quay-cam.service], verify: "journalctl -p err --since today -o short | awk '{print $5}' | sed 's/\\[.*//' | sort | uniq -c | sort -rn | awk 'NR==1{print $2}'"}
+  - {id: start, title: "Open the Log Viewer and choose that service. At what time did its errors begin?", type: answer_submitted, prompt: "HH:MM", accept: ["03:42", "3:42", "03:42:10"], verify: "journalctl -u quay-cam -p err | head -1 | cut -c8-12"}
+  - {id: boot, title: "On 8 October, this server went off in the middle of the night. What did somebody press?", type: answer_submitted, prompt: They pressed the..., accept: ["power key", "the power key", "power button", "the power button", power], verify: "journalctl -b -1 | grep -io 'power key'"}
+  - {id: kern, title: "Ask the kernel: which disk reports read errors?", type: answer_submitted, prompt: Device, accept: [vdb, /dev/vdb, vdb1], verify: "sudo dmesg | grep -o 'dev vd.' | tail -1 | cut -d' ' -f2"}
+  - {id: follow, title: "Watch the log live. Stop it with Ctrl+C", type: simulated_state, condition: "journal-follow || tried(/tail -f .*\\/var\\/log/) && ctrlc"}
+  - {id: auth, title: "Every use of `sudo` is written down. In which file under `/var/log`?", type: answer_submitted, prompt: File, accept: [auth.log, /var/log/auth.log]}
+  - {id: tag, title: "Write a message of your own into the log, with the tag `drill`", type: simulated_state, condition: "journal(/^drill: ./)"}
+  - {id: route, title: "The cranes will send messages as `local3`. Give them a file of their own, `/var/log/cranes.log`, and test it", detail: "Make the rule in `/etc/rsyslog.d/30-cranes.conf`.", type: simulated_state, condition: "has(/etc/rsyslog.d/30-cranes.conf, /local3\\.\\S+\\s+-?\\/var\\/log\\/cranes\\.log/) && has(/var/log/cranes.log, /\\S/)"}
+  - {id: rot, title: "Write `/etc/logrotate.d/cranes`: rotate that file every day, keep 7 old ones, and compress them", type: simulated_state, condition: "has(/etc/logrotate.d/cranes, /\\/var\\/log\\/cranes\\.log\\s*\\{/) && has(/etc/logrotate.d/cranes, /^\\s*daily/m) && has(/etc/logrotate.d/cranes, /^\\s*rotate 7\\s*$/m) && has(/etc/logrotate.d/cranes, /^\\s*compress/m)"}
+  - {id: force, title: "Test your rule without changing anything, then rotate the log once by force", type: simulated_state, condition: "typed(/logrotate (.* )?(-d|--debug)/) && (exists(/var/log/cranes.log.1.gz) || exists(/var/log/cranes.log.1))"}
+  - {id: size, title: "How big is the journal? Cut it down to 100 MB", type: simulated_state, condition: journal-usage && journal-vacuum}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `journalctl -p warning` show?", options: ["Only warnings", "Warnings and everything that is worse", "Everything except warnings", "Warnings from today"], correct: 1, explanation: "A level always includes the more serious ones: 0 emerg up to 4 warning."}
+  - {id: q2, prompt: A server restarted last night. Where do you look first?, options: [In the first lines after the restart, "In the last lines before it, with `journalctl -b -1 -e`", In the web server log, In the crontab], correct: 1, explanation: The cause is written before the restart, not after it.}
+  - {id: q3, prompt: Why do companies send their logs to another server as well?, options: [To save electricity, "Because an attacker who becomes root can delete the local ones", Because logs are secret, To make them longer], correct: 1, explanation: "Deleting logs is a common step after a break-in. A copy on another machine survives it."}
+  - {id: q4, prompt: "What does `logrotate -d` do?", options: [Deletes old logs, "Only says what it would do", Runs every day, Decompresses], correct: 1, explanation: "Test with `-d`. Then `-f` forces a rotation right now."}

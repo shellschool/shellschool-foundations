@@ -1,0 +1,25 @@
+# Rabbit holes that work anywhere in this module.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: hollywood
+  title: "I'm in"
+  story: "In films, someone types very fast, green text flies past, and they say: I'm in. In real life you wait for a login prompt, mistype your password, and fix a config file. It is less exciting, and it works."
+  clue: "Type what people in films do with computers."
+  when: "tried(/^(sudo )?(hack|hackerman|hollywood)\\b/i)"
+  try: ["hackerman"]
+  link: ["Pretend to be in a film", "https://hackertyper.net/"]
+
+- id: bofh
+  title: "The worst operator of all"
+  story: "Getting rid of ops? You sound like the Bastard Operator From Hell. In these comic stories, written since the 1990s, a system administrator takes revenge on everyone who dares to ask for help."
+  clue: "ops is your boss on this server. Try to throw ops out."
+  when: "tried(/^(sudo )?(userdel|deluser|pkill|killall|usermod -L|passwd -l)\\b.*\\bops\\b/)"
+  try: ["sudo userdel ops"]
+  link: ["Who is he?", "https://en.wikipedia.org/wiki/Bastard_Operator_From_Hell"]
+
+- id: wall
+  title: "The server behind the wall"
+  story: "This one has been up for 41 days. A story from 2001 tells of a university server that ran for four years without anyone knowing where it was. They followed the cable, and found it behind a wall that builders had closed around it."
+  clue: "Ask the server how long it has been awake."
+  when: "ran(uptime)"
+  try: ["uptime"]

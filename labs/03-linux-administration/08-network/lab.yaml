@@ -1,0 +1,55 @@
+schema_version: 1
+id: 08-network
+title: Network settings and a firewall
+summary: A server has moved to another room, and now nothing finds it. Repair its network, then decide which doors stay open.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [linux, network, netplan, dns, ufw, firewall]
+objectives: [Test a connection step by step, Change addresses gateway and DNS for good, See which services listen to the world, Set up a firewall without locking yourself out]
+standards: {mitre_attack: [T1046, T1562.004], nist: [SP 800-41r1], cis: [Control 4, Control 12]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true}
+  apps: [terminal, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Ticket 2325: files01 has moved", body: "From ops: the server is in the new rack since this morning. Since then it cannot reach anything by name, and the backups cannot leave the building. The old room used other addresses.", icon: report}
+  files:
+    - {path: /etc/netplan/50-cloud-init.yaml, owner: root, mode: "600", content: "# Network of files01, written for the OLD room\nnetwork:\n  version: 2\n  ethernets:\n    eth0:\n      addresses:\n        - 10.20.4.17/24\n      routes:\n        - to: default\n          via: 10.20.4.254\n      nameservers:\n        addresses: [10.99.0.53]\n", age: 400}
+    - {path: /etc/hosts, owner: root, content: "127.0.0.1 localhost\n127.0.1.1 files01.harbourline.lab files01\n10.20.4.17 files01.harbourline.lab files01\n", age: 400}
+    - {path: /home/learner/new-room.txt, content: "New rack, room 2.14\n-------------------\nGateway     10.20.4.1\nDNS server  10.20.4.2\nSecond card eth1: 172.16.8.17/24, only for the backup network\nCamera server: 10.20.4.77, please call it cam01\n", age: 0}
+    - {path: /usr/lib/systemd/system/yard-db.service, owner: root, content: "[Unit]\nDescription=Test database of the yard\n\n[Service]\nExecStart=/opt/yard-db/dbd --listen 0.0.0.0:3306\n\n[Install]\nWantedBy=multi-user.target\n", age: 60}
+    - {path: /opt/yard-db/dbd, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE12%"}
+  services:
+    - {unit: yard-db, state: active, since: 50d, enabled: true, id: dbd, ports: [{port: 3306}], http: {"http://web01/": "Harbourline intranet, running on web01\n"}}
+  net:
+    nics:
+      - {name: eth0, mac: "52:54:00:3a:91:c4", addr: [10.20.4.17/24]}
+      - {name: eth1, mac: "52:54:00:3a:91:c5", addr: [], up: false}
+    gw: 10.20.4.254
+    goodgw: 10.20.4.1
+    dns: [10.99.0.53]
+    gooddns: 10.20.4.2
+    up: [10.20.7.30]
+checks:
+  - {id: addr, title: "Which address does the card `eth0` have?", type: answer_submitted, prompt: Address, accept: [10.20.4.17, 10.20.4.17/24], verify: "ip -br a | awk '/eth0/{print $3}'"}
+  - {id: name, title: "`ping -c 1 web01` fails, but `ping -c 1 10.20.4.20` works. What is broken?", type: answer_submitted, prompt: "Three letters", accept: [dns, "the dns", "name resolution", "dns server", names]}
+  - {id: gw, title: "Which gateway does the server use now? Compare it with `~/new-room.txt`", type: answer_submitted, prompt: Address, accept: [10.20.4.254], verify: "ip r | awk '/default/{print $3}'"}
+  - {id: plan, title: "Correct the gateway and the DNS server in the settings, and apply them", detail: "`/etc/netplan/50-cloud-init.yaml`", type: simulated_state, condition: "nic(gw, 10.20.4.1) && nic(dns, 10.20.4.2)"}
+  - {id: test, title: "Prove it: reach `web01` by its name", type: simulated_state, condition: "typed(/^(ping|dig|curl|host|nslookup|resolvectl query) .*web01/) && nic(dns, 10.20.4.2)"}
+  - {id: eth1, title: "Give the second card `eth1` the address `172.16.8.17/24`, for good", type: simulated_state, condition: "nic(eth1, 172.16.8.17/24) && has(/etc/netplan/50-cloud-init.yaml, /eth1:[\\s\\S]*172\\.16\\.8\\.17\\/24/)"}
+  - {id: hosts, title: "Give the camera server the name `cam01`, only on this computer", type: simulated_state, condition: "has(/etc/hosts, /^10\\.20\\.4\\.77\\s+(\\S+\\s+)*cam01(\\s|$)/m)"}
+  - {id: open, title: "Something listens to the whole network that should not. Which port has the test database?", type: answer_submitted, prompt: Port, accept: ["3306"], verify: "sudo ss -tlnp | awk '/dbd/{print $4}' | cut -d: -f2"}
+  - {id: ssh, title: "Set up the firewall. First allow SSH, before anything else", type: simulated_state, condition: "fw(22, ALLOW) || fw(22, LIMIT)"}
+  - {id: web, title: "Allow the web server, port 80", type: simulated_state, condition: "fw(80, ALLOW)"}
+  - {id: on, title: Switch the firewall on, type: simulated_state, condition: "ufw-on && fwon(yes)"}
+  - {id: only, title: "Only the backup server, `10.20.4.60`, may reach port 3306", type: simulated_state, condition: "fw(3306, ALLOW, 10.20.4.60) && !fw(3306, ALLOW, Anywhere) && fwon(yes)"}
+  - {id: limit, title: "Slow down people who guess passwords: limit SSH instead of allowing it freely", type: simulated_state, condition: "fw(22, LIMIT) && !fw(22, ALLOW)"}
+flags: []
+quiz:
+  - {id: q1, prompt: You can reach 10.20.4.20 but not web01. Where is the problem?, options: [The cable, "The names, so DNS or /etc/hosts", The firewall of web01, The gateway], correct: 1, explanation: "If the address works, the connection works. Only the translation from name to address is missing."}
+  - {id: q2, prompt: "You set an address with `ip addr add`. What happens after a restart?", options: [It stays, "It is gone, because it was never written to a file", It changes to DHCP, The card is switched off], correct: 1, explanation: "`ip` changes only the running system. For good, it belongs in netplan, or in NetworkManager on other systems."}
+  - {id: q3, prompt: "What does `127.0.0.1:8712` in `ss -tln` tell you?", options: [Everybody can reach it, "Only programs on this computer can reach it", It is encrypted, It is a web server], correct: 1, explanation: "`0.0.0.0` means all addresses. 127.0.0.1 is only the computer itself. It is the best protection for a database."}
+  - {id: q4, prompt: Why allow SSH before you switch on the firewall?, options: [It is faster, "Otherwise you cut your own connection to the server", SSH is always allowed, The order does not matter], correct: 1, explanation: "Test the login from a second window before you close the first."}

@@ -1,0 +1,25 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: haiku
+  title: "It was DNS"
+  story: "Administrators all over the world know the saying: it is not DNS, there is no way it is DNS, it was DNS. In 2021, a mistake in one command made all of Facebook disappear from DNS for six hours. Even the doors in the office stopped working."
+  clue: "Ask for the address of any server while the names do not work."
+  when: "dns-failed"
+  try: ["ping -c 1 web01"]
+  link: ["The day Facebook vanished", "https://en.wikipedia.org/wiki/2021_Facebook_outage"]
+
+- id: lockedout
+  title: "The long drive"
+  story: "You switched on a firewall without letting SSH in. On a real server far away, the line would now be dead. Every administrator does this exactly once. Then comes a long drive, or a very embarrassing phone call."
+  clue: "Switch on the firewall before you allow SSH. Here it is safe to try."
+  when: "ufw-on == locked"
+  try: ["sudo ufw enable"]
+
+- id: sonar
+  title: "Named after a submarine"
+  story: "Mike Muuss wrote ping in one evening in December 1983, to find a fault in a network. He named it after the sound of a sonar, which sends a click and waits for the echo. He said it was the most famous thing he ever made."
+  clue: "Send a click to your own computer, and wait for the echo."
+  when: "ping == localhost || ping == 127.0.0.1"
+  try: ["ping -c 1 localhost"]
+  link: ["The story of ping", "https://en.wikipedia.org/wiki/Ping_(networking_utility)"]

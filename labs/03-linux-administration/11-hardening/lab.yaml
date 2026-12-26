@@ -1,0 +1,73 @@
+schema_version: 1
+id: 11-hardening
+title: Harden a server
+summary: An auditor gives this server a terrible score. Close what nobody needs, watch what matters, and raise the score above 85.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [linux, hardening, suid, auditd, fail2ban, lynis]
+objectives: [Measure how safe a server is, Remove services and rights that nobody needs, Record changes to important files, Block people who guess passwords, Prove the result]
+standards: {mitre_attack: [T1548.001, T1110, T1222.002, T1021.004], nist: [SP 800-123, SP 800-53r5 CM-7], cis: [Control 4, Control 8]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true}
+  apps: [terminal, logview, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Ticket 2352: the auditor is not amused", body: "From Priya: the insurance company checks files01 on Friday. They use a tool called lynis, and want a score of at least 85. Today we would get 40.", icon: report}
+  auditlog: true
+  files:
+    - {path: /home/learner/aquarium.txt, content: "To everybody: the new thermometer of the fish tank in the lobby needs the guest wifi.\nPlease do NOT plug it into the office network. Again.\n                                             (facility team)\n", age: 6}
+    - {path: /usr/lib/systemd/system/telnetd.service, owner: root, age: 900, content: "[Unit]\nDescription=Old remote login, without encryption\n\n[Service]\nExecStart=/usr/sbin/telnetd -debug 23\n\n[Install]\nWantedBy=multi-user.target\n"}
+    - {path: /usr/sbin/telnetd, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE18%", age: 900}
+    - {path: /usr/lib/systemd/system/cups.service, owner: root, age: 400, content: "[Unit]\nDescription=CUPS Scheduler, for printing\n\n[Service]\nExecStart=/usr/sbin/cupsd -l\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n"}
+    - {path: /usr/sbin/cupsd, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE19%", age: 400}
+    - {path: /usr/lib/systemd/system/auditd.service, owner: root, age: 200, content: "[Unit]\nDescription=Security Auditing Service\n\n[Service]\nExecStart=/usr/sbin/auditd\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n"}
+    - {path: /usr/sbin/auditd, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE20%", age: 200}
+    - {path: /usr/lib/systemd/system/fail2ban.service, owner: root, age: 200, content: "[Unit]\nDescription=Fail2Ban Service\n\n[Service]\nExecStart=/usr/bin/fail2ban-server -xf start\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n"}
+    - {path: /usr/bin/fail2ban-server, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE22%", age: 200}
+    - {path: /etc/fail2ban/jail.conf, owner: root, content: "# Do not change this file. The next update replaces it.\n# Put your own settings into jail.local.\n[DEFAULT]\nbantime  = 10m\nfindtime = 10m\nmaxretry = 5\n\n[sshd]\nport    = ssh\nlogpath = %(sshd_log)s\n", age: 200}
+    - {path: /etc/audit/rules.d/audit.rules, owner: root, mode: "640", content: "## First rule: delete everything old\n-D\n\n## How many events may wait\n-b 8192\n", age: 200}
+    - {path: /usr/local/bin/disk-helper, owner: root, mode: "4755", binary: true, content: "\x7fELF%NOISE21%", age: 300}
+    - {path: /opt/harbour/deploy.sh, owner: root, mode: "777", content: "#!/bin/bash\n# root runs this after every release\nrsync -a /srv/share/release/ /var/www/html/\nsystemctl reload nginx\n", age: 50}
+    - {path: /etc/security/pwquality.conf, owner: root, content: "# Rules for new passwords\n# minlen = 8\n# minclass = 0\n# dictcheck = 1\n", age: 400}
+    - {path: /etc/ssh/sshd_config, owner: root, content: "# This is the sshd server system-wide configuration file.\nInclude /etc/ssh/sshd_config.d/*.conf\n\nPort 22\nPermitRootLogin yes\nMaxAuthTries 6\nPubkeyAuthentication yes\nPasswordAuthentication yes\nPermitEmptyPasswords no\nX11Forwarding yes\nPrintMotd no\n#Banner none\nSubsystem sftp /usr/lib/openssh/sftp-server\n", age: 300}
+    - {path: /etc/issue.net, owner: root, content: "Ubuntu 24.04.1 LTS\n", age: 400}
+  services:
+    - {unit: telnetd, state: active, since: 40d, enabled: true, id: telnetd, ports: [{port: 23}]}
+    - {unit: cups, state: active, since: 40d, enabled: true, id: cupsd, ports: [{port: 631}]}
+    - {unit: auditd, state: active, since: 40d, enabled: true, id: auditd}
+    - {unit: fail2ban, state: inactive, since: 40d, enabled: false, id: fail2ban-server}
+  journal:
+    - {ago: 9m, id: sshd, unit: ssh, pid: 51002, msg: "Failed password for root from 203.0.113.77 port 40122 ssh2"}
+    - {ago: 9m, id: sshd, unit: ssh, pid: 51002, msg: "Failed password for root from 203.0.113.77 port 40122 ssh2"}
+    - {ago: 9m, id: sshd, unit: ssh, pid: 51004, msg: "Failed password for root from 203.0.113.77 port 40130 ssh2"}
+    - {ago: 8m, id: sshd, unit: ssh, pid: 51004, msg: "Failed password for invalid user admin from 203.0.113.77 port 40130 ssh2"}
+    - {ago: 8m, id: sshd, unit: ssh, pid: 51007, msg: "Failed password for invalid user oracle from 203.0.113.77 port 40138 ssh2"}
+    - {ago: 6m, id: sshd, unit: ssh, pid: 51011, msg: "Failed password for priya from 10.20.4.31 port 60211 ssh2"}
+    - {ago: 6m, id: sshd, unit: ssh, pid: 51011, msg: "Failed password for priya from 10.20.4.31 port 60211 ssh2"}
+    - {ago: 5m, id: sshd, unit: ssh, pid: 51011, msg: "Failed password for priya from 10.20.4.31 port 60211 ssh2"}
+checks:
+  - {id: score, title: "Run the tool of the auditor. How many points does the server have now?", type: answer_submitted, prompt: Hardening index, accept: ["40"], verify: "sudo lynis audit system | awk '/Hardening index/{print $4}'"}
+  - {id: clear, title: "Which open port belongs to an old login service that sends passwords in clear text?", type: answer_submitted, prompt: Port, accept: ["23"], verify: "sudo ss -tlnp | awk '/telnetd/{print $4}' | cut -d: -f2"}
+  - {id: telnet, title: "Stop that service, and make sure that it does not come back at the next boot", type: simulated_state, condition: "!active(telnetd) && !enabled(telnetd)"}
+  - {id: cups, title: "This server never prints. Stop `cups`, and make sure that nothing at all can start it", type: simulated_state, condition: "!active(cups) && masked(cups)"}
+  - {id: suid, title: "Find all files with the SUID bit. Which one did not come with the system?", type: answer_submitted, prompt: Path, accept: [/usr/local/bin/disk-helper, disk-helper], verify: "find / -perm -4000 -type f 2>/dev/null | grep /usr/local"}
+  - {id: nosuid, title: "Take the SUID bit away from it. It should still run", type: simulated_state, condition: "exists(/usr/local/bin/disk-helper) && mode(/usr/local/bin/disk-helper, 755)"}
+  - {id: ww, title: "Root runs a script that everybody can change. Which one?", type: answer_submitted, prompt: Path, accept: [/opt/harbour/deploy.sh, deploy.sh], verify: "find /etc /opt /usr/local -type f -perm -o+w 2>/dev/null"}
+  - {id: fixww, title: "Let only root change it. Everybody may still read and run it", type: simulated_state, condition: "mode(/opt/harbour/deploy.sh, 755) && owner(/opt/harbour/deploy.sh, root)"}
+  - {id: ssh, title: "Forbid the login as root through SSH, and show `/etc/issue.net` before the login", type: simulated_state, condition: "sshd(permitrootlogin, no) && sshd(banner, /etc/issue.net)"}
+  - {id: banner, title: "Write the legal notice into that file. It must contain the words `authorised use only`", type: simulated_state, condition: "has(/etc/issue.net, /authori[sz]ed use only/i) && !has(/etc/issue.net, /Ubuntu/)"}
+  - {id: pw, title: "New passwords must have at least 14 characters", detail: "`/etc/security/pwquality.conf`", type: simulated_state, condition: "has(/etc/security/pwquality.conf, /^\\s*minlen\\s*=\\s*14\\s*$/m)"}
+  - {id: audit, title: "Record every change of `/etc/shadow`, with the key `accounts`. Load the rule", detail: "`/etc/audit/rules.d/harbour.rules`", type: simulated_state, condition: "has(/etc/audit/rules.d/harbour.rules, /^\\s*-w \\/etc\\/shadow -p \\w*w\\w* -k accounts\\s*$/m) && audit(/etc/shadow)"}
+  - {id: caught, title: "Try it: create a user called `probe`. Then search for the event in the audit log", type: simulated_state, condition: "account(probe) && ausearch == accounts"}
+  - {id: f2b, title: "Block addresses after 3 wrong passwords: switch on the `sshd` jail of fail2ban", detail: "`/etc/fail2ban/jail.local`", type: simulated_state, condition: "has(/etc/fail2ban/jail.local, /\\[sshd\\][^\\[]*enabled\\s*=\\s*true/) && has(/etc/fail2ban/jail.local, /maxretry\\s*=\\s*3\\b/) && active(fail2ban) && enabled(fail2ban)"}
+  - {id: unban, title: "Two addresses are blocked at once. One of them is Priya, who only mistyped. Let her in again", type: simulated_state, condition: "unbanip == 10.20.4.31"}
+  - {id: final, title: "Run the audit again, and reach at least 85 points", type: simulated_state, condition: "lynis >= 85"}
+flags: []
+quiz:
+  - {id: q1, prompt: What is the most effective way to protect a service that nobody uses?, options: [A strong password, "Switch it off, or remove it", Update it weekly, Hide its port], correct: 1, explanation: "What does not run cannot be attacked. This idea is called reducing the attack surface."}
+  - {id: q2, prompt: What does the SUID bit do?, options: [It hides the file, "The program runs with the rights of its owner, no matter who starts it", It makes the program faster, It encrypts the file], correct: 1, explanation: "If the owner is root and the program has a mistake, every user can become root."}
+  - {id: q3, prompt: "What is the difference between disable and mask?", options: [There is none, "disable only removes it from the boot. mask makes it impossible to start, even by another service", mask deletes the program, disable needs a restart], correct: 1, explanation: "A masked unit is a link to /dev/null."}
+  - {id: q4, prompt: Your server has 100 points. Is it safe now?, options: ["Yes, for ever", "No. The score shows that known mistakes are gone, not that no one can get in", "Yes, until the next update", "No, points are useless"], correct: 1, explanation: "A checklist is a good beginning. Updates, monitoring, backups and people who think are still needed."}

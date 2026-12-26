@@ -1,0 +1,26 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: shouting
+  title: "Never shout at a disk"
+  story: "In 2008, the engineer Brendan Gregg stood in a noisy data centre, watched a live graph of his disks, and screamed at them. The graph jumped. The sound shook the disks so much that they became slower. Yes, there is a video."
+  clue: "Ask how busy the disks are, and wonder what disturbs them."
+  when: "iostat"
+  try: ["iostat"]
+  link: ["Watch him shout", "https://www.youtube.com/watch?v=tDacjrSCeq4"]
+
+- id: turbo
+  title: "The turbo button"
+  story: "PCs of the 1980s had a button called Turbo. When it was off, the computer became slower, on purpose. Old games counted on a slow processor, and on a fast one, the monsters moved so quickly that nobody could play."
+  clue: "Try to give a program a better place in the queue than you are allowed to."
+  when: "tried(/^(re)?nice\\s+(-n\\s*)?-\\d+/)"
+  try: ["nice -n -20 ls"]
+  link: ["The button that made it slower", "https://en.wikipedia.org/wiki/Turbo_button"]
+
+- id: fivehundred
+  title: "The email that travelled 500 miles"
+  story: "A university called its administrator: we cannot send email further than 500 miles. It sounds crazy, and it was true. A wrong setting made the mail server give up after 3 milliseconds. Light travels just over 500 miles in that time."
+  clue: "How far does light travel in 3 milliseconds? Type the answer in miles, only the number, as if it was a command."
+  when: "tried(/^(5\\d\\d|558)( ?miles)?$/i)"
+  try: ["558"]
+  link: ["Read the whole story", "https://www.ibiblio.org/harris/500milemail.html"]

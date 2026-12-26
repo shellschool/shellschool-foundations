@@ -1,0 +1,58 @@
+schema_version: 1
+id: 01-services
+title: Services that stay up
+summary: Find out what runs on a server, repair what does not, and write a service of your own.
+track: core
+difficulty: intermediate
+estimated_minutes: 40
+tags: [linux, systemd, services, nginx]
+objectives: [Read the state of a service, Find out why a service failed, Control what starts at boot, Write a unit file]
+standards: {mitre_attack: [T1543.002, T1569.002], nist: [SP 800-123]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true}
+  apps: [terminal, editor, files, taskmgr, logview, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Welcome to the operations team", body: "From ops: You look after files01 this week. The berth board in the hall is dark. Please start there. Your sudo password is still shellschool.", icon: report}
+  users:
+    tide: {uid: 998, home: /nonexistent, shell: /usr/sbin/nologin}
+    svc-board: {uid: 997, home: /nonexistent, shell: /usr/sbin/nologin}
+  files:
+    - {path: /usr/lib/systemd/system/berth-board.service, owner: root, age: 60, content: "[Unit]\nDescription=Berth board in the main hall\nAfter=network-online.target\n\n[Service]\nUser=svc-board\nExecStart=/opt/berth-board/board --config /etc/berth-board/board.conf\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n"}
+    - {path: /opt/berth-board/board, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE3%", age: 60}
+    - {path: /etc/berth-board/board.conf.example, owner: root, content: "# Berth board\n# Copy this file to board.conf\nscreen = main-hall\nrefresh_seconds = 30\nsource = http://api.harbourline.lab/v2/berths\n", age: 60}
+    - {path: /usr/lib/systemd/system/report-mailer.service, owner: root, age: 90, content: "[Unit]\nDescription=Sends the daily shipping report\n\n[Service]\nExecStart=/opt/report-mailer/mailer --daemon\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n"}
+    - {path: /opt/report-mailer/mailer, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE4%", age: 90}
+    - {path: /usr/lib/systemd/system/fax-gateway.service, owner: root, age: 900, content: "[Unit]\nDescription=Fax gateway (nobody has used this since 2019)\n\n[Service]\nExecStart=/opt/fax/faxd -p 4559\nRestart=always\n\n[Install]\nWantedBy=multi-user.target\n"}
+    - {path: /opt/fax/faxd, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE5%", age: 900}
+    - {path: /opt/tide-watch/tide-watch.sh, owner: root, mode: "755", age: 1, content: "#!/bin/bash\n# Watches the tide sensor. Runs until somebody stops it.\nwhile true; do\n    sleep 60\ndone\n"}
+    - {path: /etc/nginx/sites-available/berths, owner: root, age: 0, content: "server {\n    listen 80;\n    server_name berths.harbourline.lab\n    root /srv/www/berths;\n    index index.html;\n}\n"}
+    - {path: /etc/nginx/sites-enabled/berths, link: ../sites-available/berths, owner: root}
+    - {path: /srv/www/berths/index.html, owner: deploy, group: www-data, content: "<h1>Berths today</h1>\n"}
+  services:
+    - {unit: berth-board, state: failed, since: 2h, enabled: true, id: board, needs: [{file: /etc/berth-board/board.conf, say: ["Berth board 3.2 starting", "FATAL cannot open /etc/berth-board/board.conf: No such file or directory"]}], hello: ["Berth board 3.2 starting", "Showing 6 berths on screen main-hall"]}
+    - {unit: report-mailer, state: active, since: 12d, id: mailer, hello: ["Waiting for 06:00"]}
+    - {unit: fax-gateway, state: active, since: 41d, enabled: true, id: faxd, ports: [{port: 4559}]}
+    - {unit: tide-watch, id: tide-watch.sh}
+checks:
+  - {id: st, title: "Look at the state of the web server, `nginx`", type: simulated_state, condition: "typed(/^(sudo )?systemctl status nginx/)"}
+  - {id: failed, title: Which service on this server has failed?, type: answer_submitted, prompt: Service name, accept: [berth-board, berth-board.service], verify: "systemctl list-units --failed | awk '/berth/{print $2}'"}
+  - {id: boot, title: "Three of these start by themselves after a restart: `cron`, `ssh`, `report-mailer` and `nginx`. Which one does not?", type: answer_submitted, prompt: Service name, accept: [report-mailer, report-mailer.service]}
+  - {id: why, title: "Read the log of `berth-board`. Which file is it missing?", type: answer_submitted, prompt: Full path, accept: [/etc/berth-board/board.conf, board.conf], verify: "journalctl -u berth-board | grep -o '/etc[^:]*' | tail -1"}
+  - {id: fix, title: "Give it that file, and start it", detail: An example file lies in the same folder., type: simulated_state, condition: active(berth-board)}
+  - {id: test, title: "A colleague changed the `nginx` configuration and went on holiday. Test it, repair it, and load it without a restart", detail: "The new file is `/etc/nginx/sites-available/berths`.", type: simulated_state, condition: "nginx-test == ok && unit-reloaded == nginx.service && has(/etc/nginx/sites-available/berths, /server_name[^;]*;/)"}
+  - {id: enable, title: "Make sure `report-mailer` starts at every boot", type: simulated_state, condition: enabled(report-mailer)}
+  - {id: stop, title: "Nobody has sent a fax since 2019. Stop `fax-gateway`, and keep it from starting at boot", type: simulated_state, condition: "!active(fax-gateway) && !enabled(fax-gateway)"}
+  - {id: mask, title: "Block `fax-gateway` completely, so that nobody can start it by accident", type: simulated_state, condition: masked(fax-gateway)}
+  - {id: unit, title: "Write `/etc/systemd/system/tide-watch.service`. It runs `/opt/tide-watch/tide-watch.sh` as the user `tide`, and always restarts", type: simulated_state, condition: "has(/etc/systemd/system/tide-watch.service, /^\\s*ExecStart=\\/opt\\/tide-watch\\/tide-watch\\.sh/m) && has(/etc/systemd/system/tide-watch.service, /^\\s*User=tide\\s*$/m) && has(/etc/systemd/system/tide-watch.service, /^\\s*Restart=always/m) && has(/etc/systemd/system/tide-watch.service, /WantedBy=multi-user\\.target/)"}
+  - {id: run, title: Start your service now and at every boot, type: simulated_state, condition: active(tide-watch) && enabled(tide-watch)}
+  - {id: kill, title: "Kill its process, and watch it come back", type: simulated_state, condition: revived == tide-watch.service}
+  - {id: drop, title: "Let `harbour-sync` wait 30 seconds before it restarts, without touching its original file", detail: "`sudo systemctl edit harbour-sync`", type: simulated_state, condition: "has(/etc/systemd/system/harbour-sync.service.d/override.conf, /\\[Service\\][\\s\\S]*RestartSec=30/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "`systemctl start app` prints nothing. What do you know now?", options: [The service works, That systemd tried. Check with status, That it was already running, That it starts at boot], correct: 1, explanation: "Many services report success as soon as the process exists. It can still die a moment later, so look at `systemctl status`."}
+  - {id: q2, prompt: "What is the difference between `start` and `enable`?", options: ["None", "start is for now, enable is for the next boot", "enable needs no root", "start is only for root"], correct: 1, explanation: "`enable --now` does both at once."}
+  - {id: q3, prompt: You changed a unit file. The service still behaves as before. What did you forget?, options: [To restart the computer, "`systemctl daemon-reload`, then a restart of the service", To run chmod, To log out], correct: 1, explanation: systemd keeps unit files in memory. It reads them again when you ask for it.}
+  - {id: q4, prompt: Why should a service not run as root?, options: [It would be slower, "If someone breaks into it, they are root at once", root has no home folder, Logs would be empty], correct: 1, explanation: "A `User=` line limits the damage. Attackers also like to hide inside services, so an unknown unit file is worth a look."}

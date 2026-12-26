@@ -1,0 +1,26 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: moth
+  title: "The first real bug"
+  story: "On 9 September 1947, engineers at Harvard found a moth stuck in their computer. They taped it into the logbook and wrote: first actual case of bug being found. The page, with the moth, is in a museum."
+  clue: "Search the log for a small insect."
+  when: "lv.q ~ /^(bug|moth)/ || tried(/(grep|-g) .*\\b(bug|moth)s?\\b/i)"
+  try: ["journalctl -g moth"]
+  link: ["See the moth", "https://americanhistory.si.edu/collections/object/nmah_334663"]
+
+- id: knots
+  title: "Why it is called a log"
+  story: "Sailors threw a piece of wood, a log, over the back of the ship. It hung on a rope with knots. They counted how many knots ran out, and wrote the number into the log book. Speed at sea is still measured in knots."
+  clue: "Use `logger` to note the speed of a ship, in the right unit."
+  when: "typed(/^logger .*\\bknots?\\b/i)"
+  try: ["logger speed 12 knots"]
+  link: ["The chip log", "https://en.wikipedia.org/wiki/Chip_log"]
+
+- id: log4shell
+  title: "The log line that opened the door"
+  story: "Here it is only text. In December 2021, millions of programs used a logging tool that did not just write such a line, but obeyed it, and loaded code from the internet. People even put it into their Wi-Fi names."
+  clue: "Log the famous attack text of December 2021. It has four letters after the bracket, and they are jndi."
+  when: "typed(/^logger .*jndi/i)"
+  try: ["logger '${jndi:ldap://x}'"]
+  link: ["Log4Shell", "https://en.wikipedia.org/wiki/Log4Shell"]

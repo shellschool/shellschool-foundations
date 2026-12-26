@@ -1,0 +1,26 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: gitlab
+  title: "Five backups, and none of them worked"
+  story: "A dry run costs nothing. In 2017, a tired engineer at GitLab deleted the wrong database folder. Then they found out that all five of their backup methods had failed. A copy that someone had made by chance saved most of the data."
+  clue: "Let `rsync` tell you what it would do, without doing it."
+  when: "rsync ~ /^dry/"
+  try: ["rsync -an /srv/share/ /tmp/x/"]
+  link: ["GitLab's honest report", "https://about.gitlab.com/blog/postmortem-of-database-outage-of-january-31/"]
+
+- id: spirit
+  title: "The rover that could not stop rebooting"
+  story: "A disk can run out of file names, not only of space. In 2004, the Mars rover Spirit had collected too many files. It ran out of memory at every start, and restarted again and again, until NASA told it from Earth to skip the files."
+  clue: "Look at the inodes of the disks."
+  when: "df-i"
+  try: ["df -i"]
+  link: ["Spirit", "https://en.wikipedia.org/wiki/Spirit_(rover)"]
+
+- id: backupday
+  title: "Do not be an April fool"
+  story: "31 March is World Backup Day, exactly one day before April Fools' Day. The date is a joke with a warning in it. So: when did you last copy the photos on your phone?"
+  clue: "World Backup Day is on the last day of March. Look at that month."
+  when: "typed(/^cal (3|mar\\w*)\\b/i)"
+  try: ["cal 3 2027"]
+  link: ["World Backup Day", "https://www.worldbackupday.com/"]

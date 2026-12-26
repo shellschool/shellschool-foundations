@@ -4,3 +4,4 @@ title: How computers work
 tagline: Build a PC, step through its processor, and see exactly what happens when a program runs.
 skills: [Hardware, Binary and hex, CPU, Memory, Processes, Threads, System calls, Disks]
 summary: Every attack and every defence happens somewhere in this machine. This module takes it apart until nothing inside is a mystery.
+qc: [19, 17, 18, 14, 9, 9, 5]

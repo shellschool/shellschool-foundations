@@ -1,25 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 3 modules, 36 labs, 388 tasks.
 
-## Module status
+## Quality gate
 
-| # | Module | Labs | QC score | Rounds | Status |
-|---|--------|------|----------|--------|--------|
-| 1 | How computers work | 10 | 91 | 3 | Published, owner review open |
-| 2 | Linux 101 | 13 | 92 | 3 | Published, owner review open |
+A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-A module needs 85 or more and no hard fail. The scores below were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit.
-
-| Category | Weight | Module 1 | Module 2 | Evidence |
-|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | Every numeric answer in Linux 101 is recomputed by a command in the tests. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | Screenshots reviewed at four sizes. Text contrast is 4.5 to 1 or better |
-| Learning design | 10 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Evidence |
+|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | |
 
 ## 1. How computers work
 
@@ -54,6 +50,24 @@ A module needs 85 or more and no hard fail. The scores below were given by the b
 | 12. Archives, packages and the network | Create and open archives. Install and inspect packages. Check the network, fetch files and use ssh | T1560.001, T1105, T1021.004, T1016, T1049 |
 | 13. Case file: the break-in on web01 | Build a timeline from logs. Find and remove persistence. Report findings with evidence | T1110.001, T1078, T1505.003, T1053.003, T1098.004, T1560.001, T1041, SP 800-61r3, SP 800-86 |
 
+## 3. Linux administration
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. Services that stay up | Read the state of a service. Find out why a service failed. Control what starts at boot. Write a unit file | T1543.002, T1569.002, SP 800-123 |
+| 2. Jobs on a schedule | Read and write cron lines. Debug a job that fails only in cron. Find every place where jobs hide. Use at and systemd timers | T1053.003, T1053.002, T1053.006 |
+| 3. Read what the server tells you | Filter the journal by service time and level. Find the reason for an old restart. Send messages to their own file. Rotate logs before they fill the disk | T1070.002, T1562.006, SP 800-92 |
+| 4. People and privileges | Create and remove accounts safely. Find accounts that should not exist. Give exactly the rights that a job needs. Share a folder between people | T1136.001, T1078.003, T1548.003, T1098, SP 800-53 AC-2, SP 800-53 AC-6 |
+| 5. SSH, keys and locked doors | Log in with keys and an agent. React to a changed host key. Use a jump host and a tunnel. Harden an SSH server and prove it | T1021.004, T1098.004, T1110, T1552.004, T1572, NISTIR 7966 |
+| 6. Packages, updates and trust | Repair package sources. Update safely and hold back what must wait. Find out where a file comes from. Detect a changed program | T1195.002, T1554, T1072, SP 800-40r4, Control 7 |
+| 7. Disks that grow | Read the storage of a server. Extend a file system without a break. Create and mount new volumes. Tell a full disk from missing inodes | SP 800-123, Control 3 |
+| 8. Network settings and a firewall | Test a connection step by step. Change addresses gateway and DNS for good. See which services listen to the world. Set up a firewall without locking yourself out | T1046, T1562.004, SP 800-41r1, Control 4, Control 12 |
+| 9. Boot, kernel and recovery | Bring a server back from emergency mode. Know the steps from power on to login. Set kernel parameters for good. Block a kernel module | T1547.006, T1542, T1052.001, SP 800-123, Control 4 |
+| 10. Why is this server so slow? | Read the load average. Tell apart a lack of CPU memory and disk speed. Give programs less without stopping them. Set limits for a service. Look inside a program that hangs | T1496, T1499, SP 800-92, SP 800-61r3, Control 8 |
+| 11. Harden a server | Measure how safe a server is. Remove services and rights that nobody needs. Record changes to important files. Block people who guess passwords. Prove the result | T1548.001, T1110, T1222.002, T1021.004, SP 800-123, SP 800-53r5 CM-7, Control 4, Control 8 |
+| 12. Backups that really work | Make an archive and prove that it is complete. Bring back a file from an older version. Keep many versions in little space. Automate a backup. Encrypt a copy and send it away | T1490, T1485, T1486, SP 800-34r1, SP 800-209, Control 11 |
+| 13. Case file: a very bad Monday | Find what fills a disk. Free space without breaking a running program. Add and mount a new disk. Set up a backup and test it. Write a short report | SP 800-34, SP 800-40r4, Control 11 |
+
 ## Commands in the Linux terminal
 
 - **Getting around:** `pwd` `cd` `ls` `tree` `pushd` `popd` `dirs` `realpath` `readlink` `basename` `dirname` `clear`
@@ -63,10 +77,14 @@ A module needs 85 or more and no hard fail. The scores below were given by the b
 - **Searching:** `find` `locate` `grep` `which` `whereis` `xargs`
 - **Text processing:** `sort` `uniq` `cut` `tr` `paste` `tee` `column` `sed` `awk` `base64` `md5sum` `sha1sum` `sha256sum`
 - **Permissions and users:** `chmod` `chown` `chgrp` `umask` `whoami` `id` `groups` `sudo` `su` `passwd` `who` `w` `last`
-- **Processes and jobs:** `ps` `pstree` `top` `kill` `pkill` `killall` `pgrep` `jobs` `fg` `bg` `wait` `nohup` `nice` `renice` `sleep` `time` `timeout` `watch`
+- **Processes and jobs:** `ps` `pstree` `top` `kill` `pkill` `killall` `pgrep` `jobs` `fg` `bg` `wait` `nohup` `nice` `renice` `sleep` `time` `timeout` `watch` `ionice` `strace` `ulimit` `nproc`
 - **Shell and scripting:** `echo` `printf` `export` `env` `printenv` `set` `unset` `alias` `unalias` `source` `history` `type` `read` `test` `seq` `true` `false` `bash` `exit` `yes`
 - **Archives:** `tar` `gzip` `gunzip` `zcat` `zip` `unzip`
-- **Packages:** `apt` `dpkg`
-- **Network:** `ip` `ping` `ss` `curl` `wget` `dig` `host` `nslookup` `traceroute` `ssh` `scp`
-- **System info:** `uname` `hostname` `uptime` `date` `cal` `df` `du` `free` `lsblk` `lscpu`
+- **Packages:** `apt` `dpkg` `apt-cache` `apt-mark`
+- **Network:** `ip` `ping` `ss` `curl` `wget` `dig` `host` `nslookup` `traceroute` `ssh` `scp` `netplan` `resolvectl` `ufw` `telnet`
+- **Services and logs:** `systemctl` `service` `systemd-analyze` `journalctl` `logger` `logrotate` `dmesg` `crontab` `run-parts` `at` `atq` `atrm` `timedatectl` `hostnamectl` `nginx` `auditctl` `augenrules` `ausearch`
+- **Accounts and access:** `useradd` `adduser` `usermod` `userdel` `groupadd` `groupdel` `gpasswd` `chage` `chpasswd` `getent` `visudo` `setfacl` `getfacl` `fail2ban-client` `lynis` `gpg`
+- **Remote access:** `ssh-keygen` `ssh-copy-id` `ssh-agent` `ssh-add` `ssh-keyscan` `sshd` `rsync`
+- **Disks:** `mount` `umount` `findmnt` `fdisk` `mkfs.ext4` `blkid` `truncate` `lsof` `fuser` `swapon` `pvcreate` `pvs` `vgcreate` `vgextend` `vgs` `lvcreate` `lvextend` `lvs` `lvremove` `resize2fs` `fallocate` `mkswap` `swapoff` `fsck`
+- **System info:** `uname` `hostname` `uptime` `date` `cal` `df` `du` `free` `lsblk` `lscpu` `vmstat` `iostat` `iotop` `sysctl` `lsmod` `modprobe` `modinfo` `update-grub`
 - **Help:** `man` `apropos` `whatis` `help` `updatedb`

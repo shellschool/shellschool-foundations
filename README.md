@@ -12,7 +12,7 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 |---|--------|------|--------|
 | 1 | How computers work | 10 | Ready |
 | 2 | Linux 101 | 13 | Ready |
-| 3 | Linux administration | | In build |
+| 3 | Linux administration | 13 | Ready |
 | 4 | Windows 101 | | In build |
 | 5 | Bash and PowerShell scripting | | In build |
 | 6 | Python for security | | In build |
@@ -49,9 +49,9 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 - **Near misses get an answer.** Type something close, and the lab tells you what is missing.
 - **Hints** sit beside each task: two to four, from a gentle nudge to the exact steps. After the last one, "Show answer" gives the answer itself and can fill it in or type it. `npm run answers` runs every one of them.
 - **Lesson** and **Quiz** sit beside the computer, so you can read and try at the same time.
-- **Rabbit holes**: 58 optional detours. Every lab keeps its own in `rabbits.yaml` (at least two, and the build refuses a repeated story, clue or link). Each module has one more `rabbits.yaml` for those that work anywhere in it.
+- **Rabbit holes**: 101 optional detours. Every lab keeps its own in `rabbits.yaml` (at least two, and the build refuses a repeated story, clue or link). Each module has one more `rabbits.yaml` for those that work anywhere in it.
 
-The Linux terminal supports 146 commands, with pipes, redirection, variables, scripts, jobs, nano, vim, ssh and more.
+The Linux terminal supports 229 commands, with pipes, redirection, variables, scripts, jobs, nano, vim, ssh and more.
 
 ## Run it yourself
 

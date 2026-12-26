@@ -1,0 +1,71 @@
+schema_version: 1
+id: 13-bad-monday
+title: "Case file: a very bad Monday"
+summary: The website is down, the disk is full, and nobody has seen a backup since August. Repair it, and make sure that it never happens again.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [linux, troubleshooting, disks, backups, logrotate, capstone]
+objectives: [Find what fills a disk, Free space without breaking a running program, Add and mount a new disk, Set up a backup and test it, Write a short report]
+standards: {nist: [SP 800-34, SP 800-40r4], cis: [Control 11]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true}
+  apps: [terminal, report, logview, planner, editor, files, guide]
+  open: [terminal]
+  banner: false
+  used: 31662694
+  notify: {title: "Ticket 2311: the website is down", body: "From Priya: customers see an error page since 07:50. The new disk that we ordered was plugged in on Friday. Can you help?", icon: report}
+  disks:
+    - {name: vdc, size: 50G, kb: 52428800}
+  files:
+    - {path: /usr/lib/systemd/system/gantry.service, owner: root, age: 100, content: "[Unit]\nDescription=Controls the gantry cranes\n\n[Service]\nEnvironmentFile=/etc/gantry/gantry.env\nExecStart=/opt/gantry/gantryd\nRestart=always\n\n[Install]\nWantedBy=multi-user.target\n"}
+    - {path: /opt/gantry/gantryd, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE9%", age: 100}
+    - {path: /etc/gantry/gantry.env, owner: root, age: 3, content: "# Settings of the crane control\nPORT=7070\n# info is enough. debug writes every movement of every crane\nLOG_LEVEL=debug\n"}
+    - {path: /var/log/gantry/debug.log, owner: root, size: 8.4G, age: 0, content: "2026-11-18 09:13:58 DEBUG crane=4 axis=x pos=118.204 speed=0.31\n2026-11-18 09:13:58 DEBUG crane=4 axis=y pos=22.910 speed=0.00\n2026-11-18 09:13:59 DEBUG crane=2 axis=x pos=9.447 speed=0.52\n2026-11-18 09:13:59 ERROR write failed: No space left on device\n"}
+    - {path: /var/log/gantry/gantry.log, owner: root, age: 0, content: "2026-11-15 16:20:11 INFO started, log level debug (changed by marcus)\n"}
+    - {path: /home/learner/ops-notes.txt, content: "Backups\n-------\nThe old backup disk died in August. Until there is a new one: no backups.\nPlan: new disk, mounted at /srv/archive, a copy of /srv/share every night at 02:30.\n                                                        (ops, September)\n", age: 60}
+    - {path: /srv/share/contracts/2026-terminal-east.pdf, owner: priya, group: analysts, binary: true, content: "%PDF-1.7 %NOISE11%", age: 40}
+  services:
+    - {unit: gantry, state: active, since: 3d, enabled: true, id: gantryd, name: gantryd, cpu: 6.2, ports: [{port: 7070, addr: 127.0.0.1}]}
+    - {unit: nginx, state: failed, since: 85m, needs: [{space: "/", say: ["nginx: [emerg] open() \"/run/nginx.pid\" failed (28: No space left on device)"]}]}
+  holds:
+    - {unit: gantry, path: /var/log/gantry/debug.log}
+  journal:
+    - {at: "2026-11-18T07:49:50", id: gantryd, unit: gantry, pri: 3, msg: "write failed: No space left on device"}
+    - {at: "2026-11-18T07:49:58", id: systemd-journald, unit: systemd-journald, pri: 4, msg: "Failed to write entry, ignoring: No space left on device"}
+report:
+  title: Incident report, ticket 2311
+  intro: Short and clear, so that somebody can read it on a phone. Copy values from the terminal where you can.
+  fields:
+    - {label: What did the customers notice?, options: [The website was slow, The website was down, Emails were missing, Passwords did not work], accept: [The website was down], wrong: "Read the ticket, and look at the state of nginx."}
+    - {label: What was the technical cause?, options: [The disk / was full, The disk /srv was broken, An attack, A wrong password], accept: [The disk / was full], wrong: "Which file system had 0 bytes left?"}
+    - {label: Which file filled it?, placeholder: /var/log/..., accept: [/var/log/gantry/debug.log, debug.log], wrong: "Look for the largest file under /var/log."}
+    - {label: Why did it grow so fast?, options: [Someone set the log level to debug, Too many customers, A virus, logrotate was broken], accept: [Someone set the log level to debug], wrong: "Look at /etc/gantry/gantry.env and at gantry.log."}
+    - {label: On which day was that changed?, help: "Look in /var/log/gantry/gantry.log.", placeholder: 2026-11-..., accept: ["2026-11-15", "15 november", "nov 15", "15 nov", "15.11.2026", "15/11/2026"], wrong: "The first line of gantry.log has a date."}
+    - {label: What will prevent it?, options: [A faster processor, "Log rotation, and an alarm at 80%", Restarting every night, A longer password], accept: ["Log rotation, and an alarm at 80%"], wrong: "What keeps a log small? And who would have noticed earlier?"}
+  success: Ticket closed. You wrote down the cause, the repair and the prevention. The next person will find it in one minute.
+checks:
+  - {id: web, title: "Look at the web server. Which error stopped it?", type: answer_submitted, prompt: "No ... left", accept: ["no space left on device", "space", "no space left", "28", "no space", "disk full"], verify: "journalctl -u nginx | grep -io 'no space left on device' | tail -1"}
+  - {id: full, title: "Which file system is full? Give its mount point", type: answer_submitted, prompt: Mounted on, accept: ["/", "/dev/vda1", "vda1", "root", "the root file system"], verify: "df -h | awk '$5 == \"100%\" {print $6}'"}
+  - {id: big, title: "Find the file that fills it", type: answer_submitted, prompt: Full path, accept: [/var/log/gantry/debug.log, debug.log], verify: "sudo find /var -size +1G 2>/dev/null"}
+  - {id: hold, title: "Which program still writes into it?", type: answer_submitted, prompt: Program, accept: [gantryd, gantry, gantry.service], verify: "sudo lsof /var/log/gantry/debug.log | awk 'NR==2{print $1}'"}
+  - {id: free, title: "Make the space free, without deleting the open file", type: simulated_state, condition: "usage(/, 1) && exists(/var/log/gantry/debug.log)"}
+  - {id: cause, title: "Stop the cause: set the log level back to `info`, and restart that service", type: simulated_state, condition: "has(/etc/gantry/gantry.env, /^LOG_LEVEL=info/m) && unit-restarted == gantry.service && active(gantry)"}
+  - {id: up, title: "Bring the website back", type: simulated_state, condition: active(nginx)}
+  - {id: rot, title: "Let logrotate look after `/var/log/gantry/*.log`: daily, or when it reaches 100M. Keep 5, compressed", type: simulated_state, condition: "has(/etc/logrotate.d/gantry, /\\/var\\/log\\/gantry\\/\\S*log\\s*\\{/) && (has(/etc/logrotate.d/gantry, /^\\s*(max)?size 100M/m) || has(/etc/logrotate.d/gantry, /^\\s*daily/m)) && has(/etc/logrotate.d/gantry, /^\\s*rotate 5\\s*$/m) && has(/etc/logrotate.d/gantry, /^\\s*compress/m)"}
+  - {id: part, title: "Find the new, empty disk, and make one partition on it", detail: "`fdisk`: g, n, Enter three times, w", type: simulated_state, condition: partitioned == vdc}
+  - {id: fs, title: "Put an ext4 file system on it, and mount it at `/srv/archive`", type: simulated_state, condition: mounted(/srv/archive)}
+  - {id: tab, title: "Mount it at every boot. Use the UUID, and test the line before you trust it", type: simulated_state, condition: "has(/etc/fstab, /^UUID=\"?[0-9a-f-]{36}\"?\\s+\\/srv\\/archive\\s+ext4\\s+\\S+/m) && (mount-a == 0 || fstab-checked == 0)"}
+  - {id: copy, title: "Copy `/srv/share` to `/srv/archive/share`. Keep owners, times and permissions", type: simulated_state, condition: "has(/srv/archive/share/shipments.csv, /HLXU/) && exists(/srv/archive/share/contracts/2026-terminal-east.pdf) && owner(/srv/archive/share/shipments.csv, priya)"}
+  - {id: night, title: "Do that every night at 02:30, as root", type: simulated_state, condition: "crontab(root, /^30 0?2 \\* \\* \\* .*rsync .*\\/srv\\/share.*\\/srv\\/archive/m)"}
+  - {id: test, title: "A backup counts only if you can restore it. Restore `shipments.csv` from the archive into your home folder", type: simulated_state, condition: "has(/home/learner/shipments.csv, /HLXU/) && typed(/^(sudo )?(cp|rsync|install) .*\\/srv\\/archive\\/share\\/.*shipments\\.csv/)"}
+  - {id: patch, title: "Install the waiting updates", type: simulated_state, condition: apt == upgrade}
+  - {id: rep, title: Submit the incident report, type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "You delete a huge log, and the disk is still full. Why?", options: [The disk is slow, "A program still has the file open. The space is free only when it closes it", You need to restart twice, Deleting never frees space], correct: 1, explanation: "`sudo lsof +L1` shows such files. Empty them with `truncate -s 0`, or restart the program."}
+  - {id: q2, prompt: Why use the UUID in fstab?, options: [It is shorter, "Names like vdc can change when a disk is added. The UUID stays", It is encrypted, ext4 needs it], correct: 1, explanation: "A wrong line in fstab can stop a server from starting. So test it with `findmnt --verify` and `mount -a`."}
+  - {id: q3, prompt: What does the 3-2-1 rule say?, options: ["3 people, 2 keys, 1 safe", "3 copies, on 2 kinds of storage, 1 of them somewhere else", 3 backups a day, "3 disks, 2 servers, 1 admin"], correct: 1, explanation: "One copy should also be offline. Ransomware deletes every backup that it can reach."}
+  - {id: q4, prompt: "Your backup uses `rsync --delete` every night. Somebody deletes a folder by mistake. When is it gone for good?", options: [Never, "After the next run at 02:30", After a week, After a restart], correct: 1, explanation: "A mirror is not a history. Keep several versions, for example one folder for each day."}

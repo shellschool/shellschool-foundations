@@ -1,0 +1,61 @@
+schema_version: 1
+id: 10-performance
+title: Why is this server so slow?
+summary: Everybody complains, and nobody knows why. Find out whether it is the processor, the memory or the disk, and help without switching anything off.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [linux, performance, load, memory, iostat, strace, limits]
+objectives: [Read the load average, Tell apart a lack of CPU memory and disk speed, Give programs less without stopping them, Set limits for a service, Look inside a program that hangs]
+standards: {mitre_attack: [T1496, T1499], nist: [SP 800-92, SP 800-61r3], cis: [Control 8]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true}
+  apps: [terminal, logview, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Ticket 2340: files01 is terribly slow", body: "From the terminal office: opening one list takes a minute. Priya calculates the tides today, and that must not be stopped. Ops started something with the old photos, too.", icon: report}
+  perf: {load5: 4.31, load15: 1.87, swused: 1402112}
+  procs:
+    - {pid: 51207, user: priya, name: tide-model, cmd: "/opt/tides/tide-model --year 2027 --threads 4", cpu: 341.2, mem: 3.9, rss: 156200, vsz: 912000, stat: Rl, time: "148:32", start: "08:30"}
+    - {pid: 51388, user: ops, name: photo-dedup, cmd: "/usr/local/bin/photo-dedup /srv/share/photos --rewrite", cpu: 4.1, mem: 0.9, rss: 36100, vsz: 88000, stat: D, time: "2:11", start: "08:52", wr: 84200, dev: vdb}
+  files:
+    - {path: /usr/lib/systemd/system/berth-cache.service, owner: root, age: 90, content: "[Unit]\nDescription=Remembers which ship lies where\n\n[Service]\nExecStart=/opt/berth/berth-cache --port 7311\nRestart=always\n\n[Install]\nWantedBy=multi-user.target\n"}
+    - {path: /opt/berth/berth-cache, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE14%", age: 90}
+    - {path: /usr/lib/systemd/system/crane-feed.service, owner: root, age: 90, content: "[Unit]\nDescription=Reads the positions of the cranes\n\n[Service]\nExecStart=/opt/crane/crane-feed --lock /run/crane/feed.lock\nRestart=always\n\n[Install]\nWantedBy=multi-user.target\n"}
+    - {path: /opt/crane/crane-feed, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE15%", age: 90}
+    - {path: /run/crane/feed.lock, owner: root, content: "40112\n", age: 1}
+    - {path: /opt/tides/tide-model, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE16%", age: 200}
+    - {path: /usr/local/bin/photo-dedup, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE17%", age: 200}
+  services:
+    - {unit: berth-cache, state: active, since: 26d, enabled: true, id: berth-cache, rss: 2148000, cpu: 1.2, ports: [{port: 7311, addr: 127.0.0.1}], hello: ["cache is empty, warming up"]}
+    - {unit: crane-feed, state: active, since: 5h, enabled: true, id: crane-feed, stuck: /run/crane/feed.lock, trace: ["openat(AT_FDCWD, \"/run/crane/feed.lock\", O_RDWR|O_CREAT|O_EXCL, 0644) = -1 EEXIST (File exists)", "clock_nanosleep(CLOCK_REALTIME, 0, {tv_sec=1, tv_nsec=0}, NULL) = 0"]}
+  journal:
+    - {ago: 5h, id: crane-feed, unit: crane-feed, msg: "waiting for the lock"}
+    - {ago: 7h, id: kernel, pri: 4, msg: "berth-cache invoked oom-killer: gfp_mask=0x140cca(GFP_HIGHUSER_MOVABLE), order=0, oom_score_adj=0"}
+    - {ago: 7h, id: kernel, pri: 3, msg: "Out of memory: Killed process 40112 (crane-feed) total-vm:412200kB, anon-rss:188400kB, file-rss:0kB, UID:0 oom_score_adj:0"}
+    - {ago: 7h, id: systemd, pid: 1, unit: crane-feed, pri: 4, msg: "crane-feed.service: A process of this unit has been killed by the OOM killer."}
+    - {ago: 40m, id: nginx, unit: nginx, pri: 2, msg: "[crit] 935#935: accept4() failed (24: Too many open files)"}
+    - {ago: 38m, id: nginx, unit: nginx, pri: 2, msg: "[crit] 935#935: accept4() failed (24: Too many open files)"}
+checks:
+  - {id: cores, title: "How many processor cores does the server have?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: nproc}
+  - {id: trend, title: "Compare the three numbers of the load average. Is the problem growing or going away?", type: answer_submitted, prompt: "growing or going away", accept: [growing, "getting worse", worse, rising, up, increasing], verify: "uptime | sed 's/.*average: //; s/,//g' | awk '{ if ($1 > $3) print \"growing\"; else print \"going away\" }'"}
+  - {id: cpu, title: "Which program uses the most processor time?", type: answer_submitted, prompt: Program, accept: [tide-model, /opt/tides/tide-model, "51207"], verify: "ps -eo comm --sort=-%cpu | sed -n 2p"}
+  - {id: nice, title: "Priya needs the result, so do not stop it. Let it wait politely for everybody else", type: simulated_state, condition: "nice(tide-model, 10) && proc(tide-model)"}
+  - {id: wait, title: "Run `vmstat 1 3`. A column shows how long the processor only waits for disks. What is it called?", type: answer_submitted, prompt: Column, accept: [wa, "%wa", iowait]}
+  - {id: disk, title: "Which disk is nearly always busy?", type: answer_submitted, prompt: Device, accept: [vdb, /dev/vdb], verify: "iostat -x | awk '$NF>50 && $1 ~ /^vd/ {print $1}'"}
+  - {id: io, title: "Which program writes so much to it?", type: answer_submitted, prompt: Program, accept: [photo-dedup, /usr/local/bin/photo-dedup, "51388"], verify: "ps -eo comm,stat | awk '$2 ~ /^D/ {print $1}'"}
+  - {id: idle, title: "Let it write only when nobody else needs the disk", type: simulated_state, condition: "idle(photo-dedup)"}
+  - {id: mem, title: "Which program uses the most memory?", type: answer_submitted, prompt: Program, accept: [berth-cache, berth-cache.service, /opt/berth/berth-cache], verify: "ps -eo comm --sort=-rss | sed -n 2p"}
+  - {id: oom, title: "In the night, the memory was full. Which program did the kernel kill?", type: answer_submitted, prompt: Program, accept: [crane-feed, "40112", crane-feed.service], verify: "journalctl -k | grep -o 'Killed process [0-9]* ([a-z-]*)' | grep -o '([a-z-]*)' | tr -d '()'"}
+  - {id: limit, title: "It was the wrong one! Give `berth-cache` at most `512M` of memory, and restart it", type: simulated_state, condition: "has(/etc/systemd/system/berth-cache.service.d/override.conf, /\\[Service\\][\\s\\S]*^\\s*MemoryMax=512M\\s*$/m) && unit-restarted == berth-cache.service && active(berth-cache)"}
+  - {id: hang, title: "`crane-feed` runs, but does nothing. Look at what it asks the kernel. Which file is in its way?", type: answer_submitted, prompt: Path, accept: [/run/crane/feed.lock, feed.lock], verify: "ls /run/crane/*.lock"}
+  - {id: free, title: "Its owner died in the night. Remove the file, and restart the service", type: simulated_state, condition: "gone(/run/crane/feed.lock) && unit-restarted == crane-feed.service && active(crane-feed)"}
+  - {id: files, title: "nginx reports `Too many open files`. Allow it `65536` open files", type: simulated_state, condition: "has(/etc/systemd/system/nginx.service.d/override.conf, /\\[Service\\][\\s\\S]*^\\s*LimitNOFILE=65536(:\\d+)?\\s*$/m) && unit-restarted == nginx.service && active(nginx)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A server with 4 cores has a load of 4.0. What does that mean?", options: [It is broken, "All cores are busy, and nobody has to wait yet", It uses 4% of the CPU, 4 users are logged in], correct: 1, explanation: "Compare the load with the number of cores. Above it, programs wait in a queue."}
+  - {id: q2, prompt: "The load is 9, but the processor is 90% idle. What is the likely reason?", options: [A virus, "Programs wait for a slow disk", Too much memory, The clock is wrong], correct: 1, explanation: "On Linux, programs in state D also count for the load. They wait for a disk or for the network."}
+  - {id: q3, prompt: "`free -h` shows only 90M free, but 2G available. Do you have to act?", options: ["Yes, buy memory", "No. Linux uses free memory as a cache, and gives it back at once", "Yes, restart", "Yes, delete files"], correct: 1, explanation: "Always look at the column available. Unused memory would be wasted memory."}
+  - {id: q4, prompt: "An unknown program uses 100% of all cores, under the user www-data. What do you think of first?", options: [A good day for the website, "Somebody may be mining cryptocurrency on your server", An update, A backup], correct: 1, explanation: "Stolen processor time is MITRE ATT&CK technique T1496. A sudden high load is often the first sign of a break-in."}

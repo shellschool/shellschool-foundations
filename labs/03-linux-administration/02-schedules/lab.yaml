@@ -1,0 +1,49 @@
+schema_version: 1
+id: 02-schedules
+title: Jobs on a schedule
+summary: Plan work for the middle of the night, move the clock to test it, and find out why a job that works by hand fails in cron.
+track: core
+difficulty: intermediate
+estimated_minutes: 40
+tags: [linux, cron, at, systemd-timers, automation]
+objectives: [Read and write cron lines, Debug a job that fails only in cron, Find every place where jobs hide, Use at and systemd timers]
+standards: {mitre_attack: [T1053.003, T1053.002, T1053.006]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true}
+  apps: [planner, terminal, editor, files, guide]
+  open: [terminal, planner]
+  banner: false
+  files:
+    - {path: /home/learner/bin/tide-report.sh, mode: "755", content: "#!/bin/bash\n# Adds the next tide to the report\ncd ~/reports || exit 1\ntidecalc >> tide.txt\n", age: 4}
+    - {path: /home/learner/reports, dir: true}
+    - {path: /usr/local/bin/tidecalc, owner: root, mode: "755", content: "#!/bin/bash\necho \"$(date '+%F %H:%M') next high tide in 3 h 12 min\"\n", age: 200}
+    - {path: /home/learner/old-server/crontab.txt, content: "# from the old server\n30 2 * * 1  /opt/backup/weekly.sh\n0 6-18/2 * * *  /opt/crane/check.sh\n", age: 400}
+    - {path: /etc/cron.d/nightly-copy, owner: root, content: "# Copies the share to the backup folder\nPATH=/usr/local/bin:/usr/bin:/bin\n15 1 * * *  ops  /usr/bin/rsync -a /srv/share/ /var/backups/share/\n", age: 70}
+    - {path: /etc/cron.daily/logrotate, owner: root, mode: "755", content: "#!/bin/sh\n/usr/sbin/logrotate /etc/logrotate.conf\n", age: 300}
+    - {path: /etc/cron.daily/man-db, owner: root, mode: "755", content: "#!/bin/sh\nexit 0\n", age: 300}
+    - {path: /etc/cron.daily/rotate-photos.sh, owner: root, mode: "755", content: "#!/bin/sh\n# Keeps the last 30 days of the crane cameras\nfind /srv/share/cameras -mtime +30 -delete 2>/dev/null\nexit 0\n", age: 30}
+    - {path: /etc/systemd/system/stock-count.service, owner: root, content: "[Unit]\nDescription=Counts the containers in the yard\n\n[Service]\nType=oneshot\nExecStart=/usr/local/bin/stock-count\n", age: 9}
+    - {path: /etc/systemd/system/stock-count.timer, owner: root, content: "[Unit]\nDescription=Weekly stock count\n\n[Timer]\nOnCalendar=Thu *-*-* 05:40\nPersistent=true\n\n[Install]\nWantedBy=timers.target\n", age: 9}
+    - {path: /usr/local/bin/stock-count, owner: root, mode: "755", content: "#!/bin/bash\necho \"412 containers in the yard\"\n", age: 9}
+checks:
+  - {id: read, title: "Read this line: `30 2 * * 1`. On which weekday does it run?", type: answer_submitted, prompt: Weekday, accept: [monday, mon, "monday at 02:30", mondays], wrong: "Look at the fifth field. 0 is Sunday."}
+  - {id: plan1, title: "Use the Schedule Planner to build: every weekday, Monday to Friday, at 07:30", type: simulated_state, condition: "plan.key == 30|7|*|*|1,2,3,4,5"}
+  - {id: plan2, title: "Now build: every 15 minutes, but only in the hours from 08 to 17", type: simulated_state, condition: "plan.key == 0,15,30,45|8,9,10,11,12,13,14,15,16,17|*|*|*"}
+  - {id: add, title: "Let your script `~/bin/tide-report.sh` run every 10 minutes", detail: "`crontab -e` opens your schedule.", type: simulated_state, condition: "crontab(learner, /^\\*\\/10 \\* \\* \\* \\* .*tide-report\\.sh/m)"}
+  - {id: mail, title: "Move the lab clock to the next job. Then read the mail from cron. Which command was not found?", detail: "Your mail is in `/var/mail/learner`.", type: answer_submitted, prompt: Command, accept: [tidecalc]}
+  - {id: path, title: "Repair your schedule, so that the report gets written. Move the clock again to prove it", type: simulated_state, condition: "has(/home/learner/reports/tide.txt, /high tide/) && cron-ran && cron-code == 0"}
+  - {id: log, title: "Find the lines in the log that show when cron started your job", type: simulated_state, condition: "typed(/journalctl .*(-u ?cron|-t ?CRON|CRON)/) || typed(/grep .*(CRON|cron|tide).*\\/var\\/log\\/syslog/)"}
+  - {id: sys, title: "Every night at 01:15, something copies the shared folder. As which user does it run?", detail: "It is not in anybody's own crontab.", type: answer_submitted, prompt: User, accept: [ops], verify: "awk '/rsync/{print $6}' /etc/cron.d/nightly-copy"}
+  - {id: dot, title: "One script in `/etc/cron.daily` has never run. Which one?", type: answer_submitted, prompt: File name, accept: [rotate-photos.sh, /etc/cron.daily/rotate-photos.sh]}
+  - {id: name, title: Fix it, type: simulated_state, condition: "exists(/etc/cron.daily/rotate-photos) && mode(/etc/cron.daily/rotate-photos, 755) && gone(/etc/cron.daily/rotate-photos.sh)"}
+  - {id: once, title: "Plan something for one time only: create the file `~/once.txt` in 5 minutes. Move the clock and check", type: simulated_state, condition: "exists(/home/learner/once.txt) && at-ran"}
+  - {id: timer, title: "systemd has schedules too. Switch on `stock-count.timer`, now and at boot", type: simulated_state, condition: active(stock-count.timer) && enabled(stock-count.timer)}
+  - {id: when, title: On which weekday will it count next?, type: answer_submitted, prompt: Weekday, accept: [thursday, thu], verify: "systemd-analyze calendar 'Thu *-*-* 05:40' | awk '/Next/{print $3}'"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `0 4 1 * *` mean?", options: [At 04:01 every day, "At 04:00 on the first day of each month", Every 4 hours, At 01:04 every day], correct: 1, explanation: "The order is minute, hour, day, month, weekday."}
+  - {id: q2, prompt: A script works in your terminal and fails in cron. What do you check first?, options: [The network, "PATH and other settings, because cron starts with almost none", The size of the disk, The colour of the prompt], correct: 1, explanation: "cron knows only `/usr/bin` and `/bin`. Use full paths, or set `PATH=` at the top of the crontab."}
+  - {id: q3, prompt: Why do attackers like cron?, options: [It is fast, "Their program starts again by itself, even after a restart", It hides from root, It needs no disk], correct: 1, explanation: "This is called persistence. On a suspicious server, read every crontab, `/etc/cron.d`, the timers and `atq`."}
+  - {id: q4, prompt: "What can a systemd timer do that cron cannot?", options: [Run at night, "Catch up on a run that was missed while the computer was off", Run a script, Run every week], correct: 1, explanation: "With `Persistent=true`, it runs as soon as the computer is back. Its output also goes into the journal."}

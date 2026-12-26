@@ -1,0 +1,26 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: fiveMB
+  title: "Five megabytes, one tonne"
+  story: "In 1956, IBM delivered the first hard disk. It stored about five megabytes, one photo from your phone, and weighed around a tonne. A forklift brought it to the plane. You have just managed gigabytes with one line."
+  clue: "List all disks with every detail, using `fdisk`."
+  when: "fdisk-l"
+  try: ["sudo fdisk -l"]
+  link: ["The first hard disk", "https://en.wikipedia.org/wiki/IBM_305_RAMAC"]
+
+- id: lostfound
+  title: "The lost property office"
+  story: "Every ext4 disk has a folder called lost+found. After a crash, the repair program puts pieces of files there when it no longer knows their names. Like at a railway station, most of it is never collected."
+  clue: "A fresh file system is not completely empty. Look inside it."
+  when: "tried(/lost\\\\?\\+found/)"
+  try: ["ls /srv/lost+found"]
+  link: ["fsck", "https://en.wikipedia.org/wiki/Fsck"]
+
+- id: swapstory
+  title: "Memory that is not there"
+  story: "Swap lets a computer pretend to have more memory than it has. In 1962, the Atlas computer in Manchester did this first, with a magnetic drum. Some people said it was cheating. Today, every phone does it."
+  clue: "Ask the computer about its swap space."
+  when: "typed(/^(sudo )?(swapon --show|cat \\/proc\\/swaps)/)"
+  try: ["swapon --show"]
+  link: ["The Atlas computer", "https://en.wikipedia.org/wiki/Atlas_(computer)"]

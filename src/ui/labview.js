@@ -6,22 +6,19 @@ import { celebrate, calmDown } from './celebrate.js';
 import { Desktop } from './desktop.js';
 import { LabState } from '../core/labstate.js';
 import { store } from '../core/store.js';
-import { buildLinux, noise } from '../core/world-linux.js';
+import { linuxFor } from '../core/world-linux.js';
 import { buildWS } from '../core/world-ws.js';
 import { EGGS, holesOf } from '../data/eggs.js';
 import { themeButton, soundButton, labKey, nextLab } from './chrome.js';
 
 export function machineFor(d) {
   if (d.machine === 'ws') { const m = buildWS(d.world); if (m.vfs.exists(m.home + '/Downloads')) m.hexDir = m.home + '/Downloads'; if (d.world?.infected) m.hexDir = m.home + '/AppData/Roaming/Updater'; return m; }
-  const w = buildLinux(d.world ?? {}); const user = d.user ?? 'learner', home = w.users[user].home;
-  for (const f of d.files ?? []) if (f.link) w.vfs.put(f.path, { type: 'l', target: f.link, owner: f.owner ?? user }); else w.vfs.put(f.path, { type: f.dir ? 'd' : 'f', bin: f.binary || undefined, data: f.b64 ? atob(f.b64) : (f.binary ? f.content.replace(/%NOISE(\d*)%/g, (_, n) => noise(300, +n || 1)) : f.content ?? ''), owner: f.owner ?? user, group: f.group, mode: f.mode ? parseInt(f.mode, 8) : undefined, mtime: w.now() - (f.age ?? 1) * 864e5 });
-  for (const p of d.procs ?? []) w.procs.add(p);
-  if (d.conns) w.net.conns = d.conns;
-  return { skin: 'linux', ...w, user, home, userLabel: user, start: d.start, history: [...(d.history ?? [])], assoc: {}, places: [['Home', home], ['Documents', home + '/Documents'], ['Downloads', home + '/Downloads'], ['Logs', '/var/log'], ['Computer', '/']], missing: d.world?.missing ?? [], banner: d.banner };
+  const w = linuxFor(d); const user = d.user ?? 'learner', home = w.users[user].home;
+  return { skin: 'linux', ...w, user, home, userLabel: user, start: d.start, history: [...(d.history ?? [])], assoc: {}, places: [['Home', home], ['Documents', home + '/Documents'], ['Downloads', home + '/Downloads'], ['Logs', '/var/log'], ['Computer', '/']], missing: [...(d.world?.missing ?? []), ...(w.missing ?? [])], banner: d.banner };
 }
 
 export function labView(root, mod, lab, go) {
-  const key = labKey(lab); const P = () => store.lab(key); const rec = P(); let tab = 'mission', desk = null, state = null, machine = null, open = null, dead = false, timers = [], openG = null, tipHtml = null, tipFor = null, rabOpen = false;
+  const key = labKey(lab); const P = () => store.lab(key); const rec = P(); let tab = 'mission', desk = null, state = null, machine = null, open = null, dead = false, timers = [], openG = null, tipHtml = null, tipFor = null, rabOpen = false, beat = 0;
   const panel = h('section.mission', { ariaLabel: 'Mission' }), body = h('div.m-body'), stage = h('div.stage'), host = h('div'); const n = mod.labs.indexOf(lab);
   const tabs = h('div.m-tabs', { role: 'tablist' }, [['mission', 'Mission'], ['lesson', 'Lesson'], ['quiz', 'Quiz']].map(([k, t]) => h('button', { type: 'button', role: 'tab', 'data-k': k, onClick: () => show(k) }, t)));
   const full = h('button.btn.sm.ghost.full', { type: 'button', hidden: !document.fullscreenEnabled, onClick: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()) }); const fsDraw = () => { const on = !!document.fullscreenElement; full.title = on ? 'Leave full screen' : 'Full screen'; full.setAttribute('aria-label', full.title); full.replaceChildren(line(on ? 'shrink' : 'expand', 18), h('span', {}, on ? 'Exit full screen' : 'Full screen')); }; fsDraw(); document.addEventListener('fullscreenchange', fsDraw);
@@ -34,7 +31,7 @@ export function labView(root, mod, lab, go) {
 
   // ---- the computer ----
   function boot(quiet) {
-    timers.forEach(clearTimeout); timers = []; if (state) state.stopped = true; desk?.destroy(); machine = machineFor(lab.desktop); state = new LabState({ ...lab, anywhere: mod.rabbits }, machine, P().done); desk = new Desktop(host, { skin: machine.skin, apps: lab.desktop.apps, machine, onReset: reset }); desk.ctx0 = { state, lab }; desk.onReboot = () => boot(true);
+    timers.forEach(clearTimeout); timers = []; if (state) state.stopped = true; desk?.destroy(); machine = machineFor(lab.desktop); state = new LabState({ ...lab, anywhere: mod.rabbits }, machine, P().done); desk = new Desktop(host, { skin: machine.skin, apps: lab.desktop.apps, machine, onReset: reset }); desk.ctx0 = { state, lab }; if (machine.sys?.admin) { const S = state; machine.sys.note = (x, ...a) => S.note(x, ...a); for (const R of Object.values(machine.net.remote)) if (R.sys) R.sys.note = () => S.poke(); clearInterval(beat); const Y = machine.sys; beat = setInterval(() => !dead && Y.tick(), 1000); } desk.onReboot = () => boot(true);
     state.on((t, ...a) => { if (dead) return; if (t === 'check') { const r = P(); r.done = { ...state.done }; r.at = Date.now(); store.save(); play('good'); if (!lab.checks.every((x) => state.done[x.id])) celebrate(); open = null; openG = null; tipHtml = null; if (tab === 'mission') mission(a[0].id); drawStrip(a[0]); } else if (t === 'idle') tipNow(a[0]); else if (t === 'solved') solved(); else if (t === 'egg') { if (a[1]) later(500, () => rabbit(a[0], true)); else rabbit(a[0]); } else if (t === 'open-link') link(a[0]); });
     const start = () => { if (dead) return; for (const id of lab.desktop.open ?? []) desk.open(id); if (small()) desk.wm.focus(desk.wm.wins[0] ?? null, false); const N = lab.desktop.notify; if (N && !quiet) later(1600, () => desk.notify(N.title, N.body, { icon: N.icon ?? 'report', ms: 15000 })); state.poke(); }; later(quiet || calm() ? 0 : 260, start);
     if (!quiet) anim(host, [{ opacity: 0 }, { opacity: 1 }], { duration: 350 });
@@ -91,5 +88,5 @@ export function labView(root, mod, lab, go) {
     const place = () => { const el = S[i][0](); el?.scrollIntoView?.({ block: 'nearest' }); const r = el?.getBoundingClientRect() ?? { left: 0, top: 0, width: 0, height: 0, right: 0, bottom: 0 }; const g = 6; Object.assign(hole.style, { left: r.left - g + 'px', top: r.top - g + 'px', width: r.width + g * 2 + 'px', height: r.height + g * 2 + 'px' }); const bw = box.offsetWidth, bh = box.offsetHeight; let x = clamp(r.left, 12, innerWidth - bw - 12), y = r.bottom + 16; if (y + bh > innerHeight - 12) y = r.top - bh - 16; if (y < 12) { y = clamp(r.top + r.height / 2 - bh / 2, 12, innerHeight - bh - 12); x = clamp(r.left + r.width / 2 - bw / 2, 12, innerWidth - bw - 12); } box.style.left = x + 'px'; box.style.top = y + 'px'; };
     const step = () => { const [, t, x] = S[i]; clear(box).append(h('b', {}, t), h('p', {}, x), h('div', {}, h('span', {}, `${i + 1} of ${S.length}`), i < S.length - 1 && h('button.btn.sm.ghost', { type: 'button', onClick: end }, 'Skip'), h('button.btn.sm.pri', { type: 'button', onClick: () => { play('tick'); if (++i < S.length) step(); else end(); } }, i < S.length - 1 ? 'Next' : 'Start'))); place(); box.querySelector('.pri').focus({ preventScroll: true }); }; view.append(wrap); addEventListener('keydown', key, true); addEventListener('resize', place); stopTour = end; step(); anim(wrap, [{ opacity: 0 }, { opacity: 1 }], { duration: 220 }); }
   boot(); show('mission'); drawStrip(); if (!store.data.tour) setTimeout(() => !dead && tour(), calm() ? 200 : 1100); rec.seen ??= Date.now(); store.data.last = key; store.save(); globalThis.__lab = { get state() { return state; }, get desk() { return desk; }, get machine() { return machine; }, lab, boot };
-  return () => { dead = true; calmDown(); document.removeEventListener('fullscreenchange', fsDraw); timers.forEach(clearTimeout); state.stopped = true; if (machine.tracer) clearInterval(machine.tracer.timer); desk.destroy(); };
+  return () => { dead = true; clearInterval(beat); calmDown(); document.removeEventListener('fullscreenchange', fsDraw); timers.forEach(clearTimeout); state.stopped = true; if (machine.tracer) clearInterval(machine.tracer.timer); desk.destroy(); };
 }

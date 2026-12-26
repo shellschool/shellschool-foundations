@@ -1,0 +1,55 @@
+schema_version: 1
+id: 12-backups
+title: Backups that really work
+summary: A contract has disappeared, and only the backup can help. Bring it back, then build a backup with history, encryption and a copy outside the house.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [linux, backup, rsync, tar, gpg, restore]
+objectives: [Make an archive and prove that it is complete, Bring back a file from an older version, Keep many versions in little space, Automate a backup, Encrypt a copy and send it away]
+standards: {mitre_attack: [T1490, T1485, T1486], nist: [SP 800-34r1, SP 800-209], cis: [Control 11]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true}
+  apps: [terminal, planner, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Ticket 2360: a contract is missing", body: "From Priya: the contract of the east terminal is not in /srv/share/contracts any more. The lawyers need it today! We do have backups in /srv/archive, don't we?", icon: report}
+  disks:
+    - {name: vdc, size: 50G, kb: 52428800, parts: [{name: vdc1, size: 50G, kb: 52427776, fs: ext4, label: archive, uuid: 7be41c90-5d2f-4e0a-9c37-1a6f80d2e4b1, used: 184320}]}
+  mounts: {vdc1: /srv/archive}
+  remotes:
+    vault:
+      ip: 10.20.4.60
+      files:
+        - {path: /backup/files01, dir: true, owner: learner}
+        - {path: /backup/README, owner: root, content: "This server stands in another building.\nIt accepts new files. It has no connection to the internet.\n", age: 100}
+  files:
+    - {path: /srv/share/contracts/terminal-east.txt, owner: priya, group: analysts, content: "CONTRACT, TERMINAL EAST\nBetween Harbourline Logistics and the port authority\nBerths 4 to 9, from 2026-01-01 to 2031-12-31\nSigned: P. Raman\n", age: 300}
+    - {path: /srv/share/contracts/terminal-north.txt, owner: priya, group: analysts, content: "CONTRACT, TERMINAL NORTH\nBerths 1 to 3, from 2024-01-01 to 2028-12-31\nSigned: P. Raman\n", age: 600}
+    - {path: /usr/local/sbin/backup.sh, owner: root, mode: "644", content: "#!/bin/bash\n# Nightly backup of files01. Started by ops, never finished.\ntoday=$(date +%F)\nlast=$(ls -d /srv/archive/daily/* | tail -1)\n\n# TODO: copy /srv/share/ to /srv/archive/daily/$today, and link unchanged files to $last\n\nlogger -t backup \"backup $today finished\"\n", age: 30}
+  copies:
+    - {from: /srv/share, to: [/srv/archive/daily/2026-11-09, /srv/archive/daily/2026-11-10, /srv/archive/daily/2026-11-11, /srv/archive/daily/2026-11-12, /srv/archive/daily/2026-11-13, /srv/archive/daily/2026-11-14, /srv/archive/daily/2026-11-15, /srv/archive/daily/2026-11-16, /srv/archive/daily/2026-11-17]}
+  removed: [/srv/share/contracts/terminal-east.txt, /srv/archive/daily/2026-11-15/contracts/terminal-east.txt, /srv/archive/daily/2026-11-16/contracts/terminal-east.txt, /srv/archive/daily/2026-11-17/contracts/terminal-east.txt]
+checks:
+  - {id: when, title: "The archive has a folder for every day. Which is the newest one that still has the contract of the east terminal?", type: answer_submitted, prompt: 2026-11-..., accept: ["2026-11-14", "14", "/srv/archive/daily/2026-11-14", "2026-11-14/"], verify: "ls -d /srv/archive/daily/*/contracts/terminal-east.txt | tail -1 | cut -d/ -f5"}
+  - {id: back, title: "Bring it back to `/srv/share/contracts`. It must still belong to priya", type: simulated_state, condition: "has(/srv/share/contracts/terminal-east.txt, /Berths 4 to 9/) && owner(/srv/share/contracts/terminal-east.txt, priya)"}
+  - {id: links, title: "Nine full copies need hardly more space than one. Look at `ls -l` of one `shipments.csv` in the archive: how many names does the file have?", type: answer_submitted, prompt: Number, accept: ["9", nine], verify: "ls -l /srv/archive/daily/2026-11-17/shipments.csv | awk '{print $2}'"}
+  - {id: snap, title: "Make the folder for today, `/srv/archive/daily/2026-11-18`. Link everything that did not change since yesterday", type: simulated_state, condition: "exists(/srv/archive/daily/2026-11-18/shipments.csv) && exists(/srv/archive/daily/2026-11-18/contracts/terminal-east.txt) && rsync-linked"}
+  - {id: keep, title: "Keep only the newest 7 folders, and delete the older ones", type: simulated_state, condition: "gone(/srv/archive/daily/2026-11-09) && gone(/srv/archive/daily/2026-11-10) && gone(/srv/archive/daily/2026-11-11) && exists(/srv/archive/daily/2026-11-12) && exists(/srv/archive/daily/2026-11-17) && exists(/srv/archive/daily/2026-11-18)"}
+  - {id: script, title: "Finish the script `/usr/local/sbin/backup.sh`, make it executable, and run it once as root", type: simulated_state, condition: "has(/usr/local/sbin/backup.sh, /^\\s*rsync .*--link-dest.*\\/srv\\/share\\/?\"? .*\\/srv\\/archive\\/daily\\/\"?\\$\\{?today/m) && journal(/backup.*finished/) && perm(/usr/local/sbin/backup.sh, rwxr-xr-x)"}
+  - {id: cron, title: "Let it run every night at 01:15, as root", type: simulated_state, condition: "crontab(root, /^15 0?1 \\* \\* \\* .*\\/usr\\/local\\/sbin\\/backup\\.sh/m) || has(/etc/cron.d/backup, /^15 0?1 \\* \\* \\* root .*\\/usr\\/local\\/sbin\\/backup\\.sh/m)"}
+  - {id: pack, title: "For the copy outside: pack `/srv/share` into one file, `/srv/archive/share-2026-11-18.tar.gz`", type: simulated_state, condition: "exists(/srv/archive/share-2026-11-18.tar.gz)"}
+  - {id: list, title: "Look into the archive, without unpacking it", type: simulated_state, condition: "typed(/^(sudo )?tar (-?\\w*t\\w*|--list)\\b.*share-2026-11-18/)"}
+  - {id: sum, title: "Write its SHA-256 fingerprint into `/srv/archive/SHA256SUMS`, and check it", type: simulated_state, condition: "has(/srv/archive/SHA256SUMS, /^[0-9a-f]{64}\\s+\\*?\\S*share-2026-11-18\\.tar\\.gz/m) && typed(/sha256sum .*(-c|--check)/)"}
+  - {id: test, title: "Unpack it into `/tmp/restore`, and compare the result with `/srv/share`", type: simulated_state, condition: "(exists(/tmp/restore/share/shipments.csv) || exists(/tmp/restore/srv/share/shipments.csv)) && typed(/^(sudo )?diff .*-\\w*r\\w* .*\\/tmp\\/restore|^(sudo )?diff .*\\/tmp\\/restore.* -\\w*r/)"}
+  - {id: gpg, title: "Encrypt the archive with a passphrase, into your home folder", detail: "`~/share-2026-11-18.tar.gz.gpg`", type: simulated_state, condition: "exists(/home/learner/share-2026-11-18.tar.gz.gpg) && gpg"}
+  - {id: away, title: "Send the encrypted file to the server `vault`, into `/backup/files01`", detail: "Your password there is `shellschool`.", type: simulated_state, condition: "on(vault, exists(/backup/files01/share-2026-11-18.tar.gz.gpg))"}
+  - {id: open, title: "Prove that you can still open it: decrypt it into `/tmp/test.tar.gz`. It must be the same as the original", type: simulated_state, condition: "same(/tmp/test.tar.gz, /srv/archive/share-2026-11-18.tar.gz)"}
+flags: []
+quiz:
+  - {id: q1, prompt: What does the 3-2-1 rule mean?, options: ["3 backups a day, 2 admins, 1 server", "3 copies, on 2 kinds of storage, 1 of them in another place", "3 disks, 2 passwords, 1 key", "3 years, 2 months, 1 day"], correct: 1, explanation: "Fire, theft and ransomware usually hit everything in one place."}
+  - {id: q2, prompt: "Ransomware encrypts /srv/share at midnight. The backup runs at 01:15. What saves you?", options: [Nothing can, "The older versions, as long as the attacker cannot reach them", A faster disk, The checksum], correct: 1, explanation: "Attackers look for backups first (T1490). Keep one copy offline, or on a server that accepts files but never deletes."}
+  - {id: q3, prompt: "You lose at most the work of one day. What is this called?", options: [RTO, "RPO, the recovery point objective", RAID, RAM], correct: 1, explanation: "RPO: how much work may be lost? RTO: how long may the repair take?"}
+  - {id: q4, prompt: Is RAID a backup?, options: ["Yes, there are two disks", "No. It protects against a broken disk, but a deleted file is deleted on both disks", "Yes, if it is large", Only on servers], correct: 1, explanation: "RAID keeps the server running. A backup brings back the past."}

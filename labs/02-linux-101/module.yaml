@@ -4,3 +4,4 @@ title: Linux 101
 tagline: From your first command to finding an intruder in the logs.
 skills: [Terminal, Files, Text processing, Permissions, Processes, Scripting, Networking commands]
 summary: Most of the internet runs on Linux, and most security tools do too. These labs cover the commands you will use every day, and end with a break-in to investigate.
+qc: [20, 18, 18, 14, 9, 8, 5]

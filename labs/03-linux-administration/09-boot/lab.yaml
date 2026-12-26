@@ -1,0 +1,59 @@
+schema_version: 1
+id: 09-boot
+title: Boot, kernel and recovery
+summary: A server does not come up after a restart. Bring it back from emergency mode, then learn to control what the kernel does.
+track: core
+difficulty: advanced
+estimated_minutes: 45
+tags: [linux, boot, grub, kernel, sysctl, recovery]
+objectives: [Bring a server back from emergency mode, Know the steps from power on to login, Set kernel parameters for good, Block a kernel module]
+standards: {mitre_attack: [T1547.006, T1542, T1052.001], nist: [SP 800-123], cis: [Control 4]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true}
+  user: root
+  emergency: true
+  apps: [terminal, editor, files, guide]
+  open: [terminal]
+  banner: "You are in emergency mode. After logging in, type \"journalctl -xb\" to view\nsystem logs, \"systemctl reboot\" to reboot, \"systemctl default\" or \"exit\"\nto boot into default mode.\n\nYou are logged in as root, on the console of files01.\n"
+  notify: {title: "Ticket 2331: files01 does not start", body: "From ops: we restarted it for the new kernel, and now there is only this black screen with 'emergency mode'. You are on the console, as root. Please be quick.", icon: report}
+  disks:
+    - {name: vdc, size: 50G, kb: 52428800, parts: [{name: vdc1, size: 50G, kb: 52427776, fs: ext4, label: archive, uuid: 7be41c90-5d2f-4e0a-9c37-1a6f80d2e4b1, used: 3100400}]}
+  files:
+    - {path: /srv/archive, dir: true, owner: root}
+    - {path: /etc/fstab, owner: root, content: "# <file system> <mount point> <type> <options> <dump> <pass>\n/dev/vda1  /          ext4  defaults  0 1\n/dev/vda15 /boot/efi  vfat  umask=0077 0 1\n/dev/vdb1  /srv       ext4  defaults  0 2\n# added by marcus, 16 November\nUUID=7be41c90-5d2f-4e0a-9c37-1a6f80d2e4b7 /srv/archive ext4 defaults 0 2\n", age: 2}
+    - {path: /boot/vmlinuz-6.8.0-49-generic, owner: root, binary: true, content: "%NOISE21%", age: 0}
+    - {path: /boot/initrd.img-6.8.0-49-generic, owner: root, binary: true, content: "%NOISE22%", age: 0}
+    - {path: /boot/vmlinuz-6.8.0-48-generic, owner: root, binary: true, content: "%NOISE23%", age: 60}
+    - {path: /boot/initrd.img-6.8.0-48-generic, owner: root, binary: true, content: "%NOISE24%", age: 60}
+    - {path: /etc/default/grub, owner: root, content: "# After a change, run: update-grub\nGRUB_DEFAULT=0\nGRUB_TIMEOUT_STYLE=hidden\nGRUB_TIMEOUT=0\nGRUB_CMDLINE_LINUX_DEFAULT=\"quiet splash\"\nGRUB_CMDLINE_LINUX=\"\"\n", age: 220}
+    - {path: /etc/sysctl.conf, owner: root, content: "# Kernel settings. Better: put your own into /etc/sysctl.d/\n#net.ipv4.ip_forward=1\n", age: 220}
+    - {path: /etc/sysctl.d/10-default.conf, owner: root, content: "kernel.kptr_restrict = 1\n", age: 220}
+    - {path: /etc/modprobe.d/blacklist.conf, owner: root, content: "# modules that should not load by themselves\nblacklist pcspkr\n", age: 220}
+  journal:
+    - {ago: 95s, id: systemd, pid: 1, msg: "Timed out waiting for device dev-disk-by\\x2duuid-7be41c90\\x2d5d2f\\x2d4e0a\\x2d9c37\\x2d1a6f80d2e4b7.device.", pri: 3}
+    - {ago: 95s, id: systemd, pid: 1, msg: "Dependency failed for srv-archive.mount - /srv/archive.", pri: 3}
+    - {ago: 95s, id: systemd, pid: 1, msg: "Dependency failed for local-fs.target - Local File Systems.", pri: 3}
+    - {ago: 94s, id: systemd, pid: 1, msg: "Started emergency.service - Emergency Shell."}
+    - {ago: 94s, id: systemd, pid: 1, msg: "Reached target emergency.target - Emergency Mode."}
+checks:
+  - {id: log, title: "Read the log of this start. Which mount point could not be mounted?", type: answer_submitted, prompt: Folder, accept: [/srv/archive], verify: "journalctl -b -p err | grep -o '/srv/[a-z]*' | tail -1"}
+  - {id: dev, title: "The log says that it waited for a disk. But the disk is there. Which partition has the label `archive`?", type: answer_submitted, prompt: Device, accept: [/dev/vdc1, vdc1], verify: "sudo blkid | grep archive | cut -d: -f1"}
+  - {id: fix, title: "Compare its UUID with the one in `/etc/fstab`. Correct the line, and test it", type: simulated_state, condition: "has(/etc/fstab, /^UUID=7be41c90-5d2f-4e0a-9c37-1a6f80d2e4b1\\s+\\/srv\\/archive/m) && mounted(/srv/archive)"}
+  - {id: go, title: "Let the server continue its normal start", type: simulated_state, condition: "boot-again == ok"}
+  - {id: nofail, title: "A missing archive should never stop the whole server again. Add the option for that", type: simulated_state, condition: "has(/etc/fstab, /^UUID=\\S+\\s+\\/srv\\/archive\\s+ext4\\s+\\S*nofail/m)"}
+  - {id: tgt, title: "This server starts a graphical desktop that nobody uses. Let it start in text mode", type: simulated_state, condition: "set-default == multi-user.target"}
+  - {id: blame, title: "Which service takes the longest at the start?", type: answer_submitted, prompt: Service, accept: [harbour-sync, harbour-sync.service], verify: "systemd-analyze blame | head -1 | awk '{print $2}'"}
+  - {id: kern, title: "Which kernel is running?", type: answer_submitted, prompt: Version, accept: [6.8.0-49-generic, "6.8.0-49"], verify: "uname -r"}
+  - {id: old, title: "If the new kernel makes trouble, which older one could you start instead?", detail: "Look into `/boot`.", type: answer_submitted, prompt: Version, accept: [6.8.0-48-generic, "6.8.0-48", vmlinuz-6.8.0-48-generic]}
+  - {id: grub, title: "The boot menu is hidden, so nobody could choose it. Show it for 5 seconds", type: simulated_state, condition: "has(/etc/default/grub, /^GRUB_TIMEOUT=5/m) && has(/etc/default/grub, /^GRUB_TIMEOUT_STYLE=menu/m) && has(/boot/grub/grub.cfg, /timeout=5/)"}
+  - {id: ctl, title: "Tell the kernel to ignore redirects from the network, now and after every restart", detail: "`net.ipv4.conf.all.accept_redirects`", type: simulated_state, condition: "ctl(net.ipv4.conf.all.accept_redirects, 0) && (has(/etc/sysctl.d/60-harbour.conf, /accept_redirects\\s*=\\s*0/) || has(/etc/sysctl.conf, /^\\s*net\\.ipv4\\.conf\\.all\\.accept_redirects\\s*=\\s*0/m))"}
+  - {id: usb, title: "Nobody should copy data to a USB stick here. Unload the module `usb_storage`, and block it", type: simulated_state, condition: "nomod(usb_storage) && has(/etc/modprobe.d/no-usb.conf, /^\\s*install\\s+usb_storage\\s+\\/(usr\\/)?bin\\/(false|true)/m)"}
+  - {id: proof, title: "Prove it: try to load the module", type: simulated_state, condition: "mod-blocked == usb_storage"}
+flags: []
+quiz:
+  - {id: q1, prompt: What does the boot loader GRUB do?, options: [It starts services, "It loads the kernel and the initramfs into memory", It checks the disks, It shows the login], correct: 1, explanation: "First the firmware, then GRUB, then the kernel, then systemd."}
+  - {id: q2, prompt: Why is the initramfs needed?, options: [For the colours, "It holds the drivers that the kernel needs to reach the real disk", It stores passwords, It is a backup], correct: 1, explanation: "It is a tiny system in memory. When the disk is found, it steps aside."}
+  - {id: q3, prompt: "You type `sysctl -w name=1`. How long does it last?", options: [For ever, "Until the next restart", One hour, Until you log out], correct: 1, explanation: "For good, write it into a file in `/etc/sysctl.d`."}
+  - {id: q4, prompt: Somebody can stand in front of your server. What can they do with the boot menu?, options: [Nothing, "Start a root shell without a password, if the menu is not protected and the disk is not encrypted", Only read the time, Only switch it off], correct: 1, explanation: "That is why servers stand in locked rooms, and why disks should be encrypted."}

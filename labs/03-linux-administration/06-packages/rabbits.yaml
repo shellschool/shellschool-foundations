@@ -1,0 +1,26 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: leftpad
+  title: "Eleven lines that broke the web"
+  story: "You looked at what depends on what. In 2016, a programmer deleted his tiny package left-pad, eleven lines that add spaces to a text. Thousands of projects needed it without knowing, and suddenly nobody could build them."
+  clue: "Ask which packages need another package, or what a package needs."
+  when: "typed(/^apt(-cache)? r?depends /)"
+  try: ["apt-cache depends nginx"]
+  link: ["The left-pad story", "https://en.wikipedia.org/wiki/Npm_left-pad_incident"]
+
+- id: supercow
+  title: "This apt has super cow powers"
+  story: "On a real Debian or Ubuntu computer, `apt moo` draws a cow. It has been hidden in there for more than twenty years. Ours can only applaud you for knowing it. Moo."
+  clue: "Say to `apt` what a cow would say."
+  when: "tried(/\\bapt(-get)? moo\\b/)"
+  try: ["apt moo"]
+  link: ["Easter eggs in software", "https://en.wikipedia.org/wiki/Easter_egg_(media)"]
+
+- id: debian
+  title: "Named after a love story"
+  story: "The files are called .deb because of Debian. Ian Murdock started it in 1993, and put his girlfriend's name in front of his own: Deb and Ian. All the versions are named after toys from a famous film."
+  clue: "Look at one single package file format: ask `file` or `man` about deb, or list a `*.deb`."
+  when: "tried(/\\.deb\\b|\\b(man|whatis|apropos) deb\\b/)"
+  try: ["man deb"]
+  link: ["Debian", "https://en.wikipedia.org/wiki/Debian"]

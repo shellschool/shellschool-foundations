@@ -289,7 +289,7 @@ export class Shell {
     this.frames.push({ kind, user: this.user, cwd: this.cwd, vars: { ...this.vars }, host: this.host, vfs: this.vfs, procs: this.procs, exported: new Set(this.exported) });
     change();
   }
-  popFrame() { const f = this.frames.pop(); if (!f) return null; Object.assign(this, { user: f.user, cwd: f.cwd, vars: f.vars, host: f.host, vfs: f.vfs, procs: f.procs, exported: f.exported }); return f; }
+  popFrame() { const f = this.frames.pop(); if (!f) return null; if (f.net) this.net = f.net; if (f.users) this.users = f.users; if (f.sudoUntil !== undefined) this.sudoUntil = f.sudoUntil; f.undo?.forEach((x) => x()); Object.assign(this, { user: f.user, cwd: f.cwd, vars: f.vars, host: f.host, vfs: f.vfs, procs: f.procs, exported: f.exported }); return f; }
   prompt() {
     const home = this.user.home; const d = this.cwd === home ? '~' : this.cwd.startsWith(home + '/') ? '~' + this.cwd.slice(home.length) : this.cwd;
     return { user: this.user.name, host: this.host, dir: d, sym: this.user.name === 'root' ? '#' : '$' };

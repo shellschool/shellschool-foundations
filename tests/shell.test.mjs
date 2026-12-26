@@ -1,12 +1,12 @@
 import { Shell, Incomplete, SyntaxErr, complete } from '../src/core/shell.js';
 import { cmds, withHelp } from '../src/core/commands.js';
 import '../src/core/commands-text.js'; import '../src/core/commands-sys.js';
-import { buildLinux } from '../src/core/world-linux.js';
+import { buildLinux, linuxFor } from '../src/core/world-linux.js';
 withHelp();
 export function make(opt) {
-  const w = buildLinux(opt); let out = ''; const answers = [];
-  const sh = new Shell({ ...w, user: 'learner', cmds, missing: opt?.missing ?? [] });
-  sh.term = { cols: 80, write: (s) => { out += s; }, clear() { out = ''; }, ask: async (p) => { out += p; return answers.shift() ?? ''; }, pager: async (t) => { out += t; } };
+  const w = opt?.desktop ? linuxFor(opt.desktop) : buildLinux(opt); let out = ''; const answers = [];
+  const sh = new Shell({ ...w, user: 'learner', cmds, missing: [...(opt?.missing ?? []), ...(w.missing ?? [])] });
+  sh.term = { cols: 80, write: (s) => { out += s; }, clear() { out = ''; }, ask: async (p) => { out += p; return answers.shift() ?? ''; }, nano: async (path, _l, c) => { const f = answers.shift(); if (f !== undefined) c.vfs.write(path, typeof f === 'function' ? f(c.vfs.tryGet(path)?.data ?? '') : f, c.who); }, pager: async (t) => { out += t; } };
   const run = async (line, ...ans) => { answers.push(...ans); out = ''; try { await sh.run(line); } catch (e) { if (e instanceof SyntaxErr) out += 'bash: ' + e.message + '\n'; else if (e instanceof Incomplete) out += '<more>'; else throw e; } return out.replace(/\x1b\[[\d;]*m/g, ''); };
   return { sh, run, w };
 }

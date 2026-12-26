@@ -1,5 +1,5 @@
 // The manual: one source for `man`, `--help`, the Command Guide app and the reference page.
-export const CATS = ['Getting around', 'Files and folders', 'Reading files', 'Editing', 'Searching', 'Text processing', 'Permissions and users', 'Processes and jobs', 'Shell and scripting', 'Archives', 'Packages', 'Network', 'System info', 'Help'];
+export const CATS = ['Getting around', 'Files and folders', 'Reading files', 'Editing', 'Searching', 'Text processing', 'Permissions and users', 'Processes and jobs', 'Shell and scripting', 'Archives', 'Packages', 'Network', 'Services and logs', 'Accounts and access', 'Remote access', 'Disks', 'System info', 'Help'];
 const D = String.raw`
 #Getting around
 pwd|print the folder you are in|pwd||pwd~Where am I?
@@ -83,7 +83,7 @@ who|show who is logged in|who||who~Users and where they came from
 w|show who is logged in and what they are doing|w||w~More detail than who
 last|show recent logins|last||last~Useful in an investigation
 #Processes and jobs
-ps|list processes|ps [option]...|aux~every process, with CPU and memory;-ef~every process, with its parent (PPID);-u USER~only one user;--sort=-%cpu~busiest first|ps aux~Everything that is running;ps aux --sort=-%cpu | head -5~The busiest five;ps -ef | grep ssh~Find one by name
+ps|list processes|ps [option]...|aux~every process, with CPU and memory;-ef~every process, with its parent (PPID);-u USER~only one user;-p PID~only this process;-C NAME~only programs with this name;-eo COLUMNS~choose the columns: pid, user, comm, %cpu, rss, stat;--sort=-%cpu~busiest first|ps aux~Everything that is running;ps aux --sort=-%cpu | head -5~The busiest five;ps -ef | grep ssh~Find one by name
 pstree|show processes as a tree|pstree [option]|-p~show process IDs|pstree -p~Who started what
 top|watch processes live|top|q~quit;M~sort by memory;P~sort by CPU;k~kill a process|top~Press q to leave
 kill|send a signal to a process|kill [-signal] pid...|-15~TERM: please stop. This is the default;-9~KILL: stop now, no clean-up;-l~list the signals|kill 4120~Ask politely first;kill -9 4120~Only if that fails;kill %1~Kill background job 1
@@ -101,6 +101,10 @@ sleep|wait|sleep number[smhd]||sleep 5~Five seconds;sleep 300 &~A harmless backg
 time|measure how long a command takes|time command||time find / -name '*.conf'~Real time and CPU time
 timeout|stop a command after a time limit|timeout duration command||timeout 5 ping web01~Give up after 5 seconds
 watch|run a command again and again|watch [-n N] command|-n N~every N seconds|watch -n 1 date~Ctrl+C to stop
+ionice|decide who may use the disk first|ionice [option]... [command]|-c 3~the class idle, only when nobody else needs the disk;-c 2~normal;-p PID~a running program|sudo ionice -c 3 -p 4711~A quiet backup;ionice -c 3 ./copy.sh~Start it politely
+strace|show what a program asks the kernel|strace [option]... command|-p PID~a program that is already running;-f~also programs that it starts;-e trace=file~only about files|sudo strace -p 4711~Why does it hang? Stop with Ctrl+C;strace cat notes.txt~Which files does it open?
+ulimit|show or set limits of this shell|ulimit [option] [number]|-a~all limits;-n~number of open files|ulimit -a~All of them;ulimit -n 4096~Allow more open files
+nproc|print the number of processor cores|nproc||nproc~Compare it with the load average
 #Shell and scripting
 echo|print text|echo [option]... [text]...|-n~no new line at the end;-e~understand \n and \t|echo "Hello, $USER"~Double quotes expand variables;echo '$USER'~Single quotes do not
 printf|print text in an exact format|printf format [value]...|%s~text;%d~whole number;%-10s~pad to 10 columns|printf '%-10s %5d\n' logs 42~Neat columns
@@ -132,6 +136,8 @@ unzip|unpack a .zip file|unzip [option]... archive|-l~only list;-d DIR~unpack in
 #Packages
 apt|install and manage software on Debian and Ubuntu|apt command [package]...|update~refresh the list of packages;search WORD~look for a package;show NAME~details;install NAME~install it;remove NAME~remove it;list --installed~what is installed;upgrade~upgrade everything|sudo apt update~Always first;sudo apt install tree~Then install
 dpkg|the lower-level package tool under apt|dpkg option...|-l~list installed packages;-S FILE~which package owns FILE|dpkg -S /usr/bin/tree~Where did this come from?
+apt-cache|ask about packages, without changing anything|apt-cache [action] [package]|policy NAME~which versions exist, and from where;depends NAME~what it needs;rdepends NAME~who needs it;search WORD~find packages|apt-cache policy nginx~Installed and newest version
+apt-mark|hold packages back from updates|apt-mark [action] [package]|hold NAME~never update it;unhold NAME~update it again;showhold~list them;auto NAME~may be removed when nobody needs it;manual NAME~you want it yourself|sudo apt-mark hold postgresql-16~Keep this version
 #Network
 ip|show addresses, routes and links|ip object|addr~addresses, short form: ip a;route~routes, short form: ip r;link~network cards;-br~brief output|ip a~What is my address?;ip r~Where is the gateway?
 ping|check that a host answers|ping [option]... host|-c N~stop after N packets|ping -c 4 files01~Four packets, then statistics
@@ -144,6 +150,79 @@ nslookup|DNS lookup, also found on Windows|nslookup name||nslookup files01.harbo
 traceroute|show the path to a host|traceroute host||traceroute files01~Each hop on the way
 ssh|open a shell on another computer|ssh [option]... [user@]host [command]|-p PORT~another port;-i KEY~use this private key|ssh learner@backup01~Log in. Type exit to come back;ssh learner@backup01 uptime~Run one command
 scp|copy files over ssh|scp [option]... source destination|-r~copy folders;-P PORT~another port|scp notes.txt learner@backup01:~To the other computer;scp learner@backup01:notes.txt .~And back
+netplan|network settings that survive a restart|netplan [action]|apply~use the files in /etc/netplan;try~use them, and go back if you do not confirm;generate~only check them;get~show the settings|sudo netplan try~The safe way, for servers far away;sudo netplan apply~Use the settings
+resolvectl|show and test DNS settings|resolvectl [action]|status~which DNS servers are used;query NAME~ask for an address;flush-caches~forget old answers|resolvectl~Which DNS server do I use?;resolvectl query web01~Test one name
+ufw|a simple firewall|ufw [action]|enable~switch it on;disable~switch it off;status verbose~show the rules;status numbered~with numbers, for deleting;allow PORT~let connections in;deny PORT~forbid them;limit PORT~block addresses that try too often;delete RULE~remove a rule|sudo ufw allow ssh~Always first!;sudo ufw enable~Then switch it on;sudo ufw allow from 10.20.4.60 to any port 3306~Only for one address
+telnet|connect without encryption|telnet host [port]||telnet web01 80~Is this port open? Never log in with it
+#Services and logs
+systemctl|start, stop and inspect services|systemctl [option]... command [unit]...|--now~with enable or disable, also start or stop it;--failed~list units that failed;--type=service~only services;--no-pager~print everything at once|systemctl status nginx~Is it running? What did it say last?;systemctl restart nginx~Stop and start;systemctl enable --now nginx~Start now and at every boot;systemctl --failed~What is broken?;systemctl daemon-reload~Read changed unit files again
+service|the older way to control a service|service name command||service nginx status~Same as systemctl status nginx
+systemd-analyze|check unit files, timers and start-up time|systemd-analyze command [argument]||systemd-analyze verify /etc/systemd/system/app.service~Find mistakes in a unit file;systemd-analyze calendar "Mon 08:00"~When will this timer run?;systemd-analyze blame~What slows down the boot?
+journalctl|read the system journal|journalctl [option]...|-u UNIT~only this service;-p LEVEL~only this level and worse, like err or warning;-n N~the newest N lines;-f~follow new lines;-b~since the last boot, -b -1 is the boot before;-k~only the kernel;-g WORD~only lines that match;-o FORMAT~short-iso, json, cat;-r~newest first;-x~add explanations;--since TEXT~from this time;--until TEXT~up to this time;--disk-usage~how big is the journal?;--vacuum-size=SIZE~delete old entries;--list-boots~every start of this computer|journalctl -u ssh -n 20~The last 20 lines from ssh;journalctl -p err --since today~Errors since midnight;journalctl -u nginx -f~Watch it live;journalctl -b -1 -n 30~The last words before the restart
+logger|write a line into the log|logger [option]... message|-t TAG~the name in front of the message;-p FACILITY.LEVEL~like user.err or local3.info|logger -t backup "finished"~A script can leave a note
+logrotate|move full log files out of the way|logrotate [option] config|-d~only say what would happen;-f~do it now;-v~explain every step|logrotate -d /etc/logrotate.d/nginx~Test a rule safely
+dmesg|show messages from the kernel|dmesg [option]|-T~readable times;-l LEVEL~only these levels, like err,warn|sudo dmesg -T~Disks, network cards, memory problems
+crontab|edit your scheduled jobs|crontab [option]|-e~edit;-l~list;-r~remove all of them;-u USER~somebody else, as root|crontab -e~Open your schedule in an editor;crontab -l~What have I planned?
+run-parts|run every script in a folder|run-parts [option] folder|--test~only list what would run|run-parts --test /etc/cron.daily~Which daily scripts really run?
+at|run something once, later|at time|-f FILE~take the commands from a file;-l~list, like atq;-d N~remove, like atrm|echo "sync.sh" | at 22:00~Tonight at ten;at now + 5 minutes~Type the commands, then Ctrl+D
+atq|list the jobs waiting in at|atq||atq~What is planned?
+atrm|remove a job from at|atrm number||atrm 7~Forget job 7
+timedatectl|show and set the time zone and clock|timedatectl [command]||timedatectl~Is the clock synchronised?;sudo timedatectl set-timezone Asia/Kolkata~Change the time zone
+hostnamectl|show and set the name of the computer|hostnamectl [command]||hostnamectl~Name, system and kernel
+nginx|web server, and a checker for its own configuration|nginx [option]|-t~test the configuration;-v~show the version|sudo nginx -t~Always run this before a reload
+auditctl|control the audit rules of the kernel|auditctl [option]...|-l~list the rules;-w PATH~watch a file;-p wa~writing and changes of attributes;-k NAME~a name for searching;-D~delete all rules|sudo auditctl -l~What is watched?;sudo auditctl -w /etc/passwd -p wa -k accounts~Until the next restart
+augenrules|load the audit rules from the files|augenrules [option]|--load~read /etc/audit/rules.d|sudo augenrules --load~After you changed a file there
+ausearch|search the audit log|ausearch [option]...|-k NAME~by the name of the rule;-f PATH~by file;-i~names instead of numbers|sudo ausearch -k accounts -i~Who changed the accounts?
+#Accounts and access
+useradd|create an account|useradd [option]... name|-m~create the home folder;-s SHELL~login shell;-G GROUPS~extra groups;-r~a system account for a service;-e DATE~stops working on this day;-c TEXT~full name|useradd -m -s /bin/bash -G analysts mira~A normal account;useradd -r -s /usr/sbin/nologin svc-app~For a service, nobody can log in
+adduser|create an account and ask for the details|adduser name [group]||adduser mira~Asks for a password and a name;adduser mira analysts~Add mira to a group
+usermod|change an account|usermod [option]... name|-aG GROUPS~add to groups and keep the others;-L~lock the password;-U~unlock it;-s SHELL~change the shell;-e DATE~account ends on this day|usermod -aG sudo mira~The -a matters: without it, all other groups are lost;usermod -L marcus~Lock the password
+userdel|delete an account|userdel [option] name|-r~also delete the home folder|userdel -r tempuser~Account and files
+groupadd|create a group|groupadd name||groupadd project~A new team
+groupdel|delete a group|groupdel name||groupdel project~The files keep the number
+gpasswd|add or remove group members|gpasswd option group|-a USER~add;-d USER~remove|gpasswd -d marcus sudo~Take marcus out of sudo
+chage|control when passwords and accounts expire|chage [option]... name|-l~show;-E DATE~account ends;-M DAYS~password lasts this long;-d 0~must choose a new password at the next login|chage -l mira~What applies to mira?
+chpasswd|set many passwords at once|chpasswd||echo "mira:New-Pass-42" | chpasswd~From a script
+getent|look something up in a system list|getent list [name]||getent passwd mira~One account;getent group analysts~Who is in the group?
+visudo|edit the sudo rules safely|visudo [option]|-c~check only;-f FILE~another file, like one in /etc/sudoers.d|visudo -f /etc/sudoers.d/mira~Checks the rules before it saves;visudo -c~Are all files correct?
+setfacl|give one more person access to a file|setfacl option file|-m u:NAME:rw~add a person;-m g:NAME:r~add a group;-x u:NAME~remove;-b~remove all extras;-R~all files inside|setfacl -m u:priya:r report.txt~priya may read it, nothing else changes
+getfacl|show the extra permissions of a file|getfacl file||getfacl report.txt~Look for this when ls shows a +
+fail2ban-client|block addresses that guess passwords|fail2ban-client [action]|status~which jails are active;status sshd~who is blocked;set sshd unbanip ADDRESS~let somebody in again;set sshd banip ADDRESS~block an address;reload~read the settings again|sudo fail2ban-client status sshd~The list of blocked addresses
+lynis|check how safe a computer is|lynis audit system|--quick~do not wait for a key|sudo lynis audit system~Look for the hardening index at the end
+gpg|encrypt and decrypt files|gpg [option]... [file]|-c~encrypt with a passphrase;-d~decrypt;-o FILE~where the result goes|gpg -c backup.tar.gz~Makes backup.tar.gz.gpg;gpg -o backup.tar.gz -d backup.tar.gz.gpg~Open it again
+#Remote access
+ssh-keygen|make and manage SSH keys|ssh-keygen [option]...|-t TYPE~ed25519 is a good choice;-C TEXT~a comment;-f FILE~where to save it;-p~change the passphrase;-l~show the fingerprint;-R HOST~forget the key of a server|ssh-keygen -t ed25519~A new key pair;ssh-keygen -lf ~/.ssh/id_ed25519.pub~The short fingerprint;ssh-keygen -R web01~After a server was reinstalled
+ssh-copy-id|put your public key on a server|ssh-copy-id [-i key] user@host||ssh-copy-id learner@web01~After this, the key opens the door
+ssh-agent|keep unlocked keys in memory|ssh-agent||eval "$(ssh-agent)"~Start it in this shell
+ssh-add|give a key to the agent|ssh-add [option] [key]|-l~list;-D~forget all|ssh-add~Type the passphrase once
+ssh-keyscan|fetch the public key of a server|ssh-keyscan host||ssh-keyscan web01~Compare it with what the admin told you
+sshd|the SSH server, and a checker for its configuration|sshd option|-t~test the configuration;-T~print the settings that really apply|sudo sshd -t~Always before a restart;sudo sshd -T | grep password~What is really in force?
+rsync|copy only what changed|rsync [option]... source target|-a~keep permissions, times and folders;-v~say what is copied;-z~compress on the way;-n~only show what would happen;--delete~remove files that are gone at the source;--exclude=NAME~skip these;-e "ssh -p 2222"~use other ssh settings|rsync -av --delete /srv/share/ learner@backup01:share/~An exact copy;rsync -avn a/ b/~Test first
+#Disks
+mount|connect a disk to a folder|mount [option] device folder|-a~everything in /etc/fstab|sudo mount /dev/vdc1 /data~Now it is there;sudo mount -a~Test your fstab before you restart
+umount|disconnect a disk|umount folder||sudo umount /data~Leave the folder first
+findmnt|show what is mounted where|findmnt [option] [folder]|--verify~check /etc/fstab|findmnt /srv~Which disk is this?;findmnt --verify~Find mistakes in fstab
+fdisk|create partitions|fdisk [option] device|-l~only list|sudo fdisk -l~All disks;sudo fdisk /dev/vdc~g, n, Enter, Enter, Enter, w
+mkfs.ext4|create a file system. Everything on it is lost|mkfs.ext4 [option] device|-L NAME~a label|sudo mkfs.ext4 -L data /dev/vdc1~Ready to mount
+blkid|show the UUID of every file system|blkid [device]||sudo blkid /dev/vdc1~Use the UUID in fstab
+truncate|cut a file to a size|truncate -s size file|-s SIZE~the new size, 0 empties it|sudo truncate -s 0 /var/log/debug.log~Empty a log that is still in use
+lsof|show open files|lsof [option] [path]|-i :PORT~who uses this port?;+L1~deleted, but still open|sudo lsof -i :80~Who is on port 80?;sudo lsof +L1~Where did my disk space go?
+fuser|show which process uses a file|fuser file||fuser /var/log/app.log~Prints the PID
+swapon|show swap space|swapon --show||swapon --show~Is there any?
+pvcreate|prepare a disk for LVM|pvcreate device||sudo pvcreate /dev/vdc~The first of three steps
+pvs|list the disks that LVM uses|pvs||sudo pvs~Disks, their group and free space
+vgcreate|make a group of disks|vgcreate name device...||sudo vgcreate data /dev/vdc~One storage pool
+vgextend|add a disk to a group|vgextend name device||sudo vgextend data /dev/vdd~More space for the group
+vgs|list the groups of LVM|vgs||sudo vgs~VFree is what you can still give away
+lvcreate|make a logical volume|lvcreate [option]... group|-n NAME~its name;-L 10G~its size;-l 100%FREE~everything that is left|sudo lvcreate -n photos -L 20G data~A volume of 20 GB
+lvextend|make a logical volume larger|lvextend [option]... volume|-L +10G~10 GB more;-l +100%FREE~everything that is left;-r~also make the file system larger|sudo lvextend -r -L +10G /dev/data/photos~While it is in use
+lvs|list logical volumes|lvs||sudo lvs~Names and sizes
+lvremove|delete a logical volume|lvremove volume||sudo lvremove /dev/data/old~The data is gone
+resize2fs|make an ext4 file system as large as its disk|resize2fs device||sudo resize2fs /dev/data/photos~After lvextend without -r
+fallocate|make a file of a certain size at once|fallocate -l size file|-l SIZE~for example 2G|sudo fallocate -l 2G /swapfile~Space for swap
+mkswap|prepare a file or disk as swap space|mkswap file||sudo mkswap /swapfile~Then swapon
+swapoff|stop using swap space|swapoff file|-a~all of it|sudo swapoff /swapfile~Then you can delete the file
+fsck|check and repair a file system|fsck [option]... device|-n~only look;-y~repair everything|sudo fsck -n /dev/vdc1~Only when it is not mounted
 #System info
 uname|show the kernel and system|uname [option]|-a~everything;-r~kernel version|uname -a~Which system is this?
 hostname|show the name of this computer|hostname [option]|-I~show its IP addresses|hostname~Which machine am I on?
@@ -155,6 +234,14 @@ du|show how much space files use|du [option]... [file]...|-s~only the total;-h~s
 free|show memory use|free [option]|-h~sizes like 3.8Gi|free -h~Look at the available column
 lsblk|list disks and partitions|lsblk||lsblk~Disks and where they are mounted
 lscpu|describe the processor|lscpu||lscpu~Cores, threads and caches
+vmstat|show CPU, memory and disk on one line|vmstat [seconds] [times]||vmstat 1 5~Five lines, one each second. wa means waiting for disks
+iostat|show how busy the disks are|iostat [option]|-x~more columns, like %util|iostat -x~Close to 100 in %util means busy
+iotop|show which program reads and writes|iotop [option]...|-o~only active programs;-b~as text;-n1~only one time|sudo iotop -bon1~Who writes so much?
+sysctl|show and change settings of the kernel|sysctl [option]... [name[=value]]|-a~all of them;-w~change one, until the restart;--system~read all files in /etc/sysctl.d;-p~read /etc/sysctl.conf|sysctl net.ipv4.ip_forward~Show one;sudo sysctl -w net.ipv4.ip_forward=0~Change it now
+lsmod|list the loaded kernel modules|lsmod||lsmod | grep usb~Is this driver loaded?
+modprobe|load or unload a kernel module|modprobe [option] name|-r~unload it|sudo modprobe -r usb_storage~No more USB sticks
+modinfo|describe a kernel module|modinfo name||modinfo usb_storage~What is it, and where is the file?
+update-grub|write the boot menu again|update-grub||sudo update-grub~After a change in /etc/default/grub
 #Help
 man|read the manual|man [option] page|-k WORD~search all the descriptions|man ls~q to quit, / to search;man -k password~Which commands deal with passwords?
 apropos|search the manual descriptions|apropos word||apropos copy~Same as man -k
@@ -170,7 +257,7 @@ for (const raw of D.trim().split('\n')) {
   const parts = raw.split('|'); const [name, sum, syn] = parts; let rest = parts.slice(3).join('|');
   const cut = findCut(rest); const o = rest.slice(0, cut), e = rest.slice(cut + 1);
   const pairs = (s) => (s ? s.split(/(?<=~[^;]*);(?=[^;]*~)/).map((x) => { const i = x.startsWith('~~') ? 1 : x.indexOf('~', x[0] === '~' ? 1 : 0); return [x.slice(0, i), x.slice(i + 1)]; }) : []);
-  MAN[name] = { cat, sum, syn, opts: pairs(o), ex: pairs(e), sec: ['apt', 'dpkg', 'ip', 'ss', 'ping', 'sudo', 'updatedb', 'traceroute'].includes(name) ? 8 : 1 };
+  MAN[name] = { cat, sum, syn, opts: pairs(o), ex: pairs(e), sec: ['apt', 'dpkg', 'ip', 'ss', 'ping', 'sudo', 'updatedb', 'traceroute', 'logrotate', 'dmesg', 'run-parts', 'useradd', 'adduser', 'usermod', 'userdel', 'groupadd', 'groupdel', 'chpasswd', 'visudo', 'sshd', 'mount', 'umount', 'findmnt', 'fdisk', 'mkfs.ext4', 'blkid', 'lsof', 'swapon', 'nginx', 'service', 'netplan', 'ufw', 'auditctl', 'augenrules', 'ausearch', 'pvcreate', 'pvs', 'vgcreate', 'vgextend', 'vgs', 'lvcreate', 'lvextend', 'lvs', 'lvremove', 'resize2fs', 'mkswap', 'swapoff', 'fsck', 'vmstat', 'iotop', 'sysctl', 'lsmod', 'modprobe', 'modinfo', 'update-grub', 'lynis', 'apt-cache', 'apt-mark'].includes(name) ? 8 : 1 };
 }
 // The options field ends at the first | that is not inside an option description such as "+ ? | ( )".
 function findCut(s) { for (let i = 0; i < s.length; i++) if (s[i] === '|' && !(s[i - 1] === ' ' && s[i + 1] === ' ')) return i; return s.length; }

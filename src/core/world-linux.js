@@ -4,6 +4,9 @@ import { Procs } from './procs.js';
 import { installBinaries, ELF } from './commands-sys.js';
 import { strftime } from './commands.js';
 import { BUILTINS } from './shell.js';
+import './commands-remote.js';
+import './commands-ops.js';
+import { attach, setup } from './services.js';
 
 export const NOW = Date.UTC(2026, 10, 18, 9, 14, 6); // the lab clock starts here
 export function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6d2b79f5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -71,8 +74,8 @@ alias la='ls -A'
 alias l='ls -CF'
 `;
 
-export function buildLinux({ host = 'files01', ip = '10.20.4.17', missing = [], compromised = false } = {}) {
-  const t0 = performance.now(); const now = () => NOW + (performance.now() - t0); const vfs = new VFS({ now }); const users = linuxUsers();
+export function buildLinux({ host = 'files01', ip = '10.20.4.17', missing = [], compromised = false, admin = false, clock, remotes } = {}) {
+  const t0 = performance.now(); const off = clock ?? { t: 0, t0 }; const now = () => NOW + (performance.now() - off.t0) + off.t; const vfs = new VFS({ now }); const users = linuxUsers();
   const day = (d, h = 10, m = 12) => Math.min(NOW - 54e4, NOW - d * 864e5 + (h - 9) * 36e5 + (m - 14) * 6e4); const P = (path, data, o = {}) => vfs.put(path, { data, mtime: o.mtime ?? day(o.d ?? 40), ...o }); const dir = (path, o = {}) => vfs.put(path, { type: 'd', mtime: day(o.d ?? 60), ...o });
   for (const d of ['/usr', '/usr/bin', '/usr/sbin', '/usr/lib', '/usr/local', '/usr/local/bin', '/usr/share', '/usr/share/doc', '/usr/share/man', '/etc', '/home', '/opt', '/srv', '/mnt', '/media', '/boot', '/dev', '/proc', '/sys', '/run', '/var', '/var/log', '/var/lib', '/var/cache', '/var/spool', '/var/spool/cron', '/var/backups', '/var/www']) dir(d);
   dir('/tmp', { mode: 0o1777, d: 0 }); dir('/var/tmp', { mode: 0o1777 }); dir('/root', { mode: 0o700 }); vfs.put('/bin', { type: 'l', target: 'usr/bin', mtime: day(60) }); vfs.put('/sbin', { type: 'l', target: 'usr/sbin', mtime: day(60) }); vfs.put('/lib', { type: 'l', target: 'usr/lib', mtime: day(60) });
@@ -103,5 +106,12 @@ export function buildLinux({ host = 'files01', ip = '10.20.4.17', missing = [], 
     const v2 = new VFS({ now }); for (const d of ['/usr', '/etc', '/home', '/tmp', '/var', '/backups']) v2.put(d, { type: 'd', mtime: day(90) }); installBinaries(v2, [], BUILTINS); v2.put('/home/learner', { type: 'd', owner: 'learner', mode: 0o750, mtime: day(3) }); v2.put('/home/learner/readme.txt', { data: 'backup01 keeps nightly copies of every server.\nThis week\'s set is in /backups.\n', owner: 'learner', mtime: day(3) }); v2.put('/etc/hostname', { data: 'backup01\n' }); v2.put('/etc/passwd', { data: vfs.get('/etc/passwd').data }); for (let i = 1; i <= 5; i++) v2.put(`/backups/files01-2026-11-${12 + i}.tar.gz`, { data: '\x1f\x8b\x08\0' + noise(2000 + i * 77, 40 + i), bin: true, mtime: day(6 - i, 3, 0) }); v2.put('/backups/SHA256SUMS', { data: 'see the weekly report\n', mtime: day(1, 3, 5) });
     net.remote = { 'backup01.harbourline.lab': { host: 'backup01', vfs: v2, users: { learner: users.learner }, fingerprint: 'SHA256:Qm8rT1vYwH3kLzXcN5bJfUe7dPaSgR2iOoV9tMnWlEs' }, backup01: { host: 'backup01', vfs: v2, users: { learner: users.learner }, fingerprint: 'SHA256:Qm8rT1vYwH3kLzXcN5bJfUe7dPaSgR2iOoV9tMnWlEs' } };
   }
-  return { vfs, users, procs, net, now, host };
+  const w = { vfs, users, procs, net, now, host, skip: (ms) => { off.t += ms; } }; attach(w, { admin }); const fp = (h) => 'SHA256:' + btoa(h + 'harbourline-host-key-0123456789').replace(/[=+/]/g, 'x').slice(0, 43); net.self = { host, vfs, users, procs, net, sys: w.sys, fingerprint: fp(host) };
+  for (const [h, d] of Object.entries(remotes ?? {})) { const r = linuxFor({ ...d, world: { admin: true, ...d.world, host: h, ip: d.ip, clock: off } }); const R = { host: h, vfs: r.vfs, users: r.users, procs: r.procs, net: r.net, sys: r.sys, via: d.via, fingerprint: fp(h), hostkey: d.hostkey, ready: r.ready }; r.net.self = R; net.remote[h] = R; net.remote[h + '.harbourline.lab'] = R; net.dns[h] = net.dns[h + '.harbourline.lab'] = d.ip; net.up.push(d.ip); }
+  return w;
+}
+export function linuxFor(d) { // one lab machine, from the desktop part of lab.yaml
+  const w = buildLinux({ ...(d.world ?? {}), remotes: d.remotes }); const user = d.user ?? 'learner'; for (const [n, u] of Object.entries(d.users ?? {})) if (u && !w.users[n]) w.users[n] = { ...u, groups: [n], group: n, home: u.home ?? '/home/' + n };
+  for (const f of d.files ?? []) if (f.link) w.vfs.put(f.path, { type: 'l', target: f.link, owner: f.owner ?? user }); else w.vfs.put(f.path, { type: f.dir ? 'd' : 'f', bin: f.binary || undefined, data: f.b64 ? atob(f.b64) : (f.binary ? f.content.replace(/%NOISE(\d*)%/g, (_, n) => noise(300, +n || 1)) : f.content ?? ''), owner: f.owner ?? user, group: f.group, mode: f.mode ? parseInt(f.mode, 8) : undefined, mtime: w.now() - (f.age ?? 1) * 864e5 });
+  for (const p of d.procs ?? []) w.procs.add(p); if (d.conns) w.net.conns = d.conns; for (const n of Object.keys(d.users ?? {})) if (d.users[n] && !d.users[n].keep) { const g = w.users[n]; if (g && g.uid === d.users[n].uid && !w.users._groups[n]) delete w.users[n]; } setup(w, d); w.missing = w.missing2; return w;
 }

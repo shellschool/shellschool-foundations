@@ -1,0 +1,56 @@
+schema_version: 1
+id: 05-ssh
+title: SSH, keys and locked doors
+summary: Replace passwords with keys, reach servers that are hidden behind others, and close the doors that attackers try first.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [linux, ssh, keys, tunnels, hardening]
+objectives: [Log in with keys and an agent, React to a changed host key, Use a jump host and a tunnel, Harden an SSH server and prove it]
+standards: {mitre_attack: [T1021.004, T1098.004, T1110, T1552.004, T1572], nist: [NISTIR 7966]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: admin01, ip: 10.20.4.9}
+  apps: [terminal, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From: ops", body: "admin01 is your base from now on. Please stop typing passwords into servers. Your password on all of them is still shellschool.", icon: report}
+  files:
+    - {path: /home/learner/.ssh, dir: true, mode: "700"}
+    - {path: /home/learner/.ssh/known_hosts, mode: "600", content: "jump01 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOldKeyFromBeforeTheReinstall0000000000000aQ7\n", age: 400}
+    - {path: /home/learner/server-keys.txt, content: "Fingerprints of our servers, checked at the machine itself by ops\n\nweb01    SHA256:d2ViMDFoYXJib3VybGluZS1ob3N0LWtleS0wMTIzNDU\njump01   SHA256:anVtcDAxaGFyYm91cmxpbmUtaG9zdC1rZXktMDEyMzQ   (new! reinstalled on Monday)\ndb01     SHA256:ZGIwMWhhcmJvdXJsaW5lLWhvc3Qta2V5LTAxMjM0NTY   (only reachable through jump01)\n", age: 1}
+    - {path: /home/learner/keys/deploy_key, mode: "644", content: "-----BEGIN OPENSSH PRIVATE KEY-----\neyJzaW11bGF0ZWQiOnRydWUsInR5cGUiOiJlZDI1NTE5IiwiYmxvYiI6IkFBQUFDM056YU\nMxbFpESTFOVEU1QUFBQUltVGkvcmgzNkUvTk0vRFlCRXI3enZFbmZONUV6SkJ0djMwMXZD\nVkpxWVR5IiwiY29tbWVudCI6InJlbGVhc2VAY2kiLCJsb2NrIjpudWxsfQ==\n-----END OPENSSH PRIVATE KEY-----\n", age: 30}
+  remotes:
+    web01:
+      ip: 10.20.4.20
+      files:
+        - {path: /etc/ssh/sshd_config, owner: root, content: "# This is the sshd server system-wide configuration file.\nInclude /etc/ssh/sshd_config.d/*.conf\n\nPort 22\nPermitRootLogin yes\nMaxAuthTries 6\nPubkeyAuthentication yes\n\n# Passwords are switched off. (ops, 2025)\nPasswordAuthentication no\n\nX11Forwarding yes\nPrintMotd no\nSubsystem sftp /usr/lib/openssh/sftp-server\n", age: 300}
+        - {path: /etc/ssh/sshd_config.d/50-cloud-init.conf, owner: root, mode: "600", content: "PasswordAuthentication yes\n", age: 420}
+        - {path: /home/deploy/.ssh, dir: true, owner: deploy, mode: "700"}
+        - {path: /home/deploy/.ssh/authorized_keys, owner: deploy, mode: "600", content: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAImTi/rh36E/NM/DYBEr7zvEnfN5EzJBtv301vCVJqYTy release@ci\n", age: 200}
+        - {path: /opt/berth-admin/server, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE8%"}
+        - {path: /usr/lib/systemd/system/berth-admin.service, owner: root, content: "[Unit]\nDescription=Admin page for the berths, only for this machine\n\n[Service]\nExecStart=/opt/berth-admin/server --listen 127.0.0.1:8080\n\n[Install]\nWantedBy=multi-user.target\n"}
+      services:
+        - {unit: berth-admin, state: active, since: 20d, enabled: true, ports: [{port: 8080, addr: 127.0.0.1}], http: {"http://localhost:8080/": "Berth admin\n-----------\nGate code for tonight: kingfisher\n"}}
+    jump01: {ip: 10.20.4.12}
+    db01: {ip: 10.20.7.30, via: jump01}
+checks:
+  - {id: key, title: "Make a key pair of the type `ed25519`, and protect it with a passphrase", type: simulated_state, condition: "exists(/home/learner/.ssh/id_ed25519) && key-passphrase == set"}
+  - {id: copy, title: "Put your public key on `web01`", type: simulated_state, condition: "on(web01, has(/home/learner/.ssh/authorized_keys, /ssh-ed25519 \\S+/))"}
+  - {id: agent, title: "Give the key to the agent, then log in to `web01` without typing anything", type: simulated_state, condition: "agent-key && ssh-auth == publickey"}
+  - {id: mitm, title: "`jump01` shows a new host key, and SSH refuses. Compare it with `~/server-keys.txt`. If it is right, remove the old one and connect", detail: "Leave `web01` first, with `exit`.", type: simulated_state, condition: "hostkey-removed == jump01 && has(/home/learner/.ssh/known_hosts, /^jump01 (?!.*OldKey)/m)"}
+  - {id: conf, title: "Make a short name: `ssh web` should take you to `web01`", type: simulated_state, condition: "has(/home/learner/.ssh/config, /^\\s*Host\\s+(.*\\s)?web(\\s|$)/m) && typed(/^ssh web(\\s|$)/)"}
+  - {id: jump, title: "`db01` cannot be reached from here. Go through `jump01`, with one command", type: simulated_state, condition: "ssh == db01 || ssh-ran == db01"}
+  - {id: tun, title: "On `web01`, an admin page listens only on its own port 8080. Bring it to your port 9090, and read tonight's gate code", detail: "`curl http://localhost:9090`", type: answer_submitted, prompt: Gate code, accept: [kingfisher]}
+  - {id: perm, title: "Log in to `web01` as `deploy`, with the key `~/keys/deploy_key`. SSH will complain about it. Fix that", type: simulated_state, condition: "mode(/home/learner/keys/deploy_key, 600) && typed(/^ssh .*deploy_key/) && ssh-auth == publickey"}
+  - {id: eff, title: "On `web01`, the main configuration says that passwords are off. They still work. Which file overrides it?", type: answer_submitted, prompt: Full path, accept: [/etc/ssh/sshd_config.d/50-cloud-init.conf, 50-cloud-init.conf]}
+  - {id: nopw, title: "Switch off passwords on `web01` for real. Test, then restart the service", type: simulated_state, condition: "on(web01, sshd(passwordauthentication, no) && active(ssh))"}
+  - {id: root, title: "And nobody logs in as `root` any more", type: simulated_state, condition: "on(web01, sshd(permitrootlogin, no) && active(ssh))"}
+  - {id: prove, title: "Prove it from `admin01`: try to log in to `web01` with a password only", type: simulated_state, condition: "ssh-denied == publickey"}
+flags: []
+quiz:
+  - {id: q1, prompt: Which file may you give to others?, options: ["`id_ed25519`", "`id_ed25519.pub`", Both, None], correct: 1, explanation: "The public key is like a lock. You can hang it on every door. The private key opens all of them."}
+  - {id: q2, prompt: "SSH warns that a host key has changed. What do you do?", options: [Type yes, "Ask, or compare the fingerprint in another way, before you connect", Delete known_hosts, Try again later], correct: 1, explanation: "Usually the server was reinstalled. But it could also be somebody who sits between you and the server."}
+  - {id: q3, prompt: What does `-L 9090:localhost:8080` do?, options: [Opens port 9090 on the server, "Connects your own port 9090 with port 8080, as seen from the server", Copies a file, Changes the port of SSH], correct: 1, explanation: "Attackers use tunnels too, to reach machines that are not on the internet."}
+  - {id: q4, prompt: You change sshd_config on a server far away. What protects you from locking yourself out?, options: [Nothing, "Keep the old session open, run `sshd -t`, and test the login in a second window", A longer password, Restarting twice], correct: 1, explanation: "Existing sessions survive a restart of sshd. So you can still repair it."}

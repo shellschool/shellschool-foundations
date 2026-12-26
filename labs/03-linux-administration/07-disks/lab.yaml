@@ -1,0 +1,59 @@
+schema_version: 1
+id: 07-disks
+title: Disks that grow
+summary: Make a full file system larger while people are using it, add new ones, and learn what LVM, inodes and swap are for.
+track: core
+difficulty: advanced
+estimated_minutes: 45
+tags: [linux, storage, lvm, ext4, swap, inodes]
+objectives: [Read the storage of a server, Extend a file system without a break, Create and mount new volumes, Tell a full disk from missing inodes]
+standards: {nist: [SP 800-123], cis: [Control 3]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true}
+  apps: [terminal, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Ticket 2320: no room for photos", body: "From the yard: we cannot save any more container photos in /srv/yard. A new disk is in the server. Please do not stop anything, we are loading a ship.", icon: report}
+  disks:
+    - {name: vdc, size: 20G, kb: 20971520, fs: LVM2_member}
+    - {name: vdd, size: 30G, kb: 31457280}
+  lvm:
+    pv: [{dev: vdc, kb: 20967424, vg: vg_data}]
+    vg: {vg_data: {}}
+    lv:
+      - {name: lv_yard, vg: vg_data, kb: 20967424, fskb: 20967424, size: 20.00g, fs: ext4, used: 20128700, uuid: 4d1f0c55-7a30-4b52-9e0b-2f8c6d7a1e90}
+  mounts: {/dev/vg_data/lv_yard: /srv/yard}
+  inodes: {/srv: 6414139}
+  files:
+    - {path: /srv/yard/2026-11/HLXU104417.jpg, owner: ops, content: "photo", age: 1}
+    - {path: /srv/sessions/README, owner: root, content: "Session files of the old booking website. One tiny file for each visitor.\nNobody has cleaned this up since 2022.\n", age: 900}
+    - {path: /srv/sessions/sess_0a81f, owner: www-data, content: "", age: 800}
+    - {path: /srv/sessions/sess_0a820, owner: www-data, content: "", age: 800}
+    - {path: /srv/sessions/sess_0a821, owner: www-data, content: "", age: 799}
+    - {path: /srv/yard/scan/queue.db, owner: ops, content: "queue", age: 0}
+  procs:
+    - {pid: 5210, user: ops, name: yard-scan, cmd: "/usr/local/bin/yard-scan --watch /srv/yard/scan", rss: 18200}
+  holds:
+    - {pid: 5210, path: /srv/yard/scan/queue.db}
+checks:
+  - {id: full, title: "Which file system is nearly full? Give its mount point", type: answer_submitted, prompt: Mounted on, accept: [/srv/yard], verify: "df -h | awk '/yard/{print $6}'"}
+  - {id: vg, title: "It does not lie directly on a disk, but in a volume group. What is that group called?", type: answer_submitted, prompt: Volume group, accept: [vg_data], verify: "sudo vgs | awk 'NR==2{print $1}'"}
+  - {id: new, title: "Which disk is completely unused?", type: answer_submitted, prompt: Device, accept: [vdd, /dev/vdd]}
+  - {id: pv, title: "Prepare that disk for LVM", type: simulated_state, condition: "pvcreate == vdd || vgmember(vdd, vg_data)"}
+  - {id: ext, title: "Add it to the volume group", type: simulated_state, condition: "vgmember(vdd, vg_data)"}
+  - {id: grow, title: "Give `/srv/yard` 10 GB more, while it stays in use", type: simulated_state, condition: "fssize(/srv/yard, 29)"}
+  - {id: cam, title: "Make a new volume `lv_cams` with 5 GB in the same group", type: simulated_state, condition: "lvkb(lv_cams, 5)"}
+  - {id: mount, title: "Put ext4 on it, and mount it at `/srv/cams`", type: simulated_state, condition: "mounted(/srv/cams)"}
+  - {id: tab, title: "Mount it at every boot, and test the line", type: simulated_state, condition: "has(/etc/fstab, /^(UUID=\"?[0-9a-f-]{30,36}\"?|\\/dev\\/(mapper\\/vg_data-lv_cams|vg_data\\/lv_cams))\\s+\\/srv\\/cams\\s+ext4\\s+\\S+/m) && (mount-a == 0 || fstab-checked == 0)"}
+  - {id: ino, title: "`/srv` has plenty of space, but nobody can create a file there. How many percent of its inodes are used?", type: answer_submitted, prompt: Percent, accept: ["100", "100%"], verify: "df -i /srv | awk 'NR==2{print $5}'"}
+  - {id: tiny, title: "Which folder in `/srv` holds the millions of tiny files?", type: answer_submitted, prompt: Folder, accept: [/srv/sessions, sessions, /srv/sessions/]}
+  - {id: swap, title: "Add 1 GB of swap in the file `/swap2.img`", type: simulated_state, condition: "swapon == /swap2.img && mode(/swap2.img, 600)"}
+  - {id: busy, title: "`/srv/yard` cannot be unmounted, because a program uses it. Which one?", type: answer_submitted, prompt: Program, accept: [yard-scan], verify: "sudo lsof /srv/yard | awk 'NR==2{print $1}'"}
+flags: []
+quiz:
+  - {id: q1, prompt: What is the main advantage of LVM?, options: [It is faster, "You can make volumes larger later, also across several disks", It needs no file system, It encrypts everything], correct: 1, explanation: "With plain partitions, the next partition is usually in the way."}
+  - {id: q2, prompt: You extended the volume. The file system still shows the old size. What is missing?, options: [A restart, "Growing the file system as well, with `resize2fs` or `lvextend -r`", A new mount point, Another disk], correct: 1, explanation: "Volume and file system are two layers. `-r` does both at once."}
+  - {id: q3, prompt: "`df -h` shows 40% used, and still: No space left on device. What do you check?", options: [The cable, "The inodes, with `df -i`", The password, The memory], correct: 1, explanation: "Every file needs an inode. Millions of tiny files use them up long before the space is gone."}
+  - {id: q4, prompt: "Is RAID a backup?", options: ["Yes, everything is there twice", "No. It protects against a broken disk, not against deleting or ransomware", Only RAID 5, Only with LVM], correct: 1, explanation: "A deleted file is deleted on both disks, in the same second."}

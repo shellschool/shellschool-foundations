@@ -1,0 +1,7 @@
+id: 03-linux-administration
+number: 3
+title: Linux administration
+tagline: Keep a server running, find out why it stopped, and decide who gets in.
+skills: [Services and schedules, Logs, Accounts and SSH, Packages, Disks, Network and firewall, Performance, Hardening, Backups]
+summary: Defending a server starts with running one. You keep services alive, read what the machine tells you, manage people, disks and networks, harden the system, and then survive a very bad Monday.
+qc: [20, 18, 17, 14, 9, 9, 5]

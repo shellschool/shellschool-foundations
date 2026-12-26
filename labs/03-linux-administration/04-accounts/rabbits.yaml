@@ -1,0 +1,25 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: nobodyhome
+  title: "Nobody did it"
+  story: "Linux has an account called nobody, for programs that should own nothing. Odysseus had the same idea: he told a giant that his name was Nobody. When the giant screamed that Nobody was hurting him, no help came."
+  clue: "Become nobody, or at least try."
+  when: "tried(/\\bnobody\\b/)"
+  try: ["sudo -u nobody id"]
+  link: ["The giant's story", "https://en.wikipedia.org/wiki/Polyphemus"]
+
+- id: chess
+  title: "The password that was a chess move"
+  story: "You looked at the password hashes. In 2019, people cracked a 39-year-old hash of Ken Thompson, who wrote the first Unix. His password was p/q2-q4! It is an opening move in chess, in the old notation."
+  clue: "Read the file with the password hashes."
+  when: "typed(/^sudo (cat|less|head|tail|grep|awk|more|nano|vim|getent) ?.*shadow/)"
+  try: ["sudo cat /etc/shadow"]
+
+- id: sixdigits
+  title: "The most popular password on Earth"
+  story: "123456 is at the top of the list of leaked passwords nearly every year. A computer guesses it before you have taken your finger off the key. A long sentence would take it longer than your whole life."
+  clue: "Give somebody the most popular password in the world. `chpasswd` does not complain."
+  when: "tried(/123456/)"
+  try: ["echo priya:123456 | sudo chpasswd"]
+  link: ["The list", "https://en.wikipedia.org/wiki/List_of_the_most_common_passwords"]
