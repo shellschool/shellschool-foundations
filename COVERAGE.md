@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 3 modules, 36 labs, 388 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 4 modules, 50 labs, 569 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Evidence |
-|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Evidence |
+|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | |
 
 ## 1. How computers work
 
@@ -67,6 +67,25 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 11. Harden a server | Measure how safe a server is. Remove services and rights that nobody needs. Record changes to important files. Block people who guess passwords. Prove the result | T1548.001, T1110, T1222.002, T1021.004, SP 800-123, SP 800-53r5 CM-7, Control 4, Control 8 |
 | 12. Backups that really work | Make an archive and prove that it is complete. Bring back a file from an older version. Keep many versions in little space. Automate a backup. Encrypt a copy and send it away | T1490, T1485, T1486, SP 800-34r1, SP 800-209, Control 11 |
 | 13. Case file: a very bad Monday | Find what fills a disk. Free space without breaking a running program. Add and mount a new disk. Set up a backup and test it. Write a short report | SP 800-34, SP 800-40r4, Control 11 |
+
+## 4. Windows 101
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. First steps in PowerShell | Read the PowerShell prompt and its errors. Find and understand any command without the internet. Use aliases variables and the history. Tell which version of Windows a computer runs | T1059.001, T1082, NICE K0060 |
+| 2. Files, folders and what they hide | Work with files and folders in PowerShell. See hidden files and hidden streams. Check a download with a hash and a signature. Search text in many files | T1564.001, T1564.004, T1553.005, T1204.002, CWE-494 |
+| 3. Objects and the pipeline | Look inside an object. Filter sort and count with the pipeline. Read and write CSV and JSON. Compare two states of a system | T1059.001, NICE S0195 |
+| 4. Processes and impostors | List and sort processes. Read the path the parent and the command line of a process. Tell a real system process from an impostor. End and start programs safely | T1036.005, T1057, T1204.002, SP 800-61 |
+| 5. Services, the invisible workers | Start stop and configure services. Find out why a service does not start. Judge a service by its path account and start type. Remove a service cleanly | T1543.003, T1489, T1569.002, T1574.009, CWE-428, SP 800-123 |
+| 6. The registry, memory of Windows | Find keys and values with PowerShell and the Registry Editor. Change a setting and keep a backup. Find programs that start by themselves. Read traces of what people did | T1112, T1547.001, T1012, SP 800-86 |
+| 7. Users, groups and UAC | Read accounts groups and SIDs. Explain what User Account Control does. Create disable and limit accounts. Set rules for passwords and lockout | T1078.003, T1136.001, T1098, T1548.002, T1110, SP 800-63B, CWE-250 |
+| 8. NTFS permissions and shares | Read an access control list. Give and take rights with icacls. Combine share and NTFS permissions. Find a file that everyone can change but the system runs | T1222.001, T1135, T1574, T1039, CWE-276, CWE-732, SP 800-53 AC-6 |
+| 9. Event logs, the black box | Search the event logs quickly. Read failed and successful sign-ins. Follow an attack through the Security log. Switch on useful auditing | T1110.001, T1078.003, T1136.001, T1070.001, T1059.001, SP 800-92 |
+| 10. Scheduled tasks and other hiding places | Create and check a scheduled task. Know the places where programs start by themselves. Decode an encoded PowerShell command. Remove persistence without losing evidence | T1053.005, T1547.001, T1547.004, T1027, T1059.001, SP 800-61 |
+| 11. Network and firewall | Read and test the network settings. Repair a wrong DNS server. Match open ports to programs. Write and check firewall rules | T1557, T1219, T1562.004, T1049, T1016, SP 800-41 |
+| 12. Harden this laptop | Check and repair the virus protection. Explain what an exclusion does. Encrypt a drive and keep the key. Use execution policies for what they are | T1562.001, T1553.005, T1059.001, T1210, SP 800-123, SP 800-111, CWE-311 |
+| 13. The old Command Prompt | Work with files in cmd. Use variables pipes and redirection. Read and write a batch file. Know the classic programs every tester uses | T1059.003, T1087.001, T1057, NICE K0060 |
+| 14. Case file: break-in on WS-12 | Rebuild an attack from logs processes and files. Stop an attacker in the right order. Remove every way back in. Write a report that others can use | T1566.001, T1204.002, T1059.001, T1547.001, T1053.005, T1136.001, T1562.001, T1041, SP 800-61 |
 
 ## Commands in the Linux terminal
 
