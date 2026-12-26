@@ -12,6 +12,7 @@ export async function boot(L) { // one computer with the kit, a state and a term
   const type = async (l) => { out = ''; let code = 0; try { code = await sh.run(l); } catch (e) { if (e instanceof SyntaxErr) { out += 'bash: ' + e.message + '\n'; code = 2; } else if (e instanceof Incomplete) { out += '<more>'; code = 2; } else throw e; } st.note('line', l, code ?? sh.status ?? 0); await new Promise((r) => setTimeout(r, 0)); return out.replace(/\x1b\[[\d;]*m/g, ''); }; return { m, st, sh, type, net: m.web };
 }
 if (!only || only === 'kit') await kit();
+if (!globalThis.__noexit) {
 if (only !== 'kit') { const MODS = JSON.parse(readFileSync(new URL('../../src/gen/labs.json', import.meta.url)));
   for (const L of MODS.find((M) => M.id === '14-http')?.labs ?? []) { if (!L.id.includes(only)) continue; await useKits(L.desktop); const { st, type } = await boot(L); const settle = () => new Promise((r) => setTimeout(r, 5)); await settle(); for (const c of L.checks) if (st.done[c.id]) say(`${L.id}/${c.id} is done before it began`);
     for (const r of L.rabbits) if (r.when) try { if (st.test(r.when)) say(`${L.id}: rabbit hole ${r.id} is open from the start`); } catch (e) { say(`${L.id}: rabbit hole ${r.id}: ${e.message}`); }
@@ -20,7 +21,7 @@ if (only !== 'kit') { const MODS = JSON.parse(readFileSync(new URL('../../src/ge
       if (c.condition) try { st.test(c.condition); } catch (e) { say(`${L.id}/${c.id}: ${e.message}`); } if (HAND[`${L.id}/${c.id}`] || c.answer.steps) { if (!HAND[`${L.id}/${c.id}`]) say(`${L.id}/${c.id} has neither commands nor a line in tests/by-hand`); hand++; st.finish(c); continue; }
       let o = ''; for (const x of c.answer.cmds) { const [line, app] = cut(L, x); if (app !== (L.desktop.term ?? 'terminal')) continue; try { const r = await type(line); o += `$ ${line}\n${r}`; if (V) console.log(`  $ ${line}\n${r.replace(/^/gm, '  ')}`); } catch (e) { say(`${L.id}/${c.id}: "${line}" crashed: ${e.stack.slice(0, 400)}`); } } await settle(); if (!st.done[c.id]) { say(`${L.id}/${c.id}: ${c.condition}\n${o.slice(-1200).replace(/^/gm, '     ')}`); st.finish(c); } for (const d of L.checks.slice(i + 1)) if (st.done[d.id]) console.log(`note ${L.id}/${d.id} is finished by the answer of ${c.id}`); }
     dropKits(); } }
-console.log(`${kitN} checks of the kit, ${n} tasks, ${ver} answers compared, ${hand} only in the browser, ${bad} failed`); process.exit(bad ? 1 : 0);
+console.log(`${kitN} checks of the kit, ${n} tasks, ${ver} answers compared, ${hand} only in the browser, ${bad} failed`); process.exit(bad ? 1 : 0); }
 
 async function kit() {
   const T = (name, got, want) => { kitN++; const ok = want instanceof RegExp ? want.test(got) : JSON.stringify(got) === JSON.stringify(want); if (!ok) say(`${name}\n     want ${want instanceof RegExp ? want : JSON.stringify(want)}\n     got  ${String(typeof got === 'string' ? got : JSON.stringify(got)).slice(0, 700)}`); };
