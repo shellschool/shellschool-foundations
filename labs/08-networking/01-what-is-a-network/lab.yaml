@@ -18,7 +18,7 @@ desktop:
   net:
     me: pc1
     title: The depot
-    about: The office of a small shipping firm. Click a device, a cable or a moving frame to look inside.
+    about: The office of a small shipping firm. Click a device or a cable to look inside.
     lock: true
     ports: false
     devices:
@@ -35,8 +35,8 @@ checks:
   - {id: look, title: "Click the switch `sw1` in the Network Lab and look inside", type: simulated_state, condition: "lab.device == sw1"}
   - {id: count, title: How many cables end at the switch?, type: answer_submitted, prompt: Number, accept: ["5", five]}
   - {id: me, title: "Open the Terminal. Which IP address does your computer `pc1` have?", type: answer_submitted, prompt: Address, accept: [10.20.4.21, 10.20.4.21/24], verify: "ip -br a | awk '/eth0/{print $3}'"}
-  - {id: first, title: "Send your first ping, from `pc1` to `pc2`", detail: Use the Ping tool in the Network Lab, type: simulated_state, condition: "pinged(pc1, pc2)"}
-  - {id: inside, title: "Stop the time, send another ping, and open one of the moving ICMP frames", type: simulated_state, condition: "frame.ICMP && (lab.paused || lab.step)"}
+  - {id: first, title: "Send your first ping, from `pc1` to `pc2`", detail: "Use Add Simple PDU, the envelope in the Network Lab", type: simulated_state, condition: "pinged(pc1, pc2)"}
+  - {id: inside, title: "Switch to Simulation mode, send another ping, and open an ICMP event", type: simulated_state, condition: "frame.ICMP && lab.mode && lab.step"}
   - {id: word, title: "`web01` is a web server. What is the word of the day on its page?", detail: "`curl http://web01/`", type: answer_submitted, prompt: One word, accept: [bollard], verify: "curl -s http://web01/ | grep -o '[A-Z]\\{5,\\}'"}
   - {id: switchoff, title: "Switch off one device, so that `pc1` reaches nobody any more", type: simulated_state, condition: "lab.power ~ /^(sw1|r1|web01|pc2|printer1) off$/ && !power(sw1)"}
   - {id: proof, title: "Prove it: ping `10.20.4.22` once from the Terminal, and read what your computer says", type: simulated_state, condition: "pingfail(pc1, 10.20.4.22)"}

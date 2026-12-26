@@ -46,13 +46,15 @@ A packet can be for one receiver (**unicast**), for everybody in the network (**
 ### Watch it in the Network Lab
 | Tool | What it does |
 |---|---|
-| Select | Click a device, a cable or a moving frame to look inside. Drag to move things |
-| Ping | Click the sender, then the receiver |
-| Pause, Step | Stop the time. Step moves to the next arrival of a frame |
-| Slow motion | The devices tell you what they are doing, and why |
-| Frames | The list of everything that was sent |
+| **Select** | Click a device or a cable to look inside. Drag to move things |
+| **Add Simple PDU** | The envelope. Click the sender, then the receiver, and it sends one ping |
+| **Realtime** | Everything happens at once, as in real life |
+| **Simulation** | The time stands still. **Capture / Forward** moves on to the next event, **Play** does it by itself |
+| **Event List** | Every frame: from which device, to which device, which type. Click one to open it |
 
-Before the first ping, you see frames called **ARP**. Your computer uses them to find out where its neighbour is. They have their own lab.
+A **PDU** (protocol data unit) is the general word for a piece of data with its envelope. The well-known network simulators work in the same way, so you will find your way around in them.
+
+Before the first ping, you see events called **ARP**. Your computer uses them to find out where its neighbour is. They have their own lab.
 
 ## Ping: are you there?
 `ping` sends a small packet and asks the other side to send it back. It is the first command that everybody types when a network has a problem.
@@ -118,10 +120,10 @@ Remember the rule that goes with this knowledge: you test and listen only in net
 1. In the Network Lab, click `sw1`. The panel shows its ports
 2. Count the lines that end at sw1: 5
 3. `ip -br a`: 10.20.4.21
-4. Choose Ping, click `pc1`, then `pc2`
-5. Press Pause, choose Ping, click pc1 and pc2 again, press Step a few times, and click a green ICMP frame. Then press Play
+4. Choose Add Simple PDU, click `pc1`, then `pc2`
+5. Choose Simulation, Add Simple PDU, click pc1 and pc2 again, press Capture / Forward a few times, and click an ICMP event. Then go back to Realtime
 6. `curl http://web01/`: BOLLARD
-7. Click `sw1`, then Switch off
+7. Click `sw1`, then **Switch off**
 8. `ping -c 1 10.20.4.22`: Destination Host Unreachable
 9. Click `sw1`, Switch on, then `ping -c 1 10.20.4.50`
 10. The router, `r1`

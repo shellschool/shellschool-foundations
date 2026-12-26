@@ -1,9 +1,9 @@
 // The clock between the simulation and the learner. While somebody watches the Network Lab, frames travel slowly enough to be seen.
 // Between them, time runs a little faster than normal. Without a watcher everything is over at once. pause, play and step work for all windows.
-export const SPEEDS = { slow: 1300, normal: 340, fast: 120, instant: 0 }; const IDLE = 3000; // idle: simulated microseconds per real millisecond, so 3 times normal
+export const SPEEDS = { slow: 1500, normal: 700, fast: 250, instant: 0 }; const IDLE = 3000; // idle: simulated microseconds per real millisecond, so 3 times normal
 let one = null;
 export class Pace {
-  constructor(net, { speed = 'normal', dead = () => false } = {}) { Object.assign(this, { net, speed, dead, paused: false, stepping: 0, watchers: 0, burst: 0, quietFor: 0, last: performance.now() }); one?.stop(); one = this; this.timer = setInterval(() => this.tick(), 16); this.timer.unref?.(); net.pace = this; }
+  constructor(net, { speed = 'instant', dead = () => false } = {}) { Object.assign(this, { net, speed, dead, paused: false, stepping: 0, watchers: 0, burst: 0, quietFor: 0, last: performance.now() }); one?.stop(); one = this; this.timer = setInterval(() => this.tick(), 16); this.timer.unref?.(); net.pace = this; }
   stop() { clearInterval(this.timer); if (one === this) one = null; }
   set(o) { Object.assign(this, o); this.net.emit('pace', this); }
   step() { this.paused = true; this.stepping = 1; this.moved = false; this.net.emit('pace', this); }
@@ -18,4 +18,4 @@ export class Pace {
   }
 }
 // Waits inside a command until done() is true or the simulated time is up. Without a clock (tests) the simulation simply runs on
-export async function until(c, net, done, us = Infinity) { const end = net.sim.now + us; if (done()) return true; if (!net.pace) { net.sim.run(end, 3e5, done); await c.wait(0); return done(); } let told = 0; for (;;) { await c.wait(12); if (done()) return true; if (net.sim.now >= end) return false; if (net.pace.paused && !net.pace.stepping) { if (++told === 110) c.err('(The network is paused. Press the play button in the Network Lab.)\n'); } } }
+export async function until(c, net, done, us = Infinity) { const end = net.sim.now + us; if (done()) return true; if (!net.pace) { net.sim.run(end, 3e5, done); await c.wait(0); return done(); } let told = 0; for (;;) { await c.wait(12); if (done()) return true; if (net.sim.now >= end) return false; if (net.pace.paused && !net.pace.stepping) { if (++told === 110) c.err('(The network is in Simulation mode and waits. Press Play or Capture / Forward in the Network Lab, or go back to Realtime.)\n'); } } }

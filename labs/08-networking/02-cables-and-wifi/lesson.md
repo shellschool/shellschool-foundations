@@ -61,7 +61,7 @@ $ ethtool eth0
 ```
 **Full duplex** means that both sides send at the same time. **Half duplex** means that they take turns, as in old networks. If one side uses full and the other half, frames are lost all the time.
 
-In the Network Lab, click a cable to see the tester, the speed and the damaged frames. The button "Replace with a new cable" does what it says. With the tool **Cable** you connect two devices, and next to it you choose the kind of cable.
+In the Network Lab, click a cable to see the tester, the speed and the damaged frames. The button "Replace with a new cable" does what it says. With the tool **Connections** you connect two devices, and next to it you choose the kind of cable.
 
 ## Wi-Fi
 Wi-Fi is a network by radio. An **access point** (AP) connects the radio with the cable. The name of a network is its **SSID**, for example Harbourline.
@@ -127,7 +127,7 @@ A network socket in a waiting room is a door into your network. Whoever can touc
 5. `ping -c 20 -i 0.2 nas1`: some are lost
 6. On nas1: `ethtool -S eth0`: `rx_crc_errors`
 7. Replace the cable of nas1, then `iperf3 -c nas1`
-8. Choose Cable, then Fibre, and connect sw1 with sw2
+8. Choose Connections, then Fibre, and connect sw1 with sw2
 9. `ping -c 1 cam1`
 10. Wi-Fi Analyser: channel 4
 11. Click `ap1`: channel 6

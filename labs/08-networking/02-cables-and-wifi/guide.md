@@ -18,7 +18,7 @@ Nobody repairs the inside of a cable. You throw it away and take a new one. The 
 ? The button is called **Replace with a new cable**.
 ? Click the cable between pc1 and sw1, then **Replace with a new cable**. Check it with `ethtool eth0`.
 ~ if cable(pc1, sw1, 1000) && !clean(pc1, sw1): The speed is right, but the cable is still damaged.
-~ if nocable(pc1, sw1): You have unplugged it. Connect `pc1` and `sw1` again with the tool Cable.
+~ if nocable(pc1, sw1): You have unplugged it. Connect `pc1` and `sw1` again with the tool Connections.
 ## dead > Is it the cable?
 No light at the socket means no link. Then every test further up is a waste of time. Look at the cable first. And after a repair, always test the way to the other side.
 ? The red dashed line in the picture is the one. Click it.
@@ -54,9 +54,9 @@ Every frame ends with a checksum. If a bit was changed on the way, the card noti
 # Far away
 ## gate > Glass fibre
 The gatehouse is 300 metres away. Copper ends at 100 metres. The signal becomes too weak, and there is no link. Light in a glass fibre does not have this problem.
-? Choose the tool **Cable**. A list next to it shows the kinds of cable.
+? Choose the tool **Connections**. A list next to it shows the kinds of cable.
 ? Choose **Fibre** in the list. Then click `sw1`, and after it `sw2`.
-? Cable, Fibre, then drag from sw1 to sw2. If you have already used copper, click that cable and change its kind to Fibre.
+? Connections, Fibre, then drag from sw1 to sw2. If you have already used copper, click that cable and change its kind to Fibre.
 ~ if !nocable(sw1, sw2) && !cable(sw1, sw2): There is a cable, but no link. 300 metres are too far for copper. Click the cable, and change its kind.
 ## camera > The boxes in the cabinet
 Now two switches are connected, and all devices behind them belong to one network. For your computer, the camera is a neighbour, although it is 300 metres away.

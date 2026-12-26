@@ -21,20 +21,19 @@ Every host in a network has an address, so that others can send it something. `i
 ~ ans 127.0.0.1: That is `lo`, the computer itself. Look at eth0.
 # Your first packets
 ## first > Ping: are you there?
-`ping` asks another computer for a sign of life. In the Network Lab you can send one with two clicks, and watch it. The amber frames before it are **ARP**: your computer first has to find out where its neighbour is.
-? Choose **Ping** in the toolbar. Then click two devices.
+`ping` asks another computer for a sign of life. In the Network Lab you can send one with two clicks. The tool is the envelope, **Add Simple PDU**. PDU is the general word for a piece of data on its way.
+? Choose **Add Simple PDU** in the toolbar. Then click two devices.
 ? The first click is the sender, `pc1`. The second one is the receiver, `pc2`.
-? Click Ping, then `pc1`, then `pc2`. You can also type `ping -c 1 10.20.4.22` in the Terminal.
+? Click Add Simple PDU, then `pc1`, then `pc2`. You can also type `ping -c 1 10.20.4.22` in the Terminal.
 ! ping -c 1 10.20.4.22
-~ if lab.pinged && !pinged(pc1, pc2): A ping was sent, but not from `pc1` to `pc2`. The first click is the sender.
+~ if lab.pinged && !pinged(pc1, pc2): A PDU was sent, but not from `pc1` to `pc2`. The first click is the sender.
 ## inside > Watch it in the Network Lab
-A packet is on the cable for less than a millisecond. So stop the time! While the network is paused, send a ping. **Step** moves on until the next frame arrives. Click a moving frame, and you see what is in it. ICMP is the protocol of ping.
-? Press **Pause**, then use the Ping tool as before. Nothing moves yet.
-? Press **Step** a few times, until a green frame with the name ICMP is on a cable. Click it.
-? Pause, Ping from pc1 to pc2, then Step until you see ICMP. Click the green frame, or choose one from the list Frames. Do not forget to press Play afterwards.
-~ if lab.paused && !lab.pinged: The time stands still. Now send a ping, then press Step.
-~ if frame.ARP && !frame.ICMP: That was an ARP frame, the question before the ping. Press Step until a green ICMP frame appears.
-~ if frame.ICMP && !lab.paused && !lab.step: You have opened one from the list. Now try it with a frame on its way: press Pause, then send a ping.
+A packet is on the cable for less than a millisecond. So stop the time! In **Simulation** mode, nothing moves until you press **Capture / Forward**. Each press goes on to the next event. Click an event or an envelope to see what is in it. ICMP is the protocol of ping.
+? The switch between Realtime and Simulation is at the bottom right of the Network Lab.
+? In Simulation mode, send a PDU from `pc1` to `pc2` as before. Then press **Capture / Forward** until the type ICMP appears in the Event List.
+? Simulation, Add Simple PDU from pc1 to pc2, Capture / Forward several times, then click a line with **ICMP** in the Event List. Go back to **Realtime** afterwards.
+~ if lab.mode == simulation && !lab.step: The time stands still. Send a PDU, then press Capture / Forward.
+~ if frame.ARP && !frame.ICMP: That was ARP, the question before the ping: your computer has to find out where its neighbour is. Press Capture / Forward until ICMP appears.
 ## word > Clients and servers
 A server waits for questions, and a client asks. `curl` is a small web client for the Terminal. It asks the web server for a page and prints it, with the marks that a browser would hide.
 ? The command is in the task. Type it into the Terminal.

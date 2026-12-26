@@ -4,10 +4,10 @@
 // In lab.yaml, "machine: net" gives the learner one computer of the network (a Linux machine), and "net:" describes the whole network:
 //   desktop:
 //     machine: net
-//     apps: [netlab, packets, subnets, air, terminal, guide, sw1, pc2]   the names of devices are windows, too: their command line. "! [sw1] show mac-table" works in guide.md
+//     apps: [netlab, packets, subnets, air, terminal, guide, sw1, pc2]   the names of devices are windows, too: their command line. "! [sw1] show mac address-table" works in guide.md
 //     net:
 //       me: pc1                    the computer that the window "terminal" belongs to. files, users, history, world... of the lab are put on it
-//       speed: normal              slow, normal, fast or instant: how fast frames move while the Network Lab is open. Without a watcher everything is over at once
+//       mode: simulation           the Network Lab opens in Simulation mode, where the time stands still until Play or Capture / Forward. Normally Realtime
 //       v6: true                   computers ask for IPv6 routers when they start
 //       seed: 7                    the random numbers. The same seed gives the same network
 //       devices:
@@ -18,6 +18,7 @@
 //       lock: true                 the learner cannot add or remove devices or cables. lock: devices: only the devices are fixed, cables may be changed
 //       palette: [pc, switch]      what can be added in the Network Lab. Everything without this key
 //       notes: [{ at: [40, 40], w: 200, h: 90, text: "Room 2.14" }]   coloured areas behind the devices
+//       packets: { src: "pc1:eth0" }   the Packet Viewer starts with a capture on this card
 //       bench: { tabs, ip, base, kinds, plan }     settings of the Subnet Bench, see ui-subnets.js
 //       attacks: [{ node: guest1, a: 10.20.4.21, b: 10.20.4.1 }]      this device answers ARP questions of a and b with lies from the start
 // Device types (TYPES in net.js): pc laptop server printer camera phone  switch hub ap  router firewall internet. Keys for all: type, at, label, info, locked, power
@@ -33,6 +34,6 @@
 // Windows: netlab (draw, watch and repair the network), packets (captures, layer by layer), subnets (addresses, masks, splitting, practice), air (Wi-Fi channels), <device name> (command line).
 // Notes that the windows send, for conditions in lab.yaml: see the end of each ui-*.js. Conditions about the network: atoms.js, for example reach(pc1, pc2), pinged(pc1, sw1), addr(pc1, 10.20.4.21/24), sent(arp).
 // Engine: bytes.js (formats), sim.js (time, cables, switch, hub, access point), host.js (ARP, IP, ICMP, UDP, routing, NAT), tcp.js, services.js (web, DNS, DHCP...), filter.js (firewall), net.js (the whole network, Wi-Fi, internet),
-//   dissect.js (frames for people, tcpdump lines), subnet.js (calculations), pace.js (the clock between simulation and learner), commands.js (Linux), consoles.js (Windows, switch, router), machines.js (computers for the desktop).
+//   dissect.js (frames for people, tcpdump lines), wire.js + dfilter.js (the tree and the display filters of the Packet Viewer), subnet.js (calculations), pace.js (the clock between simulation and learner), commands.js (Linux), cli.js (switch and router: user, privileged and configuration mode), consoles.js (Windows, and a simple one for firewalls), machines.js (computers for the desktop).
 import * as cs from './commands.js'; import { build, join, ufw } from './machines.js'; import man from './mantext.js'; import { atoms } from './atoms.js'; import { apps, css } from './ui.js';
 export const machine = build, setup = join, commands = { ...cs.commands, ufw }; export { man, atoms, apps, css };

@@ -15,7 +15,7 @@ export { lab, cab, swap, dev, btn, tool, two, power, type, js, api };
 export default {
   '01-what-is-a-network/look': (u) => dev(u, 'sw1'),
   '01-what-is-a-network/first': (u) => two(u, 'ping', 'pc1', 'pc2'),
-  '01-what-is-a-network/inside': async (u, c, p) => { await lab(u); await u.sleep(1200); await p.locator('.nl-bar .nl-b', { hasText: 'Pause' }).or(p.locator('.nl-bar [title="Stop the time"]')).first().click(); await two(u, 'ping', 'pc1', 'pc2'); await p.click('.nl-bar [title^="Move to the next"]'); await u.sleep(700); await p.locator('.nl-tabs [data-tab=frames]').click(); await p.locator('.nl-fr button', { hasText: 'ICMP' }).last().click(); await p.click('.nl-bar [title="Let the time run"]'); },
+  '01-what-is-a-network/inside': async (u, c, p) => { await lab(u); await p.click('.nl-mode [data-m=sim]'); await two(u, 'ping', 'pc1', 'pc2'); for (let k = 0; k < 9; k++) { await p.click('.nl-pc [data-a=step]'); await u.sleep(820); if (await p.locator('.nl-ev tr', { hasText: 'ICMP' }).count()) break; } await p.locator('.nl-ev tr', { hasText: 'ICMP' }).last().click(); await p.click('.nl-mode [data-m=real]'); },
   '01-what-is-a-network/switchoff': (u) => power(u, 'sw1'),
   '01-what-is-a-network/repair': async (u) => { await power(u, 'sw1'); await u.app('terminal'); await u.t('ping -c 1 10.20.4.50'); },
   '02-cables-and-wifi/gigabit': (u) => swap(u, 'pc1', 'sw1'),
