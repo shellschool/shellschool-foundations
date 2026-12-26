@@ -15,7 +15,8 @@ const swap = async (u, a, b) => { await cab(u, a, b); await btn(u, 'netlab', 'Re
 const del = async (u, a, b) => { await cab(u, a, b); await u.p.click('.nl-bar [data-a=del]'); await u.sleep(150); };
 const pkt = async (u, t) => { await u.p.locator('.pk-r', { hasText: t }).first().click(); await u.sleep(120); }; const filt = async (u, t) => { await u.app('packets'); await u.p.fill('.pk-fb .pk-fi', t); await u.p.press('.pk-fb .pk-fi', 'Enter'); await u.sleep(120); };
 const drill = async (u, k, n) => { await u.app('subnets'); await u.p.click('.app-subnets [data-tab=drill]'); await u.p.selectOption('.sb-dt select', k); for (let i = 0; i < n; i++) { const a = await u.p.evaluate(() => __lab.desk.wm.wins.find((x) => x.app === 'subnets').inst.api.q().a[0]); if (await u.p.locator('.sb-yn').count()) await u.p.locator('.sb-yn button').nth(a === 'yes' ? 0 : 1).click(); else { await u.p.fill('.sb-f input', a); await u.p.press('.sb-f input', 'Enter'); } await u.p.click('.sb-q [data-a=next]'); await u.sleep(60); } };
-export { drill, pkt, filt, del, setIp, addD, twoR, lab, cab, swap, dev, btn, tool, two, power, type, js, api };
+const cutB = async (u, ...L) => { for (const i of L) { await u.p.locator('.sb-sp .sb-bk').nth(i).click(); await u.p.click('.sb-sp [data-a=cut]'); await u.sleep(60); } };
+export { cutB, drill, pkt, filt, del, setIp, addD, twoR, lab, cab, swap, dev, btn, tool, two, power, type, js, api };
 export default {
   '01-what-is-a-network/look': (u) => dev(u, 'sw1'),
   '01-what-is-a-network/first': (u) => two(u, 'ping', 'pc1', 'pc2'),
@@ -47,5 +48,8 @@ export default {
   '06-ipv4-and-binary/todec': (u) => drill(u, 'dec', 3), '06-ipv4-and-binary/tobin': (u) => drill(u, 'bin', 3),
   '07-masks-and-cidr/same': async (u, c, p) => { await u.app('subnets'); await p.click('.app-subnets [data-tab=calc]'); await p.fill('.app-subnets [aria-label="IP address"]', '10.20.4.21'); await p.fill('.app-subnets [aria-label="Mask"]', '25'); await p.press('.app-subnets [aria-label="Mask"]', 'Tab'); await p.fill('.app-subnets [aria-label="Another address"]', '10.20.4.140'); },
   '07-masks-and-cidr/drill1': async (u) => { await drill(u, 'mask', 3); await drill(u, 'len', 3); },
+  '08-subnetting/four': async (u, c, p) => { await u.app('subnets'); await p.click('.app-subnets [data-tab=split]'); await cutB(u, 0, 0, 2); }, '08-subnetting/uneven': async (u, c, p) => { await u.app('subnets'); await p.click('.app-subnets [data-tab=split]'); await p.locator('.sb-acts button', { hasText: 'Start again' }).click(); await cutB(u, 0, 1, 2); },
+  '08-subnetting/netaddr': (u) => drill(u, 'net', 3), '08-subnetting/bc': (u) => drill(u, 'bcast', 2), '08-subnetting/large': (u) => drill(u, 'need', 3), '08-subnetting/streak': (u) => drill(u, '', 5),
+  '08-subnetting/plan': async (u, c, p) => { await u.app('subnets'); await p.click('.app-subnets [data-tab=plan]'); for (const [k, v] of Object.entries({ office: '10.20.8.0/25', ware: '10.20.8.128/26', gate: '10.20.8.192/28', line: '10.20.8.208/30' })) await p.fill(`.sb-pr [data-id=${k}]`, v); },
 };
 void report;
