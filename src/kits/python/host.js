@@ -9,7 +9,7 @@ import { PySyntax } from './lex.js';
 import { parse } from './parse.js';
 import { excText, onlyLine, stackText, STDLIB, dirOf } from './tb.js';
 import { stream, asData } from './io.js';
-import { LIBS } from './lib/index.js';
+import { LIBS } from './lib/index.js'; import * as HASHES from './lib/hashes.js';
 import { mod, ntuple, setRepr, klass, inst, fill, fns } from './lib/kit.js';
 import { normalize, dirname, basename, FSErr } from '../../core/vfs.js';
 import { Interrupt } from '../../core/shell.js';
@@ -37,6 +37,8 @@ export class Proc {
   errOut(s) { this.show(true); (this.writeErr ?? this.write)(s); }
   warn = (L, file, src) => { const S = src.split('\n'); for (const w of L) { const k = `${file}:${w.l}:${w.m}`; if (this.vm.warned.has(k)) continue; this.vm.warned.add(k); this.errOut(`${file}:${w.l}: ${w.k ?? 'SyntaxWarning'}: ${w.m}\n${S[w.l - 1]?.trim() ? '  ' + S[w.l - 1].trim() + '\n' : ''}`); } };
   // ----- files -----
+  hashes() { return HASHES; }
+  parseExpr(s) { try { return parse(s.trim(), { mode: 'eval' }); } catch (e) { if (e instanceof PySyntax) throw synErr(e, '<unknown>', s); throw e; } }
   abs(p) { return normalize(p, this.cwd); }
   save(path, d, { append, node, bytes, enc, shown }) { try { if (bytes) { const x = asData(d); this.vfs.write(path, x.data, this.who, { bin: x.bin }); } else if (append && !node?.bin) this.vfs.write(path, d, this.who, { append: true }); else { if (!/^utf-?8$/i.test(enc ?? 'utf-8')) { const x = asData(vmEnc(d, enc)); this.vfs.write(path, x.data, this.who, { bin: x.bin }); } else this.vfs.write(path, append ? node.data + d : d, this.who); } } catch (e) { if (e instanceof FSErr) { const { oserr } = OSE; oserr(e.code, shown); } throw e; } this.note?.('wrote', path); }
   reap() { // CPython closes a file as soon as nothing refers to it: open("a.txt", "w").write("x") is complete at once
