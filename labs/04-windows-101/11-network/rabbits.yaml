@@ -1,0 +1,25 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+
+- id: starwars
+  title: "Star Wars in a terminal"
+  story: "For many years, you could watch Star Wars drawn with letters by connecting to a computer in the Netherlands with telnet. A man called Simon Jansen had typed more than 16,000 frames, by hand. He never finished the film."
+  clue: "Test the way to the computer that showed a famous film with letters: towel.blinkenlights.nl"
+  when: "tried(/blinkenlights/i)"
+  try: ["Test-NetConnection towel.blinkenlights.nl -Port 23"]
+  link: ["ASCII Star Wars", "https://www.asciimation.co.nz/"]
+
+- id: eightdns
+  title: "The address painted on walls"
+  story: "In March 2014, the government of Turkey blocked Twitter through DNS. People painted the address 8.8.8.8 on the walls of houses, the free DNS server of Google, which did not know about the block. Networking had become street art."
+  clue: "Set or ask the most famous DNS server in the world. It is easy to remember."
+  when: "tried(/8\\.8\\.8\\.8/)"
+  try: ["nslookup web01 8.8.8.8"]
+  link: ["Graffiti for DNS", "https://en.wikipedia.org/wiki/Google_Public_DNS"]
+
+- id: pingdeath
+  title: "The ping of death"
+  story: "In the 1990s, a single ping could crash a computer. A packet may have 65,535 bytes. If somebody sent a larger one in pieces, the system wrote too much into its memory when it put them together. Windows, Mac and Linux were all affected."
+  clue: "Send a ping that is far too large: `-l` sets the size."
+  when: "tried(/ping .*-l ?\\d{4,}/i)"
+  try: ["ping -n 1 -l 65500 10.20.4.1"]
+  link: ["Ping of death", "https://en.wikipedia.org/wiki/Ping_of_death"]

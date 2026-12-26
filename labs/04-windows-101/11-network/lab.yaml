@@ -1,0 +1,55 @@
+schema_version: 1
+id: 11-network
+title: Network and firewall
+summary: The web does not work, a program is listening that nobody ordered, and the firewall has a hole. Repair all three.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [windows, network, dns, firewall, ports]
+objectives: [Read and test the network settings, Repair a wrong DNS server, Match open ports to programs, Write and check firewall rules]
+standards: {mitre_attack: [T1557, T1219, T1562.004, T1049, T1016], nist: [SP 800-41]}
+lesson: lesson.md
+desktop:
+  machine: win
+  term: powershell
+  apps: [powershell, psadmin, winsec, taskmgr, guide]
+  open: [powershell]
+  gooddns: 10.20.4.2
+  net:
+    ifs: [{dns: [203.0.113.53]}]
+    conns:
+      - {lport: 4899, pid: 5320}
+      - {laddr: 10.20.4.112, lport: 4899, raddr: 198.51.100.7, rport: 52114, state: Established, pid: 5320}
+    hosts: {198.51.100.7: {name: unknown, ports: [], far: true}}
+  files:
+    - {path: 'C:\ProgramData\RSupport\rsupport.exe', exe: 77, strings: ["SHELLSCHOOL lab sample, harmless"], age: 6}
+  procs:
+    - {pid: 5320, ppid: 3020, name: rsupport.exe, path: 'C:\ProgramData\RSupport\rsupport.exe', cmd: 'C:\ProgramData\RSupport\rsupport.exe --listen 4899', rss: 18200, since: 3h}
+  fwrules:
+    - {disp: Remote Support (TCP-In), dir: Inbound, act: Allow, proto: TCP, lport: "4899", prog: 'C:\ProgramData\RSupport\rsupport.exe'}
+  fwprofiles: {Public: false}
+  sites:
+    "http://web01/berths": '{ "updated": "2026-11-18 09:00", "berths": [ { "no": 1, "ship": "MV Halcyon" }, { "no": 2, "ship": null }, { "no": 3, "ship": "MV Northwind" }, { "no": 4, "ship": "closed" } ] }'
+    "http://web01": "<html><title>Harbourline intranet</title></html>"
+checks:
+  - {id: ip, title: "Which IP address does this laptop have?", type: answer_submitted, prompt: IP address, accept: [10.20.4.112, 10.20.4.112/24], verify: "(Get-NetIPAddress -InterfaceAlias Ethernet).IPAddress"}
+  - {id: gw, title: "Is the way out open? Ping the default gateway", type: simulated_state, condition: "ping == 10.20.4.1"}
+  - {id: name, title: "Ping `web01` by its name, then by its address `10.20.4.20`. What is the difference?", type: simulated_state, condition: "dns-failed == web01 && typed(/(ping|test-connection|test-netconnection|tnc).*10\\.20\\.4\\.20\\b/i)"}
+  - {id: dns, title: "So names are the problem. Which DNS server is this laptop using?", type: answer_submitted, prompt: IP address, accept: [203.0.113.53], verify: "(Get-DnsClientServerAddress -InterfaceAlias Ethernet).ServerAddresses"}
+  - {id: fix, title: "This server is not ours. Set the right one: `10.20.4.2`", type: simulated_state, condition: "dnsis(10.20.4.2)"}
+  - {id: res, title: "Empty the DNS cache, and look up `web01`", type: simulated_state, condition: "flushdns && dns == web01 || flushdns && typed(/nslookup web01/i) && dnsis(10.20.4.2)"}
+  - {id: web, title: "Fetch `http://web01/berths`. Which berth is free?", type: answer_submitted, prompt: Number, accept: ["2", "berth 2"], verify: ["[psadmin] Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 10.20.4.2", "((Invoke-RestMethod http://web01/berths).berths | Where-Object { -not $_.ship }).no"]}
+  - {id: port, title: "Can this laptop reach file sharing on `files01`? Test port 445", type: simulated_state, condition: "typed(/(test-netconnection|tnc)(?=.*files01)(?=.*(445|smb))/i)"}
+  - {id: lis, title: "One listening port does not belong to Windows. Which one?", type: answer_submitted, prompt: Port, accept: ["4899"], verify: "(Get-NetTCPConnection -State Listen | Where-Object { $_.OwningProcess -gt 2000 }).LocalPort"}
+  - {id: prog, title: "Which program is behind it?", type: answer_submitted, prompt: Name, accept: [rsupport, rsupport.exe], verify: "(Get-Process -Id (Get-NetTCPConnection -LocalPort 4899 -State Listen).OwningProcess).Name"}
+  - {id: far, title: "Somebody is connected to it right now. From which address?", type: answer_submitted, prompt: IP address, accept: [198.51.100.7], verify: "(Get-NetTCPConnection -LocalPort 4899 -State Established).RemoteAddress"}
+  - {id: end, title: "End this program, and switch off the firewall rule that lets it in", detail: "The rule is called `Remote Support (TCP-In)`.", type: simulated_state, condition: "noproc(rsupport.exe) && nofwrule(Remote Support (TCP-In))"}
+  - {id: rule, title: "Nobody here may use Telnet. Block TCP port 23 for outgoing connections", type: simulated_state, condition: "fwrule(dir=Outbound, act=Block, rport=23, proto=TCP, on=true)"}
+  - {id: pub, title: "For one kind of network, the firewall is off. Switch it on", type: simulated_state, condition: fwon()}
+flags: []
+quiz:
+  - {id: q1, prompt: "Ping by address works, ping by name does not. Where is the fault?", options: ["The cable", "The firewall", "DNS", "The other computer"], correct: 2, explanation: "The way is fine, only the translation of the name fails. The famous sentence: it is always DNS."}
+  - {id: q2, prompt: "Why is a strange DNS server dangerous?", options: ["It is slow", "It can send you to other computers, with the right name in the address bar", "It costs money", "It uses too much power"], correct: 1, explanation: "Whoever answers your DNS questions decides where your connections go."}
+  - {id: q3, prompt: "What does the state `Listen` mean?", options: ["A program waits for connections on this port", "The port is blocked", "Somebody is spying", "The connection has ended"], correct: 0, explanation: "`Established` is a running connection. Every listening port is a door, so you should know which program stands behind it."}
+  - {id: q4, prompt: "What does the Windows firewall do by default?", options: ["It blocks everything", "It allows everything", "It only counts", "It blocks incoming connections and allows outgoing ones"], correct: 3, explanation: "Programs add rules for what may come in. Outgoing traffic is free unless a rule blocks it."}
+  - {id: q5, prompt: "Which profile is right for the Wi-Fi of a hotel?", options: ["Domain", "Public", "Private", "None"], correct: 1, explanation: "Public is the strictest one. Nobody in the hotel needs to see your computer."}
