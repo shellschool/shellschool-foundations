@@ -20,7 +20,7 @@
 //       notes: [{ at: [40, 40], w: 200, h: 90, text: "Room 2.14" }]   coloured areas behind the devices
 //       packets: { src: "pc1:eth0" }   the Packet Viewer starts with a capture on this card
 //       bench: { tabs, ip, base, kinds, plan }     settings of the Subnet Bench, see ui-subnets.js
-//       attacks: [{ node: guest1, a: 10.20.4.21, b: 10.20.4.1 }]      this device answers ARP questions of a and b with lies from the start
+//       attacks: [{ node: guest1, a: 10.20.4.21, b: 10.20.4.1, after: gateway }]   this device tells a and b lies with ARP, from the start or after the task with this id is done
 // Device types (TYPES in net.js): pc laptop server printer camera phone  switch hub ap  router firewall internet. Keys for all: type, at, label, info, locked, power
 //   with an IP address: ip (one or a list), gw, dns, ip6, gw6, dhcp: true, mac, mtu, max (Mbit/s), force, duplex, up: false, routes: ["10.20.7.0/24 via 10.20.0.2"], arp: { ip: mac }, hosts: { name: ip },
 //     ifs: { eth0: { ip, ... }, eth0.20: { ip } } for several cards or VLAN interfaces, os: linux | windows | router | iot, user, ping: false (does not answer), linux: { files, ... } like the desktop of a lab,

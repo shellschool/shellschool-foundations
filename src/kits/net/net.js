@@ -9,7 +9,7 @@ export const TYPES = {
 export class Net {
   constructor(cfg = {}, { quiet = false } = {}) {
     this.cfg = cfg; this.quiet = quiet; this.sim = new Sim(cfg.seed ?? 7); this.epoch = cfg.epoch ?? EPOCH; this.nodes = new Map(); this.links = new Set(); this.flights = new Set(); this.log = []; this.keep = 4000; this.no = 0; this.uids = 1; this.linkSeq = 1; this.macs = new Set(); this.subs = new Set(); this.story = []; this.drops = []; this.pings = []; this.rev = 1; this.storm = 0; this.cache = new Map();
-    for (const [n, d] of Object.entries(cfg.devices ?? {})) this.add(d.type ?? 'pc', n, d, true); for (const c of cfg.cables ?? []) { const e = this.cable(c, true); if (typeof e === 'string') throw new Error(`cable "${JSON.stringify(c)}": ${e}`); } this.topo(true); for (const n of this.nodes.values()) n.start(); for (const a of cfg.attacks ?? []) if (a.on !== false && !quiet) this.node(a.node)?.startSpoof(a.a, a.b);
+    for (const [n, d] of Object.entries(cfg.devices ?? {})) this.add(d.type ?? 'pc', n, d, true); for (const c of cfg.cables ?? []) { const e = this.cable(c, true); if (typeof e === 'string') throw new Error(`cable "${JSON.stringify(c)}": ${e}`); } this.topo(true); for (const n of this.nodes.values()) n.start(); for (const a of cfg.attacks ?? []) if (a.on !== false && !a.after && !quiet) this.node(a.node)?.startSpoof(a.a, a.b);
   }
   uid() { return this.uids++; }
   node(n) { return this.nodes.get(n) ?? null; }
