@@ -1,18 +1,20 @@
 import {
+  exe
+} from "./chunk.XWP3SNGL.js";
+import {
   NOW,
   Procs,
   anim,
   appIcon,
   bookOf,
   clear,
-  exe,
   h,
   line,
   noise,
   play,
   rng,
   termApp
-} from "./chunk.DL44XCFC.js";
+} from "./chunk.J4QVILYA.js";
 import {
   D,
   LV,
@@ -30,7 +32,7 @@ import {
   token,
   trigText,
   xml
-} from "./chunk.OUTMG3PM.js";
+} from "./chunk.2NOWRBSC.js";
 import {
   FULL,
   PSShell,
@@ -39,7 +41,7 @@ import {
   bits,
   regFull,
   toWin
-} from "./chunk.5KXUPTA4.js";
+} from "./chunk.UDJSUZXE.js";
 import "./chunk.4JNDEQTB.js";
 import {
   dfmt
@@ -410,6 +412,7 @@ HostUrl=${f.zone}
     S.volumes[k] = { ...S.volumes[k] ?? { fs: "NTFS", label: "", bl: "Off" }, ...v };
     if (!V.exists("/" + k)) V.put("/" + k, { type: "d", acl: ["admins:F", "system:F", "au:M", "users:RX"] });
   }
+  if (d.smb1) S.smb1 = true;
   m.sites = d.sites ?? {};
   Object.assign(m.assoc, d.assoc ?? {});
   m.history = [...d.history ?? []];
@@ -1349,6 +1352,10 @@ var atoms = {
     const [k, v] = cut(t);
     return String(m.sh?.getVar(k) ?? "") === v;
   },
+  smb1off: (m) => !m.sys.smb1,
+  sigfresh: (m) => m.sys.def.sig === 0,
+  found: (m) => m.sys.def.threats.length > 0,
+  updated_: (m) => !m.sys.updates.length,
   minpw: (m, t) => m.sys.policy.pw.min >= +t,
   lockout: (m, t) => +m.sys.policy.pw.lock > 0 && +m.sys.policy.pw.lock <= +t,
   pwsetafter: (m, t) => (m.sys.user(t)?.set ?? 0) > m.login

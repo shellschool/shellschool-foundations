@@ -7,7 +7,7 @@ import {
   regFull,
   toWin,
   yes
-} from "./chunk.5KXUPTA4.js";
+} from "./chunk.UDJSUZXE.js";
 import {
   ALIASES,
   CMDLETS,
@@ -2397,7 +2397,7 @@ NATIVE.cmd = async (c, a) => {
   const f = a.join(" ");
   const m = /^\/[ck]\s+([\s\S]+)$/i.exec(f);
   if (m) {
-    const { runCmd } = await import("./cmd.UZEZPKKN.js");
+    const { runCmd } = await import("./cmd.PUZB6HPJ.js");
     return await runCmd(c.sh, m[1].replace(/^"([\s\S]*)"$/, "$1"), { emit: (t) => c.out(t + "\n") }) ?? 0;
   }
   c.sh.mode.push("cmd");
@@ -3205,7 +3205,7 @@ def("Invoke-RestMethod", "Uri@0! OutFile Method Headers Body", async (c) => {
   const b = await web(c);
   if (b === null) return;
   try {
-    const { fromJ } = await import("./base.BCFDAM5Q.js");
+    const { fromJ } = await import("./base.43JYGZTM.js");
     c.emit(fromJ(JSON.parse(b)));
   } catch {
     c.emit(b);

@@ -1,0 +1,20 @@
+// Tasks of Networking fundamentals that are done with the mouse. The tools: real clicks on the Network Lab, the Packet Viewer, the Subnet Bench and the Wi-Fi Analyser.
+import { report } from '../auto.mjs';
+const lab = async (u) => { await u.app('netlab'); await u.sleep(200); };
+const dev = async (u, n) => { await lab(u); await u.p.locator(`.nl-svg [data-n="${n}"]`).focus(); await u.p.keyboard.press('Enter'); await u.sleep(120); };
+const btn = async (u, app, t) => { await u.p.locator(`.app-${app} button:visible`, { hasText: t }).first().click(); await u.sleep(150); };
+const tool = async (u, t) => { await lab(u); await u.p.click(`.nl-bar [data-tool=${t}]`); await u.sleep(80); };
+const two = async (u, t, a, b) => { await tool(u, t); for (const n of [a, b]) { await u.p.locator(`.nl-svg [data-n="${n}"]`).focus(); await u.p.keyboard.press('Enter'); await u.sleep(80); } await u.p.click('.nl-bar [data-tool=move]'); };
+const power = async (u, n) => { await dev(u, n); await u.p.locator('.nl-pb button', { hasText: /^Switch o(n|ff)$/ }).click(); await u.sleep(200); };
+const type = async (u, label, v) => { const i = u.p.locator(`.nl-pb [aria-label="${label}"]`); await i.fill(v); await i.press('Enter'); await u.sleep(200); };
+const js = (u, f, x) => u.p.evaluate(f, x);
+const api = (u, app, f, ...a) => u.p.evaluate(([app, f, a]) => { const w = __lab.desk.wm.wins.find((x) => x.app === app) ?? __lab.desk.open(app); return w.inst.api[f](...a); }, [app, f, a]);
+export { lab, dev, btn, tool, two, power, type, js, api };
+export default {
+  '01-what-is-a-network/look': (u) => dev(u, 'sw1'),
+  '01-what-is-a-network/first': (u) => two(u, 'ping', 'pc1', 'pc2'),
+  '01-what-is-a-network/inside': async (u, c, p) => { await lab(u); await u.sleep(1200); await p.locator('.nl-bar .nl-b', { hasText: 'Pause' }).or(p.locator('.nl-bar [title="Stop the time"]')).first().click(); await two(u, 'ping', 'pc1', 'pc2'); await p.click('.nl-bar [title^="Move to the next"]'); await u.sleep(700); await p.locator('.nl-tabs [data-tab=frames]').click(); await p.locator('.nl-fr button', { hasText: 'ICMP' }).last().click(); await p.click('.nl-bar [title="Let the time run"]'); },
+  '01-what-is-a-network/switchoff': (u) => power(u, 'sw1'),
+  '01-what-is-a-network/repair': async (u) => { await power(u, 'sw1'); await u.app('terminal'); await u.t('ping -c 1 10.20.4.50'); },
+};
+void report;

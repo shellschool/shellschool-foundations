@@ -728,12 +728,16 @@ Suggestion [3,General]: The command ${full} was not found, but does exist in the
     }
     const f = NATIVE[k];
     if (!f) throw this.nf(name);
+    this.audit(k, A);
     const r = await this.native(k, A, input ? textLines(this, input) : null, (t) => {
       for (const l of lines(t)) emit(l);
     }, st);
     this.exitcode = r ?? 0;
     this.last = !r;
     this.note("ran", k, A, r ?? 0);
+  }
+  audit(k, A) {
+    this.m.sys.log("Security", 4688, null, { SubjectUserName: this.who.name, NewProcessName: `C:\\Windows\\System32\\${k}.exe`, ParentProcessName: "powershell.exe", CommandLine: this.m.reg.val("HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit", "ProcessCreationIncludeCmdLine_Enabled") === 1 ? [k + ".exe", ...A].join(" ") : "" }, { quiet: true });
   }
   async native(k, args, stdin, out, st) {
     this.flush?.();

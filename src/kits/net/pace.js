@@ -1,6 +1,6 @@
 // The clock between the simulation and the learner. While somebody watches the Network Lab, frames travel slowly enough to be seen.
 // Between them, time runs a little faster than normal. Without a watcher everything is over at once. pause, play and step work for all windows.
-export const SPEEDS = { slow: 1300, normal: 460, fast: 150, instant: 0 }; const IDLE = 3000; // idle: simulated microseconds per real millisecond, so 3 times normal
+export const SPEEDS = { slow: 1300, normal: 340, fast: 120, instant: 0 }; const IDLE = 3000; // idle: simulated microseconds per real millisecond, so 3 times normal
 let one = null;
 export class Pace {
   constructor(net, { speed = 'normal', dead = () => false } = {}) { Object.assign(this, { net, speed, dead, paused: false, stepping: 0, watchers: 0, burst: 0, quietFor: 0, last: performance.now() }); one?.stop(); one = this; this.timer = setInterval(() => this.tick(), 16); this.timer.unref?.(); net.pace = this; }
@@ -9,7 +9,7 @@ export class Pace {
   step() { this.paused = true; this.stepping = 1; this.moved = false; this.net.emit('pace', this); }
   tick() {
     if (this.dead()) return this.stop(); const now = performance.now(); let dt = Math.min(120, now - this.last); this.last = now; const { sim, flights } = this.net; if (this.paused && !this.stepping) return; let n = 0;
-    const hop = SPEEDS[this.speed] ?? 460; const watch = this.watchers > 0 && hop > 0; if (!flights.size) { this.quietFor += dt; if (this.quietFor > 260) this.burst = 0; } else this.quietFor = 0;
+    const hop = SPEEDS[this.speed] ?? 340; const watch = this.watchers > 0 && hop > 0; if (!flights.size) { this.quietFor += dt; if (this.quietFor > 260) this.burst = 0; } else this.quietFor = 0;
     while (dt > 0 && n < 5000) {
       const te = sim.peek(); let rate = IDLE; let fly = false; if (watch) for (const f of flights) { const d = f.t1 - f.t; if (!fly || d < rate) rate = d; fly = true; }
       if (fly) rate = Math.max(rate / (this.stepping ? hop : hop / (this.burst < 14 ? 1 : this.burst < 28 ? 2 : this.burst < 60 ? 4 : 12)), 1e-4); else if (this.stepping) { if (te === undefined || (!sim.live && this.moved)) { this.stepping = 0; this.net.emit('pace', this); return; } if (this.moved && te - sim.now > 5e4) { this.stepping = 0; this.net.emit('pace', this); return; } sim.now = te; rate = 1e12; }

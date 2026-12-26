@@ -108,23 +108,36 @@ function drag(ev, { move, end, start, threshold = 3, cursor }) {
   addEventListener("pointercancel", up);
 }
 
-// src/kits/win/icons.js
+// src/kits/net/icons.js
 var W = "#fff";
 var icons_default = {
-  powershell: ["#3d6fd1", "#1b3f8f", `<path d="M14 15l9 9-9 9" fill="none" stroke="${W}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 33h9" stroke="#9fd0ff" stroke-width="4" stroke-linecap="round"/>`],
-  psadmin: ["#3d6fd1", "#1b3f8f", `<path d="M12 14l9 9-9 9" fill="none" stroke="${W}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 22l8 3v6c0 5-3.500 8-8 10-4.500-2-8-5-8-10v-6z" fill="#ffd34d" stroke="#7a5200" stroke-width="1.200"/><path d="M32 22v19M24.300 30.500h15.400" stroke="#2f63c4" stroke-width="2.200"/>`],
-  cmd: ["#3b4147", "#15181b", `<path d="M12 17l6 6-6 6" fill="none" stroke="${W}" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 30h11" stroke="${W}" stroke-width="3.200" stroke-linecap="round"/><path d="M36 14v9" stroke="#8fa39c" stroke-width="3.200" stroke-linecap="round"/>`],
-  regedit: ["#57b6d9", "#1d6f96", `<path d="M24 9l12 6.500v13L24 35l-12-6.500v-13z" fill="${W}"/><path d="M12 15.500L24 22l12-6.500M24 22v13" stroke="#1d6f96" stroke-width="1.800" fill="none"/><path d="M33 30l6 3v6l-6 3-6-3v-6z" fill="#ffd34d"/>`],
-  eventvwr: ["#f0a640", "#b8691a", `<rect x="11" y="10" width="21" height="28" rx="2.500" fill="${W}"/><path d="M15 17h13M15 22h13M15 27h8" stroke="#b8691a" stroke-width="2.200" stroke-linecap="round"/><path d="M33 24l7.500 13h-15z" fill="#d23b2f"/><path d="M33 29v3.500M33 34.800v.2" stroke="${W}" stroke-width="2" stroke-linecap="round"/>`],
-  services: ["#8ea0ad", "#4e5f6c", `<path d="M21 10h5l1 4 3.500 1.500L34 13l3.500 3.500-2.500 3.500 1.500 3.500 4 1v5l-4 1-1.500 3.500" fill="none" stroke="${W}" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="28" r="9.500" fill="${W}"/><circle cx="20" cy="28" r="3.600" fill="#4e5f6c"/><path d="M20 16.500v4M20 35.500v4M8.500 28h4M27.500 28h4" stroke="${W}" stroke-width="4"/>`],
-  usersapp: ["#5fb8a5", "#22776a", `<circle cx="18" cy="18" r="6" fill="${W}"/><path d="M7 36c0-7 5-11 11-11s11 4 11 11z" fill="${W}"/><circle cx="32" cy="20" r="4.800" fill="#d5f3ec"/><path d="M31 27c6 0 10 3.500 10 9h-9c0-3.500-.5-6.500-2.800-8.800z" fill="#d5f3ec"/>`],
-  taskschd: ["#7f8cf0", "#4450b8", `<circle cx="24" cy="25" r="13" fill="${W}"/><path d="M24 17v8l6 4" fill="none" stroke="#4450b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 13l5-4M36 13l-5-4" stroke="${W}" stroke-width="3" stroke-linecap="round"/>`],
-  winsec: ["#46a5e8", "#1b5fae", `<path d="M24 8l14 5v10c0 9-6 14.500-14 18-8-3.500-14-9-14-18V13z" fill="${W}"/><path d="M17.500 24l4.500 4.500 9-9.500" fill="none" stroke="#1b5fae" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/>`]
+  netlab: ["#38c7a5", "#0f7f78", `<path d="M24 17v7M24 24H13v6M24 24h11v6" fill="none" stroke="${W}" stroke-width="2.600"/><rect x="18" y="9" width="12" height="9" rx="2" fill="${W}"/><rect x="8" y="29" width="10" height="8" rx="2" fill="${W}"/><rect x="30" y="29" width="10" height="8" rx="2" fill="#ffd36b"/><circle cx="24" cy="24" r="2.600" fill="#ffd36b"/>`],
+  packets: ["#6f8cff", "#3a3fb4", `<rect x="9" y="12" width="30" height="24" rx="3" fill="${W}"/><path d="M9 15l15 12 15-12" fill="none" stroke="#3a3fb4" stroke-width="2.600" stroke-linejoin="round"/><path d="M13 32h8M27 32h8" stroke="#8fa2ff" stroke-width="2.400" stroke-linecap="round"/>`],
+  subnets: ["#ffb85c", "#d1661c", `<rect x="9" y="13" width="30" height="8" rx="2" fill="${W}"/><rect x="9" y="25" width="14" height="8" rx="2" fill="${W}"/><rect x="25" y="25" width="6" height="8" rx="2" fill="#7a3208"/><rect x="33" y="25" width="6" height="8" rx="2" fill="#7a3208" opacity=".6"/><path d="M15 17h8" stroke="#d1661c" stroke-width="2.200" stroke-linecap="round"/>`],
+  air: ["#7cc3ff", "#2a62c9", `<path d="M10 21a20 20 0 0 1 28 0M15 26.500a13 13 0 0 1 18 0" fill="none" stroke="${W}" stroke-width="3.200" stroke-linecap="round"/><path d="M20 32a6 6 0 0 1 8 0L24 36.500z" fill="#ffd36b"/>`],
+  netpc: ["#1b2421", "#0c1210", `<rect x="9" y="11" width="30" height="20" rx="2.500" fill="none" stroke="#4fc3f7" stroke-width="2.600"/><path d="M15 18l4 3.500-4 3.500M22 26h6" fill="none" stroke="#34e27a" stroke-width="2.600" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 37h12M24 31v6" stroke="#4fc3f7" stroke-width="2.600" stroke-linecap="round"/>`],
+  netwin: ["#3b4147", "#15181b", `<rect x="9" y="11" width="30" height="20" rx="2.500" fill="none" stroke="${W}" stroke-width="2.600"/><path d="M14 17l4 3.500-4 3.500M21 26h7" fill="none" stroke="${W}" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 37h12M24 31v6" stroke="${W}" stroke-width="2.600" stroke-linecap="round"/>`],
+  netsw: ["#4a6fd8", "#22398c", `<rect x="8" y="17" width="32" height="15" rx="3" fill="${W}"/><path d="M12 25h4v4h-4zM18 25h4v4h-4zM24 25h4v4h-4zM30 25h4v4h-4z" fill="#22398c"/><circle cx="35" cy="21" r="1.500" fill="#2fbf71"/><path d="M12 21h12" stroke="#9db3f2" stroke-width="2"/>`],
+  netrt: ["#e07a4f", "#9b3a1c", `<circle cx="24" cy="24" r="14" fill="${W}"/><path d="M24 12.500v8m0-8l-3 3m3-3l3 3M24 35.500v-8m0 8l-3-3m3 3l3-3M12.500 24h8m0 0l-3-3m3 3l-3 3M35.500 24h-8m0 0l3-3m-3 3l3 3" fill="none" stroke="#9b3a1c" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/>`]
+};
+
+// src/kits/win/icons.js
+var W2 = "#fff";
+var icons_default2 = {
+  powershell: ["#3d6fd1", "#1b3f8f", `<path d="M14 15l9 9-9 9" fill="none" stroke="${W2}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M26 33h9" stroke="#9fd0ff" stroke-width="4" stroke-linecap="round"/>`],
+  psadmin: ["#3d6fd1", "#1b3f8f", `<path d="M12 14l9 9-9 9" fill="none" stroke="${W2}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M32 22l8 3v6c0 5-3.500 8-8 10-4.500-2-8-5-8-10v-6z" fill="#ffd34d" stroke="#7a5200" stroke-width="1.200"/><path d="M32 22v19M24.300 30.500h15.400" stroke="#2f63c4" stroke-width="2.200"/>`],
+  cmd: ["#3b4147", "#15181b", `<path d="M12 17l6 6-6 6" fill="none" stroke="${W2}" stroke-width="3.200" stroke-linecap="round" stroke-linejoin="round"/><path d="M22 30h11" stroke="${W2}" stroke-width="3.200" stroke-linecap="round"/><path d="M36 14v9" stroke="#8fa39c" stroke-width="3.200" stroke-linecap="round"/>`],
+  regedit: ["#57b6d9", "#1d6f96", `<path d="M24 9l12 6.500v13L24 35l-12-6.500v-13z" fill="${W2}"/><path d="M12 15.500L24 22l12-6.500M24 22v13" stroke="#1d6f96" stroke-width="1.800" fill="none"/><path d="M33 30l6 3v6l-6 3-6-3v-6z" fill="#ffd34d"/>`],
+  eventvwr: ["#f0a640", "#b8691a", `<rect x="11" y="10" width="21" height="28" rx="2.500" fill="${W2}"/><path d="M15 17h13M15 22h13M15 27h8" stroke="#b8691a" stroke-width="2.200" stroke-linecap="round"/><path d="M33 24l7.500 13h-15z" fill="#d23b2f"/><path d="M33 29v3.500M33 34.800v.2" stroke="${W2}" stroke-width="2" stroke-linecap="round"/>`],
+  services: ["#8ea0ad", "#4e5f6c", `<path d="M21 10h5l1 4 3.500 1.500L34 13l3.500 3.500-2.500 3.500 1.500 3.500 4 1v5l-4 1-1.500 3.500" fill="none" stroke="${W2}" stroke-width="3" stroke-linejoin="round"/><circle cx="20" cy="28" r="9.500" fill="${W2}"/><circle cx="20" cy="28" r="3.600" fill="#4e5f6c"/><path d="M20 16.500v4M20 35.500v4M8.500 28h4M27.500 28h4" stroke="${W2}" stroke-width="4"/>`],
+  usersapp: ["#5fb8a5", "#22776a", `<circle cx="18" cy="18" r="6" fill="${W2}"/><path d="M7 36c0-7 5-11 11-11s11 4 11 11z" fill="${W2}"/><circle cx="32" cy="20" r="4.800" fill="#d5f3ec"/><path d="M31 27c6 0 10 3.500 10 9h-9c0-3.500-.5-6.500-2.800-8.800z" fill="#d5f3ec"/>`],
+  taskschd: ["#7f8cf0", "#4450b8", `<circle cx="24" cy="25" r="13" fill="${W2}"/><path d="M24 17v8l6 4" fill="none" stroke="#4450b8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 13l5-4M36 13l-5-4" stroke="${W2}" stroke-width="3" stroke-linecap="round"/>`],
+  winsec: ["#46a5e8", "#1b5fae", `<path d="M24 8l14 5v10c0 9-6 14.500-14 18-8-3.500-14-9-14-18V13z" fill="${W2}"/><path d="M17.500 24l4.500 4.500 9-9.500" fill="none" stroke="#1b5fae" stroke-width="3.400" stroke-linecap="round" stroke-linejoin="round"/>`]
 };
 
 // src/gen/kits.js
-var ICONS = { ...icons_default };
-var BOOKS = { "win": () => import("./man.43BMY5GX.js") };
+var ICONS = { ...icons_default, ...icons_default2 };
+var BOOKS = { "win": () => import("./man.OFMR7YCD.js") };
 var TITLES = { "win": "Windows" };
 
 // src/core/store.js
@@ -245,30 +258,30 @@ var L = {
   rabbit: '<path d="M9 10C7.5 7 7.3 3.5 8.8 3.3c1.5-.2 2.2 3 2.4 5.7M13 9c.3-3 1.3-5.9 2.7-5.5 1.4.4.8 4-.8 6.6M6.5 15.2c0-3.3 2.4-6 5.6-6s5.4 2.7 5.4 6-2.3 5.3-5.4 5.3-5.6-2-5.6-5.3zM10 14.2v.1M14 14.2v.1M11.2 16.8l.9.7.8-.7"/>'
 };
 var line = (n, size2 = 18) => h("span.i", { html: `<svg viewBox="0 0 24 24" width="${size2}" height="${size2}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${L[n] ?? ""}</svg>` });
-var W2 = "#fff";
+var W3 = "#fff";
 var A = {
   terminal: ["#1b2421", "#0c1210", `<path d="M13 16l8 8-8 8" fill="none" stroke="#34e27a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 33h10" stroke="#4fc3f7" stroke-width="4" stroke-linecap="round"/>`],
   files: ["#ffd36b", "#f0a92e", `<path d="M10 16a2 2 0 0 1 2-2h8l3 4h13a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2z" fill="#fff6dc"/><path d="M10 22h28v11a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2z" fill="#fff"/>`],
-  editor: ["#7db7ff", "#3b78d8", `<rect x="13" y="10" width="22" height="28" rx="2.5" fill="${W2}"/><path d="M17 17h14M17 22h14M17 27h9" stroke="#3b78d8" stroke-width="2.2" stroke-linecap="round"/><path d="M36 21l3 3-9 9-4 1 1-4z" fill="#ffc14d"/>`],
-  taskmgr: ["#4bc6b9", "#1f8a83", `<rect x="10" y="13" width="28" height="22" rx="2.5" fill="${W2}"/><path d="M13 27l5-1 3-7 4 11 3-6 2 3h5" fill="none" stroke="#1f8a83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`],
-  hex: ["#b79bff", "#6f4fd0", `<path d="M24 9l12 7v15l-12 7-12-7V16z" fill="${W2}"/><text x="24" y="28.5" font-family="JetBrains Mono,monospace" font-weight="700" font-size="11" text-anchor="middle" fill="#6f4fd0">0x</text>`],
-  bits: ["#ff9f8a", "#dc5a48", `<rect x="10" y="18" width="13" height="13" rx="6.5" fill="${W2}"/><rect x="25" y="18" width="13" height="13" rx="6.5" fill="#7d2218"/><circle cx="16.5" cy="24.5" r="3.5" fill="#dc5a48"/><circle cx="31.5" cy="24.5" r="3.5" fill="${W2}"/>`],
-  builder: ["#8fd694", "#3a9a5a", `<rect x="12" y="12" width="24" height="24" rx="2.5" fill="#1d5a36"/><rect x="18" y="18" width="12" height="12" rx="1.5" fill="${W2}"/><path d="M15 15h1M15 33h1M32 15h1M32 33h1M21 14v2M27 14v2M21 32v2M27 32v2M14 21h2M14 27h2M32 21h2M32 27h2" stroke="#ffd36b" stroke-width="2" stroke-linecap="round"/>`],
-  cpu: ["#6f8cff", "#3247b8", `<rect x="14" y="14" width="20" height="20" rx="3" fill="${W2}"/><rect x="19" y="19" width="10" height="10" rx="1.5" fill="#3247b8"/><path d="M19 9v4M24 9v4M29 9v4M19 35v4M24 35v4M29 35v4M9 19h4M9 24h4M9 29h4M35 19h4M35 24h4M35 29h4" stroke="${W2}" stroke-width="2.2" stroke-linecap="round"/>`],
-  cache: ["#ffb35c", "#d9731a", `<rect x="20" y="10" width="8" height="6" rx="1.5" fill="${W2}"/><rect x="16" y="18" width="16" height="6" rx="1.5" fill="#fff" opacity=".9"/><rect x="12" y="26" width="24" height="6" rx="1.5" fill="#fff" opacity=".75"/><rect x="8" y="34" width="32" height="5" rx="1.5" fill="#fff" opacity=".5"/>`],
-  memory: ["#ff86b0", "#c93a72", `<rect x="9" y="16" width="30" height="15" rx="2" fill="${W2}"/><path d="M14 20v7M20 20v7M26 20v7M32 20v7" stroke="#c93a72" stroke-width="3.5"/><path d="M12 31v4M17 31v4M22 31v4M27 31v4M32 31v4M36 31v4" stroke="${W2}" stroke-width="2"/>`],
-  sched: ["#59d0e8", "#1b87ab", `<circle cx="24" cy="24" r="14" fill="${W2}"/><path d="M24 24V10a14 14 0 0 1 12.1 21z" fill="#ffc14d"/><path d="M24 24l12.1 7A14 14 0 0 1 12 31z" fill="#1b87ab"/>`],
-  planner: ["#ff9d6c", "#d9532c", `<rect x="10" y="12" width="28" height="27" rx="4" fill="${W2}"/><path d="M10 16a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v4H10z" fill="#7a2410"/><path d="M17 9v6M31 9v6" stroke="${W2}" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="29.5" r="6.4" fill="none" stroke="#d9532c" stroke-width="2.4"/><path d="M24 26v3.7l2.6 1.8" fill="none" stroke="#d9532c" stroke-width="2.2" stroke-linecap="round"/>`],
-  logview: ["#7fa8ff", "#3557c9", `<rect x="9" y="11" width="30" height="26" rx="4" fill="${W2}"/><path d="M14 30v-4M19 30v-9M24 30v-5M29 30V17M34 30v-7" stroke="#3557c9" stroke-width="3" stroke-linecap="round"/><path d="M29 22v-5" stroke="#ff5d5d" stroke-width="3" stroke-linecap="round"/>`],
-  trace: ["#a4d65e", "#5b9622", `<path d="M10 16h28M10 24h28M10 32h28" stroke="${W2}" stroke-width="2.6" stroke-linecap="round"/><circle cx="17" cy="16" r="3.6" fill="#24430a"/><circle cx="30" cy="24" r="3.6" fill="#24430a"/><circle cx="22" cy="32" r="3.6" fill="#ffd36b"/>`],
-  disk: ["#aab8c5", "#5e7387", `<rect x="11" y="10" width="26" height="28" rx="3" fill="${W2}"/><circle cx="24" cy="21.5" r="8" fill="#5e7387"/><circle cx="24" cy="21.5" r="2.5" fill="${W2}"/><path d="M15 33.5h8" stroke="#5e7387" stroke-width="2.2" stroke-linecap="round"/><circle cx="32" cy="33.5" r="1.6" fill="#34c26a"/>`],
-  perms: ["#ffd36b", "#d08a10", `<path d="M24 9l12 4v9c0 8-5 13-12 16-7-3-12-8-12-16v-9z" fill="${W2}"/><path d="M19 24l4 4 7-8" fill="none" stroke="#d08a10" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`],
-  guide: ["#5fe39a", "#1aa35d", `<path d="M10 13c5-2 10-1.5 14 1.5 4-3 9-3.5 14-1.5v21c-5-2-10-1.5-14 1.5-4-3-9-3.5-14-1.5z" fill="${W2}"/><path d="M24 14.5V35" stroke="#1aa35d" stroke-width="2"/><path d="M14 19l3 2.5-3 2.5M28.5 20h6M28.5 25h6" fill="none" stroke="#1aa35d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`],
-  report: ["#ff8f6b", "#d2502a", `<rect x="13" y="11" width="22" height="27" rx="2.5" fill="${W2}"/><rect x="18.5" y="8.5" width="11" height="6" rx="2" fill="#7a2a12"/><path d="M17.5 21l2 2 3-3.5M17.5 29l2 2 3-3.5M26 22h5.5M26 30h5.5" fill="none" stroke="#d2502a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`],
-  weather: ["#7cc8ff", "#2f7fd6", `<circle cx="19" cy="19" r="6.5" fill="#ffd34d"/><path d="M17 34a6 6 0 0 1 .5-12 8.5 8.5 0 0 1 16 2.5A5 5 0 0 1 33 34z" fill="${W2}"/>`],
-  ram: ["#ff5d8f", "#7d3cff", `<path d="M27 8L13 26h9l-3 14 16-20h-9z" fill="#ffe14d" stroke="${W2}" stroke-width="1.5" stroke-linejoin="round"/>`],
-  bin: ["#dfe6e3", "#a9b6b1", `<path d="M14 16h20l-2 21a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2z" fill="${W2}"/><path d="M12 15h24M20 15v-3h8v3M21 21v12M27 21v12" fill="none" stroke="#6b7a75" stroke-width="2.2" stroke-linecap="round"/>`],
-  exe: ["#e8edf0", "#b6c1c8", `<rect x="11" y="12" width="26" height="24" rx="2.5" fill="${W2}"/><path d="M11 18h26" stroke="#8b99a3" stroke-width="2"/><path d="M19 23l4 3.5-4 3.5M26 31h5" fill="none" stroke="#5a6972" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`]
+  editor: ["#7db7ff", "#3b78d8", `<rect x="13" y="10" width="22" height="28" rx="2.5" fill="${W3}"/><path d="M17 17h14M17 22h14M17 27h9" stroke="#3b78d8" stroke-width="2.2" stroke-linecap="round"/><path d="M36 21l3 3-9 9-4 1 1-4z" fill="#ffc14d"/>`],
+  taskmgr: ["#4bc6b9", "#1f8a83", `<rect x="10" y="13" width="28" height="22" rx="2.5" fill="${W3}"/><path d="M13 27l5-1 3-7 4 11 3-6 2 3h5" fill="none" stroke="#1f8a83" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`],
+  hex: ["#b79bff", "#6f4fd0", `<path d="M24 9l12 7v15l-12 7-12-7V16z" fill="${W3}"/><text x="24" y="28.5" font-family="JetBrains Mono,monospace" font-weight="700" font-size="11" text-anchor="middle" fill="#6f4fd0">0x</text>`],
+  bits: ["#ff9f8a", "#dc5a48", `<rect x="10" y="18" width="13" height="13" rx="6.5" fill="${W3}"/><rect x="25" y="18" width="13" height="13" rx="6.5" fill="#7d2218"/><circle cx="16.5" cy="24.5" r="3.5" fill="#dc5a48"/><circle cx="31.5" cy="24.5" r="3.5" fill="${W3}"/>`],
+  builder: ["#8fd694", "#3a9a5a", `<rect x="12" y="12" width="24" height="24" rx="2.5" fill="#1d5a36"/><rect x="18" y="18" width="12" height="12" rx="1.5" fill="${W3}"/><path d="M15 15h1M15 33h1M32 15h1M32 33h1M21 14v2M27 14v2M21 32v2M27 32v2M14 21h2M14 27h2M32 21h2M32 27h2" stroke="#ffd36b" stroke-width="2" stroke-linecap="round"/>`],
+  cpu: ["#6f8cff", "#3247b8", `<rect x="14" y="14" width="20" height="20" rx="3" fill="${W3}"/><rect x="19" y="19" width="10" height="10" rx="1.5" fill="#3247b8"/><path d="M19 9v4M24 9v4M29 9v4M19 35v4M24 35v4M29 35v4M9 19h4M9 24h4M9 29h4M35 19h4M35 24h4M35 29h4" stroke="${W3}" stroke-width="2.2" stroke-linecap="round"/>`],
+  cache: ["#ffb35c", "#d9731a", `<rect x="20" y="10" width="8" height="6" rx="1.5" fill="${W3}"/><rect x="16" y="18" width="16" height="6" rx="1.5" fill="#fff" opacity=".9"/><rect x="12" y="26" width="24" height="6" rx="1.5" fill="#fff" opacity=".75"/><rect x="8" y="34" width="32" height="5" rx="1.5" fill="#fff" opacity=".5"/>`],
+  memory: ["#ff86b0", "#c93a72", `<rect x="9" y="16" width="30" height="15" rx="2" fill="${W3}"/><path d="M14 20v7M20 20v7M26 20v7M32 20v7" stroke="#c93a72" stroke-width="3.5"/><path d="M12 31v4M17 31v4M22 31v4M27 31v4M32 31v4M36 31v4" stroke="${W3}" stroke-width="2"/>`],
+  sched: ["#59d0e8", "#1b87ab", `<circle cx="24" cy="24" r="14" fill="${W3}"/><path d="M24 24V10a14 14 0 0 1 12.1 21z" fill="#ffc14d"/><path d="M24 24l12.1 7A14 14 0 0 1 12 31z" fill="#1b87ab"/>`],
+  planner: ["#ff9d6c", "#d9532c", `<rect x="10" y="12" width="28" height="27" rx="4" fill="${W3}"/><path d="M10 16a4 4 0 0 1 4-4h20a4 4 0 0 1 4 4v4H10z" fill="#7a2410"/><path d="M17 9v6M31 9v6" stroke="${W3}" stroke-width="2.6" stroke-linecap="round"/><circle cx="24" cy="29.5" r="6.4" fill="none" stroke="#d9532c" stroke-width="2.4"/><path d="M24 26v3.7l2.6 1.8" fill="none" stroke="#d9532c" stroke-width="2.2" stroke-linecap="round"/>`],
+  logview: ["#7fa8ff", "#3557c9", `<rect x="9" y="11" width="30" height="26" rx="4" fill="${W3}"/><path d="M14 30v-4M19 30v-9M24 30v-5M29 30V17M34 30v-7" stroke="#3557c9" stroke-width="3" stroke-linecap="round"/><path d="M29 22v-5" stroke="#ff5d5d" stroke-width="3" stroke-linecap="round"/>`],
+  trace: ["#a4d65e", "#5b9622", `<path d="M10 16h28M10 24h28M10 32h28" stroke="${W3}" stroke-width="2.6" stroke-linecap="round"/><circle cx="17" cy="16" r="3.6" fill="#24430a"/><circle cx="30" cy="24" r="3.6" fill="#24430a"/><circle cx="22" cy="32" r="3.6" fill="#ffd36b"/>`],
+  disk: ["#aab8c5", "#5e7387", `<rect x="11" y="10" width="26" height="28" rx="3" fill="${W3}"/><circle cx="24" cy="21.5" r="8" fill="#5e7387"/><circle cx="24" cy="21.5" r="2.5" fill="${W3}"/><path d="M15 33.5h8" stroke="#5e7387" stroke-width="2.2" stroke-linecap="round"/><circle cx="32" cy="33.5" r="1.6" fill="#34c26a"/>`],
+  perms: ["#ffd36b", "#d08a10", `<path d="M24 9l12 4v9c0 8-5 13-12 16-7-3-12-8-12-16v-9z" fill="${W3}"/><path d="M19 24l4 4 7-8" fill="none" stroke="#d08a10" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>`],
+  guide: ["#5fe39a", "#1aa35d", `<path d="M10 13c5-2 10-1.5 14 1.5 4-3 9-3.5 14-1.5v21c-5-2-10-1.5-14 1.5-4-3-9-3.5-14-1.5z" fill="${W3}"/><path d="M24 14.5V35" stroke="#1aa35d" stroke-width="2"/><path d="M14 19l3 2.5-3 2.5M28.5 20h6M28.5 25h6" fill="none" stroke="#1aa35d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>`],
+  report: ["#ff8f6b", "#d2502a", `<rect x="13" y="11" width="22" height="27" rx="2.5" fill="${W3}"/><rect x="18.5" y="8.5" width="11" height="6" rx="2" fill="#7a2a12"/><path d="M17.5 21l2 2 3-3.5M17.5 29l2 2 3-3.5M26 22h5.5M26 30h5.5" fill="none" stroke="#d2502a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`],
+  weather: ["#7cc8ff", "#2f7fd6", `<circle cx="19" cy="19" r="6.5" fill="#ffd34d"/><path d="M17 34a6 6 0 0 1 .5-12 8.5 8.5 0 0 1 16 2.5A5 5 0 0 1 33 34z" fill="${W3}"/>`],
+  ram: ["#ff5d8f", "#7d3cff", `<path d="M27 8L13 26h9l-3 14 16-20h-9z" fill="#ffe14d" stroke="${W3}" stroke-width="1.5" stroke-linejoin="round"/>`],
+  bin: ["#dfe6e3", "#a9b6b1", `<path d="M14 16h20l-2 21a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2z" fill="${W3}"/><path d="M12 15h24M20 15v-3h8v3M21 21v12M27 21v12" fill="none" stroke="#6b7a75" stroke-width="2.2" stroke-linecap="round"/>`],
+  exe: ["#e8edf0", "#b6c1c8", `<rect x="11" y="12" width="26" height="24" rx="2.5" fill="${W3}"/><path d="M11 18h26" stroke="#8b99a3" stroke-width="2"/><path d="M19 23l4 3.5-4 3.5M26 31h5" fill="none" stroke="#5a6972" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`]
 };
 var F = { d: ["#f4b43c", '<path d="M4 9a2 2 0 0 1 2-2h7l3 3.5h10a2 2 0 0 1 2 2V24a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#eaa22a"/><path d="M4 13h24v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="#ffcf66"/>'] };
 var page = (c, t) => `<path d="M7 4h12l7 7v15a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z" fill="#fff" stroke="#b9c4c9" stroke-width="1"/><path d="M19 4v7h7" fill="#e7edf0" stroke="#b9c4c9" stroke-width="1"/><rect x="3" y="17" width="19" height="8" rx="1.8" fill="${c}"/><text x="12.5" y="23" font-family="Inter,sans-serif" font-size="6" font-weight="700" text-anchor="middle" fill="#fff">${t}</text>`;
@@ -1288,8 +1301,8 @@ See "systemctl status ${n}" and "journalctl -xeu ${n}" for details.`;
         continue;
       }
       if (Y2.stale(n)) delete Y2.loaded[n];
-      const u = Y2.unit(n), W3 = Y2.wants(u);
-      if (!W3.length) {
+      const u = Y2.unit(n), W4 = Y2.wants(u);
+      if (!W4.length) {
         c.err(`The unit files have no installation config (WantedBy=, RequiredBy=, UpheldBy=,
 Also=, or Alias= settings in the [Install] section, and DefaultInstance= for
 template units). This means they are not meant to be enabled or disabled using systemctl.
@@ -1304,7 +1317,7 @@ Possible reasons for having these kinds of units are:
 `);
         continue;
       }
-      for (const w of W3) {
+      for (const w of W4) {
         const p = `/etc/systemd/system/${w}.wants/${n}`;
         const has2 = c.vfs.tryGet(p, { follow: false });
         if (act === "disable") {
@@ -3002,9 +3015,9 @@ Usage:
       return [h2 ?? (x.includes("=") ? "" : q[0]), q[1], q[2]];
     });
     const T2 = [K.map((k) => k[0]), ...R2.map((p) => K.map((k) => String(k[1](p, c))))];
-    const W3 = K.map((_, i) => Math.max(...T2.map((r) => r[i].length)));
+    const W4 = K.map((_, i) => Math.max(...T2.map((r) => r[i].length)));
     if (K.every((k) => k[0] === "")) T2.shift();
-    c.out(T2.map((r) => r.map((v, i) => K[i][2] ? pad2(v, W3[i]) : i === r.length - 1 ? v : padr2(v, W3[i])).join(" ") + "\n").join(""));
+    c.out(T2.map((r) => r.map((v, i) => K[i][2] ? pad2(v, W4[i]) : i === r.length - 1 ? v : padr2(v, W4[i])).join(" ") + "\n").join(""));
     return R2.length ? 0 : 1;
   }
   const f = c.args.join(" ").replace(/-/g, "");
@@ -5329,10 +5342,10 @@ cmds.lsblk = (c) => {
   let n = 252, k = 0;
   c.out("NAME    MAJ:MIN RM  SIZE RO TYPE MOUNTPOINTS\n" + L2.map(([p, ty, t]) => {
     if (ty === "disk") k = 0;
-    const W3 = Math.max(7, ...L2.map(([q, , z]) => (z + q.name).length));
-    if (ty === "lvm") return `${padr3(t + p.name, W3)} 253:${padr3((Y2.lvm?.lv ?? []).findIndex((x) => x.name === p.name.split("-").pop()), 4)} 0 ${pad3(p.size.toUpperCase().replace(".00", ""), 5)}  0 lvm  ${mnt(Y2, p)[0] ?? ""}
+    const W4 = Math.max(7, ...L2.map(([q, , z]) => (z + q.name).length));
+    if (ty === "lvm") return `${padr3(t + p.name, W4)} 253:${padr3((Y2.lvm?.lv ?? []).findIndex((x) => x.name === p.name.split("-").pop()), 4)} 0 ${pad3(p.size.toUpperCase().replace(".00", ""), 5)}  0 lvm  ${mnt(Y2, p)[0] ?? ""}
 `;
-    return `${padr3(t + p.name, W3)} ${n}:${padr3(ty === "disk" ? Y2.disks.indexOf(p) * 16 : Y2.disks.findIndex((d) => d.parts.includes(p)) * 16 + +/\d+$/.exec(p.name)[0] + 0 * k++, 4)} 0 ${pad3(p.size, 5)}  0 ${ty} ${mnt(Y2, p)[0] ?? ""}
+    return `${padr3(t + p.name, W4)} ${n}:${padr3(ty === "disk" ? Y2.disks.indexOf(p) * 16 : Y2.disks.findIndex((d) => d.parts.includes(p)) * 16 + +/\d+$/.exec(p.name)[0] + 0 * k++, 4)} 0 ${pad3(p.size, 5)}  0 ${ty} ${mnt(Y2, p)[0] ?? ""}
 `;
   }).join(""));
 };
@@ -7350,14 +7363,14 @@ cmds.lynis = async (c) => {
 `);
     await c.wait(120);
   }
-  const W3 = res2.filter((r) => r[2]);
-  const score = 94 - W3.length * 6;
+  const W4 = res2.filter((r) => r[2]);
+  const score = 94 - W4.length * 6;
   c.out(`
 ================================================================================
 
-  Warnings (${W3.length}):
+  Warnings (${W4.length}):
   ----------------------------
-${W3.map(([, s2]) => `  ! ${s2}
+${W4.map(([, s2]) => `  ! ${s2}
 `).join("") || "  Great, no warnings\n"}
   Hardening index : ${score} [${"#".repeat(Math.round(score / 5)).padEnd(20)}]
   Tests performed : ${AUDIT.length}
@@ -8063,68 +8076,6 @@ function linuxFor(d) {
   setup(w, d);
   w.missing = w.missing2;
   return w;
-}
-
-// src/core/world-ws.js
-var exe = (n, seed, extra = "") => "MZ\0\0\0\0\0\0\0ÿÿ\0\0¸\0\0\0\0\0\0\0@\0" + "\0".repeat(34) + "\0\0\0º\0´	Í!¸LÍ!This program cannot be run in DOS mode.\r\r\n$\0\0\0\0\0\0\0PE\0\0d\0" + noise(n, seed) + extra + noise(Math.floor(n / 2), seed + 1);
-var zip = () => "PK\0\0\0\b\0" + noise(700, 31);
-function buildWS({ infected = false } = {}) {
-  const t0 = performance.now(), now = () => NOW + (performance.now() - t0), vfs = new VFS({ now });
-  const day = (d) => NOW - d * 864e5;
-  const D = (p, o = {}) => vfs.put(p, { type: "d", owner: "mira", mtime: day(o.d ?? 90), ...o }), F3 = (p, data2, o = {}) => {
-    const n = vfs.put(p, { data: data2, owner: "mira", mtime: day(o.d ?? 12), bin: /[\0\x80-\x9f]/.test(data2), ...o });
-    if (o.pub) n.pub = o.pub;
-    return n;
-  };
-  const H = "/C/Users/mira";
-  for (const d of ["/C", "/C/Windows", "/C/Windows/System32", "/C/Windows/System32/drivers/etc", "/C/Program Files", "/C/Users", "/C/Users/Public", H, H + "/Desktop", H + "/Documents", H + "/Downloads", H + "/Pictures", H + "/Music", H + "/AppData", H + "/AppData/Local", H + "/AppData/Roaming", "/C/$Recycle.Bin"]) D(d);
-  const OS = "Operating system";
-  for (const [n, s2] of [["svchost.exe", 5], ["lsass.exe", 6], ["csrss.exe", 7], ["services.exe", 8], ["winlogon.exe", 9], ["smss.exe", 10], ["wininit.exe", 11], ["dwm.exe", 12], ["cmd.exe", 13], ["kernel32.dll", 14], ["ntdll.dll", 15]]) F3("/C/Windows/System32/" + n, exe(900, s2), { owner: "SYSTEM", d: 60, pub: OS });
-  F3("/C/Windows/explorer.exe", exe(900, 16), { owner: "SYSTEM", d: 60, pub: OS });
-  F3("/C/Windows/System32/drivers/etc/hosts", "# hosts\n127.0.0.1 localhost\n", { owner: "SYSTEM", d: 200 });
-  for (const [dir, n, p, s2] of [["Tidebrowser", "browser.exe", "Tide Software", 20], ["DocWriter", "docwriter.exe", "DocWriter Ltd", 21], ["Mailbox", "mailbox.exe", "Tide Software", 22], ["Tunes", "tunes.exe", "Lantern Audio", 23]]) F3(`/C/Program Files/${dir}/${n}`, exe(1100, s2), { d: 80, pub: p });
-  F3(H + "/Documents/minutes-november.docx", zip(), { d: 6 });
-  F3(H + "/Documents/quarterly-report.xlsx", zip(), { d: 9 });
-  F3(H + "/Documents/to-do.txt", "Ring the depot about container 88214\nBook the dentist\nAsk IT why this laptop is so slow\n", { d: 1 });
-  F3(H + "/Pictures/berth4.jpg", jpg(1500, 4), { d: 40 });
-  F3(H + "/Pictures/team.png", png(), { d: 70 });
-  F3(H + "/Music/harbour-lights.mp3", "ID3\0\0" + noise(900, 17), { d: 100 });
-  F3(H + "/Downloads/manual-berth-crane.pdf", pdf("Berth crane manual"), { d: 20 });
-  F3(H + "/Downloads/photo-0417.jpg", jpg(1200, 6), { d: 8 });
-  F3(H + "/Downloads/price-list.zip", zip(), { d: 14 });
-  F3(H + "/Downloads/readme-first.txt", "Hi Mira, the invoice you asked about is attached.\nOpen it today please, the payment is late!\n", { d: 0 });
-  F3(H + "/Downloads/invoice-4471.pdf", exe(330, 25, "\0\0\0\0open_document_decoy\0http://203.0.113.50/gate\0SHELLSCHOOL{names_lie_bytes_dont}\0\0\0"), { d: 0 });
-  F3(H + "/Downloads/free-ram.exe", exe(400, 26), { d: 3 });
-  F3(H + "/Desktop/DO NOT OPEN.url", "[InternetShortcut]\nURL=https://www.youtube.com/watch?v=dQw4w9WgXcQ\n", { d: 2 });
-  F3(H + "/AppData/Local/WeatherNow/weather.exe", exe(700, 27), { d: 5 });
-  F3(H + "/AppData/Local/WeatherNow/settings.json", '{"city":"Harbourline","units":"c"}\n', { d: 5 });
-  F3(H + "/AppData/Local/Tidebrowser/User Data/Saved Logins.db", "SQLite format 3\0" + noise(900, 28), { d: 0 });
-  const svc = (pid2, g, o = {}) => ({ pid: pid2, ppid: 740, name: "svchost.exe", cmd: `svchost.exe -k ${g}`, user: "SYSTEM", path: "/C/Windows/System32/svchost.exe", pub: OS, desc: `Host for system services (${g})`, rss: 9e3 + pid2 * 37 % 3e4, threads: 6 + pid2 % 14, ...o });
-  const sys2 = (pid2, ppid, name, desc, o = {}) => ({ pid: pid2, ppid, name, cmd: name, user: "SYSTEM", path: "/C/Windows/System32/" + name, pub: OS, desc, rss: 6e3 + pid2 * 53 % 22e3, threads: 4 + pid2 % 12, ...o });
-  const app = (pid2, ppid, name, dir, pub, desc, o = {}) => ({ pid: pid2, ppid, name, cmd: name, user: "mira", path: dir + "/" + name, pub, desc, rss: 9e4, threads: 24, ...o });
-  const TB = "/C/Program Files/Tidebrowser";
-  const L2 = [{ pid: 4, ppid: 0, name: "System", cmd: "System", user: "SYSTEM", rss: 140, threads: 212, cpu: 0.4, pub: OS, desc: "The kernel itself" }, sys2(412, 4, "smss.exe", "Starts user sessions"), sys2(596, 412, "csrss.exe", "Core part of the desktop system"), sys2(668, 412, "wininit.exe", "Starts the background system"), sys2(700, 412, "winlogon.exe", "Handles signing in"), sys2(740, 668, "services.exe", "Starts and stops every service"), sys2(764, 668, "lsass.exe", "Checks passwords and permissions", { rss: 19800, threads: 11 }), svc(872, "DcomLaunch"), svc(960, "RPCSS", { user: "NETWORK" }), svc(1064, "netsvcs", { rss: 58e3, threads: 61, cpu: 0.6 }), svc(1120, "LocalService", { user: "LOCAL" }), svc(1236, "NetworkService", { user: "NETWORK" }), svc(1388, "LocalSystemNetworkRestricted"), svc(1572, "WbioSvcGroup"), svc(1844, "print"), sys2(1184, 700, "dwm.exe", "Draws every window on the screen", { rss: 74e3, cpu: 1.4, user: "DWM" }), { pid: 2210, ppid: 740, name: "searchindex.exe", cmd: "searchindex.exe", user: "SYSTEM", path: "/C/Windows/System32/searchindex.exe", pub: OS, desc: "Builds the search index", rss: 41e3, threads: 18, disk: 0.4, cpu: 0.5 }, { pid: 2388, ppid: 740, name: "harbourguard.exe", cmd: "harbourguard.exe", user: "SYSTEM", path: "/C/Program Files/HarbourGuard/harbourguard.exe", pub: "Lantern Security", desc: "Antivirus. Last updated 214 days ago", rss: 121e3, threads: 32, cpu: 0.8 }, { pid: 3020, ppid: 2980, name: "explorer.exe", cmd: "explorer.exe", user: "mira", path: "/C/Windows/explorer.exe", pub: OS, desc: "The desktop, taskbar and file windows", rss: 98e3, threads: 58, cpu: 0.7 }, app(4112, 3020, "browser.exe", TB, "Tide Software", "Tidebrowser", { rss: 312e3, threads: 38, cpu: 2.2, net: 1.2 }), app(4180, 4112, "browser.exe", TB, "Tide Software", "Tidebrowser: graphics", { rss: 14e4, cpu: 0.8 }), app(4236, 4112, "browser.exe", TB, "Tide Software", 'Tidebrowser: tab "Depot rota"', { rss: 204e3, cpu: 1.1 }), app(4304, 4112, "browser.exe", TB, "Tide Software", 'Tidebrowser: tab "Lunch menu"', { rss: 166e3 }), app(4520, 3020, "mailbox.exe", "/C/Program Files/Mailbox", "Tide Software", "Mailbox", { rss: 188e3, net: 0.1, threads: 31 }), app(4688, 3020, "docwriter.exe", "/C/Program Files/DocWriter", "DocWriter Ltd", "DocWriter: minutes-november.docx", { rss: 154e3 }), app(4932, 3020, "tunes.exe", "/C/Program Files/Tunes", "Lantern Audio", "Tunes", { rss: 76e3, cpu: 0.9 })];
-  const procs = new Procs(L2.map((p) => ({ cpu: 0, ...p })), { start: 5200, critical: ["System", "smss.exe", "csrss.exe", "wininit.exe", "winlogon.exe", "services.exe", "lsass.exe"] });
-  const startup = [{ name: "Mailbox", pub: "Tide Software", cmd: "C:\\Program Files\\Mailbox\\mailbox.exe", impact: "Low" }, { name: "Tunes helper", pub: "Lantern Audio", cmd: "C:\\Program Files\\Tunes\\tunes.exe /tray", impact: "Medium" }, { name: "HarbourGuard", pub: "Lantern Security", cmd: "C:\\Program Files\\HarbourGuard\\harbourguard.exe", impact: "High" }];
-  if (infected) {
-    const bad = H + "/AppData/Roaming/Updater";
-    F3(bad + "/svch0st.exe", exe(800, 41, "\0\0pool=203.0.113.50:3333\0user=wallet-77\0threads=6\0SHELLSCHOOL{one_zero_too_many}\0\0"), { d: 0 });
-    F3(bad + "/config.ini", "[pool]\nhost=203.0.113.50\nport=3333\nmax_cpu=80\n", { d: 0 });
-    startup.splice(1, 0, { name: "System Updater", pub: null, cmd: "C:\\Users\\mira\\AppData\\Roaming\\Updater\\svch0st.exe", impact: "High" });
-    const par = procs.add({ pid: 5012, ppid: 4688, name: "powershell.exe", cmd: "powershell.exe -WindowStyle Hidden", user: "mira", path: "/C/Windows/System32/powershell.exe", pub: OS, desc: "Command shell, running with no window", rss: 61e3, threads: 14, cpu: 0.6 });
-    const mk = () => procs.add({ pid: procs.next += 14, ppid: par.pid, name: "svch0st.exe", cmd: "svch0st.exe", user: "mira", path: bad + "/svch0st.exe", desc: "", rss: 402e3, threads: 6, cpu: 78, net: 1.8, onKill: () => {
-      if (procs.get(par.pid)) setTimeout(() => {
-        if (procs.get(par.pid)) {
-          mk();
-          m.onRespawn?.();
-        }
-      }, 3500);
-    } });
-    const first = mk();
-    first.pid = 5044;
-  }
-  const m = { skin: "ws", vfs, procs, startup, now, user: "mira", userLabel: "Mira", host: "WS-07", home: H, users: { mira: { uid: 1e3, gid: 1e3, group: "mira", groups: ["mira"], home: H }, root: { uid: 0, gid: 0, group: "root", groups: ["root"], home: "/C" } }, places: [["Home", H], ["Desktop", H + "/Desktop"], ["Documents", H + "/Documents"], ["Downloads", H + "/Downloads"], ["Pictures", H + "/Pictures"], ["C:", "/C"], ["Recycle Bin", "/C/$Recycle.Bin"]], assoc: { "weather.exe": "weather", "free-ram.exe": "freeram" } };
-  return m;
 }
 
 // src/ui/sound.js
@@ -11491,16 +11442,16 @@ ${ask != null ? "PID to signal/kill [default pid = 1184] " + ask + "▏" : msg}
       const v = h("canvas.mx");
       el.append(v);
       const g = v.getContext("2d");
-      let W3, H, D;
+      let W4, H, D;
       const size2 = () => {
-        W3 = v.width = el.clientWidth;
+        W4 = v.width = el.clientWidth;
         H = v.height = el.clientHeight;
-        D = Array.from({ length: Math.ceil(W3 / 14) }, () => Math.random() * -40);
+        D = Array.from({ length: Math.ceil(W4 / 14) }, () => Math.random() * -40);
       };
       size2();
       const t = setInterval(() => {
         g.fillStyle = "rgba(8,13,11,.16)";
-        g.fillRect(0, 0, W3, H);
+        g.fillRect(0, 0, W4, H);
         g.font = "14px JetBrains Mono,monospace";
         D.forEach((y, i) => {
           const ch = String.fromCharCode(33 + Math.random() * 90);
@@ -11587,19 +11538,20 @@ export {
   cronNext,
   full,
   sudoMay,
-  bookOf,
-  guideView,
-  guide_default,
   Procs,
   NOW,
   rng,
+  png,
+  jpg,
+  pdf,
   noise,
   linuxFor,
-  exe,
-  buildWS,
   soundOn,
   setSound,
   play,
   terminal_default,
-  termApp
+  termApp,
+  bookOf,
+  guideView,
+  guide_default
 };
