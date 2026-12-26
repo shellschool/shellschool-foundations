@@ -2,7 +2,7 @@
 
 Part of [Shell School](https://shellschool.net), free, hands-on cybersecurity training in the browser.
 
-**Start here: [shellschool.net/shellschool-foundations](https://shellschool.net/shellschool-foundations/)**
+**Start here: [shellschool.net/foundations](https://shellschool.net/foundations/)**
 
 Every lab opens a complete simulated computer: windows you can drag, snap and resize, a terminal, a file manager, and tools that all share the same files and processes. Nothing to install, no account, and progress stays in your browser.
 
