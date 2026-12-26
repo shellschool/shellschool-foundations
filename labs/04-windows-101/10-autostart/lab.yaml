@@ -1,0 +1,48 @@
+schema_version: 1
+id: 10-autostart
+title: Scheduled tasks and other hiding places
+summary: Let Windows work while you sleep. Then search all the places where a program can hide so that it always comes back.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [windows, scheduled tasks, persistence, autostart, base64]
+objectives: [Create and check a scheduled task, Know the places where programs start by themselves, Decode an encoded PowerShell command, Remove persistence without losing evidence]
+standards: {mitre_attack: [T1053.005, T1547.001, T1547.004, T1027, T1059.001], nist: [SP 800-61]}
+lesson: lesson.md
+desktop:
+  machine: win
+  term: psadmin
+  apps: [psadmin, powershell, taskschd, regedit, files, guide]
+  open: [psadmin]
+  files:
+    - {path: 'C:\Scripts\report.ps1', content: "# Writes a short morning report\nNew-Item C:\\Reports -ItemType Directory -Force | Out-Null\n$s = (Get-Service | Where-Object Status -eq Running).Count\nSet-Content C:\\Reports\\today.txt \"Report of $env:COMPUTERNAME: $s services are running\"\n", age: 30, owner: mira}
+    - {path: 'C:\Users\Public\ah.exe', exe: 83, strings: ["SHELLSCHOOL lab sample, harmless"], age: 4}
+    - {path: 'C:\ProgramData\w.exe', exe: 85, strings: ["SHELLSCHOOL lab sample, harmless"], age: 4}
+    - {path: 'C:\Users\mira\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\welcome.vbs', content: "' lab sample, does nothing\n", age: 4}
+  registry:
+    'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run': {AudioHelper: 'C:\Users\Public\ah.exe'}
+    'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon': {Shell: 'explorer.exe, C:\ProgramData\w.exe'}
+  policy: {exec: {LocalMachine: RemoteSigned}}
+  tasks:
+    - {name: Display Driver Check, path: '\Microsoft\Windows\Display\', exe: powershell.exe, args: "-w hidden -enc IwAgAGwAYQBiACAAcwBhAG0AcABsAGUALAAgAGQAbwBlAHMAIABuAG8AdABoAGkAbgBnAC4AIABXAG8AdQBsAGQAIABsAG8AYQBkACAAaAB0AHQAcAA6AC8ALwAyADAAMwAuADAALgAxADEAMwAuADgAMAAvAGEA", user: SYSTEM, level: Highest, author: 'WS-12\mira', desc: "", trig: [{type: AtLogOn}, {type: Once, rep: 60}], made: 4d, last: 30m, res: 0}
+checks:
+  - {id: make, title: "`C:\\Scripts\\report.ps1` writes a short report. Let it run every day at 7:30, as a task called `Morning report`", type: simulated_state, condition: "taskat(Morning report, 07:30) && taskLike(Morning report, /report\\.ps1/i)"}
+  - {id: run, title: "Do not wait until tomorrow. Run the task now, and read the report", detail: "It is written to `C:\\Reports\\today.txt`.", type: simulated_state, condition: "task-ran == Morning report && read(/C/Reports/today.txt)"}
+  - {id: res, title: "Which number does Windows give for \"it worked\" as the last result?", type: answer_submitted, prompt: Number, accept: ["0", "0x0"], verify: ["[psadmin] $null = 1", "[psadmin] (Get-ScheduledTaskInfo 'Tidebrowser Update').LastTaskResult"]}
+  - {id: odd, title: "One task sits among those of Microsoft, but Mira's account is its author. What is it called?", type: answer_submitted, prompt: Name of the task, accept: [display driver check], verify: "[psadmin] (Get-ScheduledTask | Where-Object { $_.TaskPath -like '\\Microsoft*' -and $_.Author -ne 'Microsoft Corporation' }).TaskName"}
+  - {id: as, title: "As which account does it run?", type: answer_submitted, prompt: Account, accept: [system, 'nt authority\system'], verify: "[psadmin] (Get-ScheduledTask 'Display Driver Check').Principal.UserId"}
+  - {id: dec, title: "Its command is encoded with Base64. Decode it. Which address is in it?", type: answer_submitted, prompt: IP address, accept: [203.0.113.80, "http://203.0.113.80/a", "203.0.113.80/a"], verify: ["[psadmin] $a = (Get-ScheduledTask 'Display Driver Check').Actions.Arguments.Split(' ')[-1]", "[psadmin] ([Text.Encoding]::Unicode.GetString([Convert]::FromBase64String($a)) -split '//')[1].Split('/')[0]"]}
+  - {id: off, title: "Stop this task from running, but keep it as evidence", type: simulated_state, condition: "task(Display Driver Check, Disabled)"}
+  - {id: folder, title: "What else starts when Mira signs in? A file in her **Startup** folder does. What is it called?", type: answer_submitted, prompt: File, accept: [welcome.vbs, welcome], verify: "[powershell] (Get-ChildItem 'AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup').Name"}
+  - {id: runk, title: "And the `Run` key of the computer? Which value starts a program from a public folder?", type: answer_submitted, prompt: Name of the value, accept: [audiohelper], verify: "[psadmin] (Get-CimInstance Win32_StartupCommand | Where-Object Command -like '*Public*').Caption"}
+  - {id: clean, title: "Remove both: the file and the value", type: simulated_state, condition: "wgone(C:\\Users\\mira\\AppData\\Roaming\\Microsoft\\Windows\\Start Menu\\Programs\\Startup\\welcome.vbs) && noreg(HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run, AudioHelper) && reg(HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run, SecurityHealth)"}
+  - {id: shell, title: "The value `Shell` under `Winlogon` starts the desktop. Which second program does it start here?", type: answer_submitted, prompt: Program, accept: ['C:\ProgramData\w.exe', w.exe], verify: "[psadmin] (Get-ItemProperty 'HKLM:\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon').Shell.Split(',')[1].Trim()"}
+  - {id: fix, title: "Set `Shell` back to what it should be", type: simulated_state, condition: "reg(HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon, Shell, explorer.exe)"}
+  - {id: base, title: "Save a list of all tasks as `C:\\Reports\\tasks.csv`, to compare it next month", type: simulated_state, condition: "wLike(C:\\Reports\\tasks.csv, /Morning report/i)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does persistence mean in security?", options: ["A strong password", "Ways for an attacker to come back after a restart", "A backup", "A long uptime"], correct: 1, explanation: "Tasks, services, Run keys and startup folders are the common ones. Clean all of them, or the attacker is back tomorrow."}
+  - {id: q2, prompt: "Is Base64 encryption?", options: ["Yes, a strong one", "Yes, but an old one", "No, anybody can turn it back without a key", "Only in PowerShell"], correct: 2, explanation: "It only makes the text unreadable for people in a hurry. Encoded commands are suspicious because honest scripts rarely need them."}
+  - {id: q3, prompt: "Why disable a malicious task before you delete it?", options: ["Deleting takes too long", "You keep the evidence: its author, time, command and account", "Windows forbids deleting", "It is more polite"], correct: 1, explanation: "First stop it, then save what it tells you, then remove it."}
+  - {id: q4, prompt: "What should the value `Shell` under Winlogon contain?", options: ["`cmd.exe`", "Nothing", "`powershell.exe`", "`explorer.exe`"], correct: 3, explanation: "Everything behind it, separated by a comma, starts together with the desktop. Two programs there are an alarm."}
+  - {id: q5, prompt: "You removed the malicious task, and the next day it is there again. What is the best explanation?", options: ["There is another hiding place that puts it back", "Windows restores tasks", "The clock is wrong", "The task was not malicious"], correct: 0, explanation: "Attackers use several ways that repair each other. Look at all places first, then clean them in one go."}

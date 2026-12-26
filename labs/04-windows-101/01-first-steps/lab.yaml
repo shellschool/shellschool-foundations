@@ -1,0 +1,36 @@
+schema_version: 1
+id: 01-first-steps
+title: First steps in PowerShell
+summary: Meet the command line of Windows, find commands you have never seen, and let the computer explain them.
+track: core
+difficulty: beginner
+estimated_minutes: 30
+tags: [windows, powershell, help]
+objectives: [Read the PowerShell prompt and its errors, Find and understand any command without the internet, Use aliases variables and the history, Tell which version of Windows a computer runs]
+standards: {mitre_attack: [T1059.001, T1082], nist: [NICE K0060]}
+lesson: lesson.md
+desktop:
+  machine: win
+  term: powershell
+  apps: [powershell, files, guide]
+  open: [powershell]
+checks:
+  - {id: who, title: "Ask the computer who you are", detail: "The command is one word: `whoami`.", type: simulated_state, condition: "ran(whoami)"}
+  - {id: date, title: "Show the date and time with a real PowerShell command", detail: "It starts with `Get-`.", type: simulated_state, condition: "ran(Get-Date)"}
+  - {id: year, title: "Every result has parts. On which weekday was 1 January 2000?", type: answer_submitted, prompt: Weekday, accept: [saturday], verify: "(Get-Date 2000-01-01).DayOfWeek"}
+  - {id: tab, title: "Type `Get-Comp` and let the Tab key finish the word. Then run it", type: simulated_state, condition: "tab && ran(Get-ComputerInfo)"}
+  - {id: ver, title: "Which build of Windows is this? Look for `OsBuildNumber`", type: answer_submitted, prompt: Build number, accept: ["26100", "10.0.26100"], verify: "(Get-ComputerInfo).OsBuildNumber"}
+  - {id: find, title: "Which command shows the updates that are installed? Search for `*hotfix*`", type: answer_submitted, prompt: Command, accept: [get-hotfix], verify: "(Get-Command *hotfix*).Name"}
+  - {id: help, title: "Read the examples in the help of `Get-Process`", type: simulated_state, condition: "typed(/^(get-help|help|man)\\b(?=.*get-process)(?=.*-ex)/i)"}
+  - {id: alias, title: "`ls` works here, too. Which command is it really?", type: answer_submitted, prompt: Command, accept: [get-childitem, get-childitem.], verify: "(Get-Alias ls).Definition"}
+  - {id: error, title: "Make a mistake on purpose: run `Get-Prozess`. What kind of error does the last line name?", type: answer_submitted, prompt: "FullyQualifiedErrorId", accept: [commandnotfoundexception, command not found, commandnotfound]}
+  - {id: var, title: "Keep the name of this computer in a variable called `$pc`", type: simulated_state, condition: "psvar(pc, WS-12)"}
+  - {id: hist, title: "Show the commands you have typed so far", type: simulated_state, condition: "ran(Get-History)"}
+  - {id: boot, title: "When did this computer start? How many full days ago was that?", detail: "Today is 18 November 2026.", type: answer_submitted, prompt: Days, accept: ["2", "two", "2 days"], verify: "((Get-Date) - (Get-CimInstance Win32_OperatingSystem).LastBootUpTime).Days"}
+flags: []
+quiz:
+  - {id: q1, prompt: "How are the names of PowerShell commands built?", options: ["Noun, then verb", "Verb, a hyphen, noun", "Two letters", "By chance"], correct: 1, explanation: "Get-Process, Stop-Service, New-Item: what to do, then with what. The noun is always in the singular."}
+  - {id: q2, prompt: "You forgot the name of a command that deals with services. What do you type?", options: ["`Get-Command *service*`", "`Get-Service help`", "`find service`", "`Get-History`"], correct: 0, explanation: "`Get-Command` searches the names of all commands. The stars stand for any text before and after."}
+  - {id: q3, prompt: "What does `ls` do in PowerShell?", options: ["Nothing, it is a Linux command", "It starts a Linux program", "It is a short name for `Get-ChildItem`", "It shows the services"], correct: 2, explanation: "It is an alias. The options are the ones of Get-ChildItem, so `ls -la` does not work."}
+  - {id: q4, prompt: "What is different about the output of PowerShell commands?", options: ["It is always in colour", "It consists of objects with properties, not of plain text", "It cannot be saved", "It is encrypted"], correct: 1, explanation: "That is why you can write `(Get-Date).Year` and need no text tools to cut out the year."}
+  - {id: q5, prompt: "You see red text after a command. What is the best thing to do?", options: ["Close the window", "Type the same line again", "Read the first line: it says what is wrong and where", "Restart the computer"], correct: 2, explanation: "The first line names the problem in plain words. The last line holds a name that you can search for."}

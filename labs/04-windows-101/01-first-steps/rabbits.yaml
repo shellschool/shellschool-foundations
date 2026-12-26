@@ -1,0 +1,26 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: monad
+  title: "It was almost called Monad"
+  story: "In 2002, Jeffrey Snover described a new shell in a paper called the Monad Manifesto. Text was the wrong idea for Windows, he said, objects were better. He was moved to a lower job for it at first. Four years later it shipped as PowerShell."
+  clue: "PowerShell had another name while it was being built. Five letters, from philosophy. Say it."
+  when: "tried(/monad/i)"
+  try: ["monad"]
+  link: ["The Monad Manifesto", "https://www.jsnover.com/Docs/MonadManifesto.pdf"]
+
+- id: midnight95
+  title: "People queued for this"
+  story: "On 24 August 1995, shops opened at midnight and people queued around the block. Not for a phone, but for an operating system in a box: Windows 95, with the first Start button. A song by the Rolling Stones played in the advert."
+  clue: "Ask PowerShell about the day when Windows 95 went on sale. August 1995 is a good start."
+  when: "tried(/1995-0?8-24|24[ .-]?(aug|0?8)\\w*[ .-]?1995|(aug\\w*|0?8)[ \\/]24,?[ \\/]1995/i)"
+  try: ["(Get-Date 1995-08-24).DayOfWeek"]
+  link: ["Windows 95", "https://en.wikipedia.org/wiki/Windows_95"]
+
+- id: win9
+  title: "What happened to Windows 9?"
+  story: "After 8 came 10. A popular explanation: many old programs checked if the name began with Windows 9, and meant 95 and 98. A Windows 9 would have confused them. The company only said that the new version was a big step."
+  clue: "Look for a version of Windows that never existed."
+  when: "tried(/windows ?9\\b/i)"
+  try: ["Get-Help 'Windows 9'"]
+  link: ["Windows 10, on the name", "https://en.wikipedia.org/wiki/Windows_10#Naming"]

@@ -1,0 +1,52 @@
+schema_version: 1
+id: 09-event-logs
+title: Event logs, the black box
+summary: Somebody was busy on this laptop last night. Windows wrote it all down. Learn to ask for the right lines, and switch on the recording that is missing.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [windows, event logs, forensics, auditing, powershell]
+objectives: [Search the event logs quickly, Read failed and successful sign-ins, Follow an attack through the Security log, Switch on useful auditing]
+standards: {mitre_attack: [T1110.001, T1078.003, T1136.001, T1070.001, T1059.001], nist: [SP 800-92]}
+lesson: lesson.md
+desktop:
+  machine: win
+  term: psadmin
+  apps: [psadmin, powershell, eventvwr, guide]
+  open: [powershell]
+  policy: {audit: {Process Creation: No Auditing}}
+  users:
+    helpdesk2: {full: "", pw: x, set: 7h, last: 6h}
+  groups:
+    Administrators: {members: [helpdesk2]}
+  events:
+    - {id: 1102, prov: Microsoft-Windows-Eventlog, at: "2026-11-16T08:20:11", lvl: 4, data: {SubjectUserName: marcus, SubjectDomainName: WS-12}}
+    - {id: 4625, at: "2026-11-17T10:12:03", data: {TargetUserName: mira, LogonType: 2, FailureReason: Unknown user name or bad password., Status: "0xC000006D", IpAddress: 127.0.0.1, WorkstationName: WS-12}}
+    - {id: 4625, at: "2026-11-18T02:14:07", repeat: 22, step: 41, data: {TargetUserName: priya, LogonType: 3, FailureReason: Unknown user name or bad password., Status: "0xC000006D", IpAddress: 10.20.4.66, WorkstationName: KIOSK-2}}
+    - {id: 4624, at: "2026-11-18T02:31:48", data: {TargetUserName: priya, LogonType: 3, IpAddress: 10.20.4.66, WorkstationName: KIOSK-2}}
+    - {id: 4672, at: "2026-11-18T02:31:48", data: {SubjectUserName: priya}}
+    - {id: 4720, at: "2026-11-18T02:36:20", data: {SubjectUserName: priya, SubjectDomainName: WS-12, TargetUserName: helpdesk2}}
+    - {id: 4732, at: "2026-11-18T02:36:41", data: {SubjectUserName: priya, SubjectDomainName: WS-12, MemberName: 'WS-12\helpdesk2', TargetUserName: Administrators}}
+    - {id: 4624, at: "2026-11-18T02:44:10", data: {TargetUserName: helpdesk2, LogonType: 10, IpAddress: 10.20.4.66, WorkstationName: KIOSK-2}}
+checks:
+  - {id: list, title: "Which event logs are there? List them", type: simulated_state, condition: "typed(/get-winevent .*-listlog/i) || typed(/^wevtutil (el|enum-logs)/i)"}
+  - {id: new, title: "Show the 10 newest events of the `System` log", type: simulated_state, condition: "typed(/get-winevent(?=.*system)(?=.*-max\\w* 10\\b)/i) || typed(/get-eventlog(?=.*system)(?=.*-newest 10\\b)/i)"}
+  - {id: deny, title: "Now try the `Security` log, in the normal window", type: simulated_state, condition: "pserror ~ /Unauthorized|SecurityException/"}
+  - {id: count, title: "Event **4625** is a failed sign-in. How many are there?", detail: "From here on, use the administrator window.", type: answer_submitted, prompt: Number, accept: ["23"], verify: "[psadmin] (Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625}).Count"}
+  - {id: ip, title: "Nearly all of them come from one address. Which one?", type: answer_submitted, prompt: IP address, accept: [10.20.4.66], verify: "[psadmin] (Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} | ForEach-Object { $_.Properties[4].Value } | Group-Object | Sort-Object Count -Descending)[0].Name"}
+  - {id: type, title: "What is the **Logon Type** of these attempts?", type: answer_submitted, prompt: Number, accept: ["3", "3 (network)", network], verify: "[psadmin] (Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 1).Properties[1].Value"}
+  - {id: gui, title: "Open the **Event Viewer** and filter the Security log for event 4625", type: simulated_state, condition: "ev-filter ~ /^Security:.*4625/"}
+  - {id: in, title: "Did they get in? At what time did a sign-in from this address succeed for the first time?", detail: "Event 4624, last night.", type: answer_submitted, prompt: "HH:MM", accept: ["02:31", "2:31", "2:31 am", "02:31:48", "2:31:48", "2:31:48 am"], verify: "[psadmin] (Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624; IpAddress='10.20.4.66'} | Select-Object -Last 1).TimeCreated.ToString('HH:mm')"}
+  - {id: acc, title: "Five minutes later, a new account was created. What is it called?", detail: "Event 4720.", type: answer_submitted, prompt: Name, accept: [helpdesk2]}
+  - {id: grp, title: "Into which group was it put?", type: answer_submitted, prompt: Group, accept: [administrators, 'builtin\administrators']}
+  - {id: clr, title: "Somebody emptied the Security log on 16 November. Who?", detail: "Even that leaves an event: 1102.", type: answer_submitted, prompt: Account, accept: [marcus, 'ws-12\marcus'], verify: "[psadmin] (Get-WinEvent -FilterHashtable @{LogName='Security'; Id=1102}).Properties[0].Value"}
+  - {id: aud, title: "Windows does not record which programs are started. Switch it on: `Process Creation`", type: simulated_state, condition: "audited(Process Creation, Success)"}
+  - {id: cmdl, title: "Record the command lines as well, start any program, and find its event 4688", detail: "The switch is in the registry. The lesson has the line.", type: simulated_state, condition: "reg(HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit, ProcessCreationIncludeCmdLine_Enabled, 1) && typed(/4688/) || reg(HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit, ProcessCreationIncludeCmdLine_Enabled, 1) && ev-open == 4688"}
+  - {id: sbl, title: "Let PowerShell write down every command it runs: script block logging, event 4104", type: simulated_state, condition: "reg(HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging, EnableScriptBlockLogging, 1)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which event is a successful sign-in?", options: ["4625", "4624", "7045", "1102"], correct: 1, explanation: "4624 is success, 4625 is failure. Everybody who works with Windows logs knows these two by heart."}
+  - {id: q2, prompt: "Logon type 10 means that somebody signed in...", options: ["at the keyboard", "through a shared folder", "with Remote Desktop", "as a service"], correct: 2, explanation: "2 is at the keyboard, 3 over the network, 5 a service, 7 unlocking, 10 Remote Desktop."}
+  - {id: q3, prompt: "Many failed sign-ins for one account, then one success, from the same address. What is the likely story?", options: ["A slow keyboard", "Somebody guessed the password", "A backup", "A Windows update"], correct: 1, explanation: "This is brute force. One password tried on many accounts would be password spraying, which is harder to see."}
+  - {id: q4, prompt: "An attacker with administrator rights can delete the local logs. What helps?", options: ["Hiding the Event Viewer", "A longer password", "Nothing", "Sending the events to another computer at once"], correct: 3, explanation: "Windows can forward events, and so can agents of a SIEM. What has already left the computer cannot be deleted there."}
+  - {id: q5, prompt: "Why should you filter with `-FilterHashtable` instead of `Where-Object`?", options: ["The log service searches by itself and sends only the matches, which is much faster", "It looks nicer", "`Where-Object` does not know events", "It needs no rights"], correct: 0, explanation: "With Where-Object, every event is read first. In a real Security log with millions of events, that is the difference between seconds and minutes."}
