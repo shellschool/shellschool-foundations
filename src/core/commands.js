@@ -1,6 +1,6 @@
 // Core file, text and session commands. Behaviour and messages follow GNU coreutils.
 import { FSErr, basename, dirname, modeStr, octal, toBytes, normalize } from './vfs.js';
-import { Usage, opts, complete, BUILTINS } from './shell.js';
+import { Usage, opts, complete, BUILTINS, Arr, arith, ifsSplit, DECL } from './shell.js';
 import { MAN } from './man.js';
 
 export const PERF = {};
@@ -219,12 +219,91 @@ export function printf(fmt, args) {
   let out = '', i = 0; const f = esc(fmt); const once = () => { out += f.replace(/%([-+ 0#]*)(\*|\d+)?(?:\.(\d+))?([sdiufxXocbeq%])/g, (_, fl, w, pr, t) => { if (t === '%') return '%'; if (w === '*') w = args[i++]; const a = args[i++] ?? ''; let s; if (t === 's' || t === 'b' || t === 'q') { s = t === 'b' ? esc(a) : a; if (pr) s = s.slice(0, +pr); } else if (t === 'c') s = a[0] ?? ''; else { const v = a.startsWith("'") || a.startsWith('"') ? a.charCodeAt(1) : Number(a) || 0; s = t === 'f' ? v.toFixed(+(pr ?? 6)) : t === 'e' ? v.toExponential(+(pr ?? 6)) : t === 'x' ? Math.trunc(v).toString(16) : t === 'X' ? Math.trunc(v).toString(16).toUpperCase() : t === 'o' ? Math.trunc(v).toString(8) : String(Math.trunc(v)); if (fl.includes('+') && v >= 0) s = '+' + s; } w = +(w || 0); return fl.includes('-') ? s.padEnd(w) : fl.includes('0') && t !== 's' ? (s[0] === '-' ? '-' + s.slice(1).padStart(w - 1, '0') : s.padStart(w, '0')) : s.padStart(w); }); };
   do once(); while (i < args.length && i > 0 && /%[^%]/.test(f)); return out;
 }
-cmds.printf = (c) => { if (!c.args.length) { c.err('printf: usage: printf [-v var] format [arguments]\n'); return 2; } c.out(printf(c.args[0], c.args.slice(1))); };
+cmds.printf = (c) => { let a = [...c.args], v = null; if (a[0] === '-v') { v = a[1]; a = a.slice(2); if (!v || !/^[A-Za-z_]\w*(\[.*\])?$/.test(v)) { c.err(`bash: printf: \`${v ?? ''}': not a valid identifier\n`); return 1; } } if (a[0] === '--') a.shift(); if (!a.length) { c.err('printf: usage: printf [-v var] format [arguments]\n'); return 2; } const s = printf(a[0], a.slice(1)); if (v) c.sh.set(v, s); else c.out(s); };
 cmds.true = () => 0; cmds[':'] = () => 0; cmds.false = () => 1;
 cmds.export = (c) => { if (!c.args.length || c.args[0] === '-p') { c.out([...c.sh.exported].sort().map((k) => `declare -x ${k}="${c.sh.vars[k] ?? ''}"\n`).join('')); return; } for (const a of c.args) { const i = a.indexOf('='); const k = i < 0 ? a : a.slice(0, i); if (!/^[A-Za-z_]\w*$/.test(k)) { c.err(`bash: export: \`${a}': not a valid identifier\n`); return 1; } if (i >= 0) c.sh.set(k, a.slice(i + 1)); c.sh.exported.add(k); c.sh.note('exported', k); } };
-cmds.local = (c) => { for (const a of c.args) { const i = a.indexOf('='); if (i > 0) c.sh.set(a.slice(0, i), a.slice(i + 1)); } };
-cmds.unset = (c) => { for (const a of c.args.filter((x) => x !== '-v' && x !== '-f')) { delete c.sh.vars[a]; delete c.sh.funcs[a]; c.sh.exported.delete(a); } };
-cmds.set = (c) => { if (!c.args.length) c.out(Object.entries(c.sh.vars).sort().map(([k, v]) => `${k}=${/[\s$"']/.test(v) ? `'${v}'` : v}\n`).join('')); else if (c.args[0] === '--') c.sh.pos = c.args.slice(1); else { const F = (c.sh.flags ??= {}); for (let i = 0; i < c.args.length; i++) { const a = c.args[i]; if (!/^[-+]/.test(a)) { c.sh.pos = c.args.slice(i); break; } if (/^[-+]o$/.test(a)) { i++; continue; } for (const x of a.slice(1)) F[x] = a[0] === '-'; } } };
+// declare, typeset, local and readonly share one parser. Attributes: a A i r x l u.
+const dq = (v) => `"${String(v).replace(/(["\\$`])/g, '\\$1')}"`;
+export function declLine(sh, k) { const v = sh.vars[k], at = sh.attr[k] ?? ''; let f = (v instanceof Arr ? (v.assoc ? 'A' : 'a') : '') + [...'ilurx'].filter((x) => at.includes(x) || (x === 'x' && sh.exported.has(k))).join(''); f = f || '-'; if (v === undefined) return `declare -${f} ${k}`; if (v instanceof Arr) return `declare -${f} ${k}=(${v.keys().map((x) => `[${x}]=${dq(v.get(x))}`).join(' ')}${v.assoc && v.m.size ? ' ' : ''})`; return `declare -${f} ${k}=${dq(v)}`; }
+function declare(c, mode) {
+  const sh = c.sh; const on = new Set(), off = new Set(); const ops = []; let print = false, fn = 0, glob = mode === 'g';
+  for (const a of c.args) { if (/^[-+][aAirxlupfFgn]+$/.test(a) && !ops.length) { for (const x of a.slice(1)) { if (x === 'p') print = true; else if (x === 'f') fn = 1; else if (x === 'F') fn = 2; else if (x === 'g') glob = true; else (a[0] === '-' ? on : off).add(x); } } else if (/^-/.test(a) && !ops.length) { c.err(`bash: ${c.name}: ${a}: invalid option\n${c.name}: usage: ${c.name} [-aAfFgiIlnrtux] [name[=value] ...]\n`); return 2; } else ops.push(a); }
+  if (mode === 'r') on.add('r'); if (mode === 'x') on.add('x');
+  if (fn) { const names = ops.length ? ops : Object.keys(sh.funcs).sort(); let code = 0; for (const n of names) { if (!sh.funcs[n]) { code = 1; continue; } c.out(fn === 2 ? `declare -f ${n}\n` : `${sh.funcSrc?.[n] ?? n + ' ()'}\n`); } return code; }
+  if (!ops.length && (print || !on.size)) { const keys = Object.keys(sh.vars).filter((k) => !on.size || [...on].every((x) => (x === 'a' ? sh.vars[k] instanceof Arr && !sh.vars[k].assoc : x === 'A' ? sh.vars[k] instanceof Arr && sh.vars[k].assoc : x === 'x' ? sh.exported.has(k) : (sh.attr[k] ?? '').includes(x)))).sort(); c.out(keys.map((k) => (print || on.size ? declLine(sh, k) : `${k}=${sh.vars[k] instanceof Arr ? '(' + sh.vars[k].vals().map(dq).join(' ') + ')' : /[\s$"'|&;()<>]/.test(sh.vars[k]) ? `'${sh.vars[k]}'` : sh.vars[k]}`) + '\n').join('')); return 0; }
+  const local = mode === 'l' || (sh.scopes.length && !glob && mode !== 'x' && mode !== 'r');
+  if (mode === 'l' && !sh.scopes.length) { c.err('bash: local: can only be used in a function\n'); return 1; }
+  let code = 0;
+  for (const raw of ops) {
+    const st = raw.startsWith('\0ARR') ? sh.stash.get(raw) : null; const i = raw.indexOf('='); const name = st ? st.name : i > 0 ? raw.slice(0, i) : raw;
+    const base = name.replace(/\[.*$/, '');
+    if (!/^[A-Za-z_]\w*$/.test(base)) { c.err(`bash: ${c.name}: \`${raw}': not a valid identifier\n`); code = 1; continue; }
+    if (print) { if (sh.vars[base] === undefined && !sh.attr[base]) { c.err(`bash: ${c.name}: ${base}: not found\n`); code = 1; } else c.out(declLine(sh, base) + '\n'); continue; }
+    if ((sh.attr[base] ?? '').includes('r') && (st || i > 0)) { c.err(`bash: ${base}: readonly variable\n`); code = 1; continue; }
+    if (local) { const sc = sh.scopes.at(-1); if (!sc.has(base)) { sc.set(base, sh.vars[base]); sc.set('\0a:' + base, sh.attr[base]); } if (!st && i < 0 && !on.has('a') && !on.has('A')) delete sh.vars[base]; }
+    let at = sh.attr[base] ?? ''; for (const x of on) if ('ilur'.includes(x) || x === 'A') at = (at.includes(x) ? at : at + x); for (const x of off) at = at.replace(x, ''); if (on.has('l')) at = at.replace('u', ''); if (on.has('u')) at = at.replace('l', '');
+    const ro = at.includes('r'); sh.attr[base] = at.replace('r', ''); if (!sh.attr[base]) delete sh.attr[base];
+    if (on.has('A') && !(sh.vars[base] instanceof Arr && sh.vars[base].assoc)) { if (sh.vars[base] instanceof Arr && sh.vars[base].m.size) { c.err(`bash: ${c.name}: ${base}: cannot convert indexed to associative array\n`); code = 1; continue; } sh.vars[base] = new Arr(true); }
+    if (on.has('a') && !(sh.vars[base] instanceof Arr)) sh.vars[base] = sh.vars[base] === undefined ? new Arr() : Arr.of([sh.vars[base]]);
+    try { if (st) sh.setArr(base, st.vals, st.add); else if (i > 0) { const v = raw.slice(i + 1); if (name.endsWith('+')) { const n = name.slice(0, -1); sh.set(n, (sh.attr[n] ?? '').includes('i') ? String(arith(`(${sh.get(n) || 0})+(${v || 0})`, (x) => sh.get(x), () => {})) : sh.get(n) + v); } else sh.set(name, v); } else if (on.has('i') && sh.vars[base] !== undefined && !(sh.vars[base] instanceof Arr)) sh.set(base, sh.vars[base]); } catch (e) { c.err(`bash: ${e.message}\n`); code = 1; continue; }
+    if (ro) sh.attr[base] = (sh.attr[base] ?? '') + 'r';
+    if (on.has('x')) { sh.exported.add(base); sh.note('exported', base); } if (off.has('x')) sh.exported.delete(base);
+    sh.note('declared', base, [...on].join(''));
+  }
+  return code;
+}
+cmds.declare = (c) => declare(c); cmds.typeset = (c) => declare(c); cmds.local = (c) => declare(c, 'l'); cmds.readonly = (c) => declare(c, 'r');
+cmds.unset = (c) => { const [o, r] = opts(c, 'vfn'); let code = 0; for (const a of r) { const m = /^([A-Za-z_]\w*)\[(.*)\]$/.exec(a); const b = m ? m[1] : a; if (!/^[A-Za-z_]\w*$/.test(b)) { c.err(`bash: unset: \`${a}': not a valid identifier\n`); code = 1; continue; } if ((c.sh.attr[b] ?? '').includes('r') && !o.f) { c.err(`bash: unset: ${b}: cannot unset: readonly variable\n`); code = 1; continue; } if (m) { const v = c.sh.vars[b]; if (v instanceof Arr) { if (m[2] === '@' || m[2] === '*') delete c.sh.vars[b]; else c.sh.vars[b] = v.without(c.sh.key(b, m[2])); } continue; } if (!o.f && (c.sh.vars[b] !== undefined || o.v)) { delete c.sh.vars[b]; delete c.sh.attr[b]; c.sh.exported.delete(b); c.sh.note('unset', b); } else if (!o.v) delete c.sh.funcs[b]; } return code; };
+const SETO = { errexit: 'e', nounset: 'u', xtrace: 'x', pipefail: 'pipefail', noclobber: 'C', verbose: 'v', noglob: 'f', noexec: 'n', allexport: 'a', monitor: 'm', emacs: 'emacs', vi: 'vi', hashall: 'h', braceexpand: 'B', history: 'H' };
+cmds.set = (c) => {
+  const F = (c.sh.flags ??= {});
+  if (!c.args.length) { c.out(Object.entries(c.sh.vars).sort().map(([k, v]) => `${k}=${v instanceof Arr ? '(' + v.keys().map((x) => `[${x}]=${dq(v.get(x))}`).join(' ') + ')' : /[\s$"']/.test(v) ? `'${v}'` : v}\n`).join('')); return; }
+  if (c.args[0] === '--') { c.sh.pos = c.args.slice(1); return; }
+  for (let i = 0; i < c.args.length; i++) {
+    const a = c.args[i]; if (!/^[-+]/.test(a) || a === '-' ) { c.sh.pos = c.args.slice(a === '-' ? i + 1 : i); break; }
+    if (a === '--') { c.sh.pos = c.args.slice(i + 1); break; }
+    for (const x of a.slice(1)) {
+      if (x === 'o') { const nm = c.args[i + 1]; if (nm === undefined || /^[-+]/.test(nm)) { const on = (k) => !!F[SETO[k]] || (k === 'braceexpand' || k === 'hashall' || k === 'history' || k === 'emacs' || k === 'monitor'); c.out(Object.keys(SETO).sort().map((k) => (a[0] === '-' ? `${k.padEnd(15)}\t${on(k) ? 'on' : 'off'}` : `set ${on(k) ? '-' : '+'}o ${k}`) + '\n').join('')); continue; } i++; if (!SETO[nm]) { c.err(`bash: set: ${nm}: invalid option name\n`); return 2; } F[SETO[nm]] = a[0] === '-'; c.sh.note('set-option', nm, a[0] === '-'); continue; }
+      if (!'euxvnfaCmhBH'.includes(x)) { c.err(`bash: set: ${a[0]}${x}: invalid option\nset: usage: set [-abefhkmnptuvxBCEHPT] [-o option-name] [--] [-] [arg ...]\n`); return 2; }
+      F[x] = a[0] === '-'; c.sh.note('set-option', x, a[0] === '-');
+    }
+  }
+};
+cmds.getopts = (c) => {
+  const [spec, name, ...given] = c.args; if (!spec || !name) { c.err('getopts: usage: getopts optstring name [arg ...]\n'); return 2; }
+  const sh = c.sh, args = given.length ? given : sh.pos, silent = spec.startsWith(':'), sp = spec.replace(/^:/, '');
+  let ind = +(sh.get('OPTIND') || 1); const st = (sh.optState && sh.optState.ind === ind) ? sh.optState : (sh.optState = { ind, ch: 1 });
+  const done = () => { sh.set(name, '?'); delete sh.vars.OPTARG; sh.optState = null; return 1; };
+  const a = args[ind - 1]; if (a === undefined || a === '-' || !a.startsWith('-')) return done(); if (a === '--') { sh.set('OPTIND', ind + 1); return done(); }
+  const ch = a[st.ch]; const adv = () => { st.ch++; if (st.ch >= a.length) { st.ind = ++ind; st.ch = 1; } sh.set('OPTIND', ind); };
+  const k = sp.indexOf(ch); sh.note('getopts', ch);
+  if (k < 0 || ch === ':') { adv(); if (silent) { sh.set(name, '?'); sh.set('OPTARG', ch); } else { c.err(`${sh.scriptName ?? 'bash'}: illegal option -- ${ch}\n`); sh.set(name, '?'); delete sh.vars.OPTARG; } return 0; }
+  if (sp[k + 1] === ':') { let v; if (st.ch + 1 < a.length) { v = a.slice(st.ch + 1); st.ind = ++ind; st.ch = 1; } else { v = args[ind]; st.ind = ind += 2; st.ch = 1; } sh.set('OPTIND', ind);
+    if (v === undefined) { if (silent) { sh.set(name, ':'); sh.set('OPTARG', ch); } else { c.err(`${sh.scriptName ?? 'bash'}: option requires an argument -- ${ch}\n`); sh.set(name, '?'); delete sh.vars.OPTARG; } return 0; }
+    sh.set(name, ch); sh.set('OPTARG', v); return 0; }
+  adv(); sh.set(name, ch); delete sh.vars.OPTARG; return 0;
+};
+const SIGS = { 0: 'EXIT', 1: 'HUP', 2: 'INT', 3: 'QUIT', 6: 'ABRT', 9: 'KILL', 10: 'USR1', 12: 'USR2', 13: 'PIPE', 14: 'ALRM', 15: 'TERM', 17: 'CHLD', 18: 'CONT', 19: 'STOP', 20: 'TSTP' };
+cmds.trap = (c) => {
+  const a = [...c.args], T = c.sh.traps; const sig = (x) => { const u = String(x).toUpperCase().replace(/^SIG/, ''); if (/^\d+$/.test(u)) return SIGS[u]; return ['EXIT', 'ERR', 'DEBUG', 'RETURN', ...Object.values(SIGS)].includes(u) ? u : null; };
+  if (!a.length || a[0] === '-p') { const only = a.slice(1).map(sig); c.out(Object.entries(T).filter(([k]) => !only.length || only.includes(k)).map(([k, v]) => `trap -- '${v.replace(/'/g, "'\\''")}' ${k === 'EXIT' || k === 'ERR' || k === 'DEBUG' || k === 'RETURN' ? k : 'SIG' + k}\n`).join('')); return 0; }
+  if (a[0] === '-l') { c.out(Object.entries(SIGS).filter(([k]) => +k).map(([k, v]) => ` ${k}) SIG${v}`).join('\t').replace(/((?:[^\t]*\t){4}[^\t]*)\t/g, '$1\n') + '\n'); return 0; }
+  let act = a.shift(); if (/^\d+$/.test(act) && !a.length) { a.push(act); act = '-'; } if (!a.length) { c.err('trap: usage: trap [-lp] [[arg] signal_spec ...]\n'); return 2; }
+  let code = 0; for (const x of a) { const s = sig(x); if (!s) { c.err(`bash: trap: ${x}: invalid signal specification\n`); code = 1; continue; } if (s === 'KILL' || s === 'STOP') continue; if (act === '-') delete T[s]; else T[s] = act; c.sh.note('trap-set', s, act); }
+  return code;
+};
+cmds.let = (c) => { if (!c.args.length) { c.err('bash: let: expression expected\n'); return 1; } let v = 0; for (const e of c.args) v = arith(e, (x) => c.sh.get(x), (k, x) => c.sh.set(k, x)); c.sh.note('arith', c.args.join(' ')); return v ? 0 : 1; };
+cmds.mapfile = (c) => { const [o, r] = opts(c, 'td:n:s:O:'); const name = r[0] ?? 'MAPFILE'; let L = (c.stdin ?? '').split(o.d === undefined ? '\n' : o.d || '\0'); if (L.at(-1) === '') L.pop(); else if (!o.t && L.length) { /* last line had no newline */ } const dl = o.d === undefined ? '\n' : o.d || '\0'; L = L.map((x, k, A) => (o.t ? x : x + (k < A.length - 1 || (c.stdin ?? '').endsWith(dl) ? dl : ''))); if (o.s) L = L.slice(+o.s); if (o.n && +o.n) L = L.slice(0, +o.n); try { c.sh.setArr(name, o.O ? L.map((x, k) => [String(+o.O + k), x]) : L, !!o.O); } catch (e) { c.err(`bash: ${c.name}: ${e.message}\n`); return 1; } c.sh.note('mapfile', name, L.length); };
+cmds.readarray = cmds.mapfile;
+const SHOPT = ['autocd', 'cdspell', 'checkwinsize', 'cmdhist', 'dotglob', 'expand_aliases', 'extglob', 'failglob', 'globstar', 'histappend', 'lastpipe', 'nocaseglob', 'nocasematch', 'nullglob', 'progcomp', 'sourcepath'];
+const SHOPT_ON = new Set(['checkwinsize', 'cmdhist', 'expand_aliases', 'histappend', 'progcomp', 'sourcepath', 'extglob']);
+cmds.shopt = (c) => { const [o, r] = opts(c, 'supqo'); const S = c.sh.shopt; const on = (k) => (S[k] ?? SHOPT_ON.has(k)); if (o.s || o.u) { for (const k of r) { if (!SHOPT.includes(k)) { c.err(`bash: shopt: ${k}: invalid shell option name\n`); return 1; } S[k] = !!o.s; c.sh.note('shopt', k, !!o.s); } if (!r.length) c.out(SHOPT.filter((k) => on(k) === !!o.s).map((k) => `${k.padEnd(15)}\t${o.s ? 'on' : 'off'}\n`).join('')); return 0; } const list = r.length ? r : SHOPT; let code = 0; for (const k of list) { if (!SHOPT.includes(k)) { c.err(`bash: shopt: ${k}: invalid shell option name\n`); code = 1; continue; } if (!on(k)) code = r.length ? 1 : code; if (!o.q) c.out(o.p ? `shopt ${on(k) ? '-s' : '-u'} ${k}\n` : `${k.padEnd(15)}\t${on(k) ? 'on' : 'off'}\n`); } return code; };
+cmds.caller = (c) => { const f = c.sh.vars.FUNCNAME; const v = f instanceof Arr ? f.vals() : []; if (v.length < 2) return 1; c.out(`1 ${v[1]}\n`); return 0; };
+cmds.exec = async (c) => { if (!c.args.length) return 0; const code = await c.sh.invoke(c.args, c.io); c.exit(code); };
+cmds.builtin = (c) => { const [n, ...a] = c.args; if (!n) return 0; if (!BUILTINS.has(n)) { c.err(`bash: builtin: ${n}: not a shell builtin\n`); return 1; } return cmds[n]({ ...c, name: n, args: a }); };
+cmds.hash = (c) => { if (c.args[0] === '-r') return 0; c.out('hash: hash table empty\n'); return 0; };
+cmds.disown = (c) => { const j = c.sh.jobs.at(-1); if (!j) { c.err('bash: disown: current: no such job\n'); return 1; } c.sh.jobs = c.sh.jobs.filter((x) => x !== j); return 0; };
+cmds.times = (c) => { c.out('0m0.041s 0m0.018s\n0m0.312s 0m0.107s\n'); };
 cmds.bash = async (c) => { const f = { forced: true }; const a = [...c.args]; let run = null; while (a.length && /^-[a-z]/.test(a[0])) { const o = a.shift().slice(1); for (const x of o) { if (x === 'c') run = a.shift() ?? ''; else if ('xeuvn'.includes(x)) f[x] = true; else if (!'il'.includes(x)) { c.err(`bash: -${x}: invalid option\n`); return 2; } } } if (a[0] === '--version') { c.out('GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)\n'); return 0; }
   if (run !== null) return c.sh.script(run, a[0] ?? 'bash', a.slice(1), c.io, 'bash -c', f); if (a.length) { const p = c.abs(a[0]); let n; try { n = c.vfs.get(p, { who: c.who }); } catch (e) { c.err(`bash: ${a[0]}: ${e.message}\n`); return 127; } if (n.t === 'd') { c.err(`bash: ${a[0]}: Is a directory\n`); return 126; } const t = c.vfs.read(p, c.who); c.sh.note('read', p); if (n.bin) { c.err(`${a[0]}: ${a[0]}: cannot execute binary file\n`); return 126; } if (f.n) return c.sh.checkSyntax(t, a[0], c.io); return c.sh.script(t, a[0], a.slice(1), c.io, p, f); }
   if (c.io.in != null && !c.tty) return c.sh.script(c.io.in, 'bash', [], c.io, 'bash', f); if (c.io.in) return c.sh.script(c.io.in, 'bash', [], c.io, 'bash', f); const cwd = c.sh.cwd, ex = Object.fromEntries([...c.sh.exported].map((k) => [k, c.sh.vars[k]])), u = c.sh.user.name; c.sh.pushFrame('bash', () => { c.sh.login(u); c.sh.cwd = cwd; Object.assign(c.sh.vars, ex); for (const k of Object.keys(ex)) c.sh.exported.add(k); c.sh.vars.PWD = cwd; }); return 0; }; cmds.sh = cmds.dash = cmds.bash;
@@ -243,7 +322,21 @@ cmds.return = (c) => c.loop('return', +(c.args[0] ?? c.sh.code)); cmds.break = (
 cmds.shift = (c) => { c.sh.pos = c.sh.pos.slice(+(c.args[0] ?? 1)); };
 cmds.eval = (c) => c.sub(c.args.join(' '));
 cmds.source = async (c) => { if (!c.args[0]) { c.err('bash: source: filename argument required\n'); return 2; } const p = c.abs(c.args[0]); const t = c.vfs.read(p, c.who); c.sh.note('sourced', p); return c.sub(t); }; cmds['.'] = cmds.source;
-cmds.read = async (c) => { const [o, r] = opts(c, 'rp:sn:t:'); let l; if (c.io.feed) { if (!c.io.feed.s) return 1; const i = c.io.feed.s.indexOf('\n'); l = i < 0 ? c.io.feed.s : c.io.feed.s.slice(0, i); c.io.feed.s = i < 0 ? '' : c.io.feed.s.slice(i + 1); } else if (c.stdin != null) { if (!c.stdin) return 1; l = c.stdin.split('\n')[0]; } else l = await c.term.ask(o.p ?? '', { secret: !!o.s }); const names = r.length ? r : ['REPLY']; const parts = l.trim().split(/\s+/); names.forEach((n, i) => c.sh.set(n, i === names.length - 1 ? (names.length === 1 ? l.trim() : parts.slice(i).join(' ')) : parts[i] ?? '')); };
+cmds.read = async (c) => {
+  const [o, r] = opts(c, 'rsep:n:N:t:a:d:u:i:'); const d = o.d === undefined ? '\n' : o.d === '' ? '\0' : o.d[0]; let l, eof = false;
+  const take = (src) => { if (o.n || o.N) { const k = Math.min(+(o.n ?? o.N), src.length); const cut = o.N ? k : Math.min(k, src.indexOf(d) < 0 ? k : src.indexOf(d)); return [src.slice(0, cut), src.slice(cut + (src[cut] === d && !o.N ? 1 : 0)), false]; } const i = src.indexOf(d); return i < 0 ? [src, '', true] : [src.slice(0, i), src.slice(i + 1), false]; };
+  if (c.io.feed) { if (!c.io.feed.s) return 1; [l, c.io.feed.s, eof] = take(c.io.feed.s); }
+  else if (c.stdin != null) { if (!c.stdin) return 1; [l, , eof] = take(c.stdin); }
+  else { if (o.t !== undefined && +o.t === 0) return 0; l = await c.term.ask(o.p ?? '', { secret: !!o.s }); if (l == null) return 1; if (o.n) l = l.slice(0, +o.n); }
+  if (!o.r) l = l.replace(/\\(.)/g, '$1').replace(/\\$/, '');
+  const ifs = c.sh.ifs(); const W = [...ifs].filter((x) => ' \t\n'.includes(x)).join(''); const trim = (x) => (W ? x.replace(new RegExp(`^[${W}]+|[${W}]+$`, 'g'), '') : x);
+  if (o.a !== undefined) { c.sh.setArr(o.a, ifsSplit(l, ifs).ws); c.sh.note('read', 'array'); return eof && l === '' ? 1 : 0; }
+  const names = r.length ? r : ['REPLY'];
+  if (names.length === 1 && !r.length) { c.sh.set('REPLY', l); return eof && l === '' ? 1 : 0; }
+  let rest = trim(l); const D = [...ifs].filter((x) => !' \t\n'.includes(x)); const sep = new RegExp(W && D.length ? `[${W.replace(/[\]\\^-]/g, '\\$&')}]*[${D.join('').replace(/[\]\\^-]/g, '\\$&')}][${W.replace(/[\]\\^-]/g, '\\$&')}]*|[${W.replace(/[\]\\^-]/g, '\\$&')}]+` : D.length ? `[${D.join('').replace(/[\]\\^-]/g, '\\$&')}]` : `[${(W || ' ').replace(/[\]\\^-]/g, '\\$&')}]+`);
+  for (let i = 0; i < names.length; i++) { if (i === names.length - 1) { let v = rest; if (D.length && new RegExp(`[${D.join('').replace(/[\]\\^-]/g, '\\$&')}]$`).test(v) && !v.slice(0, -1).match(sep)) v = v.slice(0, -1); c.sh.set(names[i], v); break; } const m = sep.exec(rest); if (!m) { c.sh.set(names[i], rest); rest = ''; continue; } c.sh.set(names[i], rest.slice(0, m.index)); rest = rest.slice(m.index + m[0].length); }
+  return eof && l === '' ? 1 : eof ? 1 : 0;
+};
 export function test(a, c) {
   const n = (x) => { if (!/^\s*-?\d+\s*$/.test(x)) throw new Usage(`bash: ${c.name}: ${x}: integer expression expected`, 2); return +x; };
   const or = a.indexOf('-o'); if (or > 0) return test(a.slice(0, or), c) || test(a.slice(or + 1), c); const an = a.indexOf('-a'); if (an > 0) return test(a.slice(0, an), c) && test(a.slice(an + 1), c);
