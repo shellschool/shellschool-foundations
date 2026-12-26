@@ -45,5 +45,7 @@ export default {
   '05-layers/save': async (u, c, p) => { await u.app('packets'); await p.click('.pk-tb [data-a=save]'); await u.sleep(150); await p.click('.dlg [type=submit]'); await u.sleep(200); },
   '06-ipv4-and-binary/bits': async (u, c, p) => { await u.app('subnets'); for (const k of [0, 1, 4, 6]) await p.locator('.sb-b').nth(k).click(); },
   '06-ipv4-and-binary/todec': (u) => drill(u, 'dec', 3), '06-ipv4-and-binary/tobin': (u) => drill(u, 'bin', 3),
+  '07-masks-and-cidr/same': async (u, c, p) => { await u.app('subnets'); await p.click('.app-subnets [data-tab=calc]'); await p.fill('.app-subnets [aria-label="IP address"]', '10.20.4.21'); await p.fill('.app-subnets [aria-label="Mask"]', '25'); await p.press('.app-subnets [aria-label="Mask"]', 'Tab'); await p.fill('.app-subnets [aria-label="Another address"]', '10.20.4.140'); },
+  '07-masks-and-cidr/drill1': async (u) => { await drill(u, 'mask', 3); await drill(u, 'len', 3); },
 };
 void report;

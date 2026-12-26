@@ -1,0 +1,55 @@
+schema_version: 1
+id: 07-masks-and-cidr
+title: Masks and CIDR
+summary: The mask decides who is a neighbour and who is far away. Read it, write it, and repair two computers whose mask is wrong.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [subnet mask, cidr, prefix, broadcast, routing decision]
+objectives: [Read a prefix and write it as a mask, Decide if two addresses are in the same network, Find network address and broadcast, Recognise the faults that a wrong mask causes]
+standards: {nist: [NICE K0221], cis: [Control 12]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [subnets, terminal, netlab, guide, pc2, lap1]
+  open: [netlab]
+  banner: false
+  notify: {title: "Ticket 2410: strange faults since Monday", body: "Lena: we divided the network into two halves at the weekend. Since then pc2 cannot reach the file server any more, and the laptop lap1 reaches nothing at all. The cables are fine.", icon: netlab}
+  net:
+    me: pc1
+    title: Two halves
+    about: The network 10.20.4.0/24 was divided into two halves. The router r1 connects them.
+    lock: true
+    ports: false
+    bench: {tabs: [calc, drill], ip: 10.20.4.21/24, kinds: [mask, len, size]}
+    devices:
+      pc1: {type: pc, at: [100, 70], ip: 10.20.4.21/25, gw: 10.20.4.1, info: Your computer, hosts: {nas1: 10.20.4.140, pc2: 10.20.4.22}}
+      pc2: {type: pc, at: [100, 210], os: windows, user: priya, ip: 10.20.4.22/24, gw: 10.20.4.1, info: The computer of Priya, hosts: {nas1: 10.20.4.140}}
+      lap1: {type: laptop, at: [100, 340], ip: 10.20.4.23/30, info: The laptop of Marcus, ifs: {eth0: {ip: 10.20.4.23/30}}, hosts: {nas1: 10.20.4.140}}
+      sw1: {type: switch, at: [270, 210]}
+      r1: {type: router, at: [410, 210], ifs: {eth0: {ip: 10.20.4.1/25}, eth1: {ip: 10.20.4.129/25}}, info: The router between the two halves, locked: true}
+      sw2: {type: switch, at: [550, 210]}
+      nas1: {type: server, at: [700, 120], ip: 10.20.4.140/25, gw: 10.20.4.129, info: The file server, locked: true, services: {http: {body: "Files of the depot\n"}}}
+      cam1: {type: camera, at: [700, 300], ip: 10.20.4.177/25, gw: 10.20.4.129, info: The camera in the yard, locked: true}
+    cables: ["pc1 sw1", "pc2 sw1", "lap1 sw1", "sw1:8 r1:eth0", "r1:eth1 sw2:8", "nas1 sw2", "cam1 sw2"]
+    notes: [{at: [30, 5], w: 300, h: 405, text: "First half", tone: 0}, {at: [490, 50], w: 280, h: 330, text: "Second half", tone: 1}]
+checks:
+  - {id: prefix, title: "Which prefix does your computer use now, the number after the slash?", detail: "`ip -br a`", type: answer_submitted, prompt: Number, accept: ["25", "/25"], verify: "ip -br a | awk '/eth0/{print $3}' | cut -d/ -f2"}
+  - {id: mask, title: "Set this prefix in the Subnet Bench. What does the same mask look like in the long form?", type: answer_submitted, prompt: "Four numbers", accept: ["255.255.255.128"], verify: "ipcalc -b 10.20.4.21/25 | awk '/Netmask/{print $2}'"}
+  - {id: size, title: How many devices fit into your half of the network?, type: answer_submitted, prompt: Number, accept: ["126"], verify: "ipcalc -b 10.20.4.21/25 | awk '/Hosts/{print $2}'"}
+  - {id: bcast, title: "What is the last address of your network, the one for everybody?", type: answer_submitted, prompt: Address, accept: [10.20.4.127], verify: "ipcalc -b 10.20.4.21/25 | awk '/Broadcast/{print $2}'"}
+  - {id: same, title: "Is `nas1` (10.20.4.140) in the same network as `10.20.4.21/25`? Ask the Subnet Bench", type: simulated_state, condition: "sub.pair == \"10.20.4.21/25 10.20.4.140\""}
+  - {id: route, title: "What does your computer do with a packet for `nas1`? To which address does it hand it?", detail: "`ip route get 10.20.4.140`", type: answer_submitted, prompt: Address, accept: [10.20.4.1], verify: "ip route get 10.20.4.140 | awk '{print $3; exit}'"}
+  - {id: drill1, title: "Practice: 3 times from prefix to mask, 3 times from mask to prefix", type: simulated_state, condition: "drill.mask >= 3 && drill.len >= 3"}
+  - {id: fail, title: "Now the ticket. Ping `10.20.4.140` from `pc2` and see it fail", type: simulated_state, condition: "pingfail(pc2, 10.20.4.140)"}
+  - {id: wrong, title: "Which subnet mask does `pc2` have?", detail: "`ipconfig`", type: answer_submitted, prompt: Mask, accept: ["255.255.255.0", "/24", "24"]}
+  - {id: fix2, title: "Give `pc2` the right mask, so that it reaches `nas1`", type: simulated_state, condition: "addr(pc2, 10.20.4.22/25) && reach(pc2, 10.20.4.140)"}
+  - {id: lap, title: "The laptop `lap1` has the prefix /30. How many devices fit into such a network?", type: answer_submitted, prompt: Number, accept: ["2", two]}
+  - {id: fix3, title: "Repair `lap1` as well: right prefix, and `10.20.4.1` as its gateway. It must reach `nas1`", type: simulated_state, condition: "addr(lap1, 10.20.4.23/25) && gw(lap1, 10.20.4.1) && reach(lap1, 10.20.4.140)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does the /24 in 10.20.4.21/24 mean?", options: [24 devices are in the network, "The first 24 bits are the network, the rest is the device", The address is valid for 24 hours, Port 24], correct: 1, explanation: "The prefix counts the bits of the network part. The other 8 bits number the devices."}
+  - {id: q2, prompt: "Which mask belongs to /26?", options: ["255.255.255.192", "255.255.255.128", "255.255.255.224", "255.255.0.0"], correct: 0, explanation: "26 ones: three full bytes and two more bits. 128 + 64 = 192."}
+  - {id: q3, prompt: "Which address can you NOT give to a computer in 10.20.4.0/25?", options: ["10.20.4.1", "10.20.4.126", "10.20.4.127", "10.20.4.100"], correct: 2, explanation: "10.20.4.127 is the last address of the network, the broadcast. The first one, 10.20.4.0, is the network itself."}
+  - {id: q4, prompt: "The mask of a computer is too large (/24 instead of /25). What goes wrong?", options: [Nothing works any more, "It believes that computers in the other half are neighbours, and calls for them in vain", It loses its address, It becomes slower], correct: 1, explanation: "It asks with ARP in its own network instead of using the gateway. Computers in its own half still answer, and that makes the fault so confusing."}
+  - {id: q5, prompt: "Which network is larger: /20 or /28?", options: ["/28, because the number is larger", "/20, because more bits are left for devices", Both are the same, It depends on the router], correct: 1, explanation: "A small prefix means a large network. /20 has 12 bits for devices, and /28 only 4."}

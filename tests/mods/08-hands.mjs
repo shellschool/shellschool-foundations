@@ -9,4 +9,5 @@ export const NODE = {
   '04-mac-and-switches/direct': both(cut('kiosk1', 'hub1'), con('kiosk1', 'sw1:6')), '04-mac-and-switches/alarm': both(cut('kiosk1', 'sw1'), con('kiosk1', 'hub1'), run('ping -c 1 web01', 'guest1'), run('ping -c 1 web01', 'kiosk1')),
   '05-layers/start': S({ 'pk.live': true, 'pk.source': 'pc1:eth0' }), '05-layers/first': S({ 'frame.ICMP': true }), '05-layers/ttl': S({ 'field.ip.ttl': true }), '05-layers/filter': S({ 'pk.filter': 'icmp' }), '05-layers/http': S({ 'frame.HTTP': true }), '05-layers/stats': S({ 'pk.stats': 'hierarchy' }), '05-layers/save': (l) => l.m.vfs.put('/home/learner/capture.pcap', { data: 'x', owner: 'learner' }),
   '06-ipv4-and-binary/bits': S({ 'sub.flip': true, 'sub.ip': '192.20.4.21/24' }), '06-ipv4-and-binary/todec': S({ 'drill.dec': 3 }), '06-ipv4-and-binary/tobin': S({ 'drill.bin': 3 }),
+  '07-masks-and-cidr/same': S({ 'sub.pair': '10.20.4.21/25 10.20.4.140' }), '07-masks-and-cidr/drill1': S({ 'drill.mask': 3, 'drill.len': 3 }),
 };
