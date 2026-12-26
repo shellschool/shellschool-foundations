@@ -1,0 +1,25 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+
+- id: officespace
+  title: "PC LOAD LETTER"
+  story: "In a film from 1999, a printer shows the message PC LOAD LETTER, and three office workers later take it to a field and destroy it with a baseball bat. The message only means: put paper of the size Letter into the paper cassette."
+  clue: "Stop the printer service, and keep it stopped. Revenge on all printers."
+  when: "svc(Spooler, Disabled) || svc(Spooler, Stopped) && svc-stopped == Spooler && !svc-restarted"
+  try: ["[psadmin] Set-Service Spooler -StartupType Disabled"]
+  link: ["The meaning of PC LOAD LETTER", "https://en.wikipedia.org/wiki/PC_LOAD_LETTER"]
+
+- id: printnightmare
+  title: "Oops, wrong one"
+  story: "In June 2021, researchers published an attack on the Print Spooler. They thought that the hole had just been closed. It was a different one, still open on every Windows. They deleted it within hours. That was too late."
+  clue: "Print something: send a file to `Out-Printer`."
+  when: "tried(/out-printer|^print /i)"
+  try: ["Get-Content Desktop\\Welcome.txt | Out-Printer"]
+  link: ["PrintNightmare", "https://en.wikipedia.org/wiki/PrintNightmare"]
+
+- id: stuxnet
+  title: "The worm with a real signature"
+  story: "Stuxnet was found in 2010. It spread through USB sticks and printers, and its drivers had valid signatures, made with keys stolen from two companies in Taiwan. Its goal were centrifuges in one single factory, behind thick walls."
+  clue: "Look for a driver or service with the name of the most famous worm of 2010."
+  when: "tried(/stuxnet/i)"
+  try: ["Get-Service stuxnet"]
+  link: ["Stuxnet", "https://en.wikipedia.org/wiki/Stuxnet"]
