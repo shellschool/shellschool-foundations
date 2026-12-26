@@ -11,7 +11,7 @@ standards: {nist: [NICE K0001], cis: [Control 12]}
 lesson: lesson.md
 desktop:
   machine: net
-  apps: [netlab, terminal, guide, pc2]
+  apps: [netlab, terminal, guide, pc2, packets]
   open: [netlab]
   banner: false
   notify: {title: "Your first day at the depot", body: "Mira: Welcome! This is the network of our small office. Click everything, you cannot break anything here. Your computer is pc1.", icon: netlab}
