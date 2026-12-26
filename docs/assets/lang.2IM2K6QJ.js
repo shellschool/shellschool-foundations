@@ -49,7 +49,7 @@ import {
   tsStr,
   typeName,
   wild
-} from "./chunk.J2SGWLQN.js";
+} from "./chunk.4FRU3LJN.js";
 import {
   PSIncomplete,
   PSSyntax,

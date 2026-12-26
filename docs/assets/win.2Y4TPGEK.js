@@ -12,7 +12,7 @@ import {
   play,
   rng,
   termApp
-} from "./chunk.BVVRCXD7.js";
+} from "./chunk.DL44XCFC.js";
 import {
   D,
   LV,
@@ -30,7 +30,7 @@ import {
   token,
   trigText,
   xml
-} from "./chunk.HYNJQSUZ.js";
+} from "./chunk.OUTMG3PM.js";
 import {
   FULL,
   PSShell,
@@ -39,11 +39,11 @@ import {
   bits,
   regFull,
   toWin
-} from "./chunk.U7MSFHXV.js";
+} from "./chunk.5KXUPTA4.js";
 import "./chunk.4JNDEQTB.js";
 import {
   dfmt
-} from "./chunk.J2SGWLQN.js";
+} from "./chunk.4FRU3LJN.js";
 import {
   PSIncomplete,
   PSSyntax,
@@ -201,8 +201,9 @@ function buildWin(d = {}) {
   const host_ = (g2) => `C:\\Windows\\system32\\svchost.exe -k ${g2} -p`;
   const L = [["AppIDSvc", "Application Identity", "Stopped", "Manual", "LocalServiceNetworkRestricted"], ["Appinfo", "Application Information", "Running", "Manual", "netsvcs"], ["BITS", "Background Intelligent Transfer Service", "Stopped", "AutomaticDelayedStart", "netsvcs"], ["BFE", "Base Filtering Engine", "Running", "Automatic", "LocalServiceNoNetworkFirewall", { nostop: 1 }], ["CryptSvc", "Cryptographic Services", "Running", "Automatic", "NetworkService"], ["Dhcp", "DHCP Client", "Running", "Automatic", "LocalServiceNetworkRestricted"], ["Dnscache", "DNS Client", "Running", "Automatic", "NetworkService", { nostop: 1 }], ["EventLog", "Windows Event Log", "Running", "Automatic", "LocalServiceNetworkRestricted"], ["LanmanServer", "Server", "Running", "Automatic", "netsvcs"], ["LanmanWorkstation", "Workstation", "Running", "Automatic", "NetworkService"], ["mpssvc", "Windows Defender Firewall", "Running", "Automatic", "LocalServiceNoNetworkFirewall", { nostop: 1 }], ["Netlogon", "Netlogon", "Stopped", "Manual", ""], ["RemoteRegistry", "Remote Registry", "Stopped", "Disabled", "localService", { desc: "Enables remote users to modify registry settings on this computer." }], ["RpcSs", "Remote Procedure Call (RPC)", "Running", "Automatic", "rpcss", { nostop: 1 }], ["Schedule", "Task Scheduler", "Running", "Automatic", "netsvcs", { nostop: 1 }], ["SecurityHealthService", "Windows Security Service", "Running", "Manual", ""], ["TermService", "Remote Desktop Services", "Stopped", "Manual", "NetworkService"], ["Themes", "Themes", "Running", "Automatic", "netsvcs"], ["TrkWks", "Distributed Link Tracking Client", "Running", "Automatic", "LocalSystemNetworkRestricted"], ["W32Time", "Windows Time", "Stopped", "Manual", "LocalService"], ["WinRM", "Windows Remote Management (WS-Management)", "Stopped", "Manual", "NetworkService"], ["Winmgmt", "Windows Management Instrumentation", "Running", "Automatic", "netsvcs"], ["wuauserv", "Windows Update", "Running", "Manual", "netsvcs"], ["WSearch", "Windows Search", "Running", "AutomaticDelayedStart", ""], ["Wcmsvc", "Windows Connection Manager", "Running", "Automatic", "LocalServiceNetworkRestricted"]];
   const pid = { netsvcs: 1064, NetworkService: 1236, LocalServiceNetworkRestricted: 1120, LocalServiceNoNetworkFirewall: 1340, rpcss: 960, LocalSystemNetworkRestricted: 1388 };
+  const DESC = { "AppIDSvc": "Finds out and checks the identity of a program. Needed for AppLocker.", "Appinfo": "Lets programs ask for administrator rights. Without it, User Account Control cannot open its question.", "BITS": "Transfers files in the background when the network is not busy. Windows Update uses it.", "BFE": "Manages the rules of the firewall and of IPsec.", "CryptSvc": "Checks the signatures of Windows files and manages certificates.", "Dhcp": "Gets an IP address for this computer and registers its name.", "Dnscache": "Remembers the addresses of computer names.", "EventLog": "Writes events into the logs and lets programs read them. Stopping it can hide an attack.", "LanmanServer": "Shares files and printers of this computer over the network.", "LanmanWorkstation": "Connects to shared folders on other computers.", "mpssvc": "Blocks unwanted connections from the network.", "Netlogon": "Keeps a secure channel to the domain controller. Only used in a domain.", "RpcSs": "Lets programs talk to each other, also over the network. Almost everything depends on it.", "Schedule": "Runs scheduled tasks at the planned time.", "SecurityHealthService": "Collects the state of the protection for the Windows Security window.", "TermService": "Allows people to work on this computer from another one.", "Themes": "Provides the look of the desktop.", "TrkWks": "Repairs links to files that were moved.", "W32Time": "Keeps the clock right. Wrong clocks break logins and make logs useless.", "WinRM": "Allows remote management, for example with Enter-PSSession.", "Winmgmt": "Gives scripts and tools information about this computer (WMI).", "wuauserv": "Finds, downloads and installs updates for Windows.", "WSearch": "Builds an index of files and mail, so that searches are fast.", "Wcmsvc": "Decides which network connection is used." };
   for (const [n, disp, st, start, g2, o = {}] of L) {
-    const s = sv(n, disp, st, start, g2 ? host_(g2) : `C:\\Windows\\system32\\${n}.exe`, { acct: /Network/.test(g2) && g2 !== "LocalSystemNetworkRestricted" ? g2.startsWith("Local") ? "NT AUTHORITY\\LocalService" : "NT AUTHORITY\\NetworkService" : "LocalSystem", ...o });
+    const s = sv(n, disp, st, start, g2 ? host_(g2) : `C:\\Windows\\system32\\${n}.exe`, { acct: /Network/.test(g2) && g2 !== "LocalSystemNetworkRestricted" ? g2.startsWith("Local") ? "NT AUTHORITY\\LocalService" : "NT AUTHORITY\\NetworkService" : "LocalSystem", desc: DESC[n] ?? "", ...o });
     s.exe = null;
     s.pid = st === "Running" ? pid[g2] ?? 1572 : 0;
   }
@@ -434,7 +435,6 @@ var lang = (admin, cmdMode) => ({
   prompt: (p) => [p.ps, h("b.p-w", {}, p.dir), p.sym + (p.ps ? " " : "")],
   start: (t, note) => {
     const sh = new PSShell({ m: t.m, admin, note, cmdMode });
-    if (!admin && t.m.startAt) sh.loc = { prov: "fs", p: t.m.startAt };
     sh.term = t;
     t.m.sh = sh;
     return sh;
@@ -853,10 +853,10 @@ apps.eventvwr = { title: "Event Viewer", w: 1e3, h: 580, min: [340, 320], desc: 
     const now = m.now();
     const L = all.filter((e) => (!F.ids?.length || F.ids.includes(e.id)) && (!F.lvl || F.lvl.includes(e.lvl)) && (!F.tm || now - e.t <= F.tm * 1e3) && (!F.q || S.text(e).toLowerCase().includes(F.q)));
     const on = F.ids?.length || F.lvl || F.tm || F.q;
-    clear(cap).append(h("b", {}, LOGN.find(([k]) => k === log)[1]), h("span", {}, on ? `${L.length} of ${all.length} events` : `Number of events: ${all.length}`), h("span.sp"), h("button.btn.sm", { type: "button", onClick: filt }, "Filter"), on && h("button.btn.sm", { type: "button", onClick: () => {
+    clear(cap).append(h("b", {}, LOGN.find(([k]) => k === log)[1]), h("span", {}, on ? `${L.length} of ${all.length} events` : `Number of events: ${all.length}`), h("span.sp"), h("button.btn.sm", { type: "button", onClick: filt }, "Filter"), on ? h("button.btn.sm", { type: "button", onClick: () => {
       F = {};
       draw();
-    } }, "Clear filter"), h("button.btn.sm", { type: "button", onClick: () => ctx.desk.ask({ title: `Clear the ${log} log?`, body: "All events in it will be gone. Windows writes down who did it.", ok: "Clear", danger: true, run: () => {
+    } }, "Clear filter") : "", h("button.btn.sm", { type: "button", onClick: () => ctx.desk.ask({ title: `Clear the ${log} log?`, body: "All events in it will be gone. Windows writes down who did it.", ok: "Clear", danger: true, run: () => {
       S.clearLog(log, who);
       note("log-cleared", log);
       draw();
@@ -941,7 +941,7 @@ apps.usersapp = { title: "Users and Groups", w: 860, h: 500, min: [340, 300], de
       tab = k;
       draw();
     } }, t)));
-    clear(box).append(h("div.w-cap", {}, h("b", {}, tab === "u" ? "Users" : "Groups"), h("span.sp"), tab === "u" && h("button.btn.sm", { type: "button", onClick: newU }, "New user"), h("button.btn.sm", { type: "button", onClick: () => {
+    clear(box).append(h("div.w-cap", {}, h("b", {}, tab === "u" ? "Users" : "Groups"), h("span.sp"), tab === "u" ? h("button.btn.sm", { type: "button", onClick: newU }, "New user") : "", h("button.btn.sm", { type: "button", onClick: () => {
       const r = tab === "u" ? U.sel : Gr.sel;
       if (!r) return ctx.desk.notify("Select a row first", "Click a name in the list.", { icon: "usersapp" });
       tab === "u" ? uProps(r.u) : gProps(r.g);

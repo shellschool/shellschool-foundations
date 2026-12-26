@@ -124,7 +124,7 @@ var icons_default = {
 
 // src/gen/kits.js
 var ICONS = { ...icons_default };
-var BOOKS = { "win": () => import("./man.MN23CM4E.js") };
+var BOOKS = { "win": () => import("./man.43BMY5GX.js") };
 var TITLES = { "win": "Windows" };
 
 // src/core/store.js

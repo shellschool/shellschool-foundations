@@ -1,0 +1,45 @@
+schema_version: 1
+id: 04-processes
+title: Processes and impostors
+summary: See what is running, who started it and from where. One program on this laptop pretends to be part of Windows.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [windows, processes, powershell, task manager]
+objectives: [List and sort processes, Read the path the parent and the command line of a process, Tell a real system process from an impostor, End and start programs safely]
+standards: {mitre_attack: [T1036.005, T1057, T1204.002], nist: [SP 800-61]}
+lesson: lesson.md
+desktop:
+  machine: win
+  term: powershell
+  apps: [powershell, psadmin, taskmgr, files, guide]
+  open: [powershell]
+  files:
+    - {path: 'C:\Users\Public\Libraries\svchost.exe', exe: 88, strings: ["hxxp://203.0.113.50/t", "SHELLSCHOOL lab sample, harmless"], age: 0, owner: mira}
+    - {path: 'C:\Users\mira\Downloads\invoice-7731.docm', content: "PK\x03\x04 lab sample", binary: true, zone: "https://mail.example/att/7731", age: 0}
+  procs:
+    - {pid: 5148, ppid: 4688, name: svchost.exe, path: 'C:\Users\Public\Libraries\svchost.exe', cmd: 'C:\Users\Public\Libraries\svchost.exe -u http://203.0.113.50/t -i 60', rss: 9400, cpu: 1.1, tcpu: 12.4, since: 38m}
+    - {pid: 4960, ppid: 3020, name: tidetable.exe, path: 'C:\Program Files\DocWriter\tidetable.exe', cmd: tidetable.exe, rss: 71000, cpu: 24, tcpu: 1410.5, since: 2h, hung: true, stubborn: true, pub: Tide Software, desc: Tide table}
+  net:
+    conns:
+      - {laddr: 10.20.4.112, lport: 50611, raddr: 203.0.113.50, rport: 80, state: Established, pid: 5148}
+checks:
+  - {id: top, title: "The laptop is slow. Which of your programs has used the most processor time?", type: answer_submitted, prompt: Name, accept: [tidetable, tidetable.exe], verify: "(Get-Process | Sort-Object CPU -Descending)[0].Name"}
+  - {id: hung, title: "That program has frozen. End it by its name", type: simulated_state, condition: "noproc(tidetable.exe)"}
+  - {id: tree, title: "Open the Task Manager and show the processes as a tree", type: simulated_state, condition: "tm.tree-view"}
+  - {id: host, title: "`svchost.exe` runs many times. One of them holds the DNS Client, `Dnscache`. What is its process number?", detail: "`tasklist /svc` shows the services inside.", type: answer_submitted, prompt: PID, accept: ["1236"], verify: "((tasklist /svc | Select-String Dnscache) -split '\\s+')[1]"}
+  - {id: imp, title: "One `svchost` does not live in `C:\\Windows\\System32`. What is its number?", type: answer_submitted, prompt: PID, accept: ["5148"], verify: "(Get-Process svchost | Where-Object { $_.Path -and $_.Path -notlike 'C:\\Windows\\*' }).Id"}
+  - {id: path, title: "In which folder is that file?", type: answer_submitted, prompt: Folder, accept: ['C:\Users\Public\Libraries', 'C:\Users\Public\Libraries\', 'C:\Users\Public\Libraries\svchost.exe'], verify: "Split-Path (Get-Process -Id 5148).Path"}
+  - {id: par, title: "Which program started it?", detail: "Every process knows the number of its parent.", type: answer_submitted, prompt: Program, accept: [docwriter, docwriter.exe], verify: "(Get-Process -Id (Get-CimInstance Win32_Process -Filter 'ProcessId=5148').ParentProcessId).Name"}
+  - {id: cmdl, title: "Its command line contains an address. Which one?", type: answer_submitted, prompt: IP address, accept: [203.0.113.50, "http://203.0.113.50/t", "203.0.113.50/t"], verify: "(Get-CimInstance Win32_Process -Filter 'ProcessId=5148').CommandLine -replace '.*http://([\\d.]+).*','$1'"}
+  - {id: sig, title: "Check the signature of the file", type: simulated_state, condition: "signature == /C/Users/Public/Libraries/svchost.exe"}
+  - {id: who, title: "As which account does the service program `shipsync` run?", detail: "Your normal window may not see it. Use **PowerShell (Admin)**.", type: answer_submitted, prompt: Account, accept: [system, 'nt authority\system', localsystem, local system], verify: "[psadmin] (Get-Process shipsync -IncludeUserName).UserName"}
+  - {id: kill, title: "End the impostor by its number, not by its name", type: simulated_state, condition: "noproc(5148) && !noproc(1064)"}
+  - {id: what, title: "You want to end every `browser` process. Ask first what would happen", type: simulated_state, condition: "typed(/(stop-process|spps|kill)\\b(?=.*browser)(?=.*-wh?a?t?i?f?)|browser.*\\|\\s*(stop-process|spps|kill)\\s+-wh?/i)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why is `svchost.exe` in the list so often?", options: ["It is a virus that copies itself", "It holds the services of Windows, in several groups", "One for each user", "It is a mistake"], correct: 1, explanation: "Many services are libraries and need a host. Splitting them into groups keeps a crash in one from ending all of them."}
+  - {id: q2, prompt: "What is the best sign that a `svchost.exe` is an impostor?", options: ["It uses memory", "It has a high number", "It does not run from `C:\\Windows\\System32`, and `services.exe` did not start it", "It is in the list twice"], correct: 2, explanation: "Names are free to choose. Path, parent, account and signature are harder to fake together."}
+  - {id: q3, prompt: "A text program starts an unknown program. What does that suggest?", options: ["A normal update", "A document with a macro that ran code", "The printer", "Nothing at all"], correct: 1, explanation: "Office programs hardly ever start other programs. Security tools watch exactly this pair of parent and child."}
+  - {id: q4, prompt: "Why did we end the impostor by its number?", options: ["Because the name `svchost` would also hit parts of Windows", "Numbers are faster", "Names do not work", "To save memory"], correct: 0, explanation: "`Stop-Process -Name svchost -Force` could take down half of Windows. The number is unique."}
+  - {id: q5, prompt: "In a real incident, what would you do before you end a malicious process?", options: ["Restart the computer", "Delete the browser history", "Nothing", "Note path, hash, command line, parent and connections, and take the computer off the network"], correct: 3, explanation: "When the process is gone, so is the evidence in memory. Collect first, then act."}

@@ -1,0 +1,47 @@
+schema_version: 1
+id: 05-services
+title: Services, the invisible workers
+summary: Repair a service that does not start, stop what nobody needs, and find the one that was installed for the wrong reasons.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [windows, services, powershell]
+objectives: [Start stop and configure services, Find out why a service does not start, Judge a service by its path account and start type, Remove a service cleanly]
+standards: {mitre_attack: [T1543.003, T1489, T1569.002, T1574.009], cwe: [CWE-428], nist: [SP 800-123]}
+lesson: lesson.md
+desktop:
+  machine: win
+  term: psadmin
+  apps: [psadmin, powershell, services, eventvwr, files, guide]
+  open: [powershell]
+  files:
+    - {path: 'C:\Program Files\Harbourline\GateCam\gatecam.exe', exe: 71, pub: Harbourline IT, age: 90}
+    - {path: 'C:\Program Files\Harbourline\GateCam\gatecam.old', content: "[camera]\naddress=10.20.9.14\nport=8554\n", age: 90}
+    - {path: 'C:\ProgramData\WinUpd\updhelper.exe', exe: 93, strings: ["SHELLSCHOOL lab sample, harmless"], age: 2}
+  services:
+    - {name: GateCam, disp: Gate Camera Recorder, path: '"C:\Program Files\Harbourline\GateCam\gatecam.exe" -service', start: Automatic, status: Stopped, acct: LocalSystem, pub: Harbourline IT, desc: "Records the cameras of the north gate. Reads its settings from gatecam.ini.", fail: "The system cannot find the file specified: C:\\Program Files\\Harbourline\\GateCam\\gatecam.ini", needs: '/C/Program Files/Harbourline/GateCam/gatecam.ini'}
+    - {name: TideKiosk, disp: Tide Kiosk Helper, path: 'C:\Program Files\Tide Kiosk\helper.exe', start: Manual, status: Stopped, acct: LocalSystem, desc: "Helper for the kiosk in the lobby."}
+    - {name: WinUpdHelper, disp: Windows Update Helper, path: 'C:\ProgramData\WinUpd\updhelper.exe -k', start: Automatic, status: Running, since: 2d, acct: LocalSystem, desc: ""}
+  events:
+    - {log: System, id: 7000, prov: Service Control Manager, lvl: 2, at: 2h, msg: "The Gate Camera Recorder service failed to start due to the following error:\nThe system cannot find the file specified: C:\\Program Files\\Harbourline\\GateCam\\gatecam.ini"}
+    - {log: System, id: 7045, prov: Service Control Manager, lvl: 4, at: 2d, data: {ServiceName: Windows Update Helper, ServiceFileName: 'C:\ProgramData\WinUpd\updhelper.exe -k', ServiceType: user mode service, StartType: auto start, AccountName: LocalSystem}}
+checks:
+  - {id: st, title: "Is the printer service `Spooler` running? Show it", type: simulated_state, condition: "typed(/^(get-service|gsv)\\b.*spooler/i) || typed(/^sc(\\.exe)? query.*spooler/i)"}
+  - {id: denied, title: "Try to restart it in your normal window, and read the error", type: simulated_state, condition: "tried(/^restart-service.*spooler/i) && pserror ~ /CouldNotStop/ || svc-restarted == Spooler"}
+  - {id: rest, title: "Restart it with administrator rights", detail: "Open **PowerShell (Admin)** and answer Yes.", type: simulated_state, condition: "svc-restarted == Spooler"}
+  - {id: broken, title: "One service should start by itself, but does not run. Which one?", detail: "Look for `Automatic` and `Stopped`. BITS starts later on purpose.", type: answer_submitted, prompt: Short name, accept: [gatecam, gate camera recorder], verify: "(Get-Service | Where-Object { $_.StartType -eq 'Automatic' -and $_.Status -eq 'Stopped' -and $_.Name -ne 'BITS' }).Name"}
+  - {id: why, title: "Why does it not start? Which file is missing?", type: answer_submitted, prompt: File name, accept: [gatecam.ini, 'C:\Program Files\Harbourline\GateCam\gatecam.ini'], verify: "(Get-WinEvent -FilterHashtable @{LogName='System'; Id=7000} -MaxEvents 1).Message -replace '(?s).*\\\\',''"}
+  - {id: fix, title: "Somebody renamed that file. Repair it and start the service", type: simulated_state, condition: "svc(GateCam, Running)"}
+  - {id: rec, title: "Make sure that Windows restarts `GateCam` by itself when it crashes", detail: "In the window **Services**: Properties, Recovery. Or with `sc.exe failure`.", type: simulated_state, condition: "svc-recover == GateCam"}
+  - {id: dep, title: "Which service depends on the Remote Procedure Call service `RpcSs`? Name the one that prints", type: answer_submitted, prompt: Short name, accept: [spooler, print spooler], verify: "(Get-Service RpcSs -DependentServices | Where-Object Name -like 'Sp*').Name"}
+  - {id: dis, title: "Nobody needs `RemoteRegistry`, and `TideKiosk` is no longer used. Disable `TideKiosk`", type: simulated_state, condition: "svc(TideKiosk, Disabled)"}
+  - {id: odd, title: "One running service pretends to belong to Windows. In which folder is its program?", type: answer_submitted, prompt: Folder, accept: ['C:\ProgramData\WinUpd', 'C:\ProgramData\WinUpd\', 'C:\ProgramData\WinUpd\updhelper.exe'], verify: "(Get-CimInstance Win32_Service -Filter \"Name='WinUpdHelper'\").PathName -replace '\\\\updhelper.*',''"}
+  - {id: when, title: "How many days ago was it installed? The System log knows, event 7045", type: answer_submitted, prompt: Days, accept: ["2", two, "2 days"], verify: "((Get-Date) - (Get-WinEvent -FilterHashtable @{LogName='System'; Id=7045}).TimeCreated).Days"}
+  - {id: gone, title: "Stop this service and remove it", type: simulated_state, condition: "svc(WinUpdHelper, gone)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is special about a service?", options: ["It has a window", "It runs in the background, even when nobody is signed in", "It is always from Microsoft", "It runs only once"], correct: 1, explanation: "Services start with the computer, before anybody signs in. That is why attackers like them."}
+  - {id: q2, prompt: "Which account has the most power on the local computer?", options: ["Guest", "NetworkService", "LocalSystem", "LocalService"], correct: 2, explanation: "LocalSystem may do nearly everything. A service with a weakness and this account means: the whole computer."}
+  - {id: q3, prompt: "A service runs `C:\\Program Files\\Tide Kiosk\\helper.exe`, without quotes. Why is that a risk?", options: ["It is slower", "Windows first tries `C:\\Program.exe`, then `C:\\Program Files\\Tide.exe`", "The service cannot start", "The path is too long"], correct: 1, explanation: "Whoever may write one of those files gets the rights of the service. The solution: quotes around the path."}
+  - {id: q4, prompt: "What is the difference between `Manual` and `Disabled`?", options: ["None", "Manual can still be started, Disabled cannot", "Disabled is only for administrators", "Manual starts with the computer"], correct: 1, explanation: "Many Windows services are set to Manual and start when they are needed. Disabled forbids it."}
+  - {id: q5, prompt: "Why do you type `sc.exe` and not `sc` in PowerShell?", options: ["`sc` is forbidden", "`.exe` is always needed", "`sc` is an alias of `Set-Content` there", "Because of the colours"], correct: 2, explanation: "In Windows PowerShell 5.1, `sc` would write text into a file called query. With `.exe` it is clear."}

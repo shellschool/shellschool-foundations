@@ -39,7 +39,7 @@ import {
   truthy,
   typeName,
   wild
-} from "./chunk.J2SGWLQN.js";
+} from "./chunk.4FRU3LJN.js";
 import {
   PSIncomplete,
   PSSyntax,
@@ -394,6 +394,7 @@ var PSShell = class extends Interp {
   constructor({ m, admin = false, note, cmdMode = false }) {
     super();
     this.m = m;
+    toDate.now = () => m.now();
     this.vfs = m.vfs;
     this.note = note ?? (() => {
     });
@@ -401,7 +402,7 @@ var PSShell = class extends Interp {
     this.who = m.token(m.user, admin);
     this.user = { name: m.user };
     this.host = m.host;
-    this.cwd = admin ? "/C/Windows/System32" : m.home;
+    this.cwd = admin ? "/C/Windows/System32" : m.startAt ?? m.home;
     this.loc = { prov: "fs", p: this.cwd };
     this.history = m.history ??= [];
     this.code = 0;

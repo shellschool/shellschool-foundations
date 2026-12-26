@@ -266,7 +266,7 @@ var toNum = (v, t = "System.Int32") => {
 var toDate = (v) => {
   if (v instanceof Date) return v;
   if (typeof v === "number") return new Date(v);
-  const s = String(str(v)).trim();
+  const s = String(str(v)).trim().replace(/^(\d{1,2})\s*(am|pm)$/i, "$1:00 $2").replace(/(\s)(\d{1,2})\s*(am|pm)$/i, "$1$2:00 $3");
   let m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?:\s+(.*))?$/.exec(s);
   let iso = m ? `${m[3]}-${p2(m[1])}-${p2(m[2])}${m[4] ? " " + m[4] : ""}` : s;
   const h = /^(.*?)\s*(\d{1,2}):(\d\d)(?::(\d\d))?\s*(am|pm)?$/i.exec(iso);
@@ -965,8 +965,13 @@ var Interp = class {
     }
     const ci = !cs;
     const rx = (x, g = "") => {
+      let fl = "";
+      x = str(x).replace(/^\(\?([ismx]+)\)/, (_, f) => {
+        fl = f.replace(/[ix]/g, "");
+        return "";
+      });
       try {
-        return new RegExp(str(x).replace(/\(\?<(\w+)>/g, "(?<$1>").replace(/\(\?i\)/g, ""), (ci ? "i" : "") + g);
+        return new RegExp(str(x).replace(/\(\?<(\w+)>/g, "(?<$1>").replace(/\(\?i\)/g, ""), (ci ? "i" : "") + fl + g);
       } catch {
         throw err(`parsing "${str(x)}" - Invalid pattern.`, "InvalidRegex", "OperationStopped", "", "ArgumentException");
       }
@@ -1408,12 +1413,14 @@ Supply values for the following parameters:
     const s = e.node?.src ?? this.line ?? "";
     const col = (e.node?.at ?? 0) + 1;
     const l1 = s.split("\n")[0];
+    const nf = e.id === "CommandNotFoundException";
+    const w = nf ? "" : e.cmd;
     return `${e.cmd ? e.cmd + " : " : ""}${e.message}
 At line:1 char:${col}
 + ${l1.slice(0, 100)}
 + ${"~".repeat(Math.max(1, Math.min(100, l1.length)))}
-    + CategoryInfo          : ${e.cat}: (${str(e.target)}:${e.tt || "Object"}) [${e.cmd ?? ""}], ${e.ex}
-    + FullyQualifiedErrorId : ${e.id}${e.cmd && !e.id.includes(",") && !e.thrown ? ",Microsoft.PowerShell.Commands." + e.cmd.replace("-", "") + "Command" : ""}
+    + CategoryInfo          : ${e.cat}: (${str(e.target)}:${e.tt || "Object"}) [${w ?? ""}], ${e.ex}
+    + FullyQualifiedErrorId : ${e.id}${w && !e.id.includes(",") && !e.thrown ? ",Microsoft.PowerShell.Commands." + e.cmd.replace("-", "") + "Command" : ""}
  
 `;
   }
@@ -1525,14 +1532,16 @@ function listFmt(rows, namesOf, w = 110) {
     const N = namesOf(r);
     const m = Math.max(0, ...N.map((n) => n.h.length));
     return N.map((n) => {
-      let t = cell(n.f(r));
+      const v = n.f(r);
       const W = Math.max(20, w - m - 3);
       const L = [];
-      while (t.length > W) {
-        L.push(t.slice(0, W));
-        t = t.slice(W);
+      for (let t of typeof v === "string" ? v.replace(/\t/g, "    ").split(/\r?\n/) : [cell(v)]) {
+        while (t.length > W) {
+          L.push(t.slice(0, W));
+          t = t.slice(W);
+        }
+        L.push(t);
       }
-      L.push(t);
       return `${n.h.padEnd(m)} : ${L.join("\n" + " ".repeat(m + 3))}`;
     }).join("\n") + "\n";
   }).join("\n");
