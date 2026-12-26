@@ -1,3 +1,51 @@
-import { WebNet, adoptOld } from './net.js'; import { commands } from './commands.js';
-export { commands };
-export function setup(m, d) { const net = new WebNet(m, d.web ?? {}); m.web = net; m.net.web = net; adoptOld(net); }
+// Kit "web": the simulated web. Browser, DevTools, an intercepting proxy, an HTTP workbench, curl, and servers that receive and answer real HTTP messages.
+//
+// In lab.yaml:
+//   desktop:
+//     machine: linux
+//     kits: [web]
+//     apps: [tide, bench, sluice, lens, race, terminal, files, guide]     tide = Tidebrowser with DevTools, bench = HTTP Workbench, sluice = intercepting proxy, lens = URL Lens, race = Protocol Race
+//     web:
+//       sites: [shop, api, {use: shop, https: redirect, log: /var/log/web/shop.log}, {host: x.harbourline.lab, ip: 10.20.4.90, tls: true, routes: [{path: /, body: "<h1>Hi</h1>", headers: {X-Test: a}}]}]
+//             names from sites/index.js, the same with options, or small sites written here
+//       options: {...}      given to every site
+//       trust: [Harbourline Internal CA]   more certificate authorities that everybody trusts
+//       preload: [name]     names on the HSTS preload list
+//       start: address that Tidebrowser opens first    links: [[title, address]] of the start page
+//       bench: {host, port, tls, raw, autoLength}      lens: address      proxy: true (Tidebrowser uses Sluice from the start)
+//
+// Files (everything without "apps/" also runs in node):
+//   http.js      messages: parseRequest, parseResponse, Fields, chunked, forms, uploads, dates, ranges, negotiation
+//   server.js    Site: routes, templates (html, raw), sessions, conditional requests, ranges, gzip. gateway(): load balancer, reverse proxy, CDN
+//   net.js       WebNet = machine.web: names, addresses, ports, TLS, exchange(). machine.web.log holds every request
+//   store.js     CookieJar, HttpCache, Hsts       tls.js  certificates       csp.js  Content Security Policy, frames
+//   agent.js     Agent = machine.web.agent: the browser without a window: redirects, cookies, cache, CORS, referrer
+//   page.js, frame.js, rewrite.js    how a page is made safe, and how its scripts run
+//   sluice-core.js, race.js, commands.js (curl, wget, nc, openssl), explain.js (what every header means)
+//
+// Conditions for lab.yaml:
+//   sentLike(/re/)      a request was made: "via METHOD url status", for example sentLike(/^curl POST .*\/orders 201/). via: browser, curl, wget, nc, openssl, workbench, repeater, browser+sluice, curl+sluice
+//   rawLike(/re/)       the raw request, then "=>", then the raw answer (first 4000 bytes) fits
+//   store(site, path == value)   the data of a server, for example store(shop, orders.length == 1). Operators: == != >= <= > < ~ (contains)
+//   stored(address)     the browser cache has a copy of an address that contains this text
+//   jar(name)  jar(name, value)  the browser has this cookie       hsts(host)       usescert(host)  the learner accepted a bad certificate
+//   notes set by the windows: tide.url, tide.status, tide.error, tide.cert, tide.alert, tide.lock, tide.saved, tide.source, tide.devtools, dev.request, dev.tab, dev.panel, dev.storage, dev.header, dev.line, dev.nocache,
+//   console.log, console.ran, csp.blocked, cors.blocked, clock.skip, bench.status, bench.sent, bench.compared, bench.part, sluice.forward, sluice.drop, sluice.edited, repeater.status, repeater.sent, lens.*, race.*
+//
+// More about the design, and how modules 15, 16, 17 and 22 should use it: NOTES.md
+import { WebNet, adoptOld } from './net.js'; import { commands } from './commands.js'; import { Agent } from './agent.js'; import tide from './apps/tide.js'; import bench from './apps/bench.js'; import sluice from './apps/sluice.js'; import lens from './apps/lens.js'; import race from './apps/race.js'; import css from './css.js'; import man from './manual.js'; import { shown } from './http.js';
+export const apps = { tide, bench, sluice, lens, race }; export { commands, css, man };
+export function setup(m, d) {
+  const conf = d.web ?? {}; const net = new WebNet(m, conf); m.web = net; m.net.web = net; net.agent = new Agent(net); net.agent.proxy = !!conf.proxy; net.storage = { local: {} }; net.ui.hasSluice = (d.apps ?? []).includes('sluice'); adoptOld(net); for (const R of new Set(Object.values(m.net.remote ?? {}))) { if (!R.net) R.net = {}; R.net.web = Object.assign(Object.create(net), { me: R.net.ip ?? net.names[R.host] ?? net.me }); }
+  const old = m.started; m.started = (x) => { old?.(x); const S = x.state; net.on(() => S.poke()); }; conf.ready?.(net); for (const s of net.sites) s.def.ready?.(net, s, m);
+}
+const re = (t) => { const i = t.lastIndexOf('/'); return new RegExp(t.slice(1, i), t.slice(i + 1)); };
+const get = (o, path) => path.split('.').reduce((x, k) => (x == null ? undefined : Array.isArray(x) && !/^(\d+|length)$/.test(k) ? x.find((y) => String(y.id) === k || String(y.name) === k) : x[k]), o);
+export const atoms = {
+  sentLike: (m, t) => { const r = re(t); return !!m.web?.log.some((e) => r.test(`${e.via} ${e.method} ${e.url} ${e.status}`)); },
+  rawLike: (m, t) => { const r = re(t); return !!m.web?.log.some((e) => r.test(shown(e.sent) + '\n=>\n' + shown(e.got.slice(0, 4000)))); },
+  store: (m, t) => { const x = /^\s*([\w.-]+)\s*,\s*([\w.-]+)\s*(?:(==|!=|>=|<=|>|<|~)\s*(.*))?$/.exec(t); const s = x && m.web?.site(x[1]); if (!s) return false; const v = get(s.db, x[2]); if (!x[3]) return !!v; const w = x[4].trim().replace(/^"|"$/g, ''); switch (x[3]) { case '==': return String(v) === w; case '!=': return String(v) !== w; case '~': return String(typeof v === 'object' ? JSON.stringify(v) : v).includes(w); case '>=': return +v >= +w; case '<=': return +v <= +w; case '>': return +v > +w; default: return +v < +w; } },
+  stored: (m, t) => !!m.web?.agent.cache.all().some((e) => e.url.includes(t.trim())),
+  jar: (m, t) => { const [n, v] = t.split(/,\s*/); return !!m.web?.agent.jar.list.some((c) => c.name === n && (v === undefined || c.value === v)); },
+  hsts: (m, t) => !!m.web?.agent.hsts.has(t.trim()), usescert: (m, t) => !!m.web?.agent.okCert.has(t.trim()),
+};
