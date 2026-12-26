@@ -1,0 +1,20 @@
+- id: deadbeef
+  title: "Beef on the network card"
+  story: "Hexadecimal digits go up to F, so MAC addresses can contain words: dead:beef, c0ffee, cafe:babe. Programmers use such numbers to spot things in endless columns of bytes. The first four bytes of every compiled Java class are cafebabe."
+  clue: "Give your network card an address that spells something: c0:ff:ee, dead beef, or a cafe."
+  when: "mac-changed ~ /c0:ff:ee|de:ad:be:ef|ca:fe|ba:be|fe:ed|fa:ce/"
+  try: ["sudo ip link set eth0 address 02:00:de:ad:be:ef"]
+  link: ["Hexspeak", "https://en.wikipedia.org/wiki/Hexspeak"]
+- id: vampire
+  title: "Vampire taps"
+  story: "The first Ethernet was one thick yellow cable through the whole building. To connect a computer, you drilled into the cable and clamped on a box with two sharp teeth. The official name of this part was vampire tap."
+  clue: "The hub is almost as old. Ask it for its command line, or look at it closely in the Network Lab."
+  when: "lab.device == hub1"
+  try: ["@js __lab.desk.wm.wins[0].inst.api.pick('dev', 'hub1')"]
+  link: ["Vampire tap", "https://en.wikipedia.org/wiki/Vampire_tap"]
+- id: reload
+  title: "Have a break"
+  story: "Many administrators set a timer before they change a switch far away: reload in 10. If they lock themselves out, the switch restarts after ten minutes with the old configuration. If all goes well, they cancel it. It has saved many long drives."
+  clue: "On the switch, type the command that restarts it. It is not in the list."
+  when: "tried(/^(reload|reboot|restart)\\b/)"
+  try: ["[sw1] reload in 10"]

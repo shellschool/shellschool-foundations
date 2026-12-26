@@ -115,7 +115,7 @@ sudo ip route add default via 10.20.6.1
 8. Change it to `10.20.6.23/24`
 9. Add **Printer**, connect it, `10.20.6.50/24`, then `ping -c 1 10.20.6.50`
 10. Add another switch, and connect `sw1` and `sw2` twice
-11. Cable from `sw1` to `r1`, port GigabitEthernet0/0
+11. Connections, `sw1`, `r1`
 12. Add a computer, connect it, and tick "Ask for an address (DHCP)": 10.20.6.100
 13. `sudo ip route add default via 10.20.6.1`, then `ping -c 1 198.51.100.10`
 

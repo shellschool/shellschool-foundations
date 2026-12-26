@@ -75,9 +75,9 @@ Two cables between two switches make a circle. A broadcast would run round for e
 ## router > The way out
 The router has two interfaces: GigabitEthernet0/0 for the office, and GigabitEthernet0/1 for the line to the provider. The first one already has the address 10.20.6.1.
 ? Connect one of your switches with `r1`.
-? The router asks which port. GigabitEthernet0/1 is already used.
-? Connections, `sw1`, `r1`, and choose **GigabitEthernet0/0**, the one with the address 10.20.6.1.
-~ if !nocable(sw1, r1) && noreach(pc1, 10.20.6.1): There is a cable to the router, but probably in the wrong port. Only GigabitEthernet0/0 has the address of the office. Unplug it and try again.
+? The cable to the provider is already in GigabitEthernet0/1. Yours goes into the free port.
+? Connections, `sw1`, `r1`. The cable takes GigabitEthernet0/0, the port with the address 10.20.6.1.
+~ if !nocable(sw1, r1) && noreach(pc1, 10.20.6.1): There is a cable to the router, but `pc1` does not reach it. Has `pc1` a cable to `sw1`, and its address from the plan?
 ## dhcp > Addresses with DHCP
 Now the comfortable way. The router runs a DHCP server. A computer asks everybody, the router offers an address, and nobody types anything. The gateway comes with it.
 ? Add another computer and connect it. In its panel, tick "Ask for an address (DHCP)".

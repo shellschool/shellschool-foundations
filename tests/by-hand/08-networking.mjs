@@ -1,5 +1,5 @@
 // Tasks of Networking fundamentals that are done with the mouse. The tools: real clicks on the Network Lab, the Packet Viewer, the Subnet Bench and the Wi-Fi Analyser.
-import { report } from '../auto.mjs';
+import { report, typeIn } from '../auto.mjs';
 const lab = async (u) => { await u.app('netlab'); await u.sleep(200); };
 const dev = async (u, n) => { await lab(u); await u.p.locator(`.nl-svg [data-n="${n}"]`).focus(); await u.p.keyboard.press('Enter'); await u.sleep(120); };
 const btn = async (u, app, t) => { await u.p.locator(`.app-${app} button:visible`, { hasText: t }).first().click(); await u.sleep(150); };
@@ -12,7 +12,8 @@ const js = (u, f, x) => u.p.evaluate(f, x);
 const api = (u, app, f, ...a) => u.p.evaluate(([app, f, a]) => { const w = __lab.desk.wm.wins.find((x) => x.app === app) ?? __lab.desk.open(app); return w.inst.api[f](...a); }, [app, f, a]);
 const cab = async (u, a, b) => { await lab(u); await u.p.evaluate(([a, b]) => { const n = __lab.machine.netsim; __lab.desk.wm.wins.find((w) => w.app === 'netlab').inst.api.pick('cab', n.linkOf(a, b)); }, [a, b]); await u.sleep(150); };
 const swap = async (u, a, b) => { await cab(u, a, b); await btn(u, 'netlab', 'Replace with a new cable'); };
-export { setIp, addD, twoR, lab, cab, swap, dev, btn, tool, two, power, type, js, api };
+const del = async (u, a, b) => { await cab(u, a, b); await u.p.click('.nl-bar [data-a=del]'); await u.sleep(150); };
+export { del, setIp, addD, twoR, lab, cab, swap, dev, btn, tool, two, power, type, js, api };
 export default {
   '01-what-is-a-network/look': (u) => dev(u, 'sw1'),
   '01-what-is-a-network/first': (u) => two(u, 'ping', 'pc1', 'pc2'),
@@ -30,6 +31,8 @@ export default {
   '03-build-a-network/clash': async (u) => { await addD(u, 'pc'); await two(u, 'cable', 'pc3', 'sw1'); await setIp(u, 'pc3', '10.20.6.22/24'); }, '03-build-a-network/fix': (u) => setIp(u, 'pc3', '10.20.6.23/24'),
   '03-build-a-network/printer': async (u) => { await addD(u, 'printer'); await two(u, 'cable', 'printer1', 'sw1'); await setIp(u, 'printer1', '10.20.6.50/24'); await u.app('terminal'); await u.t('ping -c 1 10.20.6.50'); },
   '03-build-a-network/loop': async (u) => { await addD(u, 'switch'); await two(u, 'cable', 'sw1', 'sw2'); await two(u, 'cable', 'sw1', 'sw2'); },
-  '03-build-a-network/router': (u) => twoR(u, 'sw1', 'r1', 'GigabitEthernet0/0'),
+  '03-build-a-network/router': (u) => two(u, 'cable', 'sw1', 'r1'),
+  '04-mac-and-switches/direct': async (u) => { await del(u, 'kiosk1', 'hub1'); await two(u, 'cable', 'kiosk1', 'sw1'); },
+  '04-mac-and-switches/alarm': async (u, c, p) => { await del(u, 'kiosk1', 'sw1'); await two(u, 'cable', 'kiosk1', 'hub1'); for (const d of ['guest1', 'kiosk1']) await typeIn(p, d, 'ping -c 1 -W 1 web01'); },
 };
 void report;
