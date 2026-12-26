@@ -1,0 +1,5 @@
+// Several people (or helpers) may test on the same computer. Only SLOTS browser jobs run at a time, the others wait.
+import { mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs'; const D = '/tmp/ss-browser-slots', SLOTS = +(process.env.SS_SLOTS ?? 2); let mine = null; mkdirSync(D, { recursive: true });
+const alive = (p) => { try { process.kill(p, 0); return true; } catch { return false; } }; const free = () => { if (mine) { rmSync(mine, { force: true }); mine = null; } };
+export async function slot() { if (mine) return; for (;;) { for (let i = 0; i < SLOTS; i++) { const f = `${D}/${i}`; try { writeFileSync(f, String(process.pid), { flag: 'wx' }); mine = f; return; } catch { let p = 0; try { p = +readFileSync(f, 'utf8'); } catch { /* just freed */ } if (p && !alive(p)) rmSync(f, { force: true }); } } await new Promise((r) => setTimeout(r, 400 + Math.random() * 400)); } }
+export const release = free; process.on('exit', free); for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { free(); process.exit(1); });

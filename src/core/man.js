@@ -249,8 +249,8 @@ whatis|show one line about a command|whatis command...||whatis grep tar~A quick 
 help|show help for the shell itself|help||help~Commands built into the shell
 updatedb|refresh the index that locate uses|updatedb||sudo updatedb~Then try locate again
 `;
-export const MAN = {};
-let cat = '';
+export function readMan(D) {
+const MAN = {}; let cat = '';
 for (const raw of D.trim().split('\n')) {
   if (raw[0] === '#') { cat = raw.slice(1); continue; }
   // Fields are separated by |, but examples may contain pipes, so only the first four are split.
@@ -259,5 +259,7 @@ for (const raw of D.trim().split('\n')) {
   const pairs = (s) => (s ? s.split(/(?<=~[^;]*);(?=[^;]*~)/).map((x) => { const i = x.startsWith('~~') ? 1 : x.indexOf('~', x[0] === '~' ? 1 : 0); return [x.slice(0, i), x.slice(i + 1)]; }) : []);
   MAN[name] = { cat, sum, syn, opts: pairs(o), ex: pairs(e), sec: ['apt', 'dpkg', 'ip', 'ss', 'ping', 'sudo', 'updatedb', 'traceroute', 'logrotate', 'dmesg', 'run-parts', 'useradd', 'adduser', 'usermod', 'userdel', 'groupadd', 'groupdel', 'chpasswd', 'visudo', 'sshd', 'mount', 'umount', 'findmnt', 'fdisk', 'mkfs.ext4', 'blkid', 'lsof', 'swapon', 'nginx', 'service', 'netplan', 'ufw', 'auditctl', 'augenrules', 'ausearch', 'pvcreate', 'pvs', 'vgcreate', 'vgextend', 'vgs', 'lvcreate', 'lvextend', 'lvs', 'lvremove', 'resize2fs', 'mkswap', 'swapoff', 'fsck', 'vmstat', 'iotop', 'sysctl', 'lsmod', 'modprobe', 'modinfo', 'update-grub', 'lynis', 'apt-cache', 'apt-mark'].includes(name) ? 8 : 1 };
 }
+return MAN; }
 // The options field ends at the first | that is not inside an option description such as "+ ? | ( )".
 function findCut(s) { for (let i = 0; i < s.length; i++) if (s[i] === '|' && !(s[i - 1] === ' ' && s[i + 1] === ' ')) return i; return s.length; }
+export const MAN = readMan(D);
