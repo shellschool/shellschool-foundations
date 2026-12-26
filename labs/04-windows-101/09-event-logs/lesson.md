@@ -45,7 +45,7 @@ The details are also in `Properties`, as a list. So you can group them:
 ... | ForEach-Object { $_.Properties[4].Value } | Group-Object
 ```
 
-The **Event Viewer** (`eventvwr.msc`) shows the same with the mouse. Its button Filter takes the same numbers.
+The **Event Viewer** (`eventvwr.msc`) shows the same with the mouse. **Action > Filter Current Log...** takes the same numbers, ranges like `4720-4726`, and a minus sign to leave numbers out. **Find...** searches the text.
 
 ## Numbers to know
 | ID | Means |
@@ -120,7 +120,7 @@ Clearing the Security log always leaves event 1102, with a name. There is nearly
 4. Administrator: `(Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625}).Count`: 23
 5. `... -MaxEvents 1 | Format-List`: 10.20.4.66
 6. In the same event: Logon Type 3
-7. Event Viewer, Security, Filter, Event IDs 4625
+7. Event Viewer, Security, Action, Filter Current Log..., Event IDs 4625
 8. `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624; IpAddress='10.20.4.66'}`: 02:31
 9. `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720} | Format-List`: helpdesk2
 10. The same with 4732: Administrators
