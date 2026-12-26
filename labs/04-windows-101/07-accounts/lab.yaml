@@ -1,0 +1,42 @@
+schema_version: 1
+id: 07-accounts
+title: Users, groups and UAC
+summary: Decide who may use this laptop, and how much each of them may do. Somebody has more rights than they should.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [windows, accounts, groups, uac, passwords]
+objectives: [Read accounts groups and SIDs, Explain what User Account Control does, Create disable and limit accounts, Set rules for passwords and lockout]
+standards: {mitre_attack: [T1078.003, T1136.001, T1098, T1548.002, T1110], nist: [SP 800-63B], cwe: [CWE-250]}
+lesson: lesson.md
+desktop:
+  machine: win
+  term: psadmin
+  apps: [psadmin, powershell, usersapp, guide]
+  open: [powershell]
+  users:
+    marcus: {full: Marcus Webb, pw: harbour2024, last: 412d, set: 700d, desc: Left the company in October 2025}
+    svcprint: {full: "", pw: print, last: 3d, set: 3d, desc: "", never: true}
+  groups:
+    Administrators: {members: [svcprint]}
+checks:
+  - {id: list, title: "How many accounts on this laptop are switched on?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "(Get-LocalUser | Where-Object Enabled).Count"}
+  - {id: old, title: "Which of them has not been used for more than a year?", type: answer_submitted, prompt: Name, accept: [marcus, marcus webb], verify: "(Get-LocalUser | Where-Object { $_.Enabled -and $_.LastLogon -lt (Get-Date).AddDays(-365) }).Name"}
+  - {id: rid, title: "Every account has a **SID**. What are the last four digits of Mira's?", type: answer_submitted, prompt: Digits, accept: ["1001"], verify: "((Get-LocalUser mira).SID -split '-')[-1]"}
+  - {id: adm, title: "One member of `Administrators` has no name, no description, and a password from three days ago. Which one?", type: answer_submitted, prompt: Name, accept: [svcprint, 'ws-12\svcprint']}
+  - {id: tok, title: "Mira is an administrator. Run `whoami /groups` in the **normal** window. What is this group used for there?", detail: "Read the column Attributes.", type: answer_submitted, prompt: Used for..., accept: [deny only, group used for deny only, deny]}
+  - {id: priv, title: "Now the administrator window: which privilege there allows her to debug other programs?", type: answer_submitted, prompt: Privilege, accept: [sedebugprivilege], verify: "[psadmin] ((whoami /priv | Select-String 'Debug programs') -split '\\s+')[0]"}
+  - {id: new, title: "Lena Brandt starts on Monday. Create an account `lena` with her full name", type: simulated_state, condition: "luser(lena) && lon(lena)"}
+  - {id: grp, title: "Make her an ordinary user: a member of `Users`, not of `Administrators`", type: simulated_state, condition: "lmember(Users, lena) && nolmember(Administrators, lena)"}
+  - {id: dis, title: "Marcus has left. Lock his account without deleting it", type: simulated_state, condition: "loff(marcus) && luser(marcus)"}
+  - {id: evil, title: "Take `svcprint` out of the administrators, and disable it", type: simulated_state, condition: "nolmember(Administrators, svcprint) && loff(svcprint)"}
+  - {id: reset, title: "Priya has forgotten her password. Set a new one", type: simulated_state, condition: "pwsetafter(priya)"}
+  - {id: pol, title: "Passwords may be empty here! Require 12 characters or more", type: simulated_state, condition: "minpw(12)"}
+  - {id: lock, title: "Stop endless guessing: lock an account after 10 wrong passwords, or fewer", type: simulated_state, condition: "lockout(10)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Mira is in the group Administrators. Why can her normal window not change a service?", options: ["The group is broken", "Windows gives her two tokens, and programs get the weaker one unless she agrees", "She must restart", "Services belong to Microsoft"], correct: 1, explanation: "That is User Account Control. The full rights are used only after the question has been answered with Yes."}
+  - {id: q2, prompt: "Someone leaves the company. Why disable the account first instead of deleting it?", options: ["Deleting is not possible", "It is faster", "Files and rights stay connected to it, and you can still investigate", "The licence is cheaper"], correct: 2, explanation: "Rights are tied to the SID. A new account with the same name gets a new SID, and none of the old rights."}
+  - {id: q3, prompt: "Which SID ending belongs to the built-in Administrator on every Windows?", options: ["500", "1000", "1", "544"], correct: 0, explanation: "500 is always the built-in Administrator, whatever its name is. 501 is Guest. Your own accounts start at 1000."}
+  - {id: q4, prompt: "What does the current NIST guidance say about passwords?", options: ["Change them every 30 days", "Length matters more than strange characters, and change them when there is a reason", "Eight characters are plenty", "Write them on the screen"], correct: 1, explanation: "SP 800-63B advises long passwords, a check against known stolen ones, and no forced change without a reason."}
+  - {id: q5, prompt: "What is a disadvantage of a lockout after 3 wrong passwords?", options: ["It does nothing", "Attackers get in faster", "Anybody can lock out a colleague on purpose, and typing mistakes cost time", "Passwords become shorter"], correct: 2, explanation: "Around 10 is a good balance. Guessing stays hopeless, and people do not lock themselves out before their first coffee."}
