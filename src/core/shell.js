@@ -292,7 +292,7 @@ export class Shell {
   popFrame() { const f = this.frames.pop(); if (!f) return null; if (f.net) this.net = f.net; if (f.users) this.users = f.users; if (f.sudoUntil !== undefined) this.sudoUntil = f.sudoUntil; f.undo?.forEach((x) => x()); Object.assign(this, { user: f.user, cwd: f.cwd, vars: f.vars, host: f.host, vfs: f.vfs, procs: f.procs, exported: f.exported }); return f; }
   prompt() {
     const home = this.user.home; const d = this.cwd === home ? '~' : this.cwd.startsWith(home + '/') ? '~' + this.cwd.slice(home.length) : this.cwd;
-    return { user: this.user.name, host: this.host, dir: d, sym: this.user.name === 'root' ? '#' : '$' };
+    return { pre: this.vars.VIRTUAL_ENV_PROMPT ?? '', user: this.user.name, host: this.host, dir: d, sym: this.user.name === 'root' ? '#' : '$' };
   }
   abs(path) { return normalize(path, this.cwd); }
   get(name) {
