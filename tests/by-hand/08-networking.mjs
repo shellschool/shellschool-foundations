@@ -7,11 +7,12 @@ const tool = async (u, t) => { await lab(u); await u.p.click(`.nl-bar [data-tool
 const two = async (u, t, a, b) => { await tool(u, t); for (const n of [a, b]) { await u.p.locator(`.nl-svg [data-n="${n}"]`).focus(); await u.p.keyboard.press('Enter'); await u.sleep(80); } await u.p.click('.nl-bar [data-tool=move]'); };
 const power = async (u, n) => { await dev(u, n); await u.p.locator('.nl-pb button', { hasText: /^Switch o(n|ff)$/ }).click(); await u.sleep(200); };
 const type = async (u, label, v) => { const i = u.p.locator(`.nl-pb [aria-label="${label}"]`); await i.fill(v); await i.press('Enter'); await u.sleep(200); };
+const setIp = async (u, n, a, i = 'eth0') => { await dev(u, n); await type(u, `IP address of ${n} ${i}`, a); }; const addD = async (u, t) => { await lab(u); await u.p.click(`.nl-pal [data-t=${t}]`); await u.sleep(200); }; const twoR = async (u, a, b, port) => { await tool(u, 'cable'); for (const n of [a, b]) { await u.p.locator(`.nl-svg [data-n="${n}"]`).focus(); await u.p.keyboard.press('Enter'); await u.sleep(100); } await u.p.locator('.ctx button', { hasText: port }).click(); await u.sleep(150); await u.p.click('.nl-bar [data-tool=move]'); };
 const js = (u, f, x) => u.p.evaluate(f, x);
 const api = (u, app, f, ...a) => u.p.evaluate(([app, f, a]) => { const w = __lab.desk.wm.wins.find((x) => x.app === app) ?? __lab.desk.open(app); return w.inst.api[f](...a); }, [app, f, a]);
 const cab = async (u, a, b) => { await lab(u); await u.p.evaluate(([a, b]) => { const n = __lab.machine.netsim; __lab.desk.wm.wins.find((w) => w.app === 'netlab').inst.api.pick('cab', n.linkOf(a, b)); }, [a, b]); await u.sleep(150); };
 const swap = async (u, a, b) => { await cab(u, a, b); await btn(u, 'netlab', 'Replace with a new cable'); };
-export { lab, cab, swap, dev, btn, tool, two, power, type, js, api };
+export { setIp, addD, twoR, lab, cab, swap, dev, btn, tool, two, power, type, js, api };
 export default {
   '01-what-is-a-network/look': (u) => dev(u, 'sw1'),
   '01-what-is-a-network/first': (u) => two(u, 'ping', 'pc1', 'pc2'),
@@ -24,5 +25,11 @@ export default {
   '02-cables-and-wifi/gate': async (u, c, p) => { await tool(u, 'cable'); await p.selectOption('.nl-bar [aria-label="Kind of cable"]', 'fibre'); for (const n of ['sw1', 'sw2']) { await p.locator(`.nl-svg [data-n="${n}"]`).focus(); await p.keyboard.press('Enter'); await u.sleep(80); } await p.click('.nl-bar [data-tool=move]'); },
   '02-cables-and-wifi/channel': async (u, c, p) => { await dev(u, 'ap1'); await p.selectOption('.nl-pb [aria-label="Channel of Harbourline"]', '6'); await u.sleep(200); },
   '02-cables-and-wifi/signal': async (u, c, p) => { await lab(u); await u.drag('.nl-svg [data-n="lap1"] .nd-hit', '.nl-svg [data-n="ap1"] .nd-lab'); await u.sleep(300); },
+  '03-build-a-network/switch': (u) => addD(u, 'switch'), '03-build-a-network/plug': (u) => two(u, 'cable', 'pc1', 'sw1'),
+  '03-build-a-network/second': async (u) => { await addD(u, 'pc'); await two(u, 'cable', 'pc2', 'sw1'); }, '03-build-a-network/addr2': (u) => setIp(u, 'pc2', '10.20.6.22/24'),
+  '03-build-a-network/clash': async (u) => { await addD(u, 'pc'); await two(u, 'cable', 'pc3', 'sw1'); await setIp(u, 'pc3', '10.20.6.22/24'); }, '03-build-a-network/fix': (u) => setIp(u, 'pc3', '10.20.6.23/24'),
+  '03-build-a-network/printer': async (u) => { await addD(u, 'printer'); await two(u, 'cable', 'printer1', 'sw1'); await setIp(u, 'printer1', '10.20.6.50/24'); await u.app('terminal'); await u.t('ping -c 1 10.20.6.50'); },
+  '03-build-a-network/loop': async (u) => { await addD(u, 'switch'); await two(u, 'cable', 'sw1', 'sw2'); await two(u, 'cable', 'sw1', 'sw2'); },
+  '03-build-a-network/router': (u) => twoR(u, 'sw1', 'r1', 'GigabitEthernet0/0'),
 };
 void report;

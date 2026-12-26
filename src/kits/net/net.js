@@ -16,7 +16,7 @@ export class Net {
   hosts() { return [...this.nodes.values()].filter((n) => n instanceof Host); }
   on(fn) { this.subs.add(fn); return () => this.subs.delete(fn); }
   emit(t, x) { for (const f of [...this.subs]) f(t, x); }
-  changed(kind = 'config') { if (['config', 'topo', 'conflict'].includes(kind)) { this.rev++; this.cache.clear(); } this.emit('change', kind); }
+  changed(kind = 'config') { if (['config', 'topo', 'conflict'].includes(kind)) { this.rev++; this.cache.clear(); if (kind !== 'conflict') for (const n of this.nodes.values()) if (n.conflict && !(n.mine?.(ip(n.conflict.ip)) && this.hosts().some((o) => o !== n && o.power && o.mine(ip(n.conflict.ip))))) n.conflict = null; } this.emit('change', kind); }
   say(node, text, meta = {}, tone = '') { if (this.quiet) return; const e = { t: this.sim.now, node: node.name, text, uid: meta?.uid, tone }; this.story.push(e); if (this.story.length > 1200) this.story.splice(0, 200); this.emit('say', e); }
   drop(node, code, text, bytes, meta = {}, iface, silent) { if (iface && !silent) iface.rx.drop++; const e = { t: this.sim.now, node: node.name, iface: iface?.name, code, text, bytes, uid: meta?.uid, silent: !!silent }; this.drops.push(e); if (this.drops.length > 500) this.drops.shift(); if (!this.quiet) { this.say(node, text, meta, silent ? 'dim' : 'bad'); this.emit('drop', e); } }
   loop(node, bytes, meta) { this.storm = this.sim.now + 1; this.drops.push({ t: this.sim.now, node: node.name, code: 'storm', text: 'Broadcast storm' }); if (this.drops.length > 500) this.drops.shift(); this.emit('storm', node); void bytes; void meta; }
