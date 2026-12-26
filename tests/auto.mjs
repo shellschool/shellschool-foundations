@@ -17,9 +17,11 @@ export const BY_HAND = {
   '13-bad-monday/part': async (u) => { await u.app('terminal'); await u.t('sudo fdisk /dev/vdc', 'g', 'n', '', '', '', 'w'); },
   '13-bad-monday/rep': (u) => report(u, [['What did the customers notice?', 'The website was down'], ['What was the technical cause?', 'The disk / was full'], ['Which file filled it?', '/var/log/gantry/debug.log'], ['Why did it grow so fast?', 'Someone set the log level to debug'], ['On which day was that changed?', '2026-11-15'], ['What will prevent it?', 'Log rotation, and an alarm at 80%']]),
 };
-const DIR = new URL('./by-hand/', import.meta.url); for (const f of existsSync(DIR) ? readdirSync(DIR) : []) if (f.endsWith('.mjs')) Object.assign(BY_HAND, Object.fromEntries(Object.entries((await import(new URL(f, DIR))).default).map(([k, v]) => [`${f.replace('.mjs', '')}/${k}`, v])));
+const DIR = new URL('./by-hand/', import.meta.url); let ready = null; // loaded at the first use, because these files import this one
+const byHand = () => (ready ??= (async () => { for (const f of existsSync(DIR) ? readdirSync(DIR) : []) if (f.endsWith('.mjs')) Object.assign(BY_HAND, Object.fromEntries(Object.entries((await import(new URL(f, DIR))).default).map(([k, v]) => [`${f.replace('.mjs', '')}/${k}`, v]))); })());
 export const reply = (s) => (/\[Y\] Yes|\(Y\/N\)|\(Yes\/No/.test(s) ? 'y' : /yes\/no/.test(s) ? 'yes' : /\[Y\/n\]|\(y\|n\)/i.test(s) ? 'y' : /[Nn]ew (UNIX )?password/.test(s) ? 'Quay-Lantern-42' : /\(empty for no|same passphrase|file in which|Full Name|Number|Phone|Other/i.test(s) ? '' : 'shellschool');
 export const auto = async (u, p, L) => {
+  await byHand();
   for (const c of L.checks) {
     if (await u.done(c.id)) continue; const A = c.answer, H = BY_HAND[`${L.module}/${L.id}/${c.id}`] ?? BY_HAND[`${L.id}/${c.id}`]; if (H) { await H(u, c, p); await u.need(c.id); continue; }
     if (A.v !== undefined) { await u.ans(c.id, A.v); continue; } if (!A.cmds) throw new Error(`task "${c.id}" has no commands, add it to BY_HAND in tests/auto.mjs`);
