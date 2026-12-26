@@ -175,7 +175,6 @@ class ArgumentParser:
             if "required" in kw: raise TypeError("'required' is an invalid argument for positionals")
             dest = args[0] if args else kw.pop("dest"); opts = []
             if kw.get("nargs") not in ("?", "*") and kw.get("action") not in ("store_true",): kw["required"] = True
-            if kw.get("nargs") == "*" and "default" not in kw: kw["required"] = True
         else:
             opts = list(args)
             for o in opts:
@@ -251,7 +250,7 @@ class ArgumentParser:
             except (TypeError, ValueError): raise ArgumentError(a, f"invalid {getattr(a.type, '__name__', repr(a.type))} value: {s!r}")
         return v
     def _choice(self, a, v):
-        if a.choices is not None and v not in a.choices: raise ArgumentError(a, f"invalid choice: {v!r} (choose from {', '.join(map(repr, a.choices))})")
+        if a.choices is not None and v not in a.choices: raise ArgumentError(a, f"invalid choice: {v!r} (choose from {', '.join(map(str, a.choices))})")
     def _values(self, a, L):
         n = a.nargs
         if n not in (PARSER, REMAINDER): L = [x for i, x in enumerate(L) if not (x == "--" and i == L.index("--"))]
@@ -308,6 +307,8 @@ class ArgumentParser:
                 m = _re.match("".join(nre(a) for a in pos[:n]), kinds[i:])
                 if m:
                     L = [len(g) for g in m.groups()]
+                    while n and "O" in kinds[i:] and L[n - 1] == 0 and pos[n - 1].nargs in ("*", "?"): n -= 1
+                    L = L[:n]
                     for a, k in zip(pos[:n], L): take(a, args[i:i + k]); i += k
                     del pos[:n]; break
             return i

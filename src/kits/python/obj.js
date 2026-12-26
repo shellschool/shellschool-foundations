@@ -76,7 +76,8 @@ const EXC = 'BaseException:object Exception:BaseException SystemExit:BaseExcepti
 for (const x of EXC.split(' ')) { const [n, p] = x.split(':'); T[n] = new PyClass(n, [T[p ?? 'Exception']], { native: true, alloc: (c, a) => new PyExc(c, a) }); } export const EXCS = EXC.split(' ').map((x) => x.split(':')[0]); T.IOError = T.OSError; T.EnvironmentError = T.OSError;
 
 export const typeOf = (v) => { switch (typeof v) { case 'string': return T.str; case 'number': case 'bigint': return T.int; case 'boolean': return T.bool; case 'object': return v === null ? T.NoneType : v.cls; default: return T.object; } };
-export const tname = (v) => typeOf(v).name;
+const FULL = new Set(['deque', 'defaultdict', 'OrderedDict', 'date', 'datetime', 'time', 'timedelta', 'timezone']); export const cname = (c) => (c.kit || (c.mod === 'datetime' || c.mod === 'collections') && FULL.has(c.name) ? `${c.mod}.${c.name}` : c.name); // the name as it stands in error messages
+export const tname = (v) => cname(typeOf(v));
 export const isInt = (v) => typeof v === 'number' || typeof v === 'bigint' || typeof v === 'boolean'; export const isNum = (v) => isInt(v) || v instanceof PyFloat;
 export const sub = (c, p) => c === p || c.mro.includes(p); export const isa = (v, t) => sub(typeOf(v), t);
 export const lookup = (c, n) => { if (c.ver !== R.ver) { c.cache.clear(); c.ver = R.ver; } let v = c.cache.get(n); if (v !== undefined) return v === DONE ? undefined : v; for (const k of c.mro) { const e = k.d.m.get(n); if (e !== undefined) { c.cache.set(n, e[1]); return e[1]; } } c.cache.set(n, DONE); return undefined; };

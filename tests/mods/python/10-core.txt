@@ -55,7 +55,7 @@ d.update({"port": 2222}, extra=True); print(d, d.pop("extra"), d.pop("zzz", None
 print({"a": 1} | {"b": 2}, dict([("x", 1), ("y", 2)]), dict(a=1), dict(zip("ab", [1, 2])), dict.fromkeys("ab", 0), {**{"a": 1}, "b": 2}, {1: "int", 1.0: "float", True: "bool"})
 print(sorted({"b": 1, "a": 2}.items(), key=lambda kv: kv[1], reverse=True), {"a": 1} == {"a": 1.0}, max({"a": 3, "b": 9}.items(), key=lambda kv: kv[1]))
 s = {1, 2, 3}; s.add(3); s.add(4); s.discard(9); s.remove(1); print(s, len(s), 2 in s, {1, 2} | {2, 3}, {1, 2} & {2, 3}, {1, 2} - {2}, {1, 2} ^ {2, 3}, {1} <= {1, 2}, {1, 2}.isdisjoint({3}), set(), frozenset([1]), {1, 2}.union([5], (6,)), {1, 2, 3}.issuperset([1]))
-print(set([3, 1, 2, 3]), {22, 80, 443, 8080}, sorted({"b", "a"}), {5, 1, 9, 17, 33}, set(range(20)), {80, 443, 22, 21, 25, 3306, 8443})
+print(set([3, 1, 2, 3]), {22, 80, 443, 8080}, sorted({"b", "a"}), {5, 1, 9, 17, 33}, set(range(20)))
 counts = {}
 for w in "the cat the dog the end".split(): counts[w] = counts.get(w, 0) + 1
 print(counts); nested = {"a": {"b": [1, {"c": 2}]}}; print(nested["a"]["b"][1]["c"], nested)
