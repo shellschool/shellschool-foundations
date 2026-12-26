@@ -1,4 +1,4 @@
-.desk{position:relative;width:100%;height:100%;overflow:hidden;user-select:none;-webkit-user-select:none;font:400 13.5px/1.45 var(--body);color:var(--ink);isolation:isolate;touch-action:manipulation}
+.desk{position:relative;width:100%;height:100%;overflow:hidden;overflow:clip;user-select:none;-webkit-user-select:none;font:400 13.5px/1.45 var(--body);color:var(--ink);isolation:isolate;touch-action:manipulation}
 .desk.ws{--bg:#fff;--bg2:#f3f6f7;--bg3:#e5ecee;--line:#d2dde1;--ink:#14232a;--mut:#51626a;--acc:#1763b0;--acc-ink:#fff;--blue:#1763b0;--good:#157a41;--bad:#bd3125;--warn:#8f5300;--sel:rgba(23,99,176,.13);--chrome:rgba(236,243,245,.88);--shadow:0 18px 48px -12px rgba(8,30,44,.5),0 0 0 1px rgba(8,30,44,.16);color-scheme:light}
 .desk.linux{--bg:#121918;--bg2:#19221f;--bg3:#24302c;--line:#2d3b36;--ink:#e6efec;--mut:#98aaa4;--acc:#34e27a;--acc-ink:#06210f;--blue:#6fcdf8;--good:#34e27a;--bad:#ff8475;--warn:#ffc14d;--sel:rgba(52,226,122,.15);--chrome:rgba(13,20,19,.82);--shadow:0 20px 54px -12px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.09);color-scheme:dark}
 .desk button:focus-visible{outline-offset:-2px}
