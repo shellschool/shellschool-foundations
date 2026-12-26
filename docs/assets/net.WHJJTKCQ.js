@@ -187,7 +187,7 @@ var Link = class {
     return !this.wifi && this.a.duplex !== this.b.duplex;
   }
   get drop() {
-    return this.loss + (this.mismatch ? 0.12 : 0) + (this.fault === "noisy" ? 0.3 : 0) + (this.noisy ? 0.15 : 0);
+    return this.loss + (this.mismatch ? 0.12 : 0) + (this.fault === "noisy" ? 0.14 : 0) + (this.noisy ? 0.15 : 0);
   }
   send(from, bytes, meta) {
     const { net } = this, sim = net.sim, to = this.other(from), dir = from === this.a ? 0 : 1;
@@ -202,7 +202,7 @@ var Link = class {
     const ser = (wire.length + 20) * 8 / this.speed;
     let prop = this.len * 5e-3 + (this.wan || 0) + (this.wifi ? 500 + sim.rnd() * 1800 : 0);
     this.busy[dir] = t0 + ser;
-    const lost = this.drop > 0 && sim.rnd() < this.drop;
+    const lost = !this.quiet && this.drop > 0 && sim.rnd() < this.drop;
     const f = { no: ++net.no, t: t0, t1: t0 + ser + prop, from, to, link: this, bytes, wire, uid: meta.uid, lost };
     net.flights.add(f);
     net.log.push(f);
@@ -5067,10 +5067,14 @@ K.iperf3 = async (c, h2) => {
     return 1;
   }
   let e = null;
-  h2.echo({ dst: R2.a, id: nextId(), timeout: 35e5 }, (x) => {
-    e = x;
-  });
-  await until(c, h2.net, () => e, 4e6);
+  for (let k = 0; k < 6 && e?.kind !== "reply"; k++) {
+    e = null;
+    h2.echo({ dst: R2.a, id: nextId(), timeout: k < 5 ? 7e5 : 35e5 }, (x) => {
+      e = x;
+    });
+    await until(c, h2.net, () => e, 4e6);
+    if (e?.kind === "local" || e?.kind === "error" && !e.local) break;
+  }
   void r;
   if (e?.kind !== "reply") {
     c.err("iperf3: error - unable to connect to server: No route to host\n");
@@ -5121,6 +5125,7 @@ function pathOf(h2, a) {
   c.sim.run(8e6, 6e4);
   const n = c.node(h2.name);
   const F = [];
+  for (const l of c.links) l.quiet = true;
   n.echo({ dst: a, id: 61e3, timeout: 3e6 }, (x) => {
     e = x;
   });
@@ -5307,6 +5312,7 @@ var Net = class _Net {
     if (typeof y === "string") return y;
     if (x.node === y.node) return "both ends are on the same device";
     const opt = Object.assign({}, ...o.map((k) => typeof k === "object" ? k : Object.fromEntries([k.split("=")])));
+    opt.len ??= this.cfg.far?.[`${x.node.name} ${y.node.name}`] ?? this.cfg.far?.[`${y.node.name} ${x.node.name}`];
     const l = new Link(this, x, y, opt);
     this.links.add(l);
     if (!loading) {
@@ -5532,7 +5538,7 @@ var Net = class _Net {
     return toPcap(frames, this.epoch);
   }
   toJSON() {
-    return { seed: this.cfg.seed, epoch: this.epoch, devices: Object.fromEntries([...this.nodes].map(([k, n]) => [k, n.toJSON()])), cables: [...this.links].filter((l) => !l.wifi).map((l) => {
+    return { seed: this.cfg.seed, epoch: this.epoch, far: this.cfg.far, devices: Object.fromEntries([...this.nodes].map(([k, n]) => [k, n.toJSON()])), cables: [...this.links].filter((l) => !l.wifi).map((l) => {
       const o = { cat: l.cat, len: l.len };
       if (l.fault) o.fault = l.fault;
       if (l.loss) o.loss = l.loss;
@@ -7298,7 +7304,7 @@ var ui_lab_default = {
       el.append(h("p.dim", { style: { padding: "20px" } }, "This computer has no simulated network."));
       return {};
     }
-    const lockDev = cfg.lock === true, lockCab = cfg.lock === true || cfg.lock === "cables";
+    const lockDev = cfg.lock === true || cfg.lock === "devices", lockCab = cfg.lock === true || cfg.lock === "cables";
     const V = { k: 1, x: 0, y: 0, free: false };
     let tool = "move", cat2 = "6", src = null, sel = null, tab = "look", showPorts = !!cfg.ports, radio = !!cfg.radio, win = null, dead = false, from0 = 0, only = null, frameNo = null;
     const open = new Set(cfg.open ?? []);
@@ -7915,8 +7921,9 @@ var ui_lab_default = {
           panel(true);
         } }, KNOWN.map((k) => h("option", { value: k, selected: k === l.cat }, `${CABLES[k].name}, up to ${CABLES[k].max >= 1e3 ? CABLES[k].max / 1e3 + " Gbit/s" : CABLES[k].max + " Mbit/s"}`)))),
         field("Length in metres", String(l.len), (v) => {
-          if (!(+v >= 0.2 && +v <= 5e3)) return "A number from 0.2 to 5000.";
+          if (!(+v >= 0.2 && +v <= 4e7)) return "A number from 0.2 up. The way around the world is 40,000,000.";
           l.len = +v;
+          note("len", +v);
           net.topo();
           conf();
           setTimeout(() => panel(true));

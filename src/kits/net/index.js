@@ -14,9 +14,11 @@
 //         pc1: { type: pc, at: [120, 80], ip: 10.20.4.21/24, gw: 10.20.4.1, dns: 10.20.4.2 }
 //         sw1: { type: switch, at: [300, 200] }
 //       cables: ["pc1 sw1", "pc2:eth0 sw1:p2 cat=5e len=20", [sw1, r1, { fault: pair }]]
-//       lock: true                 the learner cannot add or remove devices (lock: cables: not the cables either)
+//       far: { "sw1 sw2": 300 }    the distance of two devices in metres, for cables that the learner connects. Normally 5
+//       lock: true                 the learner cannot add or remove devices or cables. lock: devices: only the devices are fixed, cables may be changed
 //       palette: [pc, switch]      what can be added in the Network Lab. Everything without this key
 //       notes: [{ at: [40, 40], w: 200, h: 90, text: "Room 2.14" }]   coloured areas behind the devices
+//       bench: { tabs, ip, base, kinds, plan }     settings of the Subnet Bench, see ui-subnets.js
 //       attacks: [{ node: guest1, a: 10.20.4.21, b: 10.20.4.1 }]      this device answers ARP questions of a and b with lies from the start
 // Device types (TYPES in net.js): pc laptop server printer camera phone  switch hub ap  router firewall internet. Keys for all: type, at, label, info, locked, power
 //   with an IP address: ip (one or a list), gw, dns, ip6, gw6, dhcp: true, mac, mtu, max (Mbit/s), force, duplex, up: false, routes: ["10.20.7.0/24 via 10.20.0.2"], arp: { ip: mac }, hosts: { name: ip },
