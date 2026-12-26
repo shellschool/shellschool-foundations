@@ -1,0 +1,55 @@
+schema_version: 1
+id: 09-arp
+title: ARP, from IP to MAC
+summary: How does your computer find a neighbour? By asking everybody, and by believing the answer. Watch it work, then catch somebody who lies.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [arp, arp cache, arp spoofing, man in the middle, dynamic arp inspection]
+objectives: [Explain how ARP finds a MAC address, Read the ARP cache on Linux and Windows, Recognise ARP spoofing, Protect a network against it]
+standards: {mitre_attack: [T1557.002], nist: [SP 800-53 SC-7], cis: [Control 12, Control 13]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, packets, netlab, sw1, guide, pc2]
+  open: [terminal]
+  banner: false
+  notify: {title: "Ticket 2418", body: "Priya: web pages open a little later than usual since this morning, only in our office. Before you look for the fault, make sure you know how ARP works when everything is fine.", icon: report}
+  files:
+    - {path: /home/learner/inventory.txt, content: "Inventory of the office\nDevice   Address        MAC address         Port of sw1\nr1       10.20.4.1      00:1b:21:77:00:01   Gi0/8\npc1      10.20.4.21     00:1b:21:3a:4f:10   Gi0/1\npc2      10.20.4.22     00:1b:21:3a:4f:22   Gi0/2\nweb01    10.20.4.20     00:50:56:0a:14:20   Gi0/3\nguests   whatever       ?                   Gi0/6 (socket in the meeting room)\n", age: 30}
+  net:
+    me: pc1
+    title: The office
+    about: All devices of the office are in the same network, 10.20.4.0/24.
+    lock: true
+    attacks: [{node: guest1, a: 10.20.4.21, b: 10.20.4.1, after: gateway}]
+    devices:
+      pc1: {type: pc, at: [110, 80], ip: 10.20.4.21/24, gw: 10.20.4.1, mac: "00:1b:21:3a:4f:10", info: Your computer, hosts: {web01: 10.20.4.20, pc2: 10.20.4.22, www.example: 198.51.100.10}}
+      pc2: {type: pc, at: [110, 220], os: windows, user: priya, ip: 10.20.4.22/24, gw: 10.20.4.1, mac: "00:1b:21:3a:4f:22", info: The computer of Priya, hosts: {web01: 10.20.4.20}}
+      web01: {type: server, at: [290, 330], ip: 10.20.4.20/24, gw: 10.20.4.1, mac: "00:50:56:0a:14:20", info: The web server, services: {http: {body: "Harbourline intranet\n"}}}
+      guest1: {type: laptop, at: [450, 330], ip: 10.20.4.66/24, info: Somebody in the meeting room, ifs: {eth0: {ip: 10.20.4.66/24, mac: "08:00:27:e4:77:5a"}}}
+      sw1: {type: switch, at: [290, 150], bind: [[10.20.4.21, "00:1b:21:3a:4f:10", 1, 1], [10.20.4.22, "00:1b:21:3a:4f:22", 2, 1], [10.20.4.20, "00:50:56:0a:14:20", 3, 1]]}
+      r1: {type: router, at: [460, 150], ifs: {eth0: {ip: 10.20.4.1/24, mac: "00:1b:21:77:00:01"}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: eth1, info: The router of the office}
+      isp: {type: internet, at: [630, 150], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, hosts: {198.51.100.10: {name: www.example, ms: 24, services: {http: {body: "Hello from the other side of the sea.\n"}}}}}
+    cables: ["pc1 sw1:1", "pc2 sw1:2", "web01 sw1:3", "guest1 sw1:6", "r1:eth0 sw1:8", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}]]
+checks:
+  - {id: empty, title: Delete everything that your computer knows about its neighbours, detail: "`sudo ip neigh flush all`", type: simulated_state, condition: "neigh-flush"}
+  - {id: ask, title: "Record in the Packet Viewer on `eth0`, ping `web01`, and open the first ARP packet", type: simulated_state, condition: "frame.ARP && pinged(pc1, web01)"}
+  - {id: everybody, title: "To which MAC address is the question sent?", type: answer_submitted, prompt: MAC address, accept: ["ff:ff:ff:ff:ff:ff", "ff-ff-ff-ff-ff-ff", broadcast, "ffff.ffff.ffff"]}
+  - {id: answer, title: "Which MAC address is in the answer of `web01`?", type: answer_submitted, prompt: MAC address, accept: ["00:50:56:0a:14:20", "00-50-56-0a-14-20"], verify: "ip n show 10.20.4.20 dev eth0 | grep -o '00:50[0-9a-f:]*'"}
+  - {id: windows, title: "Look at the same table on Windows: on `pc2`, ping `10.20.4.20`, then show the ARP cache", type: simulated_state, condition: "arp-a && arp(pc2, 10.20.4.20, web01)"}
+  - {id: gateway, title: "Now ping `www.example`, far away. For which address does your computer ask with ARP this time?", type: answer_submitted, prompt: IP address, accept: [10.20.4.1]}
+  - {id: odd, title: "Something has changed since a moment ago. Look at `ip n`: which MAC address does `10.20.4.1` have now?", type: answer_submitted, prompt: MAC address, accept: ["08:00:27:e4:77:5a", "08-00-27-e4-77-5a", "0800.27e4.775a"], verify: "ip n | awk '/^10.20.4.1 /{print $5}'"}
+  - {id: port, title: "That is not the router. Behind which port of `sw1` is this MAC address?", type: answer_submitted, prompt: Port, accept: [gi0/6, g0/6, gigabitethernet0/6, "0/6", "gi 0/6"]}
+  - {id: middle, title: "Get `http://www.example/` with curl. The page arrives, so nobody notices. But who reads it on the way? Look at it in the Network Lab, in What happens", type: simulated_state, condition: "typed(/^curl .*www\\.example/) && caught(guest1) && lab.tab == story"}
+  - {id: static, title: "Protect your own computer first: write down the right MAC address of `10.20.4.1`, fixed", detail: "The right one is in `~/inventory.txt`", type: simulated_state, condition: "arp(pc1, 10.20.4.1, r1) && arp(pc1, 10.20.4.1, fixed)"}
+  - {id: trust, title: "Now protect everybody. On `sw1`, trust the port of the router, Gi0/8, for ARP", type: simulated_state, condition: "trusted(sw1, 8)"}
+  - {id: inspect, title: "Switch on ARP inspection for VLAN 1, and see the lies being dropped", type: simulated_state, condition: "dai(sw1) && trusted(sw1, 8) && dropped(sw1, dai)"}
+  - {id: gone, title: "Switch off the port of the attacker", type: simulated_state, condition: "port(sw1, 6, off)"}
+flags: []
+quiz:
+  - {id: q1, prompt: What does ARP find out?, options: [The IP address of a website, "The MAC address that belongs to an IP address in the same network", The best way to a far network, The name of a computer], correct: 1, explanation: "Names are the job of DNS, and ways the job of routing. ARP works only between neighbours."}
+  - {id: q2, prompt: "Why is ARP so easy to deceive?", options: [It is encrypted badly, The passwords are too short, "Nobody checks if an answer is true, or if there was a question", It works only at night], correct: 2, explanation: "ARP comes from 1982, when everybody in a network knew each other. It has no proof of any kind."}
+  - {id: q3, prompt: "`ip n` shows the same MAC address for the gateway and for another computer. What do you think of first?", options: [A new network card, "ARP spoofing: somebody pretends to be the gateway", A full disk, That is always so], correct: 1, explanation: "There are harmless reasons, but this is the classic sign. Compare the MAC address with your inventory."}
+  - {id: q4, prompt: What protects you against somebody in the middle who reads along?, options: ["Encryption, for example HTTPS and SSH", A longer cable, A second network card, Hiding the Wi-Fi name], correct: 0, explanation: "Then he can still pass the packets on, but he sees only noise. And the certificate shows that you talk to the right server."}
+  - {id: q5, prompt: "You ping a server on another continent. Whose MAC address does your computer need?", options: [The one of the server, None, "The one of the default gateway", The one of the DNS server], correct: 2, explanation: "MAC addresses count only on your own cable. The next stop is the router."}

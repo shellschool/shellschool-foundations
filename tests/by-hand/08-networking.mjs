@@ -51,5 +51,7 @@ export default {
   '08-subnetting/four': async (u, c, p) => { await u.app('subnets'); await p.click('.app-subnets [data-tab=split]'); await cutB(u, 0, 0, 2); }, '08-subnetting/uneven': async (u, c, p) => { await u.app('subnets'); await p.click('.app-subnets [data-tab=split]'); await p.locator('.sb-acts button', { hasText: 'Start again' }).click(); await cutB(u, 0, 1, 2); },
   '08-subnetting/netaddr': (u) => drill(u, 'net', 3), '08-subnetting/bc': (u) => drill(u, 'bcast', 2), '08-subnetting/large': (u) => drill(u, 'need', 3), '08-subnetting/streak': (u) => drill(u, '', 5),
   '08-subnetting/plan': async (u, c, p) => { await u.app('subnets'); await p.click('.app-subnets [data-tab=plan]'); for (const [k, v] of Object.entries({ office: '10.20.8.0/25', ware: '10.20.8.128/26', gate: '10.20.8.192/28', line: '10.20.8.208/30' })) await p.fill(`.sb-pr [data-id=${k}]`, v); },
+  '09-arp/ask': async (u, c, p) => { await u.app('packets'); await p.dblclick('.pk-ifs [data-if="pc1:eth0"]'); await u.app('terminal'); await u.t('ping -c 1 web01'); await u.app('packets'); await u.sleep(300); await pkt(u, 'Who has'); },
+  '09-arp/middle': async (u, c, p) => { await u.app('terminal'); await u.t('curl http://www.example/'); await lab(u); await p.click('.nl-tabs [data-tab=story]'); },
 };
 void report;

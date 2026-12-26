@@ -1,0 +1,19 @@
+- id: gratuitous
+  title: "Nobody asked you"
+  story: "A computer that announces its own address without a question sends a gratuitous ARP. The word means free of charge, and also uncalled for. It is useful all the same: when a server fails, its replacement shouts, that address is mine now."
+  clue: "Ask with arping who has your own address. Nobody should answer."
+  when: "typed(/^sudo arping .*10\\.20\\.4\\.21/) || tried(/^sudo arping .*10\\.20\\.4\\.21/)"
+  try: ["sudo arping -c 1 10.20.4.21"]
+- id: firesheep
+  title: "The sheep in the cafe"
+  story: "In 2010, a small browser add-on called Firesheep showed in a list who in the same cafe was logged in on Facebook or Twitter. One click, and you were that person. The outcry helped: soon after, large websites switched to HTTPS for everything."
+  clue: "Look for the page of www.example with https instead of http."
+  when: "tried(/^curl .*https:\\/\\/www\\.example/)"
+  try: ["curl https://www.example/"]
+  link: ["Firesheep", "https://en.wikipedia.org/wiki/Firesheep"]
+- id: everest
+  title: "RFC 826"
+  story: "David Plummer described ARP in 1982 on ten pages. In the introduction he writes that the world is a jungle in general, and the networking game contributes many animals. Forty years later, nearly every device in every office still uses it."
+  clue: "Somebody should look up the manual of the old command, arp."
+  when: "man(arp)"
+  try: ["man arp"]
