@@ -1,0 +1,9 @@
+// Tasks of module 7 that are done in a window and not by typing. node: the same step for the test without a browser.
+const vm = async (u, p, name, tab) => { await u.app('slipway'); await p.locator(`.app-slipway [data-vm="${name}"]`).click(); await u.sleep(120); if (tab) { await p.locator(`.app-slipway .apptabs [data-k=${tab}]`).click(); await u.sleep(150); } };
+const sw = (p, t) => p.locator('.app-slipway button', { hasText: t }).first();
+const on = (f, node) => Object.assign(f, { node });
+export default {
+  '01-virtual-machines/full': async (u, c, p) => { await vm(u, p, 'berth-old'); await sw(p, /^Start$/).click(); await u.sleep(300); await p.locator('.app-slipway .apptabs [data-k=set]').click(); await p.locator('.app-slipway [aria-label="Memory"]').fill('4096'); await sw(p, 'Save settings').click(); await u.sleep(150); await sw(p, /^Start$/).click(); await u.sleep(2600); },
+  '01-virtual-machines/make': async (u, c, p) => { await u.app('slipway'); await sw(p, 'New machine').click(); const d = p.locator('.sw-d'); await d.locator('[aria-label="Name"]').fill('tide-board'); await d.locator('[aria-label="Installation disc"]').selectOption('ubuntu-24.04-server.iso'); await d.locator('[aria-label="Processors"]').fill('2'); await d.locator('[aria-label="Memory"]').fill('2048'); await d.locator('[aria-label="Disk"]').fill('10'); await d.locator('[type=submit]').click(); },
+  '01-virtual-machines/install': on(async (u, c, p) => { await vm(u, p, 'tide-board'); await sw(p, /^Start$/).click(); await p.locator('.sw-i .pri', { hasText: 'Install' }).click({ timeout: 9000 }); await p.locator('.sw-i .pri', { hasText: 'restart' }).click({ timeout: 9000 }); await u.sleep(2600); }, async ({ m }) => { const E = m.vmm, v = E.find('tide-board'); await E.start(v); E.install(v); E.installed(v, 'tide-board'); v.iso = null; v.screen = null; E.stop(v, { force: true }); await E.start(v); }),
+};

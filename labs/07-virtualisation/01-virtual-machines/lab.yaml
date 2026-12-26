@@ -1,0 +1,47 @@
+schema_version: 1
+id: 01-virtual-machines
+title: A computer inside a computer
+summary: Look at a virtual machine from both sides, find out what a hypervisor does, and build a machine of your own.
+track: core
+difficulty: beginner
+estimated_minutes: 40
+tags: [virtual machine, hypervisor, kvm, resources]
+objectives: [Say what a hypervisor does and tell the two types apart, See a virtual machine from the host and from the guest, Build a machine and install a system, Share memory and disk between machines]
+standards: {nist: [SP 800-125, SP 800-125A Rev. 1], cis: [Control 1]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [vmm]
+  world: {host: bench01, ip: 10.20.4.90}
+  apps: [slipway, terminal, files, guide]
+  open: [slipway, terminal]
+  banner: false
+  notify: {title: "Your new workbench", body: "From ops: bench01 is yours now. It has a lot of memory, and Slipway is installed. Marcus left two machines on it. Please look at them, then build one for the tide board.", icon: slipway}
+  files:
+    - {path: /home/learner/estate.csv, age: 9, content: "computer,what is installed on the hardware,what runs on top\nhv01,a hypervisor and nothing else,14 virtual machines\nhv02,a hypervisor and nothing else,9 virtual machines\nlaptop-mira,Windows 11,\"a mail program, a browser, and an app that runs one Linux machine\"\nfiles01,Ubuntu Server,file shares\n"}
+  vmm:
+    hw: {threads: 8, mem: 16384, own: 3072, disk: 200}
+    machines:
+      - {name: web-test, os: ubuntu, cpu: 2, mem: 2048, disk: 20, mode: nat, state: running, web: "<h1>Test page</h1>\n", note: "Marcus tests the new web page here"}
+      - {name: berth-old, os: ubuntu, cpu: 4, mem: 12288, disk: 60, mode: nat, note: "The old berth planner. Do not delete", grown: 9.5}
+checks:
+  - {id: cpu, title: "`lscpu` in the terminal describes the processor of bench01. What does it call the hardware help for virtual machines?", detail: "Look at the line `Virtualization`.", type: answer_submitted, prompt: "A short name", accept: [VT-x, vtx, vt x], verify: "lscpu | awk '/Virtualization: /{print $2}'"}
+  - {id: type2, title: "`~/estate.csv` lists four computers. Which one has a type 2 hypervisor?", type: answer_submitted, prompt: Name of the computer, accept: [laptop-mira], verify: "awk -F, '/Windows/{print $1}' estate.csv"}
+  - {id: mem, title: "`web-test` is running. How many MB of memory did it get?", detail: "Slipway shows it under Overview. In the terminal: `slipway info web-test`.", type: answer_submitted, prompt: MB, accept: ["2048", 2048 mb, 2 gb, 2gb], verify: "slipway info web-test | awk '/^Memory/{print $2}'"}
+  - {id: left, title: "How many MB of memory has bench01 left for more machines?", detail: "`slipway host`", type: answer_submitted, prompt: MB, accept: ["11264", 11264 mb, 11 gb, 11gb], verify: "slipway host | awk '/^Memory/{print $6}'"}
+  - {id: inside, title: "Go inside. In the console of `web-test`, run `systemd-detect-virt`", detail: "Slipway, web-test, tab Console.", type: simulated_state, condition: "detect-virt == web-test"}
+  - {id: threads, title: "Still inside: how many processors does `web-test` believe it has?", type: answer_submitted, prompt: Number, accept: ["2"], verify: "slipway info web-test | awk '/^Processors/{print $2}'"}
+  - {id: file, title: "Back on bench01: for the host, the whole disk of `web-test` is one file. What is it called?", detail: "Look into `~/VMs/web-test`.", type: answer_submitted, prompt: File name, accept: [web-test.qcow2, "~/vms/web-test/web-test.qcow2", /home/learner/VMs/web-test/web-test.qcow2], verify: "ls VMs/web-test | grep qcow2"}
+  - {id: thin, title: "The guest sees a disk of 20 GB. Show how much space it really takes on bench01", type: simulated_state, condition: "qemu-img == web-test || typed(/^(sudo )?(ls -\\w*l\\w*|du\\b).*(VMs|qcow2)/) || sw.vm == web-test && typed(/^slipway info web-test/)"}
+  - {id: full, title: "Start `berth-old`. It fails. Read why, give it 4096 MB, and start it", detail: "Memory is under Settings. Do not forget to save.", type: simulated_state, condition: "vm-nomem == berth-old && vmis(berth-old, mem, 4096) && vmup(berth-old)"}
+  - {id: make, title: "Make a machine `tide-board`: Ubuntu disc, 2 processors, 2048 MB of memory, a growing disk of 10 GB", detail: "Slipway, New machine. Leave the network on NAT.", type: simulated_state, condition: "vmis(tide-board, cpu, 2) && vmis(tide-board, mem, 2048) && vmis(tide-board, disk.size, 10) && vmis(tide-board, disk.kind, thin) && (vmLike(tide-board, iso, /ubuntu/) || vmis(tide-board, os, ubuntu))"}
+  - {id: install, title: "Start `tide-board` and install Ubuntu on it", detail: "The installer appears in the Console. Restart at the end.", type: simulated_state, condition: "vmis(tide-board, os, ubuntu) && vmup(tide-board)"}
+  - {id: chassis, title: "Run `hostnamectl` inside `tide-board`. Which chassis does it report?", type: answer_submitted, prompt: One word, accept: [vm, "virtual machine"]}
+  - {id: clean, title: "Shut `tide-board` down properly. Do not cut its power", type: simulated_state, condition: "vmstate(tide-board, off) && vmis(tide-board, clean, true) && vmis(tide-board, os, ubuntu)"}
+flags: []
+quiz:
+  - {id: q1, prompt: What does a hypervisor do?, options: ["It makes the processor faster", "It shares one real computer between several virtual ones, and keeps them apart", "It copies files between computers", "It protects a computer from viruses"], correct: 1, explanation: "Each guest gets a part of the processor time, the memory and the disk, and believes that it is alone."}
+  - {id: q2, prompt: Where does a type 1 hypervisor run?, options: ["Directly on the hardware", "As a program under Windows or macOS", "Inside a virtual machine", "In the browser"], correct: 0, explanation: "Type 1 is the first software on the machine. That is why data centres use it. Type 2 is a program on a normal desktop system."}
+  - {id: q3, prompt: "A guest has a growing disk of 100 GB, and 8 GB are used. How large is the file on the host?", options: ["100 GB", "0 GB", "A little more than 8 GB", "It depends on the memory"], correct: 2, explanation: "A growing disk, also called thin, takes only what was written. Watch out: several of them can together promise more than the host has."}
+  - {id: q4, prompt: Three machines with 6 GB each should run on a host with 16 GB. What happens?, options: ["All run, a little slower", "The third one does not start", "The host gets more memory", "The disks are used up"], correct: 1, explanation: "Slipway sets memory aside when a machine starts. Processor time is easier to share, because machines take turns. Some hypervisors can promise more memory than there is, and pay for it with speed."}
+  - {id: q5, prompt: "Why is cutting the power worse than shutting down?", options: ["It costs more electricity", "The guest cannot finish writing its files", "The hypervisor breaks", "It deletes the machine"], correct: 1, explanation: "It is like pulling the plug of a real computer. File systems often repair themselves, but databases can lose data."}
