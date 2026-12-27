@@ -32,8 +32,9 @@ Give the data a home with a name. PostgreSQL keeps everything in `/var/lib/postg
 The file ships.sql is on files01, and psql is in the container. With `-i`, `docker exec` passes on what comes from the keyboard, or from a file with `<`.
 ? `docker exec -i db psql -U postgres`, and then the file.
 ? `<` sends a file into a command.
-? `docker exec -i db psql -U postgres < ~/ships.sql`. It answers CREATE TABLE and INSERT 0 4.
-! docker exec -i db psql -U postgres < ~/ships.sql
+? `docker exec -i db psql -U postgres < ~/ships.sql`. It answers CREATE TABLE and INSERT 0 4. If it says that the connection failed, the database is still starting: wait two seconds, and try again.
+! sleep 2; docker exec -i db psql -U postgres < ~/ships.sql
+~ if box(db) && !running(db): `db` has stopped. Read `docker logs db`.
 ~ cmd /docker exec db psql .*</: Without `-i`, nothing arrives in the container. Write `docker exec -i db ...`.
 ## survive > Volumes
 Do the same update that destroyed the data before. The logs of PostgreSQL will tell you that it has found a database, and does not make a new one.
