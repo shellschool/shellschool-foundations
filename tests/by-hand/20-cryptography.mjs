@@ -48,5 +48,6 @@ export default {
   '11-curves/two': async (u, c) => { await u.app('curve'); await u.tab(2); await u.p.locator('.app-curve .btn', { hasText: '+ G' }).click(); if (!/2 × G\(6, 3\)/.test(await u.text('.app-curve .cy-kv'))) throw new Error(await u.text('.app-curve .cy-kv')); await u.ans('two', c.answer.v); },
   '11-curves/order': async (u, c) => { await u.app('curve'); for (let i = 0; i < 17; i++) await u.p.locator('.app-curve .btn', { hasText: '+ G' }).click(); if (!/19 × GO/.test(await u.text('.app-curve .cy-kv'))) throw new Error(await u.text('.app-curve .cy-kv')); await u.ans('order', c.answer.v); },
   '11-curves/riddle': async (u) => { await u.app('curve'); await u.p.locator('.app-curve .btn', { hasText: 'riddle' }).click(); for (let i = 0; i < 18 && !(await u.p.$('.app-curve .cy-say.ok')); i++) await u.p.locator('.app-curve .btn', { hasText: '- G' }).click(); },
+  '12-signatures/trust': async (u) => { await u.app('terminal'); await u.t('gpg --lsign-key release@gantry.example', 'y'); },
 };
 void report;

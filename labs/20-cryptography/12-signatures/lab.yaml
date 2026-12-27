@@ -1,0 +1,67 @@
+schema_version: 1
+id: 12-signatures
+title: "Signatures: who said it?"
+summary: Sign a notice so that everybody can check it and nobody can fake it, find a false update, and trust a key for a good reason.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [digital signature, ecdsa, ed25519, gpg, supply chain]
+objectives: [Sign and verify a file with openssl, Explain the difference between a signature and a MAC, Verify a software release with gpg, Decide when to trust a public key]
+standards: {mitre_attack: [T1195.002, T1553.002], cwe: [CWE-347, CWE-345], nist: [FIPS 186-5]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [crypto]
+  start: /home/learner/sign
+  apps: [terminal, files, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Lena", body: "There are three versions of the new TideSync update on our server, and I do not know which one is real. The crane team wants to install it at noon!", icon: terminal}
+  crypto:
+    make:
+      - {key: /home/learner/sign/my.pem, type: ec, curve: P-256, name: my-sign, pub: /home/learner/sign/my.pub, age: 20}
+      - {key: "@tide", type: ec, curve: P-256, name: tide-maker, pub: /home/learner/sign/update/maker.pub, age: 400}
+      - {bin: /home/learner/sign/update/b.run, rand: 900, age: 1}
+      - {bin: /home/learner/sign/update/a.run, rand: 900, age: 1}
+      - {bin: /home/learner/sign/update/c.run, rand: 912, age: 1}
+      - {sig: /home/learner/sign/update/update.sig, key: "@tide", file: /home/learner/sign/update/b.run, age: 1}
+      - {key: "@lena", type: ed25519, name: lena-s, pub: /home/learner/sign/letter/lena.pub, age: 90}
+      - {key: "@marcus", type: ed25519, name: marcus-s, pub: /home/learner/sign/letter/marcus.pub, age: 90}
+      - {key: "@priya", type: ed25519, name: priya-s, pub: /home/learner/sign/letter/priya.pub, age: 90}
+      - {file: /home/learner/sign/letter/letter.txt, content: "I took the last piece of cake, and I am not sorry.\n", age: 1}
+      - {sig: /home/learner/sign/letter/letter.sig, key: "@marcus", file: /home/learner/sign/letter/letter.txt, age: 1}
+      - {gpgkey: "@gantry", uid: "Gantry Release Team <release@gantry.example>", ago: 700, pub: /home/learner/sign/gantry/release-key.asc, age: 5}
+      - {file: /home/learner/sign/gantry/website.txt, content: "Gantry, the planner for cranes\n\nOur release key has this fingerprint. It is also printed in every manual:\n{{fpr @gantry}}\n", age: 5}
+      - {bin: /home/learner/sign/gantry/gantry-7.1.tar.gz, rand: 1400, age: 5}
+      - {gpgsig: /home/learner/sign/gantry/gantry-7.1.tar.gz.asc, key: "@gantry", file: /home/learner/sign/gantry/gantry-7.1.tar.gz, a: true, ago: 6, age: 5}
+      - {bin: "@real72", rand: 1500}
+      - {bin: /home/learner/sign/gantry/gantry-7.2.tar.gz, rand: 1500, age: 2}
+      - {gpgsig: /home/learner/sign/gantry/gantry-7.2.tar.gz.asc, key: "@gantry", file: "@real72", a: true, ago: 3, age: 2}
+      - {bin: /home/learner/sign/iso/server.img, rand: 1200, age: 3}
+      - {bin: /home/learner/sign/iso/tools.img, rand: 1100, age: 3}
+      - {sums: /home/learner/sign/iso/SHA256SUMS, files: [/home/learner/sign/iso/server.img, /home/learner/sign/iso/tools.img], age: 3}
+      - {gpgsig: /home/learner/sign/iso/SHA256SUMS.asc, key: "@gantry", file: /home/learner/sign/iso/SHA256SUMS, a: true, ago: 3, age: 3}
+  files:
+    - {path: /home/learner/sign/notice.txt, content: "Notice from the IT team\nOn Friday, 20 November, the network is off from 18:00 to 19:00.\nNobody will ever ask you for your password on the phone.\n", age: 0}
+    - {path: /home/learner/sign/statement.txt, content: "I have checked the updates of 18 November 2026.\nOnly the signed version may be installed.\n", age: 0}
+checks:
+  - {id: sign, title: "Sign `notice.txt` with your private key `my.pem`. Save the signature in `notice.sig`", type: simulated_state, condition: "sigok(/home/learner/sign/notice.sig, /home/learner/sign/notice.txt, /home/learner/sign/my.pub)"}
+  - {id: verify, title: "Verify it as a reader would, with the public key `my.pub`", type: simulated_state, condition: "said(/openssl .*-verify \\S*my\\.pub/, /Verified OK/)"}
+  - {id: fake, title: "Make a changed copy of the notice, `fake.txt`, and verify it with the same signature", type: simulated_state, condition: "differs(/home/learner/sign/fake.txt, /home/learner/sign/notice.txt) && said(/openssl .*-verify .*fake\\.txt/, /Verification failure/)"}
+  - {id: update, title: "Three versions of the update in `update`, one signature. Which file is the real one?", type: answer_submitted, prompt: File, accept: [b.run, b, update/b.run], verify: "cd update; for f in a b c; do openssl dgst -sha256 -verify maker.pub -signature update.sig $f.run | grep -q OK && echo $f.run; done"}
+  - {id: who, title: "`letter` holds a signed letter and three Ed25519 public keys. Who signed it?", detail: "For Ed25519, use `openssl pkeyutl -verify -rawin`.", type: answer_submitted, prompt: Name, accept: [marcus], verify: "cd letter; for p in lena marcus priya; do openssl pkeyutl -verify -pubin -inkey $p.pub -rawin -in letter.txt -sigfile letter.sig | grep -q Successfully && echo $p; done"}
+  - {id: import, title: "Now gpg. Import the public key of the Gantry team from `gantry/release-key.asc`", type: simulated_state, condition: gpg.imported}
+  - {id: fpr, title: "Show its fingerprint, and compare it with `gantry/website.txt`. What are its last four characters?", type: answer_submitted, prompt: Last 4 characters, accept: ["7A00"], verify: "gpg --show-keys gantry/release-key.asc | sed -n 2p | tr -d ' ' | tail -c 5"}
+  - {id: good, title: "Verify `gantry-7.1.tar.gz` with its signature", type: simulated_state, condition: "gpg.good:/home/learner/sign/gantry/gantry-7.1.tar.gz"}
+  - {id: bad, title: "Verify version 7.2 in the same way. What kind of signature does gpg report?", type: answer_submitted, prompt: "... signature", accept: [bad, bad signature], verify: "gpg --import gantry/release-key.asc 2>/dev/null; gpg --verify gantry/gantry-7.2.tar.gz.asc gantry/gantry-7.2.tar.gz 2>&1 | grep -o BAD"}
+  - {id: own, title: "Make your own gpg key. Use your name and an address at `harbourline.lab`", type: simulated_state, condition: "gpg.key ~ /@harbourline\\.lab/"}
+  - {id: trust, title: "You compared the fingerprint, so tell gpg: sign the Gantry key locally with yours. The warning disappears", type: simulated_state, condition: gpg.trusted}
+  - {id: clear, title: "Sign `statement.txt` as a readable text, so that everybody sees the words and the signature in one file", type: simulated_state, condition: "has(/home/learner/sign/statement.txt.asc, /^-----BEGIN PGP SIGNED MESSAGE-----[\\s\\S]*Only the signed version[\\s\\S]*BEGIN PGP SIGNATURE/)"}
+  - {id: chain, title: "In `iso`, only the list of checksums is signed. Verify the list, and then the two images with the list", type: simulated_state, condition: "gpg.good:/home/learner/sign/iso/SHA256SUMS && said(/sha256sum .*(-c|--check)/, /server\\.img: OK[\\s\\S]*tools\\.img: OK/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which key makes a signature, and which one checks it?", options: ["Public makes, private checks", "Private makes, public checks", "The same key does both", "The key of the receiver"], correct: 1, explanation: "Only the owner can sign, and everybody can check. With encryption it is the other way round."}
+  - {id: q2, prompt: "What does a signature have that a MAC does not have?", options: ["You can show it to others as proof, because only one person can have made it", "It hides the message", "It is shorter", "It needs no hash"], correct: 0, explanation: "A MAC could have been made by either side, because both have the key. This property is called non-repudiation."}
+  - {id: q3, prompt: "gpg says: Good signature, but the key is not certified with a trusted signature. What does it mean?", options: ["The file is damaged", "The signature is a fake", "The key is too short", "The file fits the key, but gpg does not know whether the key belongs to that person"], correct: 3, explanation: "Compare the fingerprint on another way. Then sign the key locally, and the warning is gone."}
+  - {id: q4, prompt: "An attacker replaces a download, its signature and the public key on the page. How can you still notice it?", options: ["You cannot", "By the size of the file", "The fingerprint differs from the one that you know from before or from another source", "The signature is longer"], correct: 2, explanation: "So keep keys that you have checked once. Package managers do exactly this."}
+  - {id: q5, prompt: "What is actually signed?", options: ["The name of the file", "The hash of the file", "Only the first block", "The public key"], correct: 1, explanation: "Signing works on a small number, so the file is hashed first. If the hash function were broken, two files could share one signature."}
