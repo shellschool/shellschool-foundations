@@ -5,13 +5,13 @@
   when: "replLike(/isleap\\(/) || tried(/isleap\\(/)"
   try: ["python3 -c 'import calendar; print(calendar.isleap(2008))'"]
   link: ["Debugging the Zune blackout", "https://blog.citp.princeton.edu/2009/01/12/debugging-zune-blackout/"]
-- id: py-gotofail
-  title: "One line too many"
-  story: "In February 2014, Apple had to repair iPhones and Macs in a hurry. In the code that checks certificates, one line stood there twice: goto fail. The second one had the spaces of the if above it, but did not belong to it. In Python, the spaces would have been the truth."
+- id: py-tabs
+  title: "Spaces pay better"
+  story: "Tab key or space bar? Programmers have fought about it for decades. In 2017 Stack Overflow asked 28,657 of them about their habits and their pay. People who use spaces earned 8.6 percent more, in every country and every job that they checked. Nobody has found out why."
   clue: "Write a Python line that has spaces in front where there should be none."
   when: "replErrLike(/unexpected indent/) || pyerrLike(/unexpected indent/) || tried(/python3 -c ['\"] +\\w/)"
   try: ["python3 -c ' print(1)'"]
-  link: ["Finding more than one worm in the apple", "https://queue.acm.org/detail.cfm?id=2620662"]
+  link: ["Developers who use spaces make more money", "https://stackoverflow.blog/2017/06/15/developers-use-spaces-make-money-use-tabs/"]
 - id: py-bottles
   title: "99 bottles, 1500 languages"
   story: "Programmers like to write one long, boring song as a short loop: 99 Bottles of Beer. A website collected programs that print it, in more than 1500 languages. In 1977 Donald Knuth wrote a whole paper about how little memory such a song needs."

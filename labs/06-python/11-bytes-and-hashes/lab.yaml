@@ -1,0 +1,160 @@
+schema_version: 1
+id: 11-bytes-and-hashes
+title: Bytes and hashes
+summary: Below every text are bytes. Look at files without trusting their names, peel off encodings, break a toy cipher, check files with hashes, and store passwords the way it should be done.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [python, bytes, hex, base64, xor, sha256, hashlib, pbkdf2]
+objectives: [Change between text and bytes and hex and Base64, Recognise files by their first bytes, Find changed files with checksums, Store passwords with salt and a slow function]
+standards: {mitre_attack: [T1036.008, T1027, T1110.002], nist: [SP 800-63B, FIPS 180-4], cwe: [CWE-261, CWE-759, CWE-916]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [python]
+  apps: [terminal, pyedit, files, guide]
+  open: [terminal, pyedit]
+  banner: false
+  files:
+    - {path: /home/learner/notes.txt, age: 1, content: "Found in a script of an old printer server:\n\nhex:    48 61 72 62 6f 75 72 20 53 68 69 70 53 79 6e 63\nheader: Authorization: Basic cHJpbnRlcjpwYXBlci1qYW0tODg=\n"}
+    - {path: /home/learner/layers.txt, age: 1, content: "Vmtkb2JFbElRbWhqTTA0ellqTkthMGxIT1cxSlNGSnZXbE5DYjFsWVNtbGlNMVo1U1VkNGNGb3lhREJoUnpreFl6SlZaMkZZVFRaSlIyUjVXbGRXZFV4WFduTlpXRTV2\n"}
+    - {path: /home/learner/secret.txt, age: 1, content: "173f3f2e7a3b2e7a39283b343f7a687a3b3c2e3f287a2e323f7a363b292e7a2932332a747a182833343d7a2e323f7a38362f3f7a3c35363e3f2874\n"}
+    - {path: /home/learner/downloads/manual.pdf, age: 4, binary: true, b64: "JVBERi0xLjcKJeLjz9MKMSAwIG9iago="}
+    - {path: /home/learner/downloads/invoice.pdf, age: 1, binary: true, b64: "f0VMRgIBAQAAAAAAAAAAAAMAPgBoYXJtbGVzcyBzYW1wbGUgZm9yIHRyYWluaW5nLCBpdCBkb2VzIG5vdGhpbmcA"}
+    - {path: /home/learner/downloads/crane.png, age: 9, binary: true, b64: "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAAA="}
+    - {path: /home/learner/downloads/ships.zip, age: 9, binary: true, b64: "UEsDBBQAAAAIAHNoaXBzLmNzdg=="}
+    - {path: /home/learner/checksums.txt, age: 30, content: "20f057437013e06164a14ced5d4c4540a41f1b53cdacadd0be60bc5869584540  release/README.txt\n359575608bb4bffe9889ee3b4809303c41c3778114be87b13053e9b3d24d700c  release/shipsync.py\nb139ae887e30bff95310970eefdb3ee84a8e955ef4594b9efa95d35ccc405c38  release/ship.conf\n"}
+    - {path: /home/learner/release/README.txt, age: 30, content: "ShipSync copies the ship list to all depots every 15 minutes.\n"}
+    - {path: /home/learner/release/shipsync.py, age: 1, content: "# ShipSync 2.14\nHOST = \"203.0.113.45\"\nPORT = 8873\n"}
+    - {path: /home/learner/release/ship.conf, age: 30, content: "interval = 15\n"}
+    - {path: /home/learner/words.txt, age: 90, content: "berth\nharbour123\nanchor\nlighthouse\nseagull\ncaptain\ncontainer\nnorthwind\ntide2026\nshipping\ncargo\ncrane\nbuoy\ncompass\npetrel\nfoghorn\nmainsail\nstarboard\nknots\npilot\n"}
+    - {path: /home/learner/account.txt, age: 2, content: "Training account: dockhand\nSHA-256 of the password, without salt:\n3801c08b00027f37fa51f0f4bec7cf0b86d75a12a2fd0bd0afb7afd3bdc6e31c\n"}
+  python:
+    open: notes.txt
+    tests:
+      magic:
+        file: magic.py
+        title: "magic.py FILE says what a file really is"
+        solution: |
+          import sys
+
+          SIGNS = {
+              b"%PDF-": "PDF",
+              b"\x89PNG": "PNG",
+              b"PK\x03\x04": "ZIP",
+              b"\x7fELF": "ELF",
+          }
+
+          with open(sys.argv[1], "rb") as f:
+              start = f.read(8)
+
+          for sign, name in SIGNS.items():
+              if start.startswith(sign):
+                  print(name)
+                  break
+          else:
+              print("unknown")
+        cases:
+          - {name: a PNG with a wrong name, args: [t.txt], files: {t.txt: {b64: "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAAA="}}, has: ["/^PNG\\s*$/"], want: PNG, say: "Read the first bytes. The name says nothing."}
+          - {name: a ZIP, args: [t.dat], files: {t.dat: {b64: "UEsDBBQAAAAIAHNoaXBzLmNzdg=="}}, has: ["/^ZIP\\s*$/"], want: ZIP}
+          - {name: a PDF, args: [t.dat], files: {t.dat: {b64: "JVBERi0xLjcKJeLjz9MKMSAwIG9iago="}}, has: ["/^PDF\\s*$/"], want: PDF, say: "Open the file with \"rb\". Real files are not valid UTF-8."}
+          - {name: an ELF program, args: [t.dat], files: {t.dat: {b64: "f0VMRgIBAQAAAAAAAAAAAAMAPgBoYXJtbGVzcyBzYW1wbGUgZm9yIHRyYWluaW5nLCBpdCBkb2VzIG5vdGhpbmcA"}}, has: ["/^ELF\\s*$/"], want: ELF}
+          - {name: something else, args: [t.dat], files: {t.dat: "hello\n"}, has: ["/^unknown\\s*$/i"], want: unknown}
+      xor:
+        file: xor.py
+        title: "xor(data, key) combines every byte with a key"
+        solution: |
+          def xor(data, key):
+              return bytes(byte ^ key for byte in data)
+        cases:
+          - {name: encrypts, calls: [["xor(b'ship', 1)", "b'rihq'"]]}
+          - {name: and back again, calls: [["xor(xor(b'crane 2', 90), 90)", "b'crane 2'"], ["xor(b'', 7)", "b''"]], say: "The same key a second time gives the old text back."}
+      sum:
+        file: sum.py
+        title: "sum.py FILE prints its SHA-256, as sha256sum does"
+        solution: |
+          import hashlib
+          import sys
+
+          digest = hashlib.sha256()
+          with open(sys.argv[1], "rb") as f:
+              while piece := f.read(65536):
+                  digest.update(piece)
+          print(digest.hexdigest(), "", sys.argv[1])
+        cases:
+          - {name: a text, args: [a.txt], files: {a.txt: "alpha\n"}, has: ["/^b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060 +a\\.txt\\s*$/"], want: "b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060  a.txt"}
+          - {name: bytes that are no text, args: [t.png], files: {t.png: {b64: "iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAAA="}}, has: ["/^[0-9a-f]{64} +t\\.png\\s*$/"], code: 0, want: "64 hex digits and the name", say: "Open the file with \"rb\"."}
+      verify:
+        file: verify.py
+        title: "verify.py LIST checks files against a list of hashes"
+        solution: |
+          import hashlib
+          import sys
+          from pathlib import Path
+
+          bad = 0
+          for line in Path(sys.argv[1]).read_text().splitlines():
+              wanted, name = line.split(maxsplit=1)
+              path = Path(name)
+              if not path.exists():
+                  result = "MISSING"
+              elif hashlib.sha256(path.read_bytes()).hexdigest() == wanted:
+                  result = "OK"
+              else:
+                  result = "CHANGED"
+              print(f"{name}: {result}")
+              if result != "OK":
+                  bad += 1
+          sys.exit(1 if bad else 0)
+        cases:
+          - {name: all is well, args: [l.txt], files: {a.txt: "alpha\n", b.txt: "beta\n", l.txt: "b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060  a.txt\nf2c82decdd7181cf98945929a62598db7e6b477e11f6e0eb0ae97020eff151ad  b.txt\n"}, has: ["/^a\\.txt: OK\\s*\\nb\\.txt: OK\\s*$/"], code: 0, want: "a.txt: OK\nb.txt: OK"}
+          - {name: changed and missing, args: [l.txt], files: {a.txt: "alpha!\n", l.txt: "b6a98d9ce9a2d9149288fa3df42d377c3e42737afdcdaf714e33c0a100b51060  a.txt\nf2c82decdd7181cf98945929a62598db7e6b477e11f6e0eb0ae97020eff151ad  b.txt\n"}, has: ["/^a\\.txt: CHANGED\\s*\\nb\\.txt: MISSING\\s*$/"], code: fail, want: "a.txt: CHANGED\nb.txt: MISSING, and an exit code that is not 0", say: "Scripts look at the exit code. Not all OK means not 0."}
+      store:
+        file: store.py
+        title: "hash_password() and check_password() for real use"
+        solution: |
+          import hashlib
+          import hmac
+          import os
+
+          ROUNDS = 100_000
+
+
+          def slow_hash(password, salt):
+              return hashlib.pbkdf2_hmac("sha256", password.encode(), salt, ROUNDS)
+
+
+          def hash_password(password):
+              salt = os.urandom(16)
+              return salt.hex() + "$" + slow_hash(password, salt).hex()
+
+
+          def check_password(password, stored):
+              salt, wanted = stored.split("$")
+              return hmac.compare_digest(slow_hash(password, bytes.fromhex(salt)), bytes.fromhex(wanted))
+        cases:
+          - {name: the right password, calls: [["check_password('blue crane', hash_password('blue crane'))", "True"]]}
+          - {name: a wrong password, calls: [["check_password('Blue crane', hash_password('blue crane'))", "False"], ["check_password('', hash_password('blue crane'))", "False"]]}
+          - {name: a new salt each time, calls: [["hash_password('blue crane') == hash_password('blue crane')", "False"]], say: "Two people with the same password must not have the same entry."}
+          - {name: the password is not in it, calls: [["'crane' in str(hash_password('blue crane'))", "False"]]}
+checks:
+  - {id: count, title: "How many bytes does the name `Müller` need in UTF-8? It has 6 letters", type: answer_submitted, prompt: Bytes, accept: ["7", seven], verify: "python3 -c 'print(len(\"Müller\".encode()))'"}
+  - {id: hex, title: "Turn the hex numbers from `notes.txt` into text at the prompt", type: simulated_state, condition: "replOutLike(/^b?'?Harbour ShipSync'?\\s*$/)"}
+  - {id: basic, title: "`notes.txt` also has a header from a web request. Decode the Base64 in it. What is the password of the printer?", type: answer_submitted, prompt: Password, accept: ["paper-jam-88"], verify: "python3 -c 'import base64; print(base64.b64decode(\"cHJpbnRlcjpwYXBlci1qYW0tODg=\").decode().split(\":\")[1])'"}
+  - {id: layers, title: "`layers.txt` was put into Base64 three times. What is the password of the lighthouse?", type: answer_submitted, prompt: Password, accept: ["green-flash"], verify: "base64 -d layers.txt | base64 -d | base64 -d | sed 's/.*: //'"}
+  - {id: magic, title: "Write `magic.py FILE`: it looks at the first bytes and prints `PDF`, `PNG`, `ZIP`, `ELF` or `unknown`", type: simulated_state, condition: passes(magic)}
+  - {id: fake, title: "One file in `downloads` is not what its name says. What is `invoice.pdf` really?", type: answer_submitted, prompt: Type, accept: [ELF, program, "ELF program", "a program"], verify: "head -c 4 downloads/invoice.pdf | tail -c 3"}
+  - {id: xor, title: "Write `xor.py` with `xor(data, key)`: it takes bytes and a number, and gives back every byte `^` this number", type: simulated_state, condition: passes(xor)}
+  - {id: crack, title: "`secret.txt` is a message in hex, hidden with `xor` and one key from 0 to 255. Try them all. Which crane is the meeting at?", type: answer_submitted, prompt: Crane, accept: ["2", "crane 2", two], verify: "python3 -c 'd = bytes.fromhex(open(\"secret.txt\").read()); print([t for k in range(256) if b\"crane\" in (t := bytes(b ^ k for b in d))][0].decode().split(\"crane \")[1][0])'"}
+  - {id: sum, title: "Write `sum.py FILE`: it prints the SHA-256 of a file and its name, like `sha256sum`", type: simulated_state, condition: passes(sum)}
+  - {id: verify, title: "Write `verify.py LIST`: for each line of a list like `checksums.txt` it prints `NAME: OK`, `CHANGED` or `MISSING`", detail: "When not all are OK, it ends with the exit code 1.", type: simulated_state, condition: passes(verify)}
+  - {id: changed, title: "Run it with `checksums.txt`. Which file in `release` was changed?", type: answer_submitted, prompt: File, accept: [shipsync.py, release/shipsync.py], verify: "sha256sum -c checksums.txt 2>/dev/null | grep FAILED | cut -d: -f1"}
+  - {id: words, title: "`account.txt` has a password as plain SHA-256. Hash every word of `words.txt` until one fits. What is the password?", type: answer_submitted, prompt: Password, accept: [petrel], verify: "for w in $(cat words.txt); do printf %s \"$w\" | sha256sum | grep -q 3801c08b00027f37fa51f0f4bec7cf0b86d75a12a2fd0bd0afb7afd3bdc6e31c && echo $w; done"}
+  - {id: store, title: "Do it right: write `store.py` with `hash_password(password)` and `check_password(password, stored)`", detail: "Use a new salt each time and hashlib.pbkdf2_hmac with at least 100,000 rounds. The form of the stored text is up to you.", type: simulated_state, condition: "passes(store) && pyLike(store.py, /pbkdf2_hmac/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Is a password safe in Base64?", options: ["Yes, nobody can read it", "Only with a long password", "Yes, when the key is secret", "No, everybody can turn it back without a key"], correct: 3, explanation: "Base64 is an encoding, a way to write bytes with normal letters. It has no key and hides nothing."}
+  - {id: q2, prompt: "What makes SHA-256 good for checking files?", options: ["It makes files smaller", "Every small change gives a completely different result", "You can get the file back from it"], correct: 1, explanation: "And nobody can build a second file with the same hash on purpose, as far as we know. With MD5 and SHA-1 that is possible."}
+  - {id: q3, prompt: "Why is SHA-256 alone wrong for passwords?", options: ["It is so fast that billions of guesses per second are possible", "It is too slow", "It has been broken"], correct: 0, explanation: "For files, fast is good. For passwords you want slow: PBKDF2, scrypt, bcrypt or Argon2."}
+  - {id: q4, prompt: "What is a salt for?", options: ["It encrypts the hash", "It makes passwords longer for people", "The same password gives another hash for every account, so ready-made tables are useless"], correct: 2, explanation: "The salt is not secret. It stands next to the hash. Its job is to be different every time."}
+  - {id: q5, prompt: "`open(\"photo.png\")` ends with a UnicodeDecodeError. What do you do?", options: ["Repair the picture", "Open it with mode \"rb\"", "Rename it to photo.txt"], correct: 1, explanation: "A picture is not text. With b you get bytes, exactly as they are in the file."}

@@ -2,7 +2,7 @@
 // In lab.yaml:  desktop.python.tests.<id>: { file, title?, solution?, same?: words|numbers|exact, cases: [...] }
 //   solution  a program that does it right. With it, a case needs no expected output: both programs run, and what they print is compared
 //   same      how to compare: words (default: capitals, spaces and punctuation do not matter), numbers (only the numbers), exact
-//   case      { name, args: [..], stdin, files: {path: text}, remove: [path], net: {...}, times: 1
+//   case      { name, args: [..], stdin, files: {path: text, or {b64: ...} for bytes}, remove: [path], net: {...}, times: 1
 //               out: text, has: [/re/ or text], not: [..], err: /re/, code: 0 | fail, file: { path, has, not, same: true }   what the program does
 //               calls: [["function(1, 2)", "3" or /re/ or ValueError]]   what its functions give: the file is imported, not started
 //               say: why it matters, hidden: true (its details are shown only when it fails) }
@@ -12,7 +12,7 @@ const quote = (a) => (/^[\w@%+=:,./-]+$/.test(a) ? a : a.includes("'") ? `"${a}"
 const trim = (t) => String(t).split('\n').map((l) => l.trimEnd()).join('\n').replace(/^\n+|\n+$/g, ''); const NORM = { exact: trim, words: (t) => (t.toLowerCase().match(/[\p{L}\p{N}_@/-]+(?:[.:][\p{L}\p{N}_@/-]+)*/gu) ?? []).join(' '), numbers: (t) => (t.match(/-?\d+(?:\.\d+)?/g) ?? []).map((x) => String(+x)).join(' ') };
 const fits = (t, w) => (isRe(w) ? rex(w).test(t) : t.toLowerCase().includes(String(w).toLowerCase()));
 export async function runOnce(m, T0, cs, source) { // { out, err, code, slow, V, calls }
-  const V = copyFs(m.vfs), home = m.home ?? '/home/learner', user = m.user ?? 'learner'; const P = (p) => normalize(p.replace(/^~/, home), home); const file = P(T0.file); for (const [p, t] of Object.entries(cs.files ?? {})) V.put(P(p), t === null ? { type: 'd', owner: user } : { data: t, owner: user }); for (const p of cs.remove ?? []) try { V.remove(P(p), null, { recursive: true }); } catch { /* not there */ }
+  const V = copyFs(m.vfs), home = m.home ?? '/home/learner', user = m.user ?? 'learner'; const P = (p) => normalize(p.replace(/^~/, home), home); const file = P(T0.file); for (const [p, t] of Object.entries(cs.files ?? {})) V.put(P(p), t === null ? { type: 'd', owner: user } : t.b64 ? { data: atob(t.b64), bin: true, owner: user } : { data: t, owner: user }); for (const p of cs.remove ?? []) try { V.remove(P(p), null, { recursive: true }); } catch { /* not there */ }
   if (source !== undefined) V.put(file, { data: source, owner: user }); const lan = new Lan(null, { ...(m.pyconf?.net ?? {}), ...(cs.net ?? {}) }); const net = { ...m.net, listen: [...(m.net?.listen ?? [])], http: { ...m.net?.http } }; lan.m = { net }; const now = () => m.now(); const sh = new Shell({ ...m, vfs: V, net, user, cmds, note() {} }); sh.cwd = cs.cwd ? P(cs.cwd) : dirname(file); sh.vars.PWD = sh.cwd; sh.term = { cols: 80, write() {}, clear() {}, ask: async () => '', pager: async () => {} }; for (const [k, v] of Object.entries(cs.env ?? {})) { sh.vars[k] = v; sh.exported.add(k); }
   let out = '', err = '', code = null, slow = null; const calls = []; const env = {}; for (const k of sh.exported) env[k] = sh.vars[k] ?? ''; const shown = basename(file); const args = (cs.args ?? []).map(String); const text = Array.isArray(cs.stdin) ? cs.stdin.join('\n') + '\n' : cs.stdin ?? '';
   for (let i = 0; i < (cs.times ?? 1); i++) {
