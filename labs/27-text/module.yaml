@@ -4,4 +4,4 @@ title: Text and data wrangling
 tagline: Turn a million lines of noise into one clear answer.
 skills: [Regular expressions, grep, sed, awk, jq, CSV, Time zones, Timelines, Big files, Masking]
 summary: Security work is mostly reading other people's text. You learn to look at unknown data, search it, cut it, count it and reshape it, with the tools that exist on every server. At the end you rebuild a whole incident from five logs that do not agree on anything.
-qc: [19, 18, 19, 14, 10, 9, 5]
+qc: [19, 18, 18, 14, 9, 9, 5]
