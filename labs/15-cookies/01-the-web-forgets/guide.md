@@ -42,7 +42,7 @@ Now you play the browser. You have never been here seven times, but the server o
 Nobody wants to do this by hand. curl has a cookie jar, a simple text file. With both options in one command, it behaves like a browser. Run the command three times and watch the number grow.
 ? You need `-b` to read the file and `-c` to write it, with the same name.
 ? `curl -b jar.txt -c jar.txt https://ferry.harbourline.lab/`. Press the arrow key up to repeat it.
-? Three times. The first time, `jar.txt` does not exist yet. curl warns you, and then writes the file.
+? Three times. The first time, `jar.txt` does not exist yet. curl starts with an empty jar, and then writes the file.
 ! curl -s -b jar.txt -c jar.txt https://ferry.harbourline.lab/ | grep visit
 ! curl -s -b jar.txt -c jar.txt https://ferry.harbourline.lab/ | grep visit
 ! curl -s -b jar.txt -c jar.txt https://ferry.harbourline.lab/ | grep visit
@@ -62,7 +62,7 @@ Now the real thing. A browser stores each cookie and sends it back, without a wo
 ? Type `https://ferry.harbourline.lab/` into the address bar.
 ? Press the round arrow next to the address bar, two times.
 ? The page must say: This is your visit number 3.
-~ if jar(visits): Good, the browser has the cookie. Reload until the page says number 3.
+~ if jar(visits): Good, the browser has the cookie. Reload until the page says number 3 or more.
 ~ if app(terminal): curl and Tidebrowser do not share their cookies. Use the window of Tidebrowser here.
 ## change > Cookies in the DevTools
 The note lies in your browser, and you are its owner. You may write on it. In the DevTools you do not need any trick for that: click the value, type another one, and the next request carries it.

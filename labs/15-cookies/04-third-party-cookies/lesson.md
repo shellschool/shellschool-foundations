@@ -78,7 +78,7 @@ The marked link is clever. For a moment, the address bar shows the tracker itsel
 An extension that blocks advertisements goes further than a cookie switch: the request is not sent at all.
 
 ## The law, in short
-In the EU, the ePrivacy Directive asks for **consent** before something is stored on your device, unless it is strictly necessary for what you asked for. In the UK, the same rule stands in the PECR. That is why you see so many cookie windows. Saying no must be as easy as saying yes, and a box that is already ticked does not count as a yes. The European Court of Justice decided this in 2019, in the case Planet49.
+In the EU, the ePrivacy Directive asks for **consent** before something is stored on your device, unless it is strictly necessary for what you asked for. In the UK, the same rule stands in the PECR. That is why you see so many cookie windows. A box that is already ticked does not count as a yes. The European Court of Justice decided this in 2019, in the case Planet49. The authorities for data protection also ask that saying no is as easy as saying yes.
 
 The cookie for your shopping cart or your sign-in needs no consent. The words cover not only cookies, but everything that is stored on the device, also the storage from the lab "Web storage".
 
@@ -102,5 +102,5 @@ This is an overview, not legal advice. More about it is in the module "Complianc
 ## Further reading
 - [Third-party cookies, MDN](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Third-party_cookies)
 - [Cookies having independent partitioned state, MDN](https://developer.mozilla.org/en-US/docs/Web/Privacy/Guides/Privacy_sandbox/Partitioned_cookies)
-- [Google ends its plan, October 2025](https://privacysandbox.google.com/blog/update-on-plans-for-privacy-sandbox-technologies)
+- [Google keeps third-party cookies in Chrome, April 2025](https://privacysandbox.google.com/blog/privacy-sandbox-next-steps)
 - [Judgment C-673/17, Planet49](https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:62017CJ0673)

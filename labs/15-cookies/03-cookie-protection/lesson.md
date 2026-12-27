@@ -30,7 +30,7 @@ JavaScript can read cookies with `document.cookie`, and set them, too. That is u
 
 With `HttpOnly`, the browser hides the cookie from all scripts. It still sends it with each request. A script also cannot overwrite it.
 
-Microsoft brought this word into Internet Explorer 6 in October 2002, and the other browsers followed. One of its fathers, Michael Howard, said at once that it is an insurance and not a cure. The script still runs, and can still press buttons in your name. But it cannot carry your session home and use it for days.
+Microsoft brought this word into Internet Explorer 6 with Service Pack 1, in September 2002, and the other browsers followed. One of its fathers, Michael Howard, wrote at once that it does not solve the problem. It only makes some attacks harder. The script still runs, and can still press buttons in your name. But it cannot carry your session home and use it for days.
 
 ## SameSite: who started the request?
 A page can contain things from other places. A page of a stranger may contain a picture from your portal, or a form that is sent to your portal. By the old rules, your browser added your cookie each time. `SameSite` changes this.
@@ -113,5 +113,5 @@ Other frameworks have the same switches: `session.cookie_secure` in the `php.ini
 ## Further reading
 - [Session Management Cheat Sheet, OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
 - [Set-Cookie, MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie)
-- [HttpOnly in 2002, the announcement](https://news.microsoft.com/2002/10/23/no-cookies-for-you-internet-explorer-service-pack-helps-thwart-cross-site-script-attacks/)
+- [Michael Howard on HttpOnly, October 2002](https://learn.microsoft.com/en-us/previous-versions/ms972826%28v=msdn.10%29)
 - [The session settings of Django](https://docs.djangoproject.com/en/stable/ref/settings/#sessions)

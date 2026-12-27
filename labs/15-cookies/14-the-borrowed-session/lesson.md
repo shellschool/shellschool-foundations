@@ -78,7 +78,7 @@ A proxy like this sees every session of the person who uses it. So its history i
 sed -i 's/bridge_sid=[0-9a-f]*/bridge_sid=REMOVED/g' ~/evidence/lily-problem.har
 ```
 
-The `g` at the end is important: all places, not only the first one in each line. Afterwards, look for the old value with `grep`. In a real case, you first make a safe copy of the original evidence for those who investigate, in a place that only they can read.
+The `g` at the end is important: all places, not only the first one in each line. Afterwards, look for the old value with `grep`. The HAR file of a real browser holds each cookie a second time, in a list called `cookies`, as `"name": "bridge_sid"` and `"value": "..."`. So search for the value itself, not only for `bridge_sid=`. In a real case, you first make a safe copy of the original evidence for those who investigate, in a place that only they can read.
 
 ## Walkthrough
 1. `grep new-address /var/log/bridge/app.log`
@@ -92,7 +92,7 @@ The `g` at the end is important: all places, not only the first one in each line
 9. `sudo rm $(sudo grep -l lily /var/lib/bridge/sessions/*)`
 10. Sluice, `Connect Tidebrowser`. Sign in as mary. `History`, `POST /login`.
 11. Change the four settings, then `sudo systemctl restart bridge`.
-12. The four commands from the lab "Sign in, sign out, stolen".
+12. Sign in with `-c jar.txt`, then `cp jar.txt copy.txt`. The sign-out form has a token now: `C=$(curl -s -b jar.txt https://bridge.harbourline.lab/ | grep -o 'value="[0-9a-f]*"' | cut -d'"' -f2)`, then `curl -b jar.txt -d "csrf_token=$C" https://bridge.harbourline.lab/logout`, then `curl -b copy.txt https://bridge.harbourline.lab/me`
 13. The `sed` command from above.
 14. Open the app Incident Report.
 

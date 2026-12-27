@@ -29,6 +29,8 @@ The standard knows a method that is no method: `"alg":"none"`. Such a token has 
 eyJhbGciOiJub25lIn0.eyJzdWIiOiJtYXJ5Iiwicm9sZSI6ImFkbWluIn0.
 ```
 
+The Token Lens reads such a token. `jwt decode` refuses it, because this program does not know the method `none`.
+
 It was meant for systems that protect the token in another way. In 2015, a researcher, Tim McLean, showed that several libraries accepted such tokens, although a secret was set. They read the method out of the token, and did what it said. So the attacker decides how he is checked.
 
 A cousin of this mistake: a service uses `RS256` with two keys. The attacker writes `HS256` into the header, and signs with the **public** key, which everybody knows. A careless library uses it as the secret.

@@ -52,7 +52,7 @@ echo $T | cut -d. -f1 | base64 -d
 echo $T | cut -d. -f2 | tr '_-' '/+' | base64 -d
 ```
 
-`base64` may complain about `invalid input`, because the `=` at the end is missing. The text is still right. You may add `2>/dev/null`.
+The real `base64` then often complains about `invalid input`, because the `=` at the end is missing. The text is still right, and `2>/dev/null` hides the message. In this lab, the command does not complain.
 
 **Decoding is not decrypting.** You needed no key. Whoever finds the token can read everything in it.
 

@@ -94,8 +94,8 @@ A secret for a machine does not have to be nice for people. Nobody has to rememb
 ! sudo sed -i "s/^JWT_SECRET.*/JWT_SECRET = \"$N\"/" /srv/fleet/settings.py
 ! sudo systemctl restart fleet
 ~ cmd /sed -i 's.*\$N/: In single quotes, bash does not replace `$N`. Use double quotes around the sed command.
-~ if has(/srv/fleet/settings.py, /^JWT_SECRET\s*=\s*"[0-9a-f]{64}"/m): The new secret is in the file. Restart the service.
-~ if has(/srv/fleet/settings.py, /^JWT_SECRET\s*=\s*"[^"]{1,63}"/m): This secret is shorter than 32 bytes in hex. 64 signs must stand between the quotes.
+~ if has(/srv/fleet/settings.py, /^JWT_SECRET\s*=\s*"([0-9a-f]{64,}|[\w+\/-]{43,}=?)"/m): The new secret is in the file. Restart the service.
+~ if has(/srv/fleet/settings.py, /^JWT_SECRET\s*=\s*"(?!anchor")[^"]*"/m): This secret is too short. 32 random bytes are 64 signs in hex: `openssl rand -hex 32`.
 ## dead > A secret from a word list
 See what the change does to the tokens that are already out there. Yours is only a few minutes old and not expired, but it was signed with the old word. The tokens of all honest users have the same fate.
 ? The same command as before, with `$F`.

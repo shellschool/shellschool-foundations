@@ -48,7 +48,7 @@ PHP does it nearly like this: one file per session, often in `/var/lib/php/sessi
 ## What makes a good session id
 The id replaces your password for an hour. So nobody may be able to guess it.
 
-- **Random.** It must come from a generator that is made for secrets (a CSPRNG), for example `/dev/urandom`, `secrets.token_hex(16)` in Python, or `crypto.randomBytes(16)` in Node.js. A normal random function is made for games. Its next number can be calculated.
+- **Random.** It must come from a generator that is made for secrets (a CSPRNG), for example `/dev/urandom`, `secrets.token_hex(16)` in Python, or `crypto.randomBytes(16)` in Node.js. A normal random function is made for games. Its next number can be calculated. (Python and Node.js cannot be started in this lab. `openssl rand -hex 16` works.)
 - **Long.** OWASP asks for at least **64 bits** of real chance. 16 random bytes are 128 bits. In hex, each sign holds 4 bits, so this is a text of 32 signs.
 - **Without meaning.** No user name, no time, no counter. A hash of the time only looks random.
 

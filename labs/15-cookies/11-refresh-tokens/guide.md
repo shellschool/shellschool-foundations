@@ -9,7 +9,7 @@ The sign-in looks as before, but the answer is longer. Read the names on the lef
 ## begin > Two tokens
 You can take the access token apart. The other one has nothing inside. It is a random text, and only the server knows what it stands for. Exactly like a session id.
 ? Store the answer in variables. The three lines stand in the lesson, under "Two tokens".
-? `jwt decode $R` complains: the token has only one part. `echo $R` shows it.
+? `jwt decode $R` says: The JWT provided is invalid. It has no three parts. `echo $R` shows it.
 ? It begins with **rt_**.
 ~ ans eyJ: That is the access token. Look at the refresh token.
 ## days > Two tokens

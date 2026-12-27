@@ -26,6 +26,7 @@ A second name goes into the same list, with a comma. In the answer there is stil
 ! sudo sed -i 's|^CORS_ALLOWED_ORIGINS.*|CORS_ALLOWED_ORIGINS = ["https://office.harbourline.lab", "https://partner.example"]|' /srv/rates/settings.py
 ! sudo systemctl restart rates
 ! curl -si -H 'Origin: https://partner.example' https://rates.harbourline.lab/today
+~ if setting(rates, CORS_ALLOWED_ORIGINS ~ harbourline.lab/): The first origin has a slash at the end, so the office page is locked out. An origin has none.
 ~ if setting(rates, CORS_ALLOWED_ORIGINS ~ partner.example): The setting is active. Send a request with the header `Origin: https://partner.example`, or open the page of the partner.
 ~ prog systemctl
 # With cookies, and with PUT
