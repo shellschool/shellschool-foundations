@@ -1,0 +1,70 @@
+schema_version: 1
+id: 13-secrets
+title: Secrets in the history
+summary: A cloud key and a private key were pushed, and somebody has already used one of them. Stop the damage first, then clean the history, then make sure that it cannot happen again.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [git, secrets, filter-repo, incident, push protection]
+objectives: [React to a leaked secret in the right order, Find secrets in all commits, Remove them from the whole history, Explain the limits of cleaning, Stop the next leak before it leaves the computer]
+standards: {cwe: [CWE-798, CWE-540, CWE-312], owasp: ["A07:2021", CICD-SEC-6], mitre_attack: [T1552.001, T1552.004, T1078.004], nist: [SP 800-61, SP 800-218]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [git]
+  world: {host: dev01, ip: 10.20.4.31}
+  start: /home/learner/berth-board
+  apps: [terminal, boatyard, gitgraph, editor, files, guide]
+  open: [boatyard, terminal]
+  banner: false
+  notify: {title: "From: Boatyard", body: "Secret scanning found two secrets in harbourline/berth-board. The repository was public for two weeks. Please look at the alerts as soon as possible.", icon: boatyard}
+  files:
+    - {path: /home/learner/canary.txt, age: 1, content: "This key is a dummy for testing the push protection. It opens nothing.\nGTKADUMMYDUMMY234567\n"}
+  git:
+    ssh: true
+    tab: hist
+    gantry:
+      keys:
+        - {id: k1, name: backup, value: GTKAR7M2QX5TJ4WZ9KEE, days: 200, log: [[3, 10.20.4.60, storage.put], [2, 10.20.4.60, storage.put], [1, 10.20.4.60, storage.put]]}
+        - {id: k2, name: board-deploy, value: GTKAH4V6PL2NC8XD3QSB, days: 90, log: [[20, 10.20.4.31, storage.put], [12, 10.20.4.31, storage.put], [9.1, 198.51.100.77, account.whoami], [9.09, 198.51.100.77, storage.list], [9.08, 198.51.100.77, storage.get], [8.4, 198.51.100.77, compute.start]]}
+    hub:
+      at: /harbourline/berth-board/security/secret-scanning
+      repos:
+        - name: harbourline/berth-board
+          desc: Which ship lies at which berth of Harbourline
+          collab: {mira: admin, priya: write, marcus: write, learner: admin}
+          settings: {scan: true}
+          steps:
+            - {c: "Add the berth list", by: mira, days: 60, f: {berths.csv: "berth,ship,since\n1,Albatross,2026-09-01\n2,Sandpiper,2026-10-19\n", README.md: "# Berth board\n\nWhich ship lies at which berth of Harbourline.\n", .gitignore: "*.log\n"}}
+            - {c: "Add a script that uploads the board", by: marcus, days: 25, f: {upload.sh: {mode: "100755", data: "#!/usr/bin/env bash\nset -euo pipefail\n. ./deploy.env\necho \"uploading berths.csv with key ${GANTRY_KEY:0:8}...\"\n"}, deploy.env: "# settings for upload.sh\nGANTRY_BUCKET=harbourline-board\nGANTRY_KEY=GTKAH4V6PL2NC8XD3QSB\n"}}
+            - {c: "Add berth 3", by: priya, days: 22, a: {berths.csv: "3,Kestrel,2026-10-27\n"}}
+            - {c: "Let the server fetch updates", by: marcus, days: 20, f: {id_deploy: "-----BEGIN OPENSSH PRIVATE KEY-----\nc2ltdWxhdGVkIGtleSwgdGhpcyBvcGVucyBub3RoaW5nIGF0IGFsbA==\n-----END OPENSSH PRIVATE KEY-----\n", README.md: "# Berth board\n\nWhich ship lies at which berth of Harbourline.\n\nThe server fetches updates with the key `id_deploy`.\n"}}
+            - {t: v1.0, msg: "First version", by: mira}
+            - {c: "Remove the private key, sorry", by: marcus, days: 19.9, f: {id_deploy: null}}
+            - {c: "Add berth 4", by: mira, days: 10, a: {berths.csv: "4,Cormorant,2026-11-08\n"}}
+          deployKeys: [{title: board server, login: board-server, write: false, used: 2}]
+      audit:
+        - {days: 16, by: marcus, act: repo.access, what: harbourline/berth-board, more: public}
+        - {days: 2, by: mira, act: repo.access, what: harbourline/berth-board, more: private}
+    repos:
+      - {path: /home/learner/berth-board, clone: "hub:harbourline/berth-board", url: "git@boatyard.example:harbourline/berth-board.git"}
+checks:
+  - {id: alert, title: "Look at the alerts on Boatyard. In which file is the Gantry Cloud access key?", type: answer_submitted, prompt: File name, accept: [deploy.env], verify: "git log -G GTKA --format= --name-only | grep env | sort -u"}
+  - {id: used, title: "Has somebody used this key? Ask the service: `gantryctl keys list`, then the log of the key. Which foreign address do you see?", type: answer_submitted, prompt: IP address, accept: ["198.51.100.77"], verify: "gantryctl keys log k2 | grep whoami | tr -s ' ' | cut -d' ' -f3"}
+  - {id: revoke, title: "First things first: revoke this key at the service. Not the other one, the backup needs it", type: simulated_state, condition: "revoked(k2) && !revoked(k1)"}
+  - {id: dkey, title: "The private key `id_deploy` belongs to the deploy key of the server. Delete that deploy key on Boatyard", detail: "Settings of the repository, Deploy keys.", type: simulated_state, condition: "hub-deploykey-deleted"}
+  - {id: untrack, title: "`deploy.env` should stay on your disk, but Git must forget it, now and in future. Commit that", type: simulated_state, condition: "exists(/home/learner/berth-board/deploy.env) && nointree(/home/learner/berth-board, HEAD, deploy.env) && ignored(/home/learner/berth-board, deploy.env) && intree(/home/learner/berth-board, HEAD, .gitignore) && cleantree(/home/learner/berth-board)"}
+  - {id: still, title: "Push that. Then prove that the key is still in the history", type: simulated_state, condition: "nointree(hub:harbourline/berth-board, main, deploy.env) && said(/^git (log|show|grep)/, /GTKAH4V6PL2NC8XD3QSB/)"}
+  - {id: fresh, title: "Make a fresh clone in `~/clean` for the big cleaning", type: simulated_state, condition: "repo(/home/learner/clean) && histLike(/home/learner/clean, /GTKAH4V6/) || repo(/home/learner/clean) && git-filter-repo"}
+  - {id: files, title: "In `~/clean`, remove the files `deploy.env` and `id_deploy` from every commit, with `git filter-repo`", type: simulated_state, condition: "git-filter-repo && cleanhistLike(/home/learner/clean, /GTKAH4V6|PRIVATE KEY/) && histLike(/home/learner/clean, /Cormorant/) && intree(/home/learner/clean, HEAD, upload.sh)"}
+  - {id: force, title: "Push the clean history over the old one: all branches and all tags", detail: "The tool has removed the remote, so that you think first. Its address was in the message.", type: simulated_state, condition: "cleanhistLike(hub:harbourline/berth-board, /GTKAH4V6|PRIVATE KEY/) && ref(hub:harbourline/berth-board, refs/tags/v1.0) && histLike(hub:harbourline/berth-board, /Cormorant/)"}
+  - {id: closed, title: "Close both alerts on Boatyard, with the reason that is true", type: simulated_state, condition: "alerts(harbourline/berth-board, 0) && hub-alert-closed == revoked"}
+  - {id: prot, title: "Switch on push protection, so that the next secret does not even arrive", type: simulated_state, condition: "setting(harbourline/berth-board, push)"}
+  - {id: test, title: "Test it: in `~/clean`, commit a copy of `~/canary.txt` and try to push it", type: simulated_state, condition: "hub-push-blocked && setting(harbourline/berth-board, push)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You notice that you pushed a key five minutes ago. What is the first step?", options: ["Rewrite the history", "Revoke the key and make a new one", "Make the repository private", "Delete the file and commit"], correct: 1, explanation: "Only a dead key is harmless. Everything else takes time, and copies may already exist. Bots find new keys in public repositories within minutes."}
+  - {id: q2, prompt: "After the cleaning and the force-push, Priya runs `git pull` in her old copy and pushes. What can happen?", options: [Nothing, "The old history with the secret comes back", Her computer crashes, The key works again], correct: 1, explanation: "Her copy still has the old commits, and a merge joins them again. Everybody has to make a fresh clone, or reset to the new history."}
+  - {id: q3, prompt: "Which place can still have the secret after you cleaned the repository?", options: ["Forks, clones, cached pages and pull requests on the site", None, "Only your trash folder", "Only the backup"], correct: 0, explanation: "Hosting sites keep old commits reachable by their hash for some time. Their support can remove them. Forks and clones belong to other people."}
+  - {id: q4, prompt: "Why does `git filter-repo` want a fresh clone?", options: ["It is faster", "It rewrites everything and cleans up at once, so a mistake would destroy your only copy", "It needs the internet", "It cannot read old ones"], correct: 1, explanation: "In a fresh clone, there is nothing to lose. If the result is wrong, you delete the folder and start again."}
+  - {id: q5, prompt: "Where should `upload.sh` get the key in future?", options: ["From a comment in the script", "From an environment variable or a secret store, and the repository has only an example file without values", "From the readme", "From a file called password.txt in the repository"], correct: 1, explanation: "A file such as `deploy.env.example` shows which settings are needed. The real values never enter Git."}

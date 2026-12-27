@@ -44,6 +44,8 @@ git-fetch|download news, change nothing of yours|git fetch [option]... [remote]|
 git-pull|fetch, then merge or rebase|git pull [option]... [remote [branch]]|--rebase~put your commits on top;--no-rebase~merge;--ff-only~only if you have no own commits|git pull --rebase~News first, then your commits
 git-push|upload commits|git push [option]... [remote [branch]]|-u~remember this upstream;--tags~all tags;--delete NAME~delete a branch there;--force-with-lease~overwrite, but only if nobody else has pushed;--force~overwrite in any case;-n~only show|git push -u origin fix-typo~First push of a branch;git push origin v1.0~Push a tag
 git-ls-remote|list the names on the other side|git ls-remote [--heads] [--tags] [remote]|--heads~only branches;--tags~only tags|git ls-remote origin~What is there?
+#Cloud keys (invented)
+gantryctl|manage the access keys of Gantry Cloud, an invented service|gantryctl keys (list, log ID, create NAME or revoke ID)|list~all keys;log ID~from where a key was used;create NAME~a new key;revoke ID~switch a key off for ever|gantryctl keys list~Which keys exist?;gantryctl keys revoke k2~Switch one off
 #Under the hood
 git-cat-file|look into an object|git cat-file (-t, -s or -p) object|-t~its type;-s~its size;-p~its content;--batch-check~type and size of many;--batch-all-objects~all of them|git cat-file -p HEAD~A commit, as Git stores it
 git-hash-object|calculate the name of an object|git hash-object [-w] [--stdin] file|-w~also store it;--stdin~read from a pipe|git hash-object notes.md~Which name would it get?
