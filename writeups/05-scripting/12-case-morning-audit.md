@@ -27,14 +27,14 @@ Add-Content C:\Scripts\Invoke-MorningAudit.ps1 $b
 C:\Scripts\Invoke-MorningAudit.ps1
 ```
 
-### 2. Check 1: every member of the local Administrators group who is not `Administrator` or `mira` is a finding
+### 2. Check 1: every member of the local Administrators group who is not `Administrator` or `mary` is a finding
 
 Every administrator can undo every other check. So the first question is who they are. The list of who should be there is short, and everyone else is a finding.
 
 ```
 $b = @'
 # 1. Administrators
-$expected = 'WS-12\Administrator', 'WS-12\mira'
+$expected = 'WS-12\Administrator', 'WS-12\mary'
 foreach ($m in Get-LocalGroupMember Administrators) {
 if ($m.Name -notin $expected) { Add-Finding 'Admins' $m.Name 'Not on the list of expected administrators' }
 }
@@ -82,9 +82,9 @@ Add-Content C:\Scripts\Invoke-MorningAudit.ps1 $b
 C:\Scripts\Invoke-MorningAudit.ps1
 ```
 
-### 5. Check 4: five or more failed sign-ins (event 4625) in the last day are a finding. Run it as Mira: it must say that it could not read the log, without red text
+### 5. Check 4: five or more failed sign-ins (event 4625) in the last day are a finding. Run it as Mary: it must say that it could not read the log, without red text
 
-This check needs a right that Mira does not have. A good audit says so and carries on with the other checks. That is what `try` with `-ErrorAction Stop` and a `catch` for the exact type are for.
+This check needs a right that Mary does not have. A good audit says so and carries on with the other checks. That is what `try` with `-ErrorAction Stop` and a `catch` for the exact type are for.
 
 ```
 $b = @'
@@ -137,7 +137,7 @@ C:\Scripts\Invoke-MorningAudit.ps1
 
 ### 8. At the end, export the findings to the CSV of the day, like `C:\Reports\morning-audit-2026-11-18.csv`, and leave with exit code 1 when there are any, 0 when there are none. Run it and read `$LASTEXITCODE`
 
-Priya reads the CSV; Task Scheduler and her monitoring read the exit code. Both come from the same list. `exit` ends the whole script, so it is the very last line.
+Paige reads the CSV; Task Scheduler and her monitoring read the exit code. Both come from the same list. `exit` ends the whole script, so it is the very last line.
 
 ```
 $b = @'
@@ -174,7 +174,7 @@ A script nobody starts is a script nobody runs. As a task for SYSTEM it runs at 
 [psadmin] Register-ScheduledTask 'Morning audit' -Action $a -Trigger $t -Principal $p
 ```
 
-### 11. Write the morning report for Priya
+### 11. Write the morning report for Paige
 
 The script points, you look closer. Most answers are in today's findings. For the sign-ins, group the events by account and computer, as the lesson shows, in the administrator window.
 

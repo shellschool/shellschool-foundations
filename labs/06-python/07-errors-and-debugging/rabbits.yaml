@@ -1,0 +1,21 @@
+- id: py-duck
+  title: "Explain it to the duck"
+  story: "A book for programmers tells of a man who carried a rubber duck and explained his code to it, line by line. Somewhere in the middle he noticed the mistake himself. It works, because you have to say what the code does, not what you meant. Many offices have such a duck today."
+  clue: "Say something to the duck, at the prompt or in the terminal."
+  when: "replLike(/\\bduck\\b/i) || tried(/\\bduck\\b/i)"
+  try: ["python3 -c 'print(\"Dear duck, in line 6 I count from 1\")'"]
+  link: ["Rubber duck debugging", "https://en.wikipedia.org/wiki/Rubber_duck_debugging"]
+- id: py-mars
+  title: "Lost in the wrong unit"
+  story: "In September 1999 a spacecraft for more than 100 million dollars came too close to Mars and was lost. One program gave numbers in pound-force seconds, the other one expected newton seconds. No error message, no crash of the software: only numbers that were 4.45 times too small."
+  clue: "Turn one pound-force into newtons: multiply by 4.448."
+  when: "replLike(/4\\.44\\d*/) || tried(/4\\.44\\d*/)"
+  try: ["python3 -c 'print(1 * 4.448)'"]
+  link: ["Mars Climate Orbiter", "https://en.wikipedia.org/wiki/Mars_Climate_Orbiter"]
+- id: py-heisenbug
+  title: "The bug that hides when you look"
+  story: "Some mistakes disappear as soon as you add a print or start the debugger, because looking changes the timing. Programmers call them heisenbugs, after the physicist Werner Heisenberg. The solid kind that waits for you every time is called a bohrbug."
+  clue: "Claim something that is wrong with `assert`, and Python will protest."
+  when: "replErrLike(/AssertionError/) || pyerrLike(/AssertionError/) || tried(/python3 (-O )?-c .*\\bassert\\b/)"
+  try: ["python3 -c 'assert 1 > 2, \"mathematics is broken\"'"]
+  link: ["Heisenbug", "https://en.wikipedia.org/wiki/Heisenbug"]

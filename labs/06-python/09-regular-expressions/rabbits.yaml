@@ -1,0 +1,21 @@
+- id: py-twoproblems
+  title: "Now they have two problems"
+  story: "In 1997 the programmer Jamie Zawinski wrote: some people, when confronted with a problem, think \"I know, I'll use regular expressions.\" Now they have two problems. The sentence is older and was about other tools first. It is quoted in every office where somebody stares at a pattern."
+  clue: "Search for the word problem, in any text, with any function of `re`."
+  when: "replLike(/re\\.\\w+\\(.*problem/i) || tried(/re\\.\\w+\\(.*problem/i)"
+  try: ["python3 -c 'import re; print(re.findall(\"problems?\", \"1 problem, 2 problems\"))'"]
+  link: ["The history of the sentence", "https://blog.codinghorror.com/regular-expressions-now-you-have-two-problems/"]
+- id: py-cloudflare
+  title: "27 minutes without a big part of the web"
+  story: "On 2 July 2019 a new rule for the firewall of Cloudflare went around the world in seconds. It had a pattern with .*.*=.* in it. All processors ran at 100 percent, and millions of websites showed an error for 27 minutes. One pattern, no attacker."
+  clue: "Try a pattern with two times point and star in a row."
+  when: "replLike(/\\.\\*\\.\\*/) || tried(/\\.\\*\\.\\*/)"
+  try: ["python3 -c 'import re; print(re.search(r\".*.*=.*\", \"x=x\"))'"]
+  link: ["What happened, told by Cloudflare", "https://blog.cloudflare.com/details-of-the-cloudflare-outage-on-july-2-2019/"]
+- id: py-zalgo
+  title: "You can't parse HTML with regex"
+  story: "In 2009 somebody asked on Stack Overflow how to find HTML tags with a pattern. The most famous answer begins calmly, and with every line its author loses his mind a little more, until the letters themselves melt. It has thousands of votes, and it is locked so that nobody can repair it."
+  clue: "Try it anyway: search for a `<table>` with `re`."
+  when: "replLike(/re\\.\\w+\\(.*<\\/?(table|html|body|div|p|b|h1)\\b/i) || tried(/re\\.\\w+\\(.*<\\/?(table|html|body|div|p|b|h1)\\b/i)"
+  try: ["python3 -c 'import re; print(re.findall(\"<table>\", \"<p><table>\"))'"]
+  link: ["The answer", "https://stackoverflow.com/questions/1732348/regex-match-open-tags-except-xhtml-self-contained-tags"]

@@ -1,0 +1,366 @@
+schema_version: 1
+id: 15-tests-and-safe-code
+title: Tests and safe code
+summary: How do you know that your tool works, also next month? Let tests watch over it, throw random input at it, and learn the handful of Python functions that hand your computer to a stranger.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [python, unittest, tests, tdd, classes, fuzzing, eval, code review]
+objectives: [Run and write unit tests, Write code against tests that exist already, Build a small class, Find and replace dangerous code]
+standards: {nist: [SP 800-218], cwe: [CWE-95, CWE-617, CWE-502], owasp: ["A03:2021", "A08:2021"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [python]
+  apps: [terminal, pyedit, files, guide]
+  open: [terminal, pyedit]
+  banner: false
+  files:
+    - path: /home/learner/shiptools.py
+      age: 4
+      content: |
+        """Small helpers for the harbour office."""
+
+
+        def tons(text):
+            """Turn '12 t' into the number 12.0."""
+            return float(text.split()[0])
+
+
+        def berth_name(number):
+            """Give the name on the sign: B01 to B99."""
+            return f"B{number}"
+
+
+        def average(values):
+            """Give the average, and 0 for an empty list."""
+            return sum(values) / len(values)
+    - path: /home/learner/test_shiptools.py
+      age: 4
+      content: |
+        import unittest
+
+        from shiptools import average, berth_name, tons
+
+
+        class ShipToolsTest(unittest.TestCase):
+            def test_tons(self):
+                self.assertEqual(tons("12 t"), 12.0)
+
+            def test_tons_needs_a_number(self):
+                with self.assertRaises(ValueError):
+                    tons("heavy")
+
+            def test_berth_name_has_two_digits(self):
+                self.assertEqual(berth_name(7), "B07")
+                self.assertEqual(berth_name(12), "B12")
+
+            def test_average(self):
+                self.assertEqual(average([10, 20]), 15)
+
+            def test_average_of_nothing(self):
+                self.assertEqual(average([]), 0)
+
+
+        if __name__ == "__main__":
+            unittest.main()
+    - path: /home/learner/ports.py
+      age: 4
+      content: |
+        def parse_ports(text):
+            """Turn '80,22,8000-8003' into a sorted list of different port numbers.
+
+            A port that does not exist gives a ValueError.
+            """
+            ports = set()
+            for part in text.split(","):
+                if "-" in part:
+                    first, last = part.split("-")
+                    ports.update(range(int(first), int(last) + 1))
+                else:
+                    ports.add(int(part))
+            if min(ports) < 1 or max(ports) > 65535:
+                raise ValueError("ports go from 1 to 65535")
+            return sorted(ports)
+    - path: /home/learner/test_cert.py
+      age: 1
+      content: |
+        import unittest
+
+        from cert import days_left, state
+
+
+        class CertTest(unittest.TestCase):
+            def test_days_left(self):
+                self.assertEqual(days_left("2026-12-01", "2026-11-18"), 13)
+
+            def test_over_new_year(self):
+                self.assertEqual(days_left("2027-01-01", "2026-12-30"), 2)
+
+            def test_expired_is_negative(self):
+                self.assertEqual(days_left("2026-11-10", "2026-11-18"), -8)
+
+            def test_state(self):
+                self.assertEqual(state(90), "ok")
+                self.assertEqual(state(15), "ok")
+                self.assertEqual(state(14), "soon")
+                self.assertEqual(state(0), "soon")
+                self.assertEqual(state(-1), "expired")
+
+
+        if __name__ == "__main__":
+            unittest.main()
+    - path: /home/learner/calc.py
+      age: 9
+      content: |
+        # Adds weights, for example 12+8+30
+        text = input("Weights: ")
+        print("Total:", eval(text))
+    - {path: /home/learner/secret.txt, age: 9, content: "The code of the harbour safe is 7-3-1-9\n"}
+    - path: /home/learner/door.py
+      age: 9
+      content: |
+        # Opens the server room. Usage: python3 door.py NAME
+        import sys
+
+
+        def open_door(name):
+            assert name in ("mary", "paige"), "not allowed"
+            print("The door opens for", name)
+
+
+        open_door(sys.argv[1])
+    - path: /home/learner/tag.py
+      age: 9
+      content: |
+        def read_tag(text):
+            """Turn 'HLXU-1001:12t' into ('HLXU-1001', 12). Anything else is a ValueError."""
+            number, weight = text.split(":")
+            if weight[-1] != "t":
+                raise ValueError("the unit t is missing")
+            return number, int(weight[:-1])
+    - path: /home/learner/fuzz.py
+      age: 9
+      content: |
+        # Throws random texts at read_tag() until something unexpected happens
+        import random
+
+        from tag import read_tag
+
+        random.seed(4)
+        for count in range(1, 3001):
+            text = "".join(random.choice("AB12:t- ") for _ in range(random.randint(0, 7)))
+            try:
+                read_tag(text)
+            except ValueError:
+                pass                     # that is what it promises for bad input
+            except Exception as error:
+                print(f"text number {count}: {text!r} gives {type(error).__name__}")
+                break
+        else:
+            print(count, "texts, no surprise")
+    - path: /home/learner/inbox/helper.py
+      age: 1
+      content: |
+        # A helper from a forum. Please check it before we use it
+        import os
+        import pickle
+        import random
+        import subprocess
+
+
+        def read_settings(path):
+            with open(path, "rb") as f:
+                return pickle.load(f)
+
+
+        def ping(host):
+            os.system("ping -c 1 " + host)
+
+
+        def calculate(text):
+            return eval(text)
+
+
+        def show(path):
+            subprocess.run("cat " + path, shell=True)
+
+
+        def evaluate(points):
+            return points > 50
+  python:
+    open: test_shiptools.py
+    tests:
+      ship:
+        file: shiptools.py
+        title: "All promises of the docstrings are kept"
+        cases:
+          - {name: berth_name, calls: [["berth_name(7)", "B07"], ["berth_name(12)", "B12"]]}
+          - {name: average, calls: [["average([10, 20])", "15.0"], ["average([]) == 0", "True"]]}
+          - {name: tons as before, calls: [["tons('12 t')", "12.0"], ["tons('heavy')", ValueError]]}
+      testports:
+        file: test_ports.py
+        title: "Your tests notice when parse_ports() is broken"
+        solution: |
+          import unittest
+
+          from ports import parse_ports
+
+
+          class PortsTest(unittest.TestCase):
+              def test_range_has_both_ends(self):
+                  self.assertEqual(parse_ports("8000-8003"), [8000, 8001, 8002, 8003])
+
+              def test_sorted_and_only_once(self):
+                  self.assertEqual(parse_ports("80,22,80"), [22, 80])
+
+              def test_ports_that_do_not_exist(self):
+                  with self.assertRaises(ValueError):
+                      parse_ports("70000")
+
+
+          if __name__ == "__main__":
+              unittest.main()
+        cases:
+          - {name: they pass with the right function, code: 0, err: "/Ran [1-9]\\d* tests?/", want: "tests that run and pass. At the end of the file: unittest.main()"}
+          - {name: they notice a range without its end, files: {ports.py: "def parse_ports(text):\n    ports = set()\n    for part in text.split(','):\n        if '-' in part:\n            a, b = part.split('-')\n            ports.update(range(int(a), int(b)))\n        else:\n            ports.add(int(part))\n    if ports and (min(ports) < 1 or max(ports) > 65535):\n        raise ValueError('no')\n    return sorted(ports)\n"}, code: fail, want: "a test that fails when 8000-8003 loses the 8003", say: "The lab breaks parse_ports() on purpose. Test a range, with both ends."}
+          - {name: they notice a wrong order, files: {ports.py: "def parse_ports(text):\n    ports = []\n    for part in text.split(','):\n        a, _, b = part.partition('-')\n        ports += range(int(a), int(b or a) + 1)\n    if min(ports) < 1 or max(ports) > 65535:\n        raise ValueError('no')\n    return ports\n"}, code: fail, want: "a test that fails when the list is not sorted or has repeats", say: "Test an input like 80,22,80."}
+          - {name: they notice a missing check, files: {ports.py: "def parse_ports(text):\n    ports = set()\n    for part in text.split(','):\n        a, _, b = part.partition('-')\n        ports |= set(range(int(a), int(b or a) + 1))\n    return sorted(ports)\n"}, code: fail, want: "a test that fails when 70000 is accepted", say: "The docstring promises a ValueError. Test it with assertRaises."}
+      cert:
+        file: cert.py
+        title: "cert.py passes the tests that are there already"
+        solution: |
+          from datetime import date
+
+
+          def days_left(expires, today):
+              """Give the number of days until a certificate expires."""
+              return (date.fromisoformat(expires) - date.fromisoformat(today)).days
+
+
+          def state(days):
+              """Sort the number of days into ok, soon and expired."""
+              if days < 0:
+                  return "expired"
+              if days <= 14:
+                  return "soon"
+              return "ok"
+        cases:
+          - {name: days, calls: [["days_left('2026-12-01', '2026-11-18')", "13"], ["days_left('2027-01-01', '2026-12-30')", "2"], ["days_left('2026-11-10', '2026-11-18')", "-8"]]}
+          - {name: a leap year, calls: [["days_left('2028-03-01', '2028-02-28')", "2"]], say: "Let datetime calculate, and not your fingers."}
+          - {name: states, calls: [["state(15)", "ok"], ["state(14)", "soon"], ["state(0)", "soon"], ["state(-1)", "expired"]]}
+      guard:
+        file: guard.py
+        title: "LoginGuard locks an account after too many failures"
+        solution: |
+          class LoginGuard:
+              """Counts failed logins and locks an account at the limit."""
+
+              def __init__(self, limit=3):
+                  self.limit = limit
+                  self.failures = {}
+
+              def failed(self, user):
+                  self.failures[user] = self.failures.get(user, 0) + 1
+
+              def succeeded(self, user):
+                  self.failures[user] = 0
+
+              def is_locked(self, user):
+                  return self.failures.get(user, 0) >= self.limit
+        cases:
+          - {name: locks at the limit, calls: [["[g := LoginGuard(2), g.failed('mary'), g.is_locked('mary')][-1]", "False"], ["[g := LoginGuard(2), g.failed('mary'), g.failed('mary'), g.is_locked('mary')][-1]", "True"]]}
+          - {name: three is the normal limit, calls: [["[g := LoginGuard(), g.failed('a'), g.failed('a'), g.is_locked('a')][-1]", "False"], ["[g := LoginGuard(), g.failed('a'), g.failed('a'), g.failed('a'), g.is_locked('a')][-1]", "True"]]}
+          - {name: each account by itself, calls: [["[g := LoginGuard(1), g.failed('mary'), g.is_locked('lily')][-1]", "False"]], say: "Failures of Mary must not lock Lily out. And nobody has to be known before."}
+          - {name: a success begins anew, calls: [["[g := LoginGuard(2), g.failed('a'), g.succeeded('a'), g.failed('a'), g.is_locked('a')][-1]", "False"]]}
+          - {name: two guards do not disturb each other, calls: [["[g := LoginGuard(1), h := LoginGuard(1), g.failed('a'), h.is_locked('a')][-1]", "False"]], say: "The counters belong to the object: self.failures = {} in __init__."}
+      calc:
+        file: calc.py
+        title: "calc.py adds weights and runs nothing"
+        solution: |
+          # Adds weights, for example 12+8+30
+          import sys
+
+          text = input("Weights: ")
+          try:
+              total = sum(float(part) for part in text.split("+"))
+          except ValueError:
+              sys.exit("Please type numbers with + between them")
+          print("Total:", total)
+        cases:
+          - {name: adds, stdin: "12+8+30\n", has: ["/Total: *50(\\.0)?\\b/"]}
+          - {name: spaces and fractions, stdin: "2.5 + 1\n", has: ["/Total: *3\\.5\\b/"]}
+          - {name: code instead of numbers, stdin: "open('secret.txt').read()\n", not: ["7-3-1-9"], code: fail, noerr: true, want: "one sentence and an error code, and nothing of secret.txt"}
+          - {name: another trick, stdin: "__import__('os').system('echo OWNED')\n", not: [OWNED], code: fail}
+      door:
+        file: door.py
+        title: "The door knows who may come in, always"
+        solution: |
+          # Opens the server room. Usage: python3 door.py NAME
+          import sys
+
+
+          def open_door(name):
+              if name not in ("mary", "paige"):
+                  sys.exit("not allowed")
+              print("The door opens for", name)
+
+
+          open_door(sys.argv[1])
+        cases:
+          - {name: mary, args: [mary], has: ["opens for mary"], code: 0}
+          - {name: a guest, args: [guest], not: [opens], code: fail}
+      tag:
+        file: tag.py
+        title: "read_tag() keeps its promise for every text"
+        solution: |
+          def read_tag(text):
+              """Turn 'HLXU-1001:12t' into ('HLXU-1001', 12). Anything else is a ValueError."""
+              number, weight = text.split(":")
+              if not weight.endswith("t"):
+                  raise ValueError("the unit t is missing")
+              return number, int(weight[:-1])
+        cases:
+          - {name: a good tag, calls: [["read_tag('HLXU-1001:12t')", "('HLXU-1001', 12)"]]}
+          - {name: nothing behind the colon, calls: [["read_tag('HLXU-1001:')", ValueError]]}
+          - {name: other bad texts, calls: [["read_tag('')", ValueError], ["read_tag('A:12')", ValueError], ["read_tag('A:t')", ValueError], ["read_tag('A:1t:2t')", ValueError]]}
+      danger:
+        file: danger.py
+        title: "danger.py FILE points at dangerous lines"
+        solution: |
+          import re
+          import sys
+
+          RISKY = re.compile(r"\beval\(|\bexec\(|\bos\.system\(|\bpickle\.loads?\(|shell\s*=\s*True")
+
+          found = 0
+          with open(sys.argv[1]) as f:
+              for number, line in enumerate(f, start=1):
+                  if RISKY.search(line):
+                      print(f"{number}: {line.strip()}")
+                      found += 1
+          sys.exit(1 if found else 0)
+        cases:
+          - {name: the helper from the forum, args: [inbox/helper.py], has: ["/^10: return pickle\\.load\\(f\\)\\s*\\n14: os\\.system[^\\n]*\\n18: return eval\\(text\\)\\s*\\n22: subprocess[^\\n]*\\s*$/"], code: fail, want: "the lines 10, 14, 18 and 22, each with its number, and an exit code that is not 0"}
+          - {name: harmless names, args: [t.py], files: {t.py: "def evaluate(x):\n    return medieval(x)\nsystem = 'linux'\n"}, not: ["/\\d:/"], code: 0, prints: false, say: "evaluate( and medieval( are not eval(. A word border helps: \\b."}
+          - {name: exec and pickle.loads, args: [t.py], files: {t.py: "exec(code)\nx = 1\ny = pickle.loads(data)\n"}, has: ["/^1: exec\\(code\\)\\s*\\n3: y = pickle\\.loads\\(data\\)\\s*$/"], want: "1: exec(code)\n3: y = pickle.loads(data)"}
+checks:
+  - {id: count, title: "Run the tests with `python3 -m unittest test_shiptools`. How many of the 5 do not pass?", type: answer_submitted, prompt: Tests, accept: ["2", two], verify: "python3 -m unittest test_shiptools 2>&1 | grep -cE '^(FAIL|ERROR):'"}
+  - {id: ship, title: "Repair `shiptools.py`, not the tests, until all 5 pass", type: simulated_state, condition: "passes(ship) && said(/unittest.*test_shiptools|test_shiptools\\.py|unittest\\s*(-v)?\\s*$/, /^OK/m)"}
+  - {id: testports, title: "Write `test_ports.py` with tests for `parse_ports()`: a range with both ends, order and repeats, and a port that does not exist", detail: "The lab breaks parse_ports() in three ways. Your tests must notice each one. Run them with python3 test_ports.py.", type: simulated_state, condition: passes(testports)}
+  - {id: cert, title: "`test_cert.py` has tests for a file that does not exist yet. Write `cert.py`, so that they pass", type: simulated_state, condition: passes(cert)}
+  - {id: guard, title: "Write `guard.py` with a class `LoginGuard(limit=3)` and the methods `failed(user)`, `succeeded(user)` and `is_locked(user)`", detail: "An account is locked when it has failed as often as the limit. A success sets it back to 0.", type: simulated_state, condition: passes(guard)}
+  - {id: steal, title: "`calc.py` uses `eval()`. Type something in place of the weights that shows you the content of `secret.txt`", type: simulated_state, condition: "pyoutLike(/7-3-1-9/)"}
+  - {id: calc, title: "Repair `calc.py`: it adds numbers with `+` between them, and ends with a clear message for anything else", type: simulated_state, condition: "passes(calc) && !pyLike(calc.py, /\\b(eval|exec)\\(/)"}
+  - {id: skip, title: "`door.py` lets only mary and paige in. Get in as `guest`, without changing the file", type: simulated_state, condition: "said(/door\\.py\\s+guest/, /opens for guest/)"}
+  - {id: door, title: "Repair `door.py`, so that this trick does not work any more", type: simulated_state, condition: "passes(door) && !pyLike(door.py, /^\\s*assert\\b/m)"}
+  - {id: fuzz, title: "Run `fuzz.py`. Which kind of error does it find, that `read_tag()` should never give?", type: answer_submitted, prompt: Error, accept: [IndexError], verify: "python3 fuzz.py | grep -oE '[A-Za-z]+Error'"}
+  - {id: tag, title: "Repair `tag.py` and run `fuzz.py` again, until there is no surprise", type: simulated_state, condition: "passes(tag) && said(/fuzz\\.py/, /no surprise/)"}
+  - {id: danger, title: "Write `danger.py FILE`: it prints number and text of every line with `eval(`, `exec(`, `os.system(`, `pickle.load(`, `pickle.loads(` or `shell=True`", detail: "Exit code 1 when there is one, 0 when not. Try it with inbox/helper.py.", type: simulated_state, condition: passes(danger)}
+flags: []
+quiz:
+  - {id: q1, prompt: "All your tests pass. What does that prove?", options: ["The program has no mistakes any more", "It does what the tests ask, no more", "It is safe against attackers from outside"], correct: 1, explanation: "Tests show mistakes, never their absence. So test the borders and the bad input too."}
+  - {id: q2, prompt: "You find a bug. What do you write first?", options: ["A test that fails because of it", "A message to everybody who uses it", "The repair, as quickly as possible", "A comment next to the wrong line"], correct: 0, explanation: "Then you repair the code until the test passes. The test stays and watches that the bug never comes back."}
+  - {id: q3, prompt: "What is wrong with `eval(input())`?", options: ["It is slow for long inputs", "It works with numbers only and stops at every other input", "The person who types can run any code, with your rights"], correct: 2, explanation: "For numbers take `int()` or `float()`, for data `json.loads()`. There is hardly ever a reason for `eval`."}
+  - {id: q4, prompt: "Why do you not check permissions with `assert`?", options: ["It prints a long and ugly message that confuses the users", "With `python3 -O`, all assert lines are skipped", "It is only allowed in files whose names begin with test_"], correct: 1, explanation: "`assert` is for things that can never happen. For rules use `if` and `raise`."}
+  - {id: q5, prompt: "Somebody sends you a file with `pickle` data. What do you do?", options: ["Load it and look at the result carefully", "Load it in a thread, so that it is separate", "Rename it to .json first, then load it", "Do not load it. Ask for JSON"], correct: 3, explanation: "Loading pickle data can run code. The documentation says it in a red box: only unpickle data you trust."}

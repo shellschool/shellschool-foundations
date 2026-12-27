@@ -1,0 +1,64 @@
+schema_version: 1
+id: 10-inside-git
+title: Inside .git
+summary: Open the hidden folder, make a commit without git commit, bring back a branch that nobody can find, and see why a website must never publish this folder.
+track: core
+difficulty: advanced
+estimated_minutes: 55
+tags: [git, objects, internals, recovery, exposure]
+objectives: [Explain blob tree commit and tag, Follow a commit down to the bytes of a file, Build a commit by hand, Repair and recover, Recognise an exposed .git folder]
+standards: {cwe: [CWE-527, CWE-538], owasp: ["A05:2021"], mitre_attack: [T1213.003, T1595.003], nist: [SP 800-218]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [git]
+  world: {host: dev01, ip: 10.20.4.31}
+  start: /home/learner/berth-board
+  apps: [terminal, gitgraph, files, hex, guide]
+  open: [gitgraph, terminal]
+  banner: false
+  notify: {title: "From: Mary Oakley", body: "Two things. Lily deleted a branch with two days of work, and the reflog is empty because she cleaned it. And a customer wrote that he can read our source code on the website. How is that possible?", icon: report}
+  git:
+    show: /home/learner/berth-board
+    repos:
+      - path: /home/learner/berth-board
+        days: 1
+        noreflog: true
+        steps:
+          - {c: "Add the berth list", by: mary, days: 30, f: {berths.csv: "berth,ship\n1,Albatross\n2,Sandpiper\n", README.md: "# Berth board\n"}}
+          - {c: "Add the tools", by: paige, days: 20, f: {tools/show.sh: {mode: "100755", data: "#!/usr/bin/env bash\ncolumn -t -s, berths.csv\n"}, tools/README.md: "# Berth board\n"}}
+          - {t: v1.0, msg: "First version", by: mary}
+          - {b: tide-clock, by: lily}
+          - {c: "Start the tide clock", by: lily, days: 4, f: {clock.sh: "#!/usr/bin/env bash\necho tide\n"}}
+          - {c: "Finish the tide clock", by: lily, days: 3, f: {clock.sh: "#!/usr/bin/env bash\n# the tide clock, two days of work\necho \"high tide at 05:58\"\n"}}
+          - {sw: main, by: mary}
+          - {del: tide-clock}
+          - {c: "Add berth 3", by: mary, days: 2, a: {berths.csv: "3,Kestrel\n"}}
+      - path: /srv/www/shop
+        owner: learner
+        steps:
+          - {c: "Start of the shop", by: martin, days: 50, f: {index.html: "<h1>Harbourline shop</h1>\n<p>Ropes, knots and coffee.</p>\n", config.php: "<?php\n$db_user = 'shop';\n$db_pass = 'lobster-pot-17';\n"}}
+          - {c: "Move the password out of the code", by: martin, days: 49, f: {config.php: "<?php\n$db_user = 'shop';\n$db_pass = getenv('DB_PASS');\n"}}
+  files:
+    - {path: /home/learner/mail-from-customer.txt, age: 1, content: "Hello, I like your ropes. By the way: https://shop.example/.git/HEAD works in my browser.\nIs that intended? Greetings, Dana Whitlock\n"}
+    - {path: /home/learner/shop.conf, age: 50, content: "server {\n    listen 80;\n    server_name shop.example;\n    root /srv/www/shop;\n    index index.html;\n\n    location / {\n        try_files $uri $uri/ =404;\n    }\n}\n"}
+checks:
+  - {id: head, title: "Which text stands in the file `.git/HEAD`?", type: answer_submitted, prompt: One line, accept: ["ref: refs/heads/main"], verify: "cat .git/HEAD"}
+  - {id: type, title: "Ask Git for the type of the object that `HEAD` points to", type: simulated_state, condition: "said(/^git cat-file -t /, /^commit/)"}
+  - {id: tree, title: "Print the content of that commit. What are the first 7 characters of its tree?", type: answer_submitted, prompt: Hash, accept: ["1c70601", "/^1c70601[0-9a-f]*$/"], verify: "git rev-parse --short=7 'HEAD^{tree}'"}
+  - {id: blob, title: "Go down to the file: print the content of `berths.csv` from its blob, with `git cat-file` and its hash", type: simulated_state, condition: "said(/^git cat-file (-p|blob) [0-9a-f]{4,40}$/, /3,Kestrel/)"}
+  - {id: same, title: "Two different files in this version have the same blob. Which one is it, besides `README.md`?", type: answer_submitted, prompt: Path, accept: [tools/README.md], verify: "git ls-tree -r HEAD | grep $(git rev-parse HEAD:README.md) | cut -f2 | tail -1"}
+  - {id: hash, title: "Calculate the name that a file with the text `harbour` and a line end would get. First 7 characters?", detail: "`echo harbour | git hash-object --stdin`", type: answer_submitted, prompt: Hash, accept: ["d454713", "/^d454713/"], verify: "echo harbour | git hash-object --stdin | cut -c1-7"}
+  - {id: write, title: "Put this text into the repository as an object, without a file and without `git add`", type: simulated_state, condition: "objectsLike(/home/learner/berth-board, /^harbour\\n$/)"}
+  - {id: byhand, title: "Make a commit without `git commit`: stage a new file `hello.txt`, write a tree, make a commit from it with `HEAD` as the parent, and move `main` to it", type: simulated_state, condition: "git-write-tree && git-commit-tree && intree(/home/learner/berth-board, main, hello.txt) && onbranch(/home/learner/berth-board, main) && nothingnew(/home/learner/berth-board)"}
+  - {id: lost, title: "The branch `tide-clock` is deleted, and the reflog does not know it. Which command lists commits that nothing points to?", type: simulated_state, condition: "said(/^git fsck/, /(dangling|unreachable) commit/)"}
+  - {id: back, title: "Bring the work back: make a branch `tide-clock` at the lost commit Finish the tide clock", type: simulated_state, condition: "branch(/home/learner/berth-board, tide-clock) && msgLike(/home/learner/berth-board, tide-clock, /^Finish the tide clock/)"}
+  - {id: leak, title: "Read `~/mail-from-customer.txt`. In `/srv/www/shop`, `config.php` looks clean. Which password can the customer read in the history?", type: answer_submitted, prompt: Password, accept: [lobster-pot-17], verify: "cd /srv/www/shop; git log -p | grep -o 'lobster-pot-17' | head -1"}
+  - {id: close, title: "Close the hole in two ways: move the folder `.git` out of `/srv/www/shop`, for example to `~/shop.git`, and add a rule to `~/shop.conf` that refuses everything starting with `/.git`", type: simulated_state, condition: "gone(/srv/www/shop/.git) && exists(/srv/www/shop/index.html) && has(/home/learner/shop.conf, /location\\s+(~\\*?\\s+|\\^~\\s+)?\\S*\\.git\\S*\\s*\\{[^}]*(deny\\s+all|return\\s+(403|404))/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does a blob contain?", options: [Name and content of a file, "Only the content of a file", The difference to the old version, A list of files], correct: 1, explanation: "The name is in the tree. That is why two files with the same content need only one blob, and why a renamed file costs nothing."}
+  - {id: q2, prompt: "Why can nobody change an old commit without being noticed?", options: ["Because it is encrypted with the key of the person who made it", "Because its hash and all later hashes would change", "Because the server forbids it", "Because the file is read-only"], correct: 1, explanation: "The newest hash stands for the whole history before it. Whoever knows the right hash can check everything."}
+  - {id: q3, prompt: "Where is the branch `main` stored?", options: ["In a small file with one hash, below `.git`", "In a database on the server of the hosting site", "In every commit, next to the author", "In your home folder"], correct: 0, explanation: "41 characters. Making a branch means writing this small file."}
+  - {id: q4, prompt: "A website answers a request for `/.git/HEAD` with a text that starts with ref:. What does that mean?", options: ["The site uses Git to check the passwords of its visitors", "The source code can probably be downloaded", "The site uses HTTPS", "Somebody is working on the site right now"], correct: 1, explanation: "The layout of the folder is always the same, so a program can fetch all objects one after the other. Scanners ask every website for this file, day and night. Test that only on sites that you may test."}
+  - {id: q5, prompt: "How long does Git keep a commit that nothing points to?", options: ["Not at all, Git deletes it at once, together with the branch", "By default at least two weeks, until `gc` cleans up", "For ever, even after `git gc --prune=now`", "One hour"], correct: 1, explanation: "While the reflog still knows it, it stays even longer: 30 days for unreachable entries. `git gc --prune=now` removes it at once."}

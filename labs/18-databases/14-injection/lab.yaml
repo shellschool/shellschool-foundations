@@ -1,0 +1,46 @@
+schema_version: 1
+id: 14-injection
+title: SQL injection and its cure
+summary: Watch how a quote in a search field becomes a command, seen from the side of the database. Then repair the shop so that data stays data, and make sure that even a mistake does little harm.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [sql, injection, parameterised-queries, web]
+objectives: [Explain why SQL injection works, Recognise it in code and in the log, Repair code with parameters, Limit the damage with few rights]
+standards: {mitre_attack: [T1190], nist: [SP 800-53 SI-10], cwe: [CWE-89, CWE-250], owasp: ["A03:2021"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sql]
+  world: {host: db01, ip: 10.20.4.30, admin: true}
+  apps: [shopfront, terminal, tablewright, editor, guide]
+  open: [shopfront]
+  banner: false
+  notify: {title: "The search breaks on chocolate", body: "From the shop team: when a customer searches for captain's chocolate, the page shows an error. Please have a look. This is our own test shop, and you have our written permission to try everything on it.", icon: report}
+  shop: true
+  sql:
+    db: harbour
+    sets: [core, shop]
+    roles: ["CREATE ROLE shopapp LOGIN PASSWORD 'shop'"]
+    admin: "GRANT ALL ON products, accounts TO shopapp"
+    conf: {log_statement: "all"}
+checks:
+  - {id: use, title: "Search the shop for `mug`, and look at the statement on the right", type: simulated_state, condition: "shop.search == mug"}
+  - {id: crash, title: "Search for `captain's`. The database reports a syntax error at or near which letter?", type: answer_submitted, prompt: One letter, accept: [s, "\"s\"", "'s'"]}
+  - {id: hide, title: "The shop has products that are not for sale. Make the search show **all** products", type: simulated_state, condition: "shop.hidden"}
+  - {id: admin, title: "Sign in as `shopadmin` without knowing the password", type: simulated_state, condition: "shop.admin"}
+  - {id: mails, title: "Make the search list the email addresses from the table `accounts`", type: simulated_state, condition: "shop.mails"}
+  - {id: log, title: "Find that last statement in the server log. Which word joined the second query to the first one?", type: answer_submitted, prompt: One word, accept: [UNION, UNION ALL]}
+  - {id: prep, title: "In psql: prepare a statement `find` with one parameter that searches the names of the products, and execute it with `%captain's%`", type: simulated_state, condition: "ranLike(/prepare\\s+find\\b[^]*\\$1/i) && ranLike(/execute\\s+find\\s*\\(\\s*'%captain''s%'\\s*\\)/i)"}
+  - {id: fix1, title: "Repair `search` in `/srv/shop/queries.py`: the text of the visitor must travel separately from the statement", type: simulated_state, condition: "shop(search)"}
+  - {id: fix2, title: "Repair `product`. A number has no quotes, and is as dangerous as a text", type: simulated_state, condition: "shop(product)"}
+  - {id: fix3, title: "Repair `login` as well", type: simulated_state, condition: "shop(login)"}
+  - {id: again, title: "Try your own trick once more on the sign-in page. It must fail now", type: simulated_state, condition: "shop.blocked == login"}
+  - {id: least, title: "The second net: the shop only reads. Take every other right on `products` and `accounts` away from `shopapp`", type: simulated_state, condition: "sql(SELECT has_table_privilege('shopapp', 'products', 'SELECT') AND has_table_privilege('shopapp', 'accounts', 'SELECT') AND NOT has_table_privilege('shopapp', 'products', 'INSERT,UPDATE,DELETE,TRUNCATE') AND NOT has_table_privilege('shopapp', 'accounts', 'INSERT,UPDATE,DELETE,TRUNCATE'))"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the real cause of SQL injection?", options: ["Weak passwords for the role that the program uses", "Text from outside becomes a part of the statement", "A version of the database that is no longer supported"], correct: 1, explanation: "The database does exactly what the statement says. The program has built the wrong statement."}
+  - {id: q2, prompt: "Which cure solves the problem at its root?", options: ["Remove words such as UNION and SELECT from every input", "Show the visitor no error messages of the database", "Send the statement and the values separately"], correct: 2, explanation: "Lists of forbidden words can be tricked, and they break honest input. With parameters, a value can never become a command."}
+  - {id: q3, prompt: "Where can you NOT use a parameter?", options: ["For a text with a quote in it", "For a number without quotes", "For the name of a column"], correct: 2, explanation: "A parameter is always a value. For names of columns, compare the wish of the visitor with a fixed list of allowed names."}
+  - {id: q4, prompt: "The shop shows only 'Something went wrong' now. Is the hole closed?", options: ["Yes. Without the message, nobody can find the hole", "No. The statement is still built from the input"], correct: 1, explanation: "This is called blind injection: the attacker asks yes or no questions, and watches how the page or its speed changes."}
+  - {id: q5, prompt: "Is it fine to try a single quote in the search field of any website?", options: ["Yes, because a quote is only one single character", "Only with the written permission of the owner", "Yes, if you tell the owner about it afterwards"], correct: 1, explanation: "In many countries, even a test without permission is a crime. Use your own systems, practice labs like this one, or official bug bounty programmes, within their rules."}

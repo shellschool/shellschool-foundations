@@ -1,0 +1,21 @@
+- id: py-nullisland
+  title: "The busiest place that does not exist"
+  story: "When a program has no position, it often writes 0 and 0. On the map, that is a point in the Atlantic, south of Ghana. So photos, parcels and stolen phones pile up there. People who make maps call it Null Island, and drew a flag for it. In reality, there is only a buoy."
+  clue: "Let `json.loads` read the word that JSON uses for nothing."
+  when: "replLike(/loads\\(.*\\bnull\\b/) || tried(/loads\\(.*\\bnull\\b/)"
+  try: ["python3 -c 'import json; print(json.loads(\"[null, null]\"))'"]
+  link: ["Null Island", "https://en.wikipedia.org/wiki/Null_Island"]
+- id: py-vancouver
+  title: "The stock exchange that lost its small change"
+  story: "In 1982 the stock exchange of Vancouver began a new index at 1000 points. After every trade, the computer cut the last digits off and did not round. Prices went up, but the index sank to 524 in 22 months. When somebody calculated it again, it jumped to 1098 over a weekend."
+  clue: "Cut a number with `int()`, for example 3.99, and compare with `round()`."
+  when: "replLike(/\\bint\\(\\s*-?\\d*\\.\\d+/) || tried(/\\bint\\(\\s*-?\\d*\\.\\d+/)"
+  try: ["python3 -c 'print(int(3.99), round(3.99))'"]
+  link: ["Vancouver Stock Exchange", "https://en.wikipedia.org/wiki/Vancouver_Stock_Exchange"]
+- id: py-friday
+  title: "The missing Friday"
+  story: "The islands of Samoa went to bed on Thursday, 29 December 2011, and woke up on Saturday. They had moved to the other side of the date line, to have the same weekend as their neighbours. Whoever writes a program that adds one day should think of 30 December 2011 in Samoa."
+  clue: "Which weekday was 30 December 2011? Ask `datetime`."
+  when: "replLike(/2011, *12, *(29|30|31)|2011-12-(29|30|31)/) || tried(/2011, *12, *(29|30|31)|2011-12-(29|30|31)/)"
+  try: ["python3 -c 'from datetime import date; print(date(2011, 12, 30).strftime(\"%A\"))'"]
+  link: ["Time in Samoa", "https://en.wikipedia.org/wiki/Time_in_Samoa"]

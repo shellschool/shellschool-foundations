@@ -1,0 +1,6 @@
+// One way to sign and check, for every kind of key.
+import { HASHES } from './hash.js'; import * as R from './rsa.js'; import { ecdsaSign, ecdsaVerify, edSign, edVerify } from './ec.js'; import { ecSig, rdEcSig } from './asn1.js'; import { CryptoError } from './aes.js';
+export function sign(k, h, msg, o = {}) { if (k.type === 'ed25519') return edSign(k.d, msg, k.pub); if (k.type === 'x25519') throw new CryptoError('operation not supported for this keytype', 'TYPE'); return signDigest(k, h, HASHES[h].fn(msg), o); }
+export function signDigest(k, h, d, o = {}) { if (k.type === 'rsa') return R.signDigest(k, h, d, o); if (k.type === 'ec') return ecSig(ecdsaSign(k.curve, k.d, d, { h: h ?? 'sha256', ...o })); throw new CryptoError('operation not supported for this keytype', 'TYPE'); }
+export function check(k, h, msg, sig, o = {}) { if (k.type === 'ed25519') return edVerify(k.pub, msg, sig); return checkDigest(k, h, HASHES[h].fn(msg), sig, o); }
+export function checkDigest(k, h, d, sig, o = {}) { if (k.type === 'rsa') return R.verifyDigest(k, h, d, sig, o); if (k.type === 'ec') { let s; try { s = rdEcSig(sig); } catch { return false; } return ecdsaVerify(k.curve, k.Q, d, s); } return false; }

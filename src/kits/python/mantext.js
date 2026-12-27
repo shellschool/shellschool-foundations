@@ -1,0 +1,6 @@
+export default String.raw`
+#Shell and scripting
+python3|run a Python program, or start the prompt|python3 [option]... [-c command | -m module | file | -] [arg]...|-c~run the text that follows as a program;-m~run a module as a program, for example json.tool or unittest;-i~stay in the prompt after the program;-V~show the version;-q~start the prompt without the first lines;-B~do not write __pycache__;-W~control warnings|python3 hello.py~Run a program;python3~Start the prompt. Leave it with exit() or Ctrl+D;python3 -c 'print(2 ** 10)'~Run one line;python3 -m unittest -v~Run the tests in this folder;python3 -m json.tool data.json~Show a JSON file neatly
+pip3|install Python packages|pip3 command [option]... [package]...|install~get packages from the package index;list~show what is installed;freeze~the same, for a requirements file;show~details of one package;uninstall~remove a package;-r~install everything that a requirements file names|python3 -m venv .venv~First make an environment;source .venv/bin/activate~Use it;pip3 install requests~Install a package into it;pip3 list~What is there?
+check|run the tests of this lab on your programs|check [file]...||check~Test every program that exists;check hello.py~Test one program
+`;

@@ -1,6 +1,6 @@
 # Case file: break-in on WS-12
 
-This morning, Mira opened an invoice. Find out what happened after that click, stop it, clean up, and write the report.
+This morning, Mary opened an invoice. Find out what happened after that click, stop it, clean up, and write the report.
 
 [Open the lab](https://shellschool.net/foundations/#/m/04-windows-101/14-break-in) | [All write-ups](../README.md)
 
@@ -58,7 +58,7 @@ One more step back. The parent of PowerShell is not a person but a text program.
 Now you are at the beginning. Windows has marked the document with its origin, in the stream `Zone.Identifier`.
 
 - `Get-Content` with `-Stream Zone.Identifier`.
-- `Get-Content C:\Users\mira\Downloads\invoice-7731.docm -Stream Zone.Identifier`
+- `Get-Content C:\Users\mary\Downloads\invoice-7731.docm -Stream Zone.Identifier`
 
 **Answer:** `invoices.example`
 
@@ -66,7 +66,7 @@ Now you are at the beginning. Windows has marked the document with its origin, i
 
 ### 7. The attacker made an account, to be able to come back. What is it called?
 
-The attacker worked with Mira's rights for more than an hour. A new account with administrator rights is a comfortable way back, even when the malware is gone.
+The attacker worked with Mary's rights for more than an hour. A new account with administrator rights is a comfortable way back, even when the malware is gone.
 
 - Event 4720 means that an account was created. Or compare the list of accounts with what you know.
 - `Get-LocalGroupMember Administrators`, or `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720} | Format-List`
@@ -103,9 +103,9 @@ A program that dies and comes back has a helper. This one is a **scheduled task*
 Disable-ScheduledTask "Tide Sync Helper"
 ```
 
-### 11. And it starts with Mira's sign-in. Remove this entry as well
+### 11. And it starts with Mary's sign-in. Remove this entry as well
 
-The second way back is in the registry, in Mira's **Run** key. Remove the value of the attacker and leave the mail program alone.
+The second way back is in the registry, in Mary's **Run** key. Remove the value of the attacker and leave the mail program alone.
 
 ```
 Remove-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run WinHost

@@ -18,7 +18,7 @@ A **service** works in the background, without a window. The **Print Spooler** c
 
 ### 2. Try to restart it in your normal window, and read the error
 
-Everybody may look at services, but only administrators may change them. Mira is an administrator, and still her normal window is not allowed to. Windows gives the full rights only to a window that asked for them.
+Everybody may look at services, but only administrators may change them. Mary is an administrator, and still her normal window is not allowed to. Windows gives the full rights only to a window that asked for them.
 
 ```
 [powershell] Restart-Service Spooler

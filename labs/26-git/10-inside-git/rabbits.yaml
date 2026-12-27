@@ -1,0 +1,21 @@
+- id: git-dotgit
+  title: "The other .GIT"
+  story: "Git never lets a repository contain a folder called .git, for good reasons. But for a Mac and for Windows, .GIT is the same name. In 2014, somebody noticed that a malicious repository could use this to replace your configuration, and run commands when you cloned it. Update your tools."
+  clue: "Make a folder whose name is almost `.git`, but in capital letters."
+  when: "typed(/^mkdir .*[.]G(IT|it)( |$)/)"
+  try: ["mkdir .GIT"]
+  link: ["The announcement of 2014", "https://github.blog/2014-12-18-vulnerability-announced-update-your-git-clients/"]
+- id: git-emptytree
+  title: "The most famous hash"
+  story: "One hash is the same in every repository on earth: 4b825dc642cb6eb9a060e54bf8d69288fbee4904. It is the tree of an empty folder, a fingerprint of nothing. Git knows it by heart, even if it was never stored. People use it to compare a commit with the void."
+  clue: "Which hash does a tree get that has nothing in it? Calculate it, or ask Git to show it."
+  when: "tried(/4b825dc|hash-object.*-t tree|mktree/)"
+  try: ["git hash-object -t tree /dev/null"]
+  link: ["Where the empty tree comes from", "https://floatingoctothorpe.uk/2017/empty-trees-in-git.html"]
+- id: git-porcelain
+  title: "Pipes and porcelain"
+  story: "Linus Torvalds first wrote only the low commands and called them plumbing: pipes that you should not see. Others were meant to build the nice part on top, the porcelain. In a bathroom, that is the part you sit on. The option --porcelain, however, prints text for programs."
+  clue: "Ask for the status in the form that is made for scripts."
+  when: "typed(/^git .*--porcelain/)"
+  try: ["git status --porcelain"]
+  link: ["Plumbing and porcelain in Pro Git", "https://git-scm.com/book/en/v2/Git-Internals-Plumbing-and-Porcelain"]

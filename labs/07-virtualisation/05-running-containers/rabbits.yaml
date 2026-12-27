@@ -1,0 +1,21 @@
+- id: wozniak
+  title: "Steve Wozniak is not boring"
+  story: "A container without a name gets one from Docker: an adjective and a scientist, like brave_turing. One pair can never appear. The source code says: if the name is boring_wozniak, try again, because Steve Wozniak is not boring."
+  clue: "Give a container the one name that Docker itself refuses to give."
+  when: "box(boring_wozniak) || tried(/boring_wozniak/)"
+  try: ["docker run --name boring_wozniak alpine:3.20 true"]
+  link: ["Read the source code", "https://github.com/moby/moby/blob/v28.0.0/pkg/namesgenerator/names-generator.go"]
+- id: moby
+  title: "The whale has a name"
+  story: "Docker's whale is called Moby Dock. The logo came out of a design contest in 2013, where people voted for the whale with containers on its back. The open source project behind Docker is called Moby to this day."
+  clue: "Ask for the big white whale: `docker run moby`, or give a container that name."
+  when: "tried(/\\bmoby\\b/i)"
+  try: ["docker run --name moby alpine:3.20 true"]
+  link: ["The Moby Project", "https://mobyproject.org/"]
+- id: zombie
+  title: "Who buries the dead?"
+  story: "When a process ends, its parent must collect the exit code. If nobody does, a zombie stays in the list. On a normal system process 1 cleans up after orphans. In a container, process 1 is your program, and it never learned that. For this, docker has the option `--init`."
+  clue: "Give a container a proper process 1: use the option `--init`."
+  when: "typed(/docker (container )?(run|create) .*--init\\b/)"
+  try: ["docker run --rm --init alpine:3.20 true"]
+  link: ["Tini, the smallest init", "https://github.com/krallin/tini"]

@@ -1,0 +1,48 @@
+schema_version: 1
+id: 03-vm-networks
+title: Virtual cables
+summary: NAT, bridged, host-only and internal networks. Decide who can reach a virtual machine, and prove it with ping and curl.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [virtual network, nat, bridge, port forwarding, isolation, mac address]
+objectives: [Tell the network modes apart, Open one port of a machine behind NAT, Build a network that only two machines share, Find two cards with the same address, Isolate a suspicious machine]
+standards: {mitre_attack: [T1046, T1021], nist: [SP 800-125B], cis: [Control 12]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [vmm]
+  world: {host: bench01, ip: 10.20.4.90}
+  apps: [slipway, vmwin, terminal, guide]
+  open: [terminal, slipway]
+  banner: false
+  notify: {title: "A shop in two parts", body: "From Martin: the new web shop runs in two machines, shop-web and shop-db. Please connect them so that only shop-web can talk to the database. And nobody has checked the kiosk for a year.", icon: report}
+  vmm:
+    hw: {threads: 8, mem: 16384, own: 3072, disk: 200}
+    machines:
+      - {name: shop-web, os: ubuntu, cpu: 2, mem: 1024, disk: 20, mode: nat, nic2: {mode: none}, state: running, note: "Web shop, port 80", web: "<h1>Harbourline shop</h1>\n<p>Ropes, lamps and charts. Code word for the test: lighthouse</p>\n"}
+      - {name: shop-db, os: ubuntu, cpu: 1, mem: 1024, disk: 30, mode: nat, state: running, note: "Database of the shop"}
+      - {name: kiosk, os: ubuntu, cpu: 1, mem: 1024, disk: 15, mode: bridged, state: running, note: "Screen in the lobby"}
+      - {name: tug-1, os: alpine, cpu: 1, mem: 512, disk: 4, mode: bridged, mac: "52:54:00:7a:11:0c", state: running, note: "Radio logger"}
+      - {name: tug-2, os: alpine, cpu: 1, mem: 512, disk: 4, mode: bridged, mac: "52:54:00:7a:11:0c", state: running, note: "Copy of tug-1, made in a hurry"}
+checks:
+  - {id: addr, title: "Open the window of `shop-web`, and run `ip -br a`. Which address does the first card have?", type: answer_submitted, prompt: Address, accept: [10.0.2.15, 10.0.2.15/24], verify: "slipway guestproperty get shop-web /Slipway/GuestInfo/Net/0/V4/IP | cut -d' ' -f2"}
+  - {id: map, title: "In Slipway, open Tools, and choose `shop-web` under Reachable from", detail: "`shop-db` has the same address as `shop-web`. Can they reach each other?", type: simulated_state, condition: "sw.tested == shop-web"}
+  - {id: office, title: "Prove from inside `shop-web` that NAT does not protect the office: ping `web01`", type: simulated_state, condition: "ping-ok == \"shop-web web01\""}
+  - {id: forward, title: "bench01 cannot reach the shop. Forward port 8080 of bench01 to port 80 of `shop-web`", type: simulated_state, condition: "forwards(shop-web, 8080, 80)"}
+  - {id: word, title: "Now read the page of the shop from bench01. What is the code word?", type: answer_submitted, prompt: One word, accept: [lighthouse], verify: ["slipway controlvm shop-web natpf1 web,tcp,,8080,,80", "curl -s http://localhost:8080 | grep -o 'lighthouse'"]}
+  - {id: kiosk, title: "`kiosk` uses a bridged adapter. Which address of the office network did it get?", type: answer_submitted, prompt: Address, accept: [10.20.4.151, 10.20.4.151/24], verify: "slipway guestproperty get kiosk /Slipway/GuestInfo/Net/0/V4/IP | cut -d' ' -f2"}
+  - {id: hostonly, title: "Only bench01 needs the kiosk. Attach it to the host-only adapter, and ping its new address from bench01", type: simulated_state, condition: "vmis(kiosk, nics.0.mode, hostonly) && ping-ok ~ /^host (192\\.168\\.56\\.1\\d\\d)$/"}
+  - {id: private, title: "Connect `shop-db` and the second card of `shop-web` with an internal network called `shop-net`", detail: "After that, only `shop-web` may reach `shop-db`. `shop-web` keeps its first card as it is.", type: simulated_state, condition: "canreach(shop-web, shop-db) && cannotreach(shop-db, internet) && cannotreach(shop-db, office) && vmis(shop-db, nics.0.net, shop-net) && forwards(shop-web, 8080, 80)"}
+  - {id: talk, title: "From inside `shop-web`, ping the new address of `shop-db`", type: simulated_state, condition: "ping-ok ~ /^shop-web 192\\.168\\.77\\./ && canreach(shop-web, shop-db)"}
+  - {id: silent, title: "Inside `shop-db`, try `ping -c 1 10.20.4.20`. What does it answer?", type: answer_submitted, prompt: The message, accept: [network is unreachable, "connect: network is unreachable", "ping: connect: network is unreachable", "/network is unreachable/"]}
+  - {id: loss, title: "`tug-1` and `tug-2` have trouble. Run `ping -c 4 10.20.4.152` on bench01. How many percent of the packets are lost?", type: answer_submitted, prompt: Percent, accept: ["50", "50%", 50 percent], verify: "ping -c 4 10.20.4.152 | grep -o '[0-9]*%' | tr -d %"}
+  - {id: mac, title: "Both have the same MAC address. Give `tug-2` a new one", detail: "The machine has to be off for that.", type: simulated_state, condition: "vm(tug-2) && !vmis(tug-2, nics.0.mac, 52:54:00:7a:11:0c) && vmis(tug-1, nics.0.mac, 52:54:00:7a:11:0c)"}
+  - {id: cable, title: "The kiosk shows strange advertisements. Cut it off at once, but leave it running", type: simulated_state, condition: "vmup(kiosk) && (vmis(kiosk, nics.0.cable, false) || vmis(kiosk, nics.0.mode, none))"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A machine is behind NAT. Which connection works without further settings?", options: ["From the office to the machine", "From the machine to the internet", "From another NAT machine to this one", "None, NAT blocks everything in both directions"], correct: 1, explanation: "NAT lets the guest call out. To let somebody in, you forward a port."}
+  - {id: q2, prompt: "Which mode puts a machine into the office network like a real computer?", options: ["NAT", "Host-only", "Internal", "Bridged"], correct: 3, explanation: "It gets an own address there. So it also needs the same care as a real computer: updates, a firewall, a name in the inventory."}
+  - {id: q3, prompt: "You want to analyse malware. Why is NAT a bad choice?", options: ["It is too slow for the analysis", "The machine can still reach the office", "NAT changes the files of the sample", "The host loses its own connection"], correct: 1, explanation: "NAT hides the machine from the outside. It does not stop the machine from calling out."}
+  - {id: q4, prompt: "Two machines have the same MAC address in one network. What do you see?", options: ["Connections that break again and again", "A clear error message on both machines", "Both work, and the network gets faster", "Nothing, the switch gives one of them a new address"], correct: 0, explanation: "The switch sends the packets now to one, now to the other. It is one of the hardest faults to find, and it often begins with a clone."}
+  - {id: q5, prompt: "A machine behaves strangely. Why is pulling its virtual cable better than powering it off?", options: ["It is faster than waiting for the shutdown", "The traces in its memory are not lost", "It repairs the network card of the machine", "The attacker does not notice that anything happened"], correct: 1, explanation: "Running programs and connections live in memory. Cut the network first, then take a snapshot with memory, and then investigate."}

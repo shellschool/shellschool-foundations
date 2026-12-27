@@ -70,9 +70,9 @@ Since the change, all devices need the new password. Begin with your own laptop.
 
 - `nmcli dev wifi connect Harbourline-Staff password violet-tractor-seven-moons`, with the password that you have chosen.
 
-### 9. Marcus is still connected to the stranger. Connect `lap3` with the new password
+### 9. Martin is still connected to the stranger. Connect `lap3` with the new password
 
-For Marcus "nothing has changed", and exactly that is suspicious. His laptop knows the old password, and only the stranger still accepts it. That is why he is connected and the intranet does not open. Everything that he types there, somebody could read.
+For Martin "nothing has changed", and exactly that is suspicious. His laptop knows the old password, and only the stranger still accepts it. That is why he is connected and the intranet does not open. Everything that he types there, somebody could read.
 
 - On lap3: `nmcli dev wifi connect Harbourline-Staff password violet-tractor-seven-moons`
 

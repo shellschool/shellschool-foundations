@@ -1,0 +1,21 @@
+- id: few-keys
+  title: "32,767 keys for everybody"
+  story: "In 2006, somebody tidied up a warning in the OpenSSL of Debian, and removed two lines. After that, nearly all randomness was gone. For two years, every new key was one of only 32,767. In 2008 it was noticed, and the internet changed its keys in one week."
+  clue: "How many keys were possible on a famous Linux system from 2006 to 2008? Calculate 2 to the power of 15, minus 1."
+  when: "tried(/2 *\\*\\* *15|\\b32767\\b/)"
+  try: ["echo $((2**15-1))"]
+  link: ["The Debian key disaster", "https://research.swtch.com/openssl"]
+- id: venona
+  title: "The pads that were printed twice"
+  story: "One-time pads cannot be broken. But during the war in 1942, a Soviet factory was in a hurry and printed 35,000 pages of its pads twice. American codebreakers noticed. They worked on it for 37 years, in secret, and read parts of about 3000 messages."
+  clue: "XOR the first message with itself in the Galley, or try the same in the shell: any number ^ the same number."
+  when: "tried(/\\$\\(\\( *(0x)?(\\w+) *\\^ *(0x)?\\2 *\\)\\)/)"
+  try: ["echo $((77 ^ 77))"]
+  link: ["The Venona project", "https://en.wikipedia.org/wiki/Venona_project"]
+- id: crypto-ag
+  title: "The best customers of the wrong shop"
+  story: "For decades, more than 120 countries bought their cipher machines from a respected Swiss company. In 2020, reporters showed who had owned it in secret since 1970: the CIA and the German secret service. They had built the machines so that they could read along."
+  clue: "Would you trust a machine if you do not know who built it? Look for the word `swiss` in the review."
+  when: "tried(/swiss|switzerland/i)"
+  try: ["grep -ri swiss ."]
+  link: ["Crypto AG", "https://en.wikipedia.org/wiki/Crypto_AG"]

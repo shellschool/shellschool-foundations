@@ -1,0 +1,21 @@
+- id: git-fivefigures
+  title: "Five minutes"
+  story: "Researchers put cloud keys into public repositories on purpose, as bait. Within about five minutes, the first bots had found them and started big computers to mine cryptocurrency. The people behind it had probably been doing this for two years or more."
+  clue: "Make a new key at Gantry Cloud. Do not commit it."
+  when: "gantry-created"
+  try: ["gantryctl keys create bait"]
+  link: ["EleKtra-Leak, by Unit 42", "https://unit42.paloaltonetworks.com/malicious-operations-of-exposed-iam-keys-cryptojacking/"]
+- id: git-toyota
+  title: "Five years on the table"
+  story: "In 2022, Toyota found that a part of the source code of its T-Connect app had been public for nearly five years, with a key for a data server in it. A contractor had published it by mistake in 2017. The addresses of 296,019 customers could have been read with it."
+  clue: "Search the history for the word password, although you know that it is not there."
+  when: "typed(/^git (log|grep).*passw/i)"
+  try: ["git grep -i password"]
+  link: ["How it was reported", "https://www.bleepingcomputer.com/news/security/toyota-discloses-data-leak-after-access-key-exposed-on-github/"]
+- id: git-bfg
+  title: "The big gun"
+  story: "Before filter-repo, there was a tool with a wonderful name: the BFG Repo-Cleaner, after an oversized weapon in the game Doom. It could do less than Git's own filter-branch, but was up to 720 times faster. You start it with one option and a list of words to remove."
+  clue: "Try the old command that Git brings along for this job. Its name ends in branch."
+  when: "tried(/^git filter-branch/)"
+  try: ["git filter-branch"]
+  link: ["BFG Repo-Cleaner", "https://rtyley.github.io/bfg-repo-cleaner/"]

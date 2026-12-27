@@ -25,7 +25,7 @@ Windows PowerShell loads no scripts until somebody allows it. Which setting appl
 powershell -ExecutionPolicy Bypass -File .\Scripts\Get-DiskReport.ps1
 ```
 
-### 3. Now allow local scripts properly, for Mira's account only: `RemoteSigned` in the scope `CurrentUser`
+### 3. Now allow local scripts properly, for Mary's account only: `RemoteSigned` in the scope `CurrentUser`
 
 `RemoteSigned` for `CurrentUser` is the usual choice on a work laptop: your own scripts run, scripts with the mark of the web need a signature or `Unblock-File`. It needs no administrator, and it changes nothing for other accounts.
 
@@ -52,7 +52,7 @@ Get-DiskReport.ps1
 A `param()` block turns fixed values into parameters, with a type and, if you like, a default. It must come first in the script, after the comments only. Then the same file serves every drive and every limit.
 
 ```
-$f = 'C:\Users\mira\Scripts\Get-DiskReport.ps1'
+$f = 'C:\Users\mary\Scripts\Get-DiskReport.ps1'
 (Get-Content $f) -replace '^\$Drive = .*', 'param([string]$Drive,' -replace '^\$WarnPercent = 80', '    [int]$WarnPercent = 80)' | Set-Content $f
 .\Get-DiskReport.ps1 -Drive C -WarnPercent 50
 ```
@@ -80,7 +80,7 @@ A default is what the script uses when the caller says nothing. An empty `$Drive
 A mandatory parameter is never empty by accident: when it is missing, PowerShell stops and asks for it. A script that runs where nobody can answer then fails, instead of greeting nobody.
 
 ```
-Set-Content C:\Users\mira\Scripts\Hello.ps1 @'
+Set-Content C:\Users\mary\Scripts\Hello.ps1 @'
 param(
     [Parameter(Mandatory)]
     [string]$Name
@@ -95,7 +95,7 @@ param(
 A `[switch]` is a parameter without a value: present means `$true`, absent means `$false`. Inside the script you test it with `if`.
 
 ```
-Set-Content C:\Users\mira\Scripts\Hello.ps1 @'
+Set-Content C:\Users\mary\Scripts\Hello.ps1 @'
 param(
     [Parameter(Mandatory)]
     [string]$Name,
@@ -115,7 +115,7 @@ Write-Output $text
 `exit 2` ends the script at once and hands the number to whoever started it. Check the input first, say what is wrong with `Write-Warning`, then exit.
 
 ```
-Set-Content C:\Users\mira\Scripts\Test-Berth.ps1 @'
+Set-Content C:\Users\mary\Scripts\Test-Berth.ps1 @'
 param([int]$Berth)
 if ($Berth -lt 1 -or $Berth -gt 4) {
     Write-Warning "There is no berth $Berth. Use 1 to 4."
@@ -141,12 +141,12 @@ $LASTEXITCODE
 Run normally, a script gets its own scope, and its variables are gone when it ends. With a dot and a space in front, it runs in your scope, and everything it sets stays.
 
 ```
-. C:\Users\mira\Scripts\Harbour.ps1
+. C:\Users\mary\Scripts\Harbour.ps1
 ```
 
 ## Output that can be used
 
-### 13. `Show-Tides.ps1` lies in `C:\Users\mira\Port Tools`, a folder with a space in its name. Run it by its full path. When is high water in the evening?
+### 13. `Show-Tides.ps1` lies in `C:\Users\mary\Port Tools`, a folder with a space in its name. Run it by its full path. When is high water in the evening?
 
 In quotes, a path is only a string, and PowerShell prints it back. The call operator `&` says: run this. You need it for every path with a space, and for paths in variables.
 
@@ -160,7 +160,7 @@ In quotes, a path is only a string, and PowerShell prints it back. The call oper
 `>` saves the output of a script in a file. `Write-Host` writes past it, straight to the screen. Data must go to `Write-Output`; messages for the person at the screen may stay with `Write-Host`.
 
 ```
-$t = 'C:\Users\mira\Port Tools\Show-Tides.ps1'
+$t = 'C:\Users\mary\Port Tools\Show-Tides.ps1'
 (Get-Content $t) -replace "^Write-Host ('\d)", 'Write-Output $1' | Set-Content $t
-& $t > C:\Users\mira\Reports\tides.txt
+& $t > C:\Users\mary\Reports\tides.txt
 ```

@@ -1,0 +1,65 @@
+schema_version: 1
+id: 14-storage-and-access
+title: Buckets, users and policies
+summary: Store files in a bucket, share one of them for ten minutes, bring a deleted one back, and write the rules that say who may read what.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [cloud, object-storage, iam, policies, least-privilege, json]
+objectives: [Use a bucket from the console and the command line, Share a file without making it public, Publish only what is meant for the public, Read and write a policy in JSON, Give people and servers as few rights as possible]
+standards: {nist: [SP 800-162, SP 800-210], cwe: [CWE-732, CWE-284], mitre_attack: [T1530, T1078.004], cis: [Control 3, Control 6]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [cloud]
+  apps: [terminal, console, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Three wishes", body: "From Paige: please put the manifests of this week into the cloud. The customs office needs one of them, but only that one, and not for ever. And Lily starts today: she should read our documents, and nothing else. Oh, and somebody has deleted the contract for the north depot.", icon: report}
+  files:
+    - {path: /home/learner/manifests/aurora.csv, content: "ship,container,contents\nAurora,HBLU 204417,coffee\nAurora,HBLU 204418,bicycles\n"}
+    - {path: /home/learner/manifests/nordlys.csv, content: "ship,container,contents\nNordlys,HBLU 771203,frozen fish\n"}
+    - {path: /home/learner/manifests/skua.csv, content: "ship,container,contents\nSkua,HBLU 100391,machine parts\nSkua,HBLU 100392,paper\n"}
+  cloud:
+    users:
+      - {name: learner, policies: [AdministratorAccess], mfa: true, console: true, last: 0, keys: [{age: 12, used: 1}]}
+      - {name: martin, groups: [it], mfa: true, console: true, last: 1, keys: [{age: 50, used: 3}]}
+      - {name: paige, groups: [office], mfa: true, console: true, last: 1}
+    groups: [{name: it, policies: [AdministratorAccess]}, {name: office, policies: [StorageReadOnlyAccess]}]
+    sgs: [{name: web-sg, desc: Web servers, in: ["80 0.0.0.0/0"]}]
+    instances:
+      - {name: tide-web, type: s1.small, sgs: [web-sg], web: "<h1>Tides</h1>\n", age: 210, encrypted: true}
+    buckets:
+      - name: harbourline-docs
+        versioning: true
+        objects:
+          - {key: contracts/2026-north.txt, body: "Contract for the north depot, 2026 to 2029\nRent: 4,100 euros a month\n", age: 220}
+          - {key: contracts/2026-south.txt, body: "Contract for the south depot, 2026 to 2028\n", age: 190}
+          - {key: handbook/first-day.txt, body: "Welcome! Your desk is the one with the plant.\n", age: 90}
+      - name: harbourline-payroll
+        policy: {Version: "2024-05-01", Statement: [{Sid: OnlyPeopleOffice, Effect: Deny, Principal: "*", Action: "storage:GetObject", Resource: "srn:skerry:storage:::harbourline-payroll/*", Condition: {StringNotEquals: {"skerry:username": paige}}}]}
+        objects: [{key: 2026-11.csv, body: "name,amount\n(only for the people office)\n", age: 3}]
+      - name: harbourline-www
+        objects: [{key: public/index.html, body: "<h1>Harbourline</h1>\n<p>Small ships, on time.</p>\n", age: 12}, {key: public/prices.html, body: "<h1>Prices 2026</h1>\n", age: 12}, {key: drafts/prices-2027.html, body: "<h1>Prices 2027, secret until January</h1>\n", age: 2}]
+      - {name: harbourline-logs, objects: [{key: audit/2026-11-17.json.gz, size: 48211}]}
+    prepare: [{user: martin, service: storage, op: delete-object, args: {bucket: harbourline-docs, key: contracts/2026-north.txt}}]
+checks:
+  - {id: make, title: "Make a bucket `harbourline-manifests`", type: simulated_state, condition: "bucket(harbourline-manifests)"}
+  - {id: up, title: "Copy the whole folder `~/manifests` into it", type: simulated_state, condition: "objectLike(harbourline-manifests, aurora.csv, /coffee/) && object(harbourline-manifests, nordlys.csv) && object(harbourline-manifests, skua.csv)"}
+  - {id: anon, title: "Every object has an address on the web. Open the one of `aurora.csv` with `curl`, like a stranger without an account", type: simulated_state, condition: "cl-get == \"403 harbourline-manifests aurora.csv\""}
+  - {id: sign, title: "The customs office needs `aurora.csv` for ten minutes. Make a link for it, and test the link", type: simulated_state, condition: "presigned ~ /^harbourline-manifests\\/aurora\\.csv ([1-9]|[1-9]\\d|[1-5]\\d\\d|600)$/ && cl-signed == aurora.csv"}
+  - {id: ver, title: "Turn on versioning for `harbourline-manifests`, so that nobody can lose a file by mistake", type: simulated_state, condition: "bucketis(harbourline-manifests, versioning, Enabled)"}
+  - {id: rescue, title: "`harbourline-docs` had versioning already. Bring the deleted contract `contracts/2026-north.txt` back", type: simulated_state, condition: "objectLike(harbourline-docs, contracts/2026-north.txt, /4,100/)"}
+  - {id: www, title: "The bucket `harbourline-www` holds a small website. Make everything in `public/` readable for the whole world, but not the drafts", detail: "Two things are in the way: Block public access, and the missing policy.", type: simulated_state, condition: "anonymous(harbourline-www, public/index.html) && anonymous(harbourline-www, public/prices.html) && notanonymous(harbourline-www, drafts/prices-2027.html)"}
+  - {id: user, title: "Lily starts today. Make a user `lily`, and a group `crew` with her in it", type: simulated_state, condition: "cuser(lily) && ingroup(lily, crew)"}
+  - {id: policy, title: "Write a policy `ReadDocs`: list the bucket `harbourline-docs` and read its objects, nothing else. Attach it to the group `crew`", type: simulated_state, condition: "can(lily, storage:GetObject, srn:skerry:storage:::harbourline-docs/handbook/first-day.txt) && can(lily, storage:ListBucket, srn:skerry:storage:::harbourline-docs) && cannot(lily, storage:DeleteObject, srn:skerry:storage:::harbourline-docs/handbook/first-day.txt) && cannot(lily, storage:PutObject, srn:skerry:storage:::harbourline-docs/x) && cannot(lily, storage:GetObject, srn:skerry:storage:::harbourline-manifests/aurora.csv) && cannot(lily, compute:RunInstances)"}
+  - {id: sim, title: "Test it without Lily. Ask the cloud whether `lily` may do `storage:DeleteObject` on `harbourline-docs`. What is the `EvalDecision`?", type: answer_submitted, prompt: Decision, accept: [implicitdeny, implicit deny], verify: ["skerry identity create-user --user-name lily", "skerry identity simulate-principal-policy --user-name lily --action-names storage:DeleteObject --resource-srns 'srn:skerry:storage:::harbourline-docs/*' --query 'EvaluationResults[0].EvalDecision' --output text"]}
+  - {id: martin, title: "Martin is an administrator, and still he cannot read `2026-11.csv` in `harbourline-payroll`. A rule in the bucket policy forbids it. What is its `Sid`?", type: answer_submitted, prompt: Sid, accept: [onlypeopleoffice], verify: "skerry storage get-bucket-policy --bucket harbourline-payroll --query Policy --output text | grep -o '\"Sid\":\"[A-Za-z]*\"' | cut -d'\"' -f4"}
+  - {id: role, title: "The server `tide-web` should write into `harbourline-manifests`. Do not put a key on it. Make a role `tide-writer` that may only do `storage:PutObject` there, and give it to the server", type: simulated_state, condition: "serveris(tide-web, role, tide-writer) && rolecan(tide-writer, storage:PutObject, srn:skerry:storage:::harbourline-manifests/tides.csv) && rolecannot(tide-writer, storage:PutObject, srn:skerry:storage:::harbourline-docs/x) && rolecannot(tide-writer, storage:DeleteObject, srn:skerry:storage:::harbourline-manifests/aurora.csv)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "One policy allows something, and another one denies it. What counts?", options: ["The newer one", "The one that allows", "The one that denies", "The longer one"], correct: 2, explanation: "An explicit Deny always wins. That is why it is used for things that must never happen."}
+  - {id: q2, prompt: "No policy says anything about an action. Is it allowed?", options: ["No, it needs something that allows it", "Yes, until something forbids it", "Yes, but only for reading, not for changes", "Only for users with a second factor"], correct: 0, explanation: "This is called implicit deny. A new user can do nothing at all."}
+  - {id: q3, prompt: "A partner needs one file, once. What is the best way?", options: ["Make the bucket public for an hour", "Send them your access key", "Make the object public and hope", "A signed link that ends after a short time"], correct: 3, explanation: "The link works for one object, for the time that you choose. Whoever has the link can use it, so send it carefully."}
+  - {id: q4, prompt: "Why is a role on a server better than an access key in a file?", options: ["It is cheaper, because keys cost money", "Its keys are temporary, and are not stored", "It also works without the internet", "It has more rights than a user can get"], correct: 1, explanation: "A key in a file ends up in backups, images and Git. The keys of a role are valid for some hours only."}
+  - {id: q5, prompt: "In a bucket policy, `\"Principal\": \"*\"` with `\"Effect\": \"Allow\"` means:", options: ["Everybody, with or without an account", "All users of your account", "All administrators of the provider", "Nobody, because the name is missing"], correct: 0, explanation: "The star means everybody. For a public website that is right. For anything else, it is the beginning of a news story."}

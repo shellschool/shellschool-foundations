@@ -100,7 +100,7 @@ Accounts of people who left are a favourite way in. Your function compares each 
 - `Get-LocalUser` gives Enabled and LastLogon. `(Get-Date).AddDays(-$Days)` is the date to compare with.
 - `function Get-StaleAccount { param([int]$Days = 90) if ($Days -lt 1) { throw "Days must be 1 or more, not $Days" } Get-LocalUser | Where-Object { $_.Enabled -and $_.LastLogon -lt (Get-Date).AddDays(-$Days) } }`
 
-**Answer:** `marcus`
+**Answer:** `martin`
 
 ## Errors that do not surprise you
 

@@ -1,0 +1,21 @@
+- id: py-hashflood
+  title: "The shuffled dictionary"
+  story: "In December 2011, two researchers showed that a few kilobytes of clever form fields could keep a web server busy for minutes. They made all keys land in the same drawer of the dictionary. Since then Python mixes in a random number at every start, so hash() of a text is different each time."
+  clue: "Ask for the `hash()` of a word in two different runs of Python."
+  when: "tried(/python3 -c .*\\bhash\\(/) || replLike(/(^|[^.\\w])hash\\(/)"
+  try: ["python3 -c 'print(hash(\"harbour\"))'"]
+  link: ["PYTHONHASHSEED", "https://docs.python.org/3/using/cmdline.html#envvar-PYTHONHASHSEED"]
+- id: py-zero
+  title: "Why counting starts at zero"
+  story: "In 1982 Edsger Dijkstra wrote a note by hand about where a row should begin. His reason: 0 up to N, with N left out, gives nice numbers, and the length is one subtraction. He numbered the first page of the note 0, of course."
+  clue: "Count something with `enumerate()`, and look at the first number."
+  when: "replLike(/enumerate\\(/) || tried(/python3 -c .*enumerate\\(/)"
+  try: ["python3 -c 'print(list(enumerate([\"ssh\", \"http\"])))'"]
+  link: ["Dijkstra's note EWD831", "https://www.cs.utexas.edu/~EWD/transcriptions/EWD08xx/EWD831.html"]
+- id: py-timsort
+  title: "A sort named after a man"
+  story: "In 2002 Tim Peters wrote a new way to sort for Python. It looks for pieces that are in order already, because real data often is. It was so good that Java and Android took it too. It is called Timsort. In 2015 researchers who tried to prove it right found a small bug instead."
+  clue: "Sort something that is sorted already."
+  when: "replLike(/sorted\\(\\s*(range\\(|sorted\\()/) || tried(/sorted\\(\\s*(range\\(|sorted\\()/)"
+  try: ["python3 -c 'print(sorted(range(10)))'"]
+  link: ["Timsort", "https://en.wikipedia.org/wiki/Timsort"]

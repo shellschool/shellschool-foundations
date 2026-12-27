@@ -1,0 +1,8 @@
+# Rabbit holes that work anywhere in this module.
+- id: alice-bob
+  title: "Alice, Bob and the others"
+  story: "In 1978, the inventors of RSA called the two sides Alice and Bob, because A and B sounded dull. The cast has grown since then. Eve listens, Mallory changes messages, Trent is trusted, and Peggy proves things to Victor."
+  clue: "Say hello to the most famous couple of cryptography, both in one line."
+  when: "tried(/\\balice\\b.*\\bbob\\b/i)"
+  try: ["echo hello Alice and Bob"]
+  link: ["The whole cast", "https://en.wikipedia.org/wiki/Alice_and_Bob"]

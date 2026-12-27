@@ -1,0 +1,50 @@
+schema_version: 1
+id: 12-backups
+title: Backups and restore
+summary: Save a database, prove that the copy works, then lose data on purpose and bring it back. Find out which of last week's backups would have let you down.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [postgresql, pg_dump, pg_restore, backup]
+objectives: [Make a backup as text and as archive, Restore into a test database, Bring back a single table, Protect and test backup files, Let the computer do it every night]
+standards: {nist: [SP 800-53 CP-9, SP 800-53 CP-10, SP 800-34r1], cis: [Control 11]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sql]
+  world: {host: db01, ip: 10.20.4.30, admin: true}
+  apps: [terminal, tablewright, files, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Are you sure we have backups?", body: "Mary: the insurance wants to know when we last restored a backup. Not made one, restored one. Martin went very quiet.", icon: report}
+  sql:
+    db: harbour
+    sets: [core, staff, invoices]
+    me: CREATEDB
+    roles: ["CREATE ROLE shopapp LOGIN PASSWORD 'tide-and-timber'"]
+    run: "INSERT INTO invoices (shipment_id, amount, issued_on, due_on) VALUES (149, 388.43, '2026-11-17', '2026-12-17')"
+    dumps:
+      - {path: /var/backups/db/harbour-2026-11-14.dump, at: "2026-11-14T02:30:04Z", sql: "DELETE FROM invoices WHERE issued_on > '2026-11-12'"}
+      - {path: /var/backups/db/harbour-2026-11-15.dump, at: "2026-11-15T02:30:03Z", sql: "DELETE FROM invoices WHERE issued_on > '2026-11-13'"}
+      - {path: /var/backups/db/harbour-2026-11-16.dump, at: "2026-11-16T02:30:05Z", cut: 0.41}
+      - {path: /var/backups/db/harbour-2026-11-17.dump, at: "2026-11-17T02:30:04Z", sql: "DELETE FROM invoices WHERE issued_on > '2026-11-16'"}
+checks:
+  - {id: plain, title: "Save the database `harbour` as SQL text in the file `harbour.sql` in your home folder", type: simulated_state, condition: "has(/home/learner/harbour.sql, /PostgreSQL database dump complete/)"}
+  - {id: look, title: "Look into the file. How many tables bring their rows with a `COPY` command?", type: answer_submitted, prompt: Number, accept: ["6", six], verify: "pg_dump harbour | grep -c '^COPY'"}
+  - {id: arch, title: "Save it once more, in the custom format, as `harbour.dump`", type: simulated_state, condition: "has(/home/learner/harbour.dump, /^PGDMP/)"}
+  - {id: toc, title: "Show the list of contents of the archive. How many foreign keys (`FK CONSTRAINT`) are in it?", type: answer_submitted, prompt: Number, accept: ["7", seven], verify: ["pg_dump -Fc -f /tmp/x.dump harbour", "pg_restore -l /tmp/x.dump | grep -c 'FK CONSTRAINT'"]}
+  - {id: test, title: "Make a new database `harbour_test` and restore the archive into it", type: simulated_state, condition: "sqlin(harbour_test: SELECT (SELECT count(*) FROM shipments) = 150 AND (SELECT count(*) FROM invoices) = 142)"}
+  - {id: loss, title: "Now the accident, on purpose: delete all rows of `invoices` in `harbour`", type: simulated_state, condition: "sql(SELECT count(*) = 0 FROM invoices) && ranLike(/(delete\\s+from|truncate)\\s+[^;]*invoices/i)"}
+  - {id: back, title: "Bring the rows of this one table back from your archive, and touch nothing else", type: simulated_state, condition: "ranLike(/(delete\\s+from|truncate)\\s+[^;]*invoices/i) && sql(SELECT count(*) = 142 FROM invoices) && sql(SELECT count(*) = 150 FROM shipments)"}
+  - {id: roles, title: "The roles are not in these files. Save them, too, in `roles.sql`. Only the superuser may read them", type: simulated_state, condition: "has(/home/learner/roles.sql, /CREATE ROLE learner/)"}
+  - {id: perm, title: "All three files contain secrets. Make sure that only you can read them", type: simulated_state, condition: "mode(/home/learner/harbour.sql, 600) && mode(/home/learner/harbour.dump, 600) && mode(/home/learner/roles.sql, 600)"}
+  - {id: night, title: "Let your own crontab save `harbour` every night at 02:30 in the custom format, as `/home/learner/nightly.dump`", type: simulated_state, condition: "crontab(learner, /^30 0?2 \\* \\* \\* .*pg_dump .*(-Fc|-F c|--format=c)/m) && crontab(learner, /nightly\\.dump/)"}
+  - {id: old, title: "In `/var/backups/db` lie the copies of four nights. One of them is unusable. Which day?", type: answer_submitted, prompt: File name or date, accept: [harbour-2026-11-16.dump, "2026-11-16", /var/backups/db/harbour-2026-11-16.dump, "16", 16 November], verify: "for f in /var/backups/db/*.dump; do pg_restore -l $f > /dev/null 2>&1 || basename $f; done"}
+  - {id: newest, title: "Restore the newest good one into a database `check17`. How many invoices are in it?", type: answer_submitted, prompt: Number, accept: ["141"], verify: ["createdb check17", "pg_restore -d check17 /var/backups/db/harbour-2026-11-17.dump", "psql -At check17 -c 'SELECT count(*) FROM invoices'"]}
+flags: []
+quiz:
+  - {id: q1, prompt: "When do you know that a backup is good?", options: ["When the program has ended without any error message", "When the file is about as large as the last one", "When you have restored it and looked at the data"], correct: 2, explanation: "A backup that nobody ever restored is a hope. Test it on a schedule, best by a script."}
+  - {id: q2, prompt: "The backup runs at 02:30. At 17:00 the disk dies. What is lost?", options: ["Nothing", "All work since 02:30", "Only the last transaction"], correct: 1, explanation: "This gap is called the recovery point. If a day is too much, you need more frequent copies, or the archive of the write-ahead log, which can bring back nearly every moment."}
+  - {id: q3, prompt: "Which tool reads a file in the custom format?", options: ["`psql -f`", "`pg_restore`", "`pg_dump -r`"], correct: 1, explanation: "Text dumps go into psql, archives into pg_restore. Each tool tells you when you give it the wrong kind."}
+  - {id: q4, prompt: "Ransomware encrypts the server and everything that it can reach. Which copy helps?", options: ["The one on the same server", "The one on the network drive that is always connected", "The one that the server cannot change or delete"], correct: 2, explanation: "Offline, or in a place where files can only be added. That is the reason for the rule of at least one copy elsewhere."}
+  - {id: q5, prompt: "Why must a dump be protected like the database itself?", options: ["It has all rows, and no roles protect them any more", "It is very big, and a copy of it would fill the disk", "It may contain errors that somebody could make use of"], correct: 0, explanation: "Whoever has the file has the data. Set the mode to 600, encrypt copies that leave the building, and count who can read the folder."}
