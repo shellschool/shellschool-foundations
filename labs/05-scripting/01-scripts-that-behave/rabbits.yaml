@@ -4,16 +4,19 @@
   story: "The kernel does not care about the name of a file. It reads the first two bytes. When they are 23 and 21 in hex, the characters #!, the rest of the line names the program that should read the file. Dennis Ritchie added this to Unix in 1980."
   clue: "Look at the very first bytes of a script in hex."
   when: "tried(/(xxd|hexdump|od)\\b.*\\.sh/)"
+  try: ["xxd scripts/*.sh | head -1"]
   link: ["The shebang", "https://en.wikipedia.org/wiki/Shebang_(Unix)"]
 - id: exit-256
   title: "The failure that looks like success"
   story: "An exit code is a single byte. A script that ends with exit 256 reports 0, which means success, and exit -1 becomes 255. Code that adds up error counts and exits with the total can report success after exactly 256 errors."
   clue: "Ask a script to exit with a number above 255, then read `$?`."
   when: "tried(/exit\\s+(2[5-9]\\d|[3-9]\\d\\d|\\d{4,}|-\\d)/)"
+  try: ["bash -c 'exit 300'; echo $?"]
   link: ["Exit codes with special meanings", "https://tldp.org/LDP/abs/html/exitcodes.html"]
 - id: bumblebee
   title: "One space, one lost /usr"
   story: "In 2011 the install script of a graphics driver project contained rm -rf /usr /lib/nvidia-current. One extra space turned one folder into two, and the first one was all of /usr. The bug report became famous for its comments."
   clue: "Ask `rm` to remove `/usr` with a space too many. Do not worry, nothing here is real."
   when: "tried(/\\brm\\s+-\\w*r\\w*\\s+(\\S+\\s+)*\\/usr(\\s|$)/)"
+  try: ["rm -rf /usr /lib/nvidia-current/xorg/xorg"]
   link: ["The bug report", "https://github.com/MrMEEE/bumblebee-Old-and-abbandoned/issues/123"]

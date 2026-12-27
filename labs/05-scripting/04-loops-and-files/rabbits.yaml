@@ -4,22 +4,26 @@
   story: "Brace ranges like {1..10} arrived in bash 3.0 in 2004. Padding with zeros, as in {01..12}, and a step, as in {0..100..5}, only came with bash 4.0 in 2009. Scripts that use them still fail on old systems that never got past bash 3."
   clue: "Give a brace range a third number, the step."
   when: "tried(/\\{-?\\d+\\.\\.-?\\d+\\.\\.-?\\d+\\}/)"
+  try: ["echo {00..10..2}"]
   link: ["What changed in each bash version", "https://tiswww.case.edu/php/chet/bash/NEWS"]
 - id: l04-newline-names
   title: "A file name with a line break"
   story: "On Linux a file name may contain any byte except the slash and the zero byte, so a name can hold a newline, a tab or an escape code for the terminal. David A. Wheeler wrote a long essay asking for these names to be forbidden. They are still allowed."
   clue: "Make a file whose name has a newline in it, with `touch $'a\\nb'`, and list the folder."
   when: "tried(/touch\\s+\\$'[^']*\\\\n/)"
+  try: ["touch $'a\\nb'"]
   link: ["Fixing Unix and Linux file names", "https://dwheeler.com/essays/fixing-unix-linux-filenames.html"]
 - id: l04-faq-24
   title: "Question number 24"
   story: "Why does a variable set in a pipe into while vanish? It is asked so often on the #bash help channel on IRC that its regulars gave it a number in their FAQ. In a script, shopt -s lastpipe since bash 4.2 runs the last part of a pipe in the main shell instead."
   clue: "Ask bash about the option that runs the last part of a pipe in the main shell."
   when: "tried(/lastpipe/)"
+  try: ["shopt lastpipe"]
   link: ["BashFAQ 24", "https://mywiki.wooledge.org/BashFAQ/024"]
 - id: l04-carriage-return
   title: "The return of the carriage"
   story: "Windows ends a line with two bytes, CR and LF, a habit from teleprinters: one moved the print head back, the other moved the paper up. Read such a file in bash and every line ends with an invisible \\r, which cat -A shows as ^M. tr -d '\\r' removes it."
   clue: "Make a line that ends in `\\r\\n` with printf, read it, and look at it with `cat -A`."
   when: "tried(/cat\\s+-\\w*[AvetE]/) && tried(/\\\\r/)"
+  try: ["printf 'hello\\r\\n' > crlf.txt", "cat -A crlf.txt"]
   link: ["Newline", "https://en.wikipedia.org/wiki/Newline"]

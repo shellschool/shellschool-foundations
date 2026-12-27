@@ -4,16 +4,19 @@
   story: "export -f hands a function to child shells inside an environment variable. Since the Shellshock fix of 2014, that variable is called BASH_FUNC_name%%, a name that no ordinary variable can have, so a web request can no longer smuggle a function in."
   clue: "Export a function with `export -f`, then look for it in `env`."
   when: "tried(/\\bexport\\s+-f\\b/)"
+  try: ["greet() { echo hi; }; export -f greet; env | grep greet"]
   link: ["How exported functions are stored", "https://unix.stackexchange.com/questions/233091/bash-functions-in-shell-variables"]
 - id: l06-korn
   title: "A keyword from New Jersey"
   story: "The word function in front of a name comes from the Korn shell, which David Korn wrote at Bell Labs in New Jersey in 1983. POSIX only took over name() { }, so dash, which is /bin/sh on Ubuntu and Debian, does not know the word function at all."
   clue: "Define a function with the word `function` in front of its name."
   when: "tried(/^\\s*function\\s+[A-Za-z_][\\w-]*\\s*(\\(\\s*\\))?\\s*\\{/)"
+  try: ["function hello { echo hi; }"]
   link: ["The KornShell", "https://en.wikipedia.org/wiki/KornShell"]
 - id: l06-dynamic
   title: "Local, but not that local"
   story: "A local variable in bash is not hidden from the functions it calls. They see it and can even change it. This is called dynamic scope. Most languages, like C and Python, use lexical scope instead, and early Lisp worked like bash until Scheme changed it in 1975."
   clue: "Ask for the names of every function this shell knows."
   when: "tried(/^declare\\s+-F\\s*$/)"
+  try: ["declare -F"]
   link: ["Dynamic scope", "https://en.wikipedia.org/wiki/Scope_(computer_science)#Dynamic_scope"]
