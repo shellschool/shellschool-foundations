@@ -1,0 +1,21 @@
+- id: penguin
+  title: "The most famous penguin of cryptography"
+  story: "The picture of the Linux penguin, encrypted in ECB, is shown in nearly every course on cryptography. You can see it perfectly well. In 2013, one engineer made it again in high resolution, because the famous picture was too coarse to print."
+  clue: "Linux has a bird. Encrypted in ECB, it became famous. Name the bird, or call it Tux."
+  when: "tried(/\\b(penguin|tux)\\b/i)"
+  try: ["echo tux"]
+  link: ["The ECB penguin", "https://words.filippo.io/the-ecb-penguin/"]
+- id: meeting
+  title: "A meeting in ECB"
+  story: "In spring 2020, half the world moved into video meetings. Researchers looked inside the most popular app and found that it encrypted the pictures in ECB mode, with one 128-bit key for everybody in the meeting. A few weeks later, the company changed to GCM."
+  clue: "openssl can list all its ciphers. Search that list for the mode that should not be there."
+  when: "typed(/openssl (enc -(list|ciphers)|list).*\\| *grep .*ecb/i)"
+  try: ["openssl enc -list | grep ecb"]
+  link: ["Move fast and roll your own crypto", "https://citizenlab.ca/2020/04/move-fast-roll-your-own-crypto-a-quick-look-at-the-confidentiality-of-zoom-meetings/"]
+- id: poodle
+  title: "An attack called POODLE"
+  story: "In 2014, researchers showed how to read encrypted web pages byte by byte. They only watched whether the server complained about the padding in CBC. The attack was called POODLE, Padding Oracle On Downgraded Legacy Encryption. It ended the life of SSL 3.0."
+  clue: "Which attack of 2014 has the name of a dog with curls?"
+  when: "tried(/poodle/i)"
+  try: ["echo poodle"]
+  link: ["POODLE", "https://en.wikipedia.org/wiki/POODLE"]

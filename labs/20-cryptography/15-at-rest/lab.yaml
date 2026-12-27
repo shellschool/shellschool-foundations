@@ -1,0 +1,51 @@
+schema_version: 1
+id: 15-at-rest
+title: "Data at rest: files, disks and lost sticks"
+summary: Read a lost stick without any password, build an encrypted disk that survives such a loss, and look after its keys.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [luks, disk encryption, gpg, key management, backup]
+objectives: [Explain what disk encryption protects against and what not, Create and use a LUKS disk, Add and remove passphrases, Encrypt a backup and remove the readable copy]
+standards: {mitre_attack: [T1005, T1025, T1052.001], cwe: [CWE-311, CWE-312, CWE-226], nist: [SP 800-111, SP 800-38E, SP 800-88]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [crypto]
+  world: {admin: true}
+  start: /home/learner/rest
+  apps: [terminal, files, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Paige", body: "Somebody found one of our USB sticks on the ferry and brought it back. It is plugged in as vdd. Who else has read it? And please make sure this never hurts us again. The new disk is vdc.", icon: terminal}
+  crypto:
+    disk:
+      - {name: vdc, size: 20G}
+      - {name: vdd, size: 8G, kb: 8388608, label: FERRY, plain: "customer;contact;phone;discount\nTidewater Tools;Anna Reeve;555-0188;12%\nNorthgate;Tom Hale;555-0121;5%\nGrey Heron;Iris Lane;555-0150;20%\n", files: {customers.csv: "customer;contact;phone;discount\nTidewater Tools;Anna Reeve;555-0188;12%\nNorthgate;Tom Hale;555-0121;5%\nGrey Heron;Iris Lane;555-0150;20%\n"}}
+      - {name: vde, size: 8G, kb: 8388608, luks: [Old-Harbour-77, Martin-Ferry-9], files: {contracts.txt: "Contracts 2024, scanned\n"}}
+  files:
+    - {path: /home/learner/rest/customers.csv, content: "customer;contact;phone;discount\nTidewater Tools;Anna Reeve;555-0188;12%\nNorthgate;Tom Hale;555-0121;5%\nGrey Heron;Iris Lane;555-0150;20%\n", age: 2}
+    - {path: /home/learner/rest/hr/salaries.csv, content: "name;salary\nLily;41000\nMartin;39500\nPaige;48000\n", age: 6}
+    - {path: /home/learner/rest/hr/holidays.csv, content: "name;days\nLily;12\nMartin;3\nPaige;20\n", age: 6}
+    - {path: /home/learner/rest/ticket-2517.txt, content: "Ticket 2517\nMartin has moved to another department. He knew one of the two passphrases of the archive disk vde:\n\n    Martin-Ferry-9\n\nPlease make sure that it does not open the disk any more. The other passphrase stays with Mary.\n", age: 0}
+checks:
+  - {id: raw, title: "The stick is `/dev/vdd`. Do not mount it, only read its raw bytes. Which customer has the phone number 555-0188?", type: answer_submitted, prompt: Customer, accept: [tidewater tools, tidewater, anna reeve], verify: ["sudo true", "sudo strings /dev/vdd | grep 555-0188 | cut -d';' -f1"]}
+  - {id: format, title: "Turn the new disk `/dev/vdc` into an encrypted disk with LUKS. Choose a long passphrase", type: simulated_state, condition: luks(vdc)}
+  - {id: magic, title: "Look at the raw bytes of `/dev/vdc` now. Which four letters stand at the very start?", type: answer_submitted, prompt: Four letters, accept: [luks], verify: ["sudo true", "echo -n verify-this-disk | sudo cryptsetup -q luksFormat /dev/vdc -d -", "sudo head -c 4 /dev/vdc"]}
+  - {id: open, title: "Unlock the disk under the name `vault`", type: simulated_state, condition: "luks.open == vault && luks(vdc, open)"}
+  - {id: mount, title: "Put an ext4 file system on `/dev/mapper/vault`, and mount it at `/srv/vault`", type: simulated_state, condition: mounted(/srv/vault)}
+  - {id: copy, title: "Copy `customers.csv` into the vault", type: simulated_state, condition: "has(/srv/vault/customers.csv, /Tidewater/)"}
+  - {id: cipher, title: "Ask for the status of `vault`. Which cipher does it use?", type: answer_submitted, prompt: Cipher, accept: [aes-xts-plain64, aes-xts, aes xts, xts], verify: ["sudo true", "echo -n verify-this-disk | sudo cryptsetup -q luksFormat /dev/vdc -d -", "echo -n verify-this-disk | sudo cryptsetup open /dev/vdc vault -d -", "sudo cryptsetup status vault | awk '/cipher/{print $2}'"]}
+  - {id: second, title: "What if you forget your passphrase? Add a second one to `/dev/vdc`, for Mary's safe", type: simulated_state, condition: "luks(vdc, slots, 2)"}
+  - {id: header, title: "Save the header of `/dev/vdc` in a file, for the case that the start of the disk gets damaged", type: simulated_state, condition: luks.backup}
+  - {id: close, title: "The work is done. Unmount the vault, and lock it", type: simulated_state, condition: "luks.closed == vault && luks(vdc, closed) && !mounted(/srv/vault)"}
+  - {id: leave, title: "Do ticket 2517: the passphrase of Martin must not open `/dev/vde` any more", type: simulated_state, condition: "luks(vde) && !luks(vde, opens, Martin-Ferry-9) && luks(vde, opens, Old-Harbour-77)"}
+  - {id: backup, title: "The folder `hr` goes to a cloud backup. Pack it into `hr.tar.gz`, and lock that file with `gpg -c`", type: simulated_state, condition: "made(/home/learner/rest/hr.tar.gz.gpg, kind, gpg)"}
+  - {id: clean, title: "Remove what is still readable: `hr.tar.gz` and `customers.csv`. Overwrite them before you delete them", type: simulated_state, condition: "gone(/home/learner/rest/hr.tar.gz) && gone(/home/learner/rest/customers.csv) && typed(/shred .*(-\\w*u|--remove)/) && exists(/home/learner/rest/hr.tar.gz.gpg)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Your laptop has an encrypted disk. It is stolen while it is switched on and unlocked. What is protected?", options: ["Everything, the encryption is always active", "Hardly anything, because the disk is open", "Only photos and other large files", "The passwords, but not the other files"], correct: 1, explanation: "Disk encryption protects a computer that is switched off, or a disk that was taken out. So lock the screen, and shut the computer down when you travel."}
+  - {id: q2, prompt: "Ransomware runs on a server with an encrypted disk. Does the disk encryption help?", options: ["Yes, because it cannot read a single file", "Yes, but only until the next restart", "Only if the disk uses AES with 256 bits", "No, the open disk is a normal disk for it"], correct: 3, explanation: "Against that you need permissions, updates and backups."}
+  - {id: q3, prompt: "Why can LUKS change a passphrase in a second, on a disk of 2 TB?", options: ["Only the lock of the real key changes", "It encrypts only the names of the files", "It writes the whole disk again in the background", "It cannot, the new one works only for new files"], correct: 0, explanation: "The disk is encrypted with a random volume key. Each key slot holds a copy of it, locked with one passphrase."}
+  - {id: q4, prompt: "You delete a file with `rm`. What happens to its bytes on the disk?", options: ["They are overwritten with zeros at once", "They are moved to a hidden folder for 30 days", "They stay until something is written over them", "They are encrypted with a random key"], correct: 2, explanation: "On an SSD, even overwriting does not reach every copy. An encrypted disk from the first day is the better answer."}
+  - {id: q5, prompt: "Where should the key of an encrypted backup be?", options: ["Next to the backup, so that nobody has to search for it", "In another place, and tested before you need it", "In the name of the backup file", "Nowhere, it can be calculated again"], correct: 1, explanation: "Both extremes happen: the key in the same folder, and the key that nobody has."}

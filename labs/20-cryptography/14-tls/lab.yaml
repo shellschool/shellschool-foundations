@@ -1,0 +1,64 @@
+schema_version: 1
+id: 14-tls
+title: "TLS: what the padlock means"
+summary: Watch a secure connection being made message by message, find out what a listener still sees, and repair a web server that makes three mistakes.
+track: core
+difficulty: advanced
+estimated_minutes: 60
+tags: [tls, https, handshake, nginx, hsts, s_client]
+objectives: [Explain the steps of a TLS 1.3 handshake, Test a server with openssl and curl, Tell the common certificate errors apart, Configure TLS safely in nginx]
+standards: {mitre_attack: [T1557, T1040], cwe: [CWE-319, CWE-295, CWE-326, CWE-757], nist: [SP 800-52], owasp: ["A02:2021", "A05:2021"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [crypto]
+  world: {admin: true}
+  start: /home/learner/tls
+  apps: [terminal, tlsview, certview, files, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Paige", body: "Some customers cannot open our booking page. Others say it works fine. And the auditor asks why we still speak TLS 1.0. Help?", icon: tlsview}
+  crypto:
+    nginx: true
+    make:
+      - {key: "@int.key", type: ec, curve: P-256, name: meridian-int}
+      - {cert: /home/learner/tls/chain.crt, key: "@int.key", subject: "/C=IE/O=Meridian Trust Ltd/CN=Meridian TLS CA 3", ca: "@meridian", cakey: "@meridian.key", isca: true, pathlen: 0, from: -700, days: 3000, age: 40}
+      - {key: /etc/ssl/private/booking.key, type: ec, curve: P-256, name: booking-site, owner: root, age: 30}
+      - {cert: /etc/ssl/certs/booking.crt, key: /etc/ssl/private/booking.key, subject: "/O=Harbourline Logistics/CN=booking.harbourline.lab", ca: /home/learner/tls/chain.crt, cakey: "@int.key", san: "DNS:booking.harbourline.lab", from: -30, days: 90, age: 30}
+      - {key: "@tw.key", type: ec, curve: P-256, name: tw}
+      - {cert: "@tw.crt", key: "@tw.key", subject: "/O=Tidewater Tools/CN=portal.tidewater.example", ca: /home/learner/tls/chain.crt, cakey: "@int.key", san: "DNS:portal.tidewater.example,DNS:tidewater.example", from: -12, days: 90, with: [/home/learner/tls/chain.crt]}
+      - {tls: portal.tidewater.example, ip: 203.0.113.20, cert: "@tw.crt", key: "@tw.key", pages: {/: "<h1>Tidewater Tools</h1>\n<p>Welcome back, Lily.</p>\n"}}
+      - {key: "@ng.key", type: rsa, name: r5}
+      - {cert: "@ng.crt", key: "@ng.key", subject: "/O=Northgate/CN=old.northgate.example", ca: /home/learner/tls/chain.crt, cakey: "@int.key", san: "DNS:old.northgate.example", from: -60, days: 90, with: [/home/learner/tls/chain.crt]}
+      - {tls: old.northgate.example, ip: 203.0.113.44, cert: "@ng.crt", key: "@ng.key", versions: [TLSv1.2], pages: {/: "<h1>Northgate</h1>\n"}}
+      - {cert: "@gh.crt", key: "@tw.key", subject: "/O=Grey Heron/CN=shop.greyheron.example", ca: /home/learner/tls/chain.crt, cakey: "@int.key", san: "DNS:shop.greyheron.example", from: -120, days: 90, with: [/home/learner/tls/chain.crt]}
+      - {tls: shop.greyheron.example, ip: 198.51.100.31, cert: "@gh.crt", key: "@tw.key", pages: {/: "<h1>Grey Heron shop</h1>\n"}}
+      - {cert: "@pl.crt", key: "@ng.key", subject: "/O=Pilots/CN=www.pilots.example", ca: /home/learner/tls/chain.crt, cakey: "@int.key", san: "DNS:www.pilots.example", from: -10, days: 90, with: [/home/learner/tls/chain.crt]}
+      - {tls: mail.pilots.example, ip: 198.51.100.77, cert: "@pl.crt", key: "@ng.key", pages: {/: "<h1>Pilots mail</h1>\n"}}
+      - {cert: "@ti.crt", key: "@tw.key", subject: "/CN=tide-info.example", san: "DNS:tide-info.example", from: -10, days: 900}
+      - {tls: tide-info.example, ip: 192.0.2.14, cert: "@ti.crt", key: "@tw.key", pages: {/: "<h1>High tide at 14:20</h1>\n"}}
+      - {link: /etc/nginx/sites-enabled/booking, to: /etc/nginx/sites-available/booking}
+  files:
+    - {path: /srv/www/booking/index.html, owner: root, content: "<h1>Harbourline booking</h1>\n<p>Reserve a berth</p>\n", age: 30}
+    - {path: /etc/nginx/sites-available/booking, owner: root, content: "server {\n    listen 80;\n    server_name booking.harbourline.lab;\n    root /srv/www/booking;\n}\n\nserver {\n    listen 443 ssl;\n    server_name booking.harbourline.lab;\n    root /srv/www/booking;\n\n    ssl_certificate     /etc/ssl/certs/booking.crt;\n    ssl_certificate_key /etc/ssl/private/booking.key;\n    ssl_protocols       TLSv1 TLSv1.1 TLSv1.2 TLSv1.3;\n}\n", age: 30}
+checks:
+  - {id: sclient, title: "Connect to `portal.tidewater.example` on port 443 with `openssl s_client`. Which cipher do both sides use?", type: answer_submitted, prompt: Cipher, accept: [tls_aes_256_gcm_sha384], verify: "openssl s_client -connect portal.tidewater.example:443 </dev/null 2>/dev/null | grep -o 'TLS_AES[A-Z0-9_]*' | head -1"}
+  - {id: old, title: "Which version of TLS does `old.northgate.example` use?", type: answer_submitted, prompt: Version, accept: ["tlsv1.2", "tls 1.2", "1.2", "tls1.2"], verify: "openssl s_client -connect old.northgate.example:443 </dev/null 2>/dev/null | grep -o 'New, TLSv1[.0-9]*' | cut -c6-"}
+  - {id: first, title: "Handshake Viewer: connect to `portal.tidewater.example`. Which message is the first one that is encrypted?", type: answer_submitted, prompt: Message, accept: [encryptedextensions, encrypted extensions]}
+  - {id: proof, title: "Find the message with which the server proves that it has the private key, and open it", type: simulated_state, condition: "tls.msg:CertificateVerify"}
+  - {id: sni, title: "Switch to **A listener** and open the ClientHello. Which field still tells the listener where you are going?", type: answer_submitted, prompt: Field, accept: [server name, sni, "server name (sni)", server name indication]}
+  - {id: hidden, title: "Still as the listener, open the record with the request, the cookie and the page. Can you read it?", type: simulated_state, condition: "tls.evemsg:Application data"}
+  - {id: errors, title: "Try `shop.greyheron.example`, `mail.pilots.example` and `tide-info.example` with `curl`. Which one has an expired certificate?", type: answer_submitted, prompt: Server, accept: [shop.greyheron.example, greyheron, grey heron], verify: "for h in shop.greyheron.example mail.pilots.example tide-info.example; do curl -s https://$h >/dev/null; curl https://$h 2>&1 | grep -q expired && echo $h; done"}
+  - {id: name, title: "And at which one does the certificate belong to another name?", type: answer_submitted, prompt: Server, accept: [mail.pilots.example, pilots], verify: "for h in shop.greyheron.example mail.pilots.example tide-info.example; do curl https://$h 2>&1 | grep -q 'no alternative certificate subject name' && echo $h; done"}
+  - {id: chain, title: "Now our own page, `booking.harbourline.lab`. Repair the chain, so that `curl` accepts it", detail: "The missing certificate is `~/tls/chain.crt`. The settings are in `/etc/nginx/sites-available/booking`.", type: simulated_state, condition: "tls(booking.harbourline.lab, ok)"}
+  - {id: proto, title: "Switch TLS 1.0 and 1.1 off. Versions 1.2 and 1.3 must go on working", type: simulated_state, condition: "!tlsweak(booking.harbourline.lab) && tls(booking.harbourline.lab, TLSv1.2) && tls(booking.harbourline.lab, TLSv1.3)"}
+  - {id: redir, title: "Whoever comes to `http://booking.harbourline.lab` must be sent to https, with a 301", type: simulated_state, condition: "redirects(booking.harbourline.lab)"}
+  - {id: hsts, title: "Tell browsers to use only https for the next year (HSTS), and show the header with `curl`", type: simulated_state, condition: "hsts(booking.harbourline.lab) && said(/curl .*https:\\/\\/booking\\.harbourline\\.lab/, /strict-transport-security: *max-age=\\d{7,}/i)"}
+  - {id: watch, title: "Ask the running server: when does its certificate end? This line belongs in every monitoring", type: answer_submitted, prompt: "Day and month", accept: ["/^(notAfter=)?Jan +17( [\\d:]+)?( 2027)?( GMT)?$/", "17 jan", "jan 17", "17 january", "january 17", "17 jan 2027", "jan 17 2027", "17 january 2027", "2027-01-17"], verify: "openssl s_client -connect booking.harbourline.lab:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate | sed 's/notAfter=//' | awk '{print $1,$2}'"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does the padlock in the browser tell you?", options: ["The owner of the website is honest and was checked", "The connection to this name is private", "The website was checked for viruses today", "Your password for this website is strong"], correct: 1, explanation: "Fraud sites have padlocks too. So read the name in the address bar."}
+  - {id: q2, prompt: "What can somebody in the same Wi-Fi still see when you open an https page?", options: ["The whole page, but not your cookies", "Your password, if it is a short one", "Nothing at all, not even that you are using the internet", "The name of the server, and how much data flows"], correct: 3, explanation: "The name stands in the first message, before there is a key. A new extension, Encrypted Client Hello, hides it, but it is not everywhere yet."}
+  - {id: q3, prompt: "Where does TLS 1.3 use the private key of the server?", options: ["To sign the conversation, as a proof", "To encrypt every page that it sends", "To encrypt the session key for the client", "Nowhere, it is needed only for TLS 1.2"], correct: 0, explanation: "The keys for the data come from a fresh key exchange. That gives forward secrecy."}
+  - {id: q4, prompt: "What is `curl -k` good for?", options: ["For faster downloads from slow servers", "It repairs a certificate that has expired", "Only for a quick test, never in a script", "It uses a stronger cipher than normal"], correct: 2, explanation: "Repair the certificate, or give the right authority with `--cacert`."}
+  - {id: q5, prompt: "What does HSTS prevent?", options: ["Slow pages when many people visit them", "A visit over plain http, where others can listen", "Certificates that nobody renews in time", "Cookies that follow you to other websites"], correct: 1, explanation: "After the first visit, the browser changes every http address of this site to https by itself, and does not let the user click a warning away."}

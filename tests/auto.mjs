@@ -19,7 +19,7 @@ export const BY_HAND = {
 };
 const DIR = new URL('./by-hand/', import.meta.url); let ready = null; // loaded at the first use, because these files import this one
 const byHand = () => (ready ??= (async () => { for (const f of existsSync(DIR) ? readdirSync(DIR) : []) if (f.endsWith('.mjs')) Object.assign(BY_HAND, Object.fromEntries(Object.entries((await import(new URL(f, DIR))).default).map(([k, v]) => [`${f.replace('.mjs', '')}/${k}`, v]))); })());
-export const reply = (s) => (/\[Y\] Yes|\(Y\/N\)|\(Yes\/No/.test(s) ? 'y' : /yes\/no/.test(s) ? 'yes' : /\[Y\/n\]|\(y\|n\)/i.test(s) ? 'y' : /[Nn]ew (UNIX )?password/.test(s) ? 'Quay-Lantern-42' : /\(empty for no|same passphrase|file in which|Full Name|Number|Phone|Other/i.test(s) ? '' : 'shellschool');
+export const reply = (s) => (/in capital letters/.test(s) ? 'YES' : /\[Y\] Yes|\(Y\/N\)|\(Yes\/No/.test(s) ? 'y' : /yes\/no/.test(s) ? 'yes' : /\[Y\/n\]|\(y\|n\)/i.test(s) ? 'y' : /[Nn]ew (UNIX )?password/.test(s) ? 'Quay-Lantern-42' : /\(empty for no|same passphrase|file in which|Full Name|Number|Phone|Other/i.test(s) ? '' : 'shellschool');
 export const auto = async (u, p, L) => {
   await byHand();
   for (const c of L.checks) {
