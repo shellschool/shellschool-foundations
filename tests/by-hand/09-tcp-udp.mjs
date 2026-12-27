@@ -7,6 +7,7 @@ const rec = async (u) => { await u.app('packets'); await u.p.dblclick('.pk-ifs [
 export { hold, stop, trainer, rec, term, see, stat };
 void report; void typeIn; void pkt; void filt; void lab; void dev; void btn; void js; void api;
 export default {
+  '14-case-file/rep': (u) => report(u, [['At what time did somebody scan files01? (UTC)', '01:12'], ['From which address was the price list fetched?', '198.51.100.24'], ['Through which port?', '8081/tcp'], ['What was the cause?', 'A test program, open to the whole internet, that nobody switched off again'], ['What do we know about the two addresses?', 'They are neighbours in the same small network. More is not proven'], ['What does Mary have to know today?', 'The prices must be treated as known outside, whatever we close now'], ['What would have prevented it?', 'Comparing the listening ports with the list regularly, and opening nothing without an end date']]),
   '01-ports/ranges': (u) => trainer(u, 'range', 5),
   '01-ports/train': async (u) => { await trainer(u, 'num', 5); await trainer(u, 'name', 5); },
   '02-sockets/open': (u) => hold(u, 'terminal', 'nc web01 7000'), '02-sockets/second': (u) => hold(u, 'pc2', 'nc web01 7000'), '02-sockets/leave': async (u) => { await stop(u, 'pc2'); await stop(u, 'terminal'); },
