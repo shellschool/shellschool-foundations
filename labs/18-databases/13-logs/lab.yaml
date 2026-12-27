@@ -1,0 +1,48 @@
+schema_version: 1
+id: 13-logs
+title: Logs and auditing
+summary: Somebody was in the database last night. Read the server log, find out how they got in and what they took, lock the door, and set up the log so that next time you know more.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [postgresql, logging, incident, audit]
+objectives: [Read the log of a database server, Follow an attack from the first try to the last statement, Stop a running session and an account, Choose what the server should write down, Keep a history of changes in a table]
+standards: {mitre_attack: [T1110.001, T1078, T1213], nist: [SP 800-92, SP 800-61r2, SP 800-53 AU-2], cis: [Control 8], cwe: [CWE-778]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sql]
+  world: {host: db01, ip: 10.20.4.30, admin: true}
+  apps: [terminal, tablewright, files, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Strange letter to our customers", body: "Yusuf: three customers got a mail that looks like ours, with their correct credit limit in it. Only our database knows that number. Can you check last night? sudo works here, the password is shellschool.", icon: report}
+  sql:
+    db: harbour
+    sets: [core, staff]
+    roles: ["CREATE ROLE shopapp LOGIN PASSWORD 'shop'", "CREATE ROLE reports LOGIN"]
+    run: "CREATE TABLE price_log (ref text NOT NULL, new_price numeric(10,2) NOT NULL, who text NOT NULL DEFAULT current_user, changed_at timestamptz NOT NULL DEFAULT now());"
+    admin: "GRANT SELECT ON customers TO shopapp; GRANT SELECT, INSERT ON shipments TO shopapp"
+    conf: {log_connections: "on", log_disconnections: "on", log_min_duration_statement: "1000", listen_addresses: "*"}
+    log: night
+    ghosts:
+      - {user: shopapp, app: psql, addr: 198.51.100.201, minutes: 412, sql: ["SELECT count(*) FROM shipments"]}
+checks:
+  - {id: count, title: "How many times did a password fail? Count in `/var/log/postgresql/postgresql-16-main.log`", type: answer_submitted, prompt: Number, accept: ["49"], verify: "grep -c 'password authentication failed' /var/log/postgresql/postgresql-16-main.log"}
+  - {id: addr, title: "From which address did an outsider try the most passwords?", type: answer_submitted, prompt: Address, accept: [198.51.100.201], verify: "grep -B1 'authentication failed' /var/log/postgresql/postgresql-16-main.log | grep -o 'host=[0-9.]*' | sort | uniq -c | sort -rn | head -1 | cut -d= -f2"}
+  - {id: acc, title: "One account was opened from that address in the end. Which one?", type: answer_submitted, prompt: Account, accept: [shopapp], verify: "grep -A1 'host=198.51.100.201' /var/log/postgresql/postgresql-16-main.log | grep -o 'authorized: user=[a-z]*' | cut -d= -f2 | sort -u"}
+  - {id: took, title: "What did they copy out of the database? Name the table", type: answer_submitted, prompt: Table, accept: [customers], verify: "grep -o 'COPY [a-z]*' /var/log/postgresql/postgresql-16-main.log | cut -d' ' -f2"}
+  - {id: tried, title: "They tried to delete a table as well, and failed. Which one?", type: answer_submitted, prompt: Table, accept: [shipments], verify: "grep -o 'DROP TABLE [a-z]*' /var/log/postgresql/postgresql-16-main.log | cut -d' ' -f3"}
+  - {id: save, title: "Save evidence: copy the log to `~/evidence.log`, and write its SHA-256 checksum into `~/evidence.sha256`", type: simulated_state, condition: "has(/home/learner/evidence.log, /198\\.51\\.100\\.201/) && has(/home/learner/evidence.sha256, /^[0-9a-f]{64}\\s/)"}
+  - {id: kick, title: "The outsider is still connected. End that session", type: simulated_state, condition: "sql(SELECT count(*) = 0 FROM pg_stat_activity WHERE client_addr = '198.51.100.201')"}
+  - {id: lock, title: "Stop the account from logging in, until the shop has a new password", type: simulated_state, condition: "sql(SELECT NOT rolcanlogin FROM pg_roles WHERE rolname = 'shopapp')"}
+  - {id: more, title: "Change the settings of the server: write down every statement that changes data or structure (`log_statement`)", type: simulated_state, condition: "sql(SELECT setting IN ('mod', 'all') FROM pg_settings WHERE name = 'log_statement')"}
+  - {id: slow, title: "Statements that take longer than 200 milliseconds shall be in the log as well", type: simulated_state, condition: "sql(SELECT setting IN ('200', '200ms') FROM pg_settings WHERE name = 'log_min_duration_statement')"}
+  - {id: see, title: "Test it: change the `price` of the shipment `HB-26-0150` to 1900, and find your statement in the log", type: simulated_state, condition: "sql(SELECT price = 1900 FROM shipments WHERE ref = 'HB-26-0150') && has(/var/log/postgresql/postgresql-16-main.log, /LOG:  statement: UPDATE shipments/i) && ran(grep) || sql(SELECT price = 1900 FROM shipments WHERE ref = 'HB-26-0150') && has(/var/log/postgresql/postgresql-16-main.log, /LOG:  statement: UPDATE shipments/i) && ran(tail)"}
+  - {id: hist, title: "Lower the price of `HB-26-0149` to 350, and let the **same** statement write a line into the table `price_log`", type: simulated_state, condition: "sql(SELECT count(*) = 1 FROM price_log WHERE ref = 'HB-26-0149' AND new_price = 350) && sql(SELECT price = 350 FROM shipments WHERE ref = 'HB-26-0149') && ranLike(/with[^]*update[^]*returning[^]*insert\\s+into\\s+price_log/i)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "50 failed logins, then a successful one from the same address. What do you assume?", options: ["Somebody remembered the password", "The password was guessed. Treat the account as stolen", "The network was slow"], correct: 1, explanation: "Many failures and then a success is the classic picture of a guessed password. End the sessions, block the account, and only then look closer."}
+  - {id: q2, prompt: "Why do you copy the log before you change anything?", options: ["It is faster to read then", "Logs are rotated and can be changed. The copy with its checksum shows what you saw, and that nobody touched it", "The server needs it"], correct: 1, explanation: "Evidence first. Even better: all servers send their logs to another computer at once, where an attacker cannot reach them."}
+  - {id: q3, prompt: "What is the drawback of `log_statement = all`?", options: ["None", "The log becomes huge, and it contains private data and passwords from statements", "The server stops"], correct: 1, explanation: "A log is a second copy of your secrets. Choose what you need, protect the file, and delete old ones."}
+  - {id: q4, prompt: "The log shows a `COPY customers TO STDOUT` because it took more than one second. What would you have seen without that setting?", options: ["The same", "Nothing. By default, statements that work are not written down", "Only the table name"], correct: 1, explanation: "By default, PostgreSQL logs errors, but not successful statements. The thief who makes no mistake leaves no trace."}

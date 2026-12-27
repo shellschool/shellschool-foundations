@@ -13,7 +13,7 @@
 //       owner: harbour_owner     who owns the database (default: the learner)
 //       conf: {log_statement: all}   hba: text of pg_hba.conf
 //       ghosts: [{user, app, addr, minutes, sql: [...]}]   sessions of other people     dumps: [{path, at, cut: 0.6, sql}]   backup files that exist
-//       log: SQL-free text       earlier lines of the server log
+//       log: night               a prepared server log (nightlog.js), or your own text
 //     kelp: {...}                see kelp.js        shop: {...}  see shop.js
 //
 // Conditions for lab.yaml (SQL in them needs no quotes; put the condition in YAML quotes):
@@ -26,11 +26,11 @@
 //   inLike(tablewright, /re/)   a statement that worked in this program: psql or tablewright
 //   sess(name)               somebody has an open session: psql, tablewright
 //   notes: psql-open, psql-left, pg-reload, tw.* (Tablewright), kelp.*, shop.*
-import { Server } from './server.js'; import { commands as cli, link } from './cli.js'; import man from './man.js'; import tablewright, { css as twCss } from './tablewright.js'; import { termApp } from '../../apps/terminal.js';
+import { Server } from './server.js'; import { commands as cli, link } from './cli.js'; import man from './man.js'; import { nightLog } from './nightlog.js'; import tablewright, { css as twCss } from './tablewright.js'; import { termApp } from '../../apps/terminal.js';
 export const commands = { ...cli }; export { man }; export const css = twCss;
 export const apps = { tablewright, term2: { title: 'Terminal 2', w: 700, h: 460, min: [340, 200], desc: 'second command line', create: termApp(undefined, () => 'Terminal 2') } };
 export function setup(m, d) {
-  if (d.sql) { const S = (m.sql = new Server(m, d)); link(m, S); if (d.sql.log) m.vfs.tryGet('/var/log/postgresql/postgresql-16-main.log').data = d.sql.log; const home = '/home/' + (m.user ?? d.user ?? 'learner'); if (!m.vfs.tryGet(home + '/.psqlrc')) m.vfs.put(home + '/.psqlrc', { data: '\\set QUIET on\n\\pset pager off\n\\unset QUIET\n', owner: m.user ?? d.user ?? 'learner', mtime: m.now() - 9e8 }); }
+  if (d.sql) { const S = (m.sql = new Server(m, d)); link(m, S); if (d.sql.log) m.vfs.tryGet('/var/log/postgresql/postgresql-16-main.log').data = d.sql.log === 'night' ? nightLog() : d.sql.log; const home = '/home/' + (m.user ?? d.user ?? 'learner'); if (!m.vfs.tryGet(home + '/.psqlrc')) m.vfs.put(home + '/.psqlrc', { data: '\\set QUIET on\n\\pset pager off\n\\unset QUIET\n', owner: m.user ?? d.user ?? 'learner', mtime: m.now() - 9e8 }); }
   for (const n of Object.keys(commands)) if (!m.vfs.tryGet('/usr/bin/' + n)) m.vfs.put('/usr/bin/' + n, { data: '\x7fELF ' + n, bin: true, mode: 0o755 });
 }
 const bind = (m, st) => { const S = m.sql; if (S && S.st !== st) S.st = st; return S; };
