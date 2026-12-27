@@ -7,7 +7,7 @@ difficulty: intermediate
 estimated_minutes: 65
 tags: [sessions, session hijacking, har, logs, incident, sluice, capstone]
 objectives: [Follow a stolen session through a log, Find out how the session got outside, Stop the misuse and repair the settings, Write a short report]
-standards: {mitre_attack: [T1539, T1550.004], nist: [SP 800-61r3, SP 800-92], cwe: [CWE-613, CWE-384, CWE-532], owasp: ["A07:2025"]}
+standards: {mitre_attack: [T1539, T1550.004], nist: [SP 800-61r3, SP 800-92], cwe: [CWE-613, CWE-1275], owasp: ["A07:2025"]}
 lesson: lesson.md
 desktop:
   machine: linux

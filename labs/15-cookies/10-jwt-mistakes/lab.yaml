@@ -7,7 +7,7 @@ difficulty: intermediate
 estimated_minutes: 60
 tags: [jwt, alg none, weak secret, audience, expiry, logs, hardening]
 objectives: [Name the most common mistakes in the check of a JWT, Test a service of your own for them, Set algorithm secret expiry and audience correctly, Find misuse in the logs]
-standards: {rfc: [RFC 8725, RFC 7519], cwe: [CWE-347, CWE-327, CWE-613, CWE-598, CWE-521], owasp: ["A07:2025", "A04:2025"], mitre_attack: [T1606.001]}
+standards: {rfc: [RFC 8725, RFC 7519], cwe: [CWE-347, CWE-327, CWE-613, CWE-598, CWE-521], owasp: ["A07:2025", "A04:2025"], mitre_attack: [T1606]}
 lesson: lesson.md
 desktop:
   machine: linux

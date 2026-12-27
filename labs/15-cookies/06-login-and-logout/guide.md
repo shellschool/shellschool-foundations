@@ -78,7 +78,7 @@ Two things must happen at a sign-out: the browser throws the cookie away, and th
 ~ if has(/srv/bridge/settings.py, /^SESSION_DELETE_AT_LOGOUT\s*=\s*True/m): The file is right. Restart the service.
 # Too old
 ## forever > Two limits
-And if somebody never signs out? Most people just close the window. Then the session lies on the server and waits. See for how long.
+And if somebody never signs out? Most people only close the window. Then the session lies on the server and waits. See for how long.
 ? Sign in with `-c jar.txt`, and ask for `/me` with `-b jar.txt`.
 ? Then `labclock +3d`. This moves the clock of the lab by three days.
 ? Ask for `/me` again, with the same file.

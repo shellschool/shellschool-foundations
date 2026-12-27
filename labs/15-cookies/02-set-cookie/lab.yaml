@@ -7,7 +7,7 @@ difficulty: beginner
 estimated_minutes: 45
 tags: [cookies, set-cookie, domain, path, expires, max-age, devtools]
 objectives: [Set the end of a cookie with Max-Age and Expires, Choose the pages and the hosts that get a cookie, Read in the DevTools why a cookie was refused, Delete a cookie from the server]
-standards: {rfc: [RFC 6265, draft-ietf-httpbis-rfc6265bis], cwe: [CWE-1275]}
+standards: {rfc: [RFC 6265, draft-ietf-httpbis-rfc6265bis]}
 lesson: lesson.md
 desktop:
   machine: linux
