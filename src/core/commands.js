@@ -11,12 +11,7 @@ const p2 = (n) => String(n).padStart(2, '0');
 export const lines = (t) => { if (t === '') return []; const a = t.split('\n'); if (a.at(-1) === '') a.pop(); return a; };
 export const human = (n) => { if (n < 1024) return String(n); const u = 'KMGTP'; let i = -1; do { n /= 1024; i++; } while (n >= 1024 && i < 4); return (n < 10 ? (Math.ceil(n * 10) / 10).toFixed(1) : String(Math.ceil(n))) + u[i]; };
 const uniqErr = (c, op, path, e) => { c.err(`${c.name}: ${op} '${path}': ${e.message}\n`); };
-export function strftime(f, ms) {
-  const d = new Date(ms); const Y = d.getUTCFullYear(), m = d.getUTCMonth(), D = d.getUTCDate(), H = d.getUTCHours(), M = d.getUTCMinutes(), S = d.getUTCSeconds(), w = d.getUTCDay();
-  const yday = Math.floor((Date.UTC(Y, m, D) - Date.UTC(Y, 0, 1)) / 864e5) + 1; const FD = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], FM = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-  const map = { Y, m: p2(m + 1), d: p2(D), e: String(D).padStart(2), H: p2(H), I: p2(H % 12 || 12), M: p2(M), S: p2(S), y: p2(Y % 100), a: DAY[w], A: FD[w], b: MON[m], h: MON[m], B: FM[m], j: String(yday).padStart(3, '0'), p: H < 12 ? 'AM' : 'PM', Z: 'UTC', z: '+0000', u: w || 7, w, s: Math.floor(ms / 1000), n: '\n', t: '\t', '%': '%', N: String(ms % 1000).padStart(3, '0') + '000000' };
-  return f.replace(/%F/g, '%Y-%m-%d').replace(/%T/g, '%H:%M:%S').replace(/%R/g, '%H:%M').replace(/%D/g, '%m/%d/%y').replace(/%c/g, '%a %b %e %H:%M:%S %Y').replace(/%x/g, '%m/%d/%Y').replace(/%X/g, '%H:%M:%S').replace(/%(.)/g, (_, k) => map[k] ?? '%' + k);
-}
+export { strftime } from './tz.js'; import { strftime, parseDate } from './tz.js'; // dates and time zones
 export const lsTime = (m, now) => (now - m > 15778476e3 || m > now + 864e5 ? strftime('%b %e  %Y', m) : strftime('%b %e %H:%M', m));
 
 // ---------- where am I, who am I ----------
@@ -44,7 +39,14 @@ cmds.id = (c) => {
 };
 cmds.groups = (c) => { const u = c.args[0]; const x = c.sh.users[u ?? c.who.name]; if (!x || u === '_groups') { c.err(`groups: '${u}': no such user\n`); return 1; } c.out((u ? u + ' : ' : '') + x.groups.join(' ') + '\n'); };
 cmds.uname = (c) => { const [o] = opts(c, 'asnrmovpi'); const v = { s: 'Linux', n: c.sh.host, r: '6.8.0-49-generic', v: '#49-Ubuntu SMP PREEMPT_DYNAMIC', m: 'x86_64', o: 'GNU/Linux' }; c.out((o.a ? Object.values(v) : (Object.keys(o).length ? Object.keys(v).filter((k) => o[k]) : ['s']).map((k) => v[k])).join(' ') + '\n'); };
-cmds.date = (c) => { const [o, r] = opts(c, 'uId:R', { utc: 'u', 'date:': 'd', 'iso-8601': 'I' }); let t = c.sh.now(); if (o.d) { const p = o.d.startsWith('@') ? +o.d.slice(1) * 1000 : Date.parse(/\d:\d/.test(o.d) ? o.d + ' UTC' : o.d); const rel = /^(yesterday|tomorrow|now|today)$/.exec(o.d); if (rel) t += { yesterday: -864e5, tomorrow: 864e5 }[rel[1]] ?? 0; else if (relDate(o.d, t)) t = relDate(o.d, t); else if (Number.isNaN(p)) { c.err(`date: invalid date '${o.d}'\n`); return 1; } else t = p; } c.out(strftime(r[0]?.startsWith('+') ? r[0].slice(1) : o.I ? '%F' : '%a %b %e %H:%M:%S %Z %Y', t) + '\n'); };
+cmds.date = (c) => {
+  const args = c.args.map((a) => (/^--iso-8601/.test(a) ? '-I' + (a.split('=')[1] ?? '') : /^--rfc-email$/.test(a) ? '-R' : a)); const I = args.find((a) => /^-I/.test(a)); const [o, r] = opts({ ...c, args: args.filter((a) => a !== I) }, 'uRd:f:r:s:', { utc: 'u', universal: 'u', 'date:': 'd', 'file:': 'f', 'reference:': 'r', 'set:': 's', 'rfc-3339:': '3339' }); const tz = o.u ? 'UTC' : c.sh.vars?.TZ, now = c.sh.now();
+  const L = []; let code = 0; const add = (d) => { const t = parseDate(d, now, tz); if (Number.isNaN(t)) { c.err(`date: invalid date '${d}'\n`); code = 1; } else L.push(t); };
+  if (o.s !== undefined) { const t = parseDate(o.s, now, tz); if (Number.isNaN(t)) { c.err(`date: invalid date '${o.s}'\n`); return 1; } c.err('date: cannot set date: Operation not permitted\n'); L.push(t); code = 1; } else if (o.f !== undefined) { const s = c.input([o.f]); if (s.bad) return 1; s[0].text.replace(/\n$/, '').split('\n').forEach(add); } else if (o.r !== undefined) { const n = c.vfs.tryGet(c.abs(o.r), { who: c.who }); if (!n) { c.err(`date: ${o.r}: No such file or directory\n`); return 1; } L.push(n.m); } else if (o.d !== undefined) add(o.d); else L.push(now);
+  const x = r.find((a) => a[0] !== '+'); if (x) { c.err(r.length > 1 ? `date: extra operand '${x}'\nTry 'date --help' for more information.\n` : `date: invalid date '${x}'\n`); return 1; }
+  const iso = { '': '%F', date: '%F', hours: '%FT%H%:z', minutes: '%FT%H:%M%:z', seconds: '%FT%T%:z', ns: '%FT%T,%N%:z' }, r33 = { date: '%F', seconds: '%F %T%:z', ns: '%F %T.%N%:z' }; const f = r[0] ? r[0].slice(1) : I ? iso[I.slice(2)] : o['3339'] ? r33[o['3339']] : o.R ? '%a, %d %b %Y %T %z' : '%a %b %e %r %Z %Y'.replace('%r', '%H:%M:%S'); if (f === undefined) { c.err(`date: invalid argument '${I?.slice(2) ?? o['3339']}' for '${I ? '--iso-8601' : '--rfc-3339'}'\n`); return 1; }
+  for (const t of L) c.out(strftime(f, t, tz) + '\n'); return code;
+};
 cmds.cal = (c) => { const now = new Date(c.sh.now()); let y = now.getUTCFullYear(), m = now.getUTCMonth(), all = false; const a = c.args.filter((x) => x !== '-1'); const N = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
   const mon = (x) => { const k = /^\d+$/.test(x) ? +x - 1 : N.findIndex((n) => x.length > 2 && n.startsWith(x.toLowerCase())); if (k < 0 || k > 11) throw new Usage(`cal: ${x} is neither a month number (1..12) nor a name`, 1); return k; };
   if (a.length > 2) throw new Usage('cal: bad usage\nTry \'cal --help\' for more information.', 1); if (a.length === 2) { m = mon(a[0]); y = +a[1]; } else if (a[0] === '-y') all = true; else if (a.length) { if (/^\d{3,4}$/.test(a[0])) { y = +a[0]; all = true; } else m = mon(a[0]); } if (!(y >= 1 && y <= 9999)) throw new Usage('cal: year is not in the range 1..9999', 1);
@@ -370,7 +372,7 @@ cmds.whatis = (c) => { let code = 0; for (const a of c.args) if (MAN[a]) c.out(`
 export function withHelp() {
   for (const k of Object.keys(cmds)) {
     const fn = cmds[k]; if (['echo', 'printf', '[', 'test', 'cowsay'].includes(k)) continue;
-    cmds[k] = (c) => { if (c.args.includes('--help') && MAN[k] && c.args.indexOf('--help') === c.args.length - 1 && (k !== 'sudo' && k !== 'xargs' || c.args.length === 1)) { const m = MAN[k]; c.out(`Usage: ${m.syn.replace(/\n/g, '\n  or:  ')}\n${m.sum[0].toUpperCase() + m.sum.slice(1)}.\n\n` + (m.opts ?? []).map(([f, d]) => (f.length > 21 ? `  ${f}\n${' '.repeat(26)}` : `  ${f}`.padEnd(26)) + d + '\n').join('')); c.sh.note('help', k); return 0; } if (c.args[0] === '--version' && !fn.ownVersion) { c.out(`${k} (Shell School simulation) 1.0\n`); return 0; } return fn(c); };
+    cmds[k] = (c) => { if (c.args.includes('--help') && MAN[k] && k !== 'sed' && c.args.indexOf('--help') === c.args.length - 1 && (k !== 'sudo' && k !== 'xargs' || c.args.length === 1)) { const m = MAN[k]; c.out(`Usage: ${m.syn.replace(/\n/g, '\n  or:  ')}\n${m.sum[0].toUpperCase() + m.sum.slice(1)}.\n\n` + (m.opts ?? []).map(([f, d]) => (f.length > 21 ? `  ${f}\n${' '.repeat(26)}` : `  ${f}`.padEnd(26)) + d + '\n').join('')); c.sh.note('help', k); return 0; } if (c.args[0] === '--version' && !fn.ownVersion && !['sed', 'awk', 'gawk', 'jq'].includes(k)) { c.out(`${k} (Shell School simulation) 1.0\n`); return 0; } return fn(c); };
   }
 }
 export { complete };
