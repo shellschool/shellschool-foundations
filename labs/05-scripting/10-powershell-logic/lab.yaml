@@ -1,0 +1,75 @@
+schema_version: 1
+id: 10-powershell-logic
+title: PowerShell logic, loops and objects
+summary: Decide, repeat and count. Turn a gate log and a weighing list into tables, counts and reports that a colleague or another program can read.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [powershell, scripting, loops, hash tables, csv, json]
+objectives: [Compare and filter with the right operator and know when case matters, Decide with if and switch and repeat with every kind of loop, Count with hash tables and build objects in a loop, Sort group and measure objects, Save results as CSV and JSON that others can trust]
+standards: {mitre_attack: [T1059.001], nist: [NICE K0068, SP 800-53 AU-6]}
+lesson: lesson.md
+desktop:
+  machine: win
+  term: powershell
+  apps: [powershell, editor, files, guide]
+  open: [powershell]
+  files:
+    - path: 'C:\Users\mira\Documents\arrivals.log'
+      owner: mira
+      age: 0
+      content: |
+        # Arrivals at the Harbourline terminal, typed in by the gate office
+        2026-11-16 04:40 Tug Kestrel     berth 1
+        2026-11-16 06:10 MV Solveig      berth 2
+        2026-11-16 09:25 Barge Tern 7    berth 4
+        2026-11-16 13:45 MV Aurelia      berth 1
+        2026-11-16 21:05 MV Brightwater  berth 3
+        2026-11-17 05:30 MV Northwind    berth 3
+        2026-11-17 07:50 TUG Osprey      berth 2
+        2026-11-17 11:15 MV Lindqvist    berth 2
+        2026-11-17 19:20 MV Corvina      berth 2
+        # night shift, gate office 2
+        2026-11-18 01:35 Pilot Gannet    berth 4
+        2026-11-18 04:55 MV Halcyon      berth 1
+        2026-11-18 10:40 Tug Kestrel     berth 1
+        2026-11-18 16:05 MV Saltmarsh    berth 2
+        2026-11-18 22:30 MV Aurelia      berth 4
+    - path: 'C:\Users\mira\Documents\containers.csv'
+      owner: mira
+      age: 0
+      content: |
+        container,berth,declared_t,weighed_t
+        HLXU 448120,4,21.4,21.6
+        HLXU 448133,4,19.8,19.5
+        MSKU 902114,2,24.0,26.1
+        TGHU 310457,1,9.8,9.7
+        HLXU 451002,3,18.2,20.3
+        CMAU 778210,2,27.5,28.4
+        HLXU 448190,4,12.6,12.4
+        TCLU 662931,1,30.1,30.9
+        MSKU 903377,3,8.4,9.6
+        HLXU 452260,2,22.0,22.0
+    - {path: 'C:\Users\mira\Reports', dir: true, owner: mira, age: 40}
+checks:
+  - {id: filter, title: "`Documents\\arrivals.log` lists the arrivals of three days. How many went to berth 4? Filter the lines with one comparison operator", type: answer_submitted, prompt: Arrivals, accept: ["3", three], verify: "((Get-Content Documents\\arrivals.log) -like '*berth 4').Count"}
+  - {id: case, title: "Somebody typed one vessel type in capital letters. Find it with a case-sensitive operator. Which vessel is it?", type: answer_submitted, prompt: Vessel, accept: [tug osprey, osprey], verify: "(((Get-Content Documents\\arrivals.log) -cmatch ' TUG ') -split '\\s{2,}')[0].Substring(17)"}
+  - {id: shift, title: "Go through the log line by line. Skip the comment lines, and print every arrival with its shift: `night` before 06:00, `day` until 18:00, `evening` after that", detail: "Use `if`, `elseif` and `else`. The time is always at the same place in the line.", type: simulated_state, condition: "said(/\\belseif\\b/i, /^(?![\\s\\S]*#)(?=[\\s\\S]*04:40[^\\n]*night)(?=[\\s\\S]*06:10[^\\n]*day)(?=[\\s\\S]*21:05[^\\n]*evening)(?=[\\s\\S]*22:30[^\\n]*evening)/i)"}
+  - {id: night, title: "How many arrivals came in the night shift?", type: answer_submitted, prompt: Arrivals, accept: ["4", four], verify: "$n = 0; foreach ($l in Get-Content Documents\\arrivals.log) { if ($l -like '#*') { continue }; if ($l.Substring(11,5) -lt '06:00') { $n++ } }; $n"}
+  - {id: kind, title: "Sort the vessels with `switch -Wildcard`: `MV` is a ship, `Tug` a tug. How many arrivals are neither?", type: answer_submitted, prompt: Arrivals, accept: ["2", two], verify: "$n = 0; foreach ($l in Get-Content Documents\\arrivals.log) { if ($l -like '#*') { continue }; switch -Wildcard ($l.Substring(17)) { 'MV*' {} 'Tug*' {} default { $n++ } } }; $n"}
+  - {id: count, title: "Count the arrivals per berth in a hash table. Print it sorted, one line per berth, like `berth 2: 5 arrivals`", type: simulated_state, condition: "said(/getenumerator|\\.keys|foreach/i, /berth 1: 4 arrivals[\\s\\S]*berth 2: 5 arrivals[\\s\\S]*berth 3: 2 arrivals[\\s\\S]*berth 4: 3 arrivals/i)"}
+  - {id: rows, title: "Turn every arrival into an object with `Date`, `Time`, `Vessel` and `Berth` (only the number), and save them all as `Reports\\arrivals.csv` without a type line", type: simulated_state, condition: "wLike(C:\\Users\\mira\\Reports\\arrivals.csv, /^\"Date\",\"Time\",\"Vessel\",\"Berth\"\\r?\\n/) && wLike(C:\\Users\\mira\\Reports\\arrivals.csv, /\"2026-11-18\",\"22:30\",\"MV Aurelia\",\"4\"/) && wLike(C:\\Users\\mira\\Reports\\arrivals.csv, /\"Tug Kestrel\",\"1\"/) && !wLike(C:\\Users\\mira\\Reports\\arrivals.csv, /#TYPE|night shift|\"Berth\"[\\s\\S]*\"\"/i)"}
+  - {id: group, title: "Read your CSV back with `Import-Csv` and group it by vessel. How many different vessels came?", type: answer_submitted, prompt: Vessels, accept: ["12", twelve], verify: "(Get-Content Documents\\arrivals.log | Where-Object { $_ -notlike '#*' } | ForEach-Object { ($_ -split '\\s{2,}')[0].Substring(17) } | Group-Object).Count"}
+  - {id: svc, title: "The same tools work on Windows itself. Group the services of this laptop by their start type. How many start automatically?", type: answer_submitted, prompt: Services, accept: ["19"], verify: "(Get-Service | Where-Object StartType -eq 'Automatic').Count"}
+  - {id: sort, title: "`Documents\\containers.csv` holds the weighing list of the cranes. Import it and sort it by `weighed_t`, heaviest first, as it comes. Which container ends up on top?", type: answer_submitted, prompt: Container, accept: [tghu 310457, tghu310457], verify: "(Import-Csv Documents\\containers.csv | Sort-Object weighed_t -Descending | Select-Object -First 1).container"}
+  - {id: first, title: "The port accepts up to 5 percent more than the declared weight. Walk through the list in its order and stop at the first container that weighs more. Which is it?", type: answer_submitted, prompt: Container, accept: [msku 902114, msku902114], verify: "foreach ($c in Import-Csv Documents\\containers.csv) { if ([double]$c.weighed_t -gt [double]$c.declared_t * 1.05) { $c.container; break } }"}
+  - {id: report, title: "Build an object for every overweight container, with `Container`, `Berth`, `Declared`, `Weighed` and `OverPct`, and save them as `Reports\\overweight.csv` without a type line", detail: "OverPct is how many percent too heavy it is, rounded to one decimal.", type: simulated_state, condition: "wLike(C:\\Users\\mira\\Reports\\overweight.csv, /^\"Container\",\"Berth\",\"Declared\",\"Weighed\",\"OverPct\"\\r?\\n/) && wLike(C:\\Users\\mira\\Reports\\overweight.csv, /\"MSKU 902114\"[\\s\\S]*\"HLXU 451002\"[\\s\\S]*\"MSKU 903377\"/) && !wLike(C:\\Users\\mira\\Reports\\overweight.csv, /#TYPE|CMAU|TCLU|HLXU 448120/)"}
+  - {id: json, title: "The planning system of the terminal reads JSON. Save the same objects as `Reports\\overweight.json`", type: simulated_state, condition: "wLike(C:\\Users\\mira\\Reports\\overweight.json, /\"Container\"\\s*:\\s*\"MSKU 903377\"/) && wLike(C:\\Users\\mira\\Reports\\overweight.json, /\"OverPct\"\\s*:\\s*\\d/) && !wLike(C:\\Users\\mira\\Reports\\overweight.json, /CMAU|TCLU/)"}
+  - {id: total, title: "How many tonnes too much do the overweight containers weigh together? Let `Measure-Object` add it up", type: answer_submitted, prompt: Tonnes, accept: ["5.4", "/^5[.,]4(0+\\d*)?\\s*(t|tonnes?)?$/"], verify: "[math]::Round((Import-Csv Documents\\containers.csv | Where-Object { [double]$_.weighed_t -gt [double]$_.declared_t * 1.05 } | ForEach-Object { [double]$_.weighed_t - [double]$_.declared_t } | Measure-Object -Sum).Sum, 1)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `'MV Solveig','Tug Kestrel','MV Corvina' -like 'MV*'` return?", options: ["True", "The two lines that match", "False", "An error, -like needs one value on the left"], correct: 1, explanation: "With a collection on the left, a comparison operator becomes a filter and returns the items that match. With one value it returns True or False."}
+  - {id: q2, prompt: "`'HLXU' -eq 'hlxu'` gives True. What makes the comparison case-sensitive?", options: ["`-eqc`", "`-ceq`", "`-ieq`", "`-strict`"], correct: 1, explanation: "Every comparison operator has a `c` version (`-ceq`, `-clike`, `-cmatch`, `-ccontains`) and an `i` version that says out loud that case does not matter."}
+  - {id: q3, prompt: "You sort an imported CSV by a weight column and 9.7 comes before 30.9. Why?", options: ["Sort-Object is broken", "Import-Csv gives every value as text, and as text 9 comes after 3", "The file is not saved as UTF-8", "Descending sorts the wrong way"], correct: 1, explanation: "A CSV file has no types. Convert while sorting, `Sort-Object { [double]$_.weighed_t }`, or build objects with real numbers first."}
+  - {id: q4, prompt: "Why use `Export-Csv -NoTypeInformation` in Windows PowerShell 5.1?", options: ["It makes the file smaller by half", "Without it the first line is `#TYPE ...`, which Excel and most other programs do not expect", "It encrypts the file", "It is needed to write numbers"], correct: 1, explanation: "PowerShell 7 leaves the type line out by default. In 5.1 you have to ask, or the first line of your report is noise."}
+  - {id: q5, prompt: "Which is the best way to count how often each berth appears in a log?", options: ["One variable per berth", "A hash table with the berth as key and the count as value, or Group-Object", "Write the lines into a file and count them by hand", "A for loop from 1 to 4 for each line"], correct: 1, explanation: "`$count[$berth]++` creates the key the first time and adds one after that. `Group-Object` does the same in one line when you have objects."}
