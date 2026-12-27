@@ -1,0 +1,48 @@
+schema_version: 1
+id: 01-scripts-that-behave
+title: Scripts that behave
+summary: Run scripts the right way, read their exit codes, and turn a script that lies about success into one you can trust.
+track: core
+difficulty: beginner
+estimated_minutes: 35
+tags: [bash, scripting, exit codes, strict mode, shellcheck]
+objectives: [Run a script in the three usual ways and know the difference, Read exit codes and what they mean, Make a script stop at the first error, Find mistakes before a script runs]
+standards: {mitre_attack: [T1059.004], nist: [NICE K0068, SP 800-53 SI-10]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  apps: [terminal, editor, files, guide]
+  open: [terminal]
+  world: {missing: [shellcheck]}
+  files:
+    - {path: /home/learner/scripts/report.sh, mode: "644", content: "#!/bin/bash\n# A short report about this server\nhost=`hostname`\ndisk=$(df -h /srv | tail -1)\necho Report for $host\necho $disk\n", age: 3}
+    - {path: /home/learner/scripts/settings.sh, mode: "644", content: "# Settings for the berth 4 jobs. Load them, do not run them.\nSITE=berth4\nLOGDIR=/var/log\n", age: 3}
+    - {path: /home/learner/scripts/args.sh, mode: "755", content: "#!/bin/bash\necho \"This is $0\"\necho \"You gave me $# arguments\"\nfor a in \"$@\"; do\n  echo \"  [$a]\"\ndone\n", age: 3}
+    - {path: /home/learner/scripts/backup.sh, mode: "755", content: "#!/bin/bash\n# Copy today's manifest to the backup share\ncp /srv/manifests/today.csv /srv/backup/\necho \"Backup finished\"\n", age: 12}
+    - {path: /home/learner/scripts/broken.sh, mode: "755", content: "#!/bin/bash\n# Warn when the crane log grows too long\nsize=$(wc -l < /var/log/crane.log)\nif [ \"$size\" -gt 3 ]; then\n  echo \"crane.log has $size lines\"\n  echo \"Time to rotate it\"\necho \"checked\"\n", age: 2}
+    - {path: /home/learner/scripts/greet.sh, mode: "755", content: "#!/bin/bash\nNAME=\"${1:-crew}\"\necho \"Good morning, $NAEM\"\n", age: 1}
+    - {path: /srv/manifests/today.csv, owner: root, mode: "644", content: "container,berth,weight_t\nHLXU 448120,4,21.4\nHLXU 448133,4,19.8\nMSKU 902114,2,24.0\n", age: 0}
+    - {path: /srv/backup, dir: true, owner: root, mode: "755", age: 30}
+    - {path: /var/log/crane.log, owner: root, mode: "644", content: "06:02 crane 2 start\n06:40 crane 2 lift HLXU 448120\n07:15 crane 2 lift HLXU 448133\n07:52 crane 2 pause wind 14 m/s\n08:30 crane 2 resume\n", age: 0}
+checks:
+  - {id: perm, title: "Run `./scripts/report.sh`. It does not start. Which exit code does it leave in `$?`?", type: answer_submitted, prompt: Exit code, accept: ["126"], verify: "./scripts/report.sh 2>/dev/null; echo $?"}
+  - {id: run, title: "Make `report.sh` runnable and run it", detail: "One command changes the permissions, the next one runs it.", type: simulated_state, condition: "mode(/home/learner/scripts/report.sh, 755) && typed(/(^|\\/|\\s)report\\.sh\\s*$/)"}
+  - {id: nf, title: "Run a program that does not exist, like `crane-status`. Which exit code means not found?", type: answer_submitted, prompt: Exit code, accept: ["127"], verify: "crane-status 2>/dev/null; echo $?"}
+  - {id: src, title: "Run `settings.sh` once with `bash` and once with `source`. After which one does `echo $SITE` print berth4?", type: answer_submitted, prompt: "bash or source", accept: [source, ".", "source settings.sh", "with source"]}
+  - {id: args, title: "Run `scripts/args.sh \"berth 4\" crane`, with the quotes. How many arguments does it count?", type: answer_submitted, prompt: Arguments, accept: ["2", two], verify: "./scripts/args.sh 'berth 4' crane | sed -n 2p | grep -o '[0-9]'"}
+  - {id: lie, title: "Run `scripts/backup.sh`. It says it finished. What is its exit code?", type: answer_submitted, prompt: Exit code, accept: ["0"], verify: "./scripts/backup.sh >/dev/null 2>&1; echo $?"}
+  - {id: strict, title: "Make `backup.sh` stop at the first failure, then run it again", detail: "Add `set -euo pipefail` as the second line, right under the shebang.", type: simulated_state, condition: "has(/home/learner/scripts/backup.sh, /^set -[a-z]*e/m) && said(/backup\\.sh/, /^(?![\\s\\S]*Backup finished)[\\s\\S]*cannot create/)"}
+  - {id: now, title: "Now `backup.sh` admits the problem. Which exit code does it give this time?", type: answer_submitted, prompt: Exit code, accept: ["1"]}
+  - {id: syn, title: "Check `broken.sh` without running it. On which line does bash give up?", type: answer_submitted, prompt: Line, accept: ["8", "line 8"], verify: "bash -n scripts/broken.sh 2>&1 | grep -o 'line [0-9]*' | grep -o '[0-9]*'"}
+  - {id: fix, title: "Repair `broken.sh` so that `bash -n` is silent, then run it", detail: "An `if` needs a closing word.", type: simulated_state, condition: "typed(/^bash -n \\S*broken\\.sh/) && said(/broken\\.sh/, /Time to rotate it[\\s\\S]*checked/)"}
+  - {id: trace, title: "`greet.sh` greets nobody. Watch it with `bash -x`, then compare with the script. Which variable name is wrong?", type: answer_submitted, prompt: Variable, accept: [NAEM, "$NAEM"], verify: "grep -o 'NAEM' scripts/greet.sh"}
+  - {id: nounset, title: "Add `set -u` to `greet.sh`, so that a typo like this stops the script with an error", type: simulated_state, condition: "has(/home/learner/scripts/greet.sh, /^set -[a-z]*u/m) && said(/greet\\.sh/, /NAEM: unbound variable/)"}
+  - {id: lint, title: "Install `shellcheck` and let it read `report.sh`", detail: "The sudo password is shellschool.", type: simulated_state, condition: "shellcheck ~ /report\\.sh/"}
+  - {id: clean, title: "Fix `report.sh` until `shellcheck` finds nothing at all", type: simulated_state, condition: "typed(/^shellcheck \\S*report\\.sh\\s*$/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the difference between `bash settings.sh` and `source settings.sh`?", options: ["None", "bash starts a new shell that forgets everything when it ends; source runs the lines in your own shell", "source is faster", "bash needs the file to be executable"], correct: 1, explanation: "That is why files with settings are sourced, and real programs are run. A script that you source can also change your folder and your variables."}
+  - {id: q2, prompt: "A script prints \"Backup finished\" and exits with 0, but the copy failed. Why?", options: ["cp does not report errors", "A script returns the code of its last command, and echo worked", "Exit code 0 means failure", "The disk is full"], correct: 1, explanation: "Without `set -e` the script carries on after the failure. Whoever runs it, a person or cron, sees success."}
+  - {id: q3, prompt: "What does `set -u` do?", options: ["Runs the script as another user", "Turns an unset variable into an error instead of empty text", "Updates the shell", "Prints every line"], correct: 1, explanation: "A typo in a variable name is one of the most common bugs in scripts. With `-u` it stops the script, and the message names the variable."}
+  - {id: q4, prompt: "Exit code 126 or 127: which one means that the command was found but could not be started?", options: ["126", "127", "Both", "Neither, it is always 1"], correct: 0, explanation: "126 is found but not executable, for example without the x permission. 127 is not found at all."}
+  - {id: q5, prompt: "Why run `shellcheck` on a script that already works?", options: ["It makes the script faster", "It finds bugs that only appear with other input, like names with spaces", "It is required by Linux", "It encrypts the script"], correct: 1, explanation: "Most findings are about input you have not tried yet. A file name with a space or an empty variable is exactly what an attacker or a busy Monday brings."}

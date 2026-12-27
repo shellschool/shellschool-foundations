@@ -1,0 +1,45 @@
+schema_version: 1
+id: 02-variables-and-expansion
+title: "Variables, quotes and expansion"
+summary: Store values, quote them so they survive spaces, do sums, and cut, trim and rewrite text with nothing but bash itself.
+track: core
+difficulty: intermediate
+estimated_minutes: 40
+tags: [bash, variables, quoting, parameter expansion, arithmetic, environment]
+objectives: [Assign variables and quote them correctly, Explain word splitting and avoid the bug it causes, Use command substitution and integer arithmetic, Trim and rewrite text with parameter expansion, Tell shell variables from environment variables]
+standards: {mitre_attack: [T1059.004], nist: [NICE K0068, SP 800-53 SI-10]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  apps: [terminal, editor, files, guide]
+  open: [terminal]
+  files:
+    - {path: /home/learner/scripts/lines.sh, mode: "755", content: "#!/bin/bash\n# Count the lines of a report\nreport=$1\nwc -l $report\n", age: 6}
+    - {path: /home/learner/scripts/nextmonth.sh, mode: "755", content: "#!/bin/bash\n# Which month comes after the date in $1? Names the next archive folder.\nd=$1\nm=${d:5:2}\nnext=$(( $m % 12 + 1 ))\necho \"next month: $next\"\n", age: 9}
+    - {path: /home/learner/scripts/site.sh, mode: "755", content: "#!/bin/bash\n# Which site do the berth jobs think they are on?\necho \"site is ${HARBOUR_SITE:-unknown}\"\n", age: 4}
+    - {path: "/srv/reports/berth 4 summary.txt", owner: root, mode: "644", content: "Berth 4 summary, 2 December 2026\nShips handled: 3\nContainers moved: 412\nCrane hours: 19\nDelays: wind, 40 minutes\nSigned: duty officer\n", age: 1}
+    - {path: /home/learner/logs/crane-2026-12-01.log, mode: "644", content: "06:01 crane 2 start\n06:38 crane 2 lift HLXU 448120\n09:12 crane 2 stop\n", age: 2}
+    - {path: /home/learner/logs/crane-2026-12-02.log, mode: "644", content: "06:02 crane 2 start\n06:40 crane 2 lift HLXU 448133\n07:15 crane 2 lift MSKU 902114\n07:52 crane 2 pause wind 14 m/s\n08:30 crane 2 resume\n09:05 crane 2 lift HLXU 448190\n10:44 crane 2 stop\n", age: 1}
+    - {path: /home/learner/logs/gate-2026-12-02.log, mode: "644", content: "05:52 gate 3 open\n05:58 gate 3 truck 7781 in\n06:20 gate 3 truck 7781 out\n", age: 1}
+checks:
+  - {id: assign, title: "Store `berth 4` in a variable called `place`, then print `Ship goes to berth 4` with it", detail: "No spaces around the `=`, and quotes around the value.", type: simulated_state, condition: "said(/^echo\\b.*\\$\\{?place\\b/, /^Ship goes to berth 4\\s*$/m)"}
+  - {id: single, title: "Run `echo \"Hello $USER\"` and then `echo 'Hello $USER'`. What does the second one print?", type: answer_submitted, prompt: Output, accept: ["Hello $USER"], verify: "echo 'Hello $USER'"}
+  - {id: count, title: "Run `scripts/lines.sh \"/srv/reports/berth 4 summary.txt\"`. How many different names does `wc` say it cannot find?", type: answer_submitted, prompt: Names, accept: ["3", three], verify: "./scripts/lines.sh '/srv/reports/berth 4 summary.txt' 2>&1 | grep -c 'No such file'"}
+  - {id: quotefix, title: "Fix `lines.sh` so that it counts the lines of that report, then run it again", detail: "One pair of quotes is enough.", type: simulated_state, condition: "has(/home/learner/scripts/lines.sh, /wc -l \"\\$\\{?(report|1)\\}?\"/) && said(/lines\\.sh/, /^6 \\/srv\\/reports\\/berth 4 summary\\.txt$/m)"}
+  - {id: subst, title: "Put the number of lines of `logs/crane-2026-12-02.log` into a variable `n` with `$( )`, then print `$n`. Only the number should appear.", type: simulated_state, condition: "typed(/^n=\\$\\(/) && said(/^echo\\b.*\\$\\{?n\\b/, /^\\s*7\\s*$/)"}
+  - {id: math, title: "Crane 2 lifted boxes of 21, 19 and 24 tonnes. What does `echo $(( (21 + 19 + 24) / 3 ))` print?", type: answer_submitted, prompt: Output, accept: ["21"], verify: "echo $(( (21 + 19 + 24) / 3 ))"}
+  - {id: octal, title: "`scripts/nextmonth.sh 2026-08-15` should print `next month: 9`, but bash complains. Fix the script and run it with that date again.", detail: "bash reads a number with a leading 0 as octal. Tell it the base.", type: simulated_state, condition: "has(/home/learner/scripts/nextmonth.sh, /10#/) && said(/nextmonth\\.sh\\s+2026-08-\\d\\d/, /^next month: 9$/m)"}
+  - {id: strip, title: "Set `f=crane-2026-12-02.log`. What does `echo ${f%%-*}` print?", type: answer_submitted, prompt: Output, accept: [crane], verify: "f=crane-2026-12-02.log; echo ${f%%-*}"}
+  - {id: rename, title: "In `~/logs`, rename `gate-2026-12-02.log` to `gate-2026-12-02.txt` with `mv`, using `${f%.log}` for the new name", detail: "Put the old name in a variable first. Typing the new name by hand does not count.", type: simulated_state, condition: "exists(/home/learner/logs/gate-2026-12-02.txt) && gone(/home/learner/logs/gate-2026-12-02.log) && typed(/^mv\\b.*\\$\\{\\w+%\\.?(log|\\*)\\}/)"}
+  - {id: where, title: "Write `scripts/where.sh`. For `/srv/manifests/2026/today.csv` it prints `folder: /srv/manifests/2026` and then `file: today.csv`. No `basename` or `dirname` allowed.", type: simulated_state, condition: "exists(/home/learner/scripts/where.sh) && !has(/home/learner/scripts/where.sh, /basename|dirname/) && said(/where\\.sh\\s+\\/srv\\/manifests\\/2026\\/today\\.csv/, /folder: \\/srv\\/manifests\\/2026\\s*\\nfile: today\\.csv/)"}
+  - {id: code, title: "Write `scripts/code.sh`. `scripts/code.sh \"hlxu 448120\"` prints `HLXU448120 owner=HLXU serial=448120`, and without an argument it stops with a usage message from `${1:?...}`.", detail: "Run it both ways to prove it.", type: simulated_state, condition: "has(/home/learner/scripts/code.sh, /\\$\\{1:\\?/) && said(/code\\.sh\\s+[\"']hlxu 448120[\"']/, /^HLXU448120 owner=HLXU serial=448120\\s*$/m) && said(/code\\.sh\\s*$/, /line \\d+: 1: /)"}
+  - {id: export, title: "Set `HARBOUR_SITE=berth4` and run `scripts/site.sh`. It still says unknown. Make the script see the value.", type: simulated_state, condition: "said(/site\\.sh/, /site is unknown/) && said(/site\\.sh/, /site is berth4/)"}
+  - {id: printfv, title: "Use `printf -v` to store `BERTH-04` in a variable called `label`, built from the number `4`, then print `$label`", type: simulated_state, condition: "typed(/^printf -v label\\b.*%0?2d/) && said(/^echo\\b.*\\$\\{?label\\b/, /^BERTH-04\\s*$/)"}
+  - {id: ro, title: "Make `PORT=4` read-only, then try `PORT=5`. What does the error message end with?", type: answer_submitted, prompt: "End of the message", accept: ["readonly variable", "/^(bash: )?(port: )?readonly variable$/"], verify: "readonly PORT=4; PORT=5 2>&1 | grep -o 'readonly variable'"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why does `place = berth4` fail?", options: ["Variable names must be upper case", "With spaces, bash runs a command called place with two arguments", "berth4 needs quotes", "Assignments need the word let"], correct: 1, explanation: "An assignment is one word with no spaces around the `=`. Anything else is read as a command and its arguments."}
+  - {id: q2, prompt: "`f=\"berth 4.log\"` and then `rm $f`. What does rm try to delete?", options: ["The file berth 4.log", "Two files, berth and 4.log", "Nothing, it refuses", "Every file in the folder"], correct: 1, explanation: "Without quotes the value is split at the space into two words. With `rm \"$f\"` it stays one name, which is why variables are almost always quoted."}
+  - {id: q3, prompt: "Which expansion turns `/srv/manifests/today.csv` into `today.csv`?", options: ["`${p%/*}`", "`${p##*/}`", "`${p#*/}`", "`${p%%/*}`"], correct: 1, explanation: "`##` removes the longest match from the front, here everything up to the last slash. `${p%/*}` removes the end and gives the folder."}
+  - {id: q4, prompt: "What does `echo $(( 7 / 2 ))` print in bash?", options: ["3.5", "3", "4", "An error"], correct: 1, explanation: "bash only does whole numbers and drops what is left after a division. For decimals use a program like `awk` or `bc`."}
+  - {id: q5, prompt: "You set `SITE=berth4` and run a script that prints `$SITE`. It prints nothing. Why?", options: ["Scripts cannot read variables", "SITE is a shell variable; only exported variables go to child processes", "The script needs sudo", "SITE is a reserved name"], correct: 1, explanation: "`export SITE` puts it into the environment, which every program you start gets a copy of. `SITE=berth4 ./script.sh` does the same for one command."}

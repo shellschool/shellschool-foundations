@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 3 modules, 36 labs, 388 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 5 modules, 62 labs, 729 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Evidence |
-|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Evidence |
+|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | |
 
 ## 1. How computers work
 
@@ -68,6 +68,42 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 12. Backups that really work | Make an archive and prove that it is complete. Bring back a file from an older version. Keep many versions in little space. Automate a backup. Encrypt a copy and send it away | T1490, T1485, T1486, SP 800-34r1, SP 800-209, Control 11 |
 | 13. Case file: a very bad Monday | Find what fills a disk. Free space without breaking a running program. Add and mount a new disk. Set up a backup and test it. Write a short report | SP 800-34, SP 800-40r4, Control 11 |
 
+## 4. Windows 101
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. First steps in PowerShell | Read the PowerShell prompt and its errors. Find and understand any command without the internet. Use aliases variables and the history. Tell which version of Windows a computer runs | T1059.001, T1082, NICE K0060 |
+| 2. Files, folders and what they hide | Work with files and folders in PowerShell. See hidden files and hidden streams. Check a download with a hash and a signature. Search text in many files | T1564.001, T1564.004, T1553.005, T1204.002, CWE-494 |
+| 3. Objects and the pipeline | Look inside an object. Filter sort and count with the pipeline. Read and write CSV and JSON. Compare two states of a system | T1059.001, NICE S0195 |
+| 4. Processes and impostors | List and sort processes. Read the path the parent and the command line of a process. Tell a real system process from an impostor. End and start programs safely | T1036.005, T1057, T1204.002, SP 800-61 |
+| 5. Services, the invisible workers | Start stop and configure services. Find out why a service does not start. Judge a service by its path account and start type. Remove a service cleanly | T1543.003, T1489, T1569.002, T1574.009, CWE-428, SP 800-123 |
+| 6. The registry, memory of Windows | Find keys and values with PowerShell and the Registry Editor. Change a setting and keep a backup. Find programs that start by themselves. Read traces of what people did | T1112, T1547.001, T1012, SP 800-86 |
+| 7. Users, groups and UAC | Read accounts groups and SIDs. Explain what User Account Control does. Create disable and limit accounts. Set rules for passwords and lockout | T1078.003, T1136.001, T1098, T1548.002, T1110, SP 800-63B, CWE-250 |
+| 8. NTFS permissions and shares | Read an access control list. Give and take rights with icacls. Combine share and NTFS permissions. Find a file that everyone can change but the system runs | T1222.001, T1135, T1574, T1039, CWE-276, CWE-732, SP 800-53 AC-6 |
+| 9. Event logs, the black box | Search the event logs quickly. Read failed and successful sign-ins. Follow an attack through the Security log. Switch on useful auditing | T1110.001, T1078.003, T1136.001, T1070.001, T1059.001, SP 800-92 |
+| 10. Scheduled tasks and other hiding places | Create and check a scheduled task. Know the places where programs start by themselves. Decode an encoded PowerShell command. Remove persistence without losing evidence | T1053.005, T1547.001, T1547.004, T1027, T1059.001, SP 800-61 |
+| 11. Network and firewall | Read and test the network settings. Repair a wrong DNS server. Match open ports to programs. Write and check firewall rules | T1557, T1219, T1562.004, T1049, T1016, SP 800-41 |
+| 12. Harden this laptop | Check and repair the virus protection. Explain what an exclusion does. Encrypt a drive and keep the key. Use execution policies for what they are | T1562.001, T1553.005, T1059.001, T1210, SP 800-123, SP 800-111, CWE-311 |
+| 13. The old Command Prompt | Work with files in cmd. Use variables pipes and redirection. Read and write a batch file. Know the classic programs every tester uses | T1059.003, T1087.001, T1057, NICE K0060 |
+| 14. Case file: break-in on WS-12 | Rebuild an attack from logs processes and files. Stop an attacker in the right order. Remove every way back in. Write a report that others can use | T1566.001, T1204.002, T1059.001, T1547.001, T1053.005, T1136.001, T1562.001, T1041, SP 800-61 |
+
+## 5. Bash and PowerShell scripting
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. Scripts that behave | Run a script in the three usual ways and know the difference. Read exit codes and what they mean. Make a script stop at the first error. Find mistakes before a script runs | T1059.004, NICE K0068, SP 800-53 SI-10 |
+| 2. Variables, quotes and expansion | Assign variables and quote them correctly. Explain word splitting and avoid the bug it causes. Use command substitution and integer arithmetic. Trim and rewrite text with parameter expansion. Tell shell variables from environment variables | T1059.004, NICE K0068, SP 800-53 SI-10 |
+| 3. Tests and decisions | Use exit codes as true and false. Choose between test and [[ ]] and explain why [[ ]] is safer. Compare strings and numbers and test files. Match patterns and regular expressions and read BASH_REMATCH. Avoid the trap in a && b || c. Dispatch with case | T1059.004, NICE K0068, SP 800-53 SI-10 |
+| 4. Loops and reading files | Loop over words. ranges. numbers and files. Loop over file names with spaces safely. Read a file line by line and split it into fields. Avoid the lost variable of a pipe into while. Use break and continue to control a loop | T1059.004, T1018, NICE K0068, SP 800-53 SI-4 |
+| 5. Arrays and counting | Create. change and read indexed arrays. Load a file or a command into an array with mapfile. Count per key with an associative array. Pass an array to a function and print a neat table | T1059.004, T1110.001, NICE K0068, SP 800-53 AU-6 |
+| 6. Functions and libraries | Define functions and pass them arguments. Keep variables inside a function with local. Use return for success or failure and output for data. Write log and die helpers that use stderr. Share functions between scripts with a library loaded by source | T1059.004, NICE K0068, NICE S0257 |
+| 7. Options, errors and cleanup | Show usage and exit with 2 on wrong use. Parse flags and values with getopts. Validate numbers and paths before doing any work. Clean up temporary files with trap on EXIT and INT. Report failures with an ERR trap. Avoid the traps of set -euo pipefail. Write scripts that are safe to run twice | T1059.004, NICE K0068, SP 800-53 SI-10, SP 800-53 AU-11 |
+| 8. Case file: the brute-force report | Turn a manual log search into a reusable tool. Count events per address with an associative array. Link a successful login to earlier failures. Write a CSV report and a summary for people. Signal the result with an exit code. Report the incident from the evidence | T1110.001, T1078, T1059.004, SP 800-61r3, SP 800-92, NICE K0068 |
+| 9. PowerShell scripts and parameters | Explain the execution policy and its scopes and why it is no security boundary. Run scripts from the current folder from a path with spaces and by dot-sourcing. Give a script typed parameters with defaults switches and mandatory values. Reject bad input and report it with an exit code. Choose between Write-Output Write-Host and Write-Verbose | T1059.001, T1553.005, NICE K0068, SP 800-53 CM-7 |
+| 10. PowerShell logic, loops and objects | Compare and filter with the right operator and know when case matters. Decide with if and switch and repeat with every kind of loop. Count with hash tables and build objects in a loop. Sort group and measure objects. Save results as CSV and JSON that others can trust | T1059.001, NICE K0068, SP 800-53 AU-6 |
+| 11. Advanced functions and errors | Build an advanced function with typed and checked parameters. Take input from the pipeline with begin process and end. Return objects that other commands can sort and filter. Tell terminating from non-terminating errors and catch them on purpose. Run slow work as a background job | T1059.001, T1046, T1021.006, NICE K0068, SP 800-53 SI-11 |
+| 12. Case file: the morning audit | Turn a list of manual checks into one script that others can run. Collect findings as objects and export them. Keep a script running when one check fails and say so. Signal the result with an exit code and run it on a schedule | T1078.003, T1098, T1547.001, T1053.005, T1110, T1562.001, SP 800-137, SP 800-53 CA-7 |
+
 ## Commands in the Linux terminal
 
 - **Getting around:** `pwd` `cd` `ls` `tree` `pushd` `popd` `dirs` `realpath` `readlink` `basename` `dirname` `clear`
@@ -78,7 +114,7 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 - **Text processing:** `sort` `uniq` `cut` `tr` `paste` `tee` `column` `sed` `awk` `base64` `md5sum` `sha1sum` `sha256sum`
 - **Permissions and users:** `chmod` `chown` `chgrp` `umask` `whoami` `id` `groups` `sudo` `su` `passwd` `who` `w` `last`
 - **Processes and jobs:** `ps` `pstree` `top` `kill` `pkill` `killall` `pgrep` `jobs` `fg` `bg` `wait` `nohup` `nice` `renice` `sleep` `time` `timeout` `watch` `ionice` `strace` `ulimit` `nproc`
-- **Shell and scripting:** `echo` `printf` `export` `env` `printenv` `set` `unset` `alias` `unalias` `source` `history` `type` `read` `test` `seq` `true` `false` `bash` `exit` `yes`
+- **Shell and scripting:** `echo` `printf` `export` `declare` `local` `readonly` `getopts` `trap` `let` `mapfile` `readarray` `shopt` `exec` `env` `printenv` `set` `unset` `alias` `unalias` `source` `history` `type` `read` `test` `seq` `true` `false` `bash` `exit` `yes`
 - **Archives:** `tar` `gzip` `gunzip` `zcat` `zip` `unzip`
 - **Packages:** `apt` `dpkg` `apt-cache` `apt-mark`
 - **Network:** `ip` `ping` `ss` `curl` `wget` `dig` `host` `nslookup` `traceroute` `ssh` `scp` `netplan` `resolvectl` `ufw` `telnet`
