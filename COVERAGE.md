@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 19 modules, 269 labs, 3359 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 20 modules, 284 labs, 3558 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 14 | Module 15 | Module 18 | Module 19 | Module 20 | Module 23 | Module 25 | Module 26 | Module 27 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 18 | 18 | 19 | 18 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 13 | 14 | 14 | 14 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 93 | 92 | 90 | 91 | 92 | 91 | 92 | 91 | 92 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 14 | Module 15 | Module 17 | Module 18 | Module 19 | Module 20 | Module 23 | Module 25 | Module 26 | Module 27 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 19 | 18 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 13 | 13 | 14 | 14 | 14 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 93 | 92 | 90 | 90 | 91 | 92 | 91 | 92 | 91 | 92 | |
 
 ## 1. How computers work
 
@@ -244,6 +244,26 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 12. The same-origin policy | Say what an origin is and compare two addresses. Say what a page may send and embed and what it may not read. Tell origin and site apart. Explain why curl does not care about the rule | RFC 6454, CWE-346, A01:2025 |
 | 13. CORS: doors in the wall | Read a CORS error and find the missing header. Tell a simple request from one with a preflight. Allow single origins with and without cookies. Recognise the dangerous settings | CWE-942, CWE-346, A02:2025, A01:2025 |
 | 14. Case file: the borrowed session | Follow a stolen session through a log. Find out how the session got outside. Stop the misuse and repair the settings. Write a short report | T1539, T1550.004, SP 800-61r3, SP 800-92, CWE-613, CWE-1275, A07:2025 |
+
+## 17. Web architecture
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. From a click to a page | Name the parts between a browser and a database. Follow one request through all of them. Find the same request in two logs. Say which part has failed | RFC 9110, SP 800-44 |
+| 2. Static files and dynamic pages | Tell a static page from a dynamic one. Let a web server look for files first. Keep private files out of the web root. Build a static page from data and say when that is a good idea | A05:2021, CWE-552, CWE-538, SP 800-44 |
+| 3. Web server and application server | Explain why two servers stand behind one address. Find out why an application does not start. Tell 502 from 504. Show visitors a friendly page when the application is down | RFC 9110, SP 800-44, CWE-756 |
+| 4. Reverse proxies and load balancers | Pass the facts about a visitor through a proxy. Share requests among several servers. Explain what happens when one of them fails. Keep a visitor signed in behind a load balancer | RFC 7239, RFC 9110, CWE-348, SP 800-44 |
+| 5. Caches and CDNs | Set up a cache in nginx. Read from the headers whether an answer came from a cache. Empty a cache. Keep private pages out of shared caches | RFC 9111, CWE-524, CWE-525, A05:2021 |
+| 6. REST APIs and JSON | Explain what an API and a resource are. Read JSON and its types. Use filters and pages of a list. Read the errors of an API | RFC 8259, RFC 9110, RFC 9457, API9:2023 |
+| 7. Writing to an API with curl | Send JSON to an API with a key. Choose between POST PUT PATCH and DELETE. React to each kind of error. Repeat a request without harm | RFC 9110, RFC 6750, RFC 5789, RFC 6585, API1:2023, API4:2023, CWE-214 |
+| 8. The database behind the application | Find the queries that a page sends. Recognise and cure the N+1 problem. Speed up a search with an index. Judge the rights of an application in the database | CWE-89, CWE-250, CWE-1072, A03:2021, SP 800-44 |
+| 9. Queues and background jobs | Decide which work a visitor should wait for. Run a worker beside an application. Watch and empty a queue. Handle jobs that fail | CWE-400, CWE-770, SP 800-204 |
+| 10. Files and object storage | Say why files do not belong on the disk of an application server. Store and list objects in a bucket. Make a link that expires. Find and close a public bucket | CWE-732, CWE-552, CWE-434, A01:2021, A05:2021, T1530 |
+| 11. Environments, settings and secrets | Keep settings and secrets apart from the code. Find secrets in the wrong places. Change a leaked secret completely. Tell development staging and production apart | A05:2021, A07:2021, CWE-798, CWE-209, CWE-732, CWE-489, T1552.001 |
+| 12. Logs, metrics and health checks | Find one request in the logs of several programs. Write structured logs and search them with jq. Tell a liveness check from a readiness check. Keep secrets out of logs | SP 800-92, A09:2021, CWE-532, CWE-778 |
+| 13. Monolith and microservices | Compare a monolith with small services. Find the service that slows down a page. Use timeouts and fallbacks. Judge what a split costs | SP 800-204, CWE-306, CWE-1088 |
+| 14. Where trust ends | Draw the lines where trust changes. List the doors of a server. Test a system from outside. Close what should not be open | A01:2021, A05:2021, CWE-501, CWE-290, CWE-639, CWE-1327, SP 800-207, T1190 |
+| 15. Case file: the wrong account | Bring evidence from several logs together. Find causes in different layers of one system. Repair without breaking the rest. Prove that each repair works | SP 800-61, A01:2021, A05:2021, A09:2021, CWE-524, CWE-798, CWE-552, T1552.001, T1078 |
 
 ## 18. Databases and SQL
 

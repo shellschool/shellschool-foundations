@@ -206,6 +206,24 @@ The complete solution of every lab: each task, why it works, the commands and th
 13. [CORS: doors in the wall](./15-cookies/13-cors.md)
 14. [Case file: the borrowed session](./15-cookies/14-the-borrowed-session.md)
 
+## 17. Web architecture
+
+1. [From a click to a page](./17-web-architecture/01-click-to-page.md)
+2. [Static files and dynamic pages](./17-web-architecture/02-static-and-dynamic.md)
+3. [Web server and application server](./17-web-architecture/03-web-and-app-servers.md)
+4. [Reverse proxies and load balancers](./17-web-architecture/04-proxies-and-balancers.md)
+5. [Caches and CDNs](./17-web-architecture/05-caches-and-cdns.md)
+6. [REST APIs and JSON](./17-web-architecture/06-rest-and-json.md)
+7. [Writing to an API with curl](./17-web-architecture/07-writing-with-curl.md)
+8. [The database behind the application](./17-web-architecture/08-the-database-behind.md)
+9. [Queues and background jobs](./17-web-architecture/09-queues-and-workers.md)
+10. [Files and object storage](./17-web-architecture/10-files-and-storage.md)
+11. [Environments, settings and secrets](./17-web-architecture/11-settings-and-secrets.md)
+12. [Logs, metrics and health checks](./17-web-architecture/12-logs-and-health.md)
+13. [Monolith and microservices](./17-web-architecture/13-monolith-and-microservices.md)
+14. [Where trust ends](./17-web-architecture/14-trust-boundaries.md)
+15. [Case file: the wrong account](./17-web-architecture/15-the-wrong-account.md)
+
 ## 18. Databases and SQL
 
 1. [Tables, rows and columns](./18-databases/01-tables.md)

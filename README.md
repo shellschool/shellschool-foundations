@@ -22,6 +22,7 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 10 | DNS, DHCP, NAT and routing | 14 | Ready |
 | 14 | HTTP in depth | 16 | Ready |
 | 15 | Cookies, sessions and tokens | 14 | Ready |
+| 17 | Web architecture | 15 | Ready |
 | 18 | Databases and SQL | 16 | Ready |
 | 19 | Security concepts | 12 | Ready |
 | 20 | Cryptography | 17 | Ready |
@@ -33,7 +34,6 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 12 | Packet analysis | | In build |
 | 13 | Firewalls, VPNs and proxies | | In build |
 | 16 | HTML, JavaScript and DevTools | | In build |
-| 17 | Web architecture | | In build |
 | 21 | Authentication and access control | | In build |
 | 22 | OWASP Top 10 | | In build |
 | 24 | Frameworks and careers | | In build |
