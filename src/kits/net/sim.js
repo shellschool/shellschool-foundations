@@ -27,7 +27,7 @@ export class Link {
     const { net } = this, sim = net.sim, to = this.other(from), dir = from === this.a ? 0 : 1; const wire = make.pad(bytes); from.tx.p++; from.tx.b += wire.length;
     const t0 = Math.max(sim.now, this.busy[dir]); if (net.flights.size > 400 || t0 - sim.now > 2e5) { net.drop(from.node, 'congestion', 'The cable is full. There are more frames than it can carry.', bytes, meta); return; }
     const ser = (wire.length + 20) * 8 / this.speed; let prop = this.len * 0.005 + (this.wan || 0) + (this.wifi ? 500 + sim.rnd() * 1800 : 0); this.busy[dir] = t0 + ser; const lost = !this.quiet && this.drop > 0 && sim.rnd() < this.drop;
-    const f = { no: ++net.no, t: t0, t1: t0 + ser + prop, from, to, link: this, bytes, wire, uid: meta.uid, lost }; net.flights.add(f); net.log.push(f); if (net.log.length > net.keep) net.log.splice(0, 500); for (const c of from.taps) c('out', t0, bytes, f); net.emit('tx', f);
+    const t1 = this.last ? (this.last[dir] = Math.max(t0 + ser + prop, this.last[dir] + 0.1)) : ((this.last = [0, 0])[dir] = t0 + ser + prop); const f = { no: ++net.no, t: t0, t1, from, to, link: this, bytes, wire, uid: meta.uid, lost }; net.flights.add(f); net.log.push(f); if (net.log.length > net.keep) net.log.splice(0, 500); for (const c of from.taps) c('out', t0, bytes, f); net.emit('tx', f);
     sim.at(f.t1, () => { net.flights.delete(f); if (this.gone || !this.up) { f.lost = true; net.emit('lost', f); return; } if (lost) { to.rx.err++; net.emit('lost', f); net.drop(to.node, 'crc', 'The frame arrived damaged. Its checksum is wrong, so the card throws it away.', bytes, meta, to); return; } to.rx.p++; to.rx.b += wire.length; for (const c of to.taps) c('in', sim.now, wire, f); net.emit('rx', f); to.node.recv(to, wire, meta); });
   }
 }
@@ -38,12 +38,12 @@ export class Iface {
   send(bytes, meta) { if (this.parent) return this.parent.send(make.tag(bytes, this.vid), meta); if (!this.link?.up) { this.tx.drop++; this.node.net.drop(this.node, 'nolink', `${this.name} has no working cable, so the frame goes nowhere.`, bytes, meta, this); return false; } this.link.send(this, bytes, meta); return true; }
 }
 export class Node {
-  constructor(net, name, o = {}) { Object.assign(this, { net, name, type: o.type, label: o.label ?? '', x: o.at?.[0] ?? 100, y: o.at?.[1] ?? 100, power: o.power !== false, locked: !!o.locked, info: o.info ?? '', ifs: new Map() }); }
+  constructor(net, name, o = {}) { Object.assign(this, { net, name, type: o.type, label: o.label ?? '', x: o.at?.[0] ?? 100, y: o.at?.[1] ?? 100, power: o.power !== false, locked: !!o.locked, info: o.info ?? '', ghost: !!o.ghost, ifs: new Map() }); }
   iface(n) { return this.ifs.get(n) ?? null; }
   add(name, o) { const i = new Iface(this, name, o); this.ifs.set(name, i); return i; }
   free() { for (const i of this.ifs.values()) if (!i.link && i.medium === 'eth' && !i.parent) return i; return null; }
   start() {} recv() {} linkChange() {}
-  base() { const o = { type: this.type, at: [Math.round(this.x), Math.round(this.y)] }; for (const k of ['label', 'info', 'locked']) if (this[k]) o[k] = this[k]; if (!this.power) o.power = false; return o; }
+  base() { const o = { type: this.type, at: [Math.round(this.x), Math.round(this.y)] }; for (const k of ['label', 'info', 'locked', 'ghost']) if (this[k]) o[k] = this[k]; if (!this.power) o.power = false; return o; }
 }
 export class Hub extends Node {
   constructor(net, name, o) { super(net, name, o); for (let i = 1; i <= (o.ports ?? 5); i++) this.add('p' + i, { max: 100 }); }
