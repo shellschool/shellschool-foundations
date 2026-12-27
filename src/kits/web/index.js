@@ -26,6 +26,7 @@
 //
 // Conditions for lab.yaml:
 //   sentLike(/re/)      a request was made: "via METHOD url status", for example sentLike(/^curl POST .*\/orders 201/). via: browser, curl, wget, nc, openssl, workbench, repeater, browser+sluice, curl+sluice
+//   overLike(/re/)      the same with the version in place of the method: "browser h3 https://... 200". Versions: h1, h2, h3
 //   rawLike(/re/)       the raw request, then "=>", then the raw answer (first 4000 bytes) fits
 //   handLike(/re/)      the same, but only for requests that did not come from the browser window
 //   sinceLike(task, /re/)   like sentLike, but only requests that were made after this task of the lab was done
@@ -48,6 +49,7 @@ const re = (t) => { const i = t.lastIndexOf('/'); return new RegExp(t.slice(1, i
 const get = (o, path) => path.split('.').reduce((x, k) => (x == null ? undefined : Array.isArray(x) && !/^(\d+|length)$/.test(k) ? x.find((y) => String(y.id) === k || String(y.name) === k) : x[k]), o);
 export const atoms = {
   sentLike: (m, t) => { const r = re(t); return !!m.web?.log.some((e) => r.test(`${e.via} ${e.method} ${e.url} ${e.status}`)); },
+  overLike: (m, t) => { const r = re(t); return !!m.web?.log.some((e) => r.test(`${e.via} ${{ h2: 'h2', h3: 'h3' }[e.proto] ?? 'h1'} ${e.url} ${e.status}`)); },
   rawLike: (m, t) => { const r = re(t); return !!m.web?.log.some((e) => r.test(shown(e.sent) + '\n=>\n' + shown(e.got.slice(0, 4000)))); },
   handLike: (m, t) => { const r = re(t); return !!m.web?.log.some((e) => !/^browser/.test(e.via) && r.test(shown(e.sent) + '\n=>\n' + shown(e.got.slice(0, 4000)))); },
   sinceLike: (m, t, st) => { const i = t.indexOf(','); const from = st?.done?.[t.slice(0, i).trim()]; if (!from) return false; const r = re(t.slice(i + 1).trim()); return !!m.web?.log.some((e) => e.real >= from && r.test(`${e.via} ${e.method} ${e.url} ${e.status}`)); },

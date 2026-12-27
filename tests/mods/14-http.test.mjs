@@ -9,7 +9,7 @@ const a = process.argv.slice(2), V = a.includes('-v'), only = a.find((x) => x !=
 export async function boot(L) { // one computer with the kit, a state and a terminal
   const m = linuxFor(L.desktop); await m.ready; kitSetup(m, L.desktop); const st = new LabState({ checks: [], rabbits: [], anywhere: [], ...L }, m, {}); if (m.sys?.admin) m.sys.note = (x, ...y) => st.note(x, ...y); m.started?.({ state: st, lab: L });
   const sh = new Shell({ ...m, user: m.user ?? 'learner', cmds, missing: [...(m.missing ?? [])], note: (...x) => st.note(...x) }); let out = ''; m.sh = sh; sh.sudoUntil = 9e15; if (m.start) sh.cwd = m.start; sh.term = { cols: 120, rows: 40, write: (t) => { out += t; }, clear() {}, ask: async (q) => { out += q; return reply(q); }, nano: async () => {}, pager: async (t) => { out += t; } }; sh.sleep = async () => {};
-  const type = async (l) => { out = ''; let code = 0; try { code = await sh.run(l); } catch (e) { if (e instanceof SyntaxErr) { out += 'bash: ' + e.message + '\n'; code = 2; } else if (e instanceof Incomplete) { out += '<more>'; code = 2; } else throw e; } st.note('line', l, code ?? sh.status ?? 0); await new Promise((r) => setTimeout(r, 0)); return out.replace(/\x1b\[[\d;]*m/g, ''); }; return { m, st, sh, type, net: m.web };
+  const type = async (l) => { out = ''; let code = 0; try { code = await sh.run(l); } catch (e) { if (e instanceof SyntaxErr) { out += 'bash: ' + e.message + '\n'; code = 2; } else if (e instanceof Incomplete) { out += '<more>'; code = 2; } else throw e; } st.note('line', l, code ?? sh.status ?? 0, out); await new Promise((r) => setTimeout(r, 0)); return out.replace(/\x1b\[[\d;]*m/g, ''); }; return { m, st, sh, type, net: m.web };
 }
 if (!only || only === 'kit') await kit();
 if (!globalThis.__noexit) {

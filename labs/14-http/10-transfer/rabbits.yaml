@@ -1,0 +1,25 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+
+- id: zipbomb
+  title: "42 kilobytes that fill a data centre"
+  story: "42.zip is a file of 42 kB. Inside are 16 ZIP files, each with 16 more, five levels deep. At the bottom lie files of 4 GB full of nothing. Together: 4.5 petabytes. It was made to choke virus scanners that open everything. Good programs stop unpacking early."
+  clue: "The depot has photos of the crane as a ZIP. Ask for another, more famous one: `/42.zip`."
+  when: "sentLike(/\\/42\\.zip /)"
+  try: ["curl -I https://depot.harbourline.lab/42.zip"]
+  link: ["Zip bomb", "https://en.wikipedia.org/wiki/Zip_bomb"]
+
+- id: ranges
+  title: "Too many slices, please"
+  story: "In August 2011 a short script appeared that could stop almost any Apache server from a single computer. It asked for hundreds of overlapping parts of the same file in one request. The server prepared every slice and ran out of memory. A repair came within a week."
+  clue: "You may ask for several parts at once, separated by commas. Three are enough for this lab: `-r 0-3,5-8,10-12`."
+  when: "rawLike(/\\nrange: ?bytes=\\d*-\\d*, ?\\d*-\\d*, ?\\d*-/i)"
+  try: ["curl -r 0-3,5-8,10-12 https://depot.harbourline.lab/shipments.csv -o /dev/null"]
+  link: ["CVE-2011-3192, Apache", "https://httpd.apache.org/security/CVE-2011-3192"]
+
+- id: baseball
+  title: "The first game on the wire"
+  story: "On 5 September 1995 a game of the big American baseball league could be heard live over the internet for the first time: Seattle in New York. The sound came through a new program, RealAudio, and only a few hundred people could listen at once. Seattle won 6 to 5."
+  clue: "Ask the depot for something that never ends: `/radio`."
+  when: "sentLike(/\\/(radio|stream) /)"
+  try: ["curl -i https://depot.harbourline.lab/radio"]
+  link: ["The game, on HistoryLink", "https://historylink.org/File/23626"]
