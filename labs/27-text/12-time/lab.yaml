@@ -1,0 +1,40 @@
+schema_version: 1
+id: 12-time
+title: Dates and time zones
+summary: Five logs of one night, and every clock says something else. Bring them all to UTC, meet a day with 25 hours, and correct a clock that runs ahead.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [time, utc, logs, forensics]
+objectives: [Read the common ways to write a time, "Convert between time zones and seconds", Bring logs to UTC, Correct a wrong clock]
+standards: {nist: [SP 800-92, SP 800-86], mitre_attack: [T1070.006]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [text]
+  data: [times]
+  apps: [terminal, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From: Priya", body: "I tried to put last night in order and gave up. The VPN is run from India, the mail provider sits in America, the cameras in Rotterdam. Can you bring it all to one time?", icon: report}
+checks:
+  - {id: now, title: "Print the time of this moment in UTC, in the form `2026-11-18T09:14:06Z`", type: simulated_state, condition: "said(/\\bdate\\b/, /^2026-11-18T\\d\\d:\\d\\d:\\d\\d(Z|\\+00:00)$/m)"}
+  - {id: epoch, title: "A database shows the time `1794968232`. Which time is that in UTC?", type: answer_submitted, prompt: "Time, HH:MM:SS", accept: ["02:17:12", "2026-11-18T02:17:12Z", "2026-11-18 02:17:12"], verify: "date -u -d @1794968232 +%T"}
+  - {id: secs, title: "How many seconds after 1970 is `2026-11-18 02:41:39 UTC`?", type: answer_submitted, prompt: Seconds, accept: ["1794969699"], verify: "date -u -d '2026-11-18 02:41:39 UTC' +%s"}
+  - {id: vpn, title: "`vpn.log`: when did marcus connect, in UTC?", type: answer_submitted, prompt: "Time, HH:MM:SS", accept: ["02:11:30", "2026-11-18T02:11:30Z"], verify: "date -u -d \"$(head -1 vpn.log | cut -d' ' -f1)\" +%T"}
+  - {id: mail, title: "`mail.txt`: when was the mail about the new login sent, in UTC?", type: answer_submitted, prompt: "Time, HH:MM:SS", accept: ["02:18:05", "2026-11-18T02:18:05Z"], verify: "date -u -d 'Tue, 17 Nov 2026 21:18:05 -0500' +%T"}
+  - {id: cam, title: "`camera.txt` has local time and no zone. When did camera 7 see the first movement, in UTC?", detail: "Rotterdam uses the zone `Europe/Amsterdam`.", type: answer_submitted, prompt: "Time, HH:MM:SS", accept: ["02:16:40", "2026-11-18T02:16:40Z"], verify: "date -u -d 'TZ=\"Europe/Amsterdam\" 2026-11-18 03:16:40' +%T"}
+  - {id: order, title: "Now compare. What came first?", detail: "The VPN connection, the movement at gate 2, the login on the portal at 02:17:12 UTC, or the mail?", type: answer_submitted, prompt: "vpn, camera, login or mail", accept: [vpn, "vpn connection", "the vpn", "the vpn connection"]}
+  - {id: meet, title: "Mira invites the VPN team in India to a call on 20 November at 15:00 UTC. What time is that for them?", detail: "The zone is `Asia/Kolkata`.", type: answer_submitted, prompt: "Time, HH:MM", accept: ["20:30", "8:30 pm", "20:30:00"], verify: "TZ=Asia/Kolkata date -d '2026-11-20 15:00 UTC' +%H:%M"}
+  - {id: long, title: "In Rotterdam, 25 October 2026 was a strange day. How many hours did it have?", type: answer_submitted, prompt: Hours, accept: ["25", "25 hours"], verify: "echo $(( ($(TZ=Europe/Amsterdam date -d 2026-10-26 +%s) - $(TZ=Europe/Amsterdam date -d 2026-10-25 +%s)) / 3600 ))"}
+  - {id: year, title: "`old-auth.log` has no year. In which year was the line of `Dec 31 23:59:58` written?", detail: "The date of the file helps: `ls -l`.", type: answer_submitted, prompt: Year, accept: ["2025"]}
+  - {id: skew, title: "The clock of the kiosk is wrong: read `kiosk.txt`. When did the upload really start, in UTC?", type: answer_submitted, prompt: "Time, HH:MM:SS", accept: ["02:24:32", "2026-11-18T02:24:32Z"], verify: "date -u -d '2026-11-18 02:28:44 UTC - 252 seconds' +%T"}
+  - {id: web, title: "Rewrite `web.log` to `~/web-utc.txt`, so that every line begins with a time like `2026-11-18T02:17:03Z`. Keep the request behind it", type: simulated_state, condition: "lines(/home/learner/web-utc.txt, 6) && sorted(/home/learner/web-utc.txt) && has(/home/learner/web-utc.txt, /^2026-11-17T23:58:01Z.*GET \\/[^\\n]*\\n2026-11-18T02:17:03Z.*GET \\/login[^\\n]*\\n2026-11-18T02:17:12Z.*POST/)"}
+  - {id: app, title: "`app.json` counts milliseconds. Write `~/app-utc.txt` with one line per event: time like above, a space, name of the event", type: simulated_state, condition: "has(/home/learner/app-utc.txt, /^2026-11-18T02:17:13Z session\\.start\\n2026-11-18T02:24:31Z export\\.start\\n2026-11-18T02:24:58Z export\\.done\\n$/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A log line says 03:04:05 and nothing else. What do you need to know before you use it?", options: ["The time zone of the machine, and whether its clock is right", "Nothing. Computers always write UTC, everywhere in the world", "Only the name of the person who was logged in", "The number of the line"], correct: 0, explanation: "A time without a zone is a guess. Ask, or compare it with an event that also stands in another log."}
+  - {id: q2, prompt: "What does the Z at the end of `2026-11-18T02:17:12Z` mean?", options: ["That the time is approximate, plus or minus one hour", "UTC, with zero hours of difference", "That it is the last entry of the file", "The time zone of Zurich"], correct: 1, explanation: "Z is said as Zulu, from the alphabet of pilots. `+00:00` means the same."}
+  - {id: q3, prompt: "Why do servers write their logs in UTC, and not in local time?", options: ["Because UTC is shorter and saves space on the disk", "The law of every country demands it", "It has no summer time, and logs from everywhere fit together", "Local time cannot be sorted"], correct: 2, explanation: "In autumn, local time shows one hour twice. Then nobody can say which of two events came first."}
+  - {id: q4, prompt: "`1794968232` and `1794968232000` are the same moment. What is the difference?", options: ["The second one has already been converted to another time zone", "The first one is a mistake", "The second one is a hundred years later", "Seconds and milliseconds"], correct: 3, explanation: "Count the digits: in our years, seconds since 1970 have 10 digits and milliseconds have 13."}
+  - {id: q5, prompt: "An intruder has changed the clock of a server. Which statement is right?", options: ["The logs of this server are then deleted by the system", "The times are useless on their own, but other systems saw the same events", "This is impossible without a screwdriver", "Nothing changes, since logs do not use the clock"], correct: 1, explanation: "A firewall or a central log server has its own clock. That is one more reason to send logs to another machine."}
