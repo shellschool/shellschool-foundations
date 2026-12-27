@@ -1,0 +1,50 @@
+schema_version: 1
+id: 06-login-and-logout
+title: Sign in, sign out, stolen
+summary: A session has a birth, a life and an end, and the portal makes a mistake at each of them. Plant a session id on Mary, use a session after the sign-out, and let one live for days. Then repair all three.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [sessions, session fixation, session hijacking, logout, timeout, login]
+objectives: [Explain session theft and session fixation, "Renew the id at the sign-in, and delete the session at the sign-out", Set an idle limit and an absolute limit, Find and end a foreign session]
+standards: {cwe: [CWE-384, CWE-613, CWE-598], owasp: ["A07:2025"], nist: [SP 800-63B], mitre_attack: [T1539, T1550.004]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: bridge01, ip: 10.20.4.60}
+  kits: [web, cookies]
+  apps: [tide, terminal, editor, files, guide]
+  open: [tide, terminal]
+  banner: false
+  notify: {title: "From Mary: is somebody in my account?", body: "Yesterday my profile was open on a computer that I had never seen. I had clicked a link to our portal in an email, and signed in as always. And I did sign out in the evening, I am sure! Please test with my account: mary, Lantern-Quay-7. You are on bridge01, the sudo password is shellschool.", icon: tide}
+  web:
+    sites:
+      - use: bridge
+        anon: true
+        settings: {SESSION_ID_FROM_URL: true, SESSION_ACCEPT_UNKNOWN_ID: true, SESSION_NEW_ID_AT_LOGIN: false, SESSION_DELETE_AT_LOGOUT: false, SESSION_IDLE_SECONDS: null, SESSION_MAX_SECONDS: null, CSRF_TOKENS: false}
+        show: [SESSION_ID_FROM_URL, SESSION_ACCEPT_UNKNOWN_ID, SESSION_NEW_ID_AT_LOGIN, SESSION_DELETE_AT_LOGOUT, SESSION_IDLE_SECONDS, SESSION_MAX_SECONDS]
+        sessions:
+          - {id: 5be1c07f3a9d4e62b8f0a1d2c3e4f567, user: mary, ago: 41, seen: 12, ip: 198.51.100.23, agent: curl}
+          - {id: 90aa1c2f77de4b0c8a5b6c7d8e9f0a1b, user: lily, ago: 75, seen: 4, ip: 10.20.4.58}
+    start: https://bridge.harbourline.lab/login
+checks:
+  - {id: devices, title: "Sign in as mary in Tidebrowser, and open the page `Devices`. One of the sessions is not from this company. What is its address?", type: answer_submitted, prompt: IP address, accept: [198.51.100.23], verify: "curl -s -c j -o /dev/null -d 'user=mary&password=Lantern-Quay-7' https://bridge.harbourline.lab/login; curl -s -b j https://bridge.harbourline.lab/devices | grep -o '198[0-9.]*' | head -1"}
+  - {id: kick, title: "Throw the stranger out, with the button on the same page", type: simulated_state, condition: "rawLike(/^POST \\/devices\\/end [\\s\\S]*=>\\nHTTP\\/\\S+ 303/)"}
+  - {id: plant, title: "How did he get in? Play it through. The stranger sends a link by email, and Mary clicks it: open `https://bridge.harbourline.lab/login?sid=planted-by-a-stranger`. Look at the cookie", type: simulated_state, condition: "cook(bridge_sid, value == planted-by-a-stranger)"}
+  - {id: take, title: "Mary signs in as always: do it. Then be the stranger in the terminal: ask for `/me` with the session `planted-by-a-stranger`", type: simulated_state, condition: "handLike(/^GET \\/me [\\s\\S]*bridge_sid=planted-by-a-stranger[\\s\\S]*=>\\n[\\s\\S]*Mary Oakley/i)"}
+  - {id: renew, title: "The most important repair: the portal makes a **new** session id at the sign-in", type: simulated_state, condition: "setting(bridge, SESSION_NEW_ID_AT_LOGIN == True)"}
+  - {id: proof, title: "Play it again: open the planted link, sign in as Mary, and try the planted session in the terminal. Now the stranger stays outside", type: simulated_state, condition: "sinceRawLike(renew, /^POST \\/login [\\s\\S]*bridge_sid=planted-by-a-stranger[\\s\\S]*=>\\nHTTP\\/\\S+ 303/i) && sinceRawLike(renew, /^GET \\/me [\\s\\S]*bridge_sid=planted-by-a-stranger[\\s\\S]*=>\\nHTTP\\/\\S+ 401/i)"}
+  - {id: doors, title: "Close the two doors that made it so easy: no session id from the address, and no id that the portal did not make itself", type: simulated_state, condition: "setting(bridge, SESSION_ID_FROM_URL == False) && setting(bridge, SESSION_ACCEPT_UNKNOWN_ID == False)"}
+  - {id: logout, title: "Now the sign-out. Sign in with curl and keep the cookie in `jar.txt`. Make a copy of the file, sign out, and ask for `/me` with the **copy**. You are still inside", detail: "Signing out is a POST to `/logout`", type: simulated_state, condition: "ghost(200)"}
+  - {id: out, title: "Let the portal delete the session itself at the sign-out. Repeat your test: the copy must be worthless", type: simulated_state, condition: "setting(bridge, SESSION_DELETE_AT_LOGOUT == True) && ghost(401)"}
+  - {id: forever, title: "Sign in with curl again, and ask for `/me`. Then go on a trip: `labclock +3d`. Ask once more. The session has waited for you", type: simulated_state, condition: "stays(172800)"}
+  - {id: limits, title: "Set both limits: 15 minutes without a click, and 8 hours in total", detail: "`SESSION_IDLE_SECONDS` and `SESSION_MAX_SECONDS`", type: simulated_state, condition: "setting(bridge, SESSION_IDLE_SECONDS == 900) && setting(bridge, SESSION_MAX_SECONDS == 28800)"}
+  - {id: idle, title: "Sign in, wait 20 minutes with `labclock +20m`, and ask for `/me`. What does the portal give as the `reason`?", type: answer_submitted, prompt: One word, accept: [idle], verify: ["sudo sed -i 's/^SESSION_IDLE_SECONDS.*/SESSION_IDLE_SECONDS = 900/' /srv/bridge/settings.py && sudo systemctl restart bridge", "curl -s -c j -o /dev/null -d 'user=mary&password=Lantern-Quay-7' https://bridge.harbourline.lab/login; labclock +20m > /dev/null; curl -s -b j https://bridge.harbourline.lab/me | grep reason | cut -d'\"' -f4"]}
+  - {id: max, title: "A thief clicks every ten minutes, so that the first limit never helps. Do it like him, until the second limit ends it", detail: "A loop with `labclock +10m` and `curl`", type: simulated_state, condition: "rawLike(/\"reason\": \"too-old\"/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is session **fixation**?", options: ["The attacker guesses the id of a person who is signed in", "The victim signs in with an id of the attacker", "The session never ends", "The server gives two people the same id by accident"], correct: 1, explanation: "In a theft, the attacker gets your id after the sign-in. In a fixation he gives you his id before it. A new id at the sign-in makes the old one worthless."}
+  - {id: q2, prompt: "A portal answers the sign-out only with a cookie that has `Max-Age=0`. What is missing?", options: ["The session on the server must be deleted", "The password must be changed", "The cookie needs a new name", "The browser must be closed"], correct: 0, explanation: "This line clears one browser. Whoever has a copy of the id goes on using it. Only the server can really end a session."}
+  - {id: q3, prompt: "The idle limit is 15 minutes. Why does the portal need an absolute limit as well?", options: ["For people who type slowly", "Because clocks are never exact", "A thief can keep the session awake", "Because the cookie in the browser would become too old"], correct: 2, explanation: "The idle limit helps when a computer is left alone. Against somebody who uses the stolen session all the time, only a fixed end helps."}
+  - {id: q4, prompt: "When should a portal change the session id?", options: ["After each click", "Once a year", "Only if the user has asked for a new one", "At the sign-in, and with new rights"], correct: 3, explanation: "Whenever the session becomes more valuable, an old copy of the id must not become more valuable with it. Changing the password belongs to this list, too."}
+  - {id: q5, prompt: "Why is a session id in the address (`?sid=...`) a bad idea?", options: ["Addresses end up in logs and chats", "Addresses may contain only letters", "The server cannot read the end of the address", "It makes the page slower"], correct: 0, explanation: "Somebody copies the address into a chat, and gives away his session with it. It also makes planting an id very easy."}
