@@ -1,0 +1,21 @@
+- id: db-names
+  title: "Forty things that are not true about names"
+  story: "People have exactly one full name. Names do not contain numbers. Names are never one letter long. In 2010, Patrick McKenzie wrote down 40 such beliefs of programmers, and all of them are wrong somewhere. A table with first_name and last_name already excludes a good part of Indonesia."
+  clue: "Not everybody has a last name. Try to add a member of staff with a first name only, and see who decided that this is impossible."
+  when: "failedLike(/insert\\s+into\\s+staff[^]*null value in column \"last_name\"/i)"
+  try: ["psql harbour", "INSERT INTO staff (first_name, team, job, hired) VALUES ('Sukarno', 'it', 'Guest', '2026-11-18');"]
+  link: ["Falsehoods programmers believe about names", "https://www.kalzumeus.com/2010/06/17/falsehoods-programmers-believe-about-names/"]
+- id: db-wallet
+  title: "The key that 40,000 people shared"
+  story: "In 1938, a wallet maker put a sample social security card into every wallet. The number on it was real: it belonged to the secretary of one of the bosses. Over the years, more than 40,000 people used 078-05-1120 as their own. A number that people type themselves is no key."
+  clue: "A key must be unique. Try to give a second port the code DEHAM."
+  when: "failedLike(/ports_pkey/)"
+  try: ["psql harbour", "INSERT INTO ports VALUES ('DEHAM', 'Second Hamburg', 'Germany');"]
+  link: ["Cards in Woolworth wallets", "https://en.wikipedia.org/wiki/Social_Security_number"]
+- id: db-longname
+  title: "Mr. Wolfe plus 585 letters"
+  story: "Hubert Blaine Wolfeschlegelsteinhausenbergerdorff Sr. was a typesetter in Philadelphia. That is the short form. His full last name had hundreds of letters, and he had 26 first names, one for each letter of the alphabet. Forms and computers gave up. How long is your varchar?"
+  clue: "Give a text a limit. Convert a long name to a varchar with only a few letters."
+  when: "ranLike(/(::\\s*varchar|as\\s+varchar|character varying)\\s*\\(\\s*\\d+\\s*\\)/i)"
+  try: ["psql harbour", "SELECT 'Wolfeschlegelsteinhausenbergerdorff'::varchar(5);"]
+  link: ["The man with the longest name", "https://en.wikipedia.org/wiki/Hubert_Blaine_Wolfeschlegelsteinhausenbergerdorff_Sr."]
