@@ -154,3 +154,23 @@ The complete solution of every lab: each task, why it works, the commands and th
 14. [curl, the web in one line](./14-http/14-curl.md)
 15. [The proxy that stops everything](./14-http/15-the-proxy.md)
 16. [Case file: the quiet robot](./14-http/16-the-quiet-robot.md)
+
+## 20. Cryptography
+
+1. [Encoding is not encryption](./20-cryptography/01-encoding.md)
+2. [Two thousand years of secrets](./20-cryptography/02-classical.md)
+3. [Good and bad randomness](./20-cryptography/03-randomness.md)
+4. [Hashes: fingerprints of data](./20-cryptography/04-hashing.md)
+5. [How passwords are stored](./20-cryptography/05-passwords.md)
+6. [Messages that nobody can change](./20-cryptography/06-mac.md)
+7. [AES: one key for both sides](./20-cryptography/07-aes.md)
+8. [Block modes, or the ship you can still see](./20-cryptography/08-modes.md)
+9. [RSA: a public key and a private one](./20-cryptography/09-rsa.md)
+10. [A shared secret, made in public](./20-cryptography/10-key-exchange.md)
+11. [Elliptic curves: small keys, same strength](./20-cryptography/11-curves.md)
+12. [Signatures: who said it?](./20-cryptography/12-signatures.md)
+13. [Certificates: who vouches for whom](./20-cryptography/13-certificates.md)
+14. [TLS: what the padlock means](./20-cryptography/14-tls.md)
+15. [Data at rest: files, disks and lost sticks](./20-cryptography/15-at-rest.md)
+16. [The mistakes that everybody makes](./20-cryptography/16-mistakes.md)
+17. [Case file: the false invoice](./20-cryptography/17-case-file.md)

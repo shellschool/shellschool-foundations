@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 9 modules, 126 labs, 1553 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 10 modules, 143 labs, 1772 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 14 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 19 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 93 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 14 | Module 20 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 19 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 93 | 92 | |
 
 ## 1. How computers work
 
@@ -187,6 +187,28 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 14. curl, the web in one line | Sign in to an API with a token. Carry cookies from one command to the next. Print only the facts you need. Write a script that checks pages and says what is wrong | RFC 6750, RFC 9110, CWE-522, CWE-639 |
 | 15. The proxy that stops everything | Send the browser through an intercepting proxy. Hold and change a request. Repeat a request with other values. Explain why a server must check everything itself | A01:2025, A06:2025, CWE-602, CWE-472, CWE-639, SP 800-115 |
 | 16. Case file: the quiet robot | Read a web log with awk and sort. Unmask a robot that lies about its name. Find out what a visitor took, and what he guessed. Slow down guessing with nginx. Write a short report | T1110.004, T1595.003, SP 800-92, SP 800-61r3, CWE-639, CWE-307 |
+
+## 20. Cryptography
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. Encoding is not encryption | Explain the difference between encoding and encryption. Recognise the common encodings by their looks. Decode them in the terminal and with a chain of operations. Find secrets that are only encoded | T1027, T1132.001, T1140, CWE-261, CWE-312 |
+| 2. Two thousand years of secrets | Encrypt and break a Caesar cipher. Use letter frequencies to solve a substitution. Find the key of a Vigenère cipher. Explain the one-time pad and Kerckhoffs' principle | CWE-327, CWE-1240 |
+| 3. Good and bad randomness | Make random keys and tokens with the right tools. Measure entropy and see its limits. Predict a token that was made from the time. Calculate how strong a secret is | CWE-330, CWE-338, CWE-331, CWE-323, SP 800-90A, SP 800-90B, A02:2021 |
+| 4. Hashes: fingerprints of data | Explain what a hash function promises. Create and check lists of checksums. Verify a download. Explain collisions and why MD5 and SHA-1 are out of use | T1565.001, T1036, CWE-328, CWE-353, CWE-354, FIPS 180-4, FIPS 202 |
+| 5. How passwords are stored | Recognise password hashes by their looks. Explain what a salt and a cost do. Test the passwords of your own system with a word list. Store passwords with bcrypt and Argon2 | T1110.002, T1003.008, CWE-916, CWE-759, CWE-521, SP 800-63B, A02:2021, A07:2021 |
+| 6. Messages that nobody can change | Explain the difference between a hash and a MAC. Calculate and check an HMAC. Verify a webhook and a signed token. Notice a replayed message | T1565.002, T1557, CWE-345, CWE-294, CWE-347, CWE-208, FIPS 198-1, SP 800-107 |
+| 7. AES: one key for both sides | Encrypt and decrypt files with openssl. Explain blocks keys rounds and padding. Turn a password into a key safely. Keep passwords out of the command line | CWE-326, CWE-327, CWE-214, CWE-916, FIPS 197, SP 800-132 |
+| 8. Block modes, or the ship you can still see | Explain why ECB leaks patterns. Say what an IV is for. Show that encryption alone does not stop changes. Choose authenticated encryption | CWE-327, CWE-329, CWE-353, CWE-1204, SP 800-38A, SP 800-38D |
+| 9. RSA: a public key and a private one | Explain what the public and the private key do. Calculate a tiny RSA key by hand. Break a key that is too small. Encrypt files with a mix of RSA and AES | CWE-326, CWE-780, CWE-321, SP 800-56B, SP 800-57 |
+| 10. A shared secret, made in public | Explain how two sides agree on a secret in public. Calculate a small Diffie-Hellman exchange. Do a real exchange with X25519. Recognise and stop a man in the middle | T1557, CWE-300, CWE-322, CWE-326, SP 800-56A, SP 800-56C |
+| 11. Elliptic curves: small keys, same strength | Add and double points on a curve. Explain why going back is hard. Make keys on the usual curves. Say which curve is used for what | CWE-326, CWE-327, SP 800-186, FIPS 186-5 |
+| 12. Signatures: who said it? | Sign and verify a file with openssl. Explain the difference between a signature and a MAC. Verify a software release with gpg. Decide when to trust a public key | T1195.002, T1553.002, CWE-347, CWE-345, FIPS 186-5 |
+| 13. Certificates: who vouches for whom | Read the important fields of a certificate. Explain and check a chain of trust. Request and issue a certificate. Find revoked expired and wrong certificates | T1588.004, T1553.004, CWE-295, CWE-296, CWE-297, CWE-298, CWE-299, SP 1800-16, SP 800-57 |
+| 14. TLS: what the padlock means | Explain the steps of a TLS 1.3 handshake. Test a server with openssl and curl. Tell the common certificate errors apart. Configure TLS safely in nginx | T1557, T1040, CWE-319, CWE-295, CWE-326, CWE-757, SP 800-52, A02:2021, A05:2021 |
+| 15. Data at rest: files, disks and lost sticks | Explain what disk encryption protects against and what not. Create and use a LUKS disk. Add and remove passphrases. Encrypt a backup and remove the readable copy | T1005, T1025, T1052.001, CWE-311, CWE-312, CWE-226, SP 800-111, SP 800-38E, SP 800-88 |
+| 16. The mistakes that everybody makes | Find secrets in files and scripts. Break a stream that was used twice. Notice weak and shared keys. Repair the usual mistakes | T1552.001, T1552.004, T1600, CWE-798, CWE-323, CWE-327, CWE-295, CWE-326, CWE-916, CWE-1240, SP 800-57, A02:2021 |
+| 17. Case file: the false invoice | Combine hashes signatures and decryption in one investigation. Tell a valid signature from a trusted one. Find an account that was taken over. Close the case with a clear report | T1566.001, T1110.002, T1070.002, T1583.001, T1657, CWE-347, CWE-521, SP 800-61, SP 800-86 |
 
 ## Commands in the Linux terminal
 
