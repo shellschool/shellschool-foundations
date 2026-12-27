@@ -2,10 +2,11 @@
 // Use it with "kits: [git]" in lab.yaml. Its options stand under desktop.git:
 //   config      {user.name: "...", ...}  goes into ~/.gitconfig
 //   repos       [{path, owner, bare, branch, clone: "/path" or "hub:owner/name", url, days, steps, config, stage: {file: text}, work: {file: text or null}, hooks: {name: text}}]   see seed.js for the steps
+//   ssh         true: the computer has an SSH key that Boatyard knows already, and knows the host key of the site
 //   hub         the content of Boatyard: {me, users, repos, react...}, see hub.js
 // Files: bytes.js (hashes, zlib), diff.js, repo.js (objects, refs, index, config), work.js (folder, merge), cmd.js + flow.js + seq.js + tags.js + hist.js + plumb.js + net.js (the commands), sign.js, seed.js, hub.js (server), ci.js + yaml.js (workflows), site.js + sitelib.js + pages-*.js + sitecss.js (its pages), graph.js, auth.js.
-import { git } from './cmd.js'; import './flow.js'; import './seq.js'; import './tags.js'; import './hist.js'; import './plumb.js'; import './sign.js'; import { ssh } from './net.js';
-import { small } from '../../ui/dom.js'; import { local, whoOf } from './seed.js'; import { setConf } from './repo.js'; import { Hub } from './hub.js'; import { atoms } from './atoms.js'; import { graph, css as gcss } from './graph.js'; import { boatyard, authapp, css as scss } from './site.js';
+import { git } from './cmd.js'; import './flow.js'; import './seq.js'; import './tags.js'; import './hist.js'; import './plumb.js'; import './sign.js'; import { ssh, KNOWN } from './net.js';
+import { small } from '../../ui/dom.js'; import { local, whoOf, keyOf } from './seed.js'; import { setConf } from './repo.js'; import { Hub } from './hub.js'; import { atoms } from './atoms.js'; import { graph, css as gcss } from './graph.js'; import { boatyard, authapp, css as scss } from './site.js';
 import { MAN, CATS, readMan } from '../../core/man.js'; import * as book from './man.js'; import { KEYS } from '../../apps/guide.js';
 export { atoms }; export const man = book.default; let hub = null; const wrap = (f) => async (c) => { c.sh.hub ??= hub; const r = await f(c); if (hub && !hub.m.desk && c.sh.vars.CI !== 'true') await hub.ci.busy; return r; };
 export const commands = { git: wrap(git), ssh: wrap(ssh) };
@@ -18,6 +19,7 @@ export function setup(m, d) {
   const o = d.git ?? {}; m.user ??= d.user ?? 'learner'; const who = whoOf(m, m.user); hub = m.hub = null;
   if (o.config !== false) { let t = ''; for (const [k, v] of Object.entries(o.config ?? { 'user.name': 'Learner', 'user.email': 'learner@harbourline.lab', 'init.defaultBranch': 'main' })) t = setConf(t, k, String(v)); if (t) m.vfs.put(who.home + '/.gitconfig', { data: t, owner: m.user, mode: 0o664 }); }
   if (o.hub) { hub = m.hub = new Hub(m, o.hub); Object.defineProperty(m.hub, 'state', { get: () => m.st ?? { note: (k, v) => m.note?.(k, v) } }); }
+  if (o.ssh) { const blob = keyOf(m.user), H = who.home + '/.ssh', P = (f, data, mode) => m.vfs.put(`${H}/${f}`, { data, owner: m.user, mode }); m.vfs.put(H, { type: 'd', owner: m.user, mode: 0o700 }); P('id_ed25519', `-----BEGIN OPENSSH PRIVATE KEY-----\n${btoa(JSON.stringify({ simulated: true, type: 'ed25519', blob, comment: `${m.user}@dev01`, lock: null })).match(/.{1,70}/g).join('\n')}\n-----END OPENSSH PRIVATE KEY-----\n`, 0o600); P('id_ed25519.pub', `ssh-ed25519 ${blob} ${m.user}@dev01\n`, 0o644); P('known_hosts', KNOWN, 0o600); if (hub) hub.me.keys.push({ title: 'dev01', blob, added: m.now() - 9e9, used: m.now() - 9e7 }); }
   for (const r of o.repos ?? []) local(m, r, hub); hub?.later(); m.gitDir = o.show ?? o.repos?.[0]?.path ?? null;
   const B = readMan(book.default); m.book = { title: 'Git and Linux', symsTitle: book.symsTitle, first: book.first, MAN: { ...B, ...Object.fromEntries(Object.entries(MAN).filter(([k]) => !(k in B))) }, CATS: [...new Set(Object.values(B).map((x) => x.cat)), ...CATS], KEYS, SYMS: book.SYMS };
   const n = m.vfs.tryGet('/usr/bin'); if (n && !n.c.has('git')) m.vfs.put('/usr/bin/git', { data: '\x7fELF git', bin: true, mode: 0o755 });

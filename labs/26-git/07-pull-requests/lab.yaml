@@ -1,0 +1,75 @@
+schema_version: 1
+id: 07-pull-requests
+title: Pull requests and reviews
+summary: Propose a change, read what the automatic check says, answer a review, merge, and find the dangerous line in the work of a colleague.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [git, pull request, code review, fork]
+objectives: [Open a pull request that is easy to review, Read a failed check, Answer and give a review, Choose how to merge, Contribute to a project without write access]
+standards: {nist: [SP 800-218], owasp: [CICD-SEC-1], cwe: [CWE-732]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [git]
+  world: {host: dev01, ip: 10.20.4.31}
+  start: /home/learner/berth-board
+  apps: [terminal, boatyard, gitgraph, editor, files, guide]
+  open: [boatyard, terminal]
+  banner: false
+  notify: {title: "From: Mira Okafor", body: "Nobody pushes to main directly any more. Please repair issue 3 with a pull request. Priya will review it. And Marcus waits for somebody to look at his.", icon: boatyard}
+  git:
+    ssh: true
+    tab: hist
+    hub:
+      at: /harbourline/berth-board/issues/3
+      repos:
+        - name: harbourline/berth-board
+          desc: Which ship lies at which berth of Harbourline
+          rules: [{pattern: main, pr: true, approvals: 1, checks: [test], admins: true}]
+          steps:
+            - {c: "Add the berth list", by: mira, days: 60, f: {berths.csv: "berth,ship,since\n1,Albatross,2026-09-01\n2,Sandpiper,2026-10-19\n3,free,\n4,Cormorant,2026-11-17\n4,free,\n5,Petrel,2026-09-20\n6,Gannet,2026-10-19\n", board.conf: "title=\"Berth board\"\nlines=7\n", README.md: "# Berth board\n\nWhich ship lies at which berth of Harbourline.\n\nChanges come in through pull requests. `./test.sh` must pass.\n", test.sh: {mode: "100755", data: "#!/usr/bin/env bash\n# Checks the berth list before it goes to the display\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\n. ./board.conf\nn=$(grep -c '^[0-9]' berths.csv)\nif [ \"$n\" != \"$lines\" ]; then\n  echo \"FAIL: berths.csv has $n lines, but board.conf says lines=$lines\"\n  exit 1\nfi\ndup=\"\"\n# TODO check for berths that are listed twice\nif [ -n \"$dup\" ]; then echo \"FAIL: listed twice: $dup\"; exit 1; fi\necho \"ok: $n lines\"\n"}}}
+            - {c: "Run the test for every pull request", by: priya, days: 30, f: {.boatyard/workflows/test.yml: "name: Board test\non:\n  push:\n    branches: [main]\n  pull_request:\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - name: Check the berth list\n        run: ./test.sh\n"}}
+            - {b: marcus/backup, by: marcus}
+            - {c: "Back up the berth list every night", by: marcus, days: 1.4, f: {backup.sh: {mode: "100755", data: "#!/usr/bin/env bash\n# Copies the berth list to the backup folder. Runs every night from cron\nset -euo pipefail\ntarget=/srv/backups/berths\nmkdir -p \"$target\"\nchmod 777 \"$target\"\ncp berths.csv \"$target/berths-$(date +%F).csv\"\nfind \"$target\" -name 'berths-*.csv' -mtime +30 -delete\necho \"backup done\"\n"}}, a: {README.md: "\nA backup runs every night, see `backup.sh`.\n"}}
+            - {sw: main, by: mira}
+          issues:
+            - {title: "Show the time in the hall", by: lena, days: 20, state: closed}
+            - {title: "Use bigger letters", by: marcus, days: 15, labels: [enhancement]}
+            - {title: "Berth 4 is shown twice", by: lena, days: 2, labels: [bug], body: "On the display in the hall, berth 4 is there **two times**: once with Cormorant, once free.\n\nExpected: one line for each berth. Cormorant is right, she arrived yesterday.\n\nTo repeat it: run `./show.sh`, or look into `berths.csv`."}
+            - {title: "Write down who has the key of the office", by: mira, days: 1.8}
+          pulls:
+            - {title: "Back up the berth list every night", by: marcus, head: marcus/backup, days: 1.3, body: "Copies the list to `/srv/backups` every night and keeps 30 days.\n\nTested on files01 for two days.", request: [learner]}
+        - name: tidelines/harbour-clock
+          desc: A small open source clock for harbours
+          visibility: public
+          collab: {}
+          steps:
+            - {c: "First version", by: "Dana Whitlock <dana@whitlock.example>", days: 400, f: {README.md: "# Harbour clock\n\nShows the time and the tide of every harbor.\n", clock.sh: "#!/usr/bin/env bash\ndate '+%H:%M'\n", CONTRIBUTING.md: "Small pull requests are welcome. British spelling, please.\n"}}
+      react:
+        - {on: [checks, ready], branch: "/^(?!marcus)/", repo: harbourline/berth-board, green: true, lacks: [test.sh, "/uniq -d/"], by: priya, state: changes, body: "Good catch, and thank you for the clear description. One thing before we merge: nothing stops this from happening again. The test has a TODO for exactly that. Can you take my suggestion?", line: [test.sh, "/TODO check for berths/", "This finds every berth that is in the list more than once:\n\n```suggestion\ndup=$(cut -d, -f1 berths.csv | sort | uniq -d)\n```"]}
+        - {on: [push, ready, checks], branch: "/^(?!marcus)/", repo: harbourline/berth-board, has: [test.sh, "/uniq -d/"], by: priya, state: approve, body: "Perfect. Now the test guards the list."}
+        - {on: open, repo: tidelines/harbour-clock, by: dana, body: "Thank you! Small things like this make a project better. I will merge it tonight."}
+      users: {dana: {name: Dana Whitlock, email: dana@whitlock.example, org: null}}
+    repos:
+      - {path: /home/learner/berth-board, clone: "hub:harbourline/berth-board", url: "git@boatyard.example:harbourline/berth-board.git"}
+checks:
+  - {id: read, title: "Read issue 3 on Boatyard. Which ship really lies at berth 4?", type: answer_submitted, prompt: Ship, accept: [Cormorant]}
+  - {id: branch, title: "In `~/berth-board`, make a branch `fix/berth-4`, remove the wrong line, commit, and push the branch", type: simulated_state, condition: "branch(hub:harbourline/berth-board, fix/berth-4) && fileLike(hub:harbourline/berth-board, fix/berth-4, berths.csv, /^4,Cormorant/m) && !fileLike(hub:harbourline/berth-board, fix/berth-4, berths.csv, /^4,free/m)"}
+  - {id: open, title: "Open a pull request for it. Say in the description that it fixes issue 3, so that the issue closes by itself", detail: "The words `Fixes #3` do that.", type: simulated_state, condition: "pullLike(harbourline/berth-board, mine, body, /(fix(es|ed)?|close[sd]?|resolve[sd]?):? #3\\b/i) && pullLike(harbourline/berth-board, mine, base, /^main$/)"}
+  - {id: red, title: "The automatic check has failed. Read its log. Which file has the wrong number of lines in it?", type: answer_submitted, prompt: File name, accept: [board.conf]}
+  - {id: green, title: "Repair that on the same branch, and push. The check must become green", type: simulated_state, condition: "pull(harbourline/berth-board, mine, green)"}
+  - {id: answer, title: "Priya asks for a change. Read her comment on the line, and take her suggestion into your branch", detail: "Conversation, in your pull request.", type: simulated_state, condition: "fileLike(hub:harbourline/berth-board, fix/berth-4, test.sh, /uniq -d/) || fileLike(hub:harbourline/berth-board, main, test.sh, /uniq -d/)"}
+  - {id: merge, title: "She approves. Merge with one single commit (squash), and delete the branch on the server", type: simulated_state, condition: "pull(harbourline/berth-board, mine, merged, squash, nobranch) && issue(harbourline/berth-board, 3, closed)"}
+  - {id: home, title: "Clean up at home: go to `main`, get the news, and delete your old branch", type: simulated_state, condition: "onbranch(/home/learner/berth-board, main) && nobranch(/home/learner/berth-board, fix/berth-4) && fileLike(/home/learner/berth-board, main, test.sh, /uniq -d/)"}
+  - {id: local, title: "Now the pull request of Marcus, number 5. Get it onto your computer as a branch `pr-5`, so that you can try it", detail: "The server keeps every pull request under `refs/pull/NUMBER/head`.", type: simulated_state, condition: "branch(/home/learner/berth-board, pr-5) && intree(/home/learner/berth-board, pr-5, backup.sh)"}
+  - {id: review, title: "One line in his `backup.sh` lets everybody on the server change the backups. Comment on this line, and request changes", type: simulated_state, condition: "pull(harbourline/berth-board, 5, review:changes, line:backup.sh)"}
+  - {id: fork, title: "The project `tidelines/harbour-clock` belongs to strangers. You may read it, but not push. Make your own copy of it on Boatyard", type: simulated_state, condition: "repo(hub:learner/harbour-clock)"}
+  - {id: give, title: "Its readme says harbor, but the project wants British spelling. Repair the word in your copy, on the website, and offer it to them as a pull request", type: simulated_state, condition: "pull(tidelines/harbour-clock, mine, fork) && !fileLike(hub:tidelines/harbour-clock, refs/pull/1/head, README.md, /harbor\\b/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is a pull request?", options: [A Git command, "A proposal on the hosting site to merge one branch into another, with a place to discuss it", A download, A request for access], correct: 1, explanation: "Git itself knows only branches and merges. The pull request is an invention of the hosting sites. GitLab calls it a merge request."}
+  - {id: q2, prompt: "The reviewer asks for a change. How do you deliver it?", options: [Open a new pull request, Send a file by email, "Commit to the same branch and push", Edit main], correct: 2, explanation: "The pull request follows the branch. New commits appear in it by themselves, and the checks run again."}
+  - {id: q3, prompt: Which pull request will get the best review?, options: ["40 lines, one topic, with a description of why", "2,000 lines, five topics", "300 lines without a description", "One line that says misc"], correct: 0, explanation: "People find most mistakes in small changes. In a large one, they get tired and approve."}
+  - {id: q4, prompt: "When is a fork needed?", options: ["Always", "When you want to change a project in which you may not create branches", When the project is private, For every bug], correct: 1, explanation: "In your own team you work with branches in one repository. For projects of strangers, you work in your copy and offer the result."}
+  - {id: q5, prompt: "A pull request changes the workflow file and is called fix typo. What do you do as a reviewer?", options: ["Approve, it is only a typo", "Look at the workflow change very carefully, and ask", Merge it later, Close it without a word], correct: 1, explanation: "Workflows run with the rights of the repository. A change there that does not fit the title is one of the classic signs of an attack."}

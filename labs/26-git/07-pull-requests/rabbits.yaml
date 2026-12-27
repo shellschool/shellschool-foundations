@@ -1,0 +1,21 @@
+- id: git-hacktober
+  title: "A T-shirt for a typo"
+  story: "Every October, a campaign gave a T-shirt to people who opened four pull requests. In 2020, a video showed how to do that with nonsense. Thousands of projects were flooded with changes such as adding the words awesome project to a readme. Since then, projects have to agree first."
+  clue: "Add the word awesome to a readme, and commit it."
+  when: "typed(/^(echo|sed|printf) .*(awesome|amazing).*README/i)"
+  try: ["echo 'an awesome project' >> README.md"]
+  link: ["Hacktoberfest is hurting open source", "https://blog.domenic.me/hacktoberfest/"]
+- id: git-lgtm
+  title: "LGTM"
+  story: "Four letters under millions of reviews: looks good to me. The habit is much older than the big hosting sites. There are collections of pictures only for this purpose. The joke behind it is less funny: a review of ten lines finds ten problems, a review of 500 lines finds LGTM."
+  clue: "Write a comment with only these four letters on any pull request."
+  when: "hub-lgtm"
+  try: ["@js const H = __lab.machine.hub; H.comment(H.find('harbourline/berth-board').pulls[0], 'LGTM')"]
+  link: ["What code reviews really find, by Microsoft Research", "https://www.microsoft.com/en-us/research/publication/expectations-outcomes-and-challenges-of-modern-code-review/"]
+- id: git-hypocrite
+  title: "Banned from the kernel"
+  story: "In 2020 and 2021, researchers of a university sent patches with hidden mistakes to the Linux kernel, to test whether reviewers would notice. They had not asked. When it came out, the kernel banned the whole university and checked its old patches again. The paper was withdrawn."
+  clue: "Switch to the branch of the pull request that is not from you, and look at who wrote its newest commit."
+  when: "typed(/^git (log|show)\\b.*pr-5/)"
+  try: ["git fetch origin pull/5/head:pr-5", "git log -1 pr-5"]
+  link: ["The report of the Linux Foundation board", "https://lore.kernel.org/lkml/202105051005.49BFABCE@keescook/"]

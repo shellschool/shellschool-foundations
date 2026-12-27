@@ -1,0 +1,21 @@
+- id: git-email
+  title: "No website needed"
+  story: "The Linux kernel has thousands of contributors and no pull request button. Patches travel by email, to public lists, as they did in 1991. Git has commands for that, for example format-patch and send-email. The developers of Git itself work in the same way."
+  clue: "Turn your newest commit into a file that could be sent by email."
+  when: "typed(/^git format-patch/)"
+  try: ["cd /tmp && git init -q t && cd t && git commit -q --allow-empty -m x && echo a > a && git add a && git commit -qm y", "git format-patch -1"]
+  link: ["Learn to use email with Git", "https://git-send-email.io/"]
+- id: git-hostkey
+  title: "The key under the doormat"
+  story: "In March 2023, the biggest code hosting site had to change its RSA host key overnight. The private half had been visible for a short time, in a public repository. Millions of computers showed the big warning about a changed host key. For once, it was no attack."
+  clue: "Say hello to Boatyard with plain SSH, without Git. The option -T asks for no shell."
+  when: "tried(/^ssh .*git@boatyard/)"
+  try: ["ssh -T git@boatyard.example"]
+  link: ["We updated our RSA SSH host key", "https://github.blog/news-insights/company-news/we-updated-our-rsa-ssh-host-key/"]
+- id: git-upstreamname
+  title: "Why origin?"
+  story: "Nothing in Git treats the name origin in a special way. It is only the name that clone uses when you do not say another one. You can call it moon, or mira, and everything works. Some people add a remote for each colleague and fetch straight from their computers."
+  clue: "Clone with another short name for the remote, or rename it."
+  when: "typed(/^git (remote rename|clone .*(-o|--origin))/)"
+  try: ["cd /tmp && git init -q t && cd t && git remote add origin https://boatyard.example/a/b.git", "git remote rename origin moon"]
+  link: ["Remotes in Pro Git", "https://git-scm.com/book/en/v2/Git-Branching-Remote-Branches"]
