@@ -21,7 +21,7 @@ export function judge(cert, host, now, trust) {
   return null;
 }
 export const VERS = ['1.0', '1.1', '1.2', '1.3'];
-export function shake({ offer = ['1.2', '1.3'], versions = ['1.2', '1.3'], alpn = [], serves = ['h2', 'http/1.1'] }) { const v = [...VERS].reverse().find((x) => offer.includes(x) && versions.includes(x)); if (!v) return { error: 'version' }; return { version: v, cipher: v === '1.3' ? 'TLS_AES_256_GCM_SHA384' : 'ECDHE-ECDSA-AES256-GCM-SHA384', group: 'X25519', trips: v === '1.3' ? 1 : 2, alpn: serves.find((x) => alpn.includes(x)) ?? null }; }
+export function shake({ offer = ['1.2', '1.3'], versions = ['1.2', '1.3'], alpn = [], serves = ['h2', 'http/1.1'] }) { const v = [...VERS].reverse().find((x) => offer.includes(x) && versions.includes(x)); if (!v) return { error: 'version' }; return { version: v, offered: offer, cipher: v === '1.3' ? 'TLS_AES_256_GCM_SHA384' : 'ECDHE-ECDSA-AES256-GCM-SHA384', group: 'X25519', trips: v === '1.3' ? 1 : 2, alpn: serves.find((x) => alpn.includes(x)) ?? null }; }
 // A certificate as a file. The base64 text holds our own small format, so that "openssl x509" can read it again.
 export const pem = (c) => { const j = '0\x82' + JSON.stringify({ ...c, chain: undefined, issuer: { cn: c.issuer.cn, o: c.issuer.o, c: c.issuer.c } }); const b = btoa(j); return `-----BEGIN CERTIFICATE-----\n${b.match(/.{1,64}/g).join('\n')}\n-----END CERTIFICATE-----\n`; };
 export const unpem = (t) => { const m = /-----BEGIN CERTIFICATE-----([\s\S]*?)-----END CERTIFICATE-----/.exec(t); if (!m) return null; try { return JSON.parse(atob(m[1].replace(/\s/g, '')).slice(2)); } catch { return null; } };
