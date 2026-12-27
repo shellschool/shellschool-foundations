@@ -10,7 +10,7 @@
   story: "In 2009, a developer could not find an explanation of AES that he liked. So he drew one, with stick figures, in four acts. There is a contest, a hero, a secret handshake, and a part where he warns you that mathematics is coming."
   clue: "Look up the very last byte of the S-box, `ff`."
   when: "aes.sbox == ff"
-  try: ["@__lab.state.set('aes.sbox', 'ff')"]
+  try: ["@js __lab.state.set('aes.sbox', 'ff')"]
   link: ["A stick figure guide to AES", "https://www.moserware.com/2009/09/stick-figure-guide-to-advanced.html"]
 - id: yellow
   title: "Exactly sixteen bytes"
