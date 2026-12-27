@@ -31,7 +31,7 @@ desktop:
 checks:
   - {id: key, title: "Make a random key of 16 bytes in hex, and save it in `key.hex`", type: simulated_state, condition: "has(/home/learner/random/key.hex, /^[0-9a-f]{32}\\n?$/)"}
   - {id: raw, title: "Take 1000 raw bytes from `/dev/urandom` and save them in `noise.bin`", type: simulated_state, condition: "size(/home/learner/random/noise.bin, 1000)"}
-  - {id: text, title: "Measure `report.txt` with `ent`. How many bits of entropy does a byte of normal text have? One digit after the point", type: answer_submitted, prompt: Bits per byte, accept: ["4.2"], verify: "ent report.txt | awk 'NR==1{printf \"%.1f\", $3}'"}
+  - {id: text, title: "Measure `report.txt` with `ent`. How many bits of entropy does a byte of normal text have? One digit after the point", type: answer_submitted, prompt: Bits per byte, accept: ["4.3"], verify: "ent report.txt | awk 'NR==1{printf \"%.1f\", $3}'"}
   - {id: perfect, title: "Measure the three files in `samples`. Which one gets exactly 8.000000, the perfect result?", type: answer_submitted, prompt: File, accept: [b.bin, b, samples/b.bin], verify: "for f in a b c; do ent samples/$f.bin | grep -q 8.000000 && echo $f.bin; done"}
   - {id: pic, title: "Look at that perfect file in the Noise Viewer, as a picture", type: simulated_state, condition: "noise.pic:random/samples/b.bin"}
   - {id: pairs, title: "Compare `a.bin` and `c.bin` in the view **Pairs**. Which one is really random?", type: answer_submitted, prompt: File, accept: [a.bin, a, samples/a.bin]}

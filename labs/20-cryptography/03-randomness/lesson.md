@@ -44,7 +44,7 @@ The rule is short: for anything secret, use the right column.
 `ent file` measures it:
 
 ```
-Entropy = 4.238983 bits per byte.
+Entropy = 4.252246 bits per byte.
 ```
 
 | Data | Bits per byte |
@@ -105,7 +105,7 @@ Some random numbers do not have to be secret, but they must never come twice.
 ## Walkthrough
 1. `openssl rand -hex 16 > key.hex`
 2. `head -c 1000 /dev/urandom > noise.bin`
-3. `ent report.txt`: 4.2
+3. `ent report.txt`: 4.3
 4. `ent samples/b.bin`: exactly 8.000000
 5. Noise Viewer, samples/b.bin: stripes
 6. a.bin and c.bin in the view Pairs: c.bin has lines, a.bin is random

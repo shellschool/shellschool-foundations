@@ -21,7 +21,7 @@ The kernel collects noise from the hardware and offers it as `/dev/urandom`. It 
 **Entropy** says how much surprise is in a byte: 0 is none, 8 is the most. Text has little, because some letters are common and most byte values never appear. That is also why text can be compressed so well.
 ? The program is called `ent`. It takes the name of a file.
 ? Read the first line of `ent report.txt`.
-? It says 4.238983, so **4.2** bits per byte.
+? It says 4.252246, so **4.3** bits per byte.
 ! ent report.txt
 ~ ans 8: That is the highest possible value. What does the first line say?
 ## perfect > Entropy
