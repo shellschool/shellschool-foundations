@@ -5,6 +5,7 @@
 //   bridge    the staff portal: sign-in, sessions as files, CSRF, devices. With "world: {admin: true, host: bridge01, ip: 10.20.4.60}" its settings stand in /srv/bridge/settings.py, and the unit is bridge.service
 //   times, kitchen, tides, adwave, chat    three sites, the advertising company that sees all of them, and a chat window in a frame
 //   gifts, boat    pages of strangers: a picture from the portal, and forged requests (CSRF) against it
+//   notes     a web app with localStorage, sessionStorage and a token, service notes, /srv/notes/settings.py      widgets   a weather window that collects too much
 // Every site with settings takes { settings: {NAME: value}, show: [NAMES in the file] }.
 //
 // Commands: jwt decode | encode (like jwt-cli), labclock +20m (moves the clock of the lab). Window: tokens = Token Lens.
@@ -16,11 +17,12 @@
 //   sincegot(task, address, name)  sincenot(task, address, name)      the same, but only requests after this task was done
 //   ghost(401)   somebody asked for /me with a session after its sign-out, and got this status      stays(86400)   one session still worked for /me after so many seconds
 //   sinceRawLike(task, /re/)   like rawLike of the kit web, but only after this task
+//   local(origin, key)   the local storage of this origin has the key
 //   setting(site, NAME == value)   what the running service uses (after a restart)           sess(site, field == n)   sessions on the server: all, weak (numbers), or the name of a user
 import { SITES } from '../web/sites/index.js'; import { CSS } from '../web/sites/look.js'; import { shown } from '../web/http.js'; import { py } from './settings.js'; import { jwt, labclock, man } from './commands.js'; import tokens from './apps/tokens.js'; import css from './css.js';
-import ferry from './sites/ferry.js'; import bakery from './sites/bakery.js'; import bridge from './sites/bridge.js'; import { gifts, boat } from './sites/strangers.js'; import { times, kitchen, tides, adwave, chat } from './sites/tracking.js';
+import ferry from './sites/ferry.js'; import bakery from './sites/bakery.js'; import bridge from './sites/bridge.js'; import { gifts, boat } from './sites/strangers.js'; import { notes, widgets } from './sites/notes.js'; import { times, kitchen, tides, adwave, chat } from './sites/tracking.js';
 const styled = (f) => (o, net) => { const d = f(o, net); for (const x of [d].flat()) x.files = { '/style.css': { body: CSS, cache: 'public, max-age=3600' }, ...x.files }; return d; };
-Object.assign(SITES, Object.fromEntries(Object.entries({ ferry, bakery, bridge, gifts, boat, times, kitchen, tides, adwave, chat }).map(([k, f]) => [k, styled(f)])));
+Object.assign(SITES, Object.fromEntries(Object.entries({ ferry, bakery, bridge, gifts, boat, times, kitchen, tides, adwave, chat, notes, widgets }).map(([k, f]) => [k, styled(f)])));
 export const apps = { tokens }, commands = { jwt, labclock }; export { css, man };
 export function setup() {}
 const re = (t) => { const i = t.lastIndexOf('/'); return new RegExp(t.slice(1, i), t.slice(i + 1)); }; const cmp = (v, op, w) => { switch (op) { case '==': return String(v) === w; case '!=': return String(v) !== w; case '~': return String(v).includes(w); case '<=': return +v <= +w; case '>=': return +v >= +w; case '<': return +v < +w; default: return +v > +w; } };
@@ -31,6 +33,7 @@ export const atoms = {
   ghost: (m, t) => { const n = m.web?.site('bridge')?.cookie, out = new Set(); for (const e of m.web?.log ?? []) { const id = sidOf(e, n); if (!id) continue; if (e.method === 'POST' && /\/logout$/.test(e.url)) out.add(id); else if (/\/me$/.test(e.url) && out.has(id) && e.status === +t) return true; } return false; },
   stays: (m, t) => { const n = m.web?.site('bridge')?.cookie, first = {}; for (const e of m.web?.log ?? []) { const id = sidOf(e, n); if (id && /\/me$/.test(e.url) && e.status === 200) { first[id] ??= e.t; if (e.t - first[id] >= +t * 1000) return true; } } return false; },
   cook: (m, t) => { const i = t.indexOf(','); const n = (i < 0 ? t : t.slice(0, i)).trim(), x = i < 0 ? null : EX.exec(t.slice(i + 1)); m.web?.agent.jar.sweep(); return !!m.web?.agent.jar.list.some((c) => { if (c.name !== n) return false; if (!x) return true; const v = x[1] === 'life' ? (c.expires === null ? 'session' : Math.round((c.expires - c.created) / 1000)) : x[1] === 'sameSite' ? c.sameSite ?? 'none given' : c[x[1]]; return cmp(v, x[2], x[3]); }); },
+  local: (m, t) => { const [o, k] = three(t); return m.web?.storage.local[o]?.[k] !== undefined; },
   refusedLike: (m, t) => { const r = re(t); return !!m.web?.agent.log.some((x) => x.setCookies?.some((c) => !c.ok && r.test(`${c.line} => ${c.why}`))); }, heldLike: (m, t) => { const r = re(t); return !!m.web?.agent.log.some((x) => x.held?.some((c) => r.test(`${x.method} ${x.url} ${c.name} => ${c.why}`))); },
   gotcookie: (m, t) => { const [p, n] = three(t); return hit(m, p, (e) => has(e, n)); }, nocookie: (m, t) => { const [p, n] = three(t); return hit(m, p, (e) => !has(e, n)); },
   sincegot: (m, t, st) => { const [k, p, n] = three(t); return hit(m, p, (e) => e.real >= from(st, k) && has(e, n)); }, sincenot: (m, t, st) => { const [k, p, n] = three(t); return hit(m, p, (e) => e.real >= from(st, k) && !has(e, n)); },
