@@ -1,0 +1,7 @@
+id: 20-cryptography
+number: 20
+title: Cryptography
+tagline: Keep a secret, prove who said it, and notice when somebody changed it.
+skills: [Encodings, Hashes, Password storage, HMAC, AES and its modes, RSA, Key exchange, Curves, Signatures, Certificates, TLS, Disk encryption, openssl, gpg]
+summary: Cryptography is the part of security that attackers have to go around, because it is too strong to go through. You take it apart with small numbers and pictures, do the same with the real commands, and learn the mistakes that make strong tools useless.
+qc: [19, 18, 18, 14, 9, 9, 5]

@@ -1,0 +1,55 @@
+schema_version: 1
+id: 01-encoding
+title: Encoding is not encryption
+summary: Recognise Base64, hex and other encodings, undo them in seconds, and tell them apart from real protection.
+track: core
+difficulty: beginner
+estimated_minutes: 40
+tags: [encoding, base64, hex, utf-8, jwt]
+objectives: [Explain the difference between encoding and encryption, Recognise the common encodings by their looks, Decode them in the terminal and with a chain of operations, Find secrets that are only encoded]
+standards: {mitre_attack: [T1027, T1132.001, T1140], cwe: [CWE-261, CWE-312]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [crypto]
+  start: /home/learner/encoding
+  apps: [terminal, galley, files, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Priya", body: "The old booking system left a folder full of strange texts. The supplier says that all of it is encrypted. I have my doubts. Can you look?", icon: galley}
+  crypto:
+    make:
+      - {file: /home/learner/encoding/note.b64, content: "{{b64 The spare key hangs behind the tide table in the harbour office.}}\n", age: 400}
+      - {file: /home/learner/encoding/label.hex, content: "{{hex Crane 7: brake inspection due on 3 December}}\n", age: 300}
+      - {bin: /home/learner/encoding/upload.dat, hex: "89504e470d0a1a0a0000000d4948445200000002000000020802000000fdd49a730000001649444154789c6310d18b11d18b61386b6770d6ce0000164b03b3cf2c228f0000000049454e44ae426082", age: 90}
+      - {file: /home/learner/encoding/request.txt, content: "GET /cranes/status HTTP/1.1\nHost: booking.harbourline.lab\nAuthorization: Basic {{b64 ops:Gangway-Monday}}\nAccept: */*\n", age: 20}
+      - {file: /home/learner/encoding/berth.txt, content: "{{b32 Berth 12 opens at 0600}}\n", age: 60}
+      - {file: /home/learner/encoding/form.txt, content: "name=Zo%C3%AB+Lindqvist&berth=12&remark=50%25+paid%2C+rest+on+arrival\n", age: 15}
+      - {file: /home/learner/encoding/session.txt, content: "{{jwt harbour-signing-key {\"user\":\"zoe\",\"role\":\"planner\",\"berth\":12} }}\n", age: 2}
+      - {file: /home/learner/encoding/parcel.txt, content: "NDM3NjcyNjUyMDYxNzY2MTcyMmMyMDMyMzEzYTM0MzUyYzIwNmY2NTc2NjE3NDIwNjU2MjYzNzI=\n", age: 9}
+      - {bin: /home/learner/encoding/photo.jpg, rand: 3000, age: 33}
+      - {file: /home/learner/encoding/protected/a.txt, content: "{{b64 Invoice 2291 for Tidewater Tools is paid. Thank you for the quick answer.}}\n", age: 200}
+      - {enc: "@sec", text: "The price for Tidewater is 18,400. Do not tell them before Friday.", key: "7d3a90c1b2e4f60718293a4b5c6d7e8f", iv: "00112233445566778899aabbccddeeff", cipher: aes-128-cbc}
+      - {file: /home/learner/encoding/protected/b.txt, content: "{{b64f @sec}}\n", age: 200}
+      - {file: /home/learner/encoding/protected/c.txt, content: "{{hex The meeting with the insurance company moves to Thursday, 10:30.}}\n", age: 200}
+checks:
+  - {id: make, title: "Turn the word `Harbourline` into Base64. Save the result in `hello.b64`", type: simulated_state, condition: "has(/home/learner/encoding/hello.b64, /SGFyYm91cmxpbm[UV]/)"}
+  - {id: note, title: "Decode `note.b64`. Behind what does the spare key hang?", type: answer_submitted, prompt: Behind the..., accept: [tide table, the tide table], verify: "base64 -d note.b64 | grep -o 'tide table'"}
+  - {id: newline, title: "The word `ship` has four letters. How many bytes does `echo ship` print?", type: answer_submitted, prompt: Number of bytes, accept: ["5"], verify: "echo ship | wc -c"}
+  - {id: utf, title: "How many bytes does the name `Zoë` take?", type: answer_submitted, prompt: Number of bytes, accept: ["4"], verify: "printf 'Zoë' | wc -c"}
+  - {id: hex, title: "Decode `label.hex`. Which part of crane 7 is due for inspection?", type: answer_submitted, prompt: Part, accept: [brake, brakes, the brake], verify: "xxd -r -p label.hex | grep -o brake"}
+  - {id: magic, title: "`upload.dat` has a name that says nothing. Look at its first bytes. What kind of file is it?", type: answer_submitted, prompt: Kind of file, accept: [png, "/^(a )?png( (image|picture|file))?$/"], verify: "head -c 4 upload.dat | tail -c 3"}
+  - {id: basic, title: "`request.txt` is a request to a website, copied from the network. What is the password of ops?", type: answer_submitted, prompt: Password, accept: [Gangway-Monday], verify: "grep Basic request.txt | cut -d' ' -f3 | base64 -d | cut -d: -f2"}
+  - {id: b32, title: "`berth.txt` has only capitals and digits. Decode it. At what time does the berth open?", type: answer_submitted, prompt: Time, accept: ["0600", "06:00", "6:00", "6"], verify: "base32 -d berth.txt | grep -o '0...'"}
+  - {id: jwt, title: "`session.txt` is a login token with three parts. Which role does it give to zoe?", type: answer_submitted, prompt: Role, accept: [planner], verify: "cut -d. -f2 session.txt | tr '_-' '/+' | base64 -d 2>/dev/null | grep -o planner"}
+  - {id: url, title: "Open `form.txt` in the **Galley** and decode it. How much has Zoë paid?", type: answer_submitted, prompt: Part that is paid, accept: ["50%", "50 %", "50", "50 percent", half], verify: "grep -o 'remark=...25' form.txt | sed 's/remark=//; s/%25/%/'"}
+  - {id: layers, title: "Somebody packed `parcel.txt` three times. Build a recipe in the Galley that opens it completely", type: simulated_state, condition: "galley.n >= 3 && galley.out ~ /pier nine/i"}
+  - {id: grow, title: "How many characters do 3000 bytes need in Base64? Try it with `photo.jpg`, without line breaks", type: answer_submitted, prompt: Number of characters, accept: ["4000", "4,000"], verify: "base64 -w0 photo.jpg | wc -c"}
+  - {id: real, title: "There are three texts in `protected`. Only one is really encrypted. Which one?", type: answer_submitted, prompt: File, accept: [b.txt, b, protected/b.txt], verify: "base64 -d protected/b.txt > /tmp/b; file /tmp/b | grep -q text || echo b.txt"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the difference between encoding and encryption?", options: ["Encoding is older", "Encoding needs no key: everybody can undo it. Encryption needs one", "Encryption makes the data smaller", "Encoding is for pictures"], correct: 1, explanation: "An encoding changes how data is written, so that it survives a trip. It hides nothing."}
+  - {id: q2, prompt: "You see `Q3JhbmUgNw==`. What is it, most likely?", options: ["Hex", "A hash", "AES", "Base64"], correct: 3, explanation: "Capitals, small letters and digits, and the equals signs at the end. Hex would only have 0 to 9 and a to f."}
+  - {id: q3, prompt: "A colleague stores passwords in Base64, `so that nobody can read them`. What do you say?", options: ["This is like storing them as plain text", "Good, if the file is secret", "Better take Base32", "Fine, with two rounds"], correct: 0, explanation: "One command turns them back. Passwords belong into a slow password hash, see lab 5."}
+  - {id: q4, prompt: "What do the bytes `89 50 4e 47` at the start of a file tell you?", options: ["It is encrypted", "It is Base64", "It is a PNG picture, whatever its name says", "It is damaged"], correct: 2, explanation: "Many kinds of files start with fixed bytes, the magic number. `file` knows thousands of them."}
+  - {id: q5, prompt: "Who can read the middle part of a JWT, a login token?", options: ["Only the server", "Everybody who has the token", "Only who knows the signing key", "Nobody"], correct: 1, explanation: "It is only Base64. The third part, the signature, stops people from changing it, not from reading it."}
