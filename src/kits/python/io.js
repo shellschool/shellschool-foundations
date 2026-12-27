@@ -64,7 +64,7 @@ export function open(vm, a) { // file mode buffering encoding errors newline clo
     try { node = V.get(path, { who }); } catch (e) { if (e.code !== 'ENOENT') throw e; } if (node?.t === 'd') throw new FSErr('EISDIR', path); if (name.endsWith('/') && node) throw new FSErr('ENOTDIR', path);
     if (k === 'r') { if (!node) throw new FSErr('ENOENT', path); if (!V.can(node, 'r', who) || plus && !V.can(node, 'w', who)) throw new FSErr('EACCES', path); H.note?.('read', path); }
     else { if (k === 'x' && node) throw new FSErr('EEXIST', path); if (node && !V.can(node, 'w', who)) throw new FSErr('EACCES', path); if (!node || k === 'w') node = V.write(path, '', who); }
-  }, file);
+  }, name);
   if (f.dev && /std|tty/.test(f.dev)) return H.sys.d.get(f.dev === 'tty' ? 'stdin' : f.dev); if (f.dev) { if (/random|zero/.test(f.dev)) { const o = inst(BufReader, { name: file, mode, bytes: true, b: H.random(4096, f.dev === 'zero'), p: 0, r: true, w: false, fd: 3 }); return o; } }
   const base = { name: file, mode, fd: (H.fds = (H.fds ?? 2) + 1), path: f.dev ? null : path, node, host: f.dev ? null : H, r: k === 'r' || plus, w: k !== 'r' || plus, app: k === 'a', p: 0 }; let o;
   if (b) { const d = node ? nodeBytes(node) : new Uint8Array(0); o = inst(plus ? BufRW : k === 'r' ? BufReader : BufWriter, { ...base, bytes: true, b: d, p: k === 'a' ? d.length : 0 }); o.putB = (x) => (f.dev ? null : putB(o, x)); o.flush = () => flushB(o); o.rep = () => `<_io.${o.cls.name} name=${repr(file)}>`; }
