@@ -116,5 +116,5 @@ The address is hidden in the program, in base64 and backwards, so that a quick l
 Priya has to explain this to people who have never seen a terminal. So write down what is proven, in simple words, with times and addresses.
 ? Open Incident Report on the desktop. Every field has its evidence in this lab.
 ? Way in: the panel on port 9000, from 198.51.100.201. The whole disk was mounted. User: sync.
-? The manifests were open since 22:07. Next time: no docker socket in containers, no open panels, and small rights for keys.
+? The manifests were open since 22:07. Next time: no open panels, smaller rights.
 ~ if app(report): Fields that do not match your evidence are marked, with a tip where to look.

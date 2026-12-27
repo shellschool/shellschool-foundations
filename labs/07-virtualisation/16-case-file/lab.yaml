@@ -284,12 +284,12 @@ report:
     options:
     - A longer password for Lena
     - A new logo
-    - No docker socket in containers, no open panels, and small rights for keys
+    - No open panels, smaller rights
     - Switching the cloud off at night
     accept:
-    - No docker socket in containers, no open panels, and small rights for keys
+    - No open panels, smaller rights
     wrong: Which three mistakes made this possible?
-  success: Case closed. You have followed one person through three kinds of machines, and closed every door behind them.
+  success: "Case closed. In detail: no docker socket in containers, no panel without a login, and one small policy for each key. You have followed one person through three kinds of machines, and closed every door behind them."
 checks:
 - id: strange
   title: Start on files01. The project in `~/board` describes three containers, but more are running. Which one does not belong there?
