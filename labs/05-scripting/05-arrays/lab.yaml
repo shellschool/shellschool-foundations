@@ -1,0 +1,128 @@
+schema_version: 1
+id: 05-arrays
+title: Arrays and counting
+summary: Keep lists in arrays instead of in long strings, count things per key with associative arrays, and turn an auth log into a clear table of who tried to get in.
+track: core
+difficulty: intermediate
+estimated_minutes: 40
+tags: [bash, scripting, arrays, associative arrays, mapfile, log analysis]
+objectives: [Create, change and read indexed arrays, Load a file or a command into an array with mapfile, Count per key with an associative array, Pass an array to a function and print a neat table]
+standards: {mitre_attack: [T1059.004, T1110.001], nist: [NICE K0068, SP 800-53 AU-6]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  apps: [terminal, editor, files, guide]
+  open: [terminal]
+  files:
+    - path: /home/learner/data/ships.txt
+      age: 2
+      content: |
+        Aurora
+        Nordic Tern
+        Kestrel
+        Maren Star
+        Halcyon
+        Grey Heron
+        Valda
+        Cormorant Bay
+        North Sound
+    - path: /home/learner/data/calls.txt
+      age: 0
+      content: |
+        Kestrel
+        Aurora
+        Valda
+        Kestrel
+        Grey Heron
+        Aurora
+        Tidewater
+        Kestrel
+        Valda
+        Brightwater
+        Aurora
+    - path: /home/learner/inventory/owners.txt
+      age: 12
+      content: |
+        web01 priya
+        backup01 ops
+        db01 marcus
+        files01 learner
+        mail01 deploy
+    - path: /home/learner/inventory/alerts.txt
+      age: 0
+      content: |
+        web01
+        db01
+        cctv03
+        web01
+        files01
+        web01
+        cctv03
+        web01
+        mail01
+    - {path: /home/learner/scripts, dir: true, age: 5}
+    - path: /var/log/auth.log
+      owner: syslog
+      group: adm
+      mode: "640"
+      age: 0
+      content: |
+        Nov 18 01:12:04 files01 sshd[41100]: Invalid user admin from 203.0.113.77 port 51234
+        Nov 18 01:12:04 files01 sshd[41100]: Failed password for invalid user admin from 203.0.113.77 port 51234 ssh2
+        Nov 18 01:12:09 files01 sshd[41103]: Invalid user admin from 203.0.113.77 port 51240
+        Nov 18 01:12:09 files01 sshd[41103]: Failed password for invalid user admin from 203.0.113.77 port 51240 ssh2
+        Nov 18 01:12:15 files01 sshd[41106]: Invalid user test from 203.0.113.77 port 51262
+        Nov 18 01:12:15 files01 sshd[41106]: Failed password for invalid user test from 203.0.113.77 port 51262 ssh2
+        Nov 18 01:12:22 files01 sshd[41109]: Failed password for root from 203.0.113.77 port 51288 ssh2
+        Nov 18 01:12:22 files01 sshd[41111]: Connection closed by authenticating user root 203.0.113.77 port 51288 [preauth]
+        Nov 18 01:40:51 files01 sshd[41112]: Invalid user oracle from 198.51.100.23 port 40112
+        Nov 18 01:40:51 files01 sshd[41112]: Failed password for invalid user oracle from 198.51.100.23 port 40112 ssh2
+        Nov 18 01:41:30 files01 sshd[41115]: Invalid user postgres from 198.51.100.23 port 40180
+        Nov 18 01:41:30 files01 sshd[41115]: Failed password for invalid user postgres from 198.51.100.23 port 40180 ssh2
+        Nov 18 02:17:01 files01 CRON[41190]: pam_unix(cron:session): session opened for user root(uid=0) by root(uid=0)
+        Nov 18 02:17:01 files01 CRON[41190]: pam_unix(cron:session): session closed for user root
+        Nov 18 02:58:13 files01 sshd[41118]: Failed password for root from 203.0.113.77 port 52011 ssh2
+        Nov 18 02:58:19 files01 sshd[41120]: Failed password for root from 203.0.113.77 port 52019 ssh2
+        Nov 18 02:58:26 files01 sshd[41122]: Invalid user ubuntu from 203.0.113.77 port 52031
+        Nov 18 02:58:26 files01 sshd[41122]: Failed password for invalid user ubuntu from 203.0.113.77 port 52031 ssh2
+        Nov 18 03:05:44 files01 sshd[41125]: Invalid user pi from 203.0.113.142 port 60440
+        Nov 18 03:05:44 files01 sshd[41125]: Failed password for invalid user pi from 203.0.113.142 port 60440 ssh2
+        Nov 18 03:22:10 files01 sshd[41128]: Failed password for root from 198.51.100.23 port 40977 ssh2
+        Nov 18 03:22:15 files01 sshd[41130]: Invalid user git from 198.51.100.23 port 40981
+        Nov 18 03:22:15 files01 sshd[41130]: Failed password for invalid user git from 198.51.100.23 port 40981 ssh2
+        Nov 18 04:46:02 files01 sshd[41133]: Failed password for deploy from 192.0.2.45 port 33810 ssh2
+        Nov 18 04:46:09 files01 sshd[41135]: Failed password for deploy from 192.0.2.45 port 33816 ssh2
+        Nov 18 04:46:17 files01 sshd[41137]: Failed password for deploy from 192.0.2.45 port 33822 ssh2
+        Nov 18 04:46:25 files01 sshd[41139]: Accepted password for deploy from 192.0.2.45 port 33830 ssh2
+        Nov 18 04:46:25 files01 sshd[41139]: pam_unix(sshd:session): session opened for user deploy(uid=1004) by (uid=0)
+        Nov 18 05:10:37 files01 sshd[41141]: Failed password for ubuntu from 203.0.113.142 port 60911 ssh2
+        Nov 18 05:31:02 files01 sshd[41143]: Invalid user admin from 203.0.113.77 port 53340
+        Nov 18 05:31:02 files01 sshd[41143]: Failed password for invalid user admin from 203.0.113.77 port 53340 ssh2
+        Nov 18 06:02:48 files01 sshd[41146]: Failed password for root from 198.51.100.23 port 41502 ssh2
+        Nov 18 07:58:40 files01 sshd[41148]: Accepted publickey for priya from 10.20.4.31 port 50122 ssh2: ED25519 SHA256:pR1yaSimulatedKeyFingerprint0000000000000
+        Nov 18 07:58:40 files01 sshd[41148]: pam_unix(sshd:session): session opened for user priya(uid=1002) by (uid=0)
+        Nov 18 08:14:19 files01 sshd[41150]: Invalid user support from 203.0.113.77 port 53987
+        Nov 18 08:14:19 files01 sshd[41150]: Failed password for invalid user support from 203.0.113.77 port 53987 ssh2
+        Nov 18 08:31:05 files01 sshd[41153]: Accepted password for ops from 10.20.6.44 port 49731 ssh2
+        Nov 18 08:31:05 files01 sshd[41153]: pam_unix(sshd:session): session opened for user ops(uid=1001) by (uid=0)
+checks:
+  - {id: make, title: "Make an array `cranes` with `STS-1`, `STS-2` and `STS-3`, add `STS-4` to the end, and print how many elements it has", type: simulated_state, condition: "said(/#cranes\\[[@*]\\]/, /^\\s*4\\s*$/m)"}
+  - {id: index, title: "Load `data/ships.txt` into an array `ships` with `mapfile -t`. Which ship is `${ships[3]}`?", type: answer_submitted, prompt: Ship, accept: ["Maren Star"], verify: "mapfile -t ships < data/ships.txt; echo \"${ships[3]}\""}
+  - {id: split, title: "Run `n=0; for s in ${ships[@]}; do (( n++ )); done; echo $n`, without quotes around the array. How many rounds does the loop make?", type: answer_submitted, prompt: Rounds, accept: ["14", fourteen], verify: "mapfile -t ships < data/ships.txt; n=0; for s in ${ships[@]}; do (( n++ )); done; echo $n"}
+  - {id: gap, title: "Remove Kestrel with `unset 'ships[2]'`, then print every ship with `for (( i=0; i<${#ships[@]}; i++ ))`. Which ship is missing besides Kestrel?", type: answer_submitted, prompt: Ship, accept: ["North Sound"], verify: "mapfile -t ships < data/ships.txt; unset 'ships[2]'; n=${#ships[@]}; echo \"${ships[n]}\""}
+  - {id: unique, title: "Load the ships in `data/calls.txt` into an array, sorted and without duplicates, and print how many there are", detail: "Use `mapfile -t` with a process substitution.", type: simulated_state, condition: "mapfile && tried(/sort/) && said(/#\\w+\\[[@*]\\]/, /^\\s*6\\s*$/m)"}
+  - {id: count, title: "Write `scripts/fails.sh`: count the failed logins per IP in `/var/log/auth.log` with an associative array `fails`, print each IP with its count, and run it", detail: "Only lines with `Failed password` count.", type: simulated_state, condition: "(typed(/declare\\s+-A/) || has(/home/learner/scripts/fails.sh, /declare\\s+-\\w*A/)) && said(/\\$\\{!\\w+\\[[@*]\\]\\}|\\.sh\\b/, /^(?=[\\s\\S]*(203\\.0\\.113\\.77\\D{1,20}9\\b|\\b9\\D{1,20}203\\.0\\.113\\.77\\b))(?=[\\s\\S]*(198\\.51\\.100\\.23\\D{1,20}5\\b|\\b5\\D{1,20}198\\.51\\.100\\.23\\b))/)"}
+  - {id: distinct, title: "Load the script with `source scripts/fails.sh`, so that `fails` stays in your shell. How many different IPs failed at least once? Ask the array.", type: answer_submitted, prompt: IPs, accept: ["4", four], verify: "declare -A f; while read -r ip; do f[$ip]=1; done < <(grep 'Failed password' /var/log/auth.log | grep -oE '([0-9]{1,3}\\.){3}[0-9]{1,3}'); echo ${#f[@]}"}
+  - {id: inside, title: "Go through the `Accepted` lines and test each IP with `[[ -v fails[$ip] ]]`. Which IP failed first and then got in?", type: answer_submitted, prompt: IP, accept: ["192.0.2.45"], verify: "declare -A f; while read -r ip; do f[$ip]=1; done < <(grep 'Failed password' /var/log/auth.log | grep -oE '([0-9]{1,3}\\.){3}[0-9]{1,3}'); while read -r ip; do [[ -v f[$ip] ]] && echo \"$ip\"; done < <(grep Accepted /var/log/auth.log | grep -oE '([0-9]{1,3}\\.){3}[0-9]{1,3}')"}
+  - {id: sorted, title: "Change `fails.sh` so that it prints the IPs sorted by IP, and run it again", detail: "The keys of an associative array come out in no fixed order.", type: simulated_state, condition: "said(/sort|\\.sh\\b/, /192\\.0\\.2\\.45[^\\n]*\\n[^\\n]*198\\.51\\.100\\.23[^\\n]*\\n[^\\n]*203\\.0\\.113\\.(142|77)[^\\n]*\\n[^\\n]*203\\.0\\.113\\.(77|142)/)"}
+  - {id: owners, title: "Load `inventory/owners.txt` into an associative array `owner`. Then print each host in `inventory/alerts.txt` with its owner, or `unknown` when it has none", detail: "Test with `[[ -v owner[$h] ]]`.", type: simulated_state, condition: "tried(/-v\\s+\\w+\\[/) && said(/alerts/, /^(?=[\\s\\S]*cctv03[^\\n]*unknown)(?=[\\s\\S]*web01[^\\n]*priya)/)"}
+  - {id: busiest, title: "Which person owns the host with the most alerts?", type: answer_submitted, prompt: Owner, accept: [priya], verify: "h=$(sort inventory/alerts.txt | uniq -c | sort -rn | head -1 | awk '{print $2}'); grep \"^$h \" inventory/owners.txt | cut -d' ' -f2"}
+  - {id: func, title: "Write a function `longest` that prints the longest of its arguments, and call it with `longest \"${ships[@]}\"`", detail: "Inside, loop over `\"$@\"` and compare `${#name}`.", type: simulated_state, condition: "said(/longest\\s+\"\\$\\{\\w+\\[@\\]\\}\"/, /^Cormorant Bay$/m)"}
+  - {id: table, title: "Make `fails.sh` print a table with a header line `IP` and `FAILS`, the IPs padded with `printf` to one width, and run it", detail: "A format like `'%-16s %5s\\n'` lines the columns up.", type: simulated_state, condition: "said(/printf\\s+['\"][^'\"]*%-\\d+s|\\.sh\\b/, /^(?=\\s*IP\\b)(?=[\\s\\S]*203\\.0\\.113\\.142 {2,}2\\b)(?=[\\s\\S]*192\\.0\\.2\\.45 {2,}3\\b)/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "`a=(\"Grey Heron\" Valda)`. How many arguments does `printf '[%s]\\n' \"${a[*]}\"` get after the format?", options: ["1", "2", "3", "0"], correct: 0, explanation: "`\"${a[*]}\"` joins all elements into one text, with the first character of IFS between them. `\"${a[@]}\"` would give two, each element whole."}
+  - {id: q2, prompt: "After `a=(x y z); unset 'a[1]'`, what does `echo ${!a[@]}` print?", options: ["0 1", "0 2", "0 1 2", "1"], correct: 1, explanation: "unset leaves a gap. The indexes do not move up, so loop over `\"${!a[@]}\"` or `\"${a[@]}\"`, not from 0 to the length."}
+  - {id: q3, prompt: "What happens without `declare -A` in `fails[203.0.113.77]=1`?", options: ["The same, bash guesses the type", "bash makes an indexed array and works out 203.0.113.77 as arithmetic, which fails", "The key is saved as text", "Nothing is saved"], correct: 1, explanation: "Without `declare -A` the brackets hold arithmetic. Text keys like hostnames end up as variable names worth 0, so all of them share index 0, and an IP is a syntax error."}
+  - {id: q4, prompt: "Which command fills an array with the lines of a file, one element per line?", options: ["arr=$(cat file)", "mapfile -t arr < file", "read arr < file", "arr=(file)"], correct: 1, explanation: "`mapfile` (also called `readarray`) keeps each line whole, spaces included. `-t` removes the newline at the end of each element."}
+  - {id: q5, prompt: "In what order does `for k in \"${!map[@]}\"` give the keys of an associative array?", options: ["The order they were added", "Sorted", "No fixed order", "Reverse order"], correct: 2, explanation: "bash keeps them in a hash table. Pipe the keys through `sort` when the order matters, as in a report."}

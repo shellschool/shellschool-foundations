@@ -41,9 +41,9 @@ The **logon type** says how somebody tried to come in: at the keyboard, over the
 ~ ans 10: That one comes later, with event 4624. Look at the failed ones.
 ## gui > Search with PowerShell
 The **Event Viewer** does the same with the mouse. It is slower for counting, but good for reading. Its filter understands the same numbers.
-? Open the Event Viewer, and choose Security on the left.
-? Press Filter at the top, write 4625 into Event IDs, and press OK.
-~ if ev-log == Security: Now the button Filter, at the top right. Write 4625 into the field Event IDs.
+? Open the Event Viewer, and choose Security under Windows Logs on the left.
+? Open **Action > Filter Current Log...** in the menu, or the same entry in the pane Actions on the right. Write 4625 into Event IDs, and press OK.
+~ if ev-log == Security: Now Action > Filter Current Log... Write 4625 into the field Event IDs.
 ## in > Two patterns of guessing
 Twenty-two wrong passwords in fifteen minutes: somebody was guessing. The important question is what came next. **4624** is a successful sign-in. The address can be a part of the filter.
 ? Use the same filter with `Id=4624`, and add `; IpAddress='10.20.4.66'`.
