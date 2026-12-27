@@ -1,5 +1,5 @@
 export const css = `
-.cy-pane{flex:1;min-height:0;display:flex;flex-direction:column}.cy{flex:1;min-height:0;overflow:auto;padding:14px 16px 18px;display:grid;grid-auto-rows:max-content;gap:13px;align-content:start;font-size:14px}.cy p{max-width:62em}.cy h3{margin:0}
+.cy-pane{flex:1;min-height:0;display:flex;flex-direction:column}.cy{flex:1;min-height:0;overflow:auto;padding:14px 16px 18px;display:grid;grid-template-columns:minmax(0,1fr);grid-auto-rows:max-content;gap:13px;align-content:start;font-size:14px}.cy p{max-width:62em}.cy h3{margin:0}
 .cy-f{display:grid;gap:4px;min-width:0}.cy-f label{font-weight:600;font-size:13px}.cy-f small{font-size:12.5px}
 .cy-i{width:100%;min-width:0;min-height:34px;padding:6px 10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:14px/1.45 var(--mono)}select.cy-i{font-family:var(--body)}textarea.cy-i{resize:vertical}.cy-i.bad{border-color:var(--bad)}
 .cy-r{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center}.cy-r .cy-i{width:auto;flex:0 1 auto}.cy-r .grow{flex:1 1 160px}
