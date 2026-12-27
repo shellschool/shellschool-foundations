@@ -1,6 +1,6 @@
 - id: crossword-test
   title: "A job for people who like crosswords"
-  story: "In January 1942, a London newspaper invited its readers to solve a crossword in 12 minutes. Some of those who managed it got a letter a few weeks later. It asked them to come to a certain office, for a matter of national importance. They became codebreakers."
+  story: "During the war, a London newspaper was asked to hold a crossword competition. Some of those who did well were then asked, very quietly, whether they would like to do a particular kind of work for their country. They became codebreakers at Bletchley Park."
   clue: "Where did the British codebreakers of the war work? Bletchley... say the full name."
   when: "tried(/bletchley/i)"
   try: ["echo Bletchley Park"]
