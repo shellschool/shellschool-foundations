@@ -475,3 +475,21 @@ The complete solution of every lab: each task, why it works, the commands and th
 14. [What others have seen](./30-security-operations/14-indicators.md)
 15. [Five minutes to eight](./30-security-operations/15-handover.md)
 16. [Case file: one night shift](./30-security-operations/16-night-shift.md)
+
+## 31. Compliance and standards
+
+1. [Law, standard, contract, policy](./31-compliance/01-law-standard-contract.md)
+2. [ISO 27001: the management system](./31-compliance/02-isms-and-scope.md)
+3. [Annex A: from risks to controls](./31-compliance/03-controls-and-soa.md)
+4. [Policies that people can follow](./31-compliance/04-policies.md)
+5. [PCI DSS: where is the card data?](./31-compliance/05-pci-scope.md)
+6. [PCI DSS: prove it](./31-compliance/06-pci-evidence.md)
+7. [SOC 2: read the report](./31-compliance/07-soc-2.md)
+8. [GDPR: the record of processing](./31-compliance/08-gdpr-records.md)
+9. [GDPR: requests and breaches](./31-compliance/09-gdpr-requests.md)
+10. [India's DPDP Act](./31-compliance/10-dpdp-act.md)
+11. [HIPAA, NIS2, DORA and the CRA](./31-compliance/11-sector-rules.md)
+12. [The internal audit](./31-compliance/12-internal-audit.md)
+13. [Findings, causes and the certificate](./31-compliance/13-findings-and-certificate.md)
+14. [Questions to and from suppliers](./31-compliance/14-suppliers.md)
+15. [Case file: the day of the audit](./31-compliance/15-case-file.md)

@@ -37,10 +37,10 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 28 | Active Directory | 18 | Ready |
 | 29 | Secure SDLC and threat modelling | 14 | Ready |
 | 30 | Security operations | 16 | Ready |
+| 31 | Compliance and standards | 15 | Ready |
 | 12 | Packet analysis | | In build |
 | 13 | Firewalls, VPNs and proxies | | In build |
 | 22 | OWASP Top 10 | | In build |
-| 31 | Compliance and standards | | In build |
 | 32 | Toolkit and lab hygiene | | In build |
 
 ## How a lab works

@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 27 modules, 393 labs, 4937 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 28 modules, 408 labs, 5120 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 11 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 21 | Module 23 | Module 24 | Module 25 | Module 26 | Module 27 | Module 28 | Module 29 | Module 30 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | 13 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 91 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 92 | 91 | 91 | 92 | 91 | 92 | 90 | 91 | 90 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 11 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 21 | Module 23 | Module 24 | Module 25 | Module 26 | Module 27 | Module 28 | Module 29 | Module 30 | Module 31 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | 18 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 91 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 92 | 91 | 91 | 92 | 91 | 92 | 90 | 91 | 90 | 91 | |
 
 ## 1. How computers work
 
@@ -544,6 +544,26 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 14. What others have seen | Read a report and take the indicators out. Search the past for new indicators. Judge the quality of an indicator. Share your own findings safely | SP 800-150, CSF 2.0 ID.RA-02, T1071.001, T1583.001, Control 13, Control 17, ISO/IEC 27002:2022 5.7 |
 | 15. Five minutes to eight | Write a handover that needs no telephone call. Calculate MTTD and MTTR, and know their traps. Find the cause of alert fatigue. Choose numbers that lead to a decision | SP 800-61r3, SP 800-55v1, CSF 2.0 RS.MA, CSF 2.0 ID.IM, Control 17 |
 | 16. Case file: one night shift | Run a whole shift alone. Follow a story backwards, from the last trace to the first. Contain an attack, and live with the side effects. Hand over and report | T1566.001, T1059.001, T1053.005, T1555.004, T1078.002, T1490, T1071.001, SP 800-61r3, CSF 2.0 DE.AE, CSF 2.0 RS.MI, Control 5.5, Control 11, Control 17 |
+
+## 31. Compliance and standards
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. Law, standard, contract, policy | Tell law, standard, contract and policy apart. Find the duties in a contract. Decide which rule counts when two rules disagree. Say in honest words what a company can prove | ISO/IEC 27002:2022, control 5.31, NIST CSF 2.0 GV.OC-03 |
+| 2. ISO 27001: the management system | Explain what a management system is. Find the clause of ISO/IEC 27001 for a task. Write a scope that an auditor accepts. Keep documents under control | ISO/IEC 27001:2022, clauses 4 to 10, ISO/IEC 27001:2022/Amd 1:2024, NIST CSF 2.0 GV |
+| 3. Annex A: from risks to controls | Choose controls for a risk. Decide for each control whether it applies, and why. Find gaps between risks and controls. Make a treatment plan and freeze a version | ISO/IEC 27001:2022, 6.1.3 and Annex A, ISO/IEC 27002:2022, SP 800-30r1 |
+| 4. Policies that people can follow | Tell policy, standard, procedure and guideline apart. Write rules that can be kept and checked. Handle exceptions with an end date. Compare a policy with the real settings | ISO/IEC 27002:2022, control 5.1, SP 800-63B-4, SP 800-12r1, Control 5 |
+| 5. PCI DSS: where is the card data? | Find card numbers in files and sort out false alarms. Know what may never be stored. Decide which systems are in scope. Make the scope smaller with segmentation and a payment provider | PCI DSS 4.0.1: 3.3.1, 3.4.1, 3.5.1, 11.4.5, 12.5.2, Control 3, Control 12 |
+| 6. PCI DSS: prove it | Turn a requirement into a command that proves it. Notice a gap before the assessor does. Hand in evidence without secrets. Protect evidence against later changes | PCI DSS 4.0.1: 1.2.7, 3.5.1, 8.2.5, 8.2.6, 8.3.4, 8.4.2, 10.5.1, 10.6.1, SP 800-92, Control 5, Control 8 |
+| 7. SOC 2: read the report | Tell SOC 1, SOC 2 and SOC 3 apart, and type 1 from type 2. Find the opinion, the period and the exceptions in a report. Do your own part of a shared control. Take a random sample | Trust Services Criteria 2017, with the points of focus of 2022, ISO/IEC 27002:2022, controls 5.19 to 5.22, Control 15 |
+| 8. GDPR: the record of processing | Tell controller, processor and joint controllers apart. Choose a lawful basis. Find personal data in a database that nobody has listed. Check a processor contract and a transfer | GDPR articles 5, 6, 26, 28, 30, 35, 44 to 49, ISO/IEC 27701, NIST Privacy Framework 1.0, Control 3 |
+| 9. GDPR: requests and breaches | Check who is asking without asking for too much. Collect the data of one person from a database and from files. Take out the data of other people. Report a breach as a processor | GDPR articles 12, 15 to 22, 33, 34, SP 800-122, CWE-359, CWE-639 |
+| 10. India's DPDP Act | Name the parts of the DPDP Act that count today and those that come in May 2027. Translate its words into those of the GDPR. Check a consent and a notice. Prepare a breach message for India | Digital Personal Data Protection Act, 2023, Digital Personal Data Protection Rules, 2025 (G.S.R. 846(E)), ISO/IEC 27701 |
+| 11. HIPAA, NIS2, DORA and the CRA | Decide which sector rule counts for a company. Calculate the deadlines for reports. Compare a company with the ten measures of NIS2. Check a digital product against the Cyber Resilience Act | Directive (EU) 2022/2555 (NIS2), articles 20, 21, 23, Regulation (EU) 2022/2554 (DORA), article 19, Regulation (EU) 2024/2847 (CRA), articles 13, 14, 45 CFR Part 164 (HIPAA), SP 800-66r2 |
+| 12. The internal audit | Plan an audit: criteria, scope, independence. Check accounts and settings against a rule. Take a sample and know its limits. Write results that others can repeat | ISO/IEC 27001:2022, 9.2, ISO 19011:2026, SP 800-53A, Control 5, Control 11 |
+| 13. Findings, causes and the certificate | Tell a major from a minor nonconformity. Write a finding with rule, fact and effect. Find a cause that is not a person. Check a corrective action with PowerShell | ISO/IEC 27001:2022, 10.2, ISO/IEC 17021-1:2015, Control 4, Control 5, SP 800-53A |
+| 14. Questions to and from suppliers | Answer a security questionnaire truthfully and with evidence. Sort suppliers by risk. Find contradictions in the answers of a supplier. Put the right clauses into a contract | ISO/IEC 27002:2022, controls 5.19 to 5.22, SP 800-161r1, NIST CSF 2.0 GV.SC, Control 15 |
+| 15. Case file: the day of the audit | Collect evidence for a customer audit and repair what is wrong. Secure and measure a leak of personal data and card data. Decide who has to know it, and until when. Find a cause and write an honest report | UK GDPR articles 33 and 34, PCI DSS 4.0.1: 12.10, ISO/IEC 27001:2022, 10.2, SP 800-61r3, CWE-552 |
 
 ## Commands in the Linux terminal
 
