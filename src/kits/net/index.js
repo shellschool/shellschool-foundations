@@ -36,7 +36,7 @@
 // Windows: netlab (draw, watch and repair the network), packets (captures, layer by layer), subnets (addresses, masks, splitting, practice), air (Wi-Fi channels), <device name> (command line).
 // Notes that the windows send, for conditions in lab.yaml: see the end of each ui-*.js. Conditions about the network: atoms.js, for example reach(pc1, pc2), pinged(pc1, sw1), addr(pc1, 10.20.4.21/24), sent(arp).
 // Engine: bytes.js (formats), sim.js (time, cables, switch, hub, access point), host.js (ARP, IP, ICMP, UDP, routing, NAT), tcp.js, services.js (web, DNS, DHCP...), filter.js (firewall), net.js (the whole network, Wi-Fi, internet),
-//   dissect.js (frames for people, tcpdump lines), wire.js + dfilter.js (the tree and the display filters of the Packet Viewer), subnet.js (calculations), pace.js (the clock between simulation and learner), commands.js (Linux), cli.js (switch and router: user, privileged and configuration mode), consoles.js (Windows, and a simple one for firewalls), machines.js (computers for the desktop).
+//   dissect.js (frames for people, tcpdump lines), wire.js + dfilter.js (the tree and the display filters of the Packet Viewer), subnet.js (calculations), pace.js (the clock between simulation and learner), commands.js (Linux), socks.js (ss, netstat, nstat, sysctl, /etc/services), netcat.js, nmap.js, ui-flow.js (Flow Graph, stream graphs, conversations), cli.js (switch and router: user, privileged and configuration mode), consoles.js (Windows, and a simple one for firewalls), machines.js (computers for the desktop).
 //
 // ---------------------------------------------------------------- For later modules ----------------------------------------------------------------
 // Everything below goes into "desktop: { machine: net, net: { me: pc1, devices: {...}, cables: [...] } }". To try something without a browser (all commands, all conditions, 0.2 seconds):
@@ -52,7 +52,10 @@
 //
 // 2. SERVICES. Key: http https ssh dns dhcp telnet ftp smtp mysql postgres print rdp smb ntp mqtt rtsp, or "PORT" / "PORT/udp" for anything else.
 //      services: { http: { paths: { "/": "start\n", "/plans/": "berths.csv\n" } }, ssh: true, 2525: { banner: "220 mail ready\r\n", reply: "250 OK\r\n" }, 5000/udp: { echo: true }, 9000: false }
-//    Values: true, or { body | paths (web), banner (sent at once), reply (to everything), echo, close: true (after the reply), name (the program in ss -p), addr (listens only on this address), port }.
+//    Values: true, or { body | paths (web), banner (sent at once), reply (to everything), echo, close: true (after the reply), name (the program in ss -p), addr (listens only on this address), port,
+//             backlog (length of the accept queue), max (so many connections are served at once, more wait in the queue: Recv-Q of ss -l), idle: 30 (seconds until a silent connection is closed), slow: 20000 (reads so many bytes per second: the window closes), leak: true (never closes its side: CLOSE-WAIT) }.
+//    Kernel settings of a host: ctl: { net.ipv4.tcp_syncookies: 0, net.ipv4.tcp_max_syn_backlog: 64 } (all: CTL in tcp.js, changed by the learner with sysctl). Counters: nstat, netstat -s. On a full server (world: admin) connections write into auth.log, access.log and ufw.log.
+//    A file moves with "nc -l 5000 > f" and "nc -N host 5000 < f". Loss, delay and speed of a cable: { loss: 0.02, wan: 20000 (microseconds, one way) }.
 //    A protocol with rules of its own belongs into the "setup" of your own kit (kits: [mine]). There the network is m.netsim:
 //      const h = m.netsim.node("web01"); h.tcp.listen(21, (k) => { k.write("220 ready\r\n"); k.cb.data = (bytes) => k.write("331 password\r\n"); k.cb.close = () => {}; }, { name: "ftpd" });
 //      h.udpOpen(161, (bytes, from, s) => s.send(from.ip, from.port, "answer"), { name: "snmpd" });          text(bytes) and utf(string) are in bytes.js
