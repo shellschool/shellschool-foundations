@@ -1,5 +1,5 @@
 // Conditions for lab.yaml. Devices are named as in "net:", ports as p3 or eth0. Most of them look at the real state, so every way that works counts.
-import { cidr, ip, ips, within, netOf, cidr6, within6, mac as macOf, isV6 } from './bytes.js'; import { Switch, AP, pn } from './sim.js'; import { Host, show } from './host.js'; import { parts, filterOf } from './commands.js';
+import { cidr, ip, ips, within, netOf, cidr6, within6, mac as macOf, isV6 } from './bytes.js'; import { Switch, AP, pn } from './sim.js'; import { Host, show } from './host.js'; import { parts, filterOf } from './commands.js'; import { more } from './atoms-names.js';
 const cut = (t) => t.split(/,\s*/).map((x) => x.trim()); const N = (m) => m.netsim; const D = (m, n) => m.netsim.node(n);
 const has = (n, t) => { const six = isV6(t); const c = six ? cidr6(t) : cidr(t); if (!c || !n?.ifs) return false; for (const i of n.ifs.values()) for (const a of (six ? i.addrs6 : i.addrs) ?? []) if (a.ip === c.ip && (c.bare || a.len === c.len)) return true; return false; };
 const is = (m, t) => (x) => x === t || x === show(N(m).addressOf(t) ?? ''); const sent = new WeakMap();
@@ -40,4 +40,4 @@ export const atoms = {
   fileLike: (m, t) => { const i = t.indexOf(','), [d, f] = t.slice(0, i).trim().split(/:(.*)/s), x = t.slice(i + 1).trim(), j = x.lastIndexOf('/'); return new RegExp(x.slice(1, j), x.slice(j + 1)).test(D(m, d)?.machine?.().vfs.tryGet(f)?.data ?? ''); }, // fileLike(app01:/etc/x.conf, /re/): a file on another computer
   mailLike: (m, t) => { const i = t.indexOf(','), x = t.slice(i + 1).trim(), j = x.lastIndexOf('/'); const r = new RegExp(x.slice(1, j), x.slice(j + 1)); return !!D(m, t.slice(0, i).trim())?.mails?.some((q) => r.test(q.env + '\n\n' + q.text)); }, // mailLike(mail01, /berth/i): the mail server has taken such a mail
   devLike: (m, t) => { const i = t.indexOf(','), x = t.slice(i + 1).trim(), j = x.lastIndexOf('/'); return new RegExp(x.slice(1, j), x.slice(j + 1)).test(JSON.stringify(D(m, t.slice(0, i).trim())?.toJSON() ?? '')); }, conflict: (m, t) => !!D(m, t)?.conflict,
-}; void ip; void ips; void Host;
+}; Object.assign(atoms, more); void ip; void ips; void Host;

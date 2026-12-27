@@ -1,0 +1,63 @@
+schema_version: 1
+id: 02-following-a-lookup
+title: Following a lookup
+summary: One question to your name server sets three others in motion. Walk the way yourself, from the root to the server that really knows, and see what happens when one of them fails.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [dns, resolver, root server, delegation, glue, dig trace]
+objectives: [Name the four roles in a lookup, Follow referrals by hand, Read dig +trace, Explain what a resolver remembers and why that helps when servers fail]
+standards: {nist: [SP 800-81, NICE K0332], cis: [Control 12]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, netlab, packets, files, dns1, guide]
+  open: [netlab, terminal]
+  banner: false
+  notify: {title: "Who knows the ferry?", body: "ops: dns1 answers all questions of the office. But where does it get the answers from? For this lab we have drawn the four servers on the map. Ask them yourself.", icon: netlab}
+  files:
+    - {path: /etc/resolv.conf, content: "nameserver 10.20.4.2\nsearch harbourline.lab\n", owner: root}
+    - {path: /home/learner/servers.txt, content: "Drawn on the map of the Network Lab\n===================================\nroot    192.0.2.4        a.root.lab\ntld     192.0.2.40       a.nic.example\nns1     198.51.100.60    ns1.ferryline.example\nwww     198.51.100.61    www.ferryline.example\n\nRecording: /srv/captures/lookup.pcap\nWhat dns1 sent and received last night, when two names were asked for.\n", age: 0}
+  net:
+    me: pc1
+    names: {servers: {a.nic.example: {ip: 192.0.2.40, ms: 20}}}
+    title: From the office to the root
+    about: The internet has millions of name servers. These three are enough for one lookup.
+    lock: true
+    devices:
+      pc1: {type: pc, at: [80, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer}
+      dns1: {type: server, at: [80, 270], ip: 10.20.4.2/24, gw: 10.20.4.1, info: The resolver of the office, services: {dns: {resolver: true, allow: [10.20.4.0/24]}}, linux: {world: {admin: true}}}
+      sw1: {type: switch, at: [220, 180]}
+      r1: {type: router, at: [340, 180], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: eth1, info: The router of the office}
+      net1: {type: router, at: [470, 180], ifs: {eth0: {ip: 203.0.113.1/30}, eth1: {ip: 192.0.2.1/24}, eth2: {ip: 198.51.100.1/24}}, info: Stands here for the whole internet}
+      sw8: {type: switch, at: [590, 90], label: ""}
+      sw9: {type: switch, at: [590, 280], label: ""}
+      root: {type: server, at: [720, 40], ip: 192.0.2.4/24, gw: 192.0.2.1, info: "a.root.lab, a root server", services: {ssh: false, dns: {is: a.root.lab}}}
+      tld: {type: server, at: [720, 150], ip: 192.0.2.40/24, gw: 192.0.2.1, info: "a.nic.example, responsible for example", services: {ssh: false, dns: {is: a.nic.example}}}
+      ns1: {type: server, at: [720, 250], ip: 198.51.100.60/24, gw: 198.51.100.1, info: "ns1.ferryline.example, responsible for ferryline.example", services: {ssh: false, dns: {is: ns1.ferryline.example}}}
+      www: {type: server, at: [720, 350], ip: 198.51.100.61/24, gw: 198.51.100.1, info: The web server of the ferry company, services: {http: {body: "Ferryline. Next ferry: 14:05, pier 2.\n"}}}
+    cables: ["pc1 sw1", "dns1 sw1", "sw1:8 r1:eth0", ["r1:eth1", "net1:eth0", {cat: fibre, len: 900}], "net1:eth1 sw8", "net1:eth2 sw9", "root sw8", "tld sw8", "ns1 sw9", "www sw9"]
+    notes: [{at: [20, 30], w: 270, h: 320, text: "Office", tone: 0}, {at: [540, -10], w: 280, h: 430, text: "Somewhere on the internet", tone: 1}]
+    captures:
+      - {path: /srv/captures/lookup.pcap, on: "dns1:eth0", at: "2026-11-17T22:15:00Z", run: ["[pc1] dig @10.20.4.2 www.ferryline.example", "wait 20", "[pc1] dig @10.20.4.2 mail.ferryline.example"]}
+    events: [{after: twice, off: tld}]
+checks:
+  - {id: role, title: "Ask the root server directly: `dig @192.0.2.4 www.ferryline.example`. It sends no answer, but a hint. For which zone does it name servers in the AUTHORITY section?", type: answer_submitted, prompt: Name of the zone, accept: [example, example., "the zone example"], verify: "dig @192.0.2.4 www.ferryline.example +noall +authority | awk 'NR==1{print $1}'"}
+  - {id: tld, title: "Follow the hint, and ask `192.0.2.40` the same question. Which name server is the first in its AUTHORITY section?", type: answer_submitted, prompt: Name of the server, accept: [ns1.ferryline.example, ns1.ferryline.example., ns1], verify: "dig @192.0.2.40 www.ferryline.example +noall +authority | awk 'NR==1{print $5}'"}
+  - {id: glue, title: "To ask this server, you need its address. The answer has it, too. In which section?", type: answer_submitted, prompt: One word, accept: [additional, additional section, the additional section], verify: "dig @192.0.2.40 www.ferryline.example | awk '/SECTION/{s=$2} /^ns1.*A/{print s; exit}'"}
+  - {id: last, title: "Ask this third server for `www.ferryline.example`. It knows the answer", type: simulated_state, condition: "typed(/^dig\\b.*@(198\\.51\\.100\\.60|ns1\\.ferryline\\.example)/) && asked(ns1, www.ferryline.example, A) && dig == www.ferryline.example"}
+  - {id: trace, title: "The same way in one command: follow `www.ferryline.example` with `dig +trace`", type: simulated_state, condition: "dig-trace == www.ferryline.example"}
+  - {id: received, title: "How many lines with `Received` does this trace have, so how many servers were asked?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "dig +trace www.ferryline.example | grep -c Received"}
+  - {id: tail, title: "The resolver `dns1` does the same work for the whole office. In `/srv/captures/lookup.pcap` it was recorded. How many questions about `www` has dns1 (10.20.4.2) sent out?", detail: "`tcpdump -n -r /srv/captures/lookup.pcap src host 10.20.4.2`", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "tcpdump -n -r /srv/captures/lookup.pcap src host 10.20.4.2 2>/dev/null | grep -c 'A? www'"}
+  - {id: once, title: "Twenty seconds later, `pc1` wanted `mail.ferryline.example`. How many questions did dns1 send for this name?", type: answer_submitted, prompt: Number, accept: ["1", one], verify: "tcpdump -n -r /srv/captures/lookup.pcap src host 10.20.4.2 2>/dev/null | grep -c 'A? mail'"}
+  - {id: packets, title: "Open the recording in the Packet Viewer, and look into one DNS packet", type: simulated_state, condition: "pk.file == /srv/captures/lookup.pcap && frame.DNS"}
+  - {id: twice, title: "Now let dns1 work: ask your own server for `www.ferryline.example`, and then for `mail.ferryline.example`", type: simulated_state, condition: "asked(dns1, www.ferryline.example) && asked(dns1, mail.ferryline.example) && cached(dns1, mail.ferryline.example)"}
+  - {id: down, title: "The server `tld` has just failed. Ask for `timetable.ferryline.example`. Do you still get an address? Type the status", type: answer_submitted, prompt: One word, accept: [noerror], verify: "dig timetable.ferryline.example | sed -n 's/.*status: \\([A-Z]*\\).*/\\1/p'"}
+  - {id: fail, title: "And now a domain that dns1 has never heard of: `www.northpier.example`. Which status comes after a few seconds?", type: answer_submitted, prompt: One word, accept: [servfail], verify: "dig www.northpier.example | sed -n 's/.*status: \\([A-Z]*\\).*/\\1/p'"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which server does the walk from the root to the answer for you?", options: ["The root server", "The resolver", "The authoritative server", "Your browser, one step after the other"], correct: 1, explanation: "You ask one question. The resolver asks as many as it needs, and keeps the answers."}
+  - {id: q2, prompt: "What does a root server say when you ask for `www.ferryline.example`?", options: ["The address, taken from its large list", "NXDOMAIN, because it only knows top-level domains", "Ask the servers of `example`", "It passes the question on, and waits for the answer"], correct: 2, explanation: "This is a referral. Root servers know only who is responsible for each top-level domain."}
+  - {id: q3, prompt: "What is glue?", options: ["The address of a name server that lies inside the domain it serves", "A cable between two name servers", "A record that connects two names of the same computer with each other", "The cache of a resolver"], correct: 0, explanation: "To ask ns1.ferryline.example for its own address, you would already need the address. So the level above gives it to you, in the ADDITIONAL section."}
+  - {id: q4, prompt: "A top-level domain fails for an hour. Which names still work?", options: ["All of them", "None of them", "Only names on your own computer", "Those that your resolver still remembers the way to"], correct: 3, explanation: "Referrals may be kept for two days. That is why short faults high up in the tree are seldom noticed."}
+  - {id: q5, prompt: "Which status do you get when a resolver cannot reach any responsible server?", options: [NXDOMAIN, NOERROR, SERVFAIL, REFUSED], correct: 2, explanation: "SERVFAIL means: I have tried, and could not find out. It says nothing about whether the name exists."}

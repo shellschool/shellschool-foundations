@@ -1,0 +1,54 @@
+schema_version: 1
+id: 03-record-types
+title: Types of records
+summary: A name can hold much more than an address. Read ten types of records of two companies, and find out what a domain tells everybody about its owner.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [dns, records, cname, mx, ns, txt, soa, ptr, srv, caa]
+objectives: [Ask for each important type of record, Read priorities and numbers inside records, Write down the public records of a domain, Know what records give away]
+standards: {mitre_attack: [T1590.002, T1596.001], nist: [SP 800-81], cis: [Control 1]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "What do we show the world?", body: "Mary: before we sign the contract with the insurance, they want a list of everything that our domain harbourline.lab tells strangers. You may ask for all of it, it is our own domain.", icon: report}
+  files:
+    - {path: /etc/resolv.conf, content: "nameserver 10.20.4.2\nsearch harbourline.lab\n", owner: root}
+    - {path: /home/learner/task.txt, content: "Public records of harbourline.lab\n=================================\nAsk for: A, AAAA, CNAME, MX, NS, TXT, SOA, SRV, CAA, PTR\nThe domain is ours. The owner has agreed (Mary Oakley, 17 November 2026).\n", age: 1}
+  net:
+    me: pc1
+    names: true
+    title: The office and the internet
+    about: dns1 is the name server of the office. Everything else is somewhere out there.
+    lock: true
+    devices:
+      pc1: {type: pc, at: [90, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer}
+      dns1: {type: server, at: [90, 260], ip: 10.20.4.2/24, gw: 10.20.4.1, info: The name server of the office, services: {dns: {resolver: true, allow: [10.20.4.0/24]}}}
+      sw1: {type: switch, at: [270, 170]}
+      r1: {type: router, at: [430, 170], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: eth1, info: The router}
+      isp: {type: internet, at: [620, 170], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}}
+    cables: ["pc1 sw1", "dns1 sw1", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}]]
+checks:
+  - {id: aaaa, title: "Which IPv6 address does `harbourline.lab` have? The type is `aaaa`", type: answer_submitted, prompt: IPv6 address, accept: ["2001:db8:113::20"], verify: "dig harbourline.lab aaaa +short"}
+  - {id: cname, title: "`www.harbourline.lab` is only another name. For which one?", type: answer_submitted, prompt: Name, accept: [harbourline.lab, harbourline.lab.], verify: "dig www.harbourline.lab cname +short"}
+  - {id: tickets, title: "`tickets.harbourline.lab` leads out of the company. To which domain?", type: answer_submitted, prompt: Name, accept: [deskly.example, harbourline.deskly.example, harbourline.deskly.example.], verify: "dig tickets.harbourline.lab cname +short"}
+  - {id: mx, title: "Which server gets the mail for `harbourline.lab` first?", type: answer_submitted, prompt: Name of the server, accept: [mail.harbourline.lab, mail.harbourline.lab., "10 mail.harbourline.lab."], verify: "dig harbourline.lab mx +short | sort -n | head -1"}
+  - {id: ns, title: "Ask who runs the name servers of `harbourline.lab`", type: simulated_state, condition: "typed(/^(dig|host|nslookup)\\b(?=.*\\bns\\b)(?=.*harbourline\\.lab)/i) && asked(dns1, harbourline.lab, NS)"}
+  - {id: serial, title: "Ask for the `soa` record. Which serial number does the zone have?", type: answer_submitted, prompt: Number, accept: ["2026111701"], verify: "dig harbourline.lab soa +short | awk '{print $3}'"}
+  - {id: contact, title: "The same record holds a mail address, with a dot in place of the @. Which one is it?", type: answer_submitted, prompt: Mail address, accept: [hostmaster@harbourline.lab], verify: "dig harbourline.lab soa +short | awk '{print $2}' | sed 's/[.]/@/; s/[.]$//'"}
+  - {id: txt, title: "Look at the `txt` records. Which product has Harbourline registered there?", type: answer_submitted, prompt: Name of the product, accept: [docwriter, docwriter-site-verification], verify: "dig harbourline.lab txt +short | sed -n 's/^\"\\(docwriter\\).*/\\1/p'"}
+  - {id: srv, title: "Where is the telephone system? Ask for `_sip._tcp.harbourline.lab`, type `srv`. On which port does it listen?", type: answer_submitted, prompt: Port, accept: ["5060"], verify: "dig _sip._tcp.harbourline.lab srv +short | awk '{print $3}'"}
+  - {id: caa, title: "Who may issue certificates for this domain? The type is `caa`", type: answer_submitted, prompt: Name, accept: [tideca.example, "\"tideca.example\"", "0 issue \"tideca.example\""], verify: "dig harbourline.lab caa +short"}
+  - {id: ptr, title: "Ask for the name of `198.51.100.62` with `-x`. For which name does dig really ask? Look at the QUESTION SECTION", type: answer_submitted, prompt: "The long name", accept: [62.100.51.198.in-addr.arpa, 62.100.51.198.in-addr.arpa.], verify: "dig -x 198.51.100.62 | awk '/^;[0-9].*PTR/{print substr($1,2)}'"}
+  - {id: wild, title: "Ask for `banana.preview.harbourline.lab`. Nobody has ever made this name. Which address comes back?", type: answer_submitted, prompt: IP address, accept: [203.0.113.40], verify: "dig banana.preview.harbourline.lab +short"}
+  - {id: report, title: "Write the `ns`, `mx`, `txt` and `caa` records of `harbourline.lab` into `~/records.txt`", type: simulated_state, condition: "has(/home/learner/records.txt, /ns1\\.northpier\\.example/) && has(/home/learner/records.txt, /10 mail\\.harbourline\\.lab/) && has(/home/learner/records.txt, /v=spf1/) && has(/home/learner/records.txt, /issue/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A domain has `MX 10 mail` and `MX 20 backup`. Who gets the mail?", options: ["backup, because 20 is more", "mail. The other one is for bad days", "Both of them get a copy of every message", "The one that answers a ping faster"], correct: 1, explanation: "The number is a preference. The lowest number is tried first."}
+  - {id: q2, prompt: "What must not be done with a CNAME?", options: ["Point it to a name in another domain", "Give it a TTL that is shorter than one hour", "Put another record next to it, at the same name", "Use it for a web server"], correct: 2, explanation: "A CNAME says: everything about this name is over there. So no other data may stand beside it. That is why the domain itself, harbourline.lab, cannot be a CNAME."}
+  - {id: q3, prompt: "What is a CAA record for?", options: ["It lists who may issue certificates for the domain", "It holds the certificate of the web server", "It encrypts the answers of the name server", "It proves to visitors that the web page is safe to use"], correct: 0, explanation: "A certificate authority has to look at it before it issues a certificate. Browsers do not check it."}
+  - {id: q4, prompt: "Which record turns an address into a name?", options: [A, SOA, SRV, PTR], correct: 3, explanation: "PTR, pointer. It stands in the reverse zone, for example 62.100.51.198.in-addr.arpa."}
+  - {id: q5, prompt: "Why do many companies have strange TXT records with long codes?", options: ["They are passwords for the mail server", "They prove who owns the domain", "They are left over from the first zone file", "They speed up the search"], correct: 1, explanation: "Only the owner can write into the zone. So a service gives you a code and looks for it there. Everybody else can read it, too, and learns which services you use."}

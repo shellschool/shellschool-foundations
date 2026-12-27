@@ -1,0 +1,75 @@
+schema_version: 1
+id: 13-ospf-and-bgp
+title: OSPF, BGP and hijacks
+summary: Routers that tell each other the way. Let three of them find a detour by themselves, then watch how one false message leads a part of the internet to the wrong place, and stop it.
+track: core
+difficulty: advanced
+estimated_minutes: 60
+tags: [ospf, bgp, dynamic routing, autonomous system, bgp hijack, rpki]
+objectives: [Explain why networks need routing protocols, Read OSPF neighbours and costs, Read an AS path, Recognise a hijack and explain how RPKI stops it]
+standards: {mitre_attack: [T1557, T1583], nist: [SP 800-189], cis: [Control 12]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, r1, r2, r3, isp2, netlab, guide]
+  open: [terminal, netlab]
+  banner: false
+  notify: {title: "No more routes by hand", body: "ops: the company grows, and nobody wants to write static routes any more. r1 and r2 already speak OSPF. r3 is missing. And our provider asks for help: tonight something strange is going on with the addresses of the ferry company.", icon: netrt}
+  files:
+    - {path: /home/learner/networks.txt, content: "Inside: OSPF, process 1, area 0\n===============================\nr1 - r2   10.20.0.0/30   radio, slow     Gi0/1 of r1, Gi0/0 of r2\nr1 - r3   10.20.0.4/30   fibre           Gi0/2 of r1, Gi0/0 of r3\nr3 - r2   10.20.0.8/30   fibre           Gi0/1 of r3, Gi0/2 of r2\nOffice    10.20.4.0/24   Gi0/0 of r1\nYard      10.20.7.0/24   Gi0/1 of r2\n\nOutside: BGP\n============\nAS 64500   Harbourline, r1          203.0.113.0/24\nAS 64501   Coastnet, isp1           our provider\nAS 64502   Northcable, isp2         has given us access to its router tonight\nAS 64510   Ferryline, ferry         198.51.100.0/24\nAS 64505   ?                        nobody at Northcable remembers this customer\n\nRPKI server of Northcable: 192.0.2.250, port 323\n", age: 0}
+  net:
+    me: pc1
+    roas: [[198.51.100.0/24, 24, 64510], [203.0.113.0/24, 24, 64500]]
+    title: Inside OSPF, outside BGP
+    about: On the left is Harbourline, on the right a small piece of the internet. Every router out there belongs to somebody else.
+    lock: true
+    ports: true
+    devices:
+      pc1: {type: pc, at: [50, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {www.ferryline.example: 198.51.100.61, yard1: 10.20.7.30}}
+      sw1: {type: switch, at: [140, 90], label: ""}
+      r1:
+        type: router
+        at: [240, 90]
+        ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 10.20.0.1/30}, eth2: {ip: 10.20.0.5/30}, eth3: {ip: 192.0.2.2/30}}
+        nat: {out: eth3}
+        routes: [[203.0.113.0/24, null, Null0, 1]]
+        dyn: {ospf: {id: 1, nets: [[10.20.0.0, 0.0.255.255, 0]], passive: [], cost: {}}, bgp: {as: 64500, nb: {192.0.2.1: {as: 64501}}, nets: []}}
+        info: "The router of the office. AS 64500"
+      r2:
+        type: router
+        at: [120, 330]
+        ifs: {eth0: {ip: 10.20.0.2/30}, eth1: {ip: 10.20.7.1/24}, eth2: {ip: 10.20.0.10/30}}
+        dyn: {ospf: {id: 1, nets: [[10.20.0.0, 0.0.255.255, 0]], passive: [eth1], cost: {}}}
+        info: The router of the yard
+      r3: {type: router, at: [280, 250], ifs: {eth0: {ip: 10.20.0.6/30}, eth1: {ip: 10.20.0.9/30}}, info: The new router in the warehouse}
+      yard1: {type: pc, at: [40, 400], ip: 10.20.7.30/24, gw: 10.20.7.1, info: A computer in the yard}
+      isp1: {type: router, at: [400, 90], ifs: {eth0: {ip: 192.0.2.1/30}, eth1: {ip: 192.0.2.5/30}}, dyn: {bgp: {as: 64501, nb: {192.0.2.2: {as: 64500}, 192.0.2.6: {as: 64502}}, nets: [192.0.2.0/30]}}, info: "Coastnet, our provider. AS 64501"}
+      isp2: {type: router, at: [550, 170], ifs: {eth0: {ip: 192.0.2.6/30}, eth1: {ip: 192.0.2.9/30}, eth2: {ip: 192.0.2.13/30}}, dyn: {bgp: {as: 64502, nb: {192.0.2.5: {as: 64501}, 192.0.2.10: {as: 64510}, 192.0.2.14: {as: 64505}}, nets: []}}, info: "Northcable, another provider. AS 64502"}
+      ferry: {type: router, at: [700, 80], ifs: {eth0: {ip: 192.0.2.10/30}, eth1: {ip: 198.51.100.1/24}}, dyn: {bgp: {as: 64510, nb: {192.0.2.9: {as: 64502}}, nets: [198.51.100.0/24]}}, info: "Ferryline. AS 64510"}
+      www: {type: server, at: [790, 170], ip: 198.51.100.61/24, gw: 198.51.100.1, info: The web server of the ferry company, services: {ssh: false, http: {body: "Ferryline. Next ferry: 14:05, pier 2.\n"}}}
+      odd5: {type: router, at: [660, 300], ifs: {eth0: {ip: 192.0.2.14/30}, eth1: {ip: 198.51.100.1/25}}, dyn: {bgp: {as: 64505, nb: {192.0.2.13: {as: 64502}}, nets: []}}, info: AS 64505. Who is that?}
+      fake1: {type: server, at: [780, 370], ip: 198.51.100.61/25, gw: 198.51.100.1, info: A server at AS 64505, services: {ssh: false, http: {body: "Ferryline. Our bank account has changed! Please sign in.\n"}}}
+    cables: ["pc1 sw1:1", "sw1:8 r1:eth0", ["r1:eth1", "r2:eth0", {cat: fibre, len: 60}], ["r1:eth2", "r3:eth0", {cat: fibre, len: 400}], ["r3:eth1", "r2:eth2", {cat: fibre, len: 400}], "r2:eth1 yard1", ["r1:eth3", "isp1:eth0", {cat: fibre, len: 900}], ["isp1:eth1", "isp2:eth0", {cat: fibre, len: 900}], ["isp2:eth1", "ferry:eth0", {cat: fibre, len: 900}], ["isp2:eth2", "odd5:eth0", {cat: fibre, len: 900}], "ferry:eth1 www", "odd5:eth1 fake1"]
+    notes: [{at: [10, 20], w: 320, h: 430, text: "Harbourline, OSPF", tone: 0}, {at: [350, 20], w: 480, h: 410, text: "The internet, BGP", tone: 1}]
+    events: [{after: origin, bgp: {odd5: [198.51.100.0/25]}}]
+checks:
+  - {id: neighbour, title: "Which routers has `r1` already met? Type `show ip ospf neighbor` there. How many neighbours are listed?", type: answer_submitted, prompt: Number, accept: ["1", one]}
+  - {id: learned, title: "`r1` has learned the way to the yard. In `show ip route`, which two numbers stand in brackets behind 10.20.7.0/24?", type: answer_submitted, prompt: "For example [1/0]", accept: ["[110/2]", 110/2, "110 2"]}
+  - {id: join, title: "Let `r3` take part: process 1, all networks that begin with 10.20, area 0", type: simulated_state, condition: "ospfnb(r3, r1) && ospfnb(r3, r2)"}
+  - {id: cost, title: "The direct line between `r1` and `r2` is a slow radio link. Give it the cost `50` at `r1` (Gi0/1), so that packets to the yard take the fibre over `r3`", type: simulated_state, condition: "nexthop(r1, 10.20.7.30, 10.20.0.6) && ospfnb(r1, r2)"}
+  - {id: failover, title: "Now an excavator: switch off Gi0/2 at `r1`, and ping `yard1` from `pc1`. Write no routes", type: simulated_state, condition: "port(r1, eth2, off) && pinged(pc1, 10.20.7.30) && learned(r1, 10.20.7.0/24)"}
+  - {id: passive, title: "Switch Gi0/2 on again. Then make sure that `r1` does not look for neighbours in the office network, where anybody could answer", type: simulated_state, condition: "passive(r1, eth0) && ospfnb(r1, r3) && ospfnb(r1, r2) && learned(r2, 10.20.4.0/24)"}
+  - {id: origin, title: "Now outside. Load `http://www.ferryline.example/` on `pc1`, then look at `show ip bgp` on `r1`. Which AS number stands at the end of the path to 198.51.100.0/24?", type: answer_submitted, prompt: AS number, accept: ["64510", as64510, as 64510]}
+  - {id: hijack, title: "Load the page again. Something has changed! Which new, more exact network does `show ip bgp` on `r1` list now?", type: answer_submitted, prompt: Network with prefix, accept: [198.51.100.0/25]}
+  - {id: who, title: "Which AS announces it?", type: answer_submitted, prompt: AS number, accept: ["64505", as64505, as 64505]}
+  - {id: rpki, title: "Northcable has given you access to `isp2`. Connect its router to the RPKI server (`192.0.2.250`, port 323, refresh 600), so that it refuses invalid routes", type: simulated_state, condition: "rov(isp2) && nexthop(r1, 198.51.100.61, 192.0.2.1) && !learned(r1, 198.51.100.0/25, B)"}
+  - {id: code, title: "On `isp2`, `show ip bgp` now has a letter in front of each line. Which letter does the false route have?", type: answer_submitted, prompt: One letter, accept: [i, invalid]}
+  - {id: proof, title: "Load `http://www.ferryline.example/` on `pc1` once more. The right page has to come", type: simulated_state, condition: "reach(pc1, 198.51.100.61, 80) && typed(/^(curl|wget) .*(ferryline\\.example|198\\.51\\.100\\.61)/) && rov(isp2)"}
+  - {id: own, title: "Last: tell the world about your own addresses. On `r1`, let BGP announce `203.0.113.0/24`", type: simulated_state, condition: "learned(ferry, 203.0.113.0/24, B)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the advantage of a routing protocol over static routes?", options: ["Packets travel faster through the cables", "The routers find another way by themselves", "It needs no configuration at all, not even addresses", "It encrypts the packets"], correct: 1, explanation: "When a line fails, the routers tell each other, and calculate anew. Nobody has to get up at night."}
+  - {id: q2, prompt: "How does OSPF choose a way?", options: ["The one with the fewest AS numbers", "The one that was learned first", "The one with the lowest sum of costs", "The one with the highest address"], correct: 2, explanation: "Every interface has a cost, normally calculated from its speed. OSPF adds them up along the way."}
+  - {id: q3, prompt: "What is an autonomous system (AS)?", options: ["A network under one administration, with a number of its own", "A router that needs no electricity", "A program that writes static routes by itself at night", "A country in the root zone"], correct: 0, explanation: "Providers, large companies and universities have an AS number. BGP connects them."}
+  - {id: q4, prompt: "Why does a false route with /25 win against the right one with /24?", options: ["Because it is newer", "Because it comes from a larger provider", "Because it has a shorter AS path", "Because it is more exact"], correct: 3, explanation: "The longest prefix wins, everywhere in the world. That is why hijacks with smaller pieces are so effective."}
+  - {id: q5, prompt: "What does RPKI prove?", options: ["That the contents of a packet are genuine", "Which AS may announce a network", "That every router on the path is trustworthy and up to date", "That a web page is not forged"], correct: 1, explanation: "The owner signs who may announce his addresses, and up to which prefix length. Routers refuse announcements that do not fit. The rest of the path is not checked."}

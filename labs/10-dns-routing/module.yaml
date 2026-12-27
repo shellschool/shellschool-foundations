@@ -1,0 +1,7 @@
+id: 10-dns-routing
+number: 10
+title: DNS, DHCP, NAT and routing
+tagline: How a name becomes an address, and how a packet finds its way.
+skills: [DNS, dig, Zones and records, Caches and TTL, "SPF, DKIM and DMARC", DNSSEC, DHCP, NAT, Routing, OSPF and BGP, Fault finding]
+summary: Every click begins with a name, an address and a way. You follow lookups from the root to the answer, run a zone of your own, protect mail and names against forgery, hand out addresses, translate them, and teach routers the way. At the end you find out why a whole company cannot be reached.
+qc: [18, 18, 18, 13, 9, 9, 5]

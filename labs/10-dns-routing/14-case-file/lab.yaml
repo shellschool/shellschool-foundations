@@ -1,0 +1,100 @@
+schema_version: 1
+id: 14-case-file
+title: "Case file: the silent harbour"
+summary: At seven in the morning nobody can reach Harbourline, and Harbourline can reach nobody. Six faults in different places, and behind them one visitor in the night. Find them all.
+track: core
+difficulty: advanced
+estimated_minutes: 75
+tags: [troubleshooting, dns, dhcp, nat, routing, incident, case]
+objectives: [Search for faults in a fixed order, Tell apart faults of DHCP DNS NAT and routing, Compare a running configuration with a backup, Find out from where changes were made]
+standards: {mitre_attack: [T1565.001, T1584.002, T1078], nist: [SP 800-61], cis: [Control 12, Control 17]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, r1, r2, dns1, ns1, out1, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Nothing works any more", body: "Mary: customers cannot open our page, the yard is cut off, and I cannot load any page myself. Yesterday evening everything was fine. Please start with ~/calls.txt. I will bring coffee.", icon: report}
+  files:
+    - {path: /home/learner/calls.txt, content: "Calls this morning, Wednesday, 18 November 2026\n===============================================\n07:02  Mary     No web page opens. Neither inside nor outside\n07:05  Tyler    The yard has no connection to the office\n07:11  Owen     (customer) Your page www.harbourline.lab does not load\n07:14  Lily     The ferry company says that they answered us yesterday at 23:00.\n                Nothing has arrived. They got no error, either\n\nHow it should be: ~/plan.txt\nWhat the devices wrote during the night: ~/evidence\n", age: 0}
+    - {path: /home/learner/plan.txt, content: "Harbourline network, state of 17 November, 18:00\n================================================\nOffice   10.20.4.0/24    r1 = 10.20.4.1     DHCP from r1\nGuests   10.20.30.0/24   r1 = 10.20.30.1    DHCP from r1. Guests may only go to the internet\nYard     10.20.7.0/24    r2 = 10.20.7.1\nLine     10.20.0.0/30    r1 = 10.20.0.1     r2 = 10.20.0.2 (default route of r2: 10.20.0.1)\nPublic   203.0.113.16/28 ns1 = 203.0.113.18\n\nDNS server for the office: dns1, 10.20.4.2   (the old one, 10.20.4.3, was switched off in summer)\nPublic zone harbourline.lab: ns1, copy of every evening in /var/backups\nWeb page: http://203.0.113.2/ is forwarded by r1 to web01, 10.20.4.20 port 80\nLaptop outside, for tests: out1\nsudo password on the servers: shellschool\n", age: 0}
+    - {path: /home/learner/evidence/r1-syslog.txt, content: "Nov 17 18:04:11 r1: %SYS-5-CONFIG_I: Configured from console by martin on vty0 (10.20.4.22)\nNov 17 22:41:37 r1: %SEC_LOGIN-4-LOGIN_FAILED: Login failed [user: admin] [Source: 10.20.30.15] [localport: 22]\nNov 17 22:41:52 r1: %SEC_LOGIN-4-LOGIN_FAILED: Login failed [user: admin] [Source: 10.20.30.15] [localport: 22]\nNov 17 22:42:06 r1: %SEC_LOGIN-5-LOGIN_SUCCESS: Login Success [user: admin] [Source: 10.20.30.15] [localport: 22]\nNov 17 22:47:19 r1: %SYS-5-CONFIG_I: Configured from console by admin on vty0 (10.20.30.15)\nNov 17 22:58:40 r1: %SYS-5-CONFIG_I: Configured from console by admin on vty0 (10.20.30.15)\n", age: 0}
+    - {path: /home/learner/evidence/r2-syslog.txt, content: "Nov 17 22:51:03 r2: %SEC_LOGIN-5-LOGIN_SUCCESS: Login Success [user: admin] [Source: 10.20.0.1] [localport: 22]\nNov 17 22:52:30 r2: %SYS-5-CONFIG_I: Configured from console by admin on vty0 (10.20.0.1)\n", age: 0}
+    - {path: /home/learner/evidence/servers-auth.txt, content: "Nov 17 22:54:18 dns1 sshd[2210]: Accepted password for ops from 10.20.30.15 port 41822 ssh2\nNov 17 22:56:02 ns1 sshd[1874]: Accepted password for ops from 10.20.30.15 port 41830 ssh2\n", age: 0}
+    - {path: /home/learner/evidence/dhcp.txt, content: "DHCP log of 17 November. The log server reads the bindings of r1 every minute, and adds the name of the device\n\nFirst seen   IP address     Client-ID            Interface   Device\n19:20        10.20.30.12    0152.5400.3a11.04    Gi0/2       paige-phone\n21:58        10.20.30.15    0152.5400.7e0c.15    Gi0/2       meeting-tv\n23:10        10.20.4.51     0152.5400.21aa.01    Gi0/0       pc1\n", age: 0}
+  net:
+    me: pc1
+    names: {servers: {ns1.harbourline.lab: {ip: 203.0.113.18}}, zones: {harbourline.lab: {at: [ns1.harbourline.lab]}}}
+    title: Harbourline on Wednesday morning
+    about: The map is right. The settings are not.
+    lock: true
+    ports: true
+    devices:
+      pc1: {type: pc, at: [60, 70], dhcp: true, mac: "52:54:00:21:aa:01", services: {stub: true}, info: Your computer}
+      dns1:
+        type: server
+        at: [60, 190]
+        ip: 10.20.4.2/24
+        gw: 10.20.4.1
+        info: The name server of the office
+        services: {dns: {resolver: true, allow: [10.20.4.0/24, 10.20.7.0/24]}}
+        linux:
+          world: {admin: true}
+          stopped: [named]
+          files: [{path: /etc/bind/named.conf.options, owner: root, content: "options {\n    directory \"/var/cache/bind\";\n\n    recursion yes;\n    allow-recursion { 10.20.4.0/24; 10.20.7.0/24 };\n    allow-transfer { none; };\n    dnssec-validation no;\n};\n"}]
+      web01: {type: server, at: [60, 310], ip: 10.20.4.20/24, gw: 10.20.4.1, info: The web server, services: {http: {body: "Harbourline. Berth plan and contact.\n"}}}
+      sw1: {type: switch, at: [200, 190]}
+      r1: {type: router, at: [340, 190], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}, eth2: {ip: 10.20.30.1/24}, eth3: {ip: 10.20.0.1/30}, eth4: {ip: 203.0.113.17/28}}, gw: 203.0.113.1, routes: ["10.20.70.0/24 via 10.20.0.2"], nat: {out: eth1, fwd: [{proto: tcp, port: 80, to: 10.20.4.25, tport: 80}]}, info: The router of the office, dhcpd: [{name: OFFICE, pool: [10.20.4.51, 10.20.4.254], gw: 10.20.4.1, dns: 10.20.4.3, domain: harbourline.lab}, {name: GUESTS, pool: [10.20.30.15, 10.20.30.254], gw: 10.20.30.1, dns: 198.51.100.54, domain: guests.lab}]}
+      tv1: {type: pc, at: [340, 340], dhcp: true, mac: "52:54:00:7e:0c:15", info: The television in the meeting room. It is in the guest network}
+      r2: {type: router, at: [200, 400], ifs: {eth0: {ip: 10.20.0.2/30}, eth1: {ip: 10.20.7.1/24}}, gw: 10.20.7.254, info: The router of the yard}
+      yard1: {type: pc, at: [60, 430], ip: 10.20.7.30/24, gw: 10.20.7.1, info: The computer of Tyler in the yard}
+      ns1:
+        type: server
+        at: [480, 310]
+        ip: 203.0.113.18/28
+        gw: 203.0.113.17
+        info: The public name server
+        services:
+          dns:
+            transfer: none
+            zones:
+              harbourline.lab: |
+                ; The public zone of Harbourline
+                $TTL 1h
+                @       IN SOA  ns1 hostmaster (
+                                2026111704 ; serial
+                                2h 1h 2w 5m )
+                @       IN NS   ns1
+                @       IN MX   5  mx1.harbour1ine.example.
+                @       IN MX   10 mail
+                ns1     IN A    203.0.113.18
+                mail    IN A    203.0.113.25
+                www     IN A    203.0.113.2
+        linux:
+          world: {admin: true}
+          files: [{path: /var/backups/db.harbourline.lab.2026-11-17, owner: root, content: "; The public zone of Harbourline\n$TTL 1h\n@       IN SOA  ns1 hostmaster (\n                2026111703 ; serial\n                2h 1h 2w 5m )\n@       IN NS   ns1\n@       IN MX   10 mail\nns1     IN A    203.0.113.18\nmail    IN A    203.0.113.25\nwww     IN A    203.0.113.2\n"}]
+      isp: {type: internet, at: [500, 120], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}, eth1: {ip: 203.0.113.129/30}}, routes: ["203.0.113.16/28 via 203.0.113.2"]}
+      out1: {type: laptop, at: [640, 190], ip: 203.0.113.130/30, gw: 203.0.113.129, info: Your laptop outside}
+    cables: ["pc1 sw1:1", "dns1 sw1:2", "web01 sw1:3", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}], "r1:eth2 tv1", ["r1:eth3", "r2:eth0", {cat: fibre, len: 700}], "r1:eth4 ns1", "r2:eth1 yard1", "isp:eth1 out1"]
+checks:
+  - {id: split, title: "Begin at your own computer. `ping 198.51.100.10` works, names do not. Which DNS server did `pc1` get from DHCP?", type: answer_submitted, prompt: IP address, accept: [10.20.4.3], verify: "resolvectl status | awk '/DNS Servers/{print $3}'"}
+  - {id: pool, title: "This server was switched off in summer. Correct the pool `OFFICE` on `r1`, and fetch the new settings on `pc1`", type: simulated_state, condition: "poolfor(r1, 10.20.4.99, 10.20.4.1, 10.20.4.2) && dnsis(pc1, 10.20.4.2)"}
+  - {id: conf, title: "Still no names. On `dns1`, the service `named` does not start. In which line of `/etc/bind/named.conf.options` is the mistake?", type: answer_submitted, prompt: Line number, accept: ["5", line 5, five]}
+  - {id: named, title: "Repair the line, start `named`, and look up `www.ferryline.example` on `pc1`", type: simulated_state, condition: "named(dns1) && asked(dns1, www.ferryline.example) && knows(pc1, www.ferryline.example, 198.51.100.61)"}
+  - {id: mail, title: "Now the lost mail. Ask `ns1` (203.0.113.18) for the `mx` records of `harbourline.lab`. Which server gets our mail first?", type: answer_submitted, prompt: Name of the server, accept: [mx1.harbour1ine.example, mx1.harbour1ine.example., "5 mx1.harbour1ine.example."], verify: "dig @203.0.113.18 harbourline.lab mx +short | sort -n | head -1"}
+  - {id: restore, title: "Look at the name twice: a 1 in place of an l. On `ns1`, bring the zone back to the state of the backup, with a serial number that is higher than the forged one", type: simulated_state, condition: "zoneno(ns1, harbourline.lab, MX, 5 mx1.harbour1ine.example) && zonehas(ns1, harbourline.lab, MX, 10 mail.harbourline.lab) && zonehas(ns1, www.harbourline.lab, A, 203.0.113.2) && serial(ns1, harbourline.lab, 2026111705)"}
+  - {id: linger, title: "Other mail servers may still remember the false record. For how many seconds at most?", type: answer_submitted, prompt: Seconds, accept: ["3600", 1 hour, one hour], verify: "dig @203.0.113.18 harbourline.lab mx +noall +answer | awk '{print $2}' | head -1"}
+  - {id: web, title: "The web page. From `out1`, `http://203.0.113.2/` does not answer. Repair the port forwarding on `r1`", type: simulated_state, condition: "reach(out1, 203.0.113.2, 80) && devLike(r1, /\"to\":\"10\\.20\\.4\\.20\"/) && !devLike(r1, /\"to\":\"10\\.20\\.4\\.25\"/)"}
+  - {id: there, title: "The yard. Compare the routes of `r1` with the plan, and correct the way to `10.20.7.0/24`", type: simulated_state, condition: "nexthop(r1, 10.20.7.30, 10.20.0.2) && noroute(r1, 10.20.70.0/24)"}
+  - {id: back, title: "Now the way back on `r2`. At the end, `pc1` has to reach `yard1` (10.20.7.30)", type: simulated_state, condition: "gw(r2, 10.20.0.1) && pinged(pc1, 10.20.7.30)"}
+  - {id: source, title: "Six faults in one night are no accident. From which address was `r1` changed after 22:00? Look into `~/evidence`", type: answer_submitted, prompt: IP address, accept: [10.20.30.15], verify: "grep 'CONFIG_I' ~/evidence/r1-syslog.txt | tail -1 | grep -o '10[0-9.]*'"}
+  - {id: device, title: "Which device had this address in the night? Its name is in the DHCP log", type: answer_submitted, prompt: Name of the device, accept: [meeting-tv, tv1, meeting tv], verify: "grep '10.20.30.15' ~/evidence/dhcp.txt | awk '{print $NF}'"}
+  - {id: close, title: "Guests may only go to the internet. On `r1`, refuse everything from Gi0/2 to `10.20.0.0/16`, and allow the rest", type: simulated_state, condition: "noreach(tv1, 10.20.4.20, 80) && noreach(tv1, 10.20.30.1) && noreach(tv1, 10.20.4.1) && reach(tv1, 198.51.100.10)"}
+  - {id: report, title: "Write a short report into `~/report.txt`. It must name the address of the intruder, the false mail server, and what you have changed", type: simulated_state, condition: "has(/home/learner/report.txt, /10\\.20\\.30\\.15/) && has(/home/learner/report.txt, /harbour1ine/i) && has(/home/learner/report.txt, /(\\S+\\s+){12,}/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "`ping 198.51.100.10` works, no name can be resolved. Which of these can you rule out?", options: ["A wrong DNS server from DHCP", "A broken default route", "A name server that does not run", "A mistake in the settings of the resolver"], correct: 1, explanation: "The ping has left the network and come back. So address, gateway, routes and NAT are fine."}
+  - {id: q2, prompt: "Why did nobody notice the forged MX record?", options: ["Mail servers do not write logs", "The name server was switched off", "Senders got no error, because a server accepted the mail", "MX records are secret"], correct: 2, explanation: "The false server took every message with a friendly OK. From there, it could even be passed on, so that nothing is missing."}
+  - {id: q3, prompt: "You restore a zone from the backup. What do you have to watch?", options: ["The serial number must be higher than the last one", "The file needs another name", "The backup must be exactly one day old", "All clients have to be restarted before anybody can use the zone"], correct: 0, explanation: "Otherwise the secondary servers keep the forged version, because it has the higher number."}
+  - {id: q4, prompt: "A television in the meeting room could change the router. What was the real mistake?", options: ["The television was too old", "Televisions should not get addresses from DHCP", "The router had too many interfaces", "Guests could reach the administration, with a guessable password"], correct: 3, explanation: "Two weaknesses together. Separate the networks, allow administration only from a few addresses, and use strong passwords or keys."}
+  - {id: q5, prompt: "What do you do before you repair things after an intrusion?", options: ["Restart everything", "Save logs and settings", "Change the names of all servers", "Send a mail to all customers with the details of the fault"], correct: 1, explanation: "A restart or a repair destroys traces. Copy first, then repair, and write down every step with the time."}

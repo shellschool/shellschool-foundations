@@ -1,0 +1,84 @@
+schema_version: 1
+id: 08-mail-records
+title: SPF, DKIM and DMARC
+summary: Anybody can write your name on a letter. Three records in DNS tell the world which mail is really yours, and what to do with the rest.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [spf, dkim, dmarc, mail, spoofing, phishing, dns]
+objectives: [Read the headers of a forged message, Write an SPF record and test it, Publish a DKIM key, Introduce DMARC step by step]
+standards: {mitre_attack: [T1566, T1656], nist: [SP 800-177, SP 800-81], cis: [Control 9]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, ns1, netlab, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "We did not write that", body: "Mary: the ferry company has got a mail from me with new bank details. I never sent it! They have forwarded it to us, it is in ~/mail. Please make sure that nobody can do this again.", icon: report}
+  files:
+    - {path: /etc/resolv.conf, content: "nameserver 10.20.4.2\nsearch harbourline.lab\n", owner: root}
+    - {path: /home/learner/mail/bank-details.eml, content: "Return-Path: <mary@harbourline.lab>\nReceived: from host66.sunrise-host.example (host66.sunrise-host.example [198.51.100.66])\n\tby mx.ferryline.example with ESMTP id 7c31f0a2\n\tfor <office@ferryline.example>; Mon, 16 Nov 2026 08:12:44 +0000\nAuthentication-Results: mx.ferryline.example;\n\tspf=none smtp.mailfrom=harbourline.lab;\n\tdkim=none;\n\tdmarc=none header.from=harbourline.lab\nFrom: Mary Oakley <mary@harbourline.lab>\nTo: office@ferryline.example\nSubject: New bank details\nDate: Mon, 16 Nov 2026 08:12:40 +0000\n\nDear colleagues,\n\nour bank account has changed. Please pay all open invoices to the new account from today.\n\nMary Oakley\n", age: 2}
+    - {path: /home/learner/mail/berth-4.eml, content: "Return-Path: <mary@harbourline.lab>\nReceived: from mail.harbourline.lab (mail.harbourline.lab [203.0.113.25])\n\tby mx.ferryline.example with ESMTPS id 5d09ab11\n\tfor <office@ferryline.example>; Fri, 13 Nov 2026 14:02:10 +0000\nDKIM-Signature: v=1; a=rsa-sha256; c=relaxed/simple; d=harbourline.lab;\n\ts=mail2026; t=1794578529; bh=47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=;\n\th=Date:From:To:Subject; b=emNy9TLICzlHcujWNhbDhiYVnlvLrxfWf8jLmAlnY02k35UdnhFKF7j8rSZI0Z4jXt3p\nFrom: Mary Oakley <mary@harbourline.lab>\nTo: office@ferryline.example\nSubject: Berth 4 on Tuesday\nDate: Fri, 13 Nov 2026 14:02:08 +0000\n\nHello,\n\nberth 4 is free on Tuesday from 06:00.\n\nMary\n", age: 5}
+    - {path: /home/learner/senders.txt, content: "Who sends mail for harbourline.lab? (list by Martin)\n====================================================\nmail.harbourline.lab, 203.0.113.25      our mail server, it is also the MX\nNorthpier, backup server                they say: use include:_spf.northpier.example\nnobody else\n\nmuseum.harbourline.lab                  only a web page. Never sends mail\n\nDNS: ns1, zone file /etc/bind/db.harbourline.lab, sudo password shellschool\n", age: 1}
+  net:
+    me: pc1
+    names: {servers: {ns1.harbourline.lab: {ip: 203.0.113.18}}, zones: {harbourline.lab: {at: [ns1.harbourline.lab]}}}
+    title: Office and public servers
+    about: ns1 holds the public zone of harbourline.lab.
+    lock: true
+    devices:
+      pc1: {type: pc, at: [80, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer}
+      dns1: {type: server, at: [80, 260], ip: 10.20.4.2/24, gw: 10.20.4.1, info: The resolver of the office, services: {dns: {resolver: true, allow: [10.20.4.0/24]}}}
+      sw1: {type: switch, at: [240, 170]}
+      r1: {type: router, at: [400, 170], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}, eth2: {ip: 203.0.113.17/28}}, gw: 203.0.113.1, nat: eth1, info: The router}
+      isp: {type: internet, at: [580, 90], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, routes: ["203.0.113.16/28 via 203.0.113.2"]}
+      sw2: {type: switch, at: [430, 310]}
+      ns1:
+        type: server
+        at: [570, 250]
+        ip: 203.0.113.18/28
+        gw: 203.0.113.17
+        info: The name server for harbourline.lab
+        linux: {world: {admin: true}, files: [{path: /home/learner/mail2026.txt, content: "mail2026._domainkey\tIN\tTXT\t( \"v=DKIM1; h=sha256; k=rsa; \"\n\t  \"p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA6ZVT/lgVJ29iDrdkmwktJqKvRjKdPkSfJzrrdozdURUHD36ruejSYZWTBpbxv7baElNodRvviMayIgziCMQw0nVUI5MaWJUgHtLkPoJJiCbKJxENS++yYqzmsA5e4lk6ojwm9czJfEZQ3hDLIusPJ1AS0Zdd1NQi4RA9F3erhFjE\"\n\t  \"StV4gDkElii46uUCpX3JBhaY059hm917ml+5hUBR4dAJO7aTWR8W11WCSCCVsQeeDr14/I3Kyr5M7O0PyaYAhSHJV0HlwTrk4nYh6iMhqQG89Bn7B1Yn1Uyt9lBanRgJCMPVFHd6lf0FOks0efyKhIIKUVdREbUtoUTn8J7H/wIDAQAB\" )  ; ----- DKIM key mail2026 for harbourline.lab\n", age: 40}]}
+        services:
+          dns:
+            transfer: none
+            zones:
+              harbourline.lab: |
+                ; The public zone of Harbourline
+                $TTL 5m
+                @       IN SOA  ns1 hostmaster (
+                                2026111801 ; serial
+                                2h 1h 2w 1m )
+                @       IN NS   ns1
+                @       IN MX   10 mail
+                @       IN A    203.0.113.20
+                @       IN TXT  "docwriter-site-verification=8f31c7e2"
+                ns1     IN A    203.0.113.18
+                mail    IN A    203.0.113.25
+                www     IN CNAME @
+                museum  IN A    203.0.113.26
+      mail1: {type: server, at: [560, 390], ip: 203.0.113.25/28, gw: 203.0.113.17, info: The mail server, services: {smtp: {banner: "220 mail.harbourline.lab ESMTP\r\n"}}}
+    cables: ["pc1 sw1", "dns1 sw1", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}], "r1:eth2 sw2:8", "ns1 sw2", "mail1 sw2"]
+    events: [{after: dmarc, files: [{path: /home/learner/mail/report-ferryline.xml, content: "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<feedback>\n  <report_metadata>\n    <org_name>ferryline.example</org_name>\n    <report_id>20261125.harbourline.lab</report_id>\n    <date_range><begin>1795564800</begin><end>1795651199</end></date_range>\n  </report_metadata>\n  <policy_published>\n    <domain>harbourline.lab</domain><adkim>r</adkim><aspf>r</aspf><p>none</p><pct>100</pct>\n  </policy_published>\n  <record>\n    <row>\n      <source_ip>203.0.113.25</source_ip>\n      <count>212</count>\n      <policy_evaluated><disposition>none</disposition><dkim>pass</dkim><spf>pass</spf></policy_evaluated>\n    </row>\n    <identifiers><header_from>harbourline.lab</header_from></identifiers>\n  </record>\n  <record>\n    <row>\n      <source_ip>198.51.100.56</source_ip>\n      <count>9</count>\n      <policy_evaluated><disposition>none</disposition><dkim>pass</dkim><spf>pass</spf></policy_evaluated>\n    </row>\n    <identifiers><header_from>harbourline.lab</header_from></identifiers>\n  </record>\n  <record>\n    <row>\n      <source_ip>198.51.100.66</source_ip>\n      <count>41</count>\n      <policy_evaluated><disposition>none</disposition><dkim>fail</dkim><spf>fail</spf></policy_evaluated>\n    </row>\n    <identifiers><header_from>harbourline.lab</header_from></identifiers>\n  </record>\n</feedback>\n"}]}]
+checks:
+  - {id: source, title: "Read `~/mail/bank-details.eml`. From which IP address did this message really come?", type: answer_submitted, prompt: IP address, accept: [198.51.100.66], verify: "grep '^Received: from' ~/mail/bank-details.eml | grep -o '\\[.*\\]' | tr -d '[]'"}
+  - {id: none, title: "What did the ferry company's server find out about SPF? The line `Authentication-Results` tells you", type: answer_submitted, prompt: One word, accept: [none, spf=none], verify: "grep -o 'spf=[a-z]*' ~/mail/bank-details.eml | cut -d= -f2"}
+  - {id: spf, title: "On `ns1`, publish an SPF record for `harbourline.lab`: the MX and Northpier may send, all others may not", type: simulated_state, condition: "zoneLike(ns1, harbourline.lab, TXT, /^v=spf1 (?=.*\\b(mx|ip4:203\\.0\\.113\\.25)\\b)(?=.*\\binclude:_spf\\.northpier\\.example\\b).* -all$/)"}
+  - {id: pass, title: "Test it for your own mail server: `spfquery --mfrom mary@harbourline.lab --ip 203.0.113.25`", type: simulated_state, condition: "spf-pass == harbourline.lab 203.0.113.25"}
+  - {id: fail, title: "And for the address of the forger? Which result do you get?", type: answer_submitted, prompt: One word, accept: [fail], verify: "spfquery --mfrom mary@harbourline.lab --ip 198.51.100.66 | head -1"}
+  - {id: selector, title: "Now signatures. `~/mail/berth-4.eml` is a real message and is signed. Which selector (`s=`) stands in `DKIM-Signature`?", type: answer_submitted, prompt: One word, accept: [mail2026, s=mail2026], verify: "grep -o 's=mail[0-9]*' ~/mail/berth-4.eml | cut -d= -f2"}
+  - {id: missing, title: "Receivers look for the key at `mail2026._domainkey.harbourline.lab`. Which status does dig show for this name?", type: answer_submitted, prompt: One word, accept: [nxdomain], verify: "dig mail2026._domainkey.harbourline.lab txt | sed -n 's/.*status: \\([A-Z]*\\).*/\\1/p'"}
+  - {id: dkim, title: "On `ns1`, the finished record is in `~/mail2026.txt`. Put it into the zone, and test it with `opendkim-testkey`", type: simulated_state, condition: "zoneLike(ns1, mail2026._domainkey.harbourline.lab, TXT, /^v=DKIM1;.*p=MII/) && dkim-ok == mail2026._domainkey.harbourline.lab"}
+  - {id: dmarc, title: "Publish a DMARC record that only watches at first: policy `none`, reports to `dmarc@harbourline.lab`", type: simulated_state, condition: "zoneLike(ns1, _dmarc.harbourline.lab, TXT, /^v=DMARC1; ?p=none; ?.*rua=mailto:dmarc@harbourline\\.lab/)"}
+  - {id: report, title: "A week later, the first report is there: `~/mail/report-ferryline.xml`. How many messages failed both checks?", type: answer_submitted, prompt: Number, accept: ["41"], verify: "grep -B1 '<dkim>fail</dkim><spf>fail</spf>' ~/mail/report-ferryline.xml | sed -n 's/.*<count>\\([0-9]*\\).*/\\1/p'"}
+  - {id: reject, title: "All real senders pass. Now be strict: change the policy to `reject`", type: simulated_state, condition: "zoneLike(ns1, _dmarc.harbourline.lab, TXT, /^v=DMARC1; ?p=reject/)"}
+  - {id: museum, title: "`museum.harbourline.lab` never sends mail. Say so with an SPF record that allows nobody", type: simulated_state, condition: "zoneLike(ns1, museum.harbourline.lab, TXT, /^v=spf1 -all$/) && zonehas(ns1, museum.harbourline.lab, A)"}
+  - {id: partner, title: "What does the ferry company want to happen with mail that is forged in its name? Look at its policy", type: answer_submitted, prompt: One word, accept: [quarantine, p=quarantine], verify: "opendmarc-check ferryline.example | awk '/Domain policy/{print $3}'"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which question does SPF answer?", options: ["Has the text been changed on the way?", "May this server send mail for this domain?", "Is the person who wrote the message really Mary?", "Is the mail encrypted?"], correct: 1, explanation: "SPF is a list of servers. It knows nothing about the contents or about persons."}
+  - {id: q2, prompt: "Why is SPF alone not enough?", options: ["It does not check the sender that people see", "It works only for ten messages a day", "It costs money", "It needs a certificate that is renewed each year"], correct: 0, explanation: "SPF looks at the sender on the envelope. The line From: that people read can say something else. Only DMARC demands that both fit together."}
+  - {id: q3, prompt: "What stands in the DKIM record in DNS?", options: ["The private key of the mail server", "The password for the mailbox", "The public key", "A copy of every message that has been signed"], correct: 2, explanation: "The mail server signs with its private key and keeps it secret. Everybody can check the signature with the public one."}
+  - {id: q4, prompt: "Why do you begin DMARC with `p=none`?", options: ["Because reject is not allowed in the first year", "To find forgotten senders before you block them", "Because none is the strictest setting", "To save questions to the name server"], correct: 1, explanation: "Perhaps a shop system or a newsletter service also sends in your name. The reports show them. Then you add them, and only after that do you become strict."}
+  - {id: q5, prompt: "A domain has two TXT records that begin with `v=spf1`. What is the result?", options: ["The stricter one counts", "The first one counts, the other is ignored", "Both are added together", "An error"], correct: 3, explanation: "The standard allows exactly one. With two, the check ends with permerror. Put everything into one record."}

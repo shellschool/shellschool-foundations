@@ -1,0 +1,100 @@
+schema_version: 1
+id: 07-attacks-on-names
+title: Attacks on names
+summary: Forged answers, secrets smuggled out in questions, and names that lead into nothing. Find all three in the traces of one night, and close the doors behind them.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [dns, spoofing, cache poisoning, dns tunnelling, dangling record, subdomain takeover, logs]
+objectives: [Recognise a forged DNS answer in a recording, Find a DNS tunnel in the log of a name server, Block a domain and direct DNS traffic, Find and remove dangling records]
+standards: {mitre_attack: [T1557, T1071.004, T1048, T1584.001], nist: [SP 800-81, SP 800-61], cis: [Control 8, Control 9], cwe: [CWE-350]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, dns1, ns1, r1, sw1, packets, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Something is wrong with our names", body: "ops: Lily saw a strange page yesterday when she looked for the ferry. And our provider says that we ask an unusual number of DNS questions at night. The recording and the notes are on your computer.", icon: report}
+  files:
+    - {path: /etc/resolv.conf, content: "nameserver 10.20.4.2\nsearch harbourline.lab\n", owner: root}
+    - {path: /home/learner/case.txt, content: "Notes\n=====\n1  /srv/captures/ferry.pcap   recorded at switch sw1 yesterday, when Lily (10.20.4.23) opened www.ferryline.example\n   The real address of the ferry company is 198.51.100.61.\n2  Query log of the resolver: dns1, /var/log/named/query.log   (last night)\n3  ~/aliases.txt   all public aliases of harbourline.lab that lead to other companies\n\nAll of this belongs to Harbourline. Mary Oakley has asked us to look into it.\n", age: 0}
+    - {path: /home/learner/aliases.txt, content: "tickets.harbourline.lab\nshop.harbourline.lab\ngala.harbourline.lab\ntracking.harbourline.lab\n", age: 2}
+  net:
+    me: pc1
+    names:
+      servers: {ns1.harbourline.lab: {ip: 203.0.113.18}}
+      zones:
+        harbourline.lab: {at: [ns1.harbourline.lab]}
+        shopquay.example: "$TTL 600\n@ IN SOA ns1.northpier.example. h.shopquay.example. 1 2h 1h 2w 5m\n@ IN NS ns1.northpier.example.\nharbourline IN A 198.51.100.91\nmap IN CNAME harbourline\n"
+        eventpier.example: "$TTL 600\n@ IN SOA ns1.northpier.example. h.eventpier.example. 1 2h 1h 2w 5m\n@ IN NS ns1.northpier.example.\nwww IN A 198.51.100.92\n"
+        cloud-sync.example: "$TTL 60\n@ IN SOA ns1.northpier.example. h.cloud-sync.example. 1 2h 1h 2w 1m\n@ IN NS ns1.northpier.example.\n*.t IN TXT \"ok\"\n"
+    title: The office and the public servers
+    about: dns1 answers the office, ns1 the rest of the world.
+    lock: true
+    ports: true
+    devices:
+      pc1: {type: pc, at: [70, 60], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer}
+      pc3: {type: pc, at: [70, 170], ip: 10.20.4.23/24, gw: 10.20.4.1, dns: 10.20.4.2, info: The computer of Lily}
+      dns1:
+        type: server
+        at: [70, 290]
+        ip: 10.20.4.2/24
+        gw: 10.20.4.1
+        info: The resolver of the office
+        linux: {world: {admin: true}, files: [{path: /etc/bind/db.blocked, content: "; An empty zone. Every name below it does not exist\n$TTL 1h\n@ IN SOA localhost. hostmaster.harbourline.lab. 1 2h 1h 2w 5m\n@ IN NS localhost.\n", owner: root}]}
+        services: {dns: {resolver: true, allow: [10.20.4.0/24], zones: {}, story: {from: 10.20.4.33, domain: t.cloud-sync.example, text: "FILE crane-plan.csv\nberth;ship;cargo;value\n2;Grey Heron;bicycles;17919\n3;Silver Gull;medical devices;25838\n4;Quiet Plover;wool;33757\n5;Little Auk;copper wire;41676\n6;Old Cormorant;coffee;49595\n7;Ardent Tern;printer paper;57514\n1;Grey Heron;tea;65433\n2;Silver Gull;machine parts;73352\n3;Quiet Plover;bicycles;81271\n4;Little Auk;medical devices;89190\n5;Old Cormorant;wool;97109\n6;Ardent Tern;copper wire;15028\n7;Grey Heron;coffee;22947\n1;Silver Gull;printer paper;30866\n2;Quiet Plover;tea;38785\n3;Little Auk;machine parts;46704\n4;Old Cormorant;bicycles;54623\n5;Ardent Tern;medical devices;62542\n6;Grey Heron;wool;70461\n7;Silver Gull;copper wire;78380\n1;Quiet Plover;coffee;86299\n2;Little Auk;printer paper;94218\n3;Old Cormorant;tea;12137\n4;Ardent Tern;machine parts;20056\n5;Grey Heron;bicycles;27975\n6;Silver Gull;medical devices;35894\n7;Quiet Plover;wool;43813\n1;Little Auk;copper wire;51732\n2;Old Cormorant;coffee;59651\n3;Ardent Tern;printer paper;67570\n4;Grey Heron;tea;75489\n5;Silver Gull;machine parts;83408\n6;Quiet Plover;bicycles;91327\n7;Little Auk;medical devices;99246\n1;Old Cormorant;wool;17165\n2;Ardent Tern;copper wire;25084\n3;Grey Heron;coffee;33003\n4;Silver Gull;printer paper;40922\n5;Quiet Plover;tea;48841\n6;Little Auk;machine parts;56760\n7;Old Cormorant;bicycles;64679\n1;Ardent Tern;medical devices;72598\n2;Grey Heron;wool;80517\n3;Silver Gull;copper wire;88436\n4;Quiet Plover;coffee;96355\n5;Little Auk;printer paper;14274\n6;Old Cormorant;tea;22193\n7;Ardent Tern;machine parts;30112\n1;Grey Heron;bicycles;38031\n2;Silver Gull;medical devices;45950\n3;Quiet Plover;wool;53869\n4;Little Auk;copper wire;61788\n5;Old Cormorant;coffee;69707\n6;Ardent Tern;printer paper;77626\n7;Grey Heron;tea;85545\n1;Silver Gull;machine parts;93464\n2;Quiet Plover;bicycles;11383\n3;Little Auk;medical devices;19302\n4;Old Cormorant;wool;27221\n5;Ardent Tern;copper wire;35140", others: {10.20.4.21: [www.example, www.ferryline.example, mail.harbourline.lab], 10.20.4.22: [www.ferryline.example, tickets.harbourline.lab, www.northpier.example], 10.20.4.23: [www.example, www.harbourline.lab, shop.harbourline.lab]}}}}
+      guest1: {type: laptop, at: [230, 330], ip: 10.20.4.66/24, mac: "52:54:00:66:0a:0b", info: A laptop at the socket in the meeting room, services: {http: {body: "Ferryline. Please sign in to see the timetable.\n"}, dnsliar: {names: {www.ferryline.example: 10.20.4.66}}}}
+      kiosk1: {type: pc, at: [370, 330], ip: 10.20.4.33/24, gw: 10.20.4.1, dns: 10.20.4.2, info: The terminal in the crane office}
+      sw1: {type: switch, at: [230, 170], info: The switch in the cabinet}
+      r1: {type: router, at: [400, 170], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}, eth2: {ip: 203.0.113.17/28}}, gw: 203.0.113.1, nat: eth1, info: The router}
+      isp: {type: internet, at: [580, 90], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, routes: ["203.0.113.16/28 via 203.0.113.2"]}
+      ns1:
+        type: server
+        at: [580, 260]
+        ip: 203.0.113.18/28
+        gw: 203.0.113.17
+        info: The name server for harbourline.lab
+        linux: {world: {admin: true}}
+        services:
+          dns:
+            transfer: none
+            zones:
+              harbourline.lab: |
+                ; The public zone of Harbourline
+                $TTL 1h
+                @         IN SOA   ns1 hostmaster (
+                                   2026111801 ; serial
+                                   2h 1h 2w 5m )
+                @         IN NS    ns1
+                @         IN MX    10 mail
+                @         IN A     203.0.113.20
+                ns1       IN A     203.0.113.18
+                mail      IN A     203.0.113.25
+                www       IN CNAME @
+                tickets   IN CNAME harbourline.deskly.example.
+                shop      IN CNAME harbourline.shopquay.example.
+                gala      IN CNAME harbourline-gala.eventpier.example.
+                tracking  IN CNAME map.shopquay.example.
+    cables: ["pc1 sw1:1", "pc3 sw1:3", "dns1 sw1:4", "guest1 sw1:6", "kiosk1 sw1:7", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}], "r1:eth2 ns1"]
+    captures:
+      - {path: /srv/captures/ferry.pcap, on: sw1, at: "2026-11-17T14:02:00Z", run: ["[pc3] dig www.example", "wait 2", "spoof guest1 10.20.4.23 10.20.4.2", "wait 5", "[pc3] curl http://www.ferryline.example/", "wait 1", "honest guest1"], filter: "udp port 53 or tcp port 80"}
+checks:
+  - {id: lie, title: "Read the DNS packets in `/srv/captures/ferry.pcap`. Lily asked once for `www.ferryline.example`, and two different answers came. Which address did the first one name?", detail: "`tcpdump -n -r /srv/captures/ferry.pcap udp port 53`", type: answer_submitted, prompt: IP address, accept: [10.20.4.66], verify: "tcpdump -n -r /srv/captures/ferry.pcap udp port 53 2>/dev/null | grep -o 'A 10[0-9.]*' | head -1 | cut -c3-"}
+  - {id: sender, title: "Both answers claim to come from dns1. Which MAC address has really sent the false one?", detail: "`-e` shows the MAC addresses", type: answer_submitted, prompt: MAC address, accept: ["52:54:00:66:0a:0b"], verify: "tcpdump -e -n -r /srv/captures/ferry.pcap udp port 53 2>/dev/null | grep 'A 10.20.4.66' | awk '{print $2}'"}
+  - {id: socket, title: "Ping `10.20.4.66`, find its MAC address in the table of `sw1`, and switch off the port behind which it sits", type: simulated_state, condition: "port(sw1, 6, off) && port(sw1, 1, on) && port(sw1, 4, on) && port(sw1, 8, on)"}
+  - {id: busy, title: "Now the night. On `dns1`, count the questions in `/var/log/named/query.log` for each client. Which one asks most?", type: answer_submitted, prompt: IP address, accept: [10.20.4.33]}
+  - {id: domain, title: "Look at the questions of this client. Under which domain are they all?", type: answer_submitted, prompt: Domain, accept: [cloud-sync.example, t.cloud-sync.example]}
+  - {id: hidden, title: "The long part in the first question is text, written as hexadecimal digits. Turn it back with `xxd -r -p`. Which file was carried away?", type: answer_submitted, prompt: File name, accept: [crane-plan.csv]}
+  - {id: block, title: "On `dns1`, make the whole domain `cloud-sync.example` disappear: a zone of your own with the file `/etc/bind/db.blocked`", detail: "`/etc/bind/named.conf.local`, then `sudo rndc reload`", type: simulated_state, condition: "serial(dns1, cloud-sync.example, 1)"}
+  - {id: proof, title: "Test it from `pc1`: ask for `test.t.cloud-sync.example`. Which status do you get now?", type: answer_submitted, prompt: One word, accept: [nxdomain], verify: "dig test.t.cloud-sync.example txt | sed -n 's/.*status: \\([A-Z]*\\).*/\\1/p'"}
+  - {id: direct, title: "But you can go past dns1. Ask `198.51.100.53` for `www.northpier.example` yourself. Which address comes back?", type: answer_submitted, prompt: IP address, accept: [198.51.100.55], verify: "dig @198.51.100.53 www.northpier.example +short | tail -1"}
+  - {id: gate, title: "On `r1`, allow DNS to the outside only for dns1, and refuse it for all others. Then try the same question again", detail: "Three lines in an extended access list, `in` on Gi0/0", type: simulated_state, condition: "dropped(r1, acl) && dns-failed && reach(pc1, 198.51.100.61, 80) && devLike(r1, /\"proto\":\"udp\",\"src\":\"10.20.4.2/)"}
+  - {id: dangling, title: "Last point: names that lead to other companies. Check the four in `~/aliases.txt`. Which one leads to a place that no longer exists?", type: answer_submitted, prompt: Full name, accept: [gala.harbourline.lab, gala], verify: "for n in $(cat ~/aliases.txt); do dig $n | grep -q NXDOMAIN && echo $n; done"}
+  - {id: remove, title: "Remove this alias from the zone on `ns1`", type: simulated_state, condition: "zoneno(ns1, gala.harbourline.lab, CNAME) && zonehas(ns1, tickets.harbourline.lab, CNAME) && zonehas(ns1, shop.harbourline.lab, CNAME) && serial(ns1, harbourline.lab, 2026111802)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "An attacker in the network answers a DNS question faster than the real server. What does the computer do?", options: ["It asks a third server to decide", "It takes the first answer that fits", "It takes the answer with the longer TTL", "It shows a warning to the user"], correct: 1, explanation: "Number, port and sender fit, so the first answer wins. The second one is thrown away without a word."}
+  - {id: q2, prompt: "Which sign points to a DNS tunnel?", options: ["Many long, different names under one single domain", "One name that is asked for again and again", "Questions for AAAA records", "Answers with a TTL of one day or longer"], correct: 0, explanation: "The data sits in the names. Every piece is new, so no cache helps, and all of them end with the domain of the attacker."}
+  - {id: q3, prompt: "Why does a tunnel work even when the computer has no way to the internet?", options: ["Because DNS packets are encrypted", "Because the firewall cannot see packets on port 53 at all", "Because its own DNS server passes the question on", "Because names have no size limit"], correct: 2, explanation: "The computer only talks to the DNS server inside. That server asks the internet, as it does for everybody. So watch the resolver, not only the border."}
+  - {id: q4, prompt: "What is dangerous about an alias that leads to a cancelled service?", options: ["It makes the zone file slower to load for everybody", "It costs money every month", "It shows an error page to visitors", "Somebody else can take the place"], correct: 3, explanation: "Whoever registers the free name at the provider then publishes pages under your name, and may even get a certificate for it."}
+  - {id: q5, prompt: "How do modern resolvers make it hard to slip them a false answer?", options: ["They ask only at night", "Random numbers and random ports for each question", "They only accept answers from their own country", "They keep nothing in the cache"], correct: 1, explanation: "An attacker who does not see the question has to guess both, about one chance in four billion. DNSSEC goes further and proves the answer, see lab 9."}

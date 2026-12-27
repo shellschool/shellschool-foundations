@@ -1,0 +1,64 @@
+schema_version: 1
+id: 09-dnssec-and-privacy
+title: Signed and private DNS
+summary: DNSSEC proves that an answer is genuine. DNS over TLS hides what you ask. Check a chain of signatures from the root down, repair the settings of a resolver, and see what a listener can still read.
+track: core
+difficulty: advanced
+estimated_minutes: 55
+tags: [dnssec, ds, rrsig, dnskey, dns over tls, dns over https, privacy]
+objectives: [Explain what DNSSEC proves and what it does not, Follow the chain from the root to a domain, Switch on validation and read its errors, Compare plain DNS with DNS over TLS and HTTPS]
+standards: {mitre_attack: [T1557, T1040], nist: [SP 800-81], cis: [Control 4, Control 9], cwe: [CWE-345]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, dns1, packets, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Can we trust the answers?", body: "Mary: our bank has signed its names, and asks whether our name server checks that. Does it? And Paige wants to know who can see which pages she looks for.", icon: report}
+  files:
+    - {path: /etc/resolv.conf, content: "nameserver 10.20.4.2\nsearch harbourline.lab\n", owner: root}
+    - {path: /home/learner/questions.txt, content: "1  www.lanternbank.example    our bank. Signed, they say\n2  www.brokenbuoy.example     a supplier. Some people cannot reach the page\n3  ferryline.example          signed or not?\n\nRecordings from yesterday, made at the outside of our router:\n   /srv/captures/plain.pcap\n   /srv/captures/private.pcap\n\nResolver with encryption: 203.0.113.130 (dns.quietdns.example)\nsudo password on dns1: shellschool\n", age: 0}
+  net:
+    me: pc1
+    names:
+      signed: true
+      zones:
+        lanternbank.example: {sign: true, text: "$TTL 300\n@ IN SOA ns1.northpier.example. hostmaster.lanternbank.example. 2026110201 2h 1h 2w 5m\n@ IN NS ns1.northpier.example.\n@ IN NS ns2.northpier.example.\n@ IN A 198.51.100.80\nwww IN A 198.51.100.80\n"}
+        brokenbuoy.example: {sign: true, ds: bad, text: "$TTL 300\n@ IN SOA ns1.northpier.example. hostmaster.brokenbuoy.example. 2026111601 2h 1h 2w 5m\n@ IN NS ns1.northpier.example.\n@ IN NS ns2.northpier.example.\nwww IN A 198.51.100.81\n"}
+        quietdns.example: "$TTL 300\n@ IN SOA ns1.northpier.example. h.quietdns.example. 1 2h 1h 2w 5m\n@ IN NS ns1.northpier.example.\ndns IN A 203.0.113.130\n"
+    title: The office, and a resolver with encryption
+    about: quiet1 stands somewhere on the internet. It answers normal questions, and also encrypted ones.
+    lock: true
+    devices:
+      pc1: {type: pc, at: [80, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer}
+      dns1: {type: server, at: [80, 260], ip: 10.20.4.2/24, gw: 10.20.4.1, info: The resolver of the office, linux: {world: {admin: true}}, services: {dns: {resolver: true, allow: [10.20.4.0/24]}}}
+      sw1: {type: switch, at: [240, 170]}
+      r1: {type: router, at: [390, 170], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: eth1, info: The router}
+      isp: {type: internet, at: [560, 170], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}, eth1: {ip: 203.0.113.129/30}}}
+      quiet1: {type: server, at: [560, 320], ip: 203.0.113.130/30, gw: 203.0.113.129, info: "dns.quietdns.example, a resolver with encryption", services: {ssh: false, dns: {resolver: true, validate: true}, dot: {name: dns.quietdns.example}, doh: {name: dns.quietdns.example}}}
+    cables: ["pc1 sw1", "dns1 sw1", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}], "isp:eth1 quiet1"]
+    captures:
+      - {path: /srv/captures/plain.pcap, on: "r1:eth1", at: "2026-11-17T10:20:00Z", run: ["[pc1] dig @203.0.113.130 www.lanternbank.example"], filter: "udp"}
+      - {path: /srv/captures/private.pcap, on: "r1:eth1", at: "2026-11-17T10:24:00Z", run: ["[pc1] dig +tls @203.0.113.130 www.lanternbank.example"], filter: "tcp"}
+checks:
+  - {id: rrsig, title: "Ask for `www.lanternbank.example` with the option `+dnssec`. Which type of record comes along with the address?", type: answer_submitted, prompt: Type of record, accept: [rrsig], verify: "dig +dnssec www.lanternbank.example +noall +answer | awk '$4!=\"A\"{print $4}'"}
+  - {id: until, title: "A signature has an end date. Until which day is this one valid? (The first of the two long numbers)", type: answer_submitted, prompt: "Date, for example 20261231", accept: ["20261129", "20261129000000", "2026-11-29", 29 November 2026, November 29 2026, 29.11.2026], verify: "dig +dnssec www.lanternbank.example +noall +answer | awk '/RRSIG/{print substr($9,1,8)}'"}
+  - {id: ds, title: "The zone above vouches for the key. Ask for the `ds` record of `lanternbank.example`. Which key number (the first value) does it name?", type: answer_submitted, prompt: Number, accept: ["47430"], verify: "dig lanternbank.example ds +short | awk '{print $1}'"}
+  - {id: key, title: "Compare it with the key in the zone itself: ask for `dnskey` with `+multiline`. What is the key with this number called, KSK or ZSK?", type: answer_submitted, prompt: Three letters, accept: [ksk], verify: "dig lanternbank.example dnskey +multiline +noall +answer | awk '/47430/{print $3}' | tr -d ';'"}
+  - {id: unsigned, title: "Is `ferryline.example` signed? How many DS records does it have in the zone above?", type: answer_submitted, prompt: Number, accept: ["0", none, zero], verify: "dig ferryline.example ds +short | wc -l"}
+  - {id: trusting, title: "Something is wrong with the signatures of `www.brokenbuoy.example`. Does our server notice? Ask it. Which status comes?", type: answer_submitted, prompt: One word, accept: [noerror]}
+  - {id: validate, title: "It does not check anything. Switch on the check on `dns1`: `dnssec-validation auto` in `/etc/bind/named.conf.options`", type: simulated_state, condition: "validates(dns1)"}
+  - {id: ad, title: "Ask for the bank again. Which new flag stands in the answer?", type: answer_submitted, prompt: Two letters, accept: [ad], verify: "dig www.lanternbank.example | sed -n 's/^;; flags:.*ra \\([a-z]*\\);.*/\\1/p'"}
+  - {id: broken, title: "And `www.brokenbuoy.example`? Which status comes now?", type: answer_submitted, prompt: One word, accept: [servfail], verify: "dig www.brokenbuoy.example | sed -n 's/.*status: \\([A-Z]*\\).*/\\1/p'"}
+  - {id: why, title: "SERVFAIL can have many reasons. Prove that it is the signature: ask with `+cd` (checking disabled), and with `delv`", type: simulated_state, condition: "delv-bogus == www.brokenbuoy.example && typed(/^dig\\b.*\\+cd/)"}
+  - {id: readable, title: "Now to Paige's question. Somebody on the line has recorded `/srv/captures/plain.pcap`. Which name was asked for?", type: answer_submitted, prompt: Name, accept: [www.lanternbank.example, www.lanternbank.example.], verify: "tcpdump -n -r /srv/captures/plain.pcap 2>/dev/null | sed -n 's/.*A? \\(.*\\)[.] .*/\\1/p' | head -1"}
+  - {id: port, title: "`/srv/captures/private.pcap` holds the same question over TLS. On which port of 203.0.113.130 does it arrive?", type: answer_submitted, prompt: Port, accept: ["853"], verify: "tcpdump -n -r /srv/captures/private.pcap 2>/dev/null | head -1 | sed 's/.*> 203.0.113.130[.]\\([0-9]*\\):.*/\\1/'"}
+  - {id: visible, title: "The question is hidden. But one name can still be read in the first message (`tcpdump -A`). Which one?", type: answer_submitted, prompt: Name, accept: [dns.quietdns.example], verify: "tcpdump -A -n -r /srv/captures/private.pcap 2>/dev/null | grep -o 'dns[.]quietdns[.]example' | head -1"}
+  - {id: own, title: "Ask an encrypted question yourself: `www.example`, over TLS or HTTPS, at `203.0.113.130`", type: simulated_state, condition: "(sent(tcp port 853) || sent(tcp port 443)) && typed(/^dig\\b(?=.*\\+(tls|https))(?=.*@(203\\.0\\.113\\.130|dns\\.quietdns\\.example))/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does DNSSEC protect against?", options: ["Against somebody reading your questions", "Against forged answers", "Against a name server that is switched off", "Against web pages with malware"], correct: 1, explanation: "The owner signs the data. If one letter is changed on the way or in a cache, the signature does not fit. Everything stays readable."}
+  - {id: q2, prompt: "Where does the DS record of a domain stand?", options: ["In the zone above", "In the zone of the domain itself, next to the address", "On the computer of the user", "In the certificate of the web server"], correct: 0, explanation: "So the parent vouches for the key of the child. In this way, a chain leads from the root down to the domain."}
+  - {id: q3, prompt: "A domain gets a new key, and the DS record above is forgotten. What do people see?", options: ["A warning, which they can click away", "Nothing, the old key goes on working for a year", "The page without a lock", "The domain is gone for everybody whose resolver checks"], correct: 3, explanation: "They get SERVFAIL. For others, everything works. That makes this fault so confusing."}
+  - {id: q4, prompt: "You use DNS over TLS. Who still sees which names you ask for?", options: ["Everybody in the same wireless network, as before", "Nobody at all", "The operator of the resolver", "The owner of the top-level domain"], correct: 2, explanation: "The way to the resolver is encrypted, but the resolver has to read the question. You choose whom you trust, not whether."}
+  - {id: q5, prompt: "Why do companies watch DNS over HTTPS with care?", options: ["It is slower than a telephone line", "It looks like any web traffic, and goes past the company's own resolver", "It does not work with long names", "It cannot carry MX records"], correct: 1, explanation: "Port 443 is open everywhere. A browser or a malicious program can then ask outside, where nobody blocks or logs anything."}

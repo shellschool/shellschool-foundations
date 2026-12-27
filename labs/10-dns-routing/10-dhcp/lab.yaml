@@ -1,0 +1,62 @@
+schema_version: 1
+id: 10-dhcp
+title: DHCP in depth
+summary: Four messages, and a computer has an address, a gateway and a name server. Run the service yourself, bring it across a router, and throw out a stranger who gives false answers.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [dhcp, lease, reservation, relay, rogue dhcp, dhcp snooping]
+objectives: [Name the four messages and the most important options, Set up a pool with exclusions and a reservation, Serve a second network with a relay, Find a rogue DHCP server and stop it]
+standards: {mitre_attack: [T1557.003], nist: [SP 800-53 SC-7], cis: [Control 1, Control 12]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, r1, r2, sw1, pc2, pc7, netlab, guide]
+  open: [terminal, netlab]
+  banner: false
+  notify: {title: "Everybody gets an address", body: "ops: the router r1 hands out the addresses in the office. The printer has a new one every week, and nobody finds it any more. And the new computer in the yard gets none at all. The list is in ~/dhcp.txt.", icon: netrt}
+  files:
+    - {path: /home/learner/dhcp.txt, content: "Plan for DHCP\n=============\nOffice   10.20.4.0/24   router r1, 10.20.4.1\n   10.20.4.1 to 10.20.4.50     fixed addresses, DHCP must never hand them out\n   10.20.4.50                  printer prn1, MAC address 52:54:00:50:aa:bb\nYard     10.20.7.0/24   router r2, 10.20.7.1 at Gi0/1\n   served by r1, too. r1 has 10.20.0.1 on the line to r2\nDNS server for all: 10.20.4.2\n\nRecording of a normal start: /srv/captures/lease.pcap\n", age: 0}
+  net:
+    me: pc1
+    title: Office and yard
+    about: r1 is the DHCP server for both networks. At least that is the plan.
+    lock: true
+    ports: true
+    devices:
+      pc1: {type: pc, at: [70, 60], dhcp: true, mac: "52:54:00:21:aa:01", info: Your computer}
+      pc2: {type: pc, at: [70, 170], os: windows, user: paige, dhcp: true, mac: "52:54:00:22:aa:02", info: The computer of Paige}
+      prn1: {type: printer, at: [70, 290], dhcp: true, mac: "52:54:00:50:aa:bb", info: The printer in the corridor}
+      dns1: {type: server, at: [220, 330], ip: 10.20.4.2/24, gw: 10.20.4.1, info: The DNS server, zone: {prn1.harbourline.lab: 10.20.4.50, www.example: 198.51.100.10}}
+      box1: {type: server, at: [220, 60], ghost: true, power: false, ip: 10.20.4.77/24, mac: "52:54:00:77:0d:0d", services: {ssh: false, http: {body: "FastBox travel router. Set up in 3 minutes!\n"}}, dhcpd: {pool: [10.20.4.200, 10.20.4.220], gw: 10.20.4.77, dns: 10.20.4.77, lease: 7200, domain: fastbox.lab}}
+      sw1: {type: switch, at: [220, 180], info: The switch in the office}
+      r1: {type: router, at: [380, 180], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 10.20.0.1/30}}, routes: ["10.20.7.0/24 via 10.20.0.2"], info: The router of the office and the DHCP server, dhcpd: {pool: [10.20.4.10, 10.20.4.254], gw: 10.20.4.1, dns: 10.20.4.2, domain: harbourline.lab, lease: 86400}}
+      r2: {type: router, at: [540, 180], ifs: {eth0: {ip: 10.20.0.2/30}, eth1: {ip: 10.20.7.1/24}}, gw: 10.20.0.1, info: The router of the yard}
+      sw2: {type: switch, at: [660, 270]}
+      pc7: {type: pc, at: [600, 380], os: windows, user: tyler, dhcp: true, mac: "52:54:00:77:aa:07", info: The new computer of Tyler in the yard}
+    cables: ["pc1 sw1:1", "pc2 sw1:2", "box1 sw1:3", "prn1 sw1:4", "dns1 sw1:5", "sw1:8 r1:eth0", ["r1:eth1", "r2:eth0", {cat: fibre, len: 700}], "r2:eth1 sw2:8", "pc7 sw2:1"]
+    captures:
+      - {path: /srv/captures/lease.pcap, on: "r1:eth0", at: "2026-11-17T07:58:00Z", devices: {pc1: {power: false}, pc2: {power: false}, prn1: {power: false}}, run: ["wait 5", "on pc2", "wait 3"], filter: "udp port 67 or udp port 68"}
+    events: [{after: renew, on: box1}]
+checks:
+  - {id: offer, title: "On `pc1`, ask for an address again and watch: `sudo dhclient -v eth0`. Which message does the server send first?", type: answer_submitted, prompt: Name of the message, accept: [dhcpoffer, offer], verify: "sudo dhclient -v eth0 2>&1 | grep -o 'DHCP[A-Z]* of' | head -1 | cut -d' ' -f1"}
+  - {id: time, title: "Look at a recorded start in full: `tcpdump -v -n -r /srv/captures/lease.pcap`. For how many seconds is the address given?", type: answer_submitted, prompt: Seconds, accept: ["86400"], verify: "tcpdump -v -n -r /srv/captures/lease.pcap 2>/dev/null | sed -n 's/.*Lease-Time (51), length 4: //p' | head -1"}
+  - {id: option, title: "All settings travel as numbered options. Which number has the DNS server?", type: answer_submitted, prompt: Number, accept: ["6", option 6], verify: "tcpdump -v -n -r /srv/captures/lease.pcap 2>/dev/null | sed -n 's/.*Domain-Name-Server (\\([0-9]*\\)), length.*/\\1/p' | head -1"}
+  - {id: lost, title: "Where is the printer today? Its MAC address ends with `50aa.bb`. Find it on `r1` with `show ip dhcp binding`", type: answer_submitted, prompt: IP address, accept: [10.20.4.10]}
+  - {id: exclude, title: "The first 50 addresses belong to servers and printers. Tell `r1` that it must not hand out `10.20.4.1` to `10.20.4.50`", type: simulated_state, condition: "nodhcp(r1, 10.20.4.1, 10.20.4.50) && poolfor(r1, 10.20.4.99, 10.20.4.1)"}
+  - {id: reserve, title: "Reserve `10.20.4.50` for the printer: a pool of its own with `host` and `client-identifier`", type: simulated_state, condition: "reserved(r1, 52:54:00:50:aa:bb, 10.20.4.50)"}
+  - {id: restart, title: "The printer asks only when it starts. Switch its port Gi0/4 on `sw1` off and on again, and ping `10.20.4.50`", type: simulated_state, condition: "addr(prn1, 10.20.4.50/24) && pinged(pc1, 10.20.4.50)"}
+  - {id: alone, title: "Now the yard. Tyler's computer `pc7` has got no answer, and chose an address itself. With which two numbers does it begin?", type: answer_submitted, prompt: "Two numbers with a dot", accept: ["169.254", "169.254."]}
+  - {id: pool, title: "Create a pool `YARD` on `r1`: network `10.20.7.0/24`, router `10.20.7.1`, DNS server `10.20.4.2`", type: simulated_state, condition: "poolfor(r1, 10.20.7.9, 10.20.7.1, 10.20.4.2)"}
+  - {id: relay, title: "The question of `pc7` ends at `r2`. Let `r2` pass it on to `10.20.0.1`, and renew the address of `pc7`", type: simulated_state, condition: "lease(pc7) && inside(pc7, 10.20.7.0/24)"}
+  - {id: renew, title: "Back to the office: type `ipconfig /renew` on `pc2`. Everything all right?", type: simulated_state, condition: "gw(pc2, 10.20.4.1) && noaddr(pc2, 10.20.4.12)"}
+  - {id: rogue, title: "Paige calls: \"Nothing works since lunch!\" Renew her address once more. Which `DHCP Server` does `ipconfig /all` show now?", type: answer_submitted, prompt: IP address, accept: [10.20.4.77]}
+  - {id: snoop, title: "Only the port of `r1` (Gi0/8) may hand out addresses. Set up DHCP snooping on `sw1`, and renew the address of `pc2`", type: simulated_state, condition: "dropped(sw1, snoop) && gw(pc2, 10.20.4.1) && lease(pc2)"}
+  - {id: out, title: "The stranger is silenced, but still there. Find the port of `10.20.4.77`, and switch it off", type: simulated_state, condition: "port(sw1, 3, off) && port(sw1, 1, on) && port(sw1, 2, on) && port(sw1, 4, on) && port(sw1, 5, on) && port(sw1, 8, on)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "In which order do the four messages come?", options: ["Request, Offer, Discover, Acknowledge", "Discover, Offer, Request, Acknowledge", "Discover, Request, Offer, Acknowledge", "Offer, Discover, Acknowledge, Request"], correct: 1, explanation: "DORA is easy to remember. The client asks who is there, a server offers, the client asks for exactly this offer, and the server confirms."}
+  - {id: q2, prompt: "Two DHCP servers answer in one network. Which one wins?", options: ["Usually the faster one", "The one with the longer lease time", "The one whose address is lower", "Neither, the client refuses both of them and stays without an address"], correct: 0, explanation: "Most clients take the first offer. That is all that a rogue server needs: to be quick."}
+  - {id: q3, prompt: "Why does a computer in another network not reach the DHCP server without help?", options: ["Its cable is too long", "The server has no route back", "Its question is a broadcast, and routers do not pass those on", "DHCP works only with addresses that begin with 192"], correct: 2, explanation: "Without an address, the computer can only shout to everybody. A relay takes the shout and sends it on as a normal packet."}
+  - {id: q4, prompt: "What does an address that begins with 169.254 tell you?", options: ["The computer is on the internet", "The address was reserved for it", "The lease is valid for ever", "No DHCP server has answered"], correct: 3, explanation: "The computer has made it up itself. It works only among neighbours, without a gateway."}
+  - {id: q5, prompt: "What can a false DHCP server do to its victims?", options: ["Delete files on their computers", "Send their traffic and names through itself", "Break their network cards", "Read the passwords stored in the browser without any further step"], correct: 1, explanation: "It decides about gateway and DNS server. With both, it stands in the middle of everything that is not encrypted."}

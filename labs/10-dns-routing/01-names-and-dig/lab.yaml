@@ -1,0 +1,54 @@
+schema_version: 1
+id: 01-names-and-dig
+title: Names, the tree, and dig
+summary: People use names, packets use addresses. Learn how names are built, who is responsible for which part, and how to read every line of an answer from dig.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [dns, dig, domain names, top-level domain, nslookup, host]
+objectives: [Explain why names exist, Read a name from right to left, Read every line that dig prints, Tell apart the four most common status words]
+standards: {nist: [SP 800-81, NICE K0332], cis: [Control 4]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Your first week with names", body: "Mary: the ferry company sends its timetable from www.ferryline.example. Martin says that the page is down, Lily says that it works. Please find out what their computers really ask for.", icon: report}
+  files:
+    - {path: /etc/resolv.conf, content: "nameserver 10.20.4.2\nsearch harbourline.lab\n", owner: root}
+    - {path: /home/learner/names.txt, content: "Names that we need every day\n============================\nwww.ferryline.example    timetable of the ferries\nmail.harbourline.lab     our mail server, seen from outside\nwww.example              the page that we use for tests\n", age: 1}
+  net:
+    me: pc1
+    names: true
+    title: The office and the internet
+    about: dns1 is the name server of the office. Everything else is somewhere out there.
+    lock: true
+    devices:
+      pc1: {type: pc, at: [90, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer}
+      dns1: {type: server, at: [90, 260], ip: 10.20.4.2/24, gw: 10.20.4.1, info: The name server of the office, services: {dns: {resolver: true, allow: [10.20.4.0/24]}}}
+      sw1: {type: switch, at: [270, 170]}
+      r1: {type: router, at: [430, 170], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: eth1, info: The router}
+      isp: {type: internet, at: [620, 170], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}}
+    cables: ["pc1 sw1", "dns1 sw1", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}]]
+checks:
+  - {id: first, title: "Ask for `www.ferryline.example` with `host`. Which IPv4 address does the name have?", type: answer_submitted, prompt: IP address, accept: [198.51.100.61], verify: "host www.ferryline.example | awk '/has address/{print $4}'"}
+  - {id: dig, title: "Now ask the same with `dig`. Which word stands behind `status:`?", type: answer_submitted, prompt: One word, accept: [noerror, "no error"], verify: "dig www.ferryline.example | sed -n 's/.*status: \\([A-Z]*\\).*/\\1/p'"}
+  - {id: server, title: "Who has answered you? Find the address in the line `SERVER`", type: answer_submitted, prompt: IP address, accept: [10.20.4.2, "10.20.4.2#53"], verify: "dig www.ferryline.example | sed -n 's/.*SERVER: \\([0-9.]*\\).*/\\1/p'"}
+  - {id: two, title: "Ask for `timetable.ferryline.example`. How many records are in the answer section?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "dig timetable.ferryline.example +noall +answer | wc -l"}
+  - {id: root, title: "The top of the tree is a single dot. Ask who is responsible for it: `dig . ns`. How many root servers does this small internet have?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "dig . ns +short | wc -l"}
+  - {id: tld, title: "Below the root is `example`. Which name servers are responsible for it? Type one of them", type: answer_submitted, prompt: Name of a server, accept: [a.nic.example, b.nic.example, a.nic.example., b.nic.example.], verify: "dig example. ns +short | head -1"}
+  - {id: typo, title: "Martin has typed `www.ferrylin.example`. Ask for exactly this name. Which status do you get?", type: answer_submitted, prompt: One word, accept: [nxdomain], verify: "dig www.ferrylin.example | sed -n 's/.*status: \\([A-Z]*\\).*/\\1/p'"}
+  - {id: empty, title: "Ask for the mail server of `www.ferryline.example` (type `mx`). There is no answer. Which status is it this time?", type: answer_submitted, prompt: One word, accept: [noerror], verify: "dig www.ferryline.example mx | sed -n 's/.*status: \\([A-Z]*\\).*/\\1/p'"}
+  - {id: aa, title: "Ask the server of the ferry company directly: `@ns1.ferryline.example`. Which new flag stands behind `qr`?", type: answer_submitted, prompt: Two letters, accept: [aa], verify: "dig @ns1.ferryline.example www.ferryline.example | sed -n 's/^;; flags: qr \\([a-z]*\\).*/\\1/p'"}
+  - {id: refused, title: "Ask the same server for `www.example`, which is not its business. Which status comes back?", type: answer_submitted, prompt: One word, accept: [refused], verify: "dig @ns1.ferryline.example www.example | sed -n 's/.*status: \\([A-Z]*\\).*/\\1/p'"}
+  - {id: reverse, title: "In a log file you see `203.0.113.25`. Which name belongs to it?", type: answer_submitted, prompt: Name, accept: [mail.harbourline.lab, mail.harbourline.lab.], verify: "dig -x 203.0.113.25 +short"}
+  - {id: other, title: "Ask for the mail servers of `harbourline.lab` with another tool: `nslookup` or `host`", type: simulated_state, condition: "typed(/^(nslookup|host)\\b.*\\bharbourline\\.lab/i) && digtype == MX || typed(/^host .*mx.*harbourline\\.lab/i)"}
+  - {id: list, title: "Write the addresses of the three names in `~/names.txt` into the file `~/addresses.txt`, and nothing else", type: simulated_state, condition: "has(/home/learner/addresses.txt, /198\\.51\\.100\\.61/) && has(/home/learner/addresses.txt, /203\\.0\\.113\\.25/) && has(/home/learner/addresses.txt, /198\\.51\\.100\\.10\\b/) && !has(/home/learner/addresses.txt, /[a-z;]/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "In `www.ferryline.example`, which part is the top-level domain?", options: [www, ferryline, example, "The dot between www and ferryline"], correct: 2, explanation: "Read from the right. After the invisible root comes the top-level domain, then the domain, then the names inside it."}
+  - {id: q2, prompt: "What does NXDOMAIN mean?", options: ["The name does not exist", "The name server is switched off", "The name exists, but it has no record of this type", "You are not allowed to ask this server"], correct: 0, explanation: "It is a real answer from a working server: no such name. Look for a typing mistake first."}
+  - {id: q3, prompt: "`status: NOERROR`, but `ANSWER: 0`. What do you know?", options: ["The answer was lost on its way back to you", "The name exists, only not with this type", "The name does not exist at all", "dig is broken"], correct: 1, explanation: "People call this NODATA. For example, www has an address but no mail server."}
+  - {id: q4, prompt: "What does the flag `aa` say?", options: ["The answer came from a cache", "The answer is encrypted", "The answer contains several addresses in a random order", "The server is responsible for this name itself"], correct: 3, explanation: "aa means authoritative answer. The office server passes on what it has heard, so its answer has no aa."}
+  - {id: q5, prompt: "Which name is complete, with nothing left to guess?", options: ["www", "www.ferryline", "www.ferryline.example.", "ferryline"], correct: 2, explanation: "With the last dot, the name reaches up to the root. This is a fully qualified domain name (FQDN)."}

@@ -1,0 +1,96 @@
+schema_version: 1
+id: 05-running-a-zone
+title: Running a zone
+summary: You look after the names of a company. Write records into a zone file, find the mistakes of a colleague, keep two servers in step, and stop giving the whole list to strangers.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [dns, bind, zone file, serial, zone transfer, axfr, named-checkzone]
+objectives: [Read and write a zone file, Check a zone before it is loaded, Explain primary and secondary servers and the serial number, Close zone transfers for strangers]
+standards: {mitre_attack: [T1590.002], cwe: [CWE-200], nist: [SP 800-81], cis: [Control 4]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, ns1, ns2, netlab, guide]
+  open: [ns1]
+  banner: false
+  notify: {title: "ns1 is yours now", body: "ops: from today, our public zone is your job. The shop needs a name, and Martin has prepared a zone for the quay that does not load. Your password for sudo on ns1 is shellschool.", icon: report}
+  files:
+    - {path: /etc/resolv.conf, content: "nameserver 10.20.4.2\nsearch harbourline.lab\n", owner: root}
+    - {path: /home/learner/todo.txt, content: "Names, to do\n============\n1  shop.harbourline.lab       203.0.113.22   (web shop, new)\n2  Zone quay.harbourline.lab  Martin's file does not load. /etc/bind/db.quay.harbourline.lab on ns1\n                              berth1 should be 203.0.113.26\n                              mail for the quay goes to mail.harbourline.lab\n3  pier.harbourline.lab       203.0.113.27\n\nServers: ns1 203.0.113.18 (primary), ns2 203.0.113.19 (secondary)\n", age: 0}
+  net:
+    me: pc1
+    names: {servers: {ns1.harbourline.lab: {ip: 203.0.113.18}, ns2.harbourline.lab: {ip: 203.0.113.19}}, zones: {harbourline.lab: {at: [ns1.harbourline.lab, ns2.harbourline.lab]}}}
+    title: Office and public servers
+    about: ns1 is the primary server of our zone. ns2 fetches a copy from it.
+    lock: true
+    devices:
+      pc1: {type: pc, at: [80, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer}
+      dns1: {type: server, at: [80, 260], ip: 10.20.4.2/24, gw: 10.20.4.1, info: The resolver of the office, services: {dns: {resolver: true, allow: [10.20.4.0/24]}}}
+      sw1: {type: switch, at: [240, 170]}
+      r1: {type: router, at: [400, 170], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}, eth2: {ip: 203.0.113.17/28}}, gw: 203.0.113.1, nat: eth1, info: The router}
+      isp: {type: internet, at: [580, 90], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, routes: ["203.0.113.16/28 via 203.0.113.2"]}
+      sw2: {type: switch, at: [430, 310]}
+      ns1:
+        type: server
+        at: [570, 250]
+        ip: 203.0.113.18/28
+        gw: 203.0.113.17
+        info: The primary name server for harbourline.lab
+        linux: {world: {admin: true}}
+        services:
+          dns:
+            transfer: any
+            zones:
+              harbourline.lab: |
+                ; The public zone of Harbourline
+                $TTL 1h
+                @       IN SOA  ns1 hostmaster (
+                                2026111801 ; serial
+                                2h         ; refresh
+                                1h         ; retry
+                                2w         ; expire
+                                5m )       ; how long "no such name" is kept
+                @       IN NS   ns1
+                @       IN NS   ns2
+                @       IN MX   10 mail
+                @       IN A    203.0.113.20
+                ns1     IN A    203.0.113.18
+                ns2     IN A    203.0.113.19
+                mail    IN A    203.0.113.25
+                www     IN CNAME @
+                vpn     IN A    203.0.113.30
+                cctv-old IN A   203.0.113.23
+                payroll-test IN A 203.0.113.24
+              quay.harbourline.lab: |
+                ; Zone for the quay, by Martin
+                $TTL 1h
+                @       IN SOA  ns1.harbourline.lab. hostmaster.harbourline.lab. (
+                                2026111801 2h 1h 2w 5m )
+                @       IN NS   ns1.harbourline.lab.
+                @       IN MX   10 mail.harbourline.lab
+                berth1  IN A    203.0.113.265
+                www     IN CNAME berth1
+                www     IN TXT  "page of the quay"
+      ns2: {type: server, at: [570, 380], ip: 203.0.113.19/28, gw: 203.0.113.17, info: The secondary name server, linux: {world: {admin: true}}, services: {dns: {transfer: none, zones: {harbourline.lab: {primary: 203.0.113.18}}}}}
+    cables: ["pc1 sw1", "dns1 sw1", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}], "r1:eth2 sw2:8", "ns1 sw2", "ns2 sw2"]
+checks:
+  - {id: read, title: "On `ns1`, read `/etc/bind/db.harbourline.lab`. Which full name does the line `mail IN A ...` describe?", type: answer_submitted, prompt: Full name, accept: [mail.harbourline.lab, mail.harbourline.lab.]}
+  - {id: shop, title: "Add `shop` with the address `203.0.113.22`, raise the serial, check the file with `named-checkzone`, and load it", type: simulated_state, condition: "zonehas(ns1, shop.harbourline.lab, A, 203.0.113.22) && serial(ns1, harbourline.lab, 2026111802) && checkzone == harbourline.lab"}
+  - {id: copy, title: "Ask the secondary server `203.0.113.19` for the SOA record. Which serial number does its copy have now?", type: answer_submitted, prompt: Number, accept: ["2026111802"]}
+  - {id: line, title: "Now Martin's zone. Check it: `named-checkzone quay.harbourline.lab /etc/bind/db.quay.harbourline.lab`. In which line is the first mistake?", type: answer_submitted, prompt: Line number, accept: ["7", line 7, seven]}
+  - {id: other, title: "Correct the address, and check again. Which name has a problem now?", type: answer_submitted, prompt: Full name, accept: [www.quay.harbourline.lab, www.quay.harbourline.lab., www]}
+  - {id: quay, title: "Remove the TXT line. Then look at the last warning, about the mail server: a dot is missing. Repair it, and load the zone", type: simulated_state, condition: "zoneLike(ns1, quay.harbourline.lab, MX, /^10 mail\\.harbourline\\.lab$/) && zonehas(ns1, berth1.quay.harbourline.lab, A, 203.0.113.26)"}
+  - {id: leak, title: "Be a stranger for a moment. On `pc1`, ask `ns1` for a copy of the whole zone: `dig @203.0.113.18 harbourline.lab axfr`. How many addresses (type A) do you get?", type: answer_submitted, prompt: Number, accept: ["8", eight], verify: "dig @203.0.113.18 harbourline.lab axfr +noall +answer | awk '$4==\"A\"' | wc -l"}
+  - {id: close, title: "Allow transfers only to `ns2` (203.0.113.19), and load the settings", detail: "`/etc/bind/named.conf.options`", type: simulated_state, condition: "xfr(ns1, harbourline.lab, 203.0.113.19) && noxfr(ns1, harbourline.lab) && noxfr(ns1, quay.harbourline.lab)"}
+  - {id: proof, title: "Try the copy from `pc1` once more", type: simulated_state, condition: "axfr-refused == harbourline.lab"}
+  - {id: who, title: "The server has written down who was refused. Look into the journal of `named` on `ns1`. Which address was it?", type: answer_submitted, prompt: IP address, accept: [10.20.4.21]}
+  - {id: pier, title: "Does the way to `ns2` still work? Add `pier` with `203.0.113.27`, and make sure that both servers have it", type: simulated_state, condition: "zonehas(ns1, pier.harbourline.lab, A, 203.0.113.27) && zonehas(ns2, pier.harbourline.lab, A, 203.0.113.27) && copy(ns2, harbourline.lab, ns1)"}
+  - {id: clean, title: "`cctv-old` and `payroll-test` have been switched off for months. Remove both names from the zone, on both servers", type: simulated_state, condition: "zoneno(ns1, cctv-old.harbourline.lab, A) && zoneno(ns1, payroll-test.harbourline.lab, A) && zoneno(ns2, cctv-old.harbourline.lab, A) && zonehas(ns2, mail.harbourline.lab, A) && zonehas(ns1, vpn.harbourline.lab, A)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You change a record and forget the serial number. What happens?", options: ["The file cannot be loaded any more", "The secondary keeps the old data", "All records are deleted", "Nothing. The serial is only a comment"], correct: 1, explanation: "The secondary compares serial numbers. If yours is not higher, it believes that it is up to date. From then on, two servers give two different answers."}
+  - {id: q2, prompt: "In the zone `harbourline.lab`, a line says `@ IN MX 10 mail.harbourline.lab` without a dot at the end. Where does the mail go?", options: ["To mail.harbourline.lab, as planned", "To the root server", "To mail.harbourline.lab.harbourline.lab", "Nowhere, the line is a syntax error, and the zone does not load"], correct: 2, explanation: "A name without a dot at the end gets the name of the zone added. This is the most common mistake in zone files."}
+  - {id: q3, prompt: "Why should a stranger not get the whole zone?", options: ["It shows him all names at once, also forgotten ones", "It costs the server a lot of electricity every time", "He could change records with it", "It contains the passwords of the servers"], correct: 0, explanation: "Each name can be asked for anyway. But a full list saves him the guessing, and shows test systems and old machines."}
+  - {id: q4, prompt: "What does a secondary name server do?", options: ["It checks the zone file for mistakes", "It answers only when the primary is switched off", "It keeps the caches of the clients in order and up to date", "It answers with a copy that it fetches from the primary"], correct: 3, explanation: "To the outside, both are equal, and both get questions all the time. The difference is only where the data is edited."}
+  - {id: q5, prompt: "What is `named-checkzone` good for?", options: ["It finds mistakes before the server reads the file", "It raises the serial number", "It sends the zone to the secondary server", "It tests whether all servers in the file are alive"], correct: 0, explanation: "It reads the file exactly as the server would. A name server with a broken zone gives no answers for it."}

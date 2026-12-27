@@ -21,7 +21,7 @@
 //       packets: { src: "pc1:eth0", ports: ["sw1:7"] }   src: the Packet Viewer starts with a capture on this card. ports: switch ports where it may record, too (VLAN tags)
 //       bench: { tabs, ip, base, kinds, plan }     settings of the Subnet Bench, see ui-subnets.js
 //       captures: [{ path, on, at, run }]          .pcap files that are recorded before the lab begins, from a script. See captures.js and "For later modules"
-//       events: [{ after: check-id, on: lap9, off, cut: "a b", connect: ["a b"], fault: { "a b": noisy } }]     something changes in the network after a task is done
+//       events: [{ after: check-id, on: lap9, off, cut: "a b", connect: ["a b"], fault: { "a b": noisy } }]     something changes in the network after a task is done. Also records: (dnsworld.js) and files: [{ path, content }] on the computer of the learner
 //       floods, holds: overload of a server, simulated, started after a task. See events.js
 //       attacks: [{ node: guest1, a: 10.20.4.21, b: 10.20.4.1, after: gateway }]   this device tells a and b lies with ARP, from the start or after the task with this id is done
 // Device types (TYPES in net.js): pc laptop server printer camera phone  switch hub ap  router firewall internet. Keys for all: type, at, label, info, locked, power: false (off at the start), ghost: true (works, but is not drawn on the map and has no window)
@@ -67,6 +67,8 @@
 //    A client, in a command of your kit: c.sh.net.node is the host of this shell. const k = h.tcp.connect(address, port, { open, data, close, error(code) }); then await until(c, h.net, () => done) from pace.js.
 //
 // 3. NAMES AND ADDRESSES (DNS, DHCP). dig, host, nslookup, resolvectl, dhclient and all other tools use the real packets.
+//    A real name server (BIND with zone files, cache, recursion, transfers, DNSSEC, DoT, DoH): services: { dns: { resolver: true, zones: { ... } } }, see named.js. A whole practice internet with root, TLDs and companies: names: true in "net:", see dnsworld.js.
+//    pc1 with systemd-resolved: services: { stub: true }. Without it, set /etc/resolv.conf in "files". sleep 300 lets five minutes pass at once. Conditions: atoms-names.js. Mail records: mailcheck.js.
 //      dns1:  { type: server, ip: 10.20.4.2/24, zone: { "www.example": { A: 198.51.100.10, AAAA: "2001:db8::10", MX: ["10 mail.example"], TXT: ["v=spf1 -all"], ttl: 60 }, "ftp.example": { CNAME: "www.example" } } }
 //      r1:    { ..., dhcpd: { pool: [10.20.4.100, 10.20.4.150], gw: 10.20.4.1, dns: 10.20.4.2, lease: 3600, fixed: { "00:1b:21:00:00:09": 10.20.4.9 } } }        a list of such objects serves several networks
 //
@@ -75,7 +77,8 @@
 //      isp:   { type: internet, ifs: { eth0: { ip: 203.0.113.1/30 } }, hosts: { 198.51.100.10: { name: www.example, ms: 24, services: { http: true } } } }       the rest of the world. It drops private addresses, so NAT is needed
 //      fw1:   { type: firewall, ifs: {...}, policy: deny, rules: [{ name: web, action: allow, from: any, to: 10.20.4.20, proto: tcp, port: 80 }, { action: reject, from: 10.20.30.0/24, to: any }] }       stateful, first match wins
 //    A firewall on the host itself: input: { policy: deny, rules: [...] }, or ufw on a Linux host. Access lists on a router: ip access-list extended NAME, ip access-group NAME in.
-//    Not built yet: VPN tunnels, forward proxies, OSPF/BGP, IPv6 firewall rules, NAT for IPv6.
+//    OSPF and BGP: dyn: { ... } at a router, roas and events with bgp:, see dynroute.js. Port forwarding, DHCP pools, relay, distance and Null0 on the command line: cli-nat.js, cli-dhcp.js, cli-route.js.
+//    Not built yet: VPN tunnels, forward proxies, IPv6 firewall rules, NAT for IPv6.
 //
 // 5. CAPTURES. A copy of the network runs through a script while the lab loads, with real commands. The file can be opened with the Packet Viewer and tcpdump -r. Limit: some thousand frames.
 //      captures:

@@ -1,0 +1,85 @@
+schema_version: 1
+id: 06-the-client-side
+title: Names on your own computer
+summary: Before a question leaves your computer, a file, a search list and a cache have their say. Find three faults that no name server can see, on Linux and on Windows.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [dns, hosts file, resolv.conf, systemd-resolved, search domain, ipconfig, flushdns]
+objectives: [Name the places a program looks for a name, Repair a wrong entry in the hosts file, Set the search domain, Read and empty the DNS cache of Linux and Windows]
+standards: {mitre_attack: [T1565.001], nist: [SP 800-81, NICE T0129], cis: [Control 4]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, pc2, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "It works for everybody else", body: "Lily: I have taken over your old computer, and now the intranet shows a page from last year. The name server is fine, ops says. Can you look at pc1? And Paige has trouble with the portal on her Windows computer pc2.", icon: report}
+  files:
+    - {path: /etc/hosts, content: "127.0.0.1 localhost\n127.0.1.1 pc1.harbourline.lab pc1\n::1 ip6-localhost ip6-loopback\n\n# only for the test of the new page, remove later! (Tyler, March 2025)\n10.20.4.99 intranet.harbourline.lab intranet\n", owner: root}
+    - {path: /home/learner/tickets.txt, content: "1  pc1   The intranet shows an old page\n2  pc1   Short names such as web01 do not work, long ones do\n3  pc2   (Paige, Windows) The portal has moved, but her computer still goes to the old place\n\nName server of the office: dns1, 10.20.4.2\n", age: 0}
+  net:
+    me: pc1
+    names: true
+    title: Two computers, one name server
+    about: dns1 gives everybody the same answers. And still pc1 and pc2 see something else.
+    lock: true
+    devices:
+      pc1: {type: pc, at: [80, 80], ip: 10.20.4.21/24, gw: 10.20.4.1, dns: 10.20.4.2, search: harborline.lab, info: "Your computer, with Ubuntu", services: {stub: true}}
+      pc2: {type: pc, at: [80, 220], os: windows, user: paige, ip: 10.20.4.22/24, gw: 10.20.4.1, dns: 10.20.4.2, info: "The computer of Paige, with Windows"}
+      dns1:
+        type: server
+        at: [80, 360]
+        ip: 10.20.4.2/24
+        gw: 10.20.4.1
+        info: The name server of the office
+        services:
+          dns:
+            resolver: true
+            allow: [10.20.4.0/24]
+            zones:
+              harbourline.lab: |
+                $TTL 1h
+                @        IN SOA  dns1 hostmaster 2026111801 2h 1h 2w 5m
+                @        IN NS   dns1
+                dns1     IN A    10.20.4.2
+                pc1      IN A    10.20.4.21
+                pc2      IN A    10.20.4.22
+                web01    IN A    10.20.4.20
+                web02    IN A    10.20.4.25
+                intranet IN A    10.20.4.20
+                portal   IN A    10.20.4.20
+              4.20.10.in-addr.arpa: |
+                $TTL 1h
+                @        IN SOA  dns1.harbourline.lab. hostmaster.harbourline.lab. 1 2h 1h 2w 5m
+                @        IN NS   dns1.harbourline.lab.
+                2        IN PTR  dns1.harbourline.lab.
+      web01: {type: server, at: [420, 60], ip: 10.20.4.20/24, gw: 10.20.4.1, info: The web server, services: {http: {body: "Harbourline intranet, 18 November 2026\n"}}}
+      web02: {type: server, at: [420, 330], ip: 10.20.4.25/24, gw: 10.20.4.1, info: The new server for the portal, services: {http: {body: "Harbourline portal\n"}}}
+      oldbox: {type: server, at: [260, 400], ip: 10.20.4.99/24, gw: 10.20.4.1, info: Nobody knows what this is for, services: {http: {body: "Harbourline intranet TEST, 3 March 2025\n"}}}
+      sw1: {type: switch, at: [260, 200]}
+      r1: {type: router, at: [420, 200], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: eth1, info: The router}
+      isp: {type: internet, at: [570, 200], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}}
+    cables: ["pc1 sw1:1", "pc2 sw1:2", "dns1 sw1:3", "web01 sw1:4", "web02 sw1:5", "oldbox sw1:6", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}]]
+    events: [{after: wcache, records: {harbourline.lab: "> dns1\nportal 3600 IN A 10.20.4.25"}}]
+checks:
+  - {id: stub, title: "Whom does `pc1` ask? Read `/etc/resolv.conf`. Which address stands behind `nameserver`?", type: answer_submitted, prompt: IP address, accept: [127.0.0.53], verify: "awk '/^nameserver/{print $2}' /etc/resolv.conf"}
+  - {id: real, title: "That is the computer itself. Which server does it ask in turn? `resolvectl status` knows", type: answer_submitted, prompt: IP address, accept: [10.20.4.2], verify: "resolvectl status | awk '/DNS Servers/{print $3}'"}
+  - {id: program, title: "Ticket 1: which address does a normal program get for `intranet.harbourline.lab`? Ask with `getent hosts`", type: answer_submitted, prompt: IP address, accept: [10.20.4.99], verify: "getent hosts intranet.harbourline.lab | awk '{print $1}'"}
+  - {id: server, title: "And which address does the name server `10.20.4.2` give for the same name?", type: answer_submitted, prompt: IP address, accept: [10.20.4.20], verify: "dig @10.20.4.2 intranet.harbourline.lab +short"}
+  - {id: order, title: "Two answers. Why does the program not believe the server? In `/etc/nsswitch.conf`, which word comes first in the line `hosts:`?", type: answer_submitted, prompt: One word, accept: [files], verify: "awk '/^hosts:/{print $2}' /etc/nsswitch.conf"}
+  - {id: hosts, title: "Remove the old entry from `/etc/hosts`, and load the intranet with `curl`", type: simulated_state, condition: "!has(/etc/hosts, /^[^#\\n]*intranet/m) && has(/etc/hosts, /localhost/) && typed(/^(curl|wget) .*intranet\\.harbourline\\.lab/)"}
+  - {id: search, title: "Ticket 2: `ping -c 1 web01` fails, the full name works. Which search domain has `pc1`?", type: answer_submitted, prompt: Domain, accept: [harborline.lab], verify: "resolvectl domain | awk '{print $NF}' | tail -1"}
+  - {id: domain, title: "Set the right search domain for `eth0`, and ping `web01` by its short name", type: simulated_state, condition: "search(pc1, harbourline.lab) && pinged(pc1, 10.20.4.20) && typed(/^ping .*\\bweb01$/)"}
+  - {id: from, title: "Ask twice with `resolvectl query www.example`. What does the last line say the second time, behind `Data from:`?", type: answer_submitted, prompt: One word, accept: [cache], verify: "resolvectl query www.example > /dev/null; resolvectl query www.example | awk '/Data from/{print $NF}'"}
+  - {id: flush, title: "Empty the cache of `pc1`", type: simulated_state, condition: "flush == pc1"}
+  - {id: wcache, title: "Now to `pc2`, with Windows. Ping `portal.harbourline.lab` there, and look for it in the output of `ipconfig /displaydns`", type: simulated_state, condition: "displaydns && cached(pc2, portal.harbourline.lab)"}
+  - {id: stale, title: "Ticket 3: a moment ago, the portal moved to another server. Ask with `nslookup portal` on `pc2`, then ping it. Which address does `ping` still use?", type: answer_submitted, prompt: IP address, accept: [10.20.4.20]}
+  - {id: winflush, title: "Empty the cache of `pc2`, and ping the portal again. It has to be the new server", type: simulated_state, condition: "flush == pc2 && pinged(pc2, 10.20.4.25)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "`dig @SERVER` shows the right address, but the browser goes to another one. Where do you look first?", options: ["At the cable of the server", "In the hosts file and the caches of this computer", "In the zone file", "At the root servers"], correct: 1, explanation: "The server is right, so the difference arises on the way to the program: a file, a cache, or another DNS server."}
+  - {id: q2, prompt: "What happens when you type `ping web01` and the search domain is `harbourline.lab`?", options: ["Your computer asks for web01.harbourline.lab", "ping asks all computers in the network one by one", "The name server refuses the question, because it has no dot", "The root server is asked for web01"], correct: 0, explanation: "A short name is completed with the search domain. That is comfortable, but the full name is safer in scripts and settings."}
+  - {id: q3, prompt: "What does `ipconfig /flushdns` do?", options: ["It deletes the records on the DNS server", "It asks the DHCP server for a new address", "It empties the DNS cache of this computer", "It restarts the network card"], correct: 2, explanation: "Only this one computer forgets. The cache of the DNS server stays as it is."}
+  - {id: q4, prompt: "Why do attackers like the hosts file?", options: ["It holds the passwords of all users", "It starts programs when the computer is switched on", "It cannot be read by a virus scanner, whatever its settings are", "It is asked before DNS, and hardly anybody looks into it"], correct: 3, explanation: "One line leads a name to a wrong server, or an update server to nowhere. To write into it, somebody already needs administrator rights."}
+  - {id: q5, prompt: "What is 127.0.0.53 on Ubuntu?", options: ["The DNS server of the provider", "A resolver on your own computer", "A printer that somebody shares in the network", "The address of the router"], correct: 1, explanation: "It is systemd-resolved. It keeps a cache, and passes the question on to the real server."}

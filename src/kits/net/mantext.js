@@ -1,4 +1,5 @@
 // Manual entries of the network commands, in the format of src/core/man.js. They replace shorter entries of the same name while a lab uses this kit.
+import names from './mantext-names.js';
 export default String.raw`
 #Network
 ip|show and change addresses, routes, cards and neighbours|ip [option] object [command]|addr~addresses, short form: ip a;route~the routing table, short form: ip r;link~network cards, short form: ip l;neigh~the ARP cache, short form: ip n;-br~brief output, one line each;-4~only IPv4;-6~only IPv6;-s~with link: show counters|ip -br a~My addresses, short;ip route get 198.51.100.10~Which way would a packet take?;ip n~Which MAC addresses do I know?;sudo ip addr add 10.20.4.30/24 dev eth0~Give a card an address, until the restart;sudo ip route add default via 10.20.4.1~Set the default gateway;sudo ip neigh flush all~Forget all learned MAC addresses
@@ -26,4 +27,4 @@ nstat|counters of the network since the last call|nstat [option] [name]|-a~since
 sysctl|read and change settings of the kernel|sysctl [option] name[=value]|-a~all;-w~write, needs root;-n~only the value|sysctl net.ipv4.tcp_syncookies~One value;sudo sysctl -w net.ipv4.tcp_syncookies=1~Change it until the next start
 iperf3|measure how fast a connection is|iperf3 -s, or iperf3 -c host|-s~be the server;-c HOST~be the client;-t N~measure N seconds|iperf3 -c 10.20.4.20~How many Mbit/s get through?
 ipcalc|calculate networks, masks and ranges|ipcalc [option] address[/mask] [new mask]|-b~without the binary part;-s N...~split into networks for so many hosts|ipcalc 10.20.4.77/26~Network, first and last address, broadcast;ipcalc 10.20.4.0/24 26~Cut it into networks of size /26;ipcalc 10.20.4.0/24 -s 50 20 10~Networks for 50, 20 and 10 hosts
-`;
+` + names;

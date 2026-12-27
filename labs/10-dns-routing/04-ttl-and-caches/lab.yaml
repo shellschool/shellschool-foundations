@@ -1,0 +1,82 @@
+schema_version: 1
+id: 04-ttl-and-caches
+title: TTL and caches
+summary: Every answer has a best-before date. Watch it run down, find out why a new name does not exist for you, and move a web server so that nobody notices.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [dns, ttl, cache, negative caching, flush, migration]
+objectives: [Explain what a TTL does, Tell a cached answer from a fresh one, Repair a wrong answer in the cache, Plan the move of a server with the TTL]
+standards: {nist: [SP 800-81, NICE T0129], cis: [Control 12]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, dns1, ns1, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "The web server moves", body: "Mary: on Thursday our public web page moves to the new machine. The last time, some customers saw the old page for a whole day. Can we do better?", icon: report}
+  files:
+    - {path: /etc/resolv.conf, content: "nameserver 10.20.4.2\nsearch harbourline.lab\n", owner: root}
+    - {path: /home/learner/move.txt, content: "Plan for the move\n=================\nName          www.harbourline.lab\nOld machine   203.0.113.20\nNew machine   203.0.113.21\nZone file     on ns1: /etc/bind/db.harbourline.lab\nPassword      sudo on ns1 and dns1: shellschool\n\nLast time we changed the address and called it done.\nLesson from last time: look at the TTL first!\n", age: 0}
+  net:
+    me: pc1
+    names: {servers: {ns1.harbourline.lab: {ip: 203.0.113.18}}, zones: {harbourline.lab: {at: [ns1.harbourline.lab]}}}
+    title: Office, public servers and the internet
+    about: ns1 holds the public zone harbourline.lab. dns1 is the resolver of the office, and keeps copies.
+    lock: true
+    devices:
+      pc1: {type: pc, at: [80, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer}
+      dns1: {type: server, at: [80, 260], ip: 10.20.4.2/24, gw: 10.20.4.1, info: The resolver of the office, services: {dns: {resolver: true, allow: [10.20.4.0/24]}}, linux: {world: {admin: true}}}
+      sw1: {type: switch, at: [240, 170]}
+      r1: {type: router, at: [400, 170], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}, eth2: {ip: 203.0.113.17/28}}, gw: 203.0.113.1, nat: eth1, info: The router}
+      isp: {type: internet, at: [580, 90], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, routes: ["203.0.113.16/28 via 203.0.113.2"]}
+      sw2: {type: switch, at: [430, 310]}
+      ns1:
+        type: server
+        at: [560, 230]
+        ip: 203.0.113.18/28
+        gw: 203.0.113.17
+        info: The name server for harbourline.lab
+        linux: {world: {admin: true}}
+        services:
+          dns:
+            zones:
+              harbourline.lab: |
+                ; The public zone of Harbourline
+                $TTL 3600
+                @       IN SOA  ns1 hostmaster (
+                                2026111801 ; serial
+                                7200       ; refresh
+                                3600       ; retry
+                                1209600    ; expire
+                                300 )      ; how long "no such name" is kept
+                @       IN NS   ns1
+                @       IN MX   10 mail
+                ns1     IN A    203.0.113.18
+                mail    IN A    203.0.113.25
+                www     86400 IN A 203.0.113.20
+      oldweb: {type: server, at: [600, 330], ip: 203.0.113.20/28, gw: 203.0.113.17, info: The old web server, services: {http: {body: "Harbourline (old machine)\n"}}}
+      newweb: {type: server, at: [530, 410], ip: 203.0.113.21/28, gw: 203.0.113.17, info: The new web server, services: {http: {body: "Harbourline (new machine)\n"}}}
+    cables: ["pc1 sw1", "dns1 sw1", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}], "r1:eth2 sw2:8", "ns1 sw2", "oldweb sw2", "newweb sw2"]
+    events: [{after: negative, records: {ferryline.example: "pier9 300 IN A 198.51.100.63"}}]
+checks:
+  - {id: source, title: "Ask the ferry company itself (`@ns1.ferryline.example`) for `www.ferryline.example`. For how many seconds may the answer be kept?", type: answer_submitted, prompt: Seconds, accept: ["300", 300 seconds, 5 minutes], verify: "dig @ns1.ferryline.example www.ferryline.example +noall +answer | awk '{print $2}'"}
+  - {id: rundown, title: "Now ask your own server for the same name, let a minute pass with `sleep 60`, and ask again. Compare the TTL", type: simulated_state, condition: "asked(dns1, www.ferryline.example, A, 2) && typed(/^sleep\\s+\\d/)"}
+  - {id: fast, title: "Which `Query time` does an answer from the cache have?", type: answer_submitted, prompt: Milliseconds, accept: ["0", 0 msec, 0 ms], verify: "dig www.ferryline.example > /dev/null; dig www.ferryline.example | awk '/Query time/{print $4}'"}
+  - {id: dump, title: "Look into the cache: on `dns1`, write it to a file with `sudo rndc dumpdb -cache`, and read `/var/cache/bind/named_dump.db`", type: simulated_state, condition: "dumpdb && typed(/named_dump\\.db/)"}
+  - {id: negative, title: "Ask for `pier9.ferryline.example`. It does not exist. For how many seconds will your server remember this no?", type: answer_submitted, prompt: Seconds, accept: ["300", 5 minutes, 300 seconds], verify: "dig pier9.ferryline.example +noall +authority | awk '{print $NF}'"}
+  - {id: truth, title: "The ferry company calls: \"We have just created pier9!\" Your server still says no. What does the company's own server say?", type: answer_submitted, prompt: IP address, accept: [198.51.100.63], verify: "dig @ns1.ferryline.example pier9.ferryline.example +short"}
+  - {id: flush, title: "Make `dns1` forget only this one name, and ask again until your own server knows the address", type: simulated_state, condition: "knows(dns1, pier9.ferryline.example, 198.51.100.63)"}
+  - {id: long, title: "Now the move. Ask your own server for `www.harbourline.lab`. For how many hours could a customer keep the old address?", type: answer_submitted, prompt: Hours, accept: ["24", 24 hours, 1 day, one day], verify: "echo $(( $(dig @203.0.113.18 www.harbourline.lab +noall +answer | awk '{print $2}') / 3600 ))"}
+  - {id: lower, title: "On `ns1`, set the TTL of `www` to 60 seconds. Raise the serial, and load the zone", detail: "`/etc/bind/db.harbourline.lab`, then `sudo rndc reload`", type: simulated_state, condition: "ttl(ns1, www.harbourline.lab, A, 60) && serial(ns1, harbourline.lab, 2026111802)"}
+  - {id: wait, title: "Others still have the old record with its long TTL. Wait on `pc1` until the last copy has run out", type: simulated_state, condition: "typed(/^sleep\\s+(\\d+d|(2[4-9]|[3-9]\\d|\\d{3,})h|(1[4-9]\\d\\d|[2-9]\\d{3}|\\d{5,})m|\\d{5,}s?)\\b/) && nocache(dns1, www.harbourline.lab)"}
+  - {id: move, title: "The day of the move: on `ns1`, give `www` the address of the new machine, `203.0.113.21`. Serial, reload", type: simulated_state, condition: "zonehas(ns1, www.harbourline.lab, A, 203.0.113.21) && zoneno(ns1, www.harbourline.lab, A, 203.0.113.20) && serial(ns1, harbourline.lab, 2026111803)"}
+  - {id: seen, title: "Load `http://www.harbourline.lab/` from `pc1`. It has to come from the new machine", type: simulated_state, condition: "knows(dns1, www.harbourline.lab, 203.0.113.21) && typed(/^(curl|wget) .*www\\.harbourline\\.lab/)"}
+  - {id: raise, title: "Everything runs. Set the TTL of `www` back to one hour, or remove it, so that the default counts", type: simulated_state, condition: "ttlmin(ns1, www.harbourline.lab, A, 3600) && ttl(ns1, www.harbourline.lab, A, 86400) && serial(ns1, harbourline.lab, 2026111804)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "dig shows a TTL of 212 for a name, and one minute later 152. What does that tell you?", options: ["The record is changed every minute", "The answer comes from a cache", "The name server is overloaded and slow", "The connection is getting worse"], correct: 1, explanation: "Only a cache counts down. The responsible server always gives the full value."}
+  - {id: q2, prompt: "When do you lower the TTL for a move?", options: ["Right after the move, so that everybody sees the change sooner", "At the same moment as the address", "At least one old TTL before the move", "Never, it is fixed"], correct: 2, explanation: "Caches that have the old record keep the old TTL, too. Only when these have run out does the short TTL count everywhere."}
+  - {id: q3, prompt: "A colleague creates a name. For you it does not exist, for others it does. Why?", options: ["Your server has remembered an earlier no", "New names need a day until they work everywhere", "Your keyboard has another layout", "The name was created with capital letters"], correct: 0, explanation: "Somebody has asked too early, perhaps you. The no is kept, too, as long as the last number in the SOA record allows."}
+  - {id: q4, prompt: "What is the price of a very short TTL?", options: ["The names become longer", "The zone cannot be copied to a second server any more", "The answers are not encrypted", "More questions, and no reserve when the name server fails"], correct: 3, explanation: "With 60 seconds, everybody has to ask again each minute. If your servers fail, the names are gone after a minute, too."}
+  - {id: q5, prompt: "You flush the cache of your own resolver. What happens at other companies?", options: ["Nothing. Each resolver has its own cache", "Their caches are emptied as well", "They get a message and ask again", "Their TTL starts again"], correct: 0, explanation: "Nobody can empty all caches of the world. That is why the TTL has to be planned beforehand."}

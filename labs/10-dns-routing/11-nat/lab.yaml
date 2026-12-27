@@ -1,0 +1,62 @@
+schema_version: 1
+id: 11-nat
+title: NAT in depth
+summary: A whole company behind one address. Set up the translation, read its table, open one door from outside, and see why none of this is a firewall.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [nat, pat, port forwarding, cgnat, private addresses, ipv6]
+objectives: [Set up source NAT with an access list, Read the translation table, Forward a port to a server inside, Explain the limits of NAT as protection]
+standards: {mitre_attack: [T1133], nist: [SP 800-41, SP 800-53 SC-7], cis: [Control 12]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, r1, out1, pc2, guest1, r9, netlab, guide]
+  open: [terminal, netlab]
+  banner: false
+  notify: {title: "New router, no internet", body: "ops: the new router r1 is in place, and since then nobody gets out. The provider has given us one single address, 203.0.113.2. Paige also needs her demo page to be seen from outside. The notes are in ~/nat.txt.", icon: netrt}
+  files:
+    - {path: /home/learner/nat.txt, content: "Router r1\n=========\nGi0/0   10.20.4.1      office, 10.20.4.0/24         inside\nGi0/1   203.0.113.2    line to the provider         outside\nGi0/2   10.20.30.1     guests, 10.20.30.0/24        inside\n\nDemo page of Paige: web01, 10.20.4.20 port 80. From outside: port 8080\n\nTo look from outside: out1, a laptop at home (203.0.113.130)\nThe depot in the north has its own small router, r9\n\nRecordings with the old router, both at the same moment:\n   /srv/captures/inside.pcap    office side\n   /srv/captures/outside.pcap   provider side\n", age: 0}
+  net:
+    me: pc1
+    title: One address for everybody
+    about: Private addresses are worth nothing on the internet. r1 has to translate.
+    lock: true
+    ports: true
+    devices:
+      pc1: {type: pc, at: [60, 60], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {www.example: 198.51.100.10, web01: 10.20.4.20}}
+      pc2: {type: pc, at: [60, 160], ip: 10.20.4.22/24, gw: 10.20.4.1, info: The computer of Paige, hosts: {www.example: 198.51.100.10}}
+      web01: {type: server, at: [60, 260], ip: 10.20.4.20/24, gw: 10.20.4.1, info: The server with the demo page, services: {http: {body: "Demo page of Harbourline\n"}}}
+      cam1: {type: camera, at: [200, 310], ip: 10.20.4.60/24, gw: 10.20.4.1, ip6: "2001:db8:4::60/64", gw6: "2001:db8:4::1", info: "The camera at the crane. It has an IPv6 address, too", services: {http: {body: "CRANE CAMERA 2, live picture, no password set\n"}}}
+      sw1: {type: switch, at: [200, 160]}
+      guest1: {type: laptop, at: [330, 330], ip: 10.20.30.15/24, gw: 10.20.30.1, info: A guest, hosts: {www.example: 198.51.100.10}}
+      r1: {type: router, at: [340, 160], ifs: {eth0: {ip: 10.20.4.1/24, ip6: "2001:db8:4::1/64"}, eth1: {ip: 203.0.113.2/30, ip6: "2001:db8:ff::2/64"}, eth2: {ip: 10.20.30.1/24}}, gw: 203.0.113.1, gw6: "2001:db8:ff::1", acls: {"1": {type: Standard, rules: [{hits: 0, action: permit, src: 10.20.4.0 0.0.0.255}]}}, info: The new router of the office}
+      isp: {type: internet, at: [490, 160], label: internet, ifs: {eth0: {ip: 203.0.113.1/30, ip6: "2001:db8:ff::1/64"}, eth1: {ip: 203.0.113.129/30, ip6: "2001:db8:80::1/64"}, eth2: {ip: 203.0.113.133/30}}, routes: ["2001:db8:4::/64 via 2001:db8:ff::2"], hosts: {198.51.100.10: {name: www.example, ms: 24, services: {http: {body: "You come from %IP%\n"}}}}}
+      out1: {type: laptop, at: [620, 60], ip: 203.0.113.130/30, gw: 203.0.113.129, ip6: "2001:db8:80::30/64", gw6: "2001:db8:80::1", info: Your laptop at home}
+      cgn1: {type: router, at: [620, 230], ifs: {eth0: {ip: 100.64.7.1/30}, eth1: {ip: 203.0.113.134/30}}, gw: 203.0.113.133, nat: eth1, info: A router of the provider in the north}
+      r9: {type: router, at: [620, 350], ifs: {eth0: {ip: 10.20.9.1/24}, eth1: {ip: 100.64.7.2/30}}, gw: 100.64.7.1, nat: {out: eth1, fwd: [{proto: tcp, port: 8080, to: 10.20.9.20, tport: 80}]}, info: The router of the depot in the north}
+      gate9: {type: server, at: [490, 400], ip: 10.20.9.20/24, gw: 10.20.9.1, info: The gate computer of the depot, services: {http: {body: "Gate 9\n"}}}
+    cables: ["pc1 sw1:1", "pc2 sw1:2", "web01 sw1:3", "cam1 sw1:4", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}], "r1:eth2 guest1", "isp:eth1 out1", "isp:eth2 cgn1:eth1", "cgn1:eth0 r9:eth1", "r9:eth0 gate9"]
+    captures:
+      - {path: /srv/captures/inside.pcap, on: "r1:eth0", at: "2026-11-16T11:30:00Z", devices: {r1: {nat: eth1}}, run: ["[pc1] curl http://198.51.100.10/"], filter: tcp}
+      - {path: /srv/captures/outside.pcap, on: "r1:eth1", at: "2026-11-16T11:30:00Z", devices: {r1: {nat: eth1}}, run: ["[pc1] curl http://198.51.100.10/"], filter: tcp}
+checks:
+  - {id: compare, title: "Both recordings show the same connection. In `inside.pcap`, pc1 is 10.20.4.21. Which address does it have in `outside.pcap`?", type: answer_submitted, prompt: IP address, accept: [203.0.113.2], verify: "tcpdump -n -r /srv/captures/outside.pcap 2>/dev/null | head -1 | awk '{print $3}' | cut -d. -f1-4"}
+  - {id: sides, title: "The new router does not translate yet. Tell `r1` which side is which: Gi0/0 is `inside`, Gi0/1 is `outside`", type: simulated_state, condition: "natside(r1, eth0, inside) && natside(r1, eth1, outside)"}
+  - {id: nat, title: "Access list 1 already names the office. Translate everything that it permits to the address of Gi0/1, and ping `198.51.100.10` from `pc1`", type: simulated_state, condition: "nat(r1, eth1) && pinged(pc1, 198.51.100.10)"}
+  - {id: seen, title: "The page `http://www.example/` tells you from where you come. Which address does it see?", type: answer_submitted, prompt: IP address, accept: [203.0.113.2], verify: "curl -s http://www.example/ | awk '{print $4}'"}
+  - {id: table, title: "How does r1 know whom the answers belong to? Look at `show ip nat translations`. What is the title of the column with 10.20.4.21?", type: answer_submitted, prompt: Two words, accept: [inside local]}
+  - {id: clash, title: "Two computers use the same port: `nc -p 5000 -zv 198.51.100.10 80`, first on `pc1`, then on `pc2`. Which outside port does r1 give to pc2?", type: answer_submitted, prompt: Port, accept: ["1024"]}
+  - {id: guests, title: "The guests (10.20.30.0/24) still cannot get out. Add them: `Gi0/2` is inside, and list 1 permits their network", type: simulated_state, condition: "reach(guest1, 198.51.100.10) && natside(r1, eth2, inside)"}
+  - {id: forward, title: "Now a door from outside: port 8080 of r1 leads to port 80 of `web01`. Test it on `out1` with `curl http://203.0.113.2:8080/`", type: simulated_state, condition: "reach(out1, 203.0.113.2, 8080) && typed(/^curl .*203\\.0\\.113\\.2:8080/)"}
+  - {id: camera, title: "Nobody has opened a door to the camera. On `out1`, try its IPv6 address: `curl http://[2001:db8:4::60]/`. Which word stands before `CAMERA`?", type: answer_submitted, prompt: One word, accept: [crane]}
+  - {id: timeout, title: "Lines that nobody uses disappear. Ping `198.51.100.10` once, let two minutes pass, and look at the table. How many `icmp` lines are left?", type: answer_submitted, prompt: Number, accept: ["0", none, zero]}
+  - {id: north, title: "The depot has a forwarded port as well, but nobody reaches it. Look at the outside address of `r9` (Gi0/1). Which one is it?", type: answer_submitted, prompt: IP address, accept: [100.64.7.2]}
+  - {id: keep, title: "Save the configuration of `r1`", type: simulated_state, condition: "saved(r1)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does source NAT change in a packet that goes out?", options: ["The destination address", "The source address, and the port if necessary", "Only the MAC address of the network card inside", "The contents"], correct: 1, explanation: "The inside address becomes the outside address. With the port, the router keeps the connections apart."}
+  - {id: q2, prompt: "Why is NAT not a firewall?", options: ["It is too slow for that", "It works only with IPv4 addresses that begin with 10", "It lets everything out, and does not judge anything", "It has no password"], correct: 2, explanation: "It only drops what it cannot assign. Malicious programs inside call out by themselves, a forwarded port is open to the world, and with IPv6 there is no NAT at all."}
+  - {id: q3, prompt: "Port 8080 is forwarded to a server inside. Who can use it?", options: ["Only computers in the office", "Everybody on the internet", "Only computers that the server has contacted before", "Only the person who set it up"], correct: 1, explanation: "A forwarded port is a public service. Update the server, protect it with a sign-in, and close the port when nobody needs it."}
+  - {id: q4, prompt: "The outside address of your router is 100.64.7.2. What does that mean?", options: ["The provider translates once more", "You have a very fast line", "The router is broken", "It is a public address like any other"], correct: 0, explanation: "100.64.0.0/10 is for carrier-grade NAT. You share a public address with other customers, so a forwarded port on your own router does not help."}
+  - {id: q5, prompt: "Two computers inside use the same source port to the same server. What does the router do?", options: ["It drops the second connection", "It asks the user to choose another port", "It sends both answers to both of them", "It gives one another outside port"], correct: 3, explanation: "Every line in the table must be unique. So the second one gets a free port, and the computer does not notice."}
