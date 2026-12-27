@@ -18,6 +18,7 @@
 //   gotcookie(address, name)   a request to an address that begins so carried this cookie    nocookie(...)    one came without it
 //   sincegot(task, address, name)  sincenot(task, address, name)      the same, but only requests after this task was done
 //   corsLike(/re/)   the browser hid an answer from a script: "origin METHOD url => reason"
+//   regexok(rates)   the patterns for origins let our own hosts in, and nobody else
 //   rtused(200)   a refresh token was used again, after it had worked once, and got this status      fleetghost(200)   an access token was used after the sign-out of its family
 //   longset(site, NAME, 32)   the value in use has at least so many signs
 //   ghost(401)   somebody asked for /me with a session after its sign-out, and got this status      stays(86400)   one session still worked for /me after so many seconds
@@ -45,6 +46,7 @@ export const atoms = {
   sinceRawLike: (m, t, st) => { const i = t.indexOf(','); const r = re(t.slice(i + 1).trim()), a = from(st, t.slice(0, i).trim()); return !!m.web?.log.some((e) => e.real >= a && r.test(shown(e.sent) + '\n=>\n' + shown(e.got.slice(0, 4000)))); },
   setting: (m, t) => { const i = t.indexOf(','); const s = m.web?.site(t.slice(0, i).trim()), x = EX.exec(t.slice(i + 1)); if (!s?.set || !x || (s.up && !s.up())) return false; const v = s.set[x[1]]; return cmp(typeof v === 'string' ? v : py(v ?? null), x[2], x[3].replace(/^"|"$/g, '')); },
   corsLike: (m, t) => { const r = re(t); return !!m.web?.agent.log.some((x) => x.cors && r.test(`${x.reqHeaders?.get('origin')} ${x.method} ${x.url} => ${x.cors}`)); },
+  regexok: (m, t) => { const s = m.web?.site(t.trim()); const L = [s?.set?.CORS_ALLOWED_ORIGIN_REGEXES ?? []].flat(); if (!L.length || (s.up && !s.up())) return false; const ok = (o) => L.some((x) => { try { return new RegExp(`^(?:${x})`).test(o); } catch { return false; } }); return ok('https://wiki.harbourline.lab') && !['https://harbourline.lab.nosy.example', 'https://evilharbourline.lab', 'https://wiki.harbourline.lab.nosy.example', 'https://wikixharbourline.lab', 'https://wiki.harbourlinexlab', 'http://wiki.harbourline.lab', 'https://nosy.example'].some(ok); },
   rtused: (m, t) => { const n = {}; for (const e of m.web?.log ?? []) { if (e.method !== 'POST' || !/\/token\/refresh$/.test(e.url)) continue; const r = /rt_[0-9a-f]+/.exec(e.sent)?.[0]; if (!r) continue; if (e.status === +t && (n[r] ?? 0) >= 1) return true; if (e.status === 200) n[r] = (n[r] ?? 0) + 1; } return false; },
   fleetghost: (m, t) => { const s = m.web?.site('fleet'), out = new Set(); if (!s) return false; for (const e of m.web.log) { const r = /rt_[0-9a-f]+/.exec(e.sent)?.[0]; if (/\/logout$/.test(e.url) && e.method === 'POST' && r) { const x = s.db.refresh[mark(r)]; if (x) out.add(x.fam); continue; } const b = /\nauthorization: ?bearer (\S+)/i.exec(shown(e.sent))?.[1]; if (b && e.method === 'GET' && e.status === +t && out.has(String(read(b).payload?.jti ?? '').split('-')[0])) return true; } return false; },
   longset: (m, t) => { const [s, k, n] = three(t); const x = m.web?.site(s); return !!x?.set && (!x.up || x.up()) && String(x.set[k] ?? '').length >= +n; },
