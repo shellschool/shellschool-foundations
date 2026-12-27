@@ -101,4 +101,4 @@ The list of the office has a mistake, and a wrong list is worse than none. Someb
 ? 143 is IMAP. POP3 has the lower number, 110.
 ? `nano ~/doors.txt`, or in one line: `sed -i 's/^143 /110 /' ~/doors.txt`
 ! sed -i 's/^143 /110 /' ~/doors.txt
-~ if has(~/doors.txt, /143\s+imap/): 143 is IMAP, that is true. But the line says "fetch mail" with pop3. Leave the service, and correct its number.
+~ if has(/home/learner/doors.txt, /143\s+imap/): 143 is IMAP, that is true. But the line says "fetch mail" with pop3. Leave the service, and correct its number.

@@ -44,7 +44,7 @@ checks:
   - {id: twins, title: "`web01` has a TCP port 5000 and a UDP port 5000. Send a line to both. What does the **UDP** one answer?", detail: "`echo hello | nc web01 5000`, and the same with `nc -u`", type: answer_submitted, prompt: Text, accept: ["position received"], verify: "echo hello | nc -u -w 1 web01 5000"}
   - {id: label, title: "A number is not a promise. Ask port 22 of `web01` for a web page with `curl`", type: simulated_state, condition: "tried(/^curl .*web01:22/)"}
   - {id: train, title: "Port Trainer: get 10 answers right in the kinds with service names", type: simulated_state, condition: "ports.num >= 5 && ports.name >= 5 || ports.num >= 10 || ports.name >= 10"}
-  - {id: fix, title: "One line in `~/doors.txt` is wrong. Correct the port number", type: simulated_state, condition: "has(~/doors.txt, /110\\s+pop3/) && !has(~/doors.txt, /143\\s+pop3/)"}
+  - {id: fix, title: "One line in `~/doors.txt` is wrong. Correct the port number", type: simulated_state, condition: "has(/home/learner/doors.txt, /110\\s+pop3/) && !has(/home/learner/doors.txt, /143\\s+pop3/)"}
 flags: []
 quiz:
   - {id: q1, prompt: "Two programs run on one server with one IP address. How does a packet find the right one?", options: ["By the port number in the TCP or UDP header", "By the MAC address", "The server gives every packet to all programs, and they sort it out", "By the time of day"], correct: 0, explanation: "IP brings the packet to the computer, the port brings it to the program."}
