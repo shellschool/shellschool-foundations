@@ -30,6 +30,7 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 20 | Cryptography | 17 | Ready |
 | 21 | Authentication and access control | 16 | Ready |
 | 23 | Vulnerability management | 12 | Ready |
+| 24 | Frameworks and careers | 15 | Ready |
 | 25 | Pentest methodology | 13 | Ready |
 | 26 | Git and GitHub | 15 | Ready |
 | 27 | Text and data wrangling | 16 | Ready |
@@ -38,7 +39,6 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 12 | Packet analysis | | In build |
 | 13 | Firewalls, VPNs and proxies | | In build |
 | 22 | OWASP Top 10 | | In build |
-| 24 | Frameworks and careers | | In build |
 | 30 | Security operations | | In build |
 | 31 | Compliance and standards | | In build |
 | 32 | Toolkit and lab hygiene | | In build |

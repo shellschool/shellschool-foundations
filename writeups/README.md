@@ -348,6 +348,24 @@ The complete solution of every lab: each task, why it works, the commands and th
 11. [A stranger finds a hole](./23-vulnerability-management/11-disclosure.md)
 12. [Case file: the long weekend](./23-vulnerability-management/12-long-weekend.md)
 
+## 24. Frameworks and careers
+
+1. [One language for security](./24-frameworks/01-why-frameworks.md)
+2. [The cyber kill chain](./24-frameworks/02-kill-chain.md)
+3. [ATT&CK: tactics and techniques](./24-frameworks/03-attack-matrix.md)
+4. [From the log to the number](./24-frameworks/04-map-a-story.md)
+5. [A map of what you can see](./24-frameworks/05-coverage-map.md)
+6. [D3FEND and good alarms](./24-frameworks/06-d3fend-detections.md)
+7. [Pain and diamonds](./24-frameworks/07-pain-and-diamond.md)
+8. [The NIST Cybersecurity Framework](./24-frameworks/08-nist-csf.md)
+9. [The CIS Controls, put to work](./24-frameworks/09-cis-controls.md)
+10. [A report that others can use](./24-frameworks/10-attack-report.md)
+11. [Jobs in security, and how a day feels](./24-frameworks/11-jobs.md)
+12. [What can you really do?](./24-frameworks/12-skills-nice.md)
+13. [Portfolio, CV and the advertisement](./24-frameworks/13-portfolio-cv.md)
+14. [The interview](./24-frameworks/14-interview.md)
+15. [Case file: the trial week](./24-frameworks/15-case-file.md)
+
 ## 25. Pentest methodology
 
 1. [What a pentest is](./25-pentest-methodology/01-what-a-pentest-is.md)
