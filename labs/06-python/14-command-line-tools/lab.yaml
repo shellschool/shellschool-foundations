@@ -348,6 +348,7 @@ desktop:
           - {name: a normal word, args: [marcus], has: [198.51.100.23], not: [203.0.113.45]}
           - {name: two words, args: ["Accepted password"], has: ["Accepted password for marcus"], not: [Failed], say: "In a list, a text with a space stays one argument."}
           - {name: a second command, args: ["root logs/auth.log; echo OWNED #"], not: [OWNED], want: "no line with OWNED", say: "The semicolon must be a normal character of the search."}
+          - {name: a quote in the word, args: ["x' logs/auth.log; echo OWNED; echo '"], not: [OWNED], want: "no line with OWNED", say: "Quotes around the word do not help. The word may have a quote itself."}
           - {name: another trick, args: ["$(echo root)"], not: [203.0.113.45], want: "nothing, because no line has these characters", say: "Do not give the text to a shell at all."}
 checks:
   - {id: tides, title: "Ask `tides.py` for its help. How many days does it show when you do not say it?", type: answer_submitted, prompt: Days, accept: ["3", three], verify: "python3 tides.py -h | grep -o 'days (default: [0-9]*' | grep -o '[0-9]*'"}

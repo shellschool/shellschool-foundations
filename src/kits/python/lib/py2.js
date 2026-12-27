@@ -1650,7 +1650,9 @@ class HTTPConnection:
         if port is None and ":" in host: host, _, port = host.partition(":")
         self.host = host; self.port = int(port or self.default_port); self.timeout = timeout; self._r = None
     def connect(self): pass
-    def request(self, method, url, body=None, headers={}, **k): self._r = _call(method, self.host, self.port, url, {"Host": self.host, "Accept-Encoding": "identity", **headers}, body, self.timeout, self._tls)
+    def request(self, method, url, body=None, headers={}, **k):
+        try: self._r = _call(method, self.host, self.port, url, {"Host": self.host, "Accept-Encoding": "identity", **headers}, body, self.timeout, self._tls)
+        except TimeoutError: raise TimeoutError("timed out") from None
     def getresponse(self):
         if self._r is None: raise HTTPException("Idle")
         r = HTTPResponse(*self._r); self._r = None; return r
@@ -1702,7 +1704,7 @@ def urlopen(url, data=None, timeout=None, *, context=None, **k):
         if body is not None: h.setdefault("Content-type", "application/x-www-form-urlencoded")
         try: s, reason, hs, b = _call(m, u.hostname or "", u.port or (443 if u.scheme == "https" else 80), (u.path or "/") + ("?" + u.query if u.query else ""), h, body, timeout, u.scheme == "https")
         except OSError as e:
-            if isinstance(e, TimeoutError) and "read" in str(e): raise
+            if isinstance(e, TimeoutError) and "read" in str(e): raise TimeoutError("timed out") from None
             raise _t(URLError(_t(e, [("urllib/request.py", 1344, "do_open", "h.request(req.get_method(), req.selector, req.data, headers,"), ("http/client.py", 1331, "request", "self._send_request(method, url, body, headers, encode_chunked)"), ("socket.py", 837, "create_connection", "sock.connect(sa)")])), _OPEN + [("urllib/request.py", 1347, "do_open", "raise URLError(err)")])
         resp = _R(s, reason, hs, b, target); loc = resp.headers.get("Location")
         if s in (301, 302, 303, 307, 308) and loc and m in ("GET", "HEAD", "POST"):
@@ -1862,7 +1864,7 @@ class Session:
         while True:
             u = _s(target); port = u.port or (443 if u.scheme == "https" else 80); path = (u.path or "/") + ("?" + u.query if u.query else ""); pool = f"HTTP{'S' if u.scheme == 'https' else ''}ConnectionPool(host={u.hostname!r}, port={port})"; obj = f"<urllib3.connection.HTTP{'S' if u.scheme == 'https' else ''}Connection object at 0x7f1a2c40d0f0>"
             try: s, reason, hs, b = _call(method, u.hostname, port, path, {"Host": u.netloc, **h}, body, t, u.scheme == "https")
-            except TimeoutError: raise ConnectTimeout(f"{pool}: Max retries exceeded with url: {path} (Caused by ConnectTimeoutError({obj}, 'Connection to {u.hostname} timed out. (connect timeout={t})'))") if path != "/slow" else ReadTimeout(f"{pool}: Read timed out. (read timeout={t})")
+            except TimeoutError as e: raise ConnectTimeout(f"{pool}: Max retries exceeded with url: {path} (Caused by ConnectTimeoutError({obj}, 'Connection to {u.hostname} timed out. (connect timeout={t})'))") if "read" not in str(e) else ReadTimeout(f"{pool}: Read timed out. (read timeout={t})")
             except _HE as e: raise ConnectionError(("Connection aborted.", e))
             except OSError as e:
                 w = f"NameResolutionError(\"{obj}: Failed to resolve {u.hostname!r} ({e})\")" if type(e).__name__ == "gaierror" else f"NewConnectionError('{obj}: Failed to establish a new connection: {e}')"
