@@ -1,0 +1,74 @@
+schema_version: 1
+id: 09-listening
+title: Who may knock? Listening services
+summary: A service that listens on 0.0.0.0 talks to everybody, one on 127.0.0.1 only to its own computer. Look through a database server, and give every service only the audience that it needs.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [services, listen, bind, ss, hardening, attack surface]
+objectives: ["Read which address a service listens on", Compare the view from inside and from outside, Change the listen address of Redis and PostgreSQL, Find the owner of an unknown port]
+standards: {mitre_attack: [T1190, T1046], nist: [SP 800-123, "SP 800-53 CM-7"], cis: [Control 4], cwe: [CWE-1327, CWE-306]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, db01, web01, pc2, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Before Monday", body: "Martin: db01 has been set up in a hurry. Next week an auditor comes. Can you check who can talk to which service there? web01 needs the database, the monitoring needs port 9100. Nobody else needs anything.", icon: report}
+  net:
+    me: pc1
+    title: A database server with two network cards
+    about: db01 stands in the office network and in the server network.
+    lock: true
+    ports: true
+    devices:
+      pc1: {type: pc, at: [90, 90], ip: 10.20.4.21/24, info: Your computer, hosts: {db01: 10.20.4.30, pc2: 10.20.4.22}}
+      pc2: {type: pc, at: [90, 310], os: windows, user: lily, ip: 10.20.4.22/24, info: "The computer of Lily, with Windows", hosts: {db01: 10.20.4.30}, services: {rdp: {name: svchost.exe, pid: 1132}, smb: {name: System, pid: 4}, 5357: {name: System, pid: 4}, 49664: {name: lsass.exe, pid: 716}}}
+      sw1: {type: switch, at: [240, 200], label: office}
+      db01:
+        type: server
+        at: [400, 200]
+        ifs: {eth0: {ip: 10.20.4.30/24}, eth1: {ip: 10.20.5.30/24}}
+        info: "The database server. eth0 is in the office, eth1 in the server network"
+        services: {ssh: true, 5432: {name: postgres}, 6379: {reply: "+PONG\r\n", name: redis-server}, 9100: {name: node_exporter}, 3000: {http: true, body: "cargo-dashboard, development mode. DEBUG=true\n", name: node}, 8712: {name: harbour-sync, banner: "harbour-sync 2.1 ready\r\n"}}
+        linux:
+          world: {admin: true}
+          stopped: [nginx]
+          users: {tyler: {uid: 1040, gecos: "Tyler, ShipSync", groups: []}}
+          procs: [{pid: 3917, user: tyler, cmd: "node server.js --dev", name: node, mem: 2.1, cpu: 0.3, listen: {port: 3000}}]
+          files:
+            - {path: /etc/redis/redis.conf, owner: root, age: 40, content: "# Redis, fast data store\n\n# On which addresses does it listen?\n# The usual value is: bind 127.0.0.1 -::1\nbind 0.0.0.0\nport 6379\n\n# protected-mode refuses strangers if there is no password\nprotected-mode no\n"}
+            - {path: /etc/postgresql/16/main/postgresql.conf, owner: root, age: 40, content: "# PostgreSQL 16\n\n# CONNECTIONS AND AUTHENTICATION\n# a list of addresses, separated by commas. '*' means all, 'localhost' is the usual value\nlisten_addresses = '*'\nport = 5432\nmax_connections = 100\n"}
+            - {path: /etc/systemd/system/redis-server.service, owner: root, age: 40, content: "[Unit]\nDescription=Advanced key-value store\nAfter=network.target\n\n[Service]\nExecStart=/usr/bin/redis-server /etc/redis/redis.conf\nRestart=always\n\n[Install]\nWantedBy=multi-user.target\n"}
+            - {path: /etc/systemd/system/postgresql.service, owner: root, age: 40, content: "[Unit]\nDescription=PostgreSQL RDBMS\nAfter=network.target\n\n[Service]\nExecStart=/usr/lib/postgresql/16/bin/postgres -D /var/lib/postgresql/16/main\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n"}
+            - {path: /etc/systemd/system/node_exporter.service, owner: root, age: 40, content: "[Unit]\nDescription=Metrics for the monitoring\n\n[Service]\nExecStart=/usr/local/bin/node_exporter\n\n[Install]\nWantedBy=multi-user.target\n"}
+            - {path: /usr/bin/redis-server, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE12%"}
+            - {path: /usr/lib/postgresql/16/bin/postgres, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE12%"}
+            - {path: /usr/local/bin/node_exporter, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE12%"}
+          services:
+            - {unit: redis-server, state: active, since: 20d, enabled: true, id: redis-server, name: redis-server, ports: [{port: 6379}], listen: {file: /etc/redis/redis.conf, addr: "^bind +(.+)$", port: "^port +(\\d+)", def: 127.0.0.1}}
+            - {unit: postgresql, state: active, since: 20d, enabled: true, id: postgres, name: postgres, ports: [{port: 5432}], listen: {file: /etc/postgresql/16/main/postgresql.conf, addr: "^listen_addresses *= *'([^']*)'", port: "^port *= *(\\d+)", def: localhost}}
+            - {unit: node_exporter, state: active, since: 20d, enabled: true, id: node_exporter, name: node_exporter, ports: [{port: 9100}]}
+      sw5: {type: switch, at: [560, 200], label: servers}
+      web01: {type: server, at: [660, 330], ip: 10.20.5.20/24, info: "The web server. It needs the database", hosts: {db01: 10.20.5.30}, services: {http: {body: "Harbourline intranet\n"}, ssh: true}, visits: [{to: 10.20.5.30, port: 5432, every: 45, burst: 2, hold: 200, name: nginx}]}
+    cables: ["pc1 sw1", "pc2 sw1", "sw1:8 db01:eth0", "db01:eth1 sw5:1", "web01 sw5"]
+    notes: [{at: [25, 25], w: 300, h: 350, text: "Office 10.20.4.0/24", tone: 0}, {at: [480, 130], w: 260, h: 260, text: "Servers 10.20.5.0/24", tone: 1}]
+checks:
+  - {id: count, title: "Go to the window `db01`. How many TCP sockets are listening there?", detail: "`ss -tln`", type: answer_submitted, prompt: Number, accept: ["6", six]}
+  - {id: inside, title: "Only one of them is not for the network. Which port listens on `127.0.0.1`?", type: answer_submitted, prompt: Port, accept: ["8712"]}
+  - {id: both, title: "Prove it: knock at this port from your computer (`nc -zv db01 8712`), and on `db01` itself at `localhost`", type: simulated_state, condition: "tried(/^nc .*(db01|10\\.20\\.4\\.30) 8712/) && typed(/^nc .*(localhost|127\\.0\\.0\\.1) 8712/)"}
+  - {id: ping, title: "Port 6379 is Redis, a data store. Ask it from your computer: `echo PING | nc -N db01 6379`. What does it answer to a complete stranger?", type: answer_submitted, prompt: Answer, accept: ["+PONG", PONG], verify: "echo PING | nc -N -w 2 db01 6379"}
+  - {id: redis, title: "Only programs on `db01` need Redis. Let it listen on `127.0.0.1` only", detail: "`/etc/redis/redis.conf`, then restart `redis-server`", type: simulated_state, condition: "listen(db01, 6379, 127.0.0.1) && !listen(db01, 6379, *) && !listen(db01, 6379, 10.20.4.30)"}
+  - {id: used, title: "The database is needed by `web01`. Look at the open connections of `db01`: which address **of db01** does web01 use for port 5432?", detail: "`ss -tn`", type: answer_submitted, prompt: IP address, accept: ["10.20.5.30"]}
+  - {id: postgres, title: "Let PostgreSQL listen on this address and on `localhost`, but not in the office", detail: "`/etc/postgresql/16/main/postgresql.conf`, then restart `postgresql`", type: simulated_state, condition: "listen(db01, 5432, 10.20.5.30) && reach(web01, 10.20.5.30, 5432) && noreach(pc1, 10.20.4.30, 5432)"}
+  - {id: owner, title: "Nobody has ever heard of port 3000. Which **user** has started the program behind it?", detail: "First the PID with `sudo ss -tlnp`, then `ps`", type: answer_submitted, prompt: User name, accept: [tyler]}
+  - {id: stop, title: "Tyler has forgotten it, he says. End the program", type: simulated_state, condition: "nolisten(db01, 3000)"}
+  - {id: windows, title: "The auditor also asks about Windows. On `pc2`, which **PID** holds port 3389?", detail: "`netstat -ano`", type: answer_submitted, prompt: Number, accept: ["1132"]}
+  - {id: outside, title: "The last word has the view from outside. Test the ports 22, 3000, 5432, 6379, 8712 and 9100 of `db01` from your computer. How many are open?", detail: "`for p in 22 3000 5432 6379 8712 9100; do nc -zv db01 $p; done`", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "for p in 22 3000 5432 6379 8712 9100; do nc -zv -w 1 db01 $p; done 2>&1 | grep -c succeeded"}
+flags: []
+quiz:
+  - {id: q1, prompt: "ss shows LISTEN 0.0.0.0:3306. Who can connect?", options: ["Nobody, 0.0.0.0 is no address", "Only programs on this computer", "Everybody who can reach any address of this computer", "Only computers whose address begins with 0"], correct: 2, explanation: "0.0.0.0 stands for all addresses that this computer has. A firewall may still stand in front of it."}
+  - {id: q2, prompt: "A service listens on 127.0.0.1:8080. A colleague gets \"Connection refused\" from his computer. Why?", options: ["The service has crashed", "His network cable is broken", "He needs a newer browser", "127.0.0.1 can be reached only from the computer itself"], correct: 3, explanation: "For the network, nobody is listening. So the system refuses."}
+  - {id: q3, prompt: "Which is the best place for a database that only the web server on another computer needs?", options: ["The address in the server network, and a rule in the firewall", "0.0.0.0, and a long password", "127.0.0.1", "A higher port number, so that nobody finds it by accident"], correct: 0, explanation: "On 127.0.0.1 the web server could not reach it. A password alone still shows the door to everybody."}
+  - {id: q4, prompt: "You changed the bind address in a configuration file, but ss still shows the old one. What is missing?", options: ["A new network cable", "The program must be restarted, because it opens its socket when it starts", "The firewall must be switched off", "24 hours, until the change has reached all servers"], correct: 1, explanation: "Most programs read the setting only at the start. Always check with ss afterwards."}
+  - {id: q5, prompt: "Why test from outside, if ss shows everything?", options: ["Because ss often lies", "It is faster", "Firewalls and routers on the way decide, too. Only a real attempt shows what others can reach", "To see the passwords"], correct: 2, explanation: "ss shows the intention, a test from outside shows the result."}
