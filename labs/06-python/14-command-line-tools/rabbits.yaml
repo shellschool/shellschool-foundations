@@ -11,7 +11,7 @@
   clue: "Use the longest option that you can: ask `hunt.py` or `tides.py` for `--help`, written in full."
   when: "tried(/(hunt|tides|hosts)(\\.py)?\\s+(\\w+ )?--help/)"
   try: ["python3 tides.py --help"]
-  link: ["GNU rules for options", "https://www.gnu.org/prep/standards/html_node/Command_002dLine-Interfaces.html"]
+  link: ["How getopt learned long options", "https://en.wikipedia.org/wiki/Getopt"]
 - id: py-guido
   title: "The dictator who retired"
   story: "For almost 30 years, Guido van Rossum had the last word on Python, with the title Benevolent Dictator For Life. In 2018 there was such a bitter argument about the small sign := that he gave up the office. Now five elected people decide. You used := in the last labs. He won, by the way."

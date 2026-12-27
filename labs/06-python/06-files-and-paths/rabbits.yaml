@@ -1,6 +1,6 @@
 - id: py-traversal
   title: "The worm that went one folder up"
-  story: "In September 2001 the worm Nimda spread around the world in 22 minutes. One of its ways in: it asked web servers for paths with two points in a strange spelling. The servers checked the path first and translated it afterwards. So check the finished path, never the raw one."
+  story: "In September 2001 the worm Nimda spread around the world within a day. One of its ways in: it asked web servers for paths with two points in a strange spelling. The servers checked the path first and translated it afterwards. So check the finished path, never the raw one."
   clue: "Try the oldest target of all with `serve.py`: the list of accounts in `/etc`."
   when: "tried(/serve\\.py\\s.*etc\\/passwd/)"
   try: ["python3 serve.py ../../../etc/passwd"]
@@ -18,4 +18,4 @@
   clue: "Open any file for reading in bytes, with mode `rb`, and look at the beginning."
   when: "replLike(/[\"']rb[\"']/) || tried(/python3 -c .*[\"']rb[\"']/)"
   try: ["python3 -c 'print(open(\"/usr/bin/python3\", \"rb\").read(4))'"]
-  link: ["PoC||GTFO", "https://en.wikipedia.org/wiki/PoC%7C%7CGTFO"]
+  link: ["Polyglot files", "https://en.wikipedia.org/wiki/Polyglot_(computing)"]
