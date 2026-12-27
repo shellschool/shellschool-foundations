@@ -27,5 +27,11 @@ export default {
   '07-aes/sbox': async (u, c) => { await u.app('aesview'); await u.tab(2); await u.p.fill('.app-aesview [aria-label="Look up a byte (hex)"]', '53'); if (!/replaced by ed/.test(await u.text('.app-aesview .cy-say'))) throw new Error(await u.text('.app-aesview .cy-say')); await u.ans('sbox', c.answer.v); },
   '07-aes/spread': async (u, c) => { await u.app('aesview'); await u.tab(1); await u.p.check('.app-aesview input[type=checkbox]'); let n = 0; for (; n < 41; n++) { if (/: 16 of 16/.test(await u.text('.app-aesview .stw'))) break; await u.p.locator('.app-aesview .btn', { hasText: 'Next step' }).click(); } if (!/^Round 2 /.test(await u.p.locator('.app-aesview .cy-num').first().textContent())) throw new Error('spread at step ' + n); await u.ans('spread', c.answer.v); },
   '07-aes/rounds': async (u, c) => { await u.app('aesview'); await u.p.locator('.app-aesview .btn', { hasText: '256 bits' }).click(); if (!/of 14/.test(await u.p.locator('.app-aesview .cy-num').first().textContent())) throw new Error('not 14'); await u.ans('rounds', c.answer.v); },
+  '08-modes/see': async (u, c) => { await u.app('modes'); await u.p.waitForSelector('.app-modes canvas'); await u.ans('see', c.answer.v); },
+  '08-modes/cbc': async (u) => { await u.app('modes'); await u.p.click('.app-modes [data-m=cbc]'); await u.p.locator('.app-modes .btn', { hasText: 'New IV' }).click(); },
+  '08-modes/equal': async (u, c) => { await u.app('modes'); if (!/, 0 of them/.test(await u.text('.app-modes .cy-kv'))) throw new Error(await u.text('.app-modes .cy-kv')); await u.ans('equal', c.answer.v); },
+  '08-modes/flipcbc': async (u) => { await u.app('modes'); await u.p.click('.app-modes [data-m=cbc]'); await u.p.click('.app-modes .hit canvas'); },
+  '08-modes/flipctr': async (u, c) => { await u.app('modes'); await u.p.click('.app-modes [data-m=ctr]'); await u.p.click('.app-modes .hit canvas'); if (!/after decryption1/.test(await u.text('.app-modes .cy-kv'))) throw new Error(await u.text('.app-modes .cy-kv')); await u.ans('flipctr', c.answer.v); },
+  '08-modes/gcm': async (u) => { await u.app('modes'); await u.p.click('.app-modes [data-m=gcm]'); await u.p.click('.app-modes .hit canvas'); if (!(await u.p.$('.app-modes .refused'))) throw new Error('GCM did not refuse'); },
 };
 void report;

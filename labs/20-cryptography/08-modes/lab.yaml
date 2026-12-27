@@ -1,0 +1,51 @@
+schema_version: 1
+id: 08-modes
+title: Block modes, or the ship you can still see
+summary: Encrypt a picture and still see the ship, change a payment without knowing the key, and choose a mode that prevents both.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [ecb, cbc, ctr, gcm, iv, authenticated encryption]
+objectives: [Explain why ECB leaks patterns, Say what an IV is for, Show that encryption alone does not stop changes, Choose authenticated encryption]
+standards: {cwe: [CWE-327, CWE-329, CWE-353, CWE-1204], nist: [SP 800-38A, SP 800-38D]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [crypto]
+  start: /home/learner/modes
+  apps: [terminal, modes, files, editor, guide]
+  open: [modes]
+  banner: false
+  notify: {title: "From Priya", body: "ShipSync encrypts everything with AES, says the maker. But look at the picture that it sent. I can see our ship in it!", icon: modes}
+  crypto:
+    make:
+      - {enc: /home/learner/modes/list.ecb, from: /home/learner/modes/list.txt, key: "8f1d6c40a2b97e530c4e21d7fa3b6895", cipher: aes-128-ecb, nopad: true, age: 1}
+      - {enc: /home/learner/modes/report-1.cbc, text: "Weekly report from the harbour. All cranes work. The new pier opens in spring.\n", key: "8f1d6c40a2b97e530c4e21d7fa3b6895", iv: "0f1e2d3c4b5a69788796a5b4c3d2e1f0", cipher: aes-128-cbc, age: 14}
+      - {enc: /home/learner/modes/report-2.cbc, text: "Weekly report from the harbour. Crane 2 is broken. The new pier opens in summer.\n", key: "8f1d6c40a2b97e530c4e21d7fa3b6895", iv: "0f1e2d3c4b5a69788796a5b4c3d2e1f0", cipher: aes-128-cbc, age: 7}
+      - {enc: /home/learner/modes/payment.ctr, text: "PAY 0100 EUR TO TIDEWATER TOOLS\n", key: "8f1d6c40a2b97e530c4e21d7fa3b6895", iv: "0f1e2d3c4b5a69788796a5b4c3d2e1f0", cipher: aes-128-ctr, mode: "664", age: 0}
+  files:
+    - {path: /home/learner/modes/list.txt, content: "CONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER  FULL\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER  FULL\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER  FULL\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER EMPTY\nSEA LANTERN  AT\nCONTAINER EMPTY\nHLXU  4481 FULL\nCONTAINER  FULL\nTHE NORTH PIER.\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER  FULL\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER  FULL\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER EMPTY\nCONTAINER EMPTY\n", age: 1}
+    - {path: /home/learner/modes/bank.sh, mode: "755", content: "#!/bin/bash\n# The bank opens the payment with its key\nopenssl enc -d -aes-128-ctr -K 8f1d6c40a2b97e530c4e21d7fa3b6895 -iv 0f1e2d3c4b5a69788796a5b4c3d2e1f0 -in payment.ctr\n", age: 5}
+    - {path: /home/learner/modes/contract.txt, content: "Contract between Harbourline and Northgate\nThe crane is rented for 24 months.\nPrice for each month: 1,950\n", age: 2}
+    - {path: /home/learner/modes/shipsync.conf, content: "# ShipSync settings\nserver = sync.harbourline.lab\ninterval = 300\n\n[encryption]\ncipher = aes-128-ecb\nkeyfile = /etc/shipsync/key\n", age: 90}
+checks:
+  - {id: see, title: "The Mode Viewer encrypts a picture with AES, in the mode ECB. What can you still see in the encrypted one?", type: answer_submitted, prompt: "I see a...", accept: [ship, a ship, the ship, boat, a boat, container ship, a container ship]}
+  - {id: cbc, title: "Change the mode to CBC, and make a new IV. The key stays the same", type: simulated_state, condition: "modes.cbc && modes.newiv"}
+  - {id: equal, title: "How many blocks are now equal to an earlier one?", type: answer_submitted, prompt: Number, accept: ["0", none, zero]}
+  - {id: count, title: "`list.ecb` is a file in ECB mode. Without the key: how often does its most common block come?", detail: "`xxd -p -c16` prints one block on each line.", type: answer_submitted, prompt: Number, accept: ["31"], verify: "xxd -p -c16 list.ecb | sort | uniq -c | sort -rn | awk 'NR==1{print $1}'"}
+  - {id: fix, title: "Encrypt `list.txt` yourself with `-aes-128-cbc` as `list.cbc`, and count its blocks in the same way", type: simulated_state, condition: "made(/home/learner/modes/list.cbc, cipher, aes-128-cbc) && made(/home/learner/modes/list.cbc, plain, /home/learner/modes/list.txt) && tried(/xxd .*list\\.cbc.*uniq/)"}
+  - {id: iv, title: "`report-1.cbc` and `report-2.cbc` were made with the same key **and the same IV**. How many of their first blocks are equal?", type: answer_submitted, prompt: Number of blocks, accept: ["2", two], verify: "xxd -p -c16 report-1.cbc > /tmp/1; xxd -p -c16 report-2.cbc > /tmp/2; paste /tmp/1 /tmp/2 | awk '$1==$2' | wc -l"}
+  - {id: flipcbc, title: "Mode Viewer, CBC: click into the encrypted picture, as an attacker on the way would do. Look at the decrypted one", type: simulated_state, condition: modes.flip.cbc}
+  - {id: flipctr, title: "Do the same in CTR. How many bytes are wrong after decryption?", type: answer_submitted, prompt: Number, accept: ["1", one]}
+  - {id: pay, title: "`payment.ctr` says PAY 0100 EUR. Make it 9100, without the key. `./bank.sh` shows what the bank reads", detail: "The digit is byte 4, counted from 0. To turn a 0 into a 9, the byte must be combined with `0x09` by XOR.", type: simulated_state, condition: "openLike(/home/learner/modes/payment.ctr aes-128-ctr 8f1d6c40a2b97e530c4e21d7fa3b6895 0f1e2d3c4b5a69788796a5b4c3d2e1f0, /^PAY 9100 EUR TO TIDEWATER/)"}
+  - {id: gcm, title: "Try the same attack in the Mode Viewer against GCM", type: simulated_state, condition: modes.flip.gcm}
+  - {id: gpg, title: "Lock `contract.txt` with `gpg -c`. gpg adds a check against changes by itself", type: simulated_state, condition: "made(/home/learner/modes/contract.txt.gpg, kind, gpg) || made(/home/learner/modes/contract.txt.asc, kind, gpg)"}
+  - {id: broken, title: "Change one byte in the middle of `contract.txt.gpg`, and try to open it", type: simulated_state, condition: "gpg.fail == mdc"}
+  - {id: conf, title: "Repair `shipsync.conf`: choose a mode that hides patterns **and** notices changes", type: simulated_state, condition: "has(/home/learner/modes/shipsync.conf, /^cipher *= *(aes-(128|256)-gcm|chacha20-poly1305) *$/im) && has(/home/learner/modes/shipsync.conf, /^keyfile/m)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why can you see the ship in ECB?", options: ["AES is too weak", "The key is too short", "Equal blocks of the picture become equal blocks again", "The picture is too small"], correct: 2, explanation: "AES did its work on every block. But the pattern of equal blocks is the picture."}
+  - {id: q2, prompt: "What is an IV?", options: ["A random start value. It is not secret, but it must be new for each message", "A second secret key", "The size of a block", "A checksum"], correct: 0, explanation: "It makes the same message look different each time. For CBC it must also be impossible to predict."}
+  - {id: q3, prompt: "A message is encrypted in CTR mode. What can an attacker without the key do?", options: ["Nothing", "Read it", "Find the key", "Change chosen bits, and nobody notices"], correct: 3, explanation: "Encryption hides. It does not protect against changes. For that you need a tag."}
+  - {id: q4, prompt: "What does GCM add to CTR?", options: ["A longer key", "A tag over the whole message, so that every change is noticed", "Compression", "More rounds"], correct: 1, explanation: "This is authenticated encryption, AEAD: secrecy and protection against changes in one step."}
+  - {id: q5, prompt: "What must never happen with GCM?", options: ["Using the same nonce twice with the same key", "Encrypting pictures", "Sending the nonce openly", "Using a 128-bit key"], correct: 0, explanation: "With a repeated nonce, GCM loses both the secrecy and the tag. Many libraries choose the nonce for you. Let them."}
