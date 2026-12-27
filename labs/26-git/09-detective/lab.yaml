@@ -1,0 +1,68 @@
+schema_version: 1
+id: 09-detective
+title: Detective work
+summary: A gate opens for the wrong ships since some day in autumn. Forty-eight commits, one of them is guilty. Find it by halving, by searching and by asking the lines.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [git, bisect, pickaxe, blame, forensics]
+objectives: [Find the commit that brought a bug with bisect, Let a script do the search, Search content and messages of the whole history, Tell author and committer apart, Write down evidence]
+standards: {mitre_attack: [T1213.003, T1070], nist: [SP 800-86, SP 800-218], cwe: [CWE-697]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [git]
+  world: {host: dev01, ip: 10.20.4.31}
+  start: /home/learner/gate
+  apps: [terminal, gitgraph, report, editor, files, guide]
+  open: [gitgraph, terminal]
+  banner: false
+  notify: {title: "From: Mira Okafor", body: "The gate to the inner harbour lets ships through that are too deep. In September, version 1.0 was tested and correct. Nobody knows which change broke it. Please find the commit, and tell me how it could happen.", icon: report}
+  git:
+    repos:
+      - path: /home/learner/gate
+        steps:
+          - {c: "Add the gate rule", by: priya, days: 80, f: {gate.sh: {mode: "100755", data: "#!/usr/bin/env bash\n# gate.sh DEPTH: may a ship with this draught (in cm) pass the gate?\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\n. ./limits.conf\nif [ \"$1\" -le \"$MAX_DEPTH\" ]; then echo open; else echo closed; fi\n"}, limits.conf: "# all values in cm\nMAX_DEPTH=820\nMAX_WIDTH=3200\n", notes.md: "# Notes\n"}}
+          - {c: "Explain the units", by: priya, days: 79, f: {README.md: "# Gate\n\n`./gate.sh 790` prints open or closed. All values are in centimetres.\n"}}
+          - {t: v1.0, msg: "Tested at the gate by Mira", by: mira}
+          - {gen: 17, file: notes.md, days: [76, 58], by: [marcus, lena, priya], msgs: ["Add the log of the shift, day #", "Write down the visit of the diver", "Correct a date in the notes", "Add the phone call of the pilot, number #"], line: "- entry #"}
+          - {c: "Add a check for the width", by: marcus, days: 57, a: {limits.conf: "MAX_LENGTH=18000\n"}}
+          - {gen: 8, file: notes.md, days: [55, 47], by: [lena, priya], msgs: ["Add the log of the evening shift, day #", "Note the repair of pump #"], line: "- evening #"}
+          - {c: "Tidy up the configuration", by: marcus, co: ops, days: 45.5, f: {limits.conf: "# limits of the inner harbour\nMAX_DEPTH=8200\nMAX_LENGTH=18000\nMAX_WIDTH=3200\n"}}
+          - {gen: 12, file: notes.md, days: [44, 24], by: [marcus, priya, lena], msgs: ["Add the log of the night shift, day #", "Note the storm, part #"], line: "- night #"}
+          - {c: "Send the state of the gate to the board", by: lena, days: 22, a: {gate.sh: "# key for the board: tp_test_9f3c\n"}, f: {send.sh: "#!/usr/bin/env bash\n# sends the state to the display in the hall\ncurl -s -H \"X-Key: $BOARD_KEY\" http://10.20.4.21/gate -d \"$(./gate.sh \"$1\")\"\n"}}
+          - {c: "Take the key out of the script", by: lena, days: 21.9, r: {gate.sh: ["# key for the board: tp_test_9f3c\n", ""]}}
+          - {gen: 6, file: notes.md, days: [19, 2], by: [priya, marcus], msgs: ["Add the log of the shift, week #"], line: "- week #"}
+    config: {user.name: Learner, user.email: learner@harbourline.lab, init.defaultBranch: main}
+  files:
+    - {path: /home/learner/ships.txt, age: 1, content: "Draught of our ships in cm, measured by the pilot\n\nKestrel      610\nAlbatross    790\nCormorant    905   (too deep for the inner harbour)\nHeron        810\n"}
+report:
+  title: What went wrong at the gate?
+  intro: Fill in what you have found. Every answer can be proved with a Git command.
+  fields:
+    - {label: The subject of the guilty commit, accept: ["Tidy up the configuration"], wrong: "Bisect names the first bad commit. Take its subject."}
+    - {label: Which value was changed by mistake?, options: [MAX_DEPTH, MAX_WIDTH, MAX_LENGTH], accept: [MAX_DEPTH], wrong: "Look at git show for that commit, also at the lines with a minus."}
+    - {label: Its value before, accept: ["820", "820 cm", "8.20 m"], wrong: "The line with the minus shows it."}
+    - {label: What probably happened?, options: [Somebody attacked the gate, A slip of the finger or a mix-up of cm and mm, The disk was broken], accept: [A slip of the finger or a mix-up of cm and mm], wrong: "820 cm are 8200 mm. The rest of the commit is harmless."}
+    - {label: What would have stopped it?, options: [A longer password, "A test that runs for every change, and a review", Fewer commits], accept: ["A test that runs for every change, and a review"], wrong: "Think of lab 7."}
+  success: Mira can repair the gate with one revert, and she adds your test script to the checks.
+checks:
+  - {id: bug, title: "Run `./gate.sh` with the draught of Cormorant, from `~/ships.txt`. What does it print? It should say closed", type: answer_submitted, prompt: One word, accept: [open], verify: "./gate.sh 905"}
+  - {id: good, title: "Check that version `v1.0` was right: go there and run the same test", type: simulated_state, condition: "said(/gate\\.sh 905/, /closed/)"}
+  - {id: num, title: "How many commits are between `v1.0` and `main`?", type: answer_submitted, prompt: Number, accept: ["47"], verify: "git rev-list --count v1.0..main"}
+  - {id: start, title: "Start a bisect: `main` is bad, `v1.0` is good", type: simulated_state, condition: "exists(/home/learner/gate/.git/BISECT_START) && ref(/home/learner/gate, refs/bisect/bad)"}
+  - {id: hunt, title: "Test each version that Git offers, and say good or bad, until it names the first bad commit", type: simulated_state, condition: "git-bisect-found"}
+  - {id: reset, title: "Finish the bisect, so that you are back on `main`", type: simulated_state, condition: "git-bisect-found && notbusy(/home/learner/gate) && onbranch(/home/learner/gate, main)"}
+  - {id: script, title: "Now the lazy way. Write a script `~/test-gate.sh` that ends with exit code 0 when 905 is closed, and with 1 when it is open", type: simulated_state, condition: "exists(/home/learner/test-gate.sh) && has(/home/learner/test-gate.sh, /905/)"}
+  - {id: auto, title: "Let Git run the whole search with your script", type: simulated_state, condition: "git-bisect == run && typed(/git bisect run/)"}
+  - {id: who, title: "The guilty commit has an author, and another person has put it into the history. Who is the committer?", detail: "`git show --format=fuller`", type: answer_submitted, prompt: Name, accept: [Harbourline Ops, ops], verify: "git log --grep='Tidy up' --format=%cn"}
+  - {id: pick, title: "Find the same commit without a test: which commit changed the number of times that `MAX_DEPTH=820` followed by a line end appears? Search for the change of this line", detail: "`git log -G` takes a pattern.", type: simulated_state, condition: "said(/^git log .*-[GS]/, /Tidy up the configuration/)"}
+  - {id: key, title: "In the last weeks, a key stood in one of the scripts for some hours. Which word starts it, up to the second underscore?", type: answer_submitted, prompt: "xx_xxxx", accept: [tp_test, tp_test_], verify: "git log -p -S X_NONE; git log -p -i -G 'key for' | grep -o 'tp_test' | head -1"}
+  - {id: rep, title: "Fill in the report", type: simulated_state, condition: "report == accepted"}
+flags: []
+quiz:
+  - {id: q1, prompt: "There are 1,000 commits between good and bad. How many tests does bisect need, roughly?", options: ["1,000", "500", "10", "100"], correct: 2, explanation: "Each test halves the rest: 1000, 500, 250 and so on. After 10 steps, one commit is left."}
+  - {id: q2, prompt: "In a script for `git bisect run`, what does exit code 125 mean?", options: [Very bad, "This version cannot be tested, skip it", Good, Stop the search], correct: 1, explanation: "For example because it does not compile. 0 is good, 1 to 124 and 126 to 127 mean bad, and 128 or more stops everything."}
+  - {id: q3, prompt: "Author and committer of a commit are different. Is that suspicious?", options: ["Yes, always", "No. It happens with rebase, cherry-pick, patches and merges on websites", "Yes, it proves an attack", It is impossible], correct: 1, explanation: "It tells you that somebody else applied the change. Ask that person too. Remember that both names can be typed freely."}
+  - {id: q4, prompt: "You are a witness in an investigation. What do you do first with the repository?", options: [Run git gc to tidy it, "Make a complete copy, for example with `git clone --mirror`, and work in another copy", Rebase it, Delete old branches], correct: 1, explanation: "Lost commits and the reflog are evidence. Commands that tidy up can destroy them. The reflog is only in the original folder, so copy the folder too."}
+  - {id: q5, prompt: "`git blame` shows a commit called Reformat all files on every line. What helps?", options: ["Give up", "Look before that commit: `git blame that-commit~1 -- file`, or tell Git to ignore it with --ignore-rev", Ask the server, Delete the commit], correct: 1, explanation: "One big formatting commit hides the real authors. Projects keep a list of such commits, so that blame can skip them."}
