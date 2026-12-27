@@ -1,7 +1,7 @@
 schema_version: 1
 id: 13-quic
 title: "QUIC: why UDP is back"
-summary: The new booking server stands on another continent, and every round trip hurts. Try the transport that half of the web uses today, read its packets, and open the firewall for it.
+summary: The new booking server stands on another continent, and every round trip hurts. Try the transport that every large browser speaks today, read its packets, and open the firewall for it.
 track: core
 difficulty: advanced
 estimated_minutes: 55
