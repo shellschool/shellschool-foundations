@@ -38,7 +38,51 @@
 //   notes set by the windows: tide.url, tide.status, tide.error, tide.cert, tide.alert, tide.lock, tide.saved, tide.source, tide.devtools, dev.request, dev.tab, dev.panel, dev.storage, dev.header, dev.line, dev.nocache,
 //   console.log, console.ran, csp.blocked, cors.blocked, clock.skip, bench.status, bench.sent, bench.compared, bench.part, sluice.forward, sluice.drop, sluice.edited, repeater.status, repeater.sent, lens.*, race.*
 //
-// More about the design, and how modules 15, 16, 17 and 22 should use it: NOTES.md
+//
+// ---------- For later modules ----------
+// (15 cookies, sessions and tokens; 16 HTML, JavaScript and DevTools; 17 web architecture; 21 authentication; 22 OWASP Top 10)
+// You do not have to change this kit. Make a small kit of your own that adds sites, and name both in lab.yaml: "kits: [web, bank]".
+//
+// 1. A SITE is a function (options, net) that returns a definition. All its keys are described at the top of server.js. Register it when your kit is loaded:
+//      import { SITES } from '../web/sites/index.js'; import { html, raw } from '../web/server.js'; import { doc, head, CSS } from '../web/sites/look.js';
+//      SITES.bank = (o) => ({ name: 'bank', title: 'Harbour Bank', hosts: ['bank.harbourline.lab'], ip: '10.20.4.70', tls: true, cookie: 'bank_sid', log: o.log,
+//        db: { users: { mira: { pass: 'x', role: 'customer' } }, notes: [] },                  free data. In lab.yaml: store(bank, notes.length >= 1), store(bank, users.mira.role == admin)
+//        files: { '/style.css': { body: CSS, cache: 'public, max-age=3600' } }, routes: [ ... ] });
+//      lab.yaml:  web: { sites: [bank, {use: bank, broken: true}] }                              the second form passes options to the function
+//    A site that needs no program can stand in lab.yaml itself: {host: a.harbourline.lab, ip: 10.20.4.71, tls: true, routes: [{path: /, method: GET, status: 200, headers: {X-A: 1}, body: "<h1>Hi</h1>"}]}
+//
+// 2. A PAGE is made with the template html`...`, which encodes every value. raw(text) does not, so raw() is how you build a page with XSS on purpose (see "oldSearch" in sites/shop.js).
+//      ['GET /hello/:name', (q, r) => r.html(doc({ title: 'Hello', header: head('Bank', [['Start', '/']]), head: html`<link rel="stylesheet" href="/style.css">`, body: html`<h1>Hello ${q.params.name}</h1>` }))]
+//    Scripts and style sheets of a page really run, in a locked frame without any way out (frame.js). fetch, forms, cookies, localStorage, history, events and alert work. The panels Elements, Console and Storage show and change them.
+//
+// 3. A HANDLER gets q (the request) and r (the answer). Paths may hold :name and *, methods may be joined: 'GET|POST /x', 'ANY /x'.
+//      q: method, path, params, query.get('a'), h('header'), cookies.name, form(), json(), parts(), auth (Basic or Bearer), session, ip, site.db, ctx.now, ctx.tls
+//      r: status(201), set(name, value), add(name, value), html(), text(), json(), redirect('/x', 303), cookie(name, value, 'Path=/; HttpOnly'), error(403, text), delay(ms), chunked(), hang()
+//      ['POST /notes', (q, r) => { const f = q.form() ?? {}; if (!f.text) return r.error(422, 'A text is needed'); q.site.db.notes.push(f.text); r.redirect('/notes', 303); }]
+//    before(q, r) and after(q, r) of a site run for every request. HEAD, OPTIONS, 304, ranges, 404, 405 and 501 are done for you. errorPage(code, q, text) gives your own error page.
+//
+// 4. USERS AND SESSIONS: r.start({ user }) makes a session and sends its cookie (name: "cookie" of the site, attributes: second argument). Later q.session.user is there. End it with q.site.sessions.delete(q.session.id).
+//      ['POST /login', (q, r) => { const f = q.form() ?? {}, u = q.site.db.users[f.user]; if (!u || u.pass !== f.password) return r.error(401, 'No'); r.start({ user: f.user }, 'Path=/; HttpOnly; Secure; SameSite=Lax'); r.redirect('/', 303); }]
+//      ['GET /admin', (q, r) => (q.session?.user === 'priya' ? r.html('...') : r.error(q.session ? 403 : 401))]
+//    The cookie jar of the browser follows RFC 6265bis: Domain, Path, Secure, HttpOnly, SameSite, prefixes, expiry. DevTools, Storage shows why a cookie was refused, and lets the learner change and delete cookies. Tokens: see "who" and "need" in api(), sites/echo.js.
+//    jar(bank_sid) and jar(role, admin) are true for the cookies of the browser. A cookie that was changed by hand sets the note dev.cookie == name.
+//
+// 5. THE PROXY (Sluice) needs no preparation: put sluice into "apps". "proxy: true" connects the browser from the start. Example of a task: change a hidden field:
+//      condition: "rawLike(/ \\/book [\\s\\S]*\\bprice=1(&|$)[\\s\\S]*=>\\nHTTP\\/\\S+ 200/m)"      any way counts, proxy, repeater or curl. Only through the proxy: "sluice.edited ~ /\\/book/"
+//    Rows of the history, the repeater, "hold answers too" and "copy as curl" work with every site.
+//
+// 6. SERVERS IN A ROW: gateway({ name, hosts, ip, tls, cache: true, pool: [{ host, port }], ... }) from server.js is a load balancer, a reverse proxy or a CDN. It adds X-Forwarded-For, Via and X-Request-Id, answers 502 and 504, and keeps copies. Example: "edge" in sites/index.js.
+//      SITES.front = () => gateway({ name: 'front', hosts: ['www2.harbourline.lab'], ip: '10.20.4.80', tls: true, id: 'lb01', showBackend: true, pool: [{ host: 'app1.harbourline.lab', port: 80 }, { host: 'app2.harbourline.lab', port: 80 }] });
+//    Empty its cache with the method PURGE. "down: true" switches a site off, so that you can show what the others do.
+//    REAL nginx SETTINGS: {use: shop, nginx: "server { ... }"} with "world: {admin: true, host: web01, ip: <address of the site>}". The learner edits /etc/nginx/sites-available/shop. What is understood stands at the top of nginx.js.
+//
+// 7. CONDITIONS: prefer the result, not the way. store() for the data of the server, sentLike() and rawLike() for requests, sinceLike(task, /re/) for "try again after the repair", and "after: task" of the platform.
+//      A repair with proof:   - {id: fix, condition: "has(/etc/nginx/sites-available/shop, /server_tokens\\s+off/)"}      - {id: proof, condition: "sinceLike(fix, /\\/orders\\/7007 403/)"}
+//    In a regular expression, rawLike sees "request, empty line, body", then a line "=>", then the answer. HTTP/2 answers have small letters in the names of the headers, so write /.../i.
+//
+// 8. OTHER USEFUL OPTIONS: ptr, ca, cached, trust, preload (above). net.agent.fetch({ url, method, body, headers, dest: 'document' }) is the browser without a window, for tests in node: see WITHOUT in tests/by-hand/14-http.mjs.
+//    The helpers go, dev, row, inPage, menu, reload, line and bench in that file drive the windows in the browser test. Import them.
+//    Not simulated: WebSockets, HTTP/2 frames on the wire (only as a table), service workers, iframes with srcdoc, more than one learner. A page cannot load anything from outside the lab.
 import { WebNet, adoptOld } from './net.js'; import { CAS, makeCert, pem } from './tls.js'; import { commands } from './commands.js'; import { Agent } from './agent.js'; import tide from './apps/tide.js'; import bench from './apps/bench.js'; import sluice from './apps/sluice.js'; import lens from './apps/lens.js'; import race from './apps/race.js'; import css from './css.js'; import man from './manual.js'; import { shown, parseURL, Fields, fromB, toB, httpDate, siteOf } from './http.js';
 export const apps = { tide, bench, sluice, lens, race }; export { commands, css, man };
 export function setup(m, d) {

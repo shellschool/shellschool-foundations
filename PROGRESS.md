@@ -1,14 +1,14 @@
 # Module 14, HTTP in depth: progress
 
-## Done before this session
-- src/kits/web: http.js, server.js, net.js, store.js, tls.js, csp.js, agent.js, commands.js (curl, wget, nc, openssl), page.js/frame.js/rewrite.js, windows tide + devtools, bench, sluice, lens, race; sites shop, echo, api, www
-
-## Plan: 16 labs in labs/14-http
-01-opening-a-page 02-urls 03-the-request 04-methods 05-responses 06-headers 07-bodies 08-caching 09-redirects 10-transfer 11-versions 12-https 13-security-headers 14-curl 15-the-proxy 16-the-quiet-robot (logs + case file)
+## Done
+- 16 labs in labs/14-http, each with lesson, guide, 3 rabbit holes, quiz, played at desktop size
+- src/kits/web: complete for these labs. The top of index.js has the documentation, with a section "For later modules"
+- tests/mods/14-http.test.mjs (node), tests/mods/14-http-reference.mjs (comparison with the real curl, wget, nc, openssl), tests/by-hand/14-http.mjs (steps in windows)
 
 ## Next
-1. Kit: column resize, sort, keyboard, copy as curl; nginx settings file for a site; more sites
-2. tests/mods/14-http.test.mjs, tests/by-hand/14-http.mjs
-3. Labs one by one, then all four sizes
+1. The whole module at desktop, laptop, tablet, phone. Look at the pictures, repair
+2. Final report
 
-## Never commit docs/ (the build writes it): git checkout -- docs
+## Decisions
+- Fixes on servers (labs 6, 8, 9, 13, 16) are made in a real nginx file on the learner's machine, read again at "systemctl reload nginx"
+- Never commit docs/
