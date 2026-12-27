@@ -5,12 +5,12 @@
   clue: "Ask `whois` who owns one of the attacking addresses."
   when: "tried(/\\bwhois\\s+(203\\.0\\.113|198\\.51\\.100|192\\.0\\.2)\\./)"
   link: ["RFC 5737", "https://www.rfc-editor.org/rfc/rfc5737"]
-- id: l08-fail2ban
-  title: "The script that bans"
-  story: "Your script finds the guessers. fail2ban, which Cyril Jaquier started in 2004, does the next step on its own: it reads the same auth.log, counts failures per address, and adds a firewall rule that blocks an address for a while after a few failures."
-  clue: "Ask apt about the package that blocks guessers by itself."
-  when: "tried(/fail2ban/)"
-  link: ["fail2ban", "https://github.com/fail2ban/fail2ban"]
+- id: l08-cowrie
+  title: "A fake server that takes notes"
+  story: "Cowrie is a honeypot: it pretends to be an SSH server, lets guessers in after a few tries, and records every command they type in a fake shell. Researchers use the logs to see which passwords bots try first and what they do once inside. The answer is usually: download a miner."
+  clue: "Type the name of the honeypot that pretends to be an SSH server."
+  when: "tried(/\\bcowrie\\b/i)"
+  link: ["Cowrie", "https://github.com/cowrie/cowrie"]
 - id: l08-lastb
   title: "Last, but bad"
   story: "Linux keeps a second record of failed logins, in the binary file /var/log/btmp. The command lastb reads it. Its name means last bad: it is the twin of last, which lists the logins that worked from /var/log/wtmp."

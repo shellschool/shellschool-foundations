@@ -1,10 +1,10 @@
 # Rabbit holes of this lab. They open here and nowhere else.
-- id: l06-shellshock
-  title: "The function that ran on its own"
-  story: "bash can hand functions to child shells with export -f, through an environment variable that starts with (). In 2014 Stephane Chazelas found that bash also ran any command written after such a function. Shellshock let attackers run commands on web servers through a simple HTTP header."
-  clue: "Hand a function to a child shell with `export -f`."
-  when: "tried(/\\bexport\\s+-f\\b|\\bdeclare\\s+-\\w*x\\w*f|\\(\\)\\s*\\{\\s*:;\\s*\\}\\s*;/)"
-  link: ["Shellshock", "https://en.wikipedia.org/wiki/Shellshock_(software_bug)"]
+- id: l06-bash-func
+  title: "A variable with a strange surname"
+  story: "export -f hands a function to child shells inside an environment variable. Since the Shellshock fix of 2014, that variable is called BASH_FUNC_name%%, a name that no ordinary variable can have, so a web request can no longer smuggle a function in."
+  clue: "Export a function with `export -f`, then look for it in `env`."
+  when: "tried(/\\bexport\\s+-f\\b/)"
+  link: ["How exported functions are stored", "https://unix.stackexchange.com/questions/233091/bash-functions-in-shell-variables"]
 - id: l06-korn
   title: "A keyword from New Jersey"
   story: "The word function in front of a name comes from the Korn shell, which David Korn wrote at Bell Labs in New Jersey in 1983. POSIX only took over name() { }, so dash, which is /bin/sh on Ubuntu and Debian, does not know the word function at all."
