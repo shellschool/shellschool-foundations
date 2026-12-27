@@ -1,0 +1,40 @@
+schema_version: 1
+id: 05-aggregates
+title: Counting, sums and groups
+summary: Turn thousands of rows into a few numbers. Count, add up and average, for the whole table and for each group, and learn where such numbers quietly lie.
+track: core
+difficulty: intermediate
+estimated_minutes: 40
+tags: [sql, group-by, having, aggregate]
+objectives: [Use count and sum and avg and min and max, Group rows, Filter groups with HAVING, Count things that are missing, Check whether a number can be right]
+standards: {nist: [SP 800-92], cwe: []}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sql]
+  world: {host: db01, ip: 10.20.4.30}
+  apps: [terminal, tablewright, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Report for the bank, today", body: "From Lena: how much money is still open, who are our best customers, and what happened month by month? The invoices are in harbour too.", icon: report}
+  sql: {db: harbour, sets: [core, invoices]}
+checks:
+  - {id: basic, title: "Show the lowest and the highest `price` of all shipments in one row", type: simulated_state, condition: "result(SELECT min(price), max(price) FROM shipments)"}
+  - {id: sum, title: "How many kilograms were `delivered` in total?", type: answer_submitted, prompt: Kilograms, accept: ["837200", "837,200", "837.200", "837 200"], verify: "psql -At harbour -c \"SELECT sum(weight_kg) FROM shipments WHERE status = 'delivered'\""}
+  - {id: avg, title: "Show the average price of a shipment, rounded to 2 places", type: simulated_state, condition: "result(SELECT round(avg(price), 2) FROM shipments)"}
+  - {id: grp, title: "Show each `status` with its number of shipments", type: simulated_state, condition: "result(SELECT status, count(*) FROM shipments GROUP BY status)"}
+  - {id: err, title: "Run `SELECT cargo, origin, count(*) FROM shipments GROUP BY cargo;`. Which column does the server complain about?", type: answer_submitted, prompt: Column, accept: [origin, shipments.origin], verify: "psql harbour -c 'SELECT cargo, origin, count(*) FROM shipments GROUP BY cargo' 2>&1 | grep -o 'shipments.origin'"}
+  - {id: best, title: "Show the 5 customers with the highest total `price`: name and total, the best first", type: simulated_state, condition: "result(SELECT c.name, sum(s.price) FROM shipments s JOIN customers c ON c.id = s.customer_id GROUP BY c.id, c.name ORDER BY sum(s.price) DESC LIMIT 5)"}
+  - {id: month, title: "Show how many shipments were booked in each month of 2026", type: simulated_state, condition: "result(SELECT to_char(booked_on, 'YYYY-MM'), count(*) FROM shipments GROUP BY 1) || result(SELECT date_trunc('month', booked_on), count(*) FROM shipments GROUP BY 1) || result(SELECT date_trunc('month', booked_on)::date, count(*) FROM shipments GROUP BY 1) || result(SELECT extract(month FROM booked_on), count(*) FROM shipments GROUP BY 1) || result(SELECT to_char(booked_on, 'MM'), count(*) FROM shipments GROUP BY 1)"}
+  - {id: having, title: "Show the kinds of `cargo` with more than 12 shipments, and their number", type: simulated_state, condition: "result(SELECT cargo, count(*) FROM shipments GROUP BY cargo HAVING count(*) > 12)"}
+  - {id: both, title: "Only shipments heavier than 5000 kg: which `origin` has 10 or more of them? Show the origin and the number", type: simulated_state, condition: "result(SELECT origin, count(*) FROM shipments WHERE weight_kg > 5000 GROUP BY origin HAVING count(*) >= 10)"}
+  - {id: cols, title: "Compare `count(*)` with `count(ship_id)` in `shipments`, then count the **different** ships. How many are in use?", type: answer_submitted, prompt: Number, accept: ["8", eight], verify: "psql -At harbour -c 'SELECT count(DISTINCT ship_id) FROM shipments'"}
+  - {id: zero, title: "Show every customer with the number of shipments, and a true 0 for those who never sent anything", type: simulated_state, condition: "result(SELECT c.name, count(s.id) FROM customers c LEFT JOIN shipments s ON s.customer_id = c.id GROUP BY c.id, c.name)"}
+  - {id: open, title: "For the bank: how much money is in invoices that are not paid and were due before 18 November 2026?", type: answer_submitted, prompt: Amount, accept: ["9744.30", "9744.3", "9,744.30", "9744,30"], verify: "psql -At harbour -c \"SELECT sum(amount) FROM invoices WHERE paid_on IS NULL AND due_on < '2026-11-18'\""}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the difference between WHERE and HAVING?", options: ["None", "WHERE filters rows before they are grouped, HAVING filters the finished groups", "HAVING is only for texts", "WHERE is slower"], correct: 1, explanation: "`count(*)` does not exist yet when WHERE runs. That is why a condition on it must stand in HAVING."}
+  - {id: q2, prompt: "A column has the values 10, NULL and 20. What is its `avg`?", options: ["10", "15", "NULL"], correct: 1, explanation: "Aggregates leave NULL out. The average is 30 divided by 2, not by 3. If a missing value should count as zero, say so with `coalesce(x, 0)`."}
+  - {id: q3, prompt: "Which columns may stand next to `count(*)` in the SELECT list?", options: ["Any column", "Only columns that stand in GROUP BY, or inside another aggregate", "Only the primary key"], correct: 1, explanation: "One group can have many different values in any other column, and the server cannot know which one you want to see."}
+  - {id: q4, prompt: "You count failed logins per account in one hour. What do you add to see only possible password guessing?", options: ["`WHERE count(*) > 20`", "`HAVING count(*) > 20`", "`LIMIT 20`"], correct: 1, explanation: "Group by account, then keep the groups that are too big. Many alarm rules in security tools work exactly like that."}
+  - {id: q5, prompt: "After a LEFT JOIN, a customer without shipments shows `count(*)` = 1. Why?", options: ["A bug", "The customer has one hidden shipment", "The row of the customer is there, with NULL on the right side, and count(*) counts rows"], correct: 2, explanation: "`count(s.id)` counts only rows where the shipment exists, and gives the true 0."}
