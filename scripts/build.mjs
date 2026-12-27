@@ -28,7 +28,7 @@ export function guide(src, lab, dir, lesson) {
 // rabbits.yaml: the detours of one lab, or of a whole module. Nothing may be used twice, anywhere.
 const once = { id: new Map(), title: new Map(), story: new Map(), clue: new Map(), when: new Map(), link: new Map() };
 export function rabbits(file, where, least) {
-  const e = (m) => errs.push(`${where}/rabbits.yaml: ${m}`); if (!existsSync(file)) { e('is missing'); return []; } let L; try { L = yaml.load(readFileSync(file, 'utf8')) ?? []; } catch (x) { e(x.message); return []; } if (L.length < least) e(`needs at least ${least}`);
+  const e = (m) => errs.push(`${where}/rabbits.yaml: ${m}`); if (!existsSync(file)) return []; let L; try { L = yaml.load(readFileSync(file, 'utf8')) ?? []; } catch (x) { e(x.message); return []; } if (L.length < least) e(`needs at least ${least}`);
   for (const r of L) { for (const k of ['id', 'title', 'story', 'clue']) if (!r[k]) e(`${r.id ?? '?'} has no ${k}`); if (!r.when === !r.raised) e(`${r.id}: needs either "when" or "raised"`); if (/\u2014/.test(JSON.stringify(r))) e(`${r.id}: uses an em dash`); if (r.link && !/^https:\/\//.test(r.link[1])) e(`${r.id}: link must be https`); if (String(r.story).length > 330) e(`${r.id}: story is too long (${r.story.length})`);
     for (const [k, v] of Object.entries({ ...r, link: r.link?.[1] })) { if (!once[k] || v == null) continue; const n = String(v).trim().toLowerCase(); if (once[k].has(n)) e(`${r.id}: ${k} is already used in ${once[k].get(n)}`); once[k].set(n, where); } r.clueHtml = inline(r.clue); if (!dev) delete r.try; }
   return L;
