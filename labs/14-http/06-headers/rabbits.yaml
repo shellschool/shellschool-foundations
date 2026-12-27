@@ -1,0 +1,25 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+
+- id: misspelled
+  title: "The most repeated spelling mistake"
+  story: "The header Referer is missing an r. In 1995 Phillip Hallam-Baker wrote about it to the people who made HTTP. The spelling checker knew neither version, he said, so he proposed to blame France. The mistake stayed. Today it is sent billions of times a day, and nobody can correct it."
+  clue: "Try to correct the world: send the header with the right spelling, `Referrer`."
+  when: "rawLike(/\\nreferrer: ?\\S/i)"
+  try: ["curl -H 'Referrer: https://port.harbourline.lab/' https://echo.harbourline.lab/headers"]
+  link: ["Why Referer?", "https://www.jefftk.com/p/why-referer"]
+
+- id: clacks
+  title: "A name that keeps travelling"
+  story: "In the Discworld novels, messages travel through towers called clacks. The name of a dead operator is sent up and down the line, so that he is not forgotten. When the author Terry Pratchett died in 2015, thousands of sites began to send a header with his name. Many still do."
+  clue: "Send the header `X-Clacks-Overhead: GNU Terry Pratchett`. It means: pass it on, do not log it, turn it around at the end."
+  when: "rawLike(/x-clacks-overhead: ?GNU \\S/i)"
+  try: ["curl -H 'X-Clacks-Overhead: GNU Terry Pratchett' https://echo.harbourline.lab/headers"]
+  link: ["GNU Terry Pratchett", "https://wiki.lspace.org/GNU_Terry_Pratchett"]
+
+- id: dnt
+  title: "Please do not follow me"
+  story: "From 2011 on, browsers could say DNT: 1, do not track me. No law forced the sites to listen, and almost none did. Worse: because few people switched it on, the wish itself made them easier to recognise. Safari removed it in 2019, Firefox in 2025."
+  clue: "Send the most ignored wish of the web: `DNT: 1`."
+  when: "rawLike(/\\ndnt: ?1/i)"
+  try: ["curl -H 'DNT: 1' https://echo.harbourline.lab/headers"]
+  link: ["The header DNT, MDN", "https://developer.mozilla.org/docs/Web/HTTP/Headers/DNT"]
