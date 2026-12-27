@@ -6,9 +6,25 @@ export class SyntaxErr extends Error {}
 export class Interrupt extends Error {}
 class ExitSig { constructor(code) { this.code = code; } }
 class LoopSig { constructor(kind) { this.kind = kind; } }
+// An indexed or associative array. Values are never changed in place, so a copy of the variables (a subshell) keeps its own.
+export class Arr {
+  constructor(assoc = false, m = new Map()) { this.assoc = assoc; this.m = m; }
+  static of(vals) { return new Arr(false, new Map(vals.map((v, i) => [String(i), String(v)]))); }
+  keys() { const k = [...this.m.keys()]; return this.assoc ? k : k.sort((a, b) => a - b); }
+  vals() { return this.keys().map((k) => this.m.get(k)); }
+  get(k) { return this.m.get(String(k)); }
+  with(k, v) { const m = new Map(this.m); m.set(String(k), String(v)); return new Arr(this.assoc, m); }
+  without(k) { const m = new Map(this.m); m.delete(String(k)); return new Arr(this.assoc, m); }
+  next() { return this.m.size ? Math.max(...[...this.m.keys()].map(Number)) + 1 : 0; }
+  toString() { return this.m.get('0') ?? (this.assoc ? '' : ''); }
+}
 
-const OPS = ['&&', '||', '&>>', '&>', '2>&1', '1>&2', '>&2', '2>>', '2>', '1>>', '1>', '<<<', '<<', '>>', '>|', ';;', '|', '&', ';', '(', ')', '<', '>', '\n'];
+const OPS = ['&&', '||', '&>>', '&>', '2>&1', '1>&2', '>&2', '2>>', '2>', '1>>', '1>', '<<<', '<<-', '<<', '>>', '>|', ';;', '|', '&', ';', '(', ')', '<', '>', '\n'];
 const isName = (s) => /^[A-Za-z_]\w*$/.test(s);
+// words after which a new command starts, so "((" means arithmetic and "[[" a test
+const STARTS = new Set(['do', 'then', 'else', 'elif', '{', '!', 'if', 'while', 'until', 'time']);
+const REDIR_OPS = new Set(['<', '>', '>>', '>|', '2>', '2>>', '1>', '1>>', '&>', '&>>', '<<<']);
+const ansiC = (s) => s.replace(/\\(n|t|r|a|b|e|E|v|f|\\|'|"|\?|0?[0-7]{1,3}|x[0-9a-fA-F]{1,2}|u[0-9a-fA-F]{1,4})/g, (_, k) => ({ n: '\n', t: '\t', r: '\r', a: '\x07', b: '\b', e: '\x1b', E: '\x1b', v: '\v', f: '\f', '\\': '\\', "'": "'", '"': '"', '?': '?' }[k] ?? (k[0] === 'x' ? String.fromCharCode(parseInt(k.slice(1), 16)) : k[0] === 'u' ? String.fromCharCode(parseInt(k.slice(1), 16)) : String.fromCharCode(parseInt(k, 8)))));
 
 // ---------- lexer ----------
 export function lex(src) {
@@ -32,14 +48,35 @@ export function lex(src) {
     }
     if (src[i + 1] === '(') { i += 2; items.push({ cs: readSub('(', ')'), q }); return; }
     if (src[i + 1] === '{') { i += 2; items.push({ v: readSub('{', '}'), q, br: true }); return; }
+    if (src[i + 1] === "'" && !q) { // $'...' with C escapes
+      let j = i + 2, s = ''; while (j < n && src[j] !== "'") { if (src[j] === '\\' && j + 1 < n) { s += src[j] + src[j + 1]; j += 2; } else s += src[j++]; }
+      if (j >= n) throw new Incomplete(); items.push({ e: 1 }); for (const x of ansiC(s)) items.push({ c: x, q: 1 }); i = j + 1; return;
+    }
     const m = /^\$([A-Za-z_]\w*|[0-9@*#?$!-])/.exec(src.slice(i, i + 80));
     if (m) { items.push({ v: m[1], q }); i += m[0].length; } else { items.push({ c: '$', q: 1 }); i++; }
   };
+  const atCmd = (forOk) => { const L = toks.at(-1); if (!L) return true; if (L.t === 'op') return !REDIR_OPS.has(L.v) && L.v !== '<<' && L.v !== '<<-'; if (L.t !== 'word') return false; return STARTS.has(L.raw) || (forOk && L.raw === 'for'); };
+  const skipQ = (j) => { const q = src[j]; j++; while (j < n && src[j] !== q) { if (q === '"' && src[j] === '\\') j++; j++; } return j; };
   while (i < n) {
     const c = src[i];
     if (c === ' ' || c === '\t') { i++; continue; }
     if (c === '\\' && src[i + 1] === '\n') { i += 2; continue; }
     if (c === '#') { while (i < n && src[i] !== '\n') i++; continue; }
+    if (src.startsWith('((', i) && atCmd(true)) { // (( arithmetic ))
+      let j = i + 2, d = 0, end = -1;
+      while (j < n) { const x = src[j]; if (x === "'" || x === '"') { j = skipQ(j) + 1; continue; } if (x === '(') d++; else if (x === ')') { if (d === 0) { if (src[j + 1] === ')') end = j; break; } d--; } j++; }
+      if (end >= 0) { toks.push({ t: 'arith', v: src.slice(i + 2, end), at: i, raw: src.slice(i, end + 2) }); i = end + 2; continue; }
+      if (j >= n) throw new Incomplete();
+    }
+    if (src.startsWith('[[', i) && /\s/.test(src[i + 2] ?? '') && atCmd(false)) { // [[ conditional ]]
+      let j = i + 2, end = -1;
+      while (j < n) { const x = src[j]; if (x === "'" || x === '"') { j = skipQ(j) + 1; continue; } if (x === '\\') { j += 2; continue; } if (src.startsWith(']]', j) && /\s/.test(src[j - 1]) && (j + 2 >= n || /[\s;&|)]/.test(src[j + 2]))) { end = j; break; } j++; }
+      if (end < 0) throw new Incomplete();
+      toks.push({ t: 'cond', v: src.slice(i + 2, end), at: i, raw: src.slice(i, end + 2) }); i = end + 2; continue;
+    }
+    if ((src.startsWith('<(', i) || src.startsWith('>(', i)) && (i === 0 || /\s/.test(src[i - 1]))) { // process substitution
+      const start = i; i += 2; const body = readSub('(', ')'); toks.push({ t: 'word', items: [{ ps: body, dir: src[start] }], raw: src.slice(start, i), at: start }); continue;
+    }
     const op = OPS.find((o) => src.startsWith(o, i));
     if (op) {
       i += op.length;
@@ -48,7 +85,7 @@ export function lex(src) {
           let body = ''; let closed = false;
           while (i < n) {
             let e = src.indexOf('\n', i); if (e < 0) e = n;
-            const line = src.slice(i, e); i = Math.min(n, e + 1);
+            let line = src.slice(i, e); i = Math.min(n, e + 1); if (h.strip) line = line.replace(/^\t+/, '');
             if (line === h.tag) { closed = true; break; }
             body += line + '\n';
           }
@@ -56,12 +93,12 @@ export function lex(src) {
           h.tok.body = body;
         }
       }
-      const tok = { t: 'op', v: op }; toks.push(tok);
-      if (op === '<<') {
+      const tok = { t: 'op', v: op === '<<-' ? '<<' : op, at: i - op.length }; toks.push(tok);
+      if (op === '<<' || op === '<<-') {
         while (src[i] === ' ') i++;
         const m = /^(['"]?)([A-Za-z_]\w*)\1/.exec(src.slice(i));
         if (!m) throw new SyntaxErr("syntax error near unexpected token `newline'");
-        i += m[0].length; tok.quoted = !!m[1]; heredocs.push({ tag: m[2], tok });
+        i += m[0].length; tok.quoted = !!m[1]; heredocs.push({ tag: m[2], tok, strip: op === '<<-' });
       }
       continue;
     }
@@ -91,7 +128,7 @@ export function lex(src) {
       if (ch === '`') { i++; const e = src.indexOf('`', i); if (e < 0) throw new Incomplete(); items.push({ cs: src.slice(i, e), q: 0 }); i = e + 1; continue; }
       items.push({ c: ch, q: 0 }); i++;
     }
-    toks.push({ t: 'word', items, raw: src.slice(start, i) });
+    toks.push({ t: 'word', items, raw: src.slice(start, i), at: start });
   }
   if (heredocs.length) throw new Incomplete();
   return toks;
@@ -101,15 +138,30 @@ export function lex(src) {
 const REDIR = new Set(['<', '>', '>>', '>|', '2>', '2>>', '1>', '1>>', '&>', '&>>', '2>&1', '1>&2', '>&2', '<<<', '<<']);
 const CLOSERS = new Set(['then', 'do', 'done', 'fi', 'else', 'elif', '}', 'esac']);
 
+// "name=", "name+=", "name[sub]=" at the start of a word, found in its items so that quotes and $ in the subscript work
+function assignAt(w) {
+  const m = /^([A-Za-z_]\w*)(\[|\+?=)/.exec(w.raw); if (!m) return null; const it = w.items; let i = m[1].length;
+  for (let k = 0; k < i; k++) if (it[k]?.c === undefined || it[k].q) return null;
+  let sub = null;
+  if (it[i]?.c === '[' && !it[i].q) { let d = 0, j = i; for (; j < it.length; j++) { const x = it[j]; if (x.c === '[' && !x.q) d++; else if (x.c === ']' && !x.q && --d === 0) break; } if (j >= it.length) return null; sub = it.slice(i + 1, j); i = j + 1; }
+  let add = false; if (it[i]?.c === '+' && !it[i].q) { add = true; i++; }
+  if (it[i]?.c !== '=' || it[i].q) return null;
+  return { name: m[1], sub, add, items: it.slice(i + 1) };
+}
 export function parse(src) {
   const T = lex(src); let p = 0;
   const peek = () => T[p];
   const isOp = (v) => peek()?.t === 'op' && peek().v === v;
   const kw = () => (peek()?.t === 'word' ? peek().raw : null);
-  const bad = (t) => new SyntaxErr(`syntax error near unexpected token \`${!t || t.v === '\n' ? 'newline' : t.v ?? t.raw}'`);
+  const bad = (t) => { const e = new SyntaxErr(`syntax error near unexpected token \`${!t || t.v === '\n' ? 'newline' : t.v ?? t.raw}'`); e.ln = lineAt(t?.at ?? src.length); return e; };
+  const NL = []; for (let k = src.indexOf('\n'); k >= 0; k = src.indexOf('\n', k + 1)) NL.push(k);
+  const lineAt = (at) => { let lo = 0, hi = NL.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (NL[mid] < at) lo = mid + 1; else hi = mid; } return lo + 1; };
   const need = (word) => { if (!peek()) throw new Incomplete(); if (kw() !== word) throw bad(peek()); p++; };
   const nl = () => { while (isOp('\n') || isOp(';')) p++; };
   const nlOnly = () => { while (isOp('\n')) p++; };
+  const srcOf = (at) => { const L = T[p - 1]; return L ? src.slice(at, L.at + (L.raw ?? L.v).length) : ''; };
+  const ARR = /^([A-Za-z_]\w*)(\[[^\]]*\])?(\+?)=$/;
+  const arrLit = () => { p++; const els = []; for (;;) { while (isOp('\n')) p++; if (!peek()) throw new Incomplete(); if (isOp(')')) { p++; return els; } if (peek().t !== 'word') throw bad(peek()); els.push(T[p++]); } };
 
   function list(stop) {
     const items = []; nl();
@@ -143,8 +195,24 @@ export function parse(src) {
       into.push({ op: o.v, w: T[p++] });
     }
   }
-  function command() {
+  function command() { const ln = lineAt(peek()?.at ?? 0); const n = command0(); if (n && typeof n === 'object') n.ln ??= ln; return n; }
+  function command0() {
     const k = kw(); let node;
+    if (peek()?.t === 'arith') { node = { k: 'arith', expr: T[p++].v, redirs: [] }; redirs(node.redirs); return node; }
+    if (peek()?.t === 'cond') { node = { k: 'cond', src: T[p++].v, redirs: [] }; redirs(node.redirs); return node; }
+    if (k === 'for' && T[p + 1]?.t === 'arith') { // C-style for
+      p++; const parts = T[p++].v.split(';'); if (parts.length !== 3) throw new SyntaxErr('syntax error: arithmetic expression required');
+      nl(); let body; if (kw() === '{') { p++; body = list(new Set(['}'])); p++; } else { need('do'); body = list(new Set(['done'])); p++; }
+      node = { k: 'cfor', init: parts[0], cond: parts[1], step: parts[2], body, redirs: [] }; redirs(node.redirs); return node;
+    }
+    if (k === 'function' && T[p + 1]?.t === 'word') { // function name { ... }
+      p++; const name = T[p++].raw; if (isOp('(') && T[p + 1]?.v === ')') p += 2; nlOnly(); if (!peek()) throw new Incomplete(); const at = peek().at; const body = command(); return { k: 'func', name, body, src: srcOf(at) };
+    }
+    if (k === 'select') {
+      p++; if (!peek()) throw new Incomplete(); const v = T[p++].raw; if (!isName(v)) throw new SyntaxErr(`\`${v}': not a valid identifier`);
+      nlOnly(); let words = null; if (kw() === 'in') { p++; words = []; while (peek()?.t === 'word') words.push(T[p++]); }
+      nl(); need('do'); const body = list(new Set(['done'])); p++; node = { k: 'select', v, words, body, redirs: [] }; redirs(node.redirs); return node;
+    }
     if (isOp('(')) { p++; const body = list(new Set([')'])); p++; node = { k: 'group', body, sub: true, redirs: [] }; redirs(node.redirs); return node; }
     if (k === '{') { p++; const body = list(new Set(['}'])); p++; node = { k: 'group', body, redirs: [] }; redirs(node.redirs); return node; }
     if (k === 'for') {
@@ -178,14 +246,19 @@ export function parse(src) {
     }
     if (k && CLOSERS.has(k)) throw bad(peek());
     if (peek()?.t === 'word' && T[p + 1]?.v === '(' && T[p + 2]?.v === ')' && isName(k)) {
-      p += 3; nlOnly(); if (!peek()) throw new Incomplete(); return { k: 'func', name: k, body: command() };
+      const at = T[p].at; p += 3; nlOnly(); if (!peek()) throw new Incomplete(); const body = command(); return { k: 'func', name: k, body, src: srcOf(at) };
     }
     node = { k: 'simple', assigns: [], words: [], redirs: [], line: '' };
     redirs(node.redirs);
     while (peek()?.t === 'word') {
-      const w = T[p];
-      const m = !node.words.length && /^([A-Za-z_]\w*)(\+?)=/.exec(w.raw);
-      if (m) { node.assigns.push({ name: m[1], add: !!m[2], items: w.items.slice(m[0].length) }); p++; }
+      const w = T[p]; let a;
+      if ((a = ARR.exec(w.raw)) && T[p + 1]?.t === 'op' && T[p + 1].v === '(' && !a[2]) { // name=( ... )
+        p++; const els = arrLit(); const it = { name: a[1], add: !!a[3], arr: els };
+        if (!node.words.length) node.assigns.push(it); else node.words.push({ t: 'word', raw: w.raw + '(...)', items: [], arrDecl: it });
+        redirs(node.redirs); continue;
+      }
+      const m = !node.words.length && assignAt(w);
+      if (m) { node.assigns.push(m); p++; }
       else { node.words.push(w); p++; }
       redirs(node.redirs);
     }
@@ -236,9 +309,10 @@ export function globRe(pat, whole = true) { // pat: array of {c,q}
     else if (c === '*') r += '.*';
     else if (c === '?') r += '.';
     else if (c === '[') {
-      let j = i + 1; while (j < pat.length && (pat[j].c !== ']' || j === i + 1)) j++;
+      let j = i + 1; if (pat[j]?.c === '!' || pat[j]?.c === '^') j++; if (pat[j]?.c === ']') j++;
+      while (j < pat.length && pat[j].c !== ']') { if (pat[j].c === '[' && pat[j + 1]?.c === ':') { const e = pat.findIndex((x, k) => k > j + 1 && x.c === ':' && pat[k + 1]?.c === ']'); if (e > 0) { j = e + 2; continue; } } j++; }
       if (j >= pat.length) r += '\\[';
-      else { let s = pat.slice(i + 1, j).map((x) => x.c).join(''); if (/^[!^]/.test(s)) s = '^' + s.slice(1); r += '[' + posix(s).replace(/\\/g, '\\\\') + ']'; i = j; }
+      else { let s = pat.slice(i + 1, j).map((x) => x.c).join(''); if (/^[!^]/.test(s)) s = '^' + s.slice(1); r += '[' + posix(s.replace(/\\/g, '\\\\').replace(/\^(?!$)/g, (x, k) => (k ? '\\^' : '^'))) + ']'; i = j; }
     } else r += c.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   }
   return new RegExp(whole ? `^${r}$` : r, 's');
@@ -246,26 +320,55 @@ export function globRe(pat, whole = true) { // pat: array of {c,q}
 export const globStr = (s) => globRe([...s].map((c) => ({ c, q: 0 })));
 export const posix = (s) => s.replace(/\[:(\w+):\]/g, (_, n) => ({ digit: '0-9', alpha: 'A-Za-z', alnum: 'A-Za-z0-9', upper: 'A-Z', lower: 'a-z', space: '\\s', punct: '!-\\/:-@\\[-`{-~', xdigit: '0-9A-Fa-f', blank: ' \\t' }[n] ?? ''));
 
+const aerr = (m) => { const e = new SyntaxErr(m); e.arith = true; return e; };
 export function arith(src, get, set) {
-  const T = src.match(/\d+|[A-Za-z_]\w*|\+\+|--|\*\*|<=|>=|==|!=|&&|\|\||[+\-*/%]=|[-+*/%()<>=!?:]|\$\w+/g) || []; let i = 0;
-  const val = (x) => { x = x.replace(/^\$/, ''); const v = get(x); return v === '' || v == null ? 0 : Math.trunc(Number(v)) || 0; };
-  const L = [['||'], ['&&'], ['==', '!='], ['<', '>', '<=', '>='], ['+', '-'], ['*', '/', '%'], ['**']];
-  const op = { '||': (a, b) => +(a || b ? 1 : 0), '&&': (a, b) => (a && b ? 1 : 0), '==': (a, b) => +(a === b), '!=': (a, b) => +(a !== b), '<': (a, b) => +(a < b), '>': (a, b) => +(a > b), '<=': (a, b) => +(a <= b), '>=': (a, b) => +(a >= b), '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => { if (!b) throw new SyntaxErr('division by 0'); return Math.trunc(a / b); }, '%': (a, b) => { if (!b) throw new SyntaxErr('division by 0'); return a % b; }, '**': (a, b) => a ** b };
+  const T = []; let k = 0; // tokens: numbers, names (with [subscript]), operators
+  const OPZ = ['<<=', '>>=', '**', '++', '--', '<<', '>>', '<=', '>=', '==', '!=', '&&', '||', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '+', '-', '*', '/', '%', '(', ')', '<', '>', '=', '!', '~', '?', ':', '&', '|', '^', ','];
+  while (k < src.length) {
+    const ch = src[k]; if (/\s/.test(ch)) { k++; continue; } let m;
+    if ((m = /^(0[xX][0-9a-fA-F]+|\d+#[0-9a-zA-Z@_]+|\d+)/.exec(src.slice(k)))) { T.push(m[1]); k += m[1].length; continue; }
+    if ((m = /^\$?[A-Za-z_]\w*/.exec(src.slice(k)))) { let t = m[0]; k += t.length; if (src[k] === '[') { let d = 0, j = k; for (; j < src.length; j++) { if (src[j] === '[') d++; else if (src[j] === ']' && --d === 0) break; } t += src.slice(k, j + 1); k = j + 1; } T.push(t); continue; }
+    const o = OPZ.find((x) => src.startsWith(x, k)); if (!o) throw aerr(`${src.trim()}: syntax error: invalid arithmetic operator (error token is "${src.slice(k).trim()}")`); T.push(o); k += o.length;
+  }
+  let i = 0;
+  const num = (t) => { if (/^0[xX]/.test(t)) return parseInt(t, 16); const b = /^(\d+)#(.+)$/.exec(t); if (b) return parseInt(b[2], +b[1]); if (/^0\d/.test(t)) { if (/[89]/.test(t)) throw aerr(`${t}: value too great for base (error token is "${t}")`); return parseInt(t, 8); } return +t; };
+  const val = (x) => { x = x.replace(/^\$/, ''); const v = get(x); if (v === '' || v == null) return 0; if (/^\s*-?(0[xX][0-9a-fA-F]+|\d+#[0-9a-zA-Z@_]+|\d+)\s*$/.test(v)) { const t = v.trim(), neg = t[0] === '-'; const r = num(neg ? t.slice(1) : t); return neg ? -r : r; } if (/^[A-Za-z_]\w*$/.test(v.trim()) && v.trim() !== x) return val(v.trim()); return Math.trunc(Number(v)) || 0; };
+  const L = [['||'], ['&&'], ['|'], ['^'], ['&'], ['==', '!='], ['<', '>', '<=', '>='], ['<<', '>>'], ['+', '-'], ['*', '/', '%']];
+  const op = { '||': (a, b) => +(a || b ? 1 : 0), '&&': (a, b) => (a && b ? 1 : 0), '|': (a, b) => a | b, '^': (a, b) => a ^ b, '&': (a, b) => a & b, '==': (a, b) => +(a === b), '!=': (a, b) => +(a !== b), '<': (a, b) => +(a < b), '>': (a, b) => +(a > b), '<=': (a, b) => +(a <= b), '>=': (a, b) => +(a >= b), '<<': (a, b) => a << b, '>>': (a, b) => a >> b, '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => { if (!b) throw aerr('division by 0 (error token is "' + b + '")'); return Math.trunc(a / b); }, '%': (a, b) => { if (!b) throw aerr('division by 0 (error token is "' + b + '")'); return a % b; }, '**': (a, b) => { if (b < 0) throw aerr('exponent less than 0'); return a ** b; } };
+  const isVar = (t) => t && /^\$?[A-Za-z_]/.test(t);
+  const pow = () => { const a = un(); if (T[i] === '**') { i++; return op['**'](a, pow()); } return a; };
   const un = () => {
     const t = T[i++];
-    if (t === undefined) throw new SyntaxErr('syntax error: operand expected');
-    if (t === '(') { const v = tern(); i++; return v; }
-    if (t === '-') return -un(); if (t === '+') return un(); if (t === '!') return +!un();
-    if (t === '++' || t === '--') { const nm = T[i++]; const v = val(nm) + (t === '++' ? 1 : -1); set(nm, v); return v; }
-    if (/^\d/.test(t)) return /^0\d/.test(t) ? parseInt(t, 8) : +t;
-    if (T[i] === '++' || T[i] === '--') { const v = val(t); set(t, v + (T[i] === '++' ? 1 : -1)); i++; return v; }
-    if (T[i] === '=') { i++; const v = tern(); set(t, v); return v; }
-    if (/^[+\-*/%]=$/.test(T[i] || '')) { const o = T[i++][0]; const v = op[o](val(t), tern()); set(t, v); return v; }
-    return val(t);
+    if (t === undefined) throw aerr('syntax error: operand expected (error token is "' + src.trim() + '")');
+    if (t === '(') { const v = comma(); if (T[i] !== ')') throw aerr('missing `)\' (error token is "' + src.trim() + '")'); i++; return v; }
+    if (t === '-') return -un(); if (t === '+') return un(); if (t === '!') return +!un(); if (t === '~') return ~un();
+    if (t === '++' || t === '--') { const nm = T[i++]; if (!isVar(nm)) throw aerr('syntax error: operand expected'); const v = val(nm) + (t === '++' ? 1 : -1); set(nm.replace(/^\$/, ''), v); return v; }
+    if (/^\d/.test(t)) return num(t);
+    if (!isVar(t)) throw aerr(`syntax error: operand expected (error token is "${t}")`);
+    const nm = t.replace(/^\$/, '');
+    if (T[i] === '++' || T[i] === '--') { const v = val(nm); set(nm, v + (T[i] === '++' ? 1 : -1)); i++; return v; }
+    if (T[i] === '=') { i++; const v = assign(); set(nm, v); return v; }
+    if (/^([+\-*/%&|^]|<<|>>)=$/.test(T[i] || '')) { const o = T[i++].slice(0, -1); const v = op[o](val(nm), assign()); set(nm, v); return v; }
+    return val(nm);
   };
-  const lvl = (l) => { if (l === L.length) return un(); let a = lvl(l + 1); while (L[l].includes(T[i])) { const o = T[i++]; a = op[o](a, lvl(l + 1)); } return a; };
-  const tern = () => { const c = lvl(0); if (T[i] === '?') { i++; const a = tern(); i++; const b = tern(); return c ? a : b; } return c; };
-  return T.length ? tern() : 0;
+  const lvl = (l) => { if (l === L.length) return pow(); let a = lvl(l + 1); while (L[l].includes(T[i])) { const o = T[i++]; const b = lvl(l + 1); a = op[o](a, b); } return a; };
+  const tern = () => { const c = lvl(0); if (T[i] === '?') { i++; const a = assign(); if (T[i] !== ':') throw aerr('`:\' expected for conditional expression'); i++; const b = assign(); return c ? a : b; } return c; };
+  const assign = () => tern();
+  const comma = () => { let v = assign(); while (T[i] === ',') { i++; v = assign(); } return v; };
+  if (!T.length) return 0;
+  const r = comma(); if (i < T.length) throw aerr(`${src.trim()}: syntax error in expression (error token is "${T.slice(i).join(' ')}")`);
+  return r;
+}
+
+// word splitting with IFS: whitespace in IFS joins up, other characters each end a field
+export function ifsSplit(v, ifs) {
+  if (ifs === '') return { lead: false, trail: false, ws: v === '' ? [] : [v] };
+  const W = [...ifs].filter((c) => ' \t\n'.includes(c)).join(''), D = [...ifs].filter((c) => !' \t\n'.includes(c)).join(''); const e = (x) => x.replace(/[\]\\^-]/g, '\\$&');
+  const lead = !!W && new RegExp(`^[${e(W)}]`).test(v), trail = !!W && new RegExp(`[${e(W)}]$`).test(v);
+  if (!D) return { lead, trail, ws: W ? v.split(new RegExp(`[${e(W)}]+`)).filter(Boolean) : [v] };
+  let t = W ? v.replace(new RegExp(`^[${e(W)}]+|[${e(W)}]+$`, 'g'), '') : v; if (t === '') return { lead, trail, ws: [] };
+  const ws = t.split(new RegExp(W ? `[${e(W)}]*[${e(D)}][${e(W)}]*|[${e(W)}]+` : `[${e(D)}]`)); if (ws.at(-1) === '' && new RegExp(`[${e(D)}]$`).test(t)) ws.pop();
+  return { lead, trail, ws, keep: true };
 }
 
 // ---------- interpreter ----------
@@ -274,8 +377,8 @@ export class Shell {
     Object.assign(this, { vfs, users, host, procs, cmds, now, net, note });
     this.missing = new Set(missing);
     this.frames = []; this.funcs = {}; this.aliases = {}; this.history = []; this.jobs = []; this.code = 0; this.pos = []; this.jobSeq = 0; this.dirs = [];
-    this.vars = {}; this.exported = new Set();
-    this.login(user);
+    this.vars = {}; this.exported = new Set(); this.attr = {}; this.scopes = []; this.traps = {}; this.stash = new Map(); this.shopt = {};
+    this.login(user); this.vars.OPTIND = '1';
     this.term = null; this.job = null; this.lastBg = '';
   }
   get who() { return this.user; }
@@ -297,36 +400,103 @@ export class Shell {
   abs(path) { return normalize(path, this.cwd); }
   get(name) {
     if (/^\d+$/.test(name)) return name === '0' ? (this.scriptName ?? 'bash') : this.pos[name - 1] ?? '';
+    let m; if ((m = /^([A-Za-z_]\w*)\[([\s\S]*)\]$/.exec(name))) return this.elem(m[1], m[2]) ?? '';
     switch (name) {
       case '?': return String(this.code); case '#': return String(this.pos.length); case '$': return '2114'; case '!': return String(this.lastBg);
-      case '@': case '*': return this.pos.join(' '); case '-': return 'himBHs'; case 'RANDOM': return String(Math.floor(Math.random() * 32768));
+      case '@': case '*': return this.pos.join(name === '*' ? this.ifs()[0] ?? '' : ' '); case '-': return 'himBHs'; case 'RANDOM': return String(Math.floor(Math.random() * 32768));
       case 'SECONDS': return String(Math.floor((this.now() - (this.born ??= this.now())) / 1000)); case 'PWD': return this.cwd; case 'UID': case 'EUID': return String(this.user.uid);
+      case 'BASH_VERSION': return '5.2.21(1)-release'; case 'BASHPID': return '2114'; case 'PPID': return '2098'; case 'LINENO': return String(this.lineNo ?? 1);
     }
-    return this.vars[name] ?? '';
+    const v = this.vars[name]; return v instanceof Arr ? v.toString() : v ?? '';
   }
-  set(name, v) { this.vars[name] = String(v); if (name === 'PATH') this.note('path-changed', this.vars.PATH); }
+  isSet(name) { if (/^\d+$/.test(name)) return +name <= this.pos.length; const m = /^([A-Za-z_]\w*)\[([\s\S]*)\]$/.exec(name); if (m) return this.elem(m[1], m[2]) !== undefined; return this.vars[name] !== undefined || ['?', '#', '$', '!', '@', '*', '-', 'RANDOM', 'SECONDS', 'PWD', 'UID', 'EUID', 'BASH_VERSION', 'LINENO'].includes(name); }
+  ifs() { return this.vars.IFS === undefined ? ' \t\n' : String(this.vars.IFS); }
+  arr(name) { const v = this.vars[name]; return v instanceof Arr ? v : v === undefined ? null : Arr.of([v]); }
+  key(name, sub) { // the key of an element: arithmetic for indexed arrays, text for associative ones
+    const v = this.vars[name]; if (v instanceof Arr && v.assoc) return sub; if (this.attr[name]?.includes('A')) return sub;
+    let k = /^\s*-?\d+\s*$/.test(sub) ? +sub : arith(sub, (x) => this.get(x), (x, y) => this.set(x, y)); if (k < 0) { const a = this.arr(name); k += a ? a.next() : 0; if (k < 0) throw new SyntaxErr(`${name}[${sub}]: bad array subscript`); } return String(k);
+  }
+  elem(name, sub) { const a = this.arr(name); if (!a) return undefined; if (sub === '@' || sub === '*') return a.vals().join(' '); return a.get(this.key(name, sub)); }
+  set(name, v) {
+    let m; if ((m = /^([A-Za-z_]\w*)\[([\s\S]*)\]$/.exec(name))) return this.setElem(m[1], this.key(m[1], m[2]), v);
+    const at = this.attr[name] ?? '';
+    if (at.includes('r') && !this.forcing) throw new SyntaxErr(`${name}: readonly variable`);
+    if (at.includes('i')) v = arith(String(v), (x) => this.get(x), (x, y) => this.set(x, y)); v = String(v); if (at.includes('l')) v = v.toLowerCase(); if (at.includes('u')) v = v.toUpperCase();
+    if (this.vars[name] instanceof Arr) { this.vars[name] = this.vars[name].with(this.vars[name].assoc ? '0' : 0, v); return; }
+    this.vars[name] = v; if (name === 'PATH') this.note('path-changed', this.vars.PATH);
+  }
+  setElem(name, key, v) {
+    const at = this.attr[name] ?? ''; if (at.includes('r')) throw new SyntaxErr(`${name}: readonly variable`);
+    if (at.includes('i')) v = arith(String(v), (x) => this.get(x), (x, y) => this.set(x, y)); v = String(v); if (at.includes('l')) v = v.toLowerCase(); if (at.includes('u')) v = v.toUpperCase();
+    let a = this.vars[name]; if (!(a instanceof Arr)) a = new Arr(at.includes('A'), a === undefined ? new Map() : new Map([['0', a]]));
+    this.vars[name] = a.with(key, v); this.note('assign', name);
+  }
+  setArr(name, vals, add) { // vals: [value] or [[key, value]]
+    const at = this.attr[name] ?? ''; if (at.includes('r')) throw new SyntaxErr(`${name}: readonly variable`);
+    let a = this.vars[name]; const assoc = at.includes('A') || (a instanceof Arr && a.assoc);
+    if (!add || !(a instanceof Arr)) a = new Arr(assoc, add && a !== undefined && !(a instanceof Arr) ? new Map([['0', a]]) : new Map());
+    let n = a.assoc ? 0 : a.next();
+    for (const x of vals) { if (Array.isArray(x)) { const k = a.assoc ? x[0] : this.key(name, x[0]); a = a.with(k, at.includes('i') ? arith(x[1], (q) => this.get(q), () => {}) : x[1]); if (!a.assoc) n = +k + 1; } else { if (a.assoc) throw new SyntaxErr(`${name}: ${x}: must use subscript when assigning associative array`); a = a.with(n++, x); } }
+    this.vars[name] = a; this.note('assign', name);
+  }
 
   async param(body) { // inside ${...}
     let m;
-    if ((m = /^#([\w@*]+)$/.exec(body))) return m[1] === '@' || m[1] === '*' ? String(this.pos.length) : String([...this.get(m[1])].length);
-    if ((m = /^([\w@*#?]+)$/.exec(body))) return this.get(m[1]);
-    if ((m = /^(\w+)(:?[-=+?])([\s\S]*)$/.exec(body))) {
-      const v = this.get(m[1]), empty = m[2][0] === ':' ? v === '' : this.vars[m[1]] === undefined && !/^\d/.test(m[1]); const alt = async () => (await this.expandStr(m[3]));
-      const o = m[2].at(-1);
-      if (o === '-') return empty ? alt() : v;
-      if (o === '=') { if (empty) { const a = await alt(); this.set(m[1], a); return a; } return v; }
-      if (o === '+') return empty ? '' : alt();
-      if (empty) throw new SyntaxErr(`${m[1]}: ${m[3] || 'parameter null or not set'}`); return v;
+    if ((m = /^#([\w@*#?$!-]+)$/.exec(body))) { const r = this.need(m[1]); return m[1] === '@' || m[1] === '*' ? String(this.pos.length) : String([...r].length); }
+    if ((m = /^#([A-Za-z_]\w*)\[([\s\S]*)\]$/.exec(body))) { const a = this.arr(m[1]); if (m[2] === '@' || m[2] === '*') return String(a ? a.m.size : 0); return String([...(this.elem(m[1], await this.expandStr(m[2])) ?? '')].length); }
+    if ((m = /^!([A-Za-z_]\w*)\[([@*])\]$/.exec(body))) return (this.arr(m[1])?.keys() ?? []).join(' ');
+    if ((m = /^!([A-Za-z_]\w*)$/.exec(body))) { const t = this.get(m[1]); if (!t) return ''; return /^[A-Za-z_]\w*(\[.*\])?$|^\d+$/.test(t) ? this.param(t) : (() => { throw new SyntaxErr(`${t}: invalid variable name`); })(); }
+    if ((m = /^!([A-Za-z_]\w*)([*@])$/.exec(body))) return Object.keys(this.vars).filter((k) => k.startsWith(m[1])).sort().join(' ');
+    m = /^([A-Za-z_]\w*|\d+|[@*#?$!-])/.exec(body);
+    if (!m) throw new SyntaxErr(`\${${body}}: bad substitution`);
+    const name = m[1]; let sub0, k = name.length; if (body[k] === '[' && /^[A-Za-z_]/.test(name)) { let d = 0, j = k; for (; j < body.length; j++) { const ch = body[j]; if (ch === '$' && body[j + 1] === '{') { let e = 0; for (; j < body.length; j++) { if (body[j] === '{') e++; else if (body[j] === '}' && --e === 0) break; } continue; } if (ch === '[') d++; else if (ch === ']' && --d === 0) break; } if (j >= body.length) throw new SyntaxErr(`\${${body}}: bad substitution`); sub0 = body.slice(k + 1, j); k = j + 1; } const rest = body.slice(k);
+    if (sub0 === '@' || sub0 === '*' || ((name === '@' || name === '*') && sub0 === undefined)) return (await this.plist(name, sub0, rest)).join(sub0 === '*' || name === '*' ? this.ifs()[0] ?? '' : ' ');
+    const sub = sub0 === undefined ? undefined : await this.expandStr(sub0);
+    const full = sub === undefined ? name : `${name}[${sub}]`;
+    const has = sub === undefined ? this.isSet(name) : this.elem(name, sub) !== undefined;
+    if (!rest) return this.need(full);
+    const v = sub === undefined ? this.get(name) : this.elem(name, sub) ?? '';
+    return this.op(full, v, rest, has);
+  }
+  async patRe(text, whole = true) { // a pattern inside ${...}: quoted parts are literal, spaces belong to it
+    let t = '', q = null; for (let k = 0; k < text.length; k++) { const c = text[k]; if (q) { if (c === '\\' && q === '"') { t += c + (text[++k] ?? ''); continue; } if (c === q) q = null; t += c; continue; } if (c === '\\') { t += c + (text[++k] ?? ''); continue; } if (c === '"' || c === "'") q = c; t += /\s/.test(c) ? '\\' + c : c; }
+    const w = lex(t).find((x) => x.t === 'word'); return globRe(w ? await this.expandItems(w.items, { split: false, pattern: true }) : [], whole);
+  }
+  need(name) { const v = this.get(name); if (this.flags?.u && !this.isSet(name) && !/^[@*]$/.test(name)) throw new SyntaxErr(`${name}: unbound variable`); return v; }
+  async plist(name, sub, rest) { // the values of ${a[@]...} or ${@...}, one per field
+    let vals = name === '@' || name === '*' ? [...this.pos] : this.arr(name)?.vals() ?? [];
+    let m;
+    if ((m = /^:(-?\d+|\s-\d+|[^:]+?)(?::([\s\S]+))?$/.exec(rest)) && !/^[-=+?]/.test(rest.slice(1))) { // slice of the list
+      const ev = async (x) => arith(await this.expandStr(x), (q) => this.get(q), (q, y) => this.set(q, y)); let s = await ev(m[1]); const all = name === '@' || name === '*' ? [this.scriptName ?? 'bash', ...vals] : vals;
+      if (s < 0) s = Math.max(0, all.length + s); const len = m[2] == null ? undefined : await ev(m[2]); return len == null ? all.slice(s) : len < 0 ? all.slice(s, len) : all.slice(s, s + len);
     }
-    if ((m = /^(\w+)(##?|%%?)([\s\S]+)$/.exec(body))) {
-      const v = this.get(m[1]), pat = await this.expandStr(m[3]), long = m[2].length === 2, re = globStr(pat); const idx = [...Array(v.length + 1).keys()];
-      if (m[2][0] === '#') { const c = (long ? idx.reverse() : idx).find((k) => re.test(v.slice(0, k))); return c == null ? v : v.slice(c); }
+    if (!rest) return vals;
+    if (/^:?[-=+?]/.test(rest)) { const empty = !vals.length; const o = rest.replace(/^:/, '')[0], w = await this.expandStr(rest.replace(/^:?./, '')); if (o === '-') return empty ? [w] : vals; if (o === '+') return empty ? [] : [w]; if (o === '?' && empty) throw new SyntaxErr(`${name}: ${w || 'parameter null or not set'}`); return vals; }
+    const out = []; for (const v of vals) out.push(await this.op(name, v, rest, true)); return out;
+  }
+  async op(name, v, rest, has) { // the operators of ${name...}
+    let m;
+    if ((m = /^(:?)([-=+?])([\s\S]*)$/.exec(rest))) {
+      const empty = m[1] ? v === '' : !has; const alt = async () => (await this.expandStr(m[3]));
+      if (m[2] === '-') return empty ? alt() : v;
+      if (m[2] === '=') { if (empty) { const a = await alt(); this.set(name, a); return a; } return v; }
+      if (m[2] === '+') return empty ? '' : alt();
+      if (empty) { const e = new SyntaxErr(`${name}: ${m[3] ? await alt() : 'parameter null or not set'}`); e.one = true; throw e; } return v;
+    }
+    if ((m = /^(##?|%%?)([\s\S]+)$/.exec(rest))) {
+      const long = m[1].length === 2, re = await this.patRe(m[2]); const idx = [...Array(v.length + 1).keys()];
+      if (m[1][0] === '#') { const c = (long ? idx.reverse() : idx).find((k) => re.test(v.slice(0, k))); return c == null ? v : v.slice(c); }
       const c = (long ? idx : idx.reverse()).find((k) => re.test(v.slice(k))); return c == null ? v : v.slice(0, c);
     }
-    if ((m = /^(\w+)(\/\/?)([^/]+)(?:\/([\s\S]*))?$/.exec(body))) { const re = globRe([...(await this.expandStr(m[3]))].map((c) => ({ c, q: 0 })), false); return this.get(m[1]).replace(new RegExp(re.source, m[2] === '//' ? 'g' : ''), (await this.expandStr(m[4] ?? '')).replace(/\$/g, '$$$$')); }
-    if ((m = /^(\w+):(-?\d+|\s-\d+)(?::(-?\d+))?$/.exec(body))) { const v = this.get(m[1]); let s = +m[2]; if (s < 0) s = Math.max(0, v.length + s); return m[3] == null ? v.slice(s) : +m[3] < 0 ? v.slice(s, +m[3]) : v.slice(s, s + +m[3]); }
-    if ((m = /^(\w+)(\^\^?|,,?)$/.exec(body))) { const v = this.get(m[1]); const f = (s) => (m[2][0] === '^' ? s.toUpperCase() : s.toLowerCase()); return m[2].length === 2 ? f(v) : f(v.slice(0, 1)) + v.slice(1); }
-    throw new SyntaxErr(`\${${body}}: bad substitution`);
+    if ((m = /^\/([\/#%]?)((?:\\.|[^/])*)(?:\/([\s\S]*))?$/.exec(rest))) {
+      if (!m[2]) return v; const rep = (await this.expandStr(m[3] ?? '')).replace(/\$/g, '$$$$');
+      const src = (await this.patRe(m[2].replace(/\\\//g, '/'), false)).source; const re = new RegExp(m[1] === '#' ? '^(?:' + src + ')' : m[1] === '%' ? '(?:' + src + ')$' : src, m[1] === '/' ? 'gs' : 's');
+      return v.replace(re, rep);
+    }
+    if ((m = /^:(-?\d+|\s+-\d+|[^:]+)(?::([\s\S]+))?$/.exec(rest))) { const ev = async (x) => (/^\s*-?\d+\s*$/.test(x) ? +x : arith(await this.expandStr(x), (q) => this.get(q), (q, y) => this.set(q, y))); const ch = [...v]; let s = await ev(m[1]); if (s < 0) s = Math.max(0, ch.length + s); if (m[2] == null) return ch.slice(s).join(''); const l = await ev(m[2]); return (l < 0 ? ch.slice(s, l) : ch.slice(s, s + l)).join(''); }
+    if ((m = /^(\^\^?|,,?|~~?)$/.exec(rest))) { const f = (s) => (m[1][0] === '^' ? s.toUpperCase() : m[1][0] === ',' ? s.toLowerCase() : [...s].map((c) => (c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase())).join('')); return m[1].length === 2 ? f(v) : f(v.slice(0, 1)) + v.slice(1); }
+    if ((m = /^@([QULuaEAKk])$/.exec(rest))) { const o = m[1]; if (o === 'Q') return /[\x00-\x1f\x7f]/.test(v) ? `$'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/[\x00-\x1f\x7f]/g, (c) => ({ '\t': '\\t', '\n': '\\n', '\r': '\\r', '\x1b': '\\E' }[c] ?? '\\' + c.charCodeAt(0).toString(8).padStart(3, '0')))}'` : `'${v.replace(/'/g, "'\\''")}'`; if (o === 'U') return v.toUpperCase(); if (o === 'L') return v.toLowerCase(); if (o === 'u') return v.slice(0, 1).toUpperCase() + v.slice(1); if (o === 'E') return ansiC(v); if (o === 'a') return this.attr[name.replace(/\[.*$/, '')] ?? ''; return v; }
+    throw new SyntaxErr(`\${${name}${rest}}: bad substitution`);
   }
   async capture(src) {
     let out = ''; const saved = { cwd: this.cwd, vars: { ...this.vars } };
@@ -344,20 +514,22 @@ export class Shell {
         const home = name ? this.users[name]?.home : this.vars.HOME;
         if (home) set = [...[...home].map((c) => ({ c, q: 1 })), ...set.slice(j)];
       }
-      const out = []; let cur = [], has = false;
-      const push = () => { if (has || cur.length) out.push(cur); cur = []; has = false; };
+      const out = []; let cur = [], has = false, nolist = false;
+      const push = () => { if ((has && !(nolist && !cur.length)) || cur.length) out.push(cur); cur = []; has = false; nolist = false; };
       for (const it of set) {
         if (it.e) { has = true; continue; }
         if (it.c !== undefined) { cur.push(it); continue; }
-        if (it.v === '@' && it.q && split) { this.pos.forEach((a, k) => { if (k) push(); has = true; for (const c of a) cur.push({ c, q: 1 }); }); continue; }
+        const L = it.q && split && it.v !== undefined ? (it.v === '@' && !it.br ? [...this.pos] : it.br ? await this.listOf(it.v) : null) : null;
+        if (L) { if (!L.length) { nolist = true; continue; } L.forEach((a, k) => { if (k) push(); has = true; for (const c of a) cur.push({ c, q: 1 }); }); continue; }
         let v;
-        if (it.v !== undefined) v = it.br ? await this.param(it.v) : this.get(it.v);
+        if (it.v !== undefined) v = it.br ? await this.param(it.v) : this.need(it.v);
         else if (it.cs !== undefined) v = await this.capture(it.cs);
+        else if (it.ps !== undefined) v = await this.procSub(it.ps, it.dir);
         else v = String(arith(await this.expandStr(it.ar), (x) => this.get(x), (k, x) => this.set(k, x)));
-        if (it.q || !split) { if (it.q) has = true; for (const c of v) cur.push({ c, q: it.q ? 1 : 0 }); continue; }
-        const lead = /^\s/.test(v), trail = /\s$/.test(v), ws = v.split(/\s+/).filter(Boolean);
+        if (it.q || !split || it.ps !== undefined) { if (it.q) has = true; for (const c of v) cur.push({ c, q: it.q ? 1 : 0 }); continue; }
+        const { lead, trail, ws, keep } = ifsSplit(v, this.ifs());
         if (lead && cur.length) push();
-        ws.forEach((w, k) => { if (k) push(); for (const c of w) cur.push({ c, q: 0 }); });
+        ws.forEach((w, k) => { if (k) push(); if (keep) has = true; for (const c of w) cur.push({ c, q: 0 }); });
         if (trail && ws.length) push();
       }
       push(); fields.push(...out);
@@ -366,10 +538,15 @@ export class Shell {
     if (!split) return [fields.map((f) => f.map((x) => x.c).join('')).join(' ')];
     const res = [];
     for (const f of fields) {
-      if (f.some((x) => !x.q && '*?['.includes(x.c))) { const g = this.glob(f); if (g.length) { res.push(...g); continue; } }
+      if (f.some((x) => !x.q && '*?['.includes(x.c)) && !this.flags?.f) { const g = this.glob(f); if (g.length) { res.push(...g); continue; } if (this.shopt?.nullglob) continue; if (this.shopt?.failglob) throw new SyntaxErr(`no match: ${f.map((x) => x.c).join('')}`); }
       res.push(f.map((x) => x.c).join(''));
     }
     return res;
+  }
+  async listOf(body) { let m; if ((m = /^([A-Za-z_]\w*)\[@\]([\s\S]*)$/.exec(body))) return this.plist(m[1], '@', m[2]); if ((m = /^@([\s\S]*)$/.exec(body))) return this.plist('@', undefined, m[1]); if ((m = /^!([A-Za-z_]\w*)\[@\]$/.exec(body))) return this.arr(m[1])?.keys() ?? []; return null; }
+  async procSub(body, dir) { // <(cmd) becomes a file that holds the output of cmd
+    this.psn = ((this.psn ?? 62) + 1) % 100 || 63; const path = `/dev/fd/${this.psn}`; const data = dir === '<' ? await this.capture(body) + '\n' : '';
+    this.vfs.put(path, { data: data === '\n' ? '' : data, mode: 0o600, owner: this.user.name }); return path;
   }
   glob(f) {
     const segs = [[]]; for (const x of f) { if (x.c === '/') segs.push([]); else segs.at(-1).push(x); }
@@ -381,7 +558,7 @@ export class Shell {
         const pre = b === '' ? '' : b.endsWith('/') ? b : b + '/';
         if (!wild) { const p = pre + s.map((x) => x.c).join(''); if (this.vfs.tryGet(this.abs(p), { who: this.who, follow: false })) next.push(p); continue; }
         const re = globRe(s); let ents = []; try { ents = this.vfs.list(this.abs(b || '.'), this.who); } catch { /* unreadable: no match */ }
-        for (const [n, node] of ents) if (re.test(n) && (s[0].c === '.' || !n.startsWith('.'))) { if (last || node.t !== 'f') next.push(pre + n); }
+        for (const [n, node] of ents) if (re.test(n) && (s[0].c === '.' || !n.startsWith('.') || (this.shopt?.dotglob && n !== '.' && n !== '..'))) { if (last || node.t !== 'f') next.push(pre + n); }
       }
       paths = next;
     });
@@ -442,28 +619,31 @@ export class Shell {
         for (const { node: n, op } of node.items) {
           if (skip === '&&' ? code !== 0 : skip === '||' ? code === 0 : false) { if (op !== '&&' && op !== '||') skip = null; else skip = op; continue; }
           if (op === '&') { this.background(n, io); code = 0; } else code = await this.exec(n, io);
-          this.code = code; skip = op === '&&' || op === '||' ? op : null; if (code !== 0 && !skip && this.flags?.e && io.sub && !io.cond && !n.neg) throw new ExitSig(code);
+          this.code = code; skip = op === '&&' || op === '||' ? op : null;
+          if (code !== 0 && !skip && !io.cond && !n.neg && this.traps.ERR && !this.inTrap && n.k !== 'list') await this.runTrap('ERR', io);
+          if (code !== 0 && !skip && this.flags?.e && io.sub && !io.cond && !n.neg) throw new ExitSig(code);
         }
         return code;
       }
       case 'pipe': {
-        let input = io.in, code = 0;
+        let input = io.in, code = 0; const codes = [];
         this.note('pipeline', node.cmds.length);
         const frames = this.frames.length, keep = node.cmds.length > 1 ? { vars: { ...this.vars }, cwd: this.cwd } : null; // each stage is a subshell
         for (let i = 0; i < node.cmds.length; i++) {
           const last = i === node.cmds.length - 1; let buf = '';
           code = await this.exec(node.cmds[i], last ? { ...io, in: input } : { ...io, in: input, out: (s) => { buf += s; if (buf.length > 4e6) throw new Interrupt(); }, tty: false, piped: true });
-          input = buf;
+          input = buf; codes.push(code);
           if (keep) { this.vars = { ...keep.vars }; if (this.frames.length === frames) this.cwd = keep.cwd; }
         }
+        this.vars.PIPESTATUS = Arr.of(codes); if (this.flags?.pipefail) code = [...codes].reverse().find((x) => x !== 0) ?? 0;
         return node.neg ? +!code : code;
       }
       case 'group': return this.withRedirs(node, io, async (o) => {
         if (!node.sub) return this.exec(node.body, o);
         const s = { cwd: this.cwd, vars: { ...this.vars } };
-        try { return await this.exec(node.body, { ...o, sub: true }); } catch (e) { if (e instanceof ExitSig) return e.code; throw e; } finally { this.cwd = s.cwd; this.vars = s.vars; }
+        try { return await this.exec(node.body, { ...o, sub: true }); } catch (e) { if (e instanceof ExitSig) return e.code; if (e instanceof LoopSig && e.kind === 'return') return e.code ?? 0; throw e; } finally { this.cwd = s.cwd; this.vars = s.vars; }
       });
-      case 'func': this.funcs[node.name] = node.body; return 0;
+      case 'func': this.funcs[node.name] = node.body; (this.funcSrc ??= {})[node.name] = node.src ?? node.name + ' ()'; (this.funcFile ??= {})[node.name] = this.vars.BASH_SOURCE instanceof Arr ? this.vars.BASH_SOURCE.vals()[0] : ''; return 0;
       case 'if': return this.withRedirs(node, io, async (o) => {
         for (const [c, b] of node.br) if ((await this.exec(c, { ...o, cond: true })) === 0) return this.exec(b, o);
         return node.els ? this.exec(node.els, o) : 0;
@@ -471,23 +651,47 @@ export class Shell {
       case 'for': return this.withRedirs(node, io, async (o) => {
         const vals = node.words ? (await Promise.all(node.words.map((w) => this.expandItems(w.items)))).flat() : [...this.pos]; let code = 0;
         this.note('loop');
-        for (const v of vals) { this.set(node.v, v); try { code = await this.exec(node.body, o); } catch (e) { if (e instanceof LoopSig) { if (e.kind === 'break') break; continue; } throw e; } }
+        for (const v of vals) { this.set(node.v, v); try { code = await this.exec(node.body, o); } catch (e) { if (e instanceof LoopSig && e.kind !== 'return') { if (e.n > 1) { e.n--; throw e; } if (e.kind === 'break') break; continue; } throw e; } }
         return code;
       });
       case 'while': return this.withRedirs(node, io, async (o) => {
         let code = 0, spins = 0; const src = o.in != null ? { ...o, feed: { s: o.in } } : o; const csrc = { ...src, cond: true }; this.note('loop');
         while (((await this.exec(node.cond, csrc)) === 0) !== node.until) {
           if (++spins % 200 === 0) await io.job?.wait(0); if (spins > 200000) throw new Interrupt();
-          try { code = await this.exec(node.body, src); } catch (e) { if (e instanceof LoopSig) { if (e.kind === 'break') break; continue; } throw e; }
+          try { code = await this.exec(node.body, src); } catch (e) { if (e instanceof LoopSig && e.kind !== 'return') { if (e.n > 1) { e.n--; throw e; } if (e.kind === 'break') break; continue; } throw e; }
         }
         return code;
       });
       case 'case': {
         const v = (await this.expandItems(node.w.items, { split: false }))[0];
-        for (const [pats, body] of node.arms) for (const p of pats) if (globRe(await this.expandItems(p.items, { split: false, pattern: true })).test(v)) return this.exec(body, io);
+        for (const [pats, body] of node.arms) for (const p of pats) { const re = globRe(await this.expandItems(p.items, { split: false, pattern: true })); if ((this.shopt?.nocasematch ? new RegExp(re.source, 'is') : re).test(v)) return this.exec(body, io); }
         return 0;
       }
-      case 'simple': return this.simple(node, io);
+      case 'simple': if (node.ln && io.sub && !this.inTrap) this.lineNo = node.ln; return this.simple(node, io);
+      case 'arith': return this.withRedirs(node, io, async () => { this.note('arith', node.expr); if (this.flags?.x) io.err(`\x1b[2m+ (( ${node.expr.trim()} ))\x1b[0m\n`); return arith(await this.expandStr(node.expr), (x) => this.get(x), (k, x) => this.set(k, x)) ? 0 : 1; });
+      case 'cond': return this.withRedirs(node, io, async (o) => { this.note('cond', node.src); if (this.flags?.x) io.err(`\x1b[2m+ [[ ${node.src.trim()} ]]\x1b[0m\n`); return (await this.cond(node.src, o)) ? 0 : 1; });
+      case 'cfor': return this.withRedirs(node, io, async (o) => {
+        const ev = async (x) => arith(await this.expandStr(x), (q) => this.get(q), (k, q) => this.set(k, q)); let code = 0, spins = 0; this.note('loop');
+        if (node.init.trim()) await ev(node.init);
+        while (!node.cond.trim() || (await ev(node.cond))) {
+          if (++spins % 200 === 0) await io.job?.wait(0); if (spins > 200000) throw new Interrupt();
+          try { code = await this.exec(node.body, o); } catch (e) { if (e instanceof LoopSig && e.kind !== 'return') { if (e.n > 1) { e.n--; throw e; } if (e.kind === 'break') break; } else throw e; }
+          if (node.step.trim()) await ev(node.step);
+        }
+        return code;
+      });
+      case 'select': return this.withRedirs(node, io, async (o) => {
+        const vals = node.words ? (await Promise.all(node.words.map((w) => this.expandItems(w.items)))).flat() : [...this.pos]; let code = 0; const feed = o.in != null ? { s: o.in } : null; this.note('loop');
+        const menu = () => { const w = String(vals.length).length; o.err(vals.map((v, k) => `${String(k + 1).padStart(w)}) ${v}\n`).join('')); };
+        menu();
+        for (let spins = 0, blank = 0; spins < 1000; spins++) {
+          let line; if (feed) { if (!feed.s) { o.err('\n'); break; } const k = feed.s.indexOf('\n'); line = k < 0 ? feed.s : feed.s.slice(0, k); feed.s = k < 0 ? '' : feed.s.slice(k + 1); o.err(this.vars.PS3 ?? '#? '); } else { line = await this.term.ask(this.vars.PS3 ?? '#? '); if (line == null) break; }
+          if (line.trim() === '') { if (++blank > 20) break; menu(); continue; } blank = 0;
+          this.set('REPLY', line); this.set(node.v, /^\d+$/.test(line.trim()) && +line >= 1 && +line <= vals.length ? vals[+line - 1] : '');
+          try { code = await this.exec(node.body, o); } catch (e) { if (e instanceof LoopSig && e.kind !== 'return') { if (e.n > 1) { e.n--; throw e; } if (e.kind === 'break') break; continue; } throw e; }
+        }
+        return code;
+      });
     }
   }
   background(n, io) {
@@ -537,14 +741,31 @@ export class Shell {
       const seen = new Set();
       while (ws.length && this.aliases[ws[0].raw] !== undefined && !seen.has(ws[0].raw)) { const a = ws[0].raw; seen.add(a); const t = lex(this.aliases[a]); if (t.some((x) => x.t === 'op')) { const tail = ws.slice(1).map((w) => w.raw).join(' '); this.note('alias-used', a); return this.exec(parse(this.aliases[a] + ' ' + tail), { ...io, noalias: true }); } ws = [...t, ...ws.slice(1)]; if (a !== 'ls' && a !== 'grep') this.note('alias-used', a); }
     }
-    for (const w of ws) words.push(...await this.expandItems(w.items));
-    const assigns = []; for (const a of node.assigns) assigns.push([a, (await this.expandItems(a.items, { split: false }))[0]]);
-    if (this.flags?.x) { const q = (w) => (w === '' || /[\s'"$*?;|&<>()#~]/.test(w) ? `'${w.replace(/'/g, "'\\''")}'` : w); io.err(`\x1b[2m+ ${[...assigns.map(([a, v]) => `${a.name}=${q(v ?? '')}`), ...words.map(q)].join(' ')}\x1b[0m\n`); }
-    if (!words.length) { for (const [a, v] of assigns) this.set(a.name, a.add ? this.get(a.name) + v : v); if (assigns.length) this.note('assign', assigns[0][0].name); return this.withRedirs(node, io, async () => 0); }
-    const saved = assigns.length ? { ...this.vars } : null; for (const [a, v] of assigns) this.set(a.name, v);
+    for (const w of ws) { if (w.arrDecl) { if (!DECL.has(words[0])) throw new SyntaxErr("syntax error near unexpected token `('"); words.push(await this.stashArr(w.arrDecl)); continue; } if (words.length && DECL.has(words[0]) && /^[A-Za-z_]\w*(\[[^\]]*\])?\+?=/.test(w.raw)) { words.push(...await this.expandItems(w.items, { split: false })); continue; } words.push(...await this.expandItems(w.items)); }
+    const assigns = [], now = !words.length, before = []; for (const a of node.assigns) { if (!now) before.push([a.name, this.vars[a.name], this.exported.has(a.name)]); const v = a.arr ? await this.arrVals(a.arr) : (await this.expandItems(a.items, { split: false }))[0]; assigns.push([a, v]); await this.assign(a, v); }
+    if (this.flags?.x) { const q = (w) => (w === '' || /[\s'"$*?;|&<>()#~]/.test(w) ? `'${w.replace(/'/g, "'\\''")}'` : w); io.err(`\x1b[2m+ ${[...assigns.map(([a, v]) => `${a.name}${a.add ? '+' : ''}=${Array.isArray(v) ? '(' + v.map((x) => (Array.isArray(x) ? `[${x[0]}]=${q(x[1])}` : q(x))).join(' ') + ')' : q(v ?? '')}`), ...words.map((w) => (w.startsWith('\0ARR') ? this.stash.get(w).name + '=(...)' : q(w)))].join(' ')}\x1b[0m\n`); }
+    if (!words.length) { if (assigns.length) this.note('assign', assigns[0][0].name); return this.withRedirs(node, io, async () => 0); }
+    const saved = before; for (const [a] of assigns) this.exported.add(a.name);
+    if (!this.inTrap) this.vars.BASH_COMMAND = words.join(' ');
     try { return await this.withRedirs(node, io, (o) => this.invoke(words, o)); }
-    finally { if (saved) this.vars = saved; }
+    finally { for (const [k, v, ex] of saved) { if (v === undefined) delete this.vars[k]; else this.vars[k] = v; if (!ex) this.exported.delete(k); } }
   }
+  async assign(a, v) {
+    if (a.arr) return this.setArr(a.name, v, a.add);
+    if (a.sub) { const k = this.key(a.name, (await this.expandItems(a.sub, { split: false }))[0]); const old = this.arr(a.name)?.get(k) ?? ''; return this.setElem(a.name, k, a.add ? ((this.attr[a.name] ?? '').includes('i') ? String(arith(`(${old || 0})+(${v || 0})`, (x) => this.get(x), () => {})) : old + v) : v); }
+    if (a.add) { const at = this.attr[a.name] ?? ''; return this.set(a.name, at.includes('i') ? String(arith(`(${this.get(a.name) || 0})+(${v || 0})`, (x) => this.get(x), () => {})) : this.get(a.name) + v); }
+    return this.set(a.name, v);
+  }
+  async arrVals(els) { // the words of name=( ... ): plain values, or [key]=value pairs
+    const out = [];
+    for (const el of els) {
+      const it = el.items;
+      if (it[0]?.c === '[' && !it[0].q) { let d = 0, j = 0; for (; j < it.length; j++) { if (it[j].c === '[' && !it[j].q) d++; else if (it[j].c === ']' && !it[j].q && --d === 0) break; } if (it[j + 1]?.c === '=' && !it[j + 1].q) { out.push([(await this.expandItems(it.slice(1, j), { split: false }))[0], (await this.expandItems(it.slice(j + 2), { split: false }))[0]]); continue; } }
+      out.push(...await this.expandItems(it));
+    }
+    return out;
+  }
+  async stashArr(d) { const k = '\0ARR' + (this.stashN = (this.stashN ?? 0) + 1); this.stash.set(k, { name: d.name, add: d.add, vals: await this.arrVals(d.arr) }); if (this.stash.size > 50) this.stash.delete(this.stash.keys().next().value); return k; }
   find(name) { // command lookup: returns {kind, path}
     if (name.includes('/')) return { kind: 'path', path: this.abs(name) };
     if (this.funcs[name]) return { kind: 'func' };
@@ -556,7 +777,7 @@ export class Shell {
     return null;
   }
   async invoke(words, io) {
-    const [name, ...args] = words; const c = this.context(name, args, io);
+    const [name, ...args] = words; if (io.sub && this.scriptName && !io.wrapped) { const e0 = io.err; io = { ...io, wrapped: true, err: (t) => e0(String(t).replace(/^bash: (?!line \d)/gm, () => `${this.scriptName}: line ${this.lineNo ?? 1}: `)) }; } const c = this.context(name, args, io);
     const hit = this.find(name);
     this.note('invoke', name, args);
     let code;
@@ -565,10 +786,15 @@ export class Shell {
         const near = suggest(name, Object.keys(this.cmds)); this.note('not-found', name);
         if (this.missing.has(name) || PACKAGED[name]) io.err(`Command '${name}' not found, but can be installed with:\nsudo apt install ${PACKAGED[name] ?? name}\n`);
         else if (near) io.err(`Command '${name}' not found, did you mean:\n  command '${near}' from deb ${PKG_OF[near] ?? 'coreutils'}\nTry: sudo apt install <deb name>\n`);
-        else io.err(`${name}: command not found\n`);
+        else io.err(`${io.sub && this.scriptName ? `${this.scriptName}: line ${this.lineNo ?? 1}: ` : ''}${name}: command not found\n`);
         return 127;
       }
-      if (hit.kind === 'func') { const s = this.pos; this.pos = args; try { code = await this.exec(this.funcs[name], io); } catch (e) { if (e instanceof LoopSig && e.kind === 'return') code = e.code; else throw e; } finally { this.pos = s; } }
+      if (hit.kind === 'func') {
+        if (this.scopes.length >= 200) { io.err(`bash: ${name}: maximum function nesting level exceeded (200)\n`); return 1; }
+        const s = this.pos, fn = this.vars.FUNCNAME, bs = this.vars.BASH_SOURCE; this.pos = args; this.vars.BASH_SOURCE = Arr.of([this.funcFile?.[name] ?? '', ...(bs instanceof Arr ? bs.vals() : [])]); this.scopes.push(new Map()); this.vars.FUNCNAME = Arr.of([name, ...(fn instanceof Arr ? fn.vals() : this.scriptName && io.sub ? ['main'] : [])]); this.note('function-called', name);
+        try { code = await this.exec(this.funcs[name], io); } catch (e) { if (e instanceof LoopSig && e.kind === 'return') code = e.code; else throw e; }
+        finally { this.pos = s; const sc = this.scopes.pop(); for (const [k, v] of sc) { if (k.startsWith('\0a:')) { if (v === undefined) delete this.attr[k.slice(3)]; else this.attr[k.slice(3)] = v; } else if (v === undefined) delete this.vars[k]; else this.vars[k] = v; } if (fn === undefined) delete this.vars.FUNCNAME; else this.vars.FUNCNAME = fn; if (bs === undefined) delete this.vars.BASH_SOURCE; else this.vars.BASH_SOURCE = bs; }
+      }
       else if (hit.kind === 'builtin') code = await this.cmds[name](c);
       else {
         const n = this.vfs.tryGet(hit.path, { who: this.who });
@@ -590,18 +816,89 @@ export class Shell {
   }
   async script(text, name, args, io, path, flags = {}) {
     const sb = /^#!\s*(\S+)(?:\s+(\S+))?/.exec(text); const by = basename(sb?.[1] === '/usr/bin/env' ? sb[2] ?? '' : sb?.[1] ?? 'bash'); if (!['bash', 'sh', 'dash'].includes(by) && !flags.forced) { io.err(`${name}: this lab can run bash scripts, but not ${by} scripts\n`); return 126; }
-    const s = { flags: this.flags, pos: this.pos, sn: this.scriptName, vars: { ...this.vars }, cwd: this.cwd, funcs: { ...this.funcs }, aliases: this.aliases };
-    this.pos = args; this.scriptName = name; this.aliases = {}; this.flags = { ...flags };
+    const s = { flags: this.flags, pos: this.pos, sn: this.scriptName, vars: { ...this.vars }, cwd: this.cwd, funcs: { ...this.funcs }, aliases: this.aliases, traps: this.traps, scopes: this.scopes, attr: this.attr, shopt: this.shopt, opt: this.optState };
+    this.pos = args; this.scriptName = name; this.aliases = {}; this.flags = { ...flags }; this.traps = {}; this.scopes = []; this.attr = {}; this.shopt = {}; this.optState = null;
     for (const k of Object.keys(this.vars)) if (!this.exported.has(k)) delete this.vars[k];
-    this.note('script', path ?? name);
-    try { return await this.exec(parse(text), { ...io, sub: true }); }
-    catch (e) {
-      if (e instanceof ExitSig) return e.code;
-      if (e instanceof SyntaxErr || e instanceof Incomplete) { io.err(`${name}: ${e.message || 'syntax error: unexpected end of file'}\n`); return 2; }
-      throw e;
-    } finally { this.flags = s.flags; this.pos = s.pos; this.scriptName = s.sn; this.vars = s.vars; this.cwd = s.cwd; this.funcs = s.funcs; this.aliases = s.aliases; }
+    this.vars.OPTIND = '1'; this.vars.BASH_SOURCE = Arr.of([name]); this.lineNo = 1; this.note('script', path ?? name);
+    let code = 0; const sio = { ...io, sub: true };
+    try {
+      try { code = await this.runText(text, sio, name); }
+      catch (e) {
+        if (e instanceof ExitSig) code = e.code;
+        else if (e instanceof SyntaxErr || e instanceof Incomplete) { const ln = e.ln ?? (e instanceof Incomplete ? text.split('\n').length + (text.endsWith('\n') ? 0 : 1) : this.lineNo ?? 1); io.err(`${name}: line ${ln}: ${e.message || 'syntax error: unexpected end of file'}\n${e.extra ? e.extra + '\n' : ''}`); code = /unbound variable|readonly variable/.test(e.message) || e.one || e.arith ? 1 : 2; }
+        else if (e instanceof Interrupt && (this.traps.INT !== undefined || this.traps.EXIT)) { if (io.job) io.job.aborted = false; if (this.traps.INT) { try { await this.runTrap('INT', sio); } catch (x) { if (x instanceof ExitSig) code = x.code; else throw x; } } code = code || 130; }
+        else if (e instanceof LoopSig && e.kind === 'return') code = e.code ?? 0;
+        else { if (this.traps.EXIT && !(e instanceof Interrupt)) await this.runTrap('EXIT', sio).catch(() => {}); throw e; }
+      }
+      if (this.traps.EXIT) { this.code = code; try { await this.runTrap('EXIT', sio); } catch (e) { if (e instanceof ExitSig) code = e.code; else if (!(e instanceof Interrupt)) throw e; } }
+      return code;
+    } finally { this.flags = s.flags; this.pos = s.pos; this.scriptName = s.sn; this.vars = s.vars; this.cwd = s.cwd; this.funcs = s.funcs; this.aliases = s.aliases; this.traps = s.traps; this.scopes = s.scopes; this.attr = s.attr; this.shopt = s.shopt; this.optState = s.opt; }
   }
-  checkSyntax(text, name, io) { try { parse(text); return 0; } catch (e) { io.err(`${name}: ${e.message || 'syntax error: unexpected end of file'}\n`); return 2; } }
+  async runText(text, io, name) { // like bash: read one complete command, run it, then read the next
+    const lines = text.split('\n'); let start = 0, code = 0;
+    const shift = (n, d) => { if (!n || typeof n !== 'object') return; if (Array.isArray(n)) { n.forEach((x) => shift(x, d)); return; } if (n.t) return; if (typeof n.ln === 'number') n.ln += d; for (const k in n) if (k !== 'ln' && n[k] && typeof n[k] === 'object') shift(n[k], d); };
+    while (start < lines.length) {
+      let ast = null, end = start;
+      for (; end < lines.length; end++) { try { ast = parse(lines.slice(start, end + 1).join('\n')); break; } catch (e) { if (e instanceof Incomplete) continue; if (e instanceof SyntaxErr) { e.ln = (e.ln ?? 1) + start; if (/near unexpected token/.test(e.message)) e.extra = `${name}: line ${e.ln}: \`${lines[e.ln - 1] ?? ''}'`; } throw e; } }
+      if (!ast) { const e = new Incomplete(); e.ln = lines.length + (text.endsWith('\n') ? 0 : 1); throw e; }
+      shift(ast, start); if (ast.items.length) { try { code = await this.exec(ast, io); } catch (e) { if (!(e instanceof SyntaxErr && e.arith)) throw e; io.err(`${name}: line ${this.lineNo ?? 1}: ${e.message}\n`); code = 1; this.code = 1; } } start = end + 1;
+    }
+    return code;
+  }
+  async runTrap(sig, io) {
+    const src = this.traps[sig]; if (!src || this.inTrap) return; this.inTrap = true; const code = this.code; this.note('trap-ran', sig);
+    try { await this.exec(parse(src), { ...io, cond: false }); } catch (e) { if (!(e instanceof LoopSig)) throw e; } finally { this.inTrap = false; this.code = code; }
+  }
+  async cond(src, io) { // [[ ... ]]
+    const T = lex(src); let i = 0;
+    const isOp = (v) => T[i]?.t === 'op' && T[i].v === v; const raw = (t) => (t?.t === 'word' ? t.raw : t?.v);
+    const val = async (t) => { if (t.t !== 'word') throw new SyntaxErr(`syntax error in conditional expression: unexpected token \`${t.v}'`); return (await this.expandItems(t.items, { split: false }))[0] ?? ''; };
+    const pat = async (t) => globRe(await this.expandItems(t.items, { split: false, pattern: true }));
+    const num = (x) => arith(x, (q) => this.get(q), (q, y) => this.set(q, y));
+    const filetest = (a) => { try { return this.cmds.test({ ...this.context('[[', a, io), name: '[[' }) === 0; } catch (e) { if (e instanceof Usage) throw new SyntaxErr(e.message.replace(/^bash: \[\[: /, '')); throw e; } };
+    const BIN = new Set(['==', '=', '!=', '=~', '<', '>', '-eq', '-ne', '-lt', '-le', '-gt', '-ge', '-nt', '-ot', '-ef']);
+    const regex = async () => { // the right side of =~ runs to the next && or || outside brackets
+      const start = i; let d = 0; while (i < T.length) { const t = T[i]; if (t.t === 'op') { if (t.v === '&&' || t.v === '||') break; if (t.v === '(') d++; if (t.v === ')') { if (!d) break; d--; } } i++; }
+      if (i === start) throw new SyntaxErr("unexpected argument `]]' to conditional binary operator");
+      const last = T[i - 1], txt = src.slice(T[start].at, last.at + (last.raw ?? last.v).length); let r = '';
+      for (let k = 0; k < txt.length; k++) {
+        const c = txt[k];
+        if (c === "'") { const e = txt.indexOf("'", k + 1); r += txt.slice(k + 1, e < 0 ? undefined : e).replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'); k = e < 0 ? txt.length : e; }
+        else if (c === '"') { let e = k + 1; while (e < txt.length && txt[e] !== '"') { if (txt[e] === '\\') e++; e++; } r += (await this.expandStr(txt.slice(k + 1, e))).replace(/[.*+?^${}()|[\]\\/]/g, '\\$&'); k = e; }
+        else if (c === '\\') { r += '\\' + (txt[k + 1] ?? ''); k++; }
+        else if (c === '$' && /[A-Za-z_{(]/.test(txt[k + 1] ?? '')) { const t = lex(txt.slice(k))[0]; const it = []; let used = 0; for (const x of t.items) { if (x.c !== undefined && !x.q && used) break; it.push(x); used++; if (x.c === undefined) break; } const v = (await this.expandItems(it.filter((x) => x.c === undefined), { split: false }))[0] ?? ''; r += v; const m = /^\$(\{[^}]*\}|\([^)]*\)|[A-Za-z_]\w*)/.exec(txt.slice(k)); k += (m?.[0].length ?? 1) - 1; }
+        else r += c;
+      }
+      return r.replace(/\[\[:(\w+):\]\]/g, (_, n) => '[' + posix(`[:${n}:]`) + ']').replace(/\[([^\]]*\[:\w+:\][^\]]*)\]/g, (_, b) => '[' + posix(b) + ']');
+    };
+    const prim = async () => {
+      if (isOp('(')) { i++; const v = await or(); if (!isOp(')')) throw new SyntaxErr("syntax error in conditional expression: unexpected token `]]'"); i++; return v; }
+      const a = T[i]; if (!a) throw new SyntaxErr("unexpected argument `]]' to conditional unary operator");
+      const nx = T[i + 1];
+      if (a.t === 'word' && /^-[a-zA-Z]$/.test(a.raw) && nx?.t === 'word' && !BIN.has(raw(T[i + 2]) ?? '')) {
+        i += 2; const v = await val(nx);
+        if (a.raw === '-v') return this.isSet(v); if (a.raw === '-z') return v === ''; if (a.raw === '-n') return v !== '';
+        if (a.raw === '-o') return !!(this.flags?.[{ errexit: 'e', nounset: 'u', xtrace: 'x', pipefail: 'pipefail', noclobber: 'C' }[v] ?? v]);
+        return filetest([a.raw, v]);
+      }
+      i++; const o = T[i]; if (!o || (o.t === 'op' && ['&&', '||', ')'].includes(o.v))) return (await val(a)) !== '';
+      const ov = raw(o); if (!BIN.has(ov)) throw new SyntaxErr(`syntax error in conditional expression: unexpected token \`${ov}'`); i++;
+      const L = await val(a);
+      if (ov === '=~') { let re; const rs = await regex(); try { re = new RegExp(rs, this.shopt.nocasematch ? 'i' : ''); } catch { this.vars.BASH_REMATCH = new Arr(); return false; } const m = re.exec(L); this.vars.BASH_REMATCH = m ? Arr.of([...m].map((x) => x ?? '')) : new Arr(); this.note('regex', rs, !!m); return !!m; }
+      const R = T[i++]; if (!R || R.t !== 'word') throw new SyntaxErr("unexpected argument `]]' to conditional binary operator");
+      if (ov === '==' || ov === '=' || ov === '!=') { const p = await pat(R); const hit = (this.shopt.nocasematch ? new RegExp(p.source, 'is') : p).test(L); return ov === '!=' ? !hit : hit; }
+      const Rv = await val(R);
+      if (ov === '<') return L < Rv; if (ov === '>') return L > Rv;
+      if (ov === '-nt' || ov === '-ot' || ov === '-ef') return filetest([L, ov, Rv]);
+      const x = num(L), y = num(Rv); return { '-eq': x === y, '-ne': x !== y, '-lt': x < y, '-le': x <= y, '-gt': x > y, '-ge': x >= y }[ov];
+    };
+    const not = async () => { if (T[i]?.t === 'word' && T[i].raw === '!') { i++; return !(await not()); } return prim(); };
+    const and = async () => { let v = await not(); while (isOp('&&')) { i++; const r = await not(); v = v && r; } return v; };
+    const or = async () => { let v = await and(); while (isOp('||')) { i++; const r = await and(); v = v || r; } return v; };
+    if (!T.length) throw new SyntaxErr("syntax error near `]]'");
+    const r = await or(); if (i < T.length) throw new SyntaxErr(`syntax error in conditional expression: unexpected token \`${raw(T[i])}'`); return r;
+  }
+  checkSyntax(text, name, io) { try { parse(text); return 0; } catch (e) { if (!(e instanceof SyntaxErr || e instanceof Incomplete)) throw e; const L = text.split('\n'); const ln = e instanceof Incomplete ? L.length + (text.endsWith('\n') ? 0 : 1) : e.ln ?? 1; io.err(`${name}: line ${ln}: ${e.message || 'syntax error: unexpected end of file'}\n${/near unexpected token/.test(e.message) ? `${name}: line ${ln}: \`${L[ln - 1] ?? ''}'\n` : ''}`); return 2; } }
   context(name, args, io) {
     const sh = this;
     return {
@@ -619,7 +916,7 @@ export class Shell {
         res.bad = bad; return res;
       },
       exit: (code) => { throw new ExitSig(code); },
-      loop: (kind, code) => { const e = new LoopSig(kind); e.code = code; throw e; },
+      loop: (kind, code, n = 1) => { if (!(n >= 1)) { io.err(`bash: ${kind}: ${n}: loop count out of range\n`); return 1; } const e = new LoopSig(kind); e.code = code; e.n = n; throw e; },
       sub: (src) => sh.exec(parse(src), io),
     };
   }
@@ -653,8 +950,9 @@ export function opts(c, spec, long = {}, { code = 1, stopAtFirst = false } = {})
   return [o, rest];
 }
 
-export const BUILTINS = new Set(['cd', 'echo', 'pwd', 'export', 'unset', 'alias', 'unalias', 'history', 'type', 'exit', 'logout', 'jobs', 'fg', 'bg', 'set', 'env_', 'read', 'test', '[', 'true', 'false', 'printf', 'source', '.', 'umask', 'wait', 'kill', 'break', 'continue', 'return', 'shift', 'help', 'local', 'pushd', 'popd', 'dirs', 'command', 'eval', ':']);
-export const PACKAGED = { htop: 'htop', nmap: 'nmap', python: 'python3', jq: 'jq', cowsay: 'cowsay', sl: 'sl', ncdu: 'ncdu', tmux: 'tmux' };
+export const DECL = new Set(['declare', 'typeset', 'local', 'readonly', 'export']);
+export const BUILTINS = new Set(['declare', 'typeset', 'readonly', 'getopts', 'trap', 'let', 'mapfile', 'readarray', 'shopt', 'caller', 'exec', 'builtin', 'hash', 'disown', 'times', 'cd', 'echo', 'pwd', 'export', 'unset', 'alias', 'unalias', 'history', 'type', 'exit', 'logout', 'jobs', 'fg', 'bg', 'set', 'env_', 'read', 'test', '[', 'true', 'false', 'printf', 'source', '.', 'umask', 'wait', 'kill', 'break', 'continue', 'return', 'shift', 'help', 'local', 'pushd', 'popd', 'dirs', 'command', 'eval', ':']);
+export const PACKAGED = { shellcheck: 'shellcheck', htop: 'htop', nmap: 'nmap', python: 'python3', jq: 'jq', cowsay: 'cowsay', sl: 'sl', ncdu: 'ncdu', tmux: 'tmux' };
 export const PKG_OF = { grep: 'grep', find: 'findutils', ps: 'procps', top: 'procps', less: 'less', nano: 'nano', vim: 'vim', tar: 'tar', curl: 'curl', wget: 'wget', ssh: 'openssh-client', man: 'man-db', sed: 'sed', awk: 'gawk' };
 function suggest(name, list) {
   let best = null, bd = 3; for (const c of list) { if (c.length < 2 || c === 'env_') continue; const d = dist(name, c); if (d < bd && d < Math.max(2, name.length - 0)) { bd = d; best = c; } }

@@ -1,0 +1,22 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+- id: l05-old-mac-bash
+  title: "Stuck at version 3.2"
+  story: "Associative arrays came with bash 4.0 in 2009. Apple never shipped it: bash 4 moved to the GPLv3 licence, so every Mac kept bash 3.2, first released in 2006, where declare -A is an error. In 2019 macOS Catalina made zsh the default shell instead."
+  clue: "Declare an associative array, the thing an old Mac cannot do."
+  when: "tried(/declare\\s+-\\w*A/)"
+  try: ["declare -A seen"]
+  link: ["Z shell", "https://en.wikipedia.org/wiki/Z_shell"]
+- id: l05-linked-list
+  title: "An array that is really a chain"
+  story: "Inside bash, an indexed array is not a block of memory but a linked list of elements, which is why gaps cost nothing and a[1000000000]=x uses no more room than a[0]=x. To make loops fast, bash remembers the element it touched last and starts the next search from there."
+  clue: "Set an element at an index with ten digits, then ask for the number of elements."
+  when: "tried(/\\w+\\[\\d{7,}\\]=/)"
+  try: ["a[1000000000]=x; echo ${#a[@]}"]
+  link: ["array.c in the bash source", "https://git.savannah.gnu.org/cgit/bash.git/tree/array.c"]
+- id: l05-fail2ban
+  title: "A script that grew up"
+  story: "Counting failed logins per IP and blocking the worst ones is what fail2ban does all day. Cyril Jaquier started it in 2004. It reads logs like auth.log with patterns, counts per address, and adds a firewall rule once an IP passes a limit in a given time."
+  clue: "Ask for the tool that turns this count into a firewall rule."
+  when: "tried(/fail2ban/)"
+  try: ["fail2ban-client status"]
+  link: ["Fail2ban", "https://en.wikipedia.org/wiki/Fail2ban"]

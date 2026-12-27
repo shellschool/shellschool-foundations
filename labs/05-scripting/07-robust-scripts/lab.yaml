@@ -1,0 +1,89 @@
+schema_version: 1
+id: 07-robust-scripts
+title: Options, errors and cleanup
+summary: Grow a draft into a tool that others can trust. It explains how to use it, takes options with getopts, checks its input, cleans up after itself, reports errors clearly and can safely run twice.
+track: core
+difficulty: advanced
+estimated_minutes: 45
+tags: [bash, scripting, getopts, trap, mktemp, exit codes, idempotency, shellcheck]
+objectives: [Show usage and exit with 2 on wrong use, Parse flags and values with getopts, Validate numbers and paths before doing any work, Clean up temporary files with trap on EXIT and INT, Report failures with an ERR trap, Avoid the traps of set -euo pipefail, Write scripts that are safe to run twice]
+standards: {mitre_attack: [T1059.004], nist: [NICE K0068, SP 800-53 SI-10, SP 800-53 AU-11]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  apps: [terminal, editor, files, guide]
+  open: [terminal]
+  world: {missing: [shellcheck]}
+  files:
+    - path: /home/learner/scripts/rotate-logs.sh
+      mode: "755"
+      age: 1
+      content: |
+        #!/bin/bash
+        # rotate-logs.sh: compress .log files that have not changed for some days
+        # Draft by Tomas. It only lists the files so far.
+        set -euo pipefail
+
+        folder=$1
+        days=7
+
+        mapfile -t old < <(find "$folder" -maxdepth 1 -name '*.log' -mtime +"$days" | sort)
+        for f in "${old[@]}"; do
+          echo "would compress $f"
+        done
+    - path: /home/learner/scripts/opts-demo.sh
+      mode: "755"
+      age: 3
+      content: |
+        #!/bin/bash
+        # Try getopts: -v, -n NAME and -o FILE, then the rest
+        verbose=0
+        name=crew
+        out=-
+        OPTIND=1   # start at the first argument, also when getopts ran before
+        while getopts ":vn:o:" opt; do
+          case $opt in
+            v) verbose=1 ;;
+            n) name=$OPTARG ;;
+            o) out=$OPTARG ;;
+            \?) echo "case \?: unknown option -$OPTARG" >&2; exit 2 ;;
+            :) echo "case :, option -$OPTARG needs a value" >&2; exit 2 ;;
+          esac
+        done
+        echo "verbose=$verbose name=$name out=$out OPTIND=$OPTIND"
+        shift "$((OPTIND - 1))"
+        echo "left after the shift: $# ($*)"
+    - {path: /srv/gantry, dir: true, owner: root, mode: "755", age: 90}
+    - {path: /srv/gantry/logs, dir: true, owner: learner, mode: "755", age: 90}
+    - {path: /srv/gantry/logs/gantry-2026-10-28.log.gz, binary: true, content: "\x1f\x8b\x08\0%NOISE5%", age: 21}
+    - {path: /srv/gantry/logs/gantry-2026-11-01.log, content: "2026-11-01 06:00:02 gantry 3 start\n2026-11-01 06:41:17 gantry 3 lift HLXU 448120\n2026-11-01 18:02:55 gantry 3 stop\n", age: 17}
+    - {path: /srv/gantry/logs/gantry-2026-11-05.log, content: "2026-11-05 06:00:04 gantry 3 start\n2026-11-05 09:12:40 gantry 3 pause wind 15 m/s\n2026-11-05 18:00:31 gantry 3 stop\n", age: 13}
+    - {path: /srv/gantry/logs/gantry-2026-11-09.log, content: "2026-11-09 06:00:01 gantry 3 start\n2026-11-09 18:01:12 gantry 3 stop\n", age: 9}
+    - {path: /srv/gantry/logs/gantry-2026-11-12.log, content: "2026-11-12 06:00:03 gantry 3 start\n2026-11-12 18:00:48 gantry 3 stop\n", age: 6}
+    - {path: /srv/gantry/logs/gantry-2026-11-16.log, content: "2026-11-16 06:00:00 gantry 3 start\n2026-11-16 18:03:20 gantry 3 stop\n", age: 2}
+    - {path: /srv/gantry/logs/gantry.log, content: "2026-11-18 06:00:05 gantry 3 start\n2026-11-18 07:44:09 gantry 3 lift MSKU 902114\n", age: 0}
+    - {path: /srv/gantry/logs/notes.txt, content: "Keep the logs of the last week as plain text. Older ones may be compressed.\n", age: 20}
+    - {path: /srv/gantry/locked, dir: true, owner: learner, mode: "755", age: 90}
+    - {path: /srv/gantry/locked/audit.log, owner: root, mode: "600", content: "2026-10-19 02:00:00 audit run\n", age: 30}
+checks:
+  - {id: bare, title: "Run `scripts/rotate-logs.sh` without a folder. Which variable does bash call unbound?", type: answer_submitted, prompt: Variable, accept: ["$1", "1", "/^\\$?1(: unbound variable)?$/"], verify: "./scripts/rotate-logs.sh 2>&1 | grep -o '[0-9]*: unbound' | cut -d: -f1"}
+  - {id: usage, title: "Give `rotate-logs.sh` a `usage` function that prints how to call it to stderr and exits with 2. Call it when the number of arguments is wrong", detail: "Prove it by running the script without a folder.", type: simulated_state, condition: "has(/home/learner/scripts/rotate-logs.sh, /^\\s*usage\\s*\\(\\)|function\\s+usage/m) && has(/home/learner/scripts/rotate-logs.sh, /exit 2/) && said(/^(\\.\\/|bash\\s+)?\\S*rotate-logs\\.sh\\s*$/, /^Usage/m)"}
+  - {id: colon, title: "Run `scripts/opts-demo.sh -n` without a name. Which branch of the `case` answers, `\\?` or `:`?", type: answer_submitted, prompt: Branch, accept: [":", colon, ":)", "case :"]}
+  - {id: loud, title: "Remove the colon at the start of `\":vn:o:\"` in `opts-demo.sh` and run `scripts/opts-demo.sh -x`. What does getopts itself print after the script name?", type: answer_submitted, prompt: Message, accept: ["illegal option -- x", "/illegal option\\s*--\\s*x$/"], verify: ["sed -i 's/\":vn:o:\"/\"vn:o:\"/' scripts/opts-demo.sh", "./scripts/opts-demo.sh -x 2>&1 | head -1 | grep -o 'illegal option -- x'"]}
+  - {id: shift, title: "Run `scripts/opts-demo.sh -v -n crane berth4 berth5`. How many arguments are left after the shift?", type: answer_submitted, prompt: Arguments, accept: ["2", two], verify: "./scripts/opts-demo.sh -v -n crane berth4 berth5 | tail -1 | grep -o 'shift: [0-9]*' | cut -d' ' -f2"}
+  - {id: opts, title: "Teach `rotate-logs.sh` the options `-d DAYS` and `-n` with getopts", detail: "`-n` sets a dry run that changes nothing. Prove `-d` with `scripts/rotate-logs.sh -d 10 /srv/gantry/logs`, which lists only two files, and run once with `-n` too.", type: simulated_state, condition: "has(/home/learner/scripts/rotate-logs.sh, /getopts/) && has(/home/learner/scripts/rotate-logs.sh, /\\bn\\)/) && said(/rotate-logs\\.sh\\s(.*\\s)?-d\\s*10\\s/, /^(?![\\s\\S]*11-09)[\\s\\S]*gantry-2026-11-05\\.log/) && said(/rotate-logs\\.sh\\s(.*\\s)?-\\w*n\\b/, /would compress/)"}
+  - {id: valid, title: "Stop with a clear message when DAYS is not a whole number or the folder does not exist", detail: "Try `-d ten` and the folder `/srv/gantry/nope`. The messages should contain the words number and folder.", type: simulated_state, condition: "has(/home/learner/scripts/rotate-logs.sh, /=~|\\[!0-9\\]|\\[\\^0-9\\]/) && said(/rotate-logs\\.sh\\s(.*\\s)?-d\\s*\\S*[^\\d\\s]/, /number/i) && said(/rotate-logs\\.sh\\s(.*\\s)?\\/srv\\/gantry\\/nope/, /folder/i)"}
+  - {id: zero, title: "Count the files: `count=0` before the loop, `(( count++ ))` inside it, and the total on stderr after it. Run `scripts/rotate-logs.sh -n /srv/gantry/logs`. How many files does it list now?", type: answer_submitted, prompt: Files listed, accept: ["1", one]}
+  - {id: fixcount, title: "Make the counter safe under `set -e`, so that the dry run lists all three files and reports 3", type: simulated_state, condition: "has(/home/learner/scripts/rotate-logs.sh, /count/) && said(/rotate-logs\\.sh\\s(.*\\s)?-\\w*n\\b/, /would compress[^\\n]*11-01[\\s\\S]*would compress[^\\n]*11-05[\\s\\S]*would compress[^\\n]*11-09[\\s\\S]*\\b3\\b/)"}
+  - {id: streams, title: "Save the plan of a dry run in `~/plan.txt`. The file must hold only the file names, while the count still shows on the screen", detail: "`scripts/rotate-logs.sh -n /srv/gantry/logs > ~/plan.txt`", type: simulated_state, condition: "has(/home/learner/plan.txt, /would compress \\S*gantry-2026-11-01\\.log/) && !has(/home/learner/plan.txt, /old files|Usage|ERROR|rotate-logs:|\\b3\\b/) && said(/rotate-logs\\.sh.*>\\s*\\S*plan\\.txt/, /3/)"}
+  - {id: real, title: "Now let it really compress: through a temporary file from `mktemp`, with a `trap` that removes it on EXIT and a trap for INT. Then run it on `/srv/gantry/logs`", detail: "Without `-n`. The three old logs become .gz files, the newer ones stay.", type: simulated_state, condition: "has(/home/learner/scripts/rotate-logs.sh, /mktemp/) && has(/home/learner/scripts/rotate-logs.sh, /trap\\s.*\\bEXIT\\b/) && has(/home/learner/scripts/rotate-logs.sh, /trap\\s.*\\bINT\\b/) && exists(/srv/gantry/logs/gantry-2026-11-01.log.gz) && gone(/srv/gantry/logs/gantry-2026-11-01.log) && gone(/srv/gantry/logs/gantry-2026-11-09.log) && exists(/srv/gantry/logs/gantry-2026-11-12.log) && exists(/srv/gantry/logs/notes.txt) && said(/rotate-logs\\.sh\\s/, /compressed/) && trap-ran == EXIT"}
+  - {id: err, title: "Add an ERR trap that says `failed with exit code` and the code. Run the script on `/srv/gantry/locked`, where one log belongs to root", type: simulated_state, condition: "has(/home/learner/scripts/rotate-logs.sh, /trap\\s.*\\bERR\\b/) && said(/rotate-logs\\.sh\\s(.*\\s)?\\/srv\\/gantry\\/locked/, /Permission denied[\\s\\S]*exit code 1/i)"}
+  - {id: again, title: "Run the real rotation on `/srv/gantry/logs` a second time. It must change nothing, say `nothing to do` and exit with 0", after: real, type: simulated_state, condition: "exists(/srv/gantry/logs/gantry-2026-11-01.log.gz) && said(/rotate-logs\\.sh\\s(?!.*-\\w*n\\b)(.*\\s)?\\/srv\\/gantry\\/logs\\/?\\s*$/, /nothing to do/i) && typed(/rotate-logs\\.sh\\s(?!.*-\\w*n\\b)(.*\\s)?\\/srv\\/gantry\\/logs\\/?\\s*$/)"}
+  - {id: lint, title: "Install `shellcheck` and fix `rotate-logs.sh` until it finds nothing", detail: "The sudo password is shellschool.", type: simulated_state, condition: "typed(/^shellcheck\\s+\\S*rotate-logs\\.sh\\s*$/) && shellcheck-found == 0"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which exit code is the usual one for a script that was called the wrong way?", options: ["0", "1", "2", "127"], correct: 2, explanation: "Most tools use 2 for wrong use, like a bad option or a missing argument, and 1 for a failure while working. A caller can tell the two apart."}
+  - {id: q2, prompt: "What does the colon at the start of `getopts \":d:n\" opt` change?", options: ["Every option needs a value", "getopts stays quiet and reports problems through `\\?` and `:`, so the script writes its own messages", "Options may come after the folder", "Nothing, it is a comment"], correct: 1, explanation: "In silent mode an unknown option gives `\\?` with the letter in OPTARG, and a missing value gives `:`. Without the colon, getopts prints its own message."}
+  - {id: q3, prompt: "Under `set -e`, why does `(( count++ ))` stop the script when count is 0?", options: ["count is read-only", "The expression is worth 0, so (( )) returns 1, which set -e takes as a failure", "++ is not allowed in bash", "It runs in a subshell"], correct: 1, explanation: "`(( ))` returns 1 when the result is 0. Use `count=$((count + 1))`, or `(( ++count ))`, which is worth 1 already the first time."}
+  - {id: q4, prompt: "Why remove a temporary file in a `trap ... EXIT` instead of on the last line of the script?", options: ["It is faster", "The trap also runs when the script stops early, through exit, an error under set -e or Ctrl+C", "rm does not work on the last line", "mktemp needs it"], correct: 1, explanation: "The last line only runs when everything went well. The EXIT trap runs whichever way the script ends, so nothing is left behind."}
+  - {id: q5, prompt: "A script is idempotent. What does that mean?", options: ["It runs without root", "Running it again after it worked changes nothing more and still succeeds", "It never prints anything", "It can only run once"], correct: 1, explanation: "Cron jobs, deployment tools and colleagues will run your script twice one day. The second run should notice that the work is done and say so."}
