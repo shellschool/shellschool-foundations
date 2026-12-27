@@ -1,0 +1,40 @@
+schema_version: 1
+id: 07-awk-fields
+title: awk, columns that can count
+summary: grep finds lines, awk understands them. Take columns, compare numbers, add them up, and find out which machine talks too much.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [linux, awk, logs, firewall]
+objectives: [Print and rearrange columns, Choose lines by their numbers, Add up and calculate averages, Read CSV and key=value logs]
+standards: {mitre_attack: [T1041, T1048], nist: [SP 800-92]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [text]
+  data: [awk1]
+  apps: [terminal, files, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From: Mira", body: "The line to the internet was full last night. The firewall log is ~/fw.log. I also have three small questions about other files.", icon: report}
+checks:
+  - {id: cols, title: "Print only the address and the status code of every line in `access.log`", detail: "These are columns 1 and 9.", type: simulated_state, condition: "said(/^\\s*g?awk .*access\\.log/, /^\\d+(\\.\\d+){3} \\d{3}\\n\\d+(\\.\\d+){3} \\d{3}\\n/)"}
+  - {id: last, title: "The columns in `connections.txt` are not aligned. Which address, with port, does the process `update-svc` talk to?", type: answer_submitted, prompt: "Address:port", accept: ["198.51.100.77:8443"], verify: "awk '$6 == \"update-svc\" {print $5}' connections.txt"}
+  - {id: errors, title: "How many requests in `access.log` ended with a status of 500 or higher?", type: answer_submitted, prompt: Number, accept: ["21"], verify: "awk '$9 >= 500 {n++} END {print n}' access.log"}
+  - {id: sum, title: "How many bytes did the web server send in total? Column 10", type: answer_submitted, prompt: Bytes, accept: ["28982445"], verify: "awk '{s += $10} END {print s}' access.log"}
+  - {id: avg, title: "And how many bytes per request, on average? Round to a whole number", type: answer_submitted, prompt: Bytes, accept: ["12678"], verify: "awk '{s += $10} END {printf \"%.0f\", s / NR}' access.log"}
+  - {id: huge, title: "One answer was bigger than a million bytes. Who got it?", type: answer_submitted, prompt: Address, accept: [198.51.100.201], verify: "awk '$10 > 1000000 {print $1}' access.log"}
+  - {id: users, title: "In `/etc/passwd`, normal people have a user id (column 3) from 1000 to 59999. How many are there?", detail: "The columns are separated by colons.", type: answer_submitted, prompt: Number, accept: ["5", five], verify: "awk -F: '$3 >= 1000 && $3 < 60000' /etc/passwd | wc -l"}
+  - {id: cold, title: "`crates.csv` lists containers. How many kilograms are in the ones below 0 degrees, together?", detail: "The first line is a header. The temperature is column 3, the weight column 4.", type: answer_submitted, prompt: Kilograms, accept: ["266149"], verify: "awk -F, 'NR > 1 && $3 < 0 {w += $4} END {print w}' crates.csv"}
+  - {id: warm, title: "Save the containers that are at 20 degrees or more to `~/warm.csv`, as `berth;container`, without a header", type: simulated_state, condition: "has(/home/learner/warm.csv, /^(\\d;HLXU\\d{7}\\n)+$/) && lines(/home/learner/warm.csv, 6)"}
+  - {id: deny, title: "Now the firewall. Split its lines at spaces **and** equals signs. How many attempts were denied?", type: answer_submitted, prompt: Number, accept: ["271"], verify: "awk -F'[ =]' '$4 == \"DENY\"' fw.log | wc -l"}
+  - {id: rdp, title: "How many of the denied ones went to port 3389, the remote desktop of Windows?", type: answer_submitted, prompt: Number, accept: ["77"], verify: "awk -F'[ =]' '$4 == \"DENY\" && $12 == 3389' fw.log | wc -l"}
+  - {id: talker, title: "The address 10.20.4.112 is a kiosk in the lobby. How many bytes did it send to 198.51.100.77?", type: answer_submitted, prompt: Bytes, accept: ["283281956"], verify: "awk -F'[ =]' '$8 == \"10.20.4.112\" && $10 == \"198.51.100.77\" {b += $14} END {print b}' fw.log"}
+  - {id: report, title: "Write a small report to `~/kiosk.txt`: a line `KIOSK TRAFFIC`, then the time and bytes of every connection of the kiosk with more than 10 MB, and at the end `total` with their number", detail: "One awk program with `BEGIN` and `END`. 10 MB are 10000000 bytes here.", type: simulated_state, condition: "has(/home/learner/kiosk.txt, /^KIOSK TRAFFIC\\n(2026-11-18T01:\\d\\d:\\d\\dZ\\s+314\\d{5}\\n){9}total:?\\s+9\\n$/i)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is `$NF`?", options: ["The number of fields", "The last field of the line", "The name of the file", "The number of the line"], correct: 1, explanation: "`NF` is the number of fields, for example 7. `$NF` is then field 7, the last one."}
+  - {id: q2, prompt: "Why is awk often better than `cut` for the output of other commands?", options: ["It is newer", "It can read binary files", "cut cannot print two columns", "It takes any number of spaces as one separator"], correct: 3, explanation: "cut sees an empty field between two spaces. awk splits at groups of spaces and tabs, unless you say something else with `-F`."}
+  - {id: q3, prompt: "When does the block behind `END` run?", options: ["Once, after the last line", "After every line", "When the program finds an error", "Before the first line"], correct: 0, explanation: "So it is the place for totals. `BEGIN` runs once before the first line, good for headers and settings."}
+  - {id: q4, prompt: "`awk '$9 == 404'` has no block in braces. What happens with the lines that match?", options: ["Nothing", "They are deleted from the file", "They are printed", "They are only counted"], correct: 2, explanation: "Printing the whole line is what awk does if you do not say anything else."}
+  - {id: q5, prompt: "You use `$1` inside of double quotes: `awk \"{print $1}\" file`. What goes wrong?", options: ["Nothing, it is the same", "The shell replaces `$1` before awk sees it", "awk prints a dollar sign", "Double quotes are slower"], correct: 1, explanation: "In a normal shell, `$1` is empty, so awk gets `{print }` and prints whole lines. Always use single quotes."}
