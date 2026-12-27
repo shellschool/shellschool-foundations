@@ -1,0 +1,47 @@
+schema_version: 1
+id: 07-changing-data
+title: Changing data safely
+summary: Add, change and remove rows without fear. Build the habits that save you on the day when the WHERE is missing, and import a file that somebody else made.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [sql, insert, update, delete, import]
+objectives: [Add rows with INSERT, Change and remove exactly the right rows, Test a change inside a transaction, Import a CSV file and deal with a broken line]
+standards: {nist: [SP 800-53 SI-10], cwe: []}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sql]
+  world: {host: db01, ip: 10.20.4.30}
+  apps: [terminal, tablewright, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Eleven small changes", body: "Yusuf: here is my list for today. Please be careful, last year a colleague switched off all customers with one line. A file with new customers is in your home folder.", icon: report}
+  files:
+    - {path: /home/learner/new_customers.csv, age: 0.1, content: "name,city,country,email,since\nMalmo Bikes,Malmo,Sweden,ride@malmobikes.example,2026-11-10\nGalway Oysters,Galway,Ireland,shell@galwayoysters.example,2026-11-12\nTallinn Toys,Tallinn,Estonia,play@tallinntoys.example,31.11.2026\nBergen Raincoats,Bergen,Norway,dry@bergenraincoats.example,2026-11-16\n"}
+  sql:
+    db: harbour
+    sets: [core]
+    run: |
+      CREATE TABLE fuel_prices (port text PRIMARY KEY REFERENCES ports(code), eur numeric(8,2) NOT NULL, noted_on date NOT NULL);
+      INSERT INTO fuel_prices VALUES ('DEHAM', 598.00, '2026-11-11'), ('NLRTM', 581.50, '2026-11-11'), ('GBLON', 624.00, '2026-11-10');
+checks:
+  - {id: ins, title: "Add a customer: name `Harbour Lab Cafe`, city `Hamburg`, country `Germany`, customer since `2026-11-18`", type: simulated_state, condition: "sql(SELECT count(*) = 1 FROM customers WHERE name = 'Harbour Lab Cafe' AND city = 'Hamburg' AND country = 'Germany' AND since = '2026-11-18')"}
+  - {id: multi, title: "Add two ports with one statement: `PLGDN`, Gdansk, Poland and `FIHEL`, Helsinki, Finland", type: simulated_state, condition: "sql(SELECT count(*) = 2 FROM ports WHERE (code, name, country) IN (('PLGDN', 'Gdansk', 'Poland'), ('FIHEL', 'Helsinki', 'Finland'))) && ranLike(/insert\\s+into\\s+ports[^]*PLGDN[^]*FIHEL|insert\\s+into\\s+ports[^]*FIHEL[^]*PLGDN/i)"}
+  - {id: ret, title: "Add the ship `Puffin`, a `ferry` with a capacity of 4100, and let the same statement tell you the new `id`", type: simulated_state, condition: "sql(SELECT count(*) = 1 FROM ships WHERE name = 'Puffin' AND kind = 'ferry' AND capacity = 4100) && ranLike(/insert\\s+into\\s+ships[^]*returning/i)"}
+  - {id: upd, title: "`Porto Cork` has a new address: set its email to `rolha@portocork.example`, and nobody else's", type: simulated_state, condition: "sql(SELECT count(*) = 1 FROM customers WHERE email = 'rolha@portocork.example' AND name = 'Porto Cork') && sql(SELECT count(*) = 1 FROM customers WHERE email LIKE 'rolha%')"}
+  - {id: calc, title: "Raise the credit limit of the customers in Germany by 10 percent", type: simulated_state, condition: "sql(SELECT (SELECT credit_limit FROM customers WHERE id = 3) = 16500 AND (SELECT credit_limit FROM customers WHERE id = 9) = 24200 AND (SELECT credit_limit FROM customers WHERE id = 2) = 45000)"}
+  - {id: oops, title: "Make the famous mistake on purpose: inside a transaction, set `active = false` without a WHERE. Look at the damage, then undo it", type: simulated_state, condition: "ranLike(/^\\s*update\\s+(public\\.)?customers\\s+set\\s+active\\s*=\\s*(false|'f'|'false'|'no')\\s*;?\\s*$/i) && ranLike(/^\\s*rollback/i) && sql(SELECT count(*) > 15 FROM customers WHERE active)"}
+  - {id: from, title: "Put all shipments with the status `booked` on the ship with the id 9, and set them to `loading`, in one statement", type: simulated_state, condition: "sql(SELECT count(*) = 2 FROM shipments WHERE ship_id = 9 AND status = 'loading') && sql(SELECT count(*) = 0 FROM shipments WHERE status = 'booked') && sql(SELECT count(*) = 131 FROM shipments WHERE status = 'delivered')"}
+  - {id: del, title: "Delete the row of `Test Customer`", type: simulated_state, condition: "sql(SELECT count(*) = 0 FROM customers WHERE name = 'Test Customer') && sql(SELECT count(*) >= 18 FROM customers)"}
+  - {id: fk, title: "Try to delete the customer with the id 4. Which table protects the row?", type: answer_submitted, prompt: Table, accept: [shipments], verify: "psql harbour -c 'DELETE FROM customers WHERE id = 4' 2>&1 | grep -o 'from table \"[a-z]*\"' | cut -d'\"' -f2"}
+  - {id: ups, title: "The fuel price in `DEHAM` is 612.50 since `2026-11-18`. Send an INSERT that updates the row when the port is already in the table", type: simulated_state, condition: "sql(SELECT count(*) = 1 FROM fuel_prices WHERE port = 'DEHAM' AND eur = 612.50 AND noted_on = '2026-11-18') && sql(SELECT count(*) = 3 FROM fuel_prices) && ranLike(/on\\s+conflict/i)"}
+  - {id: bad, title: "Import `new_customers.csv` with `\\copy`. It fails. Which line of the file is broken?", type: answer_submitted, prompt: Number of the line, accept: ["4", line 4], verify: "psql harbour -c \"\\copy customers (name, city, country, email, since) FROM 'new_customers.csv' CSV HEADER\" 2>&1 | grep -o 'line [0-9]*' | cut -d' ' -f2"}
+  - {id: imp, title: "Correct the date to `2026-11-13` in the file, and import all 4 customers", type: simulated_state, condition: "sql(SELECT count(*) = 4 AND bool_and(since BETWEEN '2026-11-10' AND '2026-11-16') FROM customers WHERE name IN ('Malmo Bikes', 'Galway Oysters', 'Tallinn Toys', 'Bergen Raincoats'))"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `UPDATE customers SET active = false;` do?", options: ["Nothing, a WHERE is needed", "It changes every row of the table", "It asks you which row you mean"], correct: 1, explanation: "Without WHERE, UPDATE and DELETE work on all rows. No question, no warning. Only the number in the answer tells you."}
+  - {id: q2, prompt: "What is the safest order before a dangerous change?", options: ["Run it, then look", "SELECT with the same WHERE, then BEGIN, the change, a look at the number of rows, and COMMIT or ROLLBACK", "Ask a colleague and then run it fast"], correct: 1, explanation: "The SELECT shows which rows will be hit. The transaction keeps the door open until you say COMMIT."}
+  - {id: q3, prompt: "An import of 5000 lines fails at line 4711. How many rows are in the table now?", options: ["4710", "4711", "None of them", "5000"], correct: 2, explanation: "One COPY is one statement, and a statement works completely or not at all. That is good: no half import to clean up."}
+  - {id: q4, prompt: "What does RETURNING do?", options: ["It undoes the statement", "It shows columns of the rows that the statement has just changed", "It sends the rows back to the old table"], correct: 1, explanation: "`DELETE ... RETURNING *` even shows you the rows that are gone. Good for a protocol."}
+  - {id: q5, prompt: "The server answers `UPDATE 0`. What does that mean?", options: ["An error", "The statement worked, but the condition fitted no row", "All rows are now 0"], correct: 1, explanation: "Always read the number. 0 often means a typing mistake in the condition, and a very large number means a missing one."}
