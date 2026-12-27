@@ -1,0 +1,26 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml.
+
+- id: kleene
+  title: "The star has a father"
+  story: "The `*` in your pattern is called the Kleene star. In 1951, the mathematician Stephen Kleene described how nerve cells could recognise patterns, and called such sets of signals regular events. Computers came later. He pronounced his name clay-nee."
+  clue: "In the terminal, search for the man after whom the star is named."
+  when: "tried(/kleene/i)"
+  try: ["grep -i kleene door.log"]
+  link: ["The Kleene star", "https://en.wikipedia.org/wiki/Kleene_star"]
+
+- id: golf
+  title: "Regex golf"
+  story: "Two lists: match everything in the first and nothing in the second, with as few characters as you can. You just did that ten times. In 2014 a comic made a sport of it, and Peter Norvig of Google wrote a program that plays better than most people."
+  clue: "What you do in the tester is also a sport. It has the name of a game with small white balls. Search for it."
+  when: "tried(/golf/i)"
+  try: ["grep -i golf door.log"]
+  link: ["The comic that started it", "https://xkcd.com/1313/"]
+
+- id: thompson
+  title: "The first pattern in a machine"
+  story: "In the 1960s, Ken Thompson built regular expressions into a text editor called QED. While you typed, it turned the pattern into real machine code for an IBM 7094 and ran it at once. That trick is called compiling just in time, and it is still how fast tools work."
+  clue: "Search for the last name of the man who also gave us Unix and grep."
+  when: "tried(/thompson/i)"
+  try: ["grep Thompson door.log"]
+  link: ["QED, the editor", "https://en.wikipedia.org/wiki/QED_(text_editor)"]
