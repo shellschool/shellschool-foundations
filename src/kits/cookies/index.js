@@ -3,6 +3,7 @@
 // Sites for "web: { sites: [...] }" (each file in sites/ describes its options at the top):
 //   ferry     visits, language, a price in a cookie, a sealed cookie          bakery   sends any Set-Cookie line that the learner writes
 //   bridge    the staff portal: sign-in, sessions as files, CSRF, devices. With "world: {admin: true, host: bridge01, ip: 10.20.4.60}" its settings stand in /srv/bridge/settings.py, and the unit is bridge.service
+//   times, kitchen, tides, adwave, chat    three sites, the advertising company that sees all of them, and a chat window in a frame
 //   gifts     a page of a stranger with a link to the portal and a picture from it
 // Every site with settings takes { settings: {NAME: value}, show: [NAMES in the file] }.
 //
@@ -16,9 +17,9 @@
 //   sinceRawLike(task, /re/)   like rawLike of the kit web, but only after this task         sincehand...     see code
 //   setting(site, NAME == value)   what the running service uses (after a restart)           sess(site, field == n)   sessions on the server: all, weak (numbers), or the name of a user
 import { SITES } from '../web/sites/index.js'; import { CSS } from '../web/sites/look.js'; import { shown } from '../web/http.js'; import { py } from './settings.js'; import { jwt, labclock, man } from './commands.js'; import tokens from './apps/tokens.js'; import css from './css.js';
-import ferry from './sites/ferry.js'; import bakery from './sites/bakery.js'; import bridge from './sites/bridge.js'; import { gifts } from './sites/strangers.js';
+import ferry from './sites/ferry.js'; import bakery from './sites/bakery.js'; import bridge from './sites/bridge.js'; import { gifts } from './sites/strangers.js'; import { times, kitchen, tides, adwave, chat } from './sites/tracking.js';
 const styled = (f) => (o, net) => { const d = f(o, net); for (const x of [d].flat()) x.files = { '/style.css': { body: CSS, cache: 'public, max-age=3600' }, ...x.files }; return d; };
-Object.assign(SITES, Object.fromEntries(Object.entries({ ferry, bakery, bridge, gifts }).map(([k, f]) => [k, styled(f)])));
+Object.assign(SITES, Object.fromEntries(Object.entries({ ferry, bakery, bridge, gifts, times, kitchen, tides, adwave, chat }).map(([k, f]) => [k, styled(f)])));
 export const apps = { tokens }, commands = { jwt, labclock }; export { css, man };
 export function setup() {}
 const re = (t) => { const i = t.lastIndexOf('/'); return new RegExp(t.slice(1, i), t.slice(i + 1)); }; const cmp = (v, op, w) => { switch (op) { case '==': return String(v) === w; case '!=': return String(v) !== w; case '~': return String(v).includes(w); case '<=': return +v <= +w; case '>=': return +v >= +w; case '<': return +v < +w; default: return +v > +w; } };
