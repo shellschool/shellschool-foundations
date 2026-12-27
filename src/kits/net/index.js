@@ -30,6 +30,8 @@
 //     visits: [{ to, port, every: 15, burst: 6, send: text, hold: 3 }] (uses a service again and again, so that ss has something to show),
 //     beacon: { to, every: 60 } (pings an address for ever, every so many seconds), services: { http: { body } or { paths: { "/": ... } }, ssh: true, dns: true, 5000/udp: { echo: true }, 23: { banner } }, zone: { name: ip } (DNS), dhcpd: { pool: [a, b], gw, dns, lease, fixed: { mac: ip } },
 //     wifi: { ssid, pass } (then the card is wlan0), nat: eth1 or { out, fwd: [{ proto, port, to, tport }] }, forward: true, rules + policy (firewall), input: { rules, policy } (own firewall), v6: false
+//     services: https: { body or paths, h3: true }: TLS 1.3, and QUIC on UDP 443 as well (quic.js). https: true is only an open port. The content is unreadable in a recording, the name of the server is not.
+//     linux: { fw: [22/tcp, 443/tcp] }: ufw is switched on from the start and allows only these
 //   switch: ports, vlans: { 10: office }, access: { 1: 10 }, trunk: [[8, [10, 20], 1]], shut: [5], stp: false, dai: { trust: [8] }, snoop: { trust: [8] }, raguard: [6], bind: [[ip, mac, port]], portsec: { 1: { max: 1 } }, mirror, desc, age, statics
 //   ap: ssids: [{ ssid, sec: open | wep | wpa | wpa2 | wpa3 | wpa2/wpa3 | owe, pass, chan, width, vlan, wps, hidden, isolate }], tx, rogue. Its cable is eth0
 //   internet: hosts: { 198.51.100.10: { name, ms, services, zone, ip6 } }, path: [router addresses on the way], ifs
