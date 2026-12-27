@@ -15,4 +15,5 @@ export default {
   '03-udp/compare': async (u) => { await term(u, 'echo "pier 4" | nc -N radio1 5000'); await stat(u, 'Conversations'); await u.p.click('.pk-seg [data-k=tcp]'); await u.sleep(100); await u.p.keyboard.press('Escape'); },
   '04-handshake/syn': async (u) => { await rec(u); await term(u, 'curl http://web01/'); await see(u, '[SYN]'); }, '04-handshake/flow': async (u) => { await stat(u, 'Flow Graph'); await u.p.click('.pk-seg [data-k=all]'); await u.p.click('.pk-dlg .pk-dh button'); },
   '04-handshake/refused': async (u) => { await term(u, 'nc -zv web01 3306'); await see(u, '[RST, ACK]'); }, '04-handshake/filter': (u) => filt(u, 'tcp.flags.syn == 1 && tcp.flags.ack == 0'),
+  '05-header/raw': async (u) => { await rec(u); await term(u, 'curl -O http://web01/plans.txt'); await see(u, '[SYN]'); await api(u, 'packets', 'sel', 'tcp.seq_raw'); }, '05-header/follow': async (u, c, p) => { await u.app('packets'); await p.locator('.pk-r', { hasText: 'GET' }).first().click({ button: 'right' }); await p.click('.ctx button:has-text("Follow")'); await u.sleep(200); },
 };

@@ -52,7 +52,7 @@
 //
 // 2. SERVICES. Key: http https ssh dns dhcp telnet ftp smtp mysql postgres print rdp smb ntp mqtt rtsp, or "PORT" / "PORT/udp" for anything else.
 //      services: { http: { paths: { "/": "start\n", "/plans/": "berths.csv\n" } }, ssh: true, 2525: { banner: "220 mail ready\r\n", reply: "250 OK\r\n" }, 5000/udp: { echo: true }, 9000: false }
-//    Values: true, or { body | paths (web), banner (sent at once; %PEER% becomes the address and port of the client), reply (to everything), echo, close: true (after the reply), name (the program in ss -p), addr (listens only on this address), port,
+//    Values: true, or { body | paths (web; a path may be { size: 200000 } for a file of so many bytes), banner (sent at once; %PEER% becomes the address and port of the client), reply (to everything), echo, close: true (after the reply), name (the program in ss -p), addr (listens only on this address), port,
 //             backlog (length of the accept queue), max (so many connections are served at once, more wait in the queue: Recv-Q of ss -l), idle: 30 (seconds until a silent connection is closed), slow: 20000 (reads so many bytes per second: the window closes), leak: true (never closes its side: CLOSE-WAIT) }.
 //    Kernel settings of a host: ctl: { net.ipv4.tcp_syncookies: 0, net.ipv4.tcp_max_syn_backlog: 64 } (all: CTL in tcp.js, changed by the learner with sysctl). Counters: nstat, netstat -s. On a full server (world: admin) connections write into auth.log, access.log and ufw.log.
 //    A file moves with "nc -l 5000 > f" and "nc -N host 5000 < f". Loss, delay and speed of a cable: { loss: 0.02, wan: 20000 (microseconds, one way) }.

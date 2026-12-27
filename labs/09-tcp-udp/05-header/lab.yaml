@@ -1,0 +1,50 @@
+schema_version: 1
+id: 05-header
+title: The TCP header and its numbers
+summary: Every byte of a TCP stream has a number. Take the header apart, follow the counting on both sides, and read a segment from nothing but hexadecimal digits.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [tcp, header, sequence numbers, mss, hex]
+objectives: [Name the fields of the TCP header, Calculate sequence and acknowledgment numbers, Explain MSS and options, Read a header by hand]
+standards: {mitre_attack: [T1557, T1565.002], nist: [SP 800-94], cwe: [CWE-330], cis: [Control 13]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, packets, files, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "A sheet of paper", body: "Lily: I have found a printout next to the old server, only numbers and letters. Owen says that this is a TCP segment, and that you can read it. Can you, really?", icon: report}
+  files:
+    - {path: /home/learner/printout.txt, content: "One TCP header, 20 bytes, found on paper\n========================================\n\n   0  1  2  3    4  5  6  7    8  9 10 11   12 13 14 15   16 17 18 19\n  c7 38 0d 3d   00 00 10 01   5e a9 04 d2   50 04 00 00   8f 1c 00 00\n\nbytes 0-1    source port\nbytes 2-3    destination port\nbytes 4-7    sequence number\nbytes 8-11   acknowledgment number\nbyte  12     the first digit is the header length, in steps of 4 bytes\nbyte  13     flags: 01 FIN, 02 SYN, 04 RST, 08 PSH, 10 ACK, 20 URG\nbytes 14-15  window\nbytes 16-17  checksum\nbytes 18-19  urgent pointer\n\nTip: the shell can calculate: echo $((16#0d3d))\n", age: 1}
+  net:
+    me: pc1
+    title: One file, one stream
+    about: A small network with a web server.
+    lock: true
+    ports: true
+    devices:
+      pc1: {type: pc, at: [120, 200], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {web01: 10.20.4.20}}
+      web01: {type: server, at: [440, 200], ip: 10.20.4.20/24, gw: 10.20.4.1, info: "The web server. It offers plans.txt, 4000 bytes", services: {http: {paths: {/: "Harbourline intranet\nThe plans are in /plans.txt\n", /plans.txt: {size: 4000}}}, ssh: true}}
+      sw1: {type: switch, at: [280, 200]}
+    cables: ["pc1 sw1", "web01 sw1"]
+checks:
+  - {id: raw, title: "Record on `eth0`, get the file with `curl -O http://web01/plans.txt`, click the first segment, and in its TCP part the line **Sequence Number (raw)**", type: simulated_state, condition: "field.tcp.seq_raw && sent(tcp dst port 80)"}
+  - {id: size, title: "This first segment has options, so its header is longer than usual. How many bytes?", detail: "Header Length", type: answer_submitted, prompt: Bytes, accept: ["32", "32 bytes"]}
+  - {id: mss, title: "Open the options. Which **Maximum segment size** does your computer announce?", type: answer_submitted, prompt: Bytes, accept: ["1460", "1460 bytes"]}
+  - {id: vpn, title: "In a VPN, only packets of 1400 bytes fit. Which MSS would be right there?", detail: "Take away 20 bytes for IP and 20 for TCP", type: answer_submitted, prompt: Bytes, accept: ["1360", "1360 bytes"], verify: "echo $((1400 - 20 - 20))"}
+  - {id: first, title: "The first byte of real data is the G of GET. Which relative **sequence number** does this segment have?", type: answer_submitted, prompt: Number, accept: ["1", one]}
+  - {id: ack, title: "The request has 77 bytes. Which **Ack** number does the server put into its next segment?", type: answer_submitted, prompt: Number, accept: ["78"]}
+  - {id: total, title: "Which Ack number does **your** computer send when it has everything, just before the end of the connection?", detail: "The segment with your FIN", type: answer_submitted, prompt: Number, accept: ["4165"]}
+  - {id: head, title: "So the server has sent 4164 bytes, but the file has 4000. How long was the HTTP header in front of it?", type: answer_submitted, prompt: Bytes, accept: ["164", "164 bytes"], verify: "echo $((4165 - 1 - 4000))"}
+  - {id: follow, title: "Let the Packet Viewer put the pieces together: right-click a segment of this connection and choose **Follow: TCP Stream**", type: simulated_state, condition: "pk.follow || pk.follow == 0"}
+  - {id: port, title: "Now the paper of Lily, `~/printout.txt`. For which **destination port** was this segment?", type: answer_submitted, prompt: Port, accept: ["3389"], verify: "echo $((16#0d3d))"}
+  - {id: flags, title: "Which **flag** is set in it?", type: answer_submitted, prompt: Three letters, accept: [RST, reset], verify: "f=$(awk '/c7 38/{print $14}' ~/printout.txt); [ $((16#$f & 4)) = 4 ] && echo RST"}
+  - {id: length, title: "And how long is its header, in bytes?", detail: "The first digit of byte 12, times 4", type: answer_submitted, prompt: Bytes, accept: ["20", "20 bytes"], verify: "awk '/c7 38/{print substr($13,1,1)*4}' ~/printout.txt"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does the acknowledgment number 5001 say?", options: ["I have received 5001 packets", "I am waiting for byte 5001, and everything before it has arrived", "Please send 5001 bytes", "Byte 5001 is damaged"], correct: 1, explanation: "It names the next byte that is expected. One such number confirms everything before it."}
+  - {id: q2, prompt: "Why does a connection not begin with sequence number 0?", options: ["Because 0 means an error", "To count the connections of the day", "The number says how large the file will be", "A random start is hard to guess for a stranger who wants to interfere"], correct: 3, explanation: "Early systems used predictable numbers, and attackers sent forged segments that fitted."}
+  - {id: q3, prompt: "A segment has sequence number 1000 and carries 500 bytes. What is the sequence number of the next one?", options: ["1001", "500", "1500", "1000 again, because sequence numbers count connections"], correct: 2, explanation: "Sequence numbers count bytes, not segments: 1000 + 500."}
+  - {id: q4, prompt: "What does the MSS limit?", options: ["The data in one segment", "The size of the file", "The number of connections of one computer at the same time", "The speed of the line"], correct: 0, explanation: "On Ethernet it is normally 1500 - 20 - 20 = 1460 bytes."}
+  - {id: q5, prompt: "Where do you find the IP addresses of a TCP segment?", options: ["In the options of the TCP header", "Between the ports and the sequence number", "In the IP header in front of it", "Nowhere, TCP works without addresses"], correct: 2, explanation: "TCP knows only ports. The addresses belong to layer 3."}
