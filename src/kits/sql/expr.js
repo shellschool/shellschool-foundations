@@ -2,7 +2,7 @@
 // A compiled expression: { t: type, mod, f(env) -> value, d(q) -> text for EXPLAIN and views (q: with table names), cst: constant, col: [relation, column], ... }
 import { SqlError, fail, nyi, Dec, canon, isArr, elem, isEnum, typeName, castable, caster, common, input, out, cat, isText, isNum, comparer, hashKey, J, modify, fit, shrink } from './types.js';
 import { FN, AGG, WIN, binop, unop, pickFn, likeRe, similar, commonOp, regex } from './funcs.js'; import { quoteId } from './parse.js';
-export const mark = (e, pos) => { if (e instanceof SqlError && e.pos == null && !/^(22012|2201|22P0[^2])/.test(e.code) && !/ out of range$/.test(e.message.replace(/^value .*/, ''))) e.pos = pos; return e; };
+export const mark = (e, pos) => { if (e instanceof SqlError && e.pos == null && !/^(22012|22001|2201|22P0[^2])/.test(e.code) && !/ out of range$|^numeric field overflow/.test(e.message.replace(/^value .*/, ''))) e.pos = pos; return e; };
 const lit = (t, v, S) => (v === null ? (t === 'unknown' ? 'NULL' : `NULL::${typeName(t)}`) : t === 'bool' ? String(v) : (t === 'int4' || t === 'numeric') && !/^-/.test(out(t, v, S)) ? out(t, v, S) : `'${out(t, v, S).replace(/'/g, "''")}'${t === 'unknown' ? '' : '::' + typeName(t)}`);
 export class Scope { constructor(Q, parent = null) { this.Q = Q; this.parent = parent; this.rels = []; this.items = []; this.cell = { env: null }; this.track = null; this.grp = null; this.wins = null; this.ctes = null; this.n = 0; this.size = null; }
   slot() { return this.n++; } base() { return Array(this.n).fill(null); } }
