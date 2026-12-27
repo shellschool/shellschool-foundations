@@ -1,0 +1,51 @@
+schema_version: 1
+id: 05-server-sessions
+title: Sessions on the server
+summary: The cookie holds only a number. Everything else lies on the server, in a file that you can open. Find out why the numbers of the staff portal can be guessed, who has guessed them already, and make them impossible to guess.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [sessions, session id, entropy, csprng, logs, linux]
+objectives: [Explain what a session is and where its data lies, Say what makes a good session id, Find somebody in the log who guesses ids, End sessions on the server]
+standards: {cwe: [CWE-330, CWE-331, CWE-340, CWE-384], owasp: ["A07:2025"], nist: [SP 800-63B], mitre_attack: [T1539]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: bridge01, ip: 10.20.4.60}
+  kits: [web, cookies]
+  apps: [tide, terminal, editor, files, guide]
+  open: [tide, terminal]
+  banner: false
+  notify: {title: "From Paige: who read Lily's profile?", body: "Lily was asleep at two in the night, but the portal says that she was signed in from somewhere else. She did not give her password to anybody. Please look at how our sessions work. You may test everything on bridge01, also with my account. The sudo password is shellschool. For tests: mary, Lantern-Quay-7.", icon: tide}
+  web:
+    sites:
+      - use: bridge
+        counter: 1041
+        oldLog: probing
+        settings: {SESSION_ID: counter}
+        show: [SESSION_ID, SESSION_ID_BYTES, SESSION_IDLE_SECONDS, SESSION_MAX_SECONDS]
+        sessions:
+          - {id: 1036, user: martin, ago: 52, seen: 6, ip: 10.20.4.66}
+          - {id: 1040, user: paige, ago: 64, seen: 2, ip: 10.20.4.52, agent: mac}
+          - {id: 1041, user: jason, ago: 21, seen: 9, ip: 10.20.4.70}
+    start: https://bridge.harbourline.lab/login
+checks:
+  - {id: sign, title: "Sign in to the portal in Tidebrowser, as `mary` with `Lantern-Quay-7`. Find the cookie `bridge_sid` in `Storage`, and look at its value", type: simulated_state, condition: "cook(bridge_sid)"}
+  - {id: file, title: "On the server, every session is a file in `/var/lib/bridge/sessions`. Open the file `1040`. Whose session is it?", detail: "The files belong to the service, so you need sudo", type: answer_submitted, prompt: User, accept: [paige, paige riley], verify: "sudo grep user /var/lib/bridge/sessions/1040 | cut -d'\"' -f4"}
+  - {id: step, title: "Sign in with curl twice: `curl -si -d 'user=mary&password=Lantern-Quay-7' https://bridge.harbourline.lab/login`. By how much does the session number grow?", type: answer_submitted, prompt: Number, accept: ["1", one], verify: "a=$(curl -si -d 'user=mary&password=Lantern-Quay-7' https://bridge.harbourline.lab/login | grep -io 'sid=[0-9]*' | cut -d= -f2); b=$(curl -si -d 'user=mary&password=Lantern-Quay-7' https://bridge.harbourline.lab/login | grep -io 'sid=[0-9]*' | cut -d= -f2); echo $((b - a))"}
+  - {id: guess, title: "Show how bad this is: ask the portal for `/me` with the session `1040`. No password, and you are Paige", detail: "She has allowed this test", type: simulated_state, condition: "handLike(/^GET \\/me [\\s\\S]*bridge_sid=1040\\b[\\s\\S]*=>\\n[\\s\\S]*Paige Riley/i)"}
+  - {id: who, title: "Somebody had the same idea. In `/var/log/bridge/app.log`, look for `unknown-session`. Which address tried one number after the other?", type: answer_submitted, prompt: IP address, accept: [203.0.113.50], verify: "grep unknown-session /var/log/bridge/app.log | grep -o ' ip=[0-9.]*' | sort | uniq -c | sort -rn | head -1 | cut -d= -f2"}
+  - {id: tries, title: "How many wrong numbers did it try?", type: answer_submitted, prompt: Number, accept: ["47"], verify: "grep -c 'unknown-session ip=203.0.113.50 ' /var/log/bridge/app.log"}
+  - {id: hit, title: "One number was right. The log calls it `new-address`. Whose session was taken over?", type: answer_submitted, prompt: User, accept: [lily, lily bright], verify: "grep new-address /var/log/bridge/app.log | grep 203.0.113.50 | grep -o 'user=[a-z]*' | cut -d= -f2"}
+  - {id: random, title: "Repair it: in `/srv/bridge/settings.py`, let the portal make **random** session ids, and restart the service", type: simulated_state, condition: "setting(bridge, SESSION_ID == random)"}
+  - {id: bits, title: "Sign in with curl again, and look at the new number. It is written in hex, and each sign holds 4 bits. How many **bits** does it have?", type: answer_submitted, prompt: Bits, accept: ["128", "128 bits", "128 bit"], verify: ["sudo sed -i 's/^SESSION_ID = .*/SESSION_ID = \"random\"/' /srv/bridge/settings.py && sudo systemctl restart bridge", "i=$(curl -si -d 'user=mary&password=Lantern-Quay-7' https://bridge.harbourline.lab/login | grep -io 'sid=[0-9a-f]*' | cut -d= -f2); echo $(( ${#i} * 4 ))"]}
+  - {id: old, title: "The old numbers are still valid. End **all** sessions with a short number, by deleting their files", type: simulated_state, condition: "sess(bridge, weak == 0)", after: random}
+  - {id: proof, title: "Try the session `1040` once more. The portal must answer with 401", type: simulated_state, condition: "sinceRawLike(old, /^GET \\/me [\\s\\S]*bridge_sid=1040\\b[\\s\\S]*=>\\nHTTP\\/\\S+ 401/i)"}
+  - {id: end, title: "Sign in again in Tidebrowser. Then end only the session of `mary`, on the server, and reload the page. The cookie is still there, but nobody knows it any more", type: simulated_state, condition: "sess(bridge, mary == 0) && cook(bridge_sid) && sinceRawLike(proof, /\\ncookie: ?[^\\n]*bridge_sid=[0-9a-f]{32}[\\s\\S]*=>\\nHTTP\\/\\S+ (303|401)/i)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Where does a classic web portal keep your name and your role while you are signed in?", options: ["In the cookie, in plain text", "In the cache of the browser", "In its own memory, a file or a database, found by the session id", "In the header `User-Agent`"], correct: 2, explanation: "The cookie carries only the id. The server looks up the rest. So the visitor cannot change it, and the server can end it at any time."}
+  - {id: q2, prompt: "Which session id is a good one?", options: ["The time of the sign-in, down to the millisecond", "The hash of the user name", "A number that grows by a different step each time", "16 bytes from the random generator of the system"], correct: 3, explanation: "A time or a user name can be guessed, and a hash of a guessable thing is guessable, too. OWASP asks for at least 64 bits that nobody can predict. 128 bits leave a wide margin."}
+  - {id: q3, prompt: "Why does the log of the portal hold only a hash of the session id?", options: ["Whoever reads the log could use the real id", "The real id is too long for one line", "A hash can be turned back faster", "The law forbids numbers in log files"], correct: 0, explanation: "A session id is as valuable as a password while it lives. With a hash you can still see which lines belong together, but nobody can sign in with it."}
+  - {id: q4, prompt: "A portal runs on two servers behind a load balancer. Each keeps its sessions in its own memory. What do the users notice?", options: ["Nothing, because the cookie holds everything", "They seem to be signed out again and again", "Their passwords do not work any more", "The pages become twice as fast"], correct: 1, explanation: "The second server does not know the sessions of the first one. The cure is a shared store, such as a database or Redis, or a load balancer that always chooses the same server for the same person."}
+  - {id: q5, prompt: "You delete the file of a session on the server. What about the cookie in the browser?", options: ["It is deleted at the same moment", "It gets a new number", "It stays, but it opens nothing any more", "It works until the browser is closed"], correct: 2, explanation: "The browser does not know what happens on the server. It sends the old number until somebody sets a new one. The server answers as if a stranger had come."}
