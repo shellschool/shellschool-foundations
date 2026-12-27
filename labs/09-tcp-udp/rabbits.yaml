@@ -1,8 +1,0 @@
-# Rabbit holes that work anywhere in this module.
-- id: udpjoke
-  title: "You might not get it"
-  story: "I would tell you a joke about UDP, but you might not get it. And the joke about TCP has to be repeated until you say that you have heard it. The oldest one in this family is on a T-shirt: there is no place like 127.0.0.1."
-  clue: "Tell the terminal which kind of joke you want to hear."
-  when: "tried(/\\bjoke\\b/i)"
-  try: ["echo tell me a joke"]
-  link: ["More of them, in an official document from 1 April 1996", "https://www.rfc-editor.org/rfc/rfc1925"]
