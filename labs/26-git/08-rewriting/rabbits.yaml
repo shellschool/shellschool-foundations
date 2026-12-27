@@ -9,8 +9,8 @@
   title: "Test every single step"
   story: "The interactive list knows more words than pick and squash. With exec, Git runs a command after each commit, for example your tests. If one fails, it stops right there. People who send patches to the Linux kernel must do this: every commit has to compile, not only the last one."
   clue: "Let a rebase run a command after every commit. The option is one letter."
-  when: "typed(/^(\\w+=\\S+ )*git rebase .*(-x|--exec)/)"
-  try: ["git rebase -x 'ls wind.txt' main"]
+  when: "tried(/^(\\w+=\\S+ )*git rebase .*(-x|--exec)/)"
+  try: ["git rebase -x ls HEAD~2"]
   link: ["exec in the manual of git rebase", "https://git-scm.com/docs/git-rebase#Documentation/git-rebase.txt---execcmd"]
 - id: git-coauthor
   title: "Two names on one commit"
