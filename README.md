@@ -22,6 +22,7 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 10 | DNS, DHCP, NAT and routing | 14 | Ready |
 | 11 | Common protocols | 16 | Ready |
 | 12 | Packet analysis | 17 | Ready |
+| 13 | Firewalls, VPNs and proxies | 16 | Ready |
 | 14 | HTTP in depth | 16 | Ready |
 | 15 | Cookies, sessions and tokens | 14 | Ready |
 | 16 | HTML, JavaScript and DevTools | 14 | Ready |
@@ -40,7 +41,6 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 29 | Secure SDLC and threat modelling | 14 | Ready |
 | 30 | Security operations | 16 | Ready |
 | 31 | Compliance and standards | 15 | Ready |
-| 13 | Firewalls, VPNs and proxies | | In build |
 | 32 | Toolkit and lab hygiene | | In build |
 
 ## How a lab works

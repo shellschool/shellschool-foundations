@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 30 modules, 442 labs, 5557 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 31 modules, 458 labs, 5770 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 11 | Module 12 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 21 | Module 22 | Module 23 | Module 24 | Module 25 | Module 26 | Module 27 | Module 28 | Module 29 | Module 30 | Module 31 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | 18 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 91 | 92 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 92 | 93 | 91 | 91 | 92 | 91 | 92 | 90 | 91 | 90 | 91 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 11 | Module 12 | Module 13 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 21 | Module 22 | Module 23 | Module 24 | Module 25 | Module 26 | Module 27 | Module 28 | Module 29 | Module 30 | Module 31 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | 18 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 13 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 91 | 92 | 90 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 92 | 93 | 91 | 91 | 92 | 91 | 92 | 90 | 91 | 90 | 91 | |
 
 ## 1. How computers work
 
@@ -247,6 +247,27 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 15. One line per connection: Zeek logs | Turn a recording into logs with Zeek. Read conn.log: service, duration, bytes and state. Follow one connection through several logs with its uid. Find odd things: long connections, wrong ports, false file types | T1571, T1572, T1036.008, SP 800-92, SP 800-94, Control 8, Control 13 |
 | 16. Forty seconds of air: Wi-Fi frames | Say what monitor mode shows and a normal recording does not. Read beacons, probe requests and the way into a network. Find a false access point and forged goodbye frames. Explain what WPA2, WPA3 and protected management frames do | T1557.004, T1040, T1499, SP 800-153, SP 800-97, Control 12, Control 13 |
 | 17. Case 0063: the paid invoice | Work on a case without step-by-step help. Prove where a letter was written and how the password was lost. Tell people who are affected from people who are not. Save the evidence, and write a report for people who read no packets | T1566.002, T1078, T1114.002, T1656, SP 800-61, SP 800-86, Control 6, Control 9, Control 17 |
+
+## 13. Firewalls, VPNs and proxies
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. The devices of a network | Name the devices of a company network and their jobs. Cable a small office. Say on which layer each device works. Place an intrusion detection system. Choose the right device for a task | SP 800-41, SP 800-94, Control 12, Control 13, M1030, M1031, M1037, T1190 |
+| 2. Zones and rules | Divide a network into zones. Explain what a DMZ is good for. Write rules that allow only what is needed. Find shadowed rules. Read in the log what the default has forbidden | SP 800-41, SP 800-207, Control 4, Control 12, Control 13, M1030, M1037, T1021 |
+| 3. iptables: rules by hand | Explain tables. Name the chains and the way of a packet. Write rules with matches and targets. Set a default policy without cutting yourself off. Log what is dropped. Save the rules | SP 800-41, Control 4, Control 13, M1037 |
+| 4. nftables: the successor | Read the language of nft. Translate rules from iptables. Build tables and chains with a hook and a priority. Use sets and maps instead of long lists of rules. Check and load a file as one transaction | SP 800-41, Control 4, Control 13, M1037 |
+| 5. ufw and firewalld on real servers | Switch on a firewall over SSH without losing the connection. Write, order and delete rules with ufw. Read the log of blocked packets. Put network cards into zones with firewalld. Tell running settings from permanent ones | Control 4, SP 800-41, SP 800-123, M1037, T1021.004 |
+| 6. Windows Defender Firewall | Explain the three profiles. Find risky rules with PowerShell. Write rules for ports. programs and addresses. Explain why a block rule always wins. Read the firewall log. Save all rules in a file | SP 800-41, Control 4, Control 13, M1037, M1035, T1021.001, T1021.002, T1562.004, T1046 |
+| 7. The memory of a firewall | Show why rules without memory are not enough. Read an entry of the connection table. End a connection that is already known. Explain NEW ESTABLISHED RELATED and INVALID. Set limits and timeouts, and recognise a full table | T1205, T1498, M1037, SP 800-41, Control 13 |
+| 8. NAT and port forwarding | Choose between MASQUERADE SNAT and DNAT. Say which rule sees which address and port. Forward a port and allow it in the filter. Reach a server inside by its public address. Prove that NAT is not a firewall | T1190, T1133, M1035, SP 800-41, Control 13 |
+| 9. A next-generation firewall | Read the dashboard and the traffic log. Allow applications instead of ports. Write rules for people and groups. Decrypt TLS with exceptions for private pages. Use security profiles and read the threat log | SP 800-41, SP 800-207, SP 800-52, Control 9, Control 10, Control 13, M1020, M1021, M1031, M1037, T1048, T1071, T1571 |
+| 10. Reading firewall logs | Read every field of a log line. Count, sort and compare with a few commands. Tell scans, sweeps and beacons from noise. Find out which device blocks a connection. Decide what is worth a line in the log | SP 800-92, SP 800-41, T1046, T1595.001, T1071, T1571, Control 8 |
+| 11. VPN ideas and WireGuard | Explain what a VPN protects and what not. Make a pair of keys and exchange the public halves. Build a tunnel with wg-quick. Read wg show and find the usual mistakes. Choose between split tunnel and full tunnel. Limit what a VPN user may reach and take access away | SP 800-77, SP 800-46, SP 800-41, Control 12, Control 6, T1133, T1572, T1040, M1035, M1037 |
+| 12. IPsec and remote access | Explain the two phases of IPsec. Read the log of an IKE exchange and name the mistake. Build a tunnel between two sites. Exempt a tunnel from NAT. Secure a remote access portal with a second factor. Recognise stolen passwords and tired users | SP 800-77, SP 800-46, SP 800-63B, Control 6, Control 12, T1133, T1078, T1621, M1032, M1036 |
+| 13. Forward proxies | Explain what a forward proxy sees with http and with https. Write access rules for Squid and test them. Ask for user names. Block categories without holes. Make sure that nobody goes around the proxy. Read access.log | SP 800-41, SP 800-44, Control 9, Control 13, T1071.001, T1090, T1572, T1048, M1021, M1031 |
+| 14. Reverse proxies and load balancers | Share requests among servers and take ill ones out. Pass on the address of the visitor without believing him. End TLS at the front door. Keep a visitor on one server. Block paths patterns and floods. Take a server out for maintenance | RFC 7239, RFC 9110, RFC 6585, CWE-348, CWE-770, SP 800-44, SP 800-41, T1190, T1595.002, T1499, M1050, M1037 |
+| 15. IDS and IPS | Explain the difference between IDS and IPS. Read fast.log and eve.json. Write rules for web and dns traffic. Tune a noisy rule. Choose a good place for a sensor. Block attacks and decide what happens when the system fails | SP 800-94, SP 800-61, Control 13, Control 8, T1190, T1110, T1595, T1071.004, M1031 |
+| 16. Case file: one line too much | Compare the running rules with what was approved. Follow an attacker through firewall and sign-in logs. Contain an incident without stopping the company. Find what an attacker has left behind. Write a short report | SP 800-61, SP 800-41, SP 800-128, Control 4, Control 8, Control 13, Control 17, T1190, T1021.004, T1078, T1133, T1041, T1562.004, CWE-284 |
 
 ## 14. HTTP in depth
 

@@ -209,6 +209,25 @@ The complete solution of every lab: each task, why it works, the commands and th
 16. [Forty seconds of air: Wi-Fi frames](./12-packet-analysis/16-wifi-frames.md)
 17. [Case 0063: the paid invoice](./12-packet-analysis/17-case-file.md)
 
+## 13. Firewalls, VPNs and proxies
+
+1. [The devices of a network](./13-firewalls/01-devices.md)
+2. [Zones and rules](./13-firewalls/02-zones-and-rules.md)
+3. [iptables: rules by hand](./13-firewalls/03-iptables.md)
+4. [nftables: the successor](./13-firewalls/04-nftables.md)
+5. [ufw and firewalld on real servers](./13-firewalls/05-ufw-and-firewalld.md)
+6. [Windows Defender Firewall](./13-firewalls/06-windows-firewall.md)
+7. [The memory of a firewall](./13-firewalls/07-stateful.md)
+8. [NAT and port forwarding](./13-firewalls/08-nat-and-forwarding.md)
+9. [A next-generation firewall](./13-firewalls/09-next-generation.md)
+10. [Reading firewall logs](./13-firewalls/10-firewall-logs.md)
+11. [VPN ideas and WireGuard](./13-firewalls/11-wireguard.md)
+12. [IPsec and remote access](./13-firewalls/12-ipsec-and-remote-access.md)
+13. [Forward proxies](./13-firewalls/13-forward-proxy.md)
+14. [Reverse proxies and load balancers](./13-firewalls/14-reverse-proxy.md)
+15. [IDS and IPS](./13-firewalls/15-ids-and-ips.md)
+16. [Case file: one line too much](./13-firewalls/16-case-file.md)
+
 ## 14. HTTP in depth
 
 1. [What happens when you open a page](./14-http/01-opening-a-page.md)
