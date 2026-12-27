@@ -33,7 +33,7 @@
 //   internet: hosts: { 198.51.100.10: { name, ms, services, zone, ip6 } }, path: [router addresses on the way], ifs
 // With "machine: linux" and "kits: [net]" an existing Linux server (world: { admin: true }) takes its place in the network as net.me. systemctl, netplan and ufw then work on the real packets.
 //
-// Windows: netlab (draw, watch and repair the network), packets (captures, layer by layer), subnets (addresses, masks, splitting, practice), air (Wi-Fi channels), <device name> (command line).
+// Windows: netlab (draw, watch and repair the network), packets (captures, layer by layer), subnets (addresses, masks, splitting, practice), air (Wi-Fi channels), ports (Port Trainer), <device name> (command line).
 // Notes that the windows send, for conditions in lab.yaml: see the end of each ui-*.js. Conditions about the network: atoms.js, for example reach(pc1, pc2), pinged(pc1, sw1), addr(pc1, 10.20.4.21/24), sent(arp).
 // Engine: bytes.js (formats), sim.js (time, cables, switch, hub, access point), host.js (ARP, IP, ICMP, UDP, routing, NAT), tcp.js, services.js (web, DNS, DHCP...), filter.js (firewall), net.js (the whole network, Wi-Fi, internet),
 //   dissect.js (frames for people, tcpdump lines), wire.js + dfilter.js (the tree and the display filters of the Packet Viewer), subnet.js (calculations), pace.js (the clock between simulation and learner), commands.js (Linux), socks.js (ss, netstat, nstat, sysctl, /etc/services), netcat.js, nmap.js, ui-flow.js (Flow Graph, stream graphs, conversations), cli.js (switch and router: user, privileged and configuration mode), consoles.js (Windows, and a simple one for firewalls), machines.js (computers for the desktop).

@@ -1,0 +1,7 @@
+id: 09-tcp-udp
+number: 9
+title: TCP, UDP and ports
+tagline: See how programs find each other, how a connection begins, lives and ends, and what an open port gives away.
+skills: [Ports and services, Sockets, UDP, The three-way handshake, TCP states, Loss and congestion, Listening services, nc, Port scans, SYN floods, QUIC]
+summary: IP brings a packet to a computer. TCP and UDP bring it to the right program, in the right order, at the right speed. You watch real connections segment by segment, repair services that listen to too many people, see a port scan from both sides, and hold a server up during a flood.
+qc: [18, 18, 18, 14, 9, 9, 5]
