@@ -42,7 +42,7 @@ export class Tcp {
     if (l && lo && (t.flags & (SYN | ACK | RST)) === ACK && this.n.cookOut && t.ack === m32(this.cookie(p, t) + 1)) {
       this.n.cookIn++; const n = this.birth(p, t, l); n.irs = m32(t.seq - 1); n.rcv = t.seq; n.iss = this.cookie(p, t); n.una = n.nxt = t.ack; n.wscale = true; n.wnd = t.win * 128; n.first = true; h.net.say(h, 'TCP: the ACK carries my SYN cookie. So this computer is real, and the connection is open.', meta, 'good'); n.set('ESTABLISHED'); n.accept(); if (t.body.length || t.flags & FIN) n.input({ ...t, win: t.win }, meta); return;
     }
-    if (t.flags & RST) return;
+    if (t.flags & RST) return; if (l && lo && !(t.flags & (SYN | ACK))) return h.net.drop(h, 'noflags', `A segment for port ${t.dport} without SYN and without ACK. It belongs to no connection, so I say nothing.`, raw, meta, i);
     if (t.flags & SYN && !(t.flags & ACK)) h.net.drop(h, 'refused', l && !lo ? `A program waits on TCP port ${t.dport}, but only for connections from this computer itself (127.0.0.1). I answer with RST: connection refused.` : `No program waits on TCP port ${t.dport}. I answer with RST: connection refused.`, raw, meta, i);
     const a = t.flags & ACK; this.n.rst++; this.answer(p, t, a ? RST : RST | ACK, a ? t.ack : 0, a ? 0 : m32(t.seq + t.body.length + (t.flags & SYN ? 1 : 0) + (t.flags & FIN ? 1 : 0)));
   }
