@@ -1,0 +1,44 @@
+schema_version: 1
+id: 07-writing-with-curl
+title: Writing to an API with curl
+summary: Reading is harmless, writing is not. Use a key, make a booking, change it, lose a note by accident, and find out why a good program never sends the same order twice.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [api, curl, post, put, patch, delete, idempotency, api key]
+objectives: [Send JSON to an API with a key, Choose between POST PUT PATCH and DELETE, React to each kind of error, Repeat a request without harm]
+standards: {rfc: [RFC 9110, RFC 6750, RFC 5789, RFC 6585], owasp: ["API1:2023", "API4:2023"], cwe: [CWE-214]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: web01, ip: 10.20.4.20}
+  kits: [arch, sql, web]
+  apps: [terminal, wake, tide, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Nora at Baltic Timber: our robot", body: "We want our own program to book space on your ships. Could you try every step by hand first? You may use our account for it. Paige has put our two keys into the file api-keys.txt in your home folder. Use as little as you can.", icon: terminal}
+  arch: {}
+  files:
+    - {path: /home/learner/api-keys.txt, mode: "600", age: 1, content: "Baltic Timber (customer 2), keys for the Moorings API\n\nread only:       mk_timber_7f3a19\nread and write:  mk_timber_rw_c04e82\n"}
+checks:
+  - {id: mine, title: "With the key that may only read, ask for `https://moorings.harbourline.lab/api/v1/bookings`. How many bookings has Baltic Timber?", detail: "`-H 'Authorization: Bearer KEY'`", type: answer_submitted, prompt: Number, accept: ["2", "two"], verify: "curl -s -H 'Authorization: Bearer mk_timber_7f3a19' https://moorings.harbourline.lab/api/v1/bookings | jq .total"}
+  - {id: safe, title: "What you type is saved in the history of the shell, and `ps` shows it to other users. Put the header line into a file `~/key`, readable only for you, and let curl read it from there", detail: "`-H @key`", type: simulated_state, condition: "typed(/curl .*(-H|--header)\\s*@\\S*key/) && mode(/home/learner/key, 600) && rawLike(/\\nauthorization: bearer mk_timber[\\s\\S]*=>\\nHTTP\\/\\S+ 200/i)"}
+  - {id: scope, title: "Try to make a booking with the read key. Which status comes back?", detail: "`-X POST` is enough", type: answer_submitted, prompt: Number, accept: ["403", "403 Forbidden"], verify: "curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Authorization: Bearer mk_timber_7f3a19' https://moorings.harbourline.lab/api/v1/bookings"}
+  - {id: form, title: "Now with the other key: send `{\"sailing_id\": 3, \"cargo\": \"oak boards\", \"weight_kg\": 800}` with `-d`, and forget to say that it is JSON. Which status comes back?", type: answer_submitted, prompt: Number, accept: ["415", "415 Unsupported Media Type"], verify: "curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer mk_timber_rw_c04e82' -d '{\"sailing_id\": 3}' https://moorings.harbourline.lab/api/v1/bookings"}
+  - {id: create, title: "Do it right: make this booking. 800 kg of oak boards on sailing 3", type: simulated_state, condition: "sql(SELECT count(*) >= 1 FROM bookings WHERE customer_id = 2 AND sailing_id = 3 AND weight_kg = 800 AND cargo ILIKE '%oak%')"}
+  - {id: where, title: "The status was 201, Created. Which header of the answer tells the address of the new booking?", type: answer_submitted, prompt: Header, accept: [location, "/^location: .*bookings.*/"]}
+  - {id: text, title: "A classic: send the weight as a text, `\"weight_kg\": \"800\"`. Which status comes back?", type: answer_submitted, prompt: Number, accept: ["422", "422 Unprocessable Content"], verify: "curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer mk_timber_rw_c04e82' --json '{\"sailing_id\": 3, \"cargo\": \"oak\", \"weight_kg\": \"800\"}' https://moorings.harbourline.lab/api/v1/bookings"}
+  - {id: patch, title: "The boards are heavier. Change **only** the weight of your new booking to `900`", type: simulated_state, condition: "rawLike(/^PATCH \\/api\\/v1\\/bookings\\/\\d+ [\\s\\S]*=>\\nHTTP\\/\\S+ 200/) && sql(SELECT count(*) >= 1 FROM bookings WHERE customer_id = 2 AND sailing_id = 3 AND weight_kg = 900)"}
+  - {id: put, title: "Booking 2 has a note. Replace the booking with `PUT` and the values sailing `2`, cargo `timber`, weight `2000`, without a note. What is the value of `note` afterwards?", type: answer_submitted, prompt: Value, accept: ["null", "nothing", "none", "empty"], verify: "curl -s -X PUT -H 'Authorization: Bearer mk_timber_rw_c04e82' --json '{\"sailing_id\": 2, \"cargo\": \"timber\", \"weight_kg\": 2000}' https://moorings.harbourline.lab/api/v1/bookings/2 | jq .note"}
+  - {id: note, title: "The captain needs this note! Give booking 2 its note back: `dry hold, please`", type: simulated_state, condition: "sql(SELECT note = 'dry hold, please' FROM bookings WHERE id = 2) && rawLike(/^(PATCH|PUT) \\/api\\/v1\\/bookings\\/2 [\\s\\S]*dry hold, please[\\s\\S]*=>\\nHTTP\\/\\S+ 200/)"}
+  - {id: twice, title: "The line breaks, and the robot does not know whether its order arrived. So it sends it again. Do this **without** a double booking: send the same `POST` twice, with the same `Idempotency-Key`", type: simulated_state, condition: "rawLike(/^POST \\/api\\/v1\\/bookings [\\s\\S]*=>\\nHTTP\\/\\S+ 201[\\s\\S]*idempotent-replayed: true/i)"}
+  - {id: gone, title: "Tidy up: delete the booking with the oak boards on sailing 3", type: simulated_state, condition: "rawLike(/^DELETE \\/api\\/v1\\/bookings\\/\\d+ [\\s\\S]*=>\\nHTTP\\/\\S+ 204/) && sql(SELECT count(*) = 0 FROM bookings WHERE customer_id = 2 AND sailing_id = 3 AND cargo ILIKE '%oak%')"}
+  - {id: other, title: "Booking 3 belongs to Northwind Tea. Ask for it with your key. Which status comes back?", type: answer_submitted, prompt: Number, accept: ["404", "404 Not Found"], verify: "curl -s -o /dev/null -w '%{http_code}' -H 'Authorization: Bearer mk_timber_7f3a19' https://moorings.harbourline.lab/api/v1/bookings/3"}
+  - {id: limit, title: "Ask for `/api/v1/rates` until the API has enough of you. Which header says how many seconds you have to wait?", type: answer_submitted, prompt: Header, accept: [retry-after, "/^retry-after: ?\\d*$/"], verify: ["for i in 1 2 3 4 5 6; do curl -sI https://moorings.harbourline.lab/api/v1/rates > x; done", "grep -io '^retry-after' x"]}
+flags: []
+quiz:
+  - {id: q1, prompt: "You want to change one field of a record and keep all others. Which method fits?", options: [PUT, PATCH, POST, GET], correct: 1, explanation: "PUT replaces the whole record. What you do not send is gone."}
+  - {id: q2, prompt: "A program sends an order with POST and gets no answer. What should it do?", options: ["Send it again at once, until an answer comes", "Tell the customer that it failed", "Send it again with the same Idempotency-Key", "Send it again with GET"], correct: 2, explanation: "Nobody knows whether the first order arrived. With the key, the server recognises the second one and does not book twice."}
+  - {id: q3, prompt: "Why should a robot that only reads get a key that can only read?", options: ["Such keys are faster", "The API would refuse any other key for a GET request", "It makes the address shorter", "A thief could not change anything"], correct: 3, explanation: "Give every program the smallest right that is enough. This is called least privilege."}
+  - {id: q4, prompt: "Which answer means that waiting and trying again makes sense?", options: ["429 or 503", "400 or 422", "401 or 403", "404 or 405"], correct: 0, explanation: "Both say: not now. The other errors come back unchanged until you change your request."}
+  - {id: q5, prompt: "The API answers 404 for a booking of another customer, although it exists. Why is that good?", options: ["It saves the time of a query", "It hides that the number exists at all", "404 is the only status that programs understand", "Otherwise the browser would show the booking"], correct: 1, explanation: "With 403, a stranger could count the bookings of other customers. Both answers are used, but 404 tells less."}

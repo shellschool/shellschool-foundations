@@ -1,0 +1,41 @@
+schema_version: 1
+id: 05-caches-and-cdns
+title: Caches and CDNs
+summary: The fastest answer is one that nobody has to make again. Let nginx remember answers, use a CDN, see old data come out of a cache, and then close a hole that shows the account of one customer to everybody.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [cache, cdn, proxy_cache, purge, cache-control, privacy]
+objectives: [Set up a cache in nginx, Read from the headers whether an answer came from a cache, Empty a cache, Keep private pages out of shared caches]
+standards: {rfc: [RFC 9111], cwe: [CWE-524, CWE-525], owasp: ["A05:2021"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: web01, ip: 10.20.4.20}
+  kits: [arch, sql, web]
+  apps: [terminal, wake, tide, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Martin: we have a CDN now", body: "Customers in other countries use www.moorings.example from today. That is a CDN, it stands in front of web01 and keeps copies. I also changed ACCOUNT_CACHE, so that the account page is fast, too. Can you add a cache on web01 for the API? The sudo password is shellschool.", icon: tide}
+  arch: {cdn: true, env: {ACCOUNT_CACHE: "public, max-age=600"}}
+checks:
+  - {id: age, title: "The application says how long its answers may be kept. For how many seconds may the list `https://moorings.harbourline.lab/api/v1/ports` be stored?", type: answer_submitted, prompt: Seconds, accept: ["3600", "max-age=3600", "3600 seconds"], verify: "curl -sI https://moorings.harbourline.lab/api/v1/ports | grep -io 'max-age=[0-9]*' | cut -d= -f2"}
+  - {id: zone, title: "Set up a cache in nginx for everything under `/api/v1/`. Show its state in a header `X-Cache-Status`", detail: "`proxy_cache_path`, `proxy_cache`, see the lesson. The first answer says `MISS`", type: simulated_state, condition: "rawLike(/ \\/api\\/v1\\/[\\s\\S]*=>\\n[\\s\\S]*\\nx-cache-status: MISS/i)"}
+  - {id: hit, title: "Ask for `/api/v1/ports` until the answer comes from the cache", type: simulated_state, condition: "traceLike(/\\/api\\/v1\\/ports 200 HIT/)"}
+  - {id: spared, title: "Open the trace of this answer in Wake. How many services had to work for it?", type: answer_submitted, prompt: Number, accept: ["1", "one"]}
+  - {id: key, title: "The copies lie below `/var/cache/nginx`. Each file contains a line `KEY:`. How does the key of the ports end, from `/api` on?", type: answer_submitted, prompt: End of the key, accept: ["/api/v1/ports", "/\\/api\\/v1\\/ports$/"]}
+  - {id: old, title: "In the database, change the name of the port `FRLEH` to `Port of Le Havre`. Then ask the API again. See that it still gives the old name", type: simulated_state, condition: "sql(SELECT name = 'Port of Le Havre' FROM ports WHERE code = 'FRLEH') && sinceRawLike(key, / \\/api\\/v1\\/ports [\\s\\S]*=>\\n[\\s\\S]*x-cache-status: HIT[\\s\\S]*\"Le Havre\"/i)"}
+  - {id: empty, title: "Empty the cache of nginx, and get the new name", type: simulated_state, condition: "rawLike(/ \\/api\\/v1\\/ports [\\s\\S]*=>\\nHTTP\\/\\S+ 200[\\s\\S]*x-cache-status: MISS[\\s\\S]*Port of Le Havre/i)"}
+  - {id: edge, title: "Now the CDN: `https://www.moorings.example/static/app.css`. Which name does the CDN give itself in the header `Via`?", type: answer_submitted, prompt: Name, accept: [edge-london, "1.1 edge-london"], verify: "curl -sI https://www.moorings.example/static/app.css | awk 'tolower($1)==\"via:\" {print $3}' | tr -d '\\r'"}
+  - {id: near, title: "Get this file from the copy of the CDN, without a question to web01", type: simulated_state, condition: "rawLike(/ \\/static\\/app\\.css [\\s\\S]*=>\\n[\\s\\S]*x-cache: HIT/i)"}
+  - {id: leak, title: "Sign in as `nora` through the CDN, and open `/account` there. Then ask for the same address **without any cookie**", detail: "Password `Kettle-Harbour-4`. Is this what a stranger should see?", type: simulated_state, condition: "rawLike(/^GET \\/account (?:(?!\\n=>|moorings_sid)[\\s\\S])*\\n=>\\nHTTP\\/\\S+ 200[\\s\\S]*Hello Nora Webb/)"}
+  - {id: word, title: "One word in the `Cache-Control` of this page allows every cache on the way to keep it for everybody. Which one?", type: answer_submitted, prompt: Word, accept: [public], verify: ["sudo true", "sudo grep '^ACCOUNT_CACHE' /etc/moorings/moorings.env | grep -o public"]}
+  - {id: fix, title: "Set `ACCOUNT_CACHE` in `/etc/moorings/moorings.env` so that nobody stores this page, and restart the application", type: simulated_state, condition: "runs(ACCOUNT_CACHE ~ no-store)"}
+  - {id: purge, title: "The old copy is still in the CDN! Delete it, and prove that a stranger gets nothing any more", detail: "The CDN knows the method `PURGE`", type: simulated_state, condition: "sinceRawLike(fix, /^PURGE \\/account [\\s\\S]*=>\\nHTTP\\/\\S+ 200/) && sinceRawLike(fix, /^(GET|HEAD) \\/account (?:(?!\\n=>|moorings_sid)[\\s\\S])*\\n=>\\nHTTP\\/\\S+ 302/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the main idea of a CDN?", options: ["It makes the pages for the application", "It keeps copies near to the visitors", "It protects the database from wrong queries", "It gives each visitor a server of his own"], correct: 1, explanation: "A short way is a fast way. As a side effect, the origin has less to do, and a flood of requests ends at the CDN."}
+  - {id: q2, prompt: "An answer says `Cache-Control: private, max-age=300`. Who may store it?", options: ["Nobody", "The CDN and the browser", "Only the CDN", "The browser of this visitor"], correct: 3, explanation: "private keeps it out of all shared caches. no-store forbids it to everybody, the browser too."}
+  - {id: q3, prompt: "You repaired the program, but visitors still see the wrong page. What did you forget?", options: ["To change the certificate, because it belongs to the old page", "To delete the stored copies", "To restart the database", "To tell the search engines"], correct: 1, explanation: "A cache does not know that the original has changed. It gives out its copy until the time is over, or until you delete it."}
+  - {id: q4, prompt: "What is the key of a cache for?", options: ["Same key, same copy", "It encrypts the copies on the disk", "Only visitors with the key may use the cache", "It says how long a copy may be kept"], correct: 0, explanation: "Usually it is made of scheme, name and path. If something important is missing in it, such as the language, visitors get the copy of somebody else."}
+  - {id: q5, prompt: "Which page belongs in a shared cache?", options: ["The cart of a customer", "The page after the sign-in, because it is asked for so often", "The list of all ports", "The form to change a password"], correct: 2, explanation: "It is the same for everybody, and it changes seldom. All the others contain something that belongs to one person."}

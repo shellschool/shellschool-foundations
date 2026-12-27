@@ -1,0 +1,41 @@
+schema_version: 1
+id: 06-rest-and-json
+title: REST APIs and JSON
+summary: A page is made for people, an API for programs. Find your way through an API that you have never seen, read JSON, turn pages, filter, and cut out exactly the values that you need.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [api, rest, json, jq, curl, pagination]
+objectives: [Explain what an API and a resource are, Read JSON and its types, Use filters and pages of a list, Read the errors of an API]
+standards: {rfc: [RFC 8259, RFC 9110, RFC 9457], owasp: ["API9:2023"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: web01, ip: 10.20.4.20}
+  kits: [arch, sql, web]
+  apps: [terminal, tide, wake, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Tyler: a list, please", body: "I need the sailings with a lot of free space, but not as a page. My program reads files. Paige says that Moorings has an API at https://moorings.harbourline.lab/api/v1. There is no manual. Can you find out how it works?", icon: terminal}
+  arch: {}
+checks:
+  - {id: start, title: "Good APIs explain themselves. Ask for `https://moorings.harbourline.lab/api/v1`. At which path are the sailings?", type: answer_submitted, prompt: Path, accept: [/api/v1/sailings, "https://moorings.harbourline.lab/api/v1/sailings"], verify: "curl -s https://moorings.harbourline.lab/api/v1 | jq -r .links.sailings"}
+  - {id: type, title: "Which `Content-Type` do the answers of this API have?", type: answer_submitted, prompt: Content-Type, accept: [application/json, "/^(content-type: ?)?application\\/json.*/"], verify: "curl -sI https://moorings.harbourline.lab/api/v1/sailings | awk 'tolower($1)==\"content-type:\" {print $2}' | tr -d '\\r'"}
+  - {id: total, title: "Ask for the sailings. How many are there **in total**?", type: answer_submitted, prompt: Number, accept: ["24"], verify: "curl -s https://moorings.harbourline.lab/api/v1/sailings | jq .total"}
+  - {id: page, title: "But how many did you get in this one answer? Let `jq` count them", type: answer_submitted, prompt: Number, accept: ["10"], verify: "curl -s https://moorings.harbourline.lab/api/v1/sailings | jq '.data | length'"}
+  - {id: next, title: "The field `next` leads to the following page. Follow it to the **third** page", type: simulated_state, condition: "sentLike(/^\\S+ (GET|HEAD) .*\\/api\\/v1\\/sailings\\?.*offset=20.* 200/)"}
+  - {id: one, title: "One single sailing has an address of its own. Which ship makes sailing number 14?", type: answer_submitted, prompt: Ship, accept: [Curlew], verify: "curl -s https://moorings.harbourline.lab/api/v1/sailings/14 | jq -r .ship"}
+  - {id: kind, title: "JSON knows only a few types. Of which type is the value of `free_kg`?", type: answer_submitted, prompt: Type, accept: [number, a number], verify: "curl -s https://moorings.harbourline.lab/api/v1/sailings/14 | jq -r '.free_kg | type'"}
+  - {id: filter, title: "Use a filter: how many sailings begin in London, port code `GBLON`?", detail: "Parameter `from`", type: answer_submitted, prompt: Number, accept: ["6"], verify: "curl -s 'https://moorings.harbourline.lab/api/v1/sailings?from=GBLON' | jq .total"}
+  - {id: pick, title: "Read the list at `/api/v1/ports`. Which code has the port of Lisbon? Let `jq` find it", type: answer_submitted, prompt: Code, accept: [PTLIS], verify: "curl -s https://moorings.harbourline.lab/api/v1/ports | jq -r '.data[] | select(.name == \"Lisbon\") | .code'"}
+  - {id: lost, title: "Ask for sailing number 99, with the headers. Which `Content-Type` does an error of this API have?", type: answer_submitted, prompt: Content-Type, accept: [application/problem+json, "/^(content-type: ?)?application\\/problem\\+json.*/"], verify: "curl -sI https://moorings.harbourline.lab/api/v1/sailings/99 | awk 'tolower($1)==\"content-type:\" {print $2}' | tr -d '\\r'"}
+  - {id: wrong, title: "Ask for `?limit=ten`. Which status says that the request itself is wrong?", type: answer_submitted, prompt: Number, accept: ["400", "400 Bad Request"], verify: "curl -s -o /dev/null -w '%{http_code}' 'https://moorings.harbourline.lab/api/v1/sailings?limit=ten'"}
+  - {id: method, title: "Try to delete sailing 14: `curl -i -X DELETE .../sailings/14`. Which header tells you what is allowed instead?", type: answer_submitted, prompt: Header, accept: [allow, "allow: GET, HEAD, OPTIONS"], verify: "curl -sI -X DELETE https://moorings.harbourline.lab/api/v1/sailings/14 | grep -io '^allow'"}
+  - {id: list, title: "Now the job for Tyler: write the `id` of every sailing with **more than 10000 kg** free into the file `~/space.txt`, one in each line", detail: "Do not forget the pages: `limit` may be up to 100", type: simulated_state, condition: "has(/home/learner/space.txt, /^\\s*6\\s+14\\s+19\\s+22\\s*$/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is a resource in a REST API?", options: ["A thing with an address of its own", "The memory that the server uses for one request", "A person who may use the API", "A program that calls the API"], correct: 0, explanation: "One sailing, one ship, or the list of all ports. The address says which thing, the method says what you want to do with it."}
+  - {id: q2, prompt: "A list has 24 entries, but the answer contains 10. What is the usual reason?", options: ["The other 14 are secret", "The API sends long lists in pages", "The answer was cut off by the network", "jq shows only ten entries"], correct: 1, explanation: "Look for total, limit, offset, page or next. A program that forgets the other pages works with wrong data, and nobody notices."}
+  - {id: q3, prompt: "Which line is correct JSON?", options: ["{name: 'Tern'}", "{\"name\": \"Tern\",}", "{'name': 'Tern'}", "{\"name\": \"Tern\"}"], correct: 3, explanation: "Names and texts need double quotes, and there is no comma behind the last entry."}
+  - {id: q4, prompt: "What does jq do with `.data[] | select(.kg > 500) | .id`?", options: ["It deletes every entry with 500 kg or less from the server", "It sorts the entries by weight", "It prints the id of each entry with more than 500 kg", "It counts the entries above 500 kg"], correct: 2, explanation: "The list is opened, the entries are filtered, and one field is taken. jq only reads. It changes nothing on the server."}
+  - {id: q5, prompt: "A tester finds /api/v1 and /api/v2, and /api/v0 answers, too. Why is this interesting?", options: ["Old versions often lack the new checks", "An API may have only one version", "The numbers show how many customers use the API", "v0 is always the fastest"], correct: 0, explanation: "Nobody looks after them any more. In the list of OWASP for APIs, this is called improper inventory management."}

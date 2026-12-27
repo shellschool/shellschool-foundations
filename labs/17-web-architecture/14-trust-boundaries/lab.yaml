@@ -1,0 +1,51 @@
+schema_version: 1
+id: 14-trust-boundaries
+title: Where trust ends
+summary: Every part of a web application believes something about its neighbours. Stand outside, find four things that Moorings believes too easily, and move each check to the place where it belongs.
+track: core
+difficulty: advanced
+estimated_minutes: 60
+tags: [trust boundary, attack surface, firewall, spoofing, access control, threat model]
+objectives: [Draw the lines where trust changes, List the doors of a server, Test a system from outside, Close what should not be open]
+standards: {owasp: ["A01:2021", "A05:2021"], cwe: [CWE-501, CWE-290, CWE-639, CWE-1327], nist: [SP 800-207], mitre_attack: [T1190]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: web01, ip: 10.20.4.20}
+  kits: [arch, sql, web]
+  apps: [terminal, wake, tide, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Paige: look at us from outside", body: "You have built and repaired a lot. Now I want to know what a stranger can do. You may test Moorings on web01, and nothing else. This message is your written permission. For the view from outside there is probe (203.0.113.50), a small computer outside of our network. For this test the router lets it through to web01: ssh probe COMMAND runs a command there. The sudo password on web01 is shellschool.", icon: terminal}
+  arch: {env: {BIND: "0.0.0.0", CHECK_OWNER: "off"}}
+  files:
+    - {path: /home/learner/.ssh, dir: true, mode: "700"}
+    - {path: /home/learner/.ssh/id_ed25519, mode: "600", content: "-----BEGIN OPENSSH PRIVATE KEY-----\neyJzaW11bGF0ZWQiOnRydWUsInR5cGUiOiJlZDI1NTE5IiwiYmxvYiI6IkFBQUFDM056YU\nMxbFpESTFOVEU1QUFBQUlCSmNXb1d0dUtUK1AwbHQ5VmZGZmp4cjhUb1lCTTdZVFJyRnlO\nYW4ySmRuIiwiY29tbWVudCI6ImxlYXJuZXJAd2ViMDEiLCJsb2NrIjpudWxsfQ==\n-----END OPENSSH PRIVATE KEY-----\n"}
+    - {path: /home/learner/.ssh/id_ed25519.pub, content: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBJcWoWtuKT+P0lt9VfFfjxr8ToYBM7YTRrFyNan2Jdn learner@web01\n"}
+    - {path: /home/learner/.ssh/known_hosts, mode: "600", content: "probe ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIaGtwcm9iZQaQ7\n"}
+  remotes:
+    probe:
+      ip: 203.0.113.50
+      files:
+        - {path: /home/learner/.ssh, dir: true, mode: "700"}
+        - {path: /home/learner/.ssh/authorized_keys, mode: "600", content: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIBJcWoWtuKT+P0lt9VfFfjxr8ToYBM7YTRrFyNan2Jdn learner@web01\n"}
+checks:
+  - {id: doors, title: "Begin with the doors. Which port, besides 22, 80 and 443, is open for **every** address?", detail: "`sudo ss -tlnp`, look for `0.0.0.0`", type: answer_submitted, prompt: Port, accept: ["8001"], verify: ["sudo true", "sudo ss -tln | awk '/0.0.0.0:[0-9]+ /{split($4,a,\":\"); if (a[1]==\"0.0.0.0\" && a[2]!=22 && a[2]!=80 && a[2]!=443) print a[2]}'"]}
+  - {id: round, title: "Prove that it matters: let `probe` ask for `http://10.20.4.20:8001/healthz`, past nginx", detail: "`ssh probe curl ...`", type: simulated_state, condition: "fromLike(/^203\\.0\\.113\\.50 GET http:\\/\\/10\\.20\\.4\\.20:8001\\/\\S* 200/)"}
+  - {id: staff, title: "The page `https://moorings.harbourline.lab/staff` is only for our own network. Ask for it from `probe`. Which address does the page name?", type: answer_submitted, prompt: IP address, accept: [203.0.113.50], verify: "ssh probe curl -s https://moorings.harbourline.lab/staff | grep -o '203[0-9.]*[0-9]'"}
+  - {id: lie, title: "How does Moorings know this address? From a header! Send `X-Forwarded-For: 10.20.4.5` along, from `probe`, and read all bookings", type: simulated_state, condition: "fromLike(/^203\\.0\\.113\\.50 GET \\S*\\/staff 200/)"}
+  - {id: foreign, title: "Next: sign in as the customer `nora`, and ask for `/bookings/3`. Whose booking do you see?", detail: "Password `Kettle-Harbour-4`", type: answer_submitted, prompt: Customer, accept: [Northwind Tea], verify: ["curl -s -c jar.txt -d 'user=nora&password=Kettle-Harbour-4' https://moorings.harbourline.lab/login > /dev/null", "curl -s -b jar.txt https://moorings.harbourline.lab/bookings/3 | grep -o 'Northwind Tea'"]}
+  - {id: bind, title: "Now close them, one by one. First: Moorings listens only on `127.0.0.1`", type: simulated_state, condition: "runs(BIND == 127.0.0.1) && appup(moorings) && !reach(10.20.4.20:8001)"}
+  - {id: wall, title: "Do not rely on one setting. Switch on the firewall: only `22`, `80` and `443` may be reached", detail: "`ufw`. Allow 22 first!", type: simulated_state, condition: "fwon() && reach(10.20.4.20:443) && reach(10.20.4.20:80) && firewall(22 == open) && firewall(8001 == closed) && firewall(5432 == closed)"}
+  - {id: believe, title: "nginx **adds** the real address to whatever the visitor wrote. It should **replace** it: `X-Forwarded-For $remote_addr`. Then try your trick again from `probe`", type: simulated_state, condition: "sincefromLike(wall, /^203\\.0\\.113\\.50 GET \\S*\\/staff 403/) && reloaded(X-Forwarded-For $remote_addr)"}
+  - {id: owner, title: "Let Moorings check to whom a booking belongs: `CHECK_OWNER=on`. Nora must not see booking 3 any more", type: simulated_state, condition: "runs(CHECK_OWNER == on) && sinceRawLike(foreign, / \\/bookings\\/3 [\\s\\S]*moorings_sid[\\s\\S]*=>\\nHTTP\\/\\S+ 404/)"}
+  - {id: own, title: "But she must still see her own booking `2`", type: simulated_state, condition: "sinceRawLike(owner, / \\/bookings\\/2 [\\s\\S]*moorings_sid[\\s\\S]*=>\\nHTTP\\/\\S+ 200[\\s\\S]*Baltic Timber/)"}
+  - {id: inner, title: "`/metrics` and `/debug/request` are for our own people. Let nginx refuse everybody outside of `10.20.4.0/24`, and prove it for `/metrics` from both sides", type: simulated_state, condition: "sincefromLike(foreign, /^203\\.0\\.113\\.50 (GET|HEAD) \\S*\\/metrics 403/) && sincefromLike(foreign, /^10\\.20\\.4\\.\\d+ (GET|HEAD) \\S*\\/metrics 200/)"}
+  - {id: count, title: "The last look from outside: try the ports 22, 80, 443, 5432 and 8001 from `probe`. How many are open?", detail: "`nc -zv -w 2 10.20.4.20 PORT`", type: answer_submitted, prompt: Number, accept: ["3", "three"]}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is a trust boundary?", options: ["A line where data arrives from a stranger", "The wall of the server room", "The largest number of users for one server", "A contract between two companies"], correct: 0, explanation: "At such a line, everything that arrives has to be checked. The most important one lies between the browser and your server."}
+  - {id: q2, prompt: "Which value can a visitor NOT choose freely?", options: ["The value of the header X-Forwarded-For", "A hidden field of a form", "The address of his connection", "The number in the address of a page"], correct: 2, explanation: "He needs the answers, so the connection has to come from an address where they reach him. Everything in the request itself is only text."}
+  - {id: q3, prompt: "The setting BIND is right already. Why the firewall as well?", options: ["The firewall makes the connections faster for all visitors", "If one of the two is changed by mistake, the other still holds", "Without a firewall, nginx cannot listen at port 443", "It encrypts the connection to the database"], correct: 1, explanation: "This is defence in depth: several layers, so that one mistake does not open the door."}
+  - {id: q4, prompt: "Where must the check stand that a customer sees only his own bookings?", options: ["In the browser, so that the button is hidden", "In nginx, because it sees each request first", "In DNS", "In the application, at every request for a booking"], correct: 3, explanation: "Only the application knows who is signed in and to whom a booking belongs. A hidden button stops nobody."}
+  - {id: q5, prompt: "A tester sees Server: nginx, a path /api/v1 and a cookie called moorings_sid. What does he do with it?", options: ["He has the password now", "He draws a map of the parts", "He reports that the site is broken", "He can read the database directly"], correct: 1, explanation: "Such details are no holes. But they show where to look, and which questions to ask next."}

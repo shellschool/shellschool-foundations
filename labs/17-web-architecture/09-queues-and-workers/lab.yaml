@@ -1,0 +1,44 @@
+schema_version: 1
+id: 09-queues-and-workers
+title: Queues and background jobs
+summary: Customers wait two seconds after each booking, because the portal makes a PDF first. Move slow work into a queue, wake up a worker that nobody started, and deal with a job that can never succeed.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [queue, worker, background job, retry, dead letter, systemd]
+objectives: [Decide which work a visitor should wait for, Run a worker beside an application, Watch and empty a queue, Handle jobs that fail]
+standards: {cwe: [CWE-400, CWE-770], nist: [SP 800-204]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: web01, ip: 10.20.4.20}
+  kits: [arch, sql, web]
+  apps: [terminal, wake, tide, editor, files, guide]
+  open: [terminal, wake]
+  banner: false
+  notify: {title: "From Lily: customers press Book twice", body: "After Book it takes forever, so some people press the button again. We book twice, and they are angry. Martin has started to build something with a worker, but he is on holiday this week. Can you finish it? The sudo password is shellschool.", icon: wake}
+  arch: {worker: stopped, disabled: [moorings-worker]}
+  sql:
+    run: "INSERT INTO jobs (kind, target, created_at) VALUES ('confirmation', '1', '2026-11-16 08:01:00+00'), ('confirmation', '2', '2026-11-16 08:02:00+00'), ('confirmation', 'broken-17', '2026-11-16 08:07:00+00'), ('report', '46', '2026-11-16 09:00:00+00'), ('confirmation', '3', '2026-11-16 10:15:00+00'), ('confirmation', '4', '2026-11-17 07:31:00+00'), ('confirmation', '5', '2026-11-17 11:12:00+00'), ('confirmation', '6', '2026-11-17 13:40:00+00')"
+checks:
+  - {id: book, title: "Make a booking like a customer: sign in as `nora`, and book 300 kg of pine on sailing 5", detail: "Password `Kettle-Harbour-4`. In Tidebrowser, or with `curl`: `POST /bookings` with `sailing_id`, `cargo` and `weight_kg`", type: simulated_state, condition: "rawLike(/^POST \\/bookings [\\s\\S]*=>\\nHTTP\\/\\S+ 200[\\s\\S]*We have sent you the confirmation/)"}
+  - {id: long, title: "Open the trace of `POST /bookings` in Wake. Which step inside of Moorings took the most time?", type: answer_submitted, prompt: Name of the step, accept: [make the PDF, "make pdf", "the pdf", "pdf"]}
+  - {id: table, title: "Martin's queue is a table in the database: `jobs`. How many jobs are `waiting` in it?", type: answer_submitted, prompt: Number, accept: ["8", "eight"], verify: "psql harbour -Atc \"SELECT count(*) FROM jobs WHERE status = 'waiting'\""}
+  - {id: since, title: "On which day in November was the oldest of them put into the queue?", type: answer_submitted, prompt: Day, accept: ["16", "16 november", "2026-11-16", "16th"], verify: "psql harbour -Atc \"SELECT extract(day FROM min(created_at)) FROM jobs WHERE status = 'waiting'\""}
+  - {id: worker, title: "Nobody works on them. The worker is a service of its own: `moorings-worker`. Start it, and look at its log until the queue is empty", type: simulated_state, condition: "appup(moorings-worker) && sql(SELECT count(*) = 0 FROM jobs WHERE status IN ('waiting', 'running')) && typed(/journalctl.*moorings-worker|psql.*jobs/)"}
+  - {id: enable, title: "Make sure that it also starts after the next restart of web01", type: simulated_state, condition: "enabled(moorings-worker)"}
+  - {id: failed, title: "One job failed for good. Read its `last_error` in the table. How many `attempts` did the worker make?", type: answer_submitted, prompt: Number, accept: ["3", "three"]}
+  - {id: repair, title: "The `target` of this job should have been booking `6`. Correct it, and put the job back into the queue: `status` is `waiting`, `attempts` is 0", type: simulated_state, condition: "sql(SELECT count(*) = 1 FROM jobs WHERE created_at = '2026-11-16 08:07:00+00' AND target = '6' AND status = 'done')"}
+  - {id: switch, title: "Now let Moorings use the queue: `JOBS=queue`, and restart the application", type: simulated_state, condition: "runs(JOBS == queue)"}
+  - {id: fast, title: "Book once more, 200 kg of pine on sailing 5. The customer must not wait for the PDF", type: simulated_state, condition: "sinceRawLike(switch, /^POST \\/bookings [\\s\\S]*=>\\nHTTP\\/\\S+ 200[\\s\\S]*comes by mail in a few minutes/)"}
+  - {id: report, title: "Do you remember `/report`, which ran into a 504? Ask for it again", type: simulated_state, condition: "sinceTraceLike(switch, /(GET|HEAD) \\/report 200/)"}
+  - {id: apart, title: "Stop the worker, then book again. The portal does not notice. Which status does the new job have now?", type: answer_submitted, prompt: Status, accept: [waiting], verify: ["sudo sed -i 's/^JOBS=.*/JOBS=queue/' /etc/moorings/moorings.env && sudo systemctl restart moorings", "curl -s https://moorings.harbourline.lab/report > /dev/null", "psql harbour -Atc 'SELECT status FROM jobs ORDER BY id DESC LIMIT 1'"]}
+  - {id: watch, title: "Nobody would see that. The page `/metrics` has a number for it. What is the name of this number?", type: answer_submitted, prompt: Name, accept: [jobs_waiting, "/^jobs_waiting( \\d+)?$/"], verify: "curl -s https://moorings.harbourline.lab/metrics | grep -o '^jobs_waiting'"}
+  - {id: end, after: watch, title: "Start the worker again, and leave an empty queue", type: simulated_state, condition: "appup(moorings-worker) && runs(JOBS == queue) && sql(SELECT count(*) = 0 FROM jobs WHERE status IN ('waiting', 'running'))"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which work belongs into a queue?", options: ["Checking the password at the sign-in", "Making a PDF and sending it by mail", "Reading the price that the page shows", "Choosing the language of the page"], correct: 1, explanation: "The customer does not need the PDF to go on. The others are needed for the answer itself."}
+  - {id: q2, prompt: "The worker has been off for two days. What happened to the jobs?", options: ["They were lost when the worker stopped", "The application did them", "They were waiting in the queue", "The visitors saw an error"], correct: 2, explanation: "This is the strength of a queue: work survives a break. It is also the danger, because nobody notices without a number that is watched."}
+  - {id: q3, prompt: "Why does a worker give up a job after some attempts?", options: ["It could block all the others", "Because the database allows only three changes", "To save space in the table", "So that the customer has to book again"], correct: 0, explanation: "Such a job goes aside, to the failed ones, and a person looks at it. The others go on."}
+  - {id: q4, prompt: "A worker crashes after sending a mail, but before it marks the job as done. What happens at the next start?", options: ["Nothing, because the queue saw the mail", "The mail is deleted", "The queue is emptied, and all waiting jobs are lost", "The mail is sent a second time"], correct: 3, explanation: "Most queues promise: at least once. So a job must be made so that doing it twice does no harm."}
+  - {id: q5, prompt: "What is the advantage of a worker as a program of its own?", options: ["It needs no settings and no rights in the database", "The portal goes on without it", "It is always faster than the application", "Its log is shorter"], correct: 1, explanation: "Both sides know only the queue. You can also start more workers when there is a lot to do."}

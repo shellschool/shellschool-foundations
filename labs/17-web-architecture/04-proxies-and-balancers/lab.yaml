@@ -1,0 +1,73 @@
+schema_version: 1
+id: 04-proxies-and-balancers
+title: Reverse proxies and load balancers
+summary: One copy of the portal is not enough any more, so now there are three. Let nginx share the work, tell the application who the visitor really is, take one copy out without anybody noticing, and cure the strange sign-out that follows.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [reverse proxy, load balancer, nginx, x-forwarded-for, health check, sessions]
+objectives: [Pass the facts about a visitor through a proxy, Share requests among several servers, Explain what happens when one of them fails, Keep a visitor signed in behind a load balancer]
+standards: {rfc: [RFC 7239, RFC 9110], cwe: [CWE-348], nist: [SP 800-44]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: web01, ip: 10.20.4.20}
+  kits: [arch, sql, web]
+  apps: [terminal, wake, tide, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Martin: three are better than one", body: "On Monday morning Moorings was slow. So I started two more copies of it on web01: moorings-1, moorings-2 and moorings-3, on the ports 8001 to 8003. But nginx still sends everybody to the first one. And our log says that all customers sit at 127.0.0.1. Can you finish this? The sudo password is shellschool.", icon: wake}
+  arch:
+    apps: 3
+    env: {SESSION_STORE: memory}
+    nginx: |
+      # Moorings, the customer portal
+      server {
+          listen 80;
+          server_name moorings.harbourline.lab;
+          return 301 https://$host$request_uri;
+      }
+
+      server {
+          listen 443 ssl http2;
+          server_name moorings.harbourline.lab;
+          ssl_certificate     /etc/ssl/certs/moorings.pem;
+          ssl_certificate_key /etc/ssl/private/moorings.key;
+
+          access_log /var/log/nginx/moorings.access.log;
+          error_log  /var/log/nginx/moorings.error.log;
+
+          location /static/ {
+              root /srv/www/moorings;
+              expires 1h;
+          }
+
+          location = /about.html {
+              root /srv/www/moorings;
+          }
+
+          location / {
+              proxy_pass http://127.0.0.1:8001;
+          }
+      }
+checks:
+  - {id: seen, title: "The page `/debug/request` shows what the application receives. Ask for it through nginx. Which `Host` does the application see?", type: answer_submitted, prompt: Value of Host, accept: ["127.0.0.1:8001"], verify: "curl -s https://moorings.harbourline.lab/debug/request | jq -r .headers.Host"}
+  - {id: client, title: "Which address does the application take for the address of the client?", type: answer_submitted, prompt: IP address, accept: [127.0.0.1], verify: "curl -s https://moorings.harbourline.lab/debug/request | jq -r .client_address_in_the_log"}
+  - {id: facts, title: "Let nginx pass on the three facts: `Host`, `X-Forwarded-For` and `X-Forwarded-Proto`. Reload, and check with `/debug/request`", type: simulated_state, condition: "rawLike(/ \\/debug\\/request [\\s\\S]*=>\\n(?=[\\s\\S]*client_address_in_the_log\": \"10\\.20\\.4\\.\\d+\")(?=[\\s\\S]*program_sees\": \"https\")(?=[\\s\\S]*\"Host\": \"moorings\\.harbourline\\.lab\")/)"}
+  - {id: group, title: "Now make a group `moorings_app` of all three copies, and send the requests to it", detail: "`upstream`", type: simulated_state, condition: "traceLike(/nginx > moorings-1/) && traceLike(/nginx > moorings-2/) && traceLike(/nginx > moorings-3/)"}
+  - {id: turns, title: "Send six requests in a row to `/debug/request`, and read `answered_by`. How many of the six went to `moorings-1`?", type: answer_submitted, prompt: Number, accept: ["2", "two"]}
+  - {id: weight, title: "The first copy has more memory. Give it `weight=2`, so that it gets half of the requests", type: simulated_state, condition: "has(/etc/nginx/sites-available/moorings, /server\\s+127\\.0\\.0\\.1:8001\\s[^;]*weight=2/) && sinceTraceLike(turns, /moorings-1/) && reloaded(weight=2)"}
+  - {id: stop, title: "Stop `moorings-2`. Then ask for the start page several times. Do visitors notice anything?", type: simulated_state, condition: "!appup(moorings-2) && triedLike(/8002 connection refused/)"}
+  - {id: tries, title: "One of these requests has a mark in Wake. How many servers did nginx try for it, before a visitor got an answer?", type: answer_submitted, prompt: Number, accept: ["2", "two"]}
+  - {id: signin, title: "Start `moorings-2` again. Now a customer complains. Sign in as `nora`, keep the cookie, and ask for `/account` four times", detail: "`curl -c jar.txt -d 'user=nora&password=Kettle-Harbour-4' .../login`, then `-b jar.txt`", type: simulated_state, condition: "appup(moorings-2) && rawLike(/ \\/account [\\s\\S]*moorings_sid=[\\s\\S]*=>\\nHTTP\\/\\S+ 302/) && rawLike(/ \\/account [\\s\\S]*moorings_sid=[\\s\\S]*=>\\nHTTP\\/\\S+ 200/)"}
+  - {id: why, title: "Sometimes Nora is signed in, sometimes not. Which setting in `/etc/moorings/moorings.env` says where a session is kept?", type: answer_submitted, prompt: Name of the setting, accept: [SESSION_STORE, "SESSION_STORE=memory"], verify: ["sudo true", "sudo grep -o '^SESSION_STORE' /etc/moorings/moorings.env"]}
+  - {id: sticky, title: "The quick cure: let nginx send the same visitor always to the same copy, with `ip_hash`", type: simulated_state, condition: "reloaded(ip_hash)"}
+  - {id: shared, title: "The good cure: all copies keep their sessions in the `database`. Change the setting, restart all three, and take `ip_hash` out again", type: simulated_state, condition: "runs(SESSION_STORE == database) && !reloaded(ip_hash) && appup(moorings-1) && appup(moorings-2) && appup(moorings-3)"}
+  - {id: proof, title: "Prove it: sign in again. `/account` must work on at least two different copies", type: simulated_state, condition: "sinceaccounts(shared, 2)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Behind a reverse proxy, the log of an application shows 127.0.0.1 for every visitor. Why?", options: ["All visitors use the same internet provider", "It sees only the proxy", "The visitors hide their address", "The log is broken and has to be deleted"], correct: 1, explanation: "The proxy opens its own connection. It has to write the address of the visitor into a header, or it is lost."}
+  - {id: q2, prompt: "One of three servers behind a load balancer fails. What does a visitor see in a good setup?", options: ["An error page for a third of the requests", "A page that asks for some patience", "The question which server to use", "Nothing special"], correct: 3, explanation: "The balancer tries the next one, and leaves the bad one out for a while. The trace and the error log show it, the visitor does not."}
+  - {id: q3, prompt: "Why is ip_hash not a real cure for lost sessions?", options: ["A session dies with its server", "It works only with one server", "It sends the password to all servers", "Browsers do not support it"], correct: 0, explanation: "Everything that a visitor needs lives in one process. A shared store makes the copies equal, so each of them may stop at any time."}
+  - {id: q4, prompt: "What does stateless mean for an application?", options: ["It never talks to a database or to another service", "It has no users", "It keeps nothing for the next request", "It does not write a log"], correct: 2, explanation: "The state is somewhere else: in a database or another shared store. Then every copy can answer every request."}
+  - {id: q5, prompt: "May an application always believe the header X-Forwarded-For?", options: ["Yes, it is a part of the standard for HTTP", "Only if it can be reached only through its own proxy, and the proxy writes the header", "Yes, but only over https, where nobody can change a header on the way", "No, because it always contains the address of the server"], correct: 1, explanation: "A visitor can send this header, too. You will use this in the lab about trust boundaries."}

@@ -1,0 +1,80 @@
+schema_version: 1
+id: 10-files-and-storage
+title: Files and object storage
+summary: Customers hand in papers, and half of the time the papers are gone again. Move them from the disks of the servers into an object storage, give out links that end by themselves, and close a bucket that the whole world can read.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [upload, object storage, bucket, presigned url, access control]
+objectives: [Say why files do not belong on the disk of an application server, Store and list objects in a bucket, Make a link that expires, Find and close a public bucket]
+standards: {cwe: [CWE-732, CWE-552, CWE-434], owasp: ["A01:2021", "A05:2021"], mitre_attack: [T1530]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: web01, ip: 10.20.4.20}
+  kits: [arch, sql, web]
+  apps: [terminal, wake, tide, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Nora: where is my packing list?", body: "I uploaded a paper, clicked on it, and the portal said: the file is not here. I clicked again, and there it was. Do you play dice? (Martin says: we have two copies of Moorings now, and each has a folder of its own, as if they were on two computers. There is also a new object storage, barrel.harbourline.lab.)", icon: files}
+  arch:
+    apps: 2
+    disks: true
+    nginx: |
+      # Moorings, the customer portal
+      upstream moorings_app {
+          server 127.0.0.1:8001;
+          server 127.0.0.1:8002;
+      }
+
+      server {
+          listen 80;
+          server_name moorings.harbourline.lab;
+          return 301 https://$host$request_uri;
+      }
+
+      server {
+          listen 443 ssl http2;
+          server_name moorings.harbourline.lab;
+          ssl_certificate     /etc/ssl/certs/moorings.pem;
+          ssl_certificate_key /etc/ssl/private/moorings.key;
+          access_log /var/log/nginx/moorings.access.log;
+          error_log  /var/log/nginx/moorings.error.log;
+
+          location /static/ {
+              root /srv/www/moorings;
+          }
+
+          location / {
+              proxy_pass http://moorings_app;
+              proxy_set_header Host $host;
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $scheme;
+          }
+      }
+    barrel:
+      buckets:
+        papers: {policy: private, objects: {}}
+        web-assets: {policy: public-read, objects: {"logo.svg": "<svg xmlns=\"http://www.w3.org/2000/svg\"/>\n", "prices-2026.txt": "Prices 2026\n\nFrom 0.38 per kg, at least 45.00\n"}}
+        old-exports: {policy: public-list, age: 240, objects: {"2025/customers-march.csv": "id,name,email,credit_limit\n1,Northwind Tea,hello@northwindtea.example,20000\n2,Baltic Timber,orders@baltictimber.example,45000\n3,Hansa Glass,versand@hansaglass.example,15000\n", "2025/readme.txt": "Exports for the auditors. Can be deleted after June 2025. Martin\n"}}
+checks:
+  - {id: dice, title: "Sign in as `nora` with `curl`, and ask for her paper `/documents/1` four times. Sometimes it is there, sometimes not", detail: "Password `Kettle-Harbour-4`", type: simulated_state, condition: "rawLike(/ \\/documents\\/1 [\\s\\S]*moorings_sid[\\s\\S]*=>\\nHTTP\\/\\S+ 200/) && rawLike(/ \\/documents\\/1 [\\s\\S]*moorings_sid[\\s\\S]*=>\\nHTTP\\/\\S+ 404/)"}
+  - {id: disk, title: "Look into the two folders below `/srv/moorings`. In which of them do the papers lie?", type: answer_submitted, prompt: Name of the folder, accept: [files-1, /srv/moorings/files-1, /srv/moorings/files-1/], verify: "dirname /srv/moorings/files-1/0001* | xargs basename"}
+  - {id: list, title: "Meet the object storage. The command `barrel ls` lists the **buckets**. How many are there?", type: answer_submitted, prompt: Number, accept: ["3", "three"], verify: "barrel ls | wc -l"}
+  - {id: move, title: "Copy both papers into the bucket `papers`, with the same names", detail: "`barrel cp FILE barrel://papers/`. The folder belongs to `www-data`", type: simulated_state, condition: "inbarrel(papers/0001-packing-list.txt) && inbarrel(papers/0002-tea-certificate.txt)"}
+  - {id: place, title: "The database remembers where each paper lies, in `documents`, column `place`: `disk:0001-packing-list.txt`. Change `disk:` to `barrel:` in both rows", type: simulated_state, condition: "sql(SELECT count(*) = 2 FROM documents WHERE place IN ('barrel:0001-packing-list.txt', 'barrel:0002-tea-certificate.txt'))"}
+  - {id: switch, title: "Let Moorings store new papers there, too: `FILES=barrel`, and restart both copies", type: simulated_state, condition: "runs(FILES == barrel) && appup(moorings-1) && appup(moorings-2)"}
+  - {id: upload, title: "Hand in a new paper as Nora, and get it back **from both copies** of Moorings", detail: "`curl -b jar.txt -F file=@... .../documents`", type: simulated_state, condition: "sincedocs(switch, 2)"}
+  - {id: closed, title: "Is it safe there? Ask the storage directly, like a stranger: `https://barrel.harbourline.lab/papers/0001-packing-list.txt`. Which `Code` has the error?", type: answer_submitted, prompt: Code, accept: [AccessDenied, access denied], verify: "curl -s https://barrel.harbourline.lab/papers/0001-packing-list.txt | grep -o '<Code>[A-Za-z]*' | cut -d'>' -f2"}
+  - {id: link, title: "The captain needs the packing list, and he has no account. Make a link that works for **10 minutes**, and open it without any key", type: simulated_state, condition: "rawLike(/ \\/papers\\/0001-packing-list\\.txt\\?\\S*Expires=600&[\\s\\S]*=>\\nHTTP\\/\\S+ 200/)"}
+  - {id: bend, title: "Could he use his link for the paper of Northwind Tea, too? Change the name in the link to `0002-tea-certificate.txt`. Which `Code` do you get?", type: answer_submitted, prompt: Code, accept: [SignatureDoesNotMatch]}
+  - {id: late, title: "Make a link that lives for one second, wait, then try it. What does the `Message` say?", type: answer_submitted, prompt: Message, accept: [Request has expired, "the request has expired", expired]}
+  - {id: open, title: "Now look at the storage like an attacker. One bucket shows its list to everybody: open `https://barrel.harbourline.lab/old-exports/` without a key. Which file contains customers?", type: answer_submitted, prompt: Name, accept: [2025/customers-march.csv, customers-march.csv], verify: "curl -s https://barrel.harbourline.lab/old-exports/ | grep -o '2025/cust[^<]*'"}
+  - {id: close, title: "Close the bucket `old-exports` for strangers, and prove it", type: simulated_state, condition: "barrelis(old-exports == private) && sinceRawLike(open, / \\/old-exports\\/\\S* [\\s\\S]*=>\\nHTTP\\/\\S+ 403/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why is the disk of an application server a bad place for the files of customers?", options: ["Disks cannot store PDF files", "A second copy does not see them", "Files on a disk can be read by every visitor", "A disk is always slower than the network"], correct: 1, explanation: "And if this server dies or is replaced, the files are gone with it. A common storage solves both."}
+  - {id: q2, prompt: "What does a presigned link contain?", options: ["The password of the storage", "A copy of the file", "The path, an end time and a signature", "The name of the person who may open it"], correct: 2, explanation: "The signature fits only this path and this time. Whoever has the link can use it until then, so handle it like a key."}
+  - {id: q3, prompt: "A bucket is private. How does an application normally hand out a file from it?", options: ["It makes the bucket public for a moment", "It copies the file into the web root first", "It sends its own key to the browser", "It checks the visitor first"], correct: 3, explanation: "The application knows who may read what. The storage knows only keys and signatures."}
+  - {id: q4, prompt: "What is usually behind the news 'data of millions of customers found on the internet'?", options: ["A storage that anybody could read", "A broken encryption algorithm", "A stolen hard disk", "A virus on the computers of the customers"], correct: 0, explanation: "Nobody had to break in. Search programs try names of buckets all day long, and the owner often learns about it from a journalist."}
+  - {id: q5, prompt: "Which check is useful when a customer uploads a file?", options: ["That its name is short and easy to remember", "Its size and type, and a new name chosen by the server", "That it was made in this year", "That the customer has uploaded files before"], correct: 1, explanation: "The name and the content come from outside. Without a limit, one upload can fill the storage. And the file must never run as a program."}

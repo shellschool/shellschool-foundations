@@ -1,0 +1,95 @@
+schema_version: 1
+id: 15-the-wrong-account
+title: "Case file: the wrong account"
+summary: "Wednesday morning, three calls at once. A customer sees the bills of another one, the portal stumbles again and again, and a booking has appeared that nobody made. Find the three causes in the three layers, and put everything right."
+track: core
+difficulty: advanced
+estimated_minutes: 65
+tags: [case file, incident, cache, load balancer, api key, logs]
+objectives: [Bring evidence from several logs together, Find causes in different layers of one system, Repair without breaking the rest, Prove that each repair works]
+standards: {nist: [SP 800-61], owasp: ["A01:2021", "A05:2021", "A09:2021"], cwe: [CWE-524, CWE-798, CWE-552], mitre_attack: [T1552.001, T1078]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: web01, ip: 10.20.4.20}
+  kits: [arch, sql, web]
+  apps: [terminal, wake, tide, editor, files, guide]
+  open: [terminal, wake]
+  banner: false
+  notify: {title: "From Paige: three calls in ten minutes", body: "1. Owen of Northwind Tea opened his account and saw the name Nora Webb. 2. Tyler sees new errors from nginx on his screen, every few seconds. 3. Baltic Timber got a confirmation for 14 tons of scrap metal, which they never booked. Martin changed the cache and added a server yesterday, before his holiday. You are in charge. The sudo password is shellschool.", icon: report}
+  arch:
+    apps: 2
+    nginx: |
+      # Moorings, the customer portal
+      proxy_cache_path /var/cache/nginx/moorings levels=1:2 keys_zone=moorings:10m max_size=200m inactive=60m;
+
+      upstream moorings_app {
+          server 127.0.0.1:8001;
+          server 127.0.0.1:8002;
+          server 127.0.0.1:8003 fail_timeout=1s;   # new, for the busy days (martin, 17 Nov)
+      }
+
+      server {
+          listen 80;
+          server_name moorings.harbourline.lab;
+          return 301 https://$host$request_uri;
+      }
+
+      server {
+          listen 443 ssl http2;
+          server_name moorings.harbourline.lab;
+          ssl_certificate     /etc/ssl/certs/moorings.pem;
+          ssl_certificate_key /etc/ssl/private/moorings.key;
+
+          access_log /var/log/nginx/moorings.access.log;
+          error_log  /var/log/nginx/moorings.error.log;
+
+          location /static/ {
+              root /srv/www/moorings;
+          }
+
+          location / {
+              proxy_pass http://moorings_app;
+              proxy_set_header Host $host;
+              proxy_set_header X-Forwarded-For $remote_addr;
+              proxy_set_header X-Forwarded-Proto $scheme;
+
+              # everything was so slow, now it is fast (martin, 17 Nov)
+              proxy_cache moorings;
+              proxy_cache_valid 200 10m;
+              proxy_ignore_headers Cache-Control Expires;
+              add_header X-Cache-Status $upstream_cache_status;
+          }
+      }
+  sql:
+    run: "INSERT INTO bookings (sailing_id, customer_id, cargo, weight_kg, note, created_at) VALUES (14, 2, 'scrap metal', 14000, 'hello from the test key', '2026-11-18 02:14:31+00')"
+  journal:
+    - {id: moorings-1, unit: moorings-1, at: "2026-11-18T02:13:52", msg: "INFO GET /api/v1/bookings 200 ms=11 client=203.0.113.77 user=\"key:old test key\" request_id=0be1f7c25d9a4418 queries=2"}
+    - {id: moorings-2, unit: moorings-2, at: "2026-11-18T02:14:33", msg: "INFO POST /api/v1/bookings 201 ms=2314 client=203.0.113.77 user=\"key:old test key\" request_id=93c04d1ea27b6f05 queries=3"}
+    - {id: moorings-1, unit: moorings-1, at: "2026-11-18T06:40:12", msg: "INFO POST /api/v1/bookings 422 ms=9 client=192.0.2.18 user=\"key:timber robot\" request_id=b7710c9ed2f34a66 queries=1"}
+    - {id: moorings-2, unit: moorings-2, at: "2026-11-18T07:02:55", msg: "INFO GET /api/v1/bookings 200 ms=10 client=192.0.2.18 user=\"key:timber desk\" request_id=5518e0ab0c7d4f12 queries=2"}
+  files:
+    - {path: /srv/www/moorings/static/app.js.old, owner: deploy, group: www-data, age: 210, content: "// first version, only for tests\nconst API = '/api/v1/bookings';\nconst KEY = 'mk_test_000001'; // old test key, remove before we go live!\n\nasync function load() {\n  const r = await fetch(API, { headers: { Authorization: 'Bearer ' + KEY } });\n  console.log(await r.json());\n}\n"}
+    - {path: /var/log/nginx/moorings.access.log, owner: www-data, group: adm, mode: "640", age: 0, content: "10.20.4.52 - - [17/Nov/2026:17:20:11 +0000] \"GET / HTTP/2.0\" 200 6136 \"-\" \"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Tidebrowser/9.2\"\n192.0.2.18 - - [17/Nov/2026:18:03:40 +0000] \"GET /account HTTP/2.0\" 200 2650 \"-\" \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Tidebrowser/9.2\"\n203.0.113.77 - - [18/Nov/2026:02:09:02 +0000] \"GET /.env HTTP/1.1\" 404 612 \"-\" \"python-requests/2.32.3\"\n203.0.113.77 - - [18/Nov/2026:02:09:02 +0000] \"GET /.git/config HTTP/1.1\" 404 612 \"-\" \"python-requests/2.32.3\"\n203.0.113.77 - - [18/Nov/2026:02:09:03 +0000] \"GET /backup.zip HTTP/1.1\" 404 612 \"-\" \"python-requests/2.32.3\"\n203.0.113.77 - - [18/Nov/2026:02:09:04 +0000] \"GET /static/app.js HTTP/1.1\" 200 116 \"-\" \"python-requests/2.32.3\"\n203.0.113.77 - - [18/Nov/2026:02:09:04 +0000] \"GET /static/app.js.bak HTTP/1.1\" 404 162 \"-\" \"python-requests/2.32.3\"\n203.0.113.77 - - [18/Nov/2026:02:09:05 +0000] \"GET /static/app.js.old HTTP/1.1\" 200 275 \"-\" \"python-requests/2.32.3\"\n203.0.113.77 - - [18/Nov/2026:02:13:52 +0000] \"GET /api/v1/bookings HTTP/1.1\" 200 913 \"-\" \"curl/8.5.0\"\n203.0.113.77 - - [18/Nov/2026:02:14:33 +0000] \"POST /api/v1/bookings HTTP/1.1\" 201 361 \"-\" \"curl/8.5.0\"\n192.0.2.18 - - [18/Nov/2026:06:40:12 +0000] \"POST /api/v1/bookings HTTP/1.1\" 422 201 \"-\" \"timber-robot/1.0\"\n192.0.2.18 - - [18/Nov/2026:07:02:55 +0000] \"GET /api/v1/bookings HTTP/1.1\" 200 913 \"-\" \"timber-desk/2.4\"\n192.0.2.18 - - [18/Nov/2026:08:51:07 +0000] \"GET /account HTTP/2.0\" 200 2650 \"-\" \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) Tidebrowser/9.2\"\n198.51.100.14 - - [18/Nov/2026:08:55:31 +0000] \"GET /account HTTP/2.0\" 200 2650 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) Tidebrowser/9.2\"\n"}
+checks:
+  - {id: again, title: "**First call.** Repeat what happened to Owen: sign in as `nora` and open `/account`. Then ask for it **without a cookie**, and get her page", detail: "Password `Kettle-Harbour-4`", type: simulated_state, condition: "rawLike(/^GET \\/account (?:(?!\\n=>|moorings_sid)[\\s\\S])*\\n=>\\nHTTP\\/\\S+ 200[\\s\\S]*Hello Nora Webb/)"}
+  - {id: layer, title: "Open the trace of this second request. Which service alone gave the page to a stranger?", type: answer_submitted, prompt: Service, accept: [nginx]}
+  - {id: rule, title: "Moorings says `private, no-store` for this page. One directive in the settings of nginx makes it deaf. Which one?", type: answer_submitted, prompt: Directive, accept: [proxy_ignore_headers, "/^proxy_ignore_headers\\b.*/"], verify: "grep -o 'proxy_ignore_headers' /etc/nginx/sites-available/moorings"}
+  - {id: close, title: "Repair it: a stranger is sent to the sign-in page again. Do not forget the copies that exist already", type: simulated_state, condition: "sinceRawLike(rule, /^(GET|HEAD) \\/account (?:(?!\\n=>|moorings_sid)[\\s\\S])*\\n=>\\nHTTP\\/\\S+ 302/) && notcached(/account)"}
+  - {id: keep, title: "The cache itself is a good idea. Show that `/api/v1/ports` still comes from it", type: simulated_state, condition: "sinceTraceLike(close, /\\/api\\/v1\\/ports 200 HIT/)"}
+  - {id: dead, title: "**Second call.** Read the error log of nginx: `/var/log/nginx/moorings.error.log`. One of the servers behind it never answers. Which port?", type: answer_submitted, prompt: Port, accept: ["8003", "127.0.0.1:8003"], verify: ["for i in 1 2 3 4; do curl -s https://moorings.harbourline.lab/track?ref=$i > /dev/null; done", "tail -5 /var/log/nginx/moorings.error.log | grep -o '127.0.0.1:[0-9]*' | sort -u"]}
+  - {id: remove, title: "Nothing is running there. Take this server out, and see that the start page works", type: simulated_state, condition: "!reloaded(:8003) && reloaded(:8001) && reloaded(:8002) && sinceTraceLike(dead, /(GET|HEAD) \\/ 200/)"}
+  - {id: booking, title: "**Third call.** Find the booking with the scrap metal in the table `bookings`. At what time tonight was it made? Hours and minutes", type: answer_submitted, prompt: "Time, like 08:15", accept: ["02:14", "2:14"], verify: "psql harbour -Atc \"SELECT to_char(created_at, 'HH24:MI') FROM bookings WHERE cargo = 'scrap metal'\""}
+  - {id: address, title: "Look for this minute in the access log of nginx. From which address did the booking come?", type: answer_submitted, prompt: IP address, accept: [203.0.113.77], verify: "grep 'POST /api/v1/bookings' /var/log/nginx/moorings.access.log | grep '\" 201 ' | cut -d' ' -f1"}
+  - {id: key, title: "The journal of the two copies knows with which key he came in. What is the **name** of the key?", type: answer_submitted, prompt: Name of the key, accept: [old test key, "key:old test key"], verify: "journalctl -u moorings-1 -u moorings-2 --no-pager | grep 'bookings 201' | grep -o 'key:[a-z ]*' | cut -d: -f2"}
+  - {id: found, title: "Where did he find it? Look at what else this address asked for, some minutes before. Which path gave it away?", type: answer_submitted, prompt: Path, accept: [/static/app.js.old, app.js.old, static/app.js.old], verify: "grep 203.0.113.77 /var/log/nginx/moorings.access.log | grep ' 200 ' | grep -o '/static/app.js.old'"}
+  - {id: off, title: "Switch this key off: table `api_keys`, column `active`. Then try it: `mk_test_000001` must get a 401", type: simulated_state, condition: "sql(SELECT count(*) = 1 FROM api_keys WHERE NOT active AND name = 'old test key') && sql(SELECT count(*) = 3 FROM api_keys WHERE active) && sinceRawLike(found, /mk_test_000001[\\s\\S]*=>\\nHTTP\\/\\S+ 401/i)"}
+  - {id: file, title: "Take the file out of the web root, and prove that it is gone", type: simulated_state, condition: "gone(/srv/www/moorings/static/app.js.old) && sinceRawLike(found, / \\/static\\/app\\.js\\.old [\\s\\S]*=>\\nHTTP\\/\\S+ 404/)"}
+  - {id: undo, title: "Delete the booking that nobody made. Only this one", type: simulated_state, condition: "sql(SELECT count(*) = 0 FROM bookings WHERE cargo = 'scrap metal') && sql(SELECT count(*) >= 6 FROM bookings)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why did Owen see the page of Nora?", options: ["He guessed her password", "The database mixed up two rows", "nginx had a copy of her page", "Both had the same cookie"], correct: 2, explanation: "The key of the cache was only the address. The cookie was not a part of it, and the warning of the application was ignored."}
+  - {id: q2, prompt: "The key was switched off, the file was deleted. Why are both steps needed?", options: ["The file alone would have been enough", "The key is known, and the file could leak again", "Because nginx can only delete files whose keys are off", "Switching off a key deletes no bookings"], correct: 1, explanation: "Deleting the file does not make him forget the key. And a web root that holds old files will leak something again."}
+  - {id: q3, prompt: "Which entry in the log should have woken somebody up at 02:09?", options: ["A visit to the start page", "Several requests in one second for files that never existed", "A robot that made a mistake and got a 422", "The style sheet with the status 200"], correct: 1, explanation: "Nobody clicks on /.env by accident. An alarm for many 404 answers from one address costs little."}
+  - {id: q4, prompt: "What helps most against mistakes such as those of Martin?", options: ["Changing settings only at night", "Forbidding caches", "A test after every change", "Giving every server its own name"], correct: 2, explanation: "Two of the three causes were changes of one evening that nobody had tested. Sign in, sign out, look at the error log: that takes two minutes."}
+  - {id: q5, prompt: "Owen saw data of Nora. Whom must Harbourline tell?", options: ["Nobody, because it was repaired quickly", "Only the maker of nginx", "The person responsible for data protection, who decides about the authority and Nora", "All visitors of the website, by a message on the start page"], correct: 2, explanation: "Personal data went to the wrong person. In the EU and the UK there is a limit of 72 hours for telling the authority, if there is a risk for the person. So this is not a decision of the IT department alone."}

@@ -1,0 +1,40 @@
+schema_version: 1
+id: 08-the-database-behind
+title: The database behind the application
+summary: Each click becomes a question to the database. Watch these questions, find a page that asks 73 times for one list, repair a search that reads a whole table, and check what the application is allowed to do.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [database, sql, n+1, index, connection pool, least privilege]
+objectives: [Find the queries that a page sends, Recognise and cure the N+1 problem, Speed up a search with an index, Judge the rights of an application in the database]
+standards: {cwe: [CWE-89, CWE-250, CWE-1072], owasp: ["A03:2021"], nist: [SP 800-44]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: web01, ip: 10.20.4.20}
+  kits: [arch, sql, web]
+  apps: [terminal, wake, tide, editor, files, guide]
+  open: [terminal, wake]
+  banner: false
+  notify: {title: "From Lily: everything is so slow", body: "The list of sailings takes a moment, and the page to track a shipment is even worse since we store every scan. Martin says that the database is to blame. Is that true? You may read and change the tables, the database is called harbour. The sudo password is shellschool.", icon: wake}
+  arch: {tracking: true, env: {BOARD_QUERY: loop}}
+checks:
+  - {id: url, title: "How does Moorings find its database? One setting in `/etc/moorings/moorings.env` contains everything. Under which **user name** does it sign in?", type: answer_submitted, prompt: User name, accept: [moorings], verify: ["sudo true", "sudo sed -n 's#^DATABASE_URL=postgresql://\\([a-z]*\\):.*#\\1#p' /etc/moorings/moorings.env"]}
+  - {id: pool, title: "Open the start page once. Then ask the database who is connected, in `pg_stat_activity`. How many connections has the user `moorings`?", type: answer_submitted, prompt: Number, accept: ["3", "three"], verify: ["curl -s https://moorings.harbourline.lab/ > /dev/null", "psql harbour -Atc \"SELECT count(*) FROM pg_stat_activity WHERE usename = 'moorings'\""]}
+  - {id: many, title: "The start page shows 24 sailings. How many **queries** did it need? The journal of the application counts them", type: answer_submitted, prompt: Number, accept: ["73"], verify: ["curl -s https://moorings.harbourline.lab/ > /dev/null", "journalctl -u moorings -n 1 --no-pager | grep -o 'queries=[0-9]*' | cut -d= -f2"]}
+  - {id: same, title: "Open the trace of `GET /` in Wake, and look at the queries. The first one reads the list. How many queries follow for **each** single sailing?", type: answer_submitted, prompt: Number, accept: ["3", "three"]}
+  - {id: join, title: "Moorings can also ask once, with a `JOIN`. Change `BOARD_QUERY` to `join`, restart, and load the start page", type: simulated_state, condition: "runs(BOARD_QUERY == join) && sinceTraceLike(same, /postgresql (GET|HEAD) \\/ 200/)"}
+  - {id: slow, title: "Now the other page: ask for `/track?ref=HB-26-0147`. The journal warns about a slow query. Which table does it read?", type: answer_submitted, prompt: Table, accept: [tracking], verify: ["curl -s 'https://moorings.harbourline.lab/track?ref=HB-26-0147' > /dev/null", "journalctl -u moorings --no-pager | grep 'slow query' | tail -1 | grep -o 'FROM [a-z]*' | cut -d' ' -f2"]}
+  - {id: plan, title: "Ask the database how it searches: `EXPLAIN SELECT * FROM tracking WHERE ref = 'HB-26-0147'`. Which kind of scan does it use?", type: answer_submitted, prompt: Kind of scan, accept: [Seq Scan, sequential scan, "/^seq scan.*/", sequential], verify: "psql harbour -Atc \"EXPLAIN SELECT * FROM tracking WHERE ref = 'HB-26-0147'\" | head -1 | cut -d' ' -f1,2"}
+  - {id: index, title: "Give the table an index on the column `ref`, and see the page become fast", type: simulated_state, condition: "sql(SELECT count(*) >= 1 FROM pg_indexes WHERE tablename = 'tracking' AND indexdef LIKE '%ref%') && quick(track, 100)"}
+  - {id: param, title: "Look at this query in Wake. The number of the shipment came from a visitor. What stands in the query **in its place**?", type: answer_submitted, prompt: Two signs, accept: ["$1"]}
+  - {id: rights, title: "What could a thief do with the account of the application? Sign in to the database like Moorings does, and try to delete all customers", detail: "`psql 'postgresql://...'` with the complete address from the settings", type: simulated_state, condition: "failedLike(/delete\\s+from\\s+customers[^]*permission denied/i)"}
+  - {id: toomuch, title: "One right is too much. Moorings never deletes documents, but it could. Take the right `DELETE` on `documents` away from the role `moorings`", detail: "As the owner of the table, in your own `psql harbour`", type: simulated_state, condition: "sql(SELECT NOT has_table_privilege('moorings', 'documents', 'DELETE') AND has_table_privilege('moorings', 'documents', 'SELECT') AND has_table_privilege('moorings', 'documents', 'INSERT'))"}
+  - {id: down, title: "Check that you broke nothing: sign in as `nora` with `curl`, and get `/account` with the status 200", detail: "Password `Kettle-Harbour-4`", type: simulated_state, condition: "sinceRawLike(toomuch, / \\/account [\\s\\S]*=>\\nHTTP\\/\\S+ 200[\\s\\S]*packing-list/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A list with 100 entries causes 101 queries. What is this called?", options: ["A connection pool", "The N+1 problem", "A full backup", "A deadlock between two programs"], correct: 1, explanation: "One query for the list, and one more for each of the N entries. A JOIN fetches everything at once."}
+  - {id: q2, prompt: "Why does an application keep some connections to the database open all the time?", options: ["So that nobody else can use the database at the same time", "Because a new connection for each request costs time", "Because the data would be lost otherwise", "To see changes in the tables at once"], correct: 1, explanation: "Opening a connection means TCP, TLS and a sign-in. The pool lends an open one to each request."}
+  - {id: q3, prompt: "A search was fast with 1,000 rows and is slow with 60,000. What do you check first?", options: ["Whether the column has an index", "Whether nginx has enough connections", "Whether the browser is up to date", "Whether the table has a nice name"], correct: 0, explanation: "Without an index, the database reads every row. That grows with the table. With an index it hardly grows at all."}
+  - {id: q4, prompt: "An attacker controls the application. What limits the damage in the database?", options: ["A long name for the database", "The number of tables", "The encryption between nginx and the browser", "The rights of its role"], correct: 3, explanation: "He can do everything that this role may do, and no more. So give the role only what the application really needs."}
+  - {id: q5, prompt: "What does `$1` in a query mean?", options: ["The first row of the result", "A price in dollars", "A place for a value that is sent separately", "The first user of the database"], correct: 2, explanation: "The text of the query and the value travel apart. So the value can never become a part of the command. This is the cure for SQL injection."}

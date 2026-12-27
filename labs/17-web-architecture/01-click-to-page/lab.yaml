@@ -1,0 +1,43 @@
+schema_version: 1
+id: 01-click-to-page
+title: From a click to a page
+summary: You click, and a page appears. In between, four programs on two computers work for you. Follow one click through all of them, and see what is left of the page when one of them stops.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [client, server, nginx, application, database, tracing]
+objectives: [Name the parts between a browser and a database, Follow one request through all of them, Find the same request in two logs, Say which part has failed]
+standards: {rfc: [RFC 9110], nist: [SP 800-44]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: web01, ip: 10.20.4.20}
+  kits: [arch, sql, web]
+  apps: [tide, terminal, wake, files, guide]
+  open: [terminal, tide]
+  banner: false
+  notify: {title: "From Paige: welcome to Moorings", body: "Moorings is our customer portal. You look after it from today. Your terminal is on web01, the server where it runs. The browser is on your own computer. The sudo password is shellschool. First find out what happens when somebody opens a page.", icon: wake}
+  arch: {}
+  web: {start: "https://moorings.harbourline.lab/about.html"}
+checks:
+  - {id: open, title: "Open `https://moorings.harbourline.lab/` in Tidebrowser", type: simulated_state, condition: "tide.url ~ /^https:\\/\\/moorings\\.harbourline\\.lab\\/$/"}
+  - {id: dns, title: "Which address belongs to the name `moorings.harbourline.lab`?", detail: "In the terminal", type: answer_submitted, prompt: IP address, accept: [10.20.4.20], verify: "dig +short moorings.harbourline.lab"}
+  - {id: door, title: "You are on this server now. Which program listens on port 443?", type: answer_submitted, prompt: Program, accept: [nginx], verify: ["sudo true", "sudo ss -tlnp | grep ':443 ' | grep -o nginx | head -1"]}
+  - {id: count, title: "Open the DevTools of Tidebrowser and reload the page. How many requests does this one page need?", type: answer_submitted, prompt: Number, accept: ["4", "four", "4 requests"]}
+  - {id: trace, title: "Open **Wake**, and in it the trace of `GET /`", type: simulated_state, condition: "wake.trace ~ /GET \\/ 200/"}
+  - {id: chain, title: "Three services took part. Which one stands at the end of the chain?", type: answer_submitted, prompt: Service, accept: [postgresql, postgres, "/^postgresql\\b.*/"]}
+  - {id: rows, title: "Click the span of the database. How many rows did it give back?", type: answer_submitted, prompt: Number, accept: ["24"], verify: "psql harbour -Atc 'SELECT count(*) FROM sailings'"}
+  - {id: alone, title: "Now the trace of `GET /static/app.css`. Which service answered it all alone?", type: answer_submitted, prompt: Service, accept: [nginx]}
+  - {id: who, title: "nginx writes down every visitor. From which address did your browser come? Read `/var/log/nginx/moorings.access.log`", type: answer_submitted, prompt: IP address, accept: [10.20.4.31]}
+  - {id: app, title: "The application has a log of its own. Ask for `/track?ref=HB-26-0147`, then read `journalctl -u moorings`. How many `queries` did this page need?", type: answer_submitted, prompt: Number, accept: ["1", "one"], verify: ["curl -s 'https://moorings.harbourline.lab/track?ref=HB-26-0147' > /dev/null", "journalctl -u moorings -n 1 --no-pager | grep -o 'queries=[0-9]*' | cut -d= -f2"]}
+  - {id: data, title: "Get the same answer without the website: ask the database `harbour` for the shipment `HB-26-0147`", detail: "Table `shipments`, column `ref`", type: simulated_state, condition: "ranLike(/from\\s+shipments[^]*HB-26-0147/i)"}
+  - {id: broken, title: "Stop the database: `sudo systemctl stop postgresql`. Ask for `/` again. Which status comes back?", type: answer_submitted, prompt: Number, accept: ["503", "/^(http\\/\\S+ )?503\\b.*/"], verify: ["sudo systemctl stop postgresql", "curl -s -o /dev/null -w '%{http_code}' https://moorings.harbourline.lab/"]}
+  - {id: half, title: "The database is still off. Show that `/about.html` works without it", type: simulated_state, condition: "sinceTraceLike(broken, /^nginx (GET|HEAD) \\/about\\.html 200/)"}
+  - {id: back, title: "Start the database again, and see the sailings come back", type: simulated_state, condition: "active(postgresql) && sinceTraceLike(half, /postgresql (GET|HEAD) \\/ 200/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which part of the chain decides what stands in a page that is made for you?", options: ["The web server, which holds the connection to the browser", "The application", "The name server", "The browser, while it draws the page"], correct: 1, explanation: "The web server passes the question on, the database gives the raw data. The application puts the page together."}
+  - {id: q2, prompt: "Pages with data fail with 503, but the logo and the style sheet still load. What is probably broken?", options: ["The connection of the visitor", "nginx", "The name in DNS", "Something behind nginx"], correct: 3, explanation: "nginx answers, or there would be no logo. So the fault is behind it: in the application or in the database."}
+  - {id: q3, prompt: "What does a trace show?", options: ["Which programs one request went through, and how long each took", "All visitors of the last day, with their addresses and browsers", "Which files on the server were changed by the application", "The path of the packets through the routers of the internet"], correct: 0, explanation: "One trace belongs to one request. Its spans are the single steps."}
+  - {id: q4, prompt: "Why does the visitor never talk to the database directly?", options: ["Databases cannot use a network", "It would be too slow for a browser", "So that the application can check first", "Browsers understand only HTML, scripts and pictures"], correct: 2, explanation: "The database trusts the application. A visitor with a direct line could read everything. Keep that in mind for the lab about trust boundaries."}
+  - {id: q5, prompt: "One page made four requests. Which one has to come first?", options: ["The style sheet, so that the page has colours", "The largest one, so that it is ready in time", "The document, because it names the others", "All four start at the same moment"], correct: 2, explanation: "The browser does not know the other addresses before it has read the HTML."}

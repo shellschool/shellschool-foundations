@@ -1,0 +1,13 @@
+// The log of Moorings from 17 November 2026, one JSON object in each line. Always the same: 520 requests, 9 answers with 500 or more, one very slow address, one key in an address, one address that guesses passwords.
+import { rng } from '../../core/world-linux.js';
+export function yesterday() {
+  const r = rng(1717), L = []; const id = () => Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(r() * 16)]).join(''); const pick = (a) => a[Math.floor(r() * a.length)]; const T0 = Date.UTC(2026, 10, 17, 6, 0, 0); let t = T0;
+  const add = (at, method, path, status, ms, client, more = {}) => L.push([at, { time: new Date(at).toISOString(), level: status >= 500 ? 'error' : status === 401 ? 'warning' : 'info', message: `${method} ${path} ${status}`, method, path: path.split('?')[0], status, ms, client, ...more, request_id: id() }]);
+  const C = ['10.20.4.31', '10.20.4.52', '192.0.2.18', '192.0.2.77', '198.51.100.14', '198.51.100.61', '203.0.113.9']; const P = [['/', 9, 200], ['/', 9, 200], ['/sailings/5', 7, 200], ['/sailings/3', 7, 200], ['/track', 38, 200], ['/account', 14, 200], ['/api/v1/sailings', 8, 200], ['/api/v1/ports', 5, 200], ['/api/v1/bookings', 9, 200], ['/login', 5, 200]];
+  for (let i = 0; i < 480; i++) { t += 40000 + r() * 90000; const [p, ms, s] = pick(P); const user = p === '/account' ? pick(['nora', 'owen']) : p === '/api/v1/bookings' ? pick(['key:timber robot', 'key:tea office']) : undefined; const c = p === '/account' ? (user === 'nora' ? '192.0.2.18' : '198.51.100.14') : pick(C); add(t, 'GET', p, s, Math.max(3, Math.round(ms * (0.7 + r() * 0.9))), c, user ? { user } : {}); }
+  for (const [h, m, u, ms] of [[7, 12, 'owen', 2380], [9, 41, 'nora', 2411], [10, 5, 'nora', 2395], [13, 22, 'owen', 2402], [15, 48, 'nora', 2433]]) add(Date.UTC(2026, 10, 17, h, m, 7), 'POST', '/bookings', 200, ms, u === 'nora' ? '192.0.2.18' : '198.51.100.14', { user: u }); // slow, but not the slowest
+  for (const [h, m, ms] of [[8, 15, 59012], [11, 30, 58877], [14, 2, 59240]]) add(Date.UTC(2026, 10, 17, h, m, 31), 'GET', '/report', 200, ms, '10.20.4.52', { user: 'helen' });
+  for (let i = 0; i < 9; i++) add(Date.UTC(2026, 10, 17, 12, 40, 3 + i * 6), 'GET', i % 3 ? '/' : '/track', 503, 5, pick(C), {}); // the database was restarted
+  for (let i = 0; i < 22; i++) add(Date.UTC(2026, 10, 17, 16, 20, 1 + i * 2), 'POST', '/login', 401, 5, '203.0.113.77', {});
+  add(Date.UTC(2026, 10, 17, 15, 3, 44), 'GET', '/api/v1/bookings?key=mk_tea_51bd60', 401, 4, '198.51.100.14', {}); L.sort((a, b) => a[0] - b[0]); return L.map(([, x]) => JSON.stringify(x)).join('\n') + '\n';
+}

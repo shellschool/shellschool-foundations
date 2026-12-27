@@ -1,0 +1,76 @@
+schema_version: 1
+id: 12-logs-and-health
+title: Logs, metrics and health checks
+summary: A customer reads you a number over the phone, and you find his request among thousands. Give every request one number for all logs, let a program read them, and teach the portal to say honestly whether it is well.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [logging, request id, json logs, health check, metrics, monitoring]
+objectives: [Find one request in the logs of several programs, Write structured logs and search them with jq, Tell a liveness check from a readiness check, Keep secrets out of logs]
+standards: {nist: [SP 800-92], owasp: ["A09:2021"], cwe: [CWE-532, CWE-778]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: web01, ip: 10.20.4.20}
+  kits: [arch, sql, web]
+  apps: [terminal, tide, wake, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Tyler: the customers call me", body: "They read numbers to me from an error page, and I have no idea what to do with them. And yesterday around noon something was broken for a minute, but nobody can tell me what. Can you make sense of our logs? The sudo password is shellschool.", icon: terminal}
+  arch:
+    apps: 2
+    oldlog: true
+    nginx: |
+      # Moorings, the customer portal
+      upstream moorings_app {
+          server 127.0.0.1:8001;
+          server 127.0.0.1:8002;
+      }
+
+      server {
+          listen 80;
+          server_name moorings.harbourline.lab;
+          return 301 https://$host$request_uri;
+      }
+
+      server {
+          listen 443 ssl http2;
+          server_name moorings.harbourline.lab;
+          ssl_certificate     /etc/ssl/certs/moorings.pem;
+          ssl_certificate_key /etc/ssl/private/moorings.key;
+
+          access_log /var/log/nginx/moorings.access.log;
+          error_log  /var/log/nginx/moorings.error.log;
+
+          location /static/ {
+              root /srv/www/moorings;
+          }
+
+          location / {
+              proxy_pass http://moorings_app;
+              proxy_set_header Host $host;
+              proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+              proxy_set_header X-Forwarded-Proto $scheme;
+          }
+      }
+checks:
+  - {id: number, title: "Ask for `/prices`. The error page shows a number. Find this number in the journal of `moorings-1` or `moorings-2`. Which table is missing?", type: answer_submitted, prompt: Table, accept: [price_list], verify: ["curl -s https://moorings.harbourline.lab/prices > /dev/null", "journalctl -u moorings-1 -u moorings-2 --no-pager | grep -o 'relation \"[a-z_]*' | cut -d'\"' -f2"]}
+  - {id: level, title: "Most lines say that all is well. Let the journal show **only errors** of both copies", detail: "Option `-p`", type: simulated_state, condition: "typed(/journalctl.*(-p|--priority)[ =]?(err|error|3)\\b/)"}
+  - {id: pass, title: "nginx and Moorings have no common number yet. Let nginx pass on its own number: the header `X-Request-ID` with `$request_id`. Check it with `/debug/request`", type: simulated_state, condition: "rawLike(/ \\/debug\\/request [\\s\\S]*=>\\n[\\s\\S]*\"X-Request-ID\": \"[0-9a-f]{32}\"/)"}
+  - {id: format, title: "Now let nginx write this number into its log, together with `$request_time`", detail: "`log_format`, and its name behind the path in `access_log`", type: simulated_state, condition: "has(/var/log/nginx/moorings.access.log, /\\b[0-9a-f]{32}\\b/) && reloaded($request_time)"}
+  - {id: follow, title: "Follow one request: take its number from the log of nginx, and find the same request in the journal with `grep`", type: simulated_state, condition: "typed(/journalctl.*\\|\\s*grep\\s.*([0-9a-f]{32}|\\$\\()/)"}
+  - {id: json, title: "Text is for people, JSON is for programs. Switch `LOG_FORMAT` to `json` in both copies, and make a request", type: simulated_state, condition: "runs(LOG_FORMAT == json) && appup(moorings-1) && appup(moorings-2) && sinceTraceLike(follow, /moorings-\\d/)"}
+  - {id: bad, title: "Yesterday's log is in this form already: `/var/log/moorings/yesterday.json`. How many requests ended with a status of 500 or more?", type: answer_submitted, prompt: Number, accept: ["9", "nine"], verify: "jq -r 'select(.status >= 500) | .status' /var/log/moorings/yesterday.json | wc -l"}
+  - {id: noon, title: "At what time did they happen? Give hours and minutes, in UTC", type: answer_submitted, prompt: "Time, like 08:15", accept: ["12:40"], verify: "jq -r 'select(.status >= 500) | .time' /var/log/moorings/yesterday.json | cut -c12-16 | sort -u"}
+  - {id: slow, title: "Which path was the slowest of the whole day?", type: answer_submitted, prompt: Path, accept: [/report], verify: "jq -rs 'max_by(.ms) | .path' /var/log/moorings/yesterday.json"}
+  - {id: guess, title: "One address got the status 401 again and again. Which one?", type: answer_submitted, prompt: IP address, accept: [203.0.113.77], verify: "jq -r 'select(.status == 401) | .client' /var/log/moorings/yesterday.json | sort | uniq -c | sort -rn | head -1 | awk '{print $2}'"}
+  - {id: secret, title: "Somebody has sent a key in the address, and now it stands in the log. Which key?", type: answer_submitted, prompt: Key, accept: [mk_tea_51bd60, "key=mk_tea_51bd60"], verify: "grep -o 'mk_[a-z0-9_]*' /var/log/moorings/yesterday.json"}
+  - {id: alive, title: "Moorings has two pages about its health, `/healthz` and `/readyz`. Stop the database, and ask for both. Which one says that something is wrong?", type: answer_submitted, prompt: Path, accept: [/readyz, readyz], verify: ["sudo systemctl stop postgresql", "for p in healthz readyz; do curl -s -o /dev/null -w \"%{http_code} $p\\n\" https://moorings.harbourline.lab/$p; done | awk '/^503/ {print $2}'"]}
+  - {id: ready, title: "Start the database, and let `/readyz` tell you that all is well again", type: simulated_state, after: alive, condition: "active(postgresql) && sinceRawLike(alive, / \\/readyz [\\s\\S]*=>\\nHTTP\\/\\S+ 200/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is a request ID good for?", options: ["It finds a request in all logs", "It proves who the visitor is", "It makes the request faster", "It counts the visitors of a day"], correct: 0, explanation: "nginx makes the number and hands it on. Each program writes it into its lines, so one search finds the whole story."}
+  - {id: q2, prompt: "The database is down. What should /healthz (is the process alive?) of the application answer?", options: ["503, so that the process is killed and started again", "Nothing at all", "200, because the process itself is well", "404"], correct: 2, explanation: "A restart would not repair the database. If all copies were restarted again and again, the failure would only become larger. The readiness check is the one that says no."}
+  - {id: q3, prompt: "Which of these belongs into a log?", options: ["The password of a failed sign-in", "The time and the address of a failed sign-in", "The full number of a credit card", "The session cookie"], correct: 1, explanation: "A log is read by many people and kept for a long time. Write what happened, and not the secret itself."}
+  - {id: q4, prompt: "What is the advantage of logs in JSON?", options: ["They are shorter", "They are easier to read for people", "They cannot be changed", "A program finds each value by its name"], correct: 3, explanation: "No guessing with patterns: .status and .ms are fields. Tools that collect logs understand them at once."}
+  - {id: q5, prompt: "What can a metric do that a single log line cannot?", options: ["Raise an alarm at a limit", "Tell which customer had the problem", "Repair a program without any help", "Show the text of an error"], correct: 0, explanation: "A metric is a number that is measured again and again. It says that something is wrong. The log then says what."}

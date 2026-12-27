@@ -1,0 +1,7 @@
+id: 17-web-architecture
+number: 17
+title: Web architecture
+tagline: Everything that stands behind one web address, and how it works together.
+skills: [Web servers, Application servers, Reverse proxies, Load balancing, Caching and CDNs, REST APIs, JSON, Databases, Job queues, Object storage, Configuration and secrets, Logs and health checks, Microservices, Trust boundaries]
+summary: A web address looks like one thing, but behind it work a web server, an application, a database, caches, workers and storage. You run a complete portal, follow requests through all its parts, break each part once, repair it, and learn where an attacker looks first.
+qc: [18, 18, 18, 13, 9, 9, 5]

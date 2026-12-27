@@ -1,0 +1,42 @@
+schema_version: 1
+id: 13-monolith-and-microservices
+title: Monolith and microservices
+summary: The bills have moved out of Moorings into a service of their own. Now one slow neighbour stops the whole account page. Teach Moorings to wait less and to do without, then split off a second service and count the price.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [microservices, monolith, timeout, fallback, distributed tracing, api gateway]
+objectives: [Compare a monolith with small services, Find the service that slows down a page, Use timeouts and fallbacks, Judge what a split costs]
+standards: {nist: [SP 800-204], cwe: [CWE-306, CWE-1088]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: web01, ip: 10.20.4.20}
+  kits: [arch, sql, web]
+  apps: [terminal, wake, tide, editor, files, guide]
+  open: [terminal, wake]
+  banner: false
+  notify: {title: "From Martin: microservices!", body: "I read about it on the train. The bills are a service of their own now, the unit is called bills. It listens on 127.0.0.1:8102. Next I want to move the sailings out, that service is installed but not started. Oh, and customers say that the account page hangs. Is that related? The sudo password is shellschool.", icon: wake}
+  arch: {services: [bills, sailings], slow: [bills], down: [sailings], disabled: [sailings], env: {BILLS_URL: "http://127.0.0.1:8102"}}
+checks:
+  - {id: hang, title: "Sign in as `nora` with `curl`, and ask for `/account`. Let curl measure the time", detail: "Password `Kettle-Harbour-4`, option `-w '%{time_total}\\n'`", type: simulated_state, condition: "traceLike(/moorings > postgresql > bills GET \\/account 200/) || traceLike(/bills.* GET \\/account 200/)"}
+  - {id: who, title: "Open this trace in Wake. Which service took more than 20 seconds?", type: answer_submitted, prompt: Service, accept: [bills]}
+  - {id: reason, title: "This service has a log of its own. For which **system** was it waiting?", type: answer_submitted, prompt: System, accept: [accounting system, the accounting system, accounting], verify: ["curl -s 'http://127.0.0.1:8102/bills?customer=2' > /dev/null", "journalctl -u bills --no-pager | grep -o 'accounting system' | head -1"]}
+  - {id: timeout, title: "Moorings waits up to 30 seconds for others. Set `SERVICE_TIMEOUT` to `2`, restart `moorings`, and ask for `/account` again. Which status comes now?", type: answer_submitted, prompt: Number, accept: ["504", "504 Gateway Timeout"], verify: ["sudo sed -i 's/^SERVICE_TIMEOUT=.*/SERVICE_TIMEOUT=2/' /etc/moorings/moorings.env && sudo systemctl restart moorings", "curl -s -c jar.txt -d 'user=nora&password=Kettle-Harbour-4' https://moorings.harbourline.lab/login > /dev/null", "curl -s -o /dev/null -w '%{http_code}' -b jar.txt https://moorings.harbourline.lab/account"]}
+  - {id: fallback, title: "Fast, but still broken: the customer wanted to see his bookings! Switch on `SERVICE_FALLBACK`, so that the page appears without the bills", type: simulated_state, condition: "runs(SERVICE_TIMEOUT == 2) && runs(SERVICE_FALLBACK == on) && rawLike(/ \\/account [\\s\\S]*=>\\nHTTP\\/\\S+ 200[\\s\\S]*We cannot show your bills/)"}
+  - {id: cure, title: "Now help the ill service itself: restart `bills`, and get a complete account page", type: simulated_state, condition: "sinceRawLike(fallback, / \\/account [\\s\\S]*=>\\nHTTP\\/\\S+ 200[\\s\\S]*1840\\.50/)"}
+  - {id: both, title: "Two programs, two logs, one request. Show the journal of `moorings` **and** `bills` together", type: simulated_state, condition: "typed(/journalctl(?=.*(-u |--unit[= ])bills)(?=.*(-u |--unit[= ])moorings)/)"}
+  - {id: open, title: "Ask the service `bills` directly for customer 1: `http://127.0.0.1:8102/bills?customer=1`. You are not signed in. How many bills of Northwind Tea do you get?", type: answer_submitted, prompt: Number, accept: ["2", "two"], verify: "curl -s 'http://127.0.0.1:8102/bills?customer=1' | jq '.data | length'"}
+  - {id: role, title: "One good thing: the service has its own role in the database. Its password is in `/etc/bills/bills.env`. Try to read `bookings` with it", type: simulated_state, condition: "failedLike(/from\\s+bookings[^]*permission denied/i)"}
+  - {id: split, title: "Now Martin's next step. Start the service `sailings`, also for the next restart of the computer", type: simulated_state, condition: "appup(sailings) && enabled(sailings)"}
+  - {id: use, title: "Let Moorings use it: `SAILINGS_URL=http://127.0.0.1:8101`. Restart, and load the start page", type: simulated_state, condition: "traceLike(/moorings > sailings > postgresql (GET|HEAD) \\/ 200/)"}
+  - {id: count, title: "Open the newest trace of the start page. How many **services** take part in it now?", type: answer_submitted, prompt: Number, accept: ["4", "four"]}
+  - {id: price, title: "Stop `sailings`, and load the start page. This part has no fallback. Which status do visitors get?", type: answer_submitted, prompt: Number, accept: ["502", "502 Bad Gateway"], verify: ["sudo sed -i 's#^SAILINGS_URL=.*#SAILINGS_URL=http://127.0.0.1:8101#' /etc/moorings/moorings.env && sudo systemctl restart moorings", "curl -s -o /dev/null -w '%{http_code}' https://moorings.harbourline.lab/"]}
+  - {id: end, after: price, title: "Leave a portal that works: start page and account page both answer with 200", type: simulated_state, condition: "sinceTraceLike(price, /moorings.* (GET|HEAD) \\/ 200/) && sinceTraceLike(price, /moorings.* (GET|HEAD) \\/account 200/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is a monolith?", options: ["One program for everything", "A server with only one user", "A database without tables", "A very old programming language"], correct: 0, explanation: "One program, started and updated as a whole. That is no insult. For small teams it is usually the best choice."}
+  - {id: q2, prompt: "Service A waits without a limit for service B, and B hangs. What happens?", options: ["A answers faster, because it has less to do", "B is restarted by A", "The requests pile up in A, until A hangs, too", "The database takes over the work of B"], correct: 2, explanation: "Each waiting request occupies a process. So a small failure climbs up the chain. A short timeout stops it."}
+  - {id: q3, prompt: "What is a real advantage of small services?", options: ["There is less to watch", "Teams can change and start their part without the others", "A call over the network is faster than a call inside a program", "They need no database"], correct: 1, explanation: "It is about teams more than about technology. The price is the network, more logs, and more things that can fail."}
+  - {id: q4, prompt: "The page about the account appears without the bills, because the service for them is down. What is this called?", options: ["Load balancing", "A dead letter", "A rollback of the last version", "Graceful degradation"], correct: 3, explanation: "A part is missing, and the rest goes on. Somebody has to decide for each part whether the page makes sense without it."}
+  - {id: q5, prompt: "An inner service answers every caller without a question. Why is this a risk?", options: ["It cannot count its callers", "An intruder can ask it for everything", "It uses more memory", "The callers could get data that is several minutes old"], correct: 1, explanation: "Inside is no proof of anything. Services should ask each other for a key or a certificate. This idea is called zero trust."}

@@ -1,0 +1,46 @@
+schema_version: 1
+id: 11-settings-and-secrets
+title: Environments, settings and secrets
+summary: An error page prints the password of the database for everybody. Switch it off, then follow the password through the whole server, change it without a long break, and make sure that the test system never touches real data.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [configuration, secrets, environment, debug, rotation, staging]
+objectives: [Keep settings and secrets apart from the code, Find secrets in the wrong places, Change a leaked secret completely, Tell development staging and production apart]
+standards: {owasp: ["A05:2021", "A07:2021"], cwe: [CWE-798, CWE-209, CWE-732, CWE-489], mitre_attack: [T1552.001]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: web01, ip: 10.20.4.20}
+  kits: [arch, sql, web]
+  apps: [terminal, tide, wake, editor, files, guide]
+  open: [terminal, tide]
+  banner: false
+  notify: {title: "From Paige: a customer sent me a picture", body: "He clicked on an address for prices, and got a page full of strange words. He says there was a password in it. I hope he is wrong. Please look at https://moorings.harbourline.lab/prices, and then clean up whatever you find. The sudo password is shellschool.", icon: tide}
+  arch: {env: {DEBUG: "on"}, envMode: "644"}
+  web: {start: "https://moorings.harbourline.lab/prices"}
+  files:
+    - {path: /srv/moorings/app/mail.py, owner: deploy, group: www-data, mode: "644", age: 130, content: "\"\"\"Sends the confirmations to our customers.\"\"\"\nimport os\nimport smtplib\n\nMAIL_HOST = \"mail01.harbourline.lab\"\nMAIL_USER = \"moorings\"\nMAIL_PASSWORD = \"Fog-Horn-58\"  # TODO: not here (martin)\n\n\ndef send(message):\n    with smtplib.SMTP(MAIL_HOST, 587) as server:\n        server.starttls()\n        server.login(MAIL_USER, MAIL_PASSWORD)\n        server.send_message(message)\n"}
+    - {path: /srv/moorings/app/settings.py, owner: deploy, group: www-data, mode: "644", age: 130, content: "\"\"\"All settings come from the environment, see /etc/moorings/moorings.env\"\"\"\nimport os\n\nAPP_ENV = os.environ.get(\"APP_ENV\", \"production\")\nDEBUG = os.environ.get(\"DEBUG\", \"off\") == \"on\"\nSECRET_KEY = os.environ[\"SECRET_KEY\"]\nDATABASE_URL = os.environ[\"DATABASE_URL\"]\n"}
+    - {path: /var/backups/moorings/moorings.env.2026-09-01, mode: "644", age: 78, content: "APP_ENV=production\nDATABASE_URL=postgresql://moorings:Slack-Water-31@127.0.0.1:5432/harbour\n"}
+    - {path: /home/learner/staging.env, age: 6, content: "# Settings of the test system (staging)\nAPP_ENV=staging\nDEBUG=on\nSECRET_KEY=only-for-tests-0000000000000000\nBIND=127.0.0.1\nDATABASE_URL=postgresql://moorings:Slack-Water-31@127.0.0.1:5432/harbour\nDB_POOL=2\nJOBS=inline\n"}
+checks:
+  - {id: seen, title: "Open `https://moorings.harbourline.lab/prices`. The page breaks, and shows far too much. What is the **password** of the database?", type: answer_submitted, prompt: Password, accept: [Slack-Water-31], verify: "curl -s https://moorings.harbourline.lab/prices | grep -o 'moorings:[A-Za-z0-9-]*' | cut -d: -f2"}
+  - {id: debug, title: "Switch `DEBUG` off, restart, and check that `/prices` now gives an error without any details", type: simulated_state, condition: "runs(DEBUG == off) && sinceRawLike(seen, / \\/prices [\\s\\S]*=>\\nHTTP\\/\\S+ 500(?![\\s\\S]*SECRET_KEY)[\\s\\S]*Something went wrong/)"}
+  - {id: mode, title: "The visitor could read the settings. Who else? Look at the rights of `/etc/moorings/moorings.env`. Give them as a number", type: answer_submitted, prompt: Three digits, accept: ["644", "0644"], verify: "stat -c %a /etc/moorings/moorings.env"}
+  - {id: rights, title: "Only root may write this file, and nobody outside root and the group `www-data` may read it", type: simulated_state, condition: "(mode(/etc/moorings/moorings.env, 640) || mode(/etc/moorings/moorings.env, 600)) && owner(/etc/moorings/moorings.env, root:www-data)"}
+  - {id: code, title: "Search the code below `/srv/moorings/app` for the word `PASSWORD`. Which file contains a real password?", type: answer_submitted, prompt: File, accept: [mail.py, /srv/moorings/app/mail.py], verify: "grep -rl 'PASSWORD = \"' /srv/moorings/app | xargs basename"}
+  - {id: out, title: "Move it out: the line in `mail.py` becomes `MAIL_PASSWORD = os.environ[\"MAIL_PASSWORD\"]`, and the value goes into the settings file", type: simulated_state, condition: "!has(/srv/moorings/app/mail.py, /Fog-Horn/) && has(/srv/moorings/app/mail.py, /^MAIL_PASSWORD\\s*=\\s*os\\.(environ|getenv)/m) && has(/etc/moorings/moorings.env, /^MAIL_PASSWORD=\\S+/m)"}
+  - {id: rotate, title: "The password of the database was public. It is worthless now. Give the role `moorings` a **new** one in the database", detail: "`sudo -u postgres psql`, `ALTER ROLE`", type: simulated_state, condition: "!dbpass(moorings, Slack-Water-31)"}
+  - {id: follow, title: "Moorings still knows the old one. Write the new password into `DATABASE_URL`, restart, and see the start page work", type: simulated_state, condition: "!dbpass(moorings, Slack-Water-31) && !runs(DATABASE_URL ~ Slack-Water-31) && sinceTraceLike(rotate, /postgresql (GET|HEAD) \\/ 200/)"}
+  - {id: key, title: "`SECRET_KEY` was on the page as well. Make a new one with `openssl rand -hex 32`, and use it", type: simulated_state, condition: "!runs(SECRET_KEY == b1f0c2a94d7e4c38a6f59b20e7d31c86) && longsecret(SECRET_KEY, 32)"}
+  - {id: copies, title: "Are there copies of the old password? Search `/etc`, `/srv` and `/var/backups` for `Slack-Water-31`. In which file is it still?", type: answer_submitted, prompt: Complete path, accept: [/var/backups/moorings/moorings.env.2026-09-01], verify: "grep -rl Slack-Water-31 /var/backups/moorings"}
+  - {id: stage, title: "`~/staging.env` is for the test system. One line leads straight to the real data. Let it use the database `harbour_test`", type: simulated_state, condition: "has(/home/learner/staging.env, /^DATABASE_URL=postgresql:\\/\\/\\S+\\/harbour_test$/m)"}
+  - {id: example, title: "New colleagues need to know which settings exist, but not the values. Write `~/moorings.env.example`, with all names and without any secret", type: simulated_state, condition: "has(/home/learner/moorings.env.example, /^DATABASE_URL=/m) && has(/home/learner/moorings.env.example, /^SECRET_KEY=/m) && has(/home/learner/moorings.env.example, /^BARREL_SECRET=/m) && !has(/home/learner/moorings.env.example, /hold-fast|Slack-Water|Fog-Horn|moorings:[^@\\s]{6,}@|[0-9a-f]{32}/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A secret was visible to strangers for an hour. What is the right reaction?", options: ["Hide it again and hope that nobody has seen it", "Make the page private", "Replace the secret by a new one", "Encrypt the page with a longer key"], correct: 2, explanation: "You cannot make somebody forget it. Only a new secret makes the old one worthless."}
+  - {id: q2, prompt: "Why do settings stand outside of the code?", options: ["Secrets stay out of Git", "Programs start faster that way", "Because Python cannot store texts", "So that every visitor can look them up when he needs them"], correct: 0, explanation: "What differs between the systems is a setting. What is the same everywhere is code."}
+  - {id: q3, prompt: "A password was committed to Git, and deleted in the next commit. Is it safe now?", options: ["Yes, the newest version counts", "Yes, if the repository is private", "Only after a restart of the server", "No, it is still in the history"], correct: 3, explanation: "Everybody with a copy can look at old versions. Programs search public repositories for keys within minutes. So: replace the secret."}
+  - {id: q4, prompt: "What is a staging system?", options: ["The computer of a programmer", "A copy of the real system for a last test", "The part of the page that visitors see first", "A backup of last night's data"], correct: 1, explanation: "It should be as similar to production as possible, but with its own secrets and without real customer data."}
+  - {id: q5, prompt: "Why is a page with debug details dangerous, even without passwords in it?", options: ["It makes the server slower for everybody", "It helps an attacker", "Search engines do not like it", "It uses more memory in the browser"], correct: 1, explanation: "An attacker saves hours of work. Visitors get a friendly page with a number, and the details go into the log."}

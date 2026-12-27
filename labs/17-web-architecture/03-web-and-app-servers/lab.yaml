@@ -1,0 +1,42 @@
+schema_version: 1
+id: 03-web-and-app-servers
+title: Web server and application server
+summary: The portal is down. nginx is running, and still every visitor sees 502. Find the program behind it, read why it refuses to start, repair it, and learn to tell 502 from 504.
+track: core
+difficulty: beginner
+estimated_minutes: 55
+tags: [nginx, gunicorn, application server, systemd, 502, 504]
+objectives: [Explain why two servers stand behind one address, Find out why an application does not start, Tell 502 from 504, Show visitors a friendly page when the application is down]
+standards: {rfc: [RFC 9110], nist: [SP 800-44], cwe: [CWE-756]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: web01, ip: 10.20.4.20}
+  kits: [arch, sql, web]
+  apps: [terminal, tide, wake, editor, files, guide]
+  open: [tide, terminal]
+  banner: false
+  notify: {title: "From Paige: Moorings is down", body: "Every page shows 502 Bad Gateway. web01 was restarted last night, and Martin changed a setting yesterday. nginx looks fine to me. Please find out what is wrong. The sudo password is shellschool.", icon: tide}
+  arch: {down: [moorings], disabled: [moorings], env: {DB_POOL: "three"}}
+checks:
+  - {id: status, title: "What do visitors get? Ask for `https://moorings.harbourline.lab/`, and give the status", type: answer_submitted, prompt: Number, accept: ["502", "502 Bad Gateway"], verify: "curl -s -o /dev/null -w '%{http_code}' https://moorings.harbourline.lab/"}
+  - {id: where, title: "nginx wanted to pass the request on. To which address and port? Its error log knows: `/var/log/nginx/moorings.error.log`", type: answer_submitted, prompt: "Address:port", accept: ["127.0.0.1:8001", "http://127.0.0.1:8001", "http://127.0.0.1:8001/"], verify: ["sudo true", "curl -s https://moorings.harbourline.lab/ > /dev/null", "sudo tail -1 /var/log/nginx/moorings.error.log | grep -o '127.0.0.1:[0-9]*'"]}
+  - {id: silent, title: "Nobody listens at this port. The application is the unit `moorings`. Try to start it", type: simulated_state, condition: "tried(/systemctl\\s+(re)?start\\s+moorings/)"}
+  - {id: why, title: "It gives up at once. Read its log with `journalctl -u moorings`. Which value could it not turn into a number?", type: answer_submitted, prompt: Value, accept: [three, "'three'", "DB_POOL=three"], verify: ["sudo true", "sudo grep '^DB_POOL' /etc/moorings/moorings.env | cut -d= -f2"]}
+  - {id: fix, title: "Correct the setting in `/etc/moorings/moorings.env` to `3`, and start the application", type: simulated_state, condition: "active(moorings) && runs(DB_POOL == 3)"}
+  - {id: name, title: "Talk to the application **directly**, without nginx: `curl -I http://127.0.0.1:8001/`. What does it call itself in the header `Server`?", type: answer_submitted, prompt: Name, accept: [gunicorn], verify: ["sudo sed -i 's/three/3/' /etc/moorings/moorings.env && sudo systemctl start moorings", "curl -sI http://127.0.0.1:8001/ | tr -d '\\r' | awk '/^Server/ {print $2}'"]}
+  - {id: files, title: "Ask the application directly for `/static/app.css`. Which status do you get?", type: answer_submitted, prompt: Number, accept: ["404", "404 Not Found"]}
+  - {id: outside, title: "Try the same port from outside: `http://10.20.4.20:8001/`. curl cannot connect. Which setting in `moorings.env` decides this?", type: answer_submitted, prompt: Name of the setting, accept: [BIND, "BIND=127.0.0.1"], verify: ["sudo true", "sudo grep -o '^BIND' /etc/moorings/moorings.env"]}
+  - {id: crash, title: "Programs crash. Kill the application with `sudo pkill -9 gunicorn`, and see in the journal that systemd starts it again", type: simulated_state, condition: "journal(/moorings\\.service: Main process exited, code=killed, status=9\\/KILL/) && active(moorings) && typed(/journalctl.*moorings|systemctl\\s+status\\s+moorings/)"}
+  - {id: boot, title: "One question is left: why was it off after last night's restart of web01? Repair that, too", type: simulated_state, condition: "enabled(moorings)"}
+  - {id: slow, title: "The page `/report` collects numbers for more than a minute. nginx does not wait so long. Which status does it give?", type: answer_submitted, prompt: Number, accept: ["504", "504 Gateway Time-out", "504 Gateway Timeout"], verify: ["sudo sed -i 's/three/3/' /etc/moorings/moorings.env && sudo systemctl start moorings", "curl -s -o /dev/null -w '%{http_code}' https://moorings.harbourline.lab/report"]}
+  - {id: wait, title: "Give this one page more time: `120s` in a `location` of its own. Reload nginx, and get the report", detail: "`proxy_read_timeout`", type: simulated_state, condition: "rawLike(/ \\/report [\\s\\S]*=>\\nHTTP\\/\\S+ 200/) && !has(/etc/nginx/sites-available/moorings, /server\\s*\\{[^{}]*proxy_read_timeout/)"}
+  - {id: sorry, title: "Visitors should never see a naked 502 again. Let nginx show `/srv/www/moorings/sorry.html` when the application is down, and prove it", detail: "`error_page`", type: simulated_state, condition: "rawLike(/=>\\nHTTP\\/\\S+ 502[\\s\\S]*We will be back in a moment/)"}
+  - {id: end, title: "Leave everything running: the start page answers with 200", type: simulated_state, condition: "active(moorings) && sinceTraceLike(sorry, /moorings > postgresql (GET|HEAD) \\/ 200/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A visitor gets 502 Bad Gateway from nginx. What do you check first?", options: ["The certificate of the site and the date on which it ends", "The browser of the visitor", "Whether the application is running", "The name in DNS"], correct: 2, explanation: "502 means: I asked the program behind me, and got no useful answer. Most of the time it is not running."}
+  - {id: q2, prompt: "What is the difference between 502 and 504?", options: ["502 is a mistake of the browser, 504 one of the server", "502: no answer at all. 504: the answer took too long", "502 means that a file is missing, 504 that a page is missing", "There is none. Both mean that the server has too much to do"], correct: 1, explanation: "With 504 the application is running, but it is slow or waits for something. With 502 the connection itself failed."}
+  - {id: q3, prompt: "Why does the application listen on 127.0.0.1 and not on 0.0.0.0?", options: ["So that all visitors have to go through nginx", "Because port 8001 is free only there", "Because a program in Python cannot use any other addresses", "So that it starts faster"], correct: 0, explanation: "nginx does the encryption, the limits and the log. A second door around it would make all of this useless."}
+  - {id: q4, prompt: "You started a service with systemctl start. After the next restart of the computer it is off. What did you forget?", options: ["systemctl daemon-reload", "systemctl status", "systemctl restart", "systemctl enable"], correct: 3, explanation: "start works now. enable works at the next start of the computer. You usually want both: systemctl enable --now."}
+  - {id: q5, prompt: "What does an application server such as gunicorn do?", options: ["It stores the data", "It keeps processes of the program ready", "It draws the pages for the browser", "It finds the address that belongs to the name of a site"], correct: 1, explanation: "Starting a new Python for each request would take far too long. So a few processes wait all the time."}
