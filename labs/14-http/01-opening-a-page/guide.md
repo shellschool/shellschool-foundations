@@ -75,7 +75,7 @@ What you see is not always what the server sent. `View page source` shows the or
 ~ ans High tide 14:52, 6 ships in port: That is the text on the screen. The source has another text in the same place.
 ## news > The source and the living page
 The time of the high tide is not in the HTML, so it came later, with another request. A script sent it. In the list, such a request has the type **fetch**, because `fetch` is the name of the command in the script.
-? Go back to the tab of the shop. Choose the filter `Fetch` in the panel Network.
+? Go back to the tab of the shop. Choose the filter `Fetch/XHR` in the panel Network.
 ? Click the only line, and read its address. You can also find it in the file `app.js`.
 ? The address is **/api/today**. The answer is a small piece of data, and the script puts it into the page.
 ~ ans app.js: This is the script that asks. What does it ask for?

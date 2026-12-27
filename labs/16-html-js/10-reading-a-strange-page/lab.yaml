@@ -1,0 +1,47 @@
+schema_version: 1
+id: 10-reading-a-strange-page
+title: Reading a strange page
+summary: "Real scripts arrive as one endless line. You make them readable, get the original files back through a source map, and search them for what should never have been published: test servers, forgotten addresses and a key that still works. Then you close the leak in the right order."
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [minified, source-maps, pretty-print, secrets, api, reconnaissance, devtools, key-rotation]
+objectives: [Make a minified script readable, Use a source map to read the original files, Find addresses and keys in the code of a page, Close a leak by changing the key first]
+standards: {owasp: [WSTG-INFO-05, WSTG-CONF-04, "A02:2025"], cwe: [CWE-540, CWE-615, CWE-798]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, page]
+  apps: [tide, terminal, editor, files, guide]
+  open: [tide]
+  banner: false
+  notify: {title: "From Paige: mail bill", body: "The mail service says that we sent 4000 mails last night. We did not. Somebody has our key. Lily swears that it is not in the page. You have the folder of the portal on your computer: ~/portal. Please find out how it got out, and stop it.", icon: tide}
+  files:
+    - {path: /home/learner/portal/.env, content: "# settings of the server, never published\nPORT=3000\nMAIL_KEY=hbl_live_9f2c71d4e8\n", age: 40, mode: "600"}
+  web:
+    sites: [portal]
+    start: https://portal.harbourline.lab/
+  page:
+    probes:
+      - {name: debug, url: "^https://portal", expr: "!!document.getElementById('debug')"}
+checks:
+  - {id: pretty, title: "Open `visit.min.js` in **Sources**. It is one line. Press **{ }** below the text to make it readable", type: simulated_state, condition: "src.pretty == visit.min.js"}
+  - {id: where, title: "This script reports your visit. To which path does it send?", type: answer_submitted, prompt: Path, accept: [/t/visit, "https://portal.harbourline.lab/t/visit"], verify: "curl -s https://portal.harbourline.lab/js/visit.min.js | grep -o '/t/[a-z]*'"}
+  - {id: what, title: "Which of these does it send: the names of your parcels, the number of your **clicks**, or your password?", detail: "One word", type: answer_submitted, prompt: Word, accept: [clicks, click, the clicks, number of clicks], verify: "curl -s https://portal.harbourline.lab/js/visit.min.js | grep -o 'clicks'"}
+  - {id: map, title: "Now `app.min.js`. Its last line names a **source map**. Which file is it?", type: answer_submitted, prompt: File, accept: [app.min.js.map, /js/app.min.js.map, "https://portal.harbourline.lab/js/app.min.js.map"], verify: "curl -s https://portal.harbourline.lab/js/app.min.js | tail -1 | cut -d= -f2"}
+  - {id: files, title: "The browser has already used it: in Sources there is a folder `src`. How many original files does it hold?", type: answer_submitted, prompt: Number, accept: ["6", six], verify: "curl -s https://portal.harbourline.lab/js/app.min.js.map | grep -oE 'src/[a-z]+\\.js' | sort -u | wc -l"}
+  - {id: stage, title: "**Search in all files** (three dots of the DevTools, or Ctrl+Shift+F) for `https://`. Which server for tests do the comments name?", type: answer_submitted, prompt: Name, accept: [stage.harbourline.lab, "https://stage.harbourline.lab"], verify: "curl -s https://portal.harbourline.lab/js/app.min.js.map | grep -o 'stage\\.[a-z.]*lab' | head -1"}
+  - {id: key, title: "Find the key of the mail service in the original files", type: answer_submitted, prompt: Key, exact_case: true, accept: [hbl_live_9f2c71d4e8], verify: "curl -s https://portal.harbourline.lab/js/app.min.js.map | grep -o 'hbl_live_[0-9a-f]*' | head -1"}
+  - {id: works, title: "Does the key still work? Ask `GET /api/mail/status` with the header `X-Api-Key`. Console or curl", type: simulated_state, condition: "rawLike(/^GET \\/api\\/mail\\/status [\\s\\S]*x-api-key: ?hbl_live_9f2c71d4e8[\\s\\S]*=>\\nHTTP\\/\\S+ 200/i)"}
+  - {id: old, title: "`api.js` contains an old address that only the finance team used. Ask it. How many customers does it give to a stranger?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "curl -s https://portal.harbourline.lab/api/v1/customers/export | grep -c name"}
+  - {id: debug, title: "`debug.js` opens a panel for a secret word in the address. Open it", type: simulated_state, condition: "probe.debug == true"}
+  - {id: rotate, title: "Stop the thief: put a **new** key into `~/portal/.env`. Then prove that the old one is dead", detail: "Any new value. Ask `/api/mail/status` with the old key once more", type: simulated_state, condition: "rawLike(/^GET \\/api\\/mail\\/status [\\s\\S]*x-api-key: ?hbl_live_9f2c71d4e8[\\s\\S]*=>\\nHTTP\\/\\S+ 401/i) && !has(/home/learner/portal/.env, /hbl_live_9f2c71d4e8/)"}
+  - {id: gone, title: "Take the source map off the public server: delete it from `~/portal/public/js`, and see that its address gives **404**", type: simulated_state, condition: "gone(/home/learner/portal/public/js/app.min.js.map) && sentLike(/ \\S+ https:\\/\\/portal\\.harbourline\\.lab\\/js\\/app\\.min\\.js\\.map 404/)"}
+  - {id: still, title: "Is the old key out of the page now? Look into `app.min.js` with `grep`. Is it still in there?", detail: "yes or no", type: answer_submitted, prompt: Answer, accept: ["yes"], verify: "curl -s https://portal.harbourline.lab/js/app.min.js | grep -q hbl_live && echo yes"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why are scripts minified?", options: ["To hide them from attackers", "To make the files smaller", "Because browsers cannot read long names", "To encrypt the traffic"], correct: 1, explanation: "Short names and no spaces save bytes. It makes reading harder, but it is no protection: the program is all there, and one click formats it."}
+  - {id: q2, prompt: "What does a source map contain?", options: ["The addresses of all servers", "Only the names of the variables", "A picture of the page", "The places in the original files, often with their full text"], correct: 3, explanation: "With sourcesContent, the whole original code is inside, with names, comments and folder structure. Handy for you, and for everybody else."}
+  - {id: q3, prompt: "A live key was in a public script for a week. What do you do first?", options: ["Delete the script from the server", "Shorten the name of the variable", "Make the key invalid, and issue a new one", "Ask the search engines to forget the page"], correct: 2, explanation: "Whoever has copied it can use it until it stops working. Deleting the file does not take it out of other people's hands."}
+  - {id: q4, prompt: "Which of these may stand in a script of a page?", options: ["The password of the database", "A key that only shows map pictures and is limited to your domain", "The key for sending mails", "The key that signs the tokens"], correct: 1, explanation: "Some keys are made to be public. They can do little, and the provider limits them to your site. Everything else belongs on the server."}
+  - {id: q5, prompt: "You find an old API address in a script. The page never calls it. What do you expect?", options: ["It may still answer, and nobody watches it", "It was deleted together with the button", "It only works inside of the page", "The browser refuses to call it"], correct: 0, explanation: "Old versions stay alive because nobody dares to switch them off. They often miss the checks that were added later."}

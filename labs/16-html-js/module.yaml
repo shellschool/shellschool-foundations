@@ -1,0 +1,7 @@
+id: 16-html-js
+number: 16
+title: HTML, JavaScript and DevTools
+tagline: What the browser is doing, and how to watch it.
+skills: [HTML, Forms and hidden fields, The DOM, CSS selectors, Reading JavaScript, Events, Promises and fetch, Breakpoints and stepping, Source maps, Client-side checks, Output encoding, Content Security Policy, Subresource integrity]
+summary: A page is text, and the browser turns it into something that you can click. You read and write HTML and JavaScript from zero, stop running scripts with a real debugger, find what a page does behind your back, and repair the place where the words of a stranger became a program.
+qc: [18, 18, 18, 13, 9, 9, 5]

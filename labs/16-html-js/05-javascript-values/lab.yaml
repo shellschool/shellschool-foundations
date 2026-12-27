@@ -1,0 +1,179 @@
+schema_version: 1
+id: 05-javascript-values
+title: "JavaScript 1: values and decisions"
+summary: You have changed pages with single lines. Now you read and write small programs. Numbers, texts, comparisons, conditions and loops, and the odd corners of the language that attackers know better than most authors.
+track: core
+difficulty: beginner
+estimated_minutes: 60
+tags: [javascript, values, types, operators, conditions, loops, strings, errors]
+objectives: [Tell the types of values apart, Predict what plus and the two kinds of equals do, Read conditions and loops, Use an error message to find a mistake]
+standards: {cwe: [CWE-697, CWE-481, CWE-835]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, page]
+  apps: [pad, tide, guide]
+  open: [pad]
+  banner: false
+  notify: {title: "From Martin: my first scripts", body: "These are the small programs from my first week. Some of them are wrong. You find them in the Script Pad, at the top left you choose the file. Press Run as often as you like. Nothing can break: they run in a box of their own, without a network.", icon: pad}
+  page:
+    pad:
+      files:
+        - name: 1-greeting.js
+          id: greeting
+          code: |
+            const name = 'Mary';
+            const ships = 3;
+
+            // use the two values from above
+            const greeting = 'Good morning, NAME. SHIPS ships today.';
+            console.log(greeting);
+          tests:
+            - {t: greeting, want: "Good morning, Mary. 3 ships today."}
+            - {swap: ["'Mary'", "'Owen'"], t: greeting, want: "Good morning, Owen. 3 ships today."}
+        - name: 2-types.js
+          code: |
+            console.log(typeof 42);
+            console.log(typeof '42');
+            console.log(typeof true);
+            console.log(typeof undefined);
+            console.log(typeof null);
+            console.log(typeof [1, 2]);
+        - name: 3-order.js
+          id: order
+          code: |
+            // a form always gives texts, also when people type numbers
+            const boxes = '5';
+            const more = 10;
+
+            const total = boxes + more;
+            console.log('Boxes in total:', total);
+          tests:
+            - {t: total, want: 15}
+            - {swap: ["'5'", "'70'"], t: total, want: 80}
+        - name: 4-equal.js
+          code: |
+            console.log(0 == '');
+            console.log(0 === '');
+            console.log(null == undefined);
+            console.log('10' < '9');
+            console.log(10 < 9);
+        - name: 5-door.js
+          id: door
+          code: |
+            let role = 'guest';
+            let open = false;
+
+            if (role = 'admin') {
+              open = true;
+            }
+            console.log('Is the door open?', open);
+          tests:
+            - {t: open, want: false}
+            - {swap: ["let role = 'guest'", "let role = 'admin'"], t: open, want: true}
+        - name: 6-fee.js
+          id: fee
+          code: |
+            // up to 5 kg: 4 pounds. Up to 30 kg: 9 pounds. Heavier: 25 pounds
+            const kg = 18;
+            let fee = 0;
+
+            if (kg <= 5) {
+              fee = 4;
+            }
+
+            console.log(kg, 'kg cost', fee, 'pounds');
+          tests:
+            - {t: fee, want: 9}
+            - {swap: ["kg = 18", "kg = 5"], t: fee, want: 4}
+            - {swap: ["kg = 18", "kg = 30"], t: fee, want: 9}
+            - {swap: ["kg = 18", "kg = 31"], t: fee, want: 25}
+        - name: 7-sum.js
+          id: sum
+          code: |
+            const weights = [12, 7, 30, 4];
+            let sum = 0;
+
+            // go through all weights and add them up
+
+            console.log('Together:', sum, 'kg');
+          tests:
+            - {t: sum, want: 53}
+            - {swap: ["[12, 7, 30, 4]", "[1, 2, 3]"], t: sum, want: 6}
+        - name: 8-number.js
+          id: number
+          code: |
+            // people type container numbers in every possible way
+            const typed = '  hlxu 204118-5 ';
+
+            // wanted: HLXU2041185
+            const clean = typed;
+            console.log('[' + clean + ']');
+          tests:
+            - {t: clean, want: HLXU2041185}
+            - {swap: ["'  hlxu 204118-5 '", "'HLXU 330071-2'"], t: clean, want: HLXU3300712}
+        - name: 9-berth.js
+          id: berth
+          code: |
+            // berth 0 exists: it is the old pier
+            const berth = 0;
+
+            const shown = berth || 'not known';
+            console.log('Berth:', shown);
+          tests:
+            - {t: shown, want: 0}
+            - {swap: ["berth = 0", "berth = null"], t: shown, want: "not known"}
+            - {swap: ["berth = 0", "berth = 4"], t: shown, want: 4}
+        - name: 10-crane.js
+          id: crane
+          code: |
+            let height = 20;
+
+            while (height > 0) {
+              console.log('Down, now at', height);
+              height + 5;
+            }
+            console.log('The crane is down');
+          tests:
+            - {out: "The crane is down"}
+            - {t: height <= 0, want: true}
+        - name: 11-broken.js
+          code: |
+            const stock = 120;
+            const sold = 45;
+
+            stock = stock - sold;
+            console.log('Left:', stock);
+        - name: 12-read.js
+          code: |
+            const codes = ['A7', 'B2', 'C9', 'B8'];
+            let result = '';
+
+            for (const code of codes) {
+              if (code.startsWith('B')) {
+                continue;
+              }
+              result += code[1];
+            }
+            // console.log(result);
+checks:
+  - {id: greeting, title: "`1-greeting.js`: let `greeting` use the values of `name` and `ships`, instead of the words in capitals", type: simulated_state, condition: "pad.greeting"}
+  - {id: types, title: "Run `2-types.js`. Which type has `'42'`, with quotes?", type: answer_submitted, prompt: Type, accept: [string]}
+  - {id: "null", title: "The same file has a famous mistake of the language: what does it call the type of `null`?", type: answer_submitted, prompt: Type, accept: [object]}
+  - {id: order, title: "`3-order.js` says that 5 and 10 make 510. Repair `total`", type: simulated_state, condition: "pad.order"}
+  - {id: equal, title: "Run `4-equal.js`. `0 == ''` is true. What does `0 === ''` give?", type: answer_submitted, prompt: Value, accept: ["false"]}
+  - {id: door, title: "`5-door.js` opens the door for a guest. One character is missing. Repair it", type: simulated_state, condition: "pad.door"}
+  - {id: fee, title: "`6-fee.js`: add the two missing cases for the fee", type: simulated_state, condition: "pad.fee"}
+  - {id: sum, title: "`7-sum.js`: add up all weights with a loop", type: simulated_state, condition: "pad.sum"}
+  - {id: number, title: "`8-number.js`: make `HLXU2041185` out of what people type", type: simulated_state, condition: "pad.number"}
+  - {id: berth, title: "`9-berth.js` says that berth 0 is not known. Repair it with one other operator", type: simulated_state, condition: "pad.berth"}
+  - {id: crane, title: "Run `10-crane.js`. It never ends, and the pad has to stop it. Repair it", type: simulated_state, condition: "pad.crane"}
+  - {id: broken, title: "Run `11-broken.js`. Which line does the error message name?", type: answer_submitted, prompt: Line, accept: ["4", line 4]}
+  - {id: read, title: "`12-read.js`: read it first, and work out what `result` is at the end. Then take away the two slashes in the last line and run it", type: answer_submitted, prompt: Value, accept: ["79"]}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `'7' + 1` give?", options: ["8", "`'71'`", "An error", "NaN"], correct: 1, explanation: "With a text on one side, plus joins texts. Minus, times and divided by turn texts into numbers first: `'7' - 1` is 6."}
+  - {id: q2, prompt: "Which of these counts as false in an `if`?", options: ["`'0'`", "`[]`", "`''`", "`'false'`"], correct: 2, explanation: "Only false, 0, an empty text, null, undefined and NaN count as false. A text with something in it is true, whatever it says. An empty array is true as well."}
+  - {id: q3, prompt: "What is the difference between `=` and `===`?", options: ["`=` stores a value, `===` compares", "`===` stores a value for good", "Both compare, `===` is faster", "`=` compares numbers, `===` compares texts"], correct: 0, explanation: "A single one inside an `if` is nearly always a mistake: it changes the variable, and the result counts as the answer."}
+  - {id: q4, prompt: "A script says `x || 'none'`. For which x does it give the wrong result, if 0 is a real value?", options: ["null", "undefined", "0", "1"], correct: 2, explanation: "`||` takes the right side for everything that counts as false, also for 0. `??` only does it for null and undefined."}
+  - {id: q5, prompt: "A program prints `NaN`. What has probably happened?", options: ["The network was down", "A loop did not end", "A variable with this name was declared twice in the file", "It calculated with something that is not a number"], correct: 3, explanation: "NaN means Not a Number. `Number('five')` gives it, and every calculation with it gives NaN again."}

@@ -1,0 +1,70 @@
+schema_version: 1
+id: 04-css-for-testers
+title: CSS as far as you need it
+summary: Style sheets decide what you see, and that makes them interesting. You read selectors, find out which rule wins, lift a grey layer off a button, and learn which hidden things are protected and which are only out of sight.
+track: core
+difficulty: beginner
+estimated_minutes: 55
+tags: [css, selectors, specificity, display-none, z-index, overlay, devtools]
+objectives: [Read and write selectors, Say which rule wins and why, Find everything that a style sheet hides, Tell a hidden control from a protected one]
+standards: {owasp: [WSTG-CLNT-09], cwe: [CWE-602, CWE-1021]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, page]
+  apps: [tide, editor, terminal, files, guide]
+  open: [tide]
+  banner: false
+  notify: {title: "From Paige: the yard page", body: "Two buttons on the yard page are only for the shift leader. Martin says they are blocked. One has a grey layer over it, the other one does not react. Please find out what blocks them: the server, or only paint.", icon: tide}
+  web:
+    sites:
+      - yard
+      - use: mine
+        files:
+          index.html: |
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Links with a mark</title>
+              <link rel="stylesheet" href="links.css">
+            </head>
+            <body>
+              <h1>Where does it go?</h1>
+              <p><a href="/rules.html">House rules</a></p>
+              <p><a href="https://docs.example/crane">Crane manual</a></p>
+              <p class="old">This line is from last year.</p>
+            </body>
+            </html>
+          links.css: |
+            body { font-family: sans-serif; padding: 20px; }
+            a { color: navy; }
+
+    start: https://yard.harbourline.lab/
+  page:
+    probes:
+      - {name: veil, url: "^https://yard", expr: "(() => { const v = document.querySelector('.veil'); if (!v) return true; const c = getComputedStyle(v); return c.display === 'none' || c.visibility === 'hidden' || +c.zIndex < 0 || c.pointerEvents === 'none'; })()"}
+      - {name: upper, url: "^https://yard", expr: "getComputedStyle(document.querySelector('.st')).textTransform === 'none'"}
+      - {name: out, url: "^https://dev\\.", expr: "(() => { const [a, b] = document.querySelectorAll('a'); const x = getComputedStyle(a).color, y = getComputedStyle(b).color; return x !== y; })()"}
+      - {name: old, url: "^https://dev\\.", expr: "getComputedStyle(document.querySelector('.old')).display === 'none'"}
+checks:
+  - {id: wins, title: "Select the button **Release** in Elements. Several rules want to set its background. Which selector wins?", type: answer_submitted, prompt: Selector, accept: ["#release", "#release { background: #0f4c5c; }"], verify: "curl -s https://yard.harbourline.lab/css/yard.css | grep -o '^#[a-z]*'"}
+  - {id: held, title: "In the console, count the rows whose attribute `data-state` is `held`", detail: "With one selector", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "curl -s https://yard.harbourline.lab/ | grep -c 'data-state=\"held\"'"}
+  - {id: pdf, title: "How many links on the page **end** in `.pdf`? One selector can do it", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "curl -s https://yard.harbourline.lab/ | grep -o 'href=\"[^\"]*\\.pdf\"' | wc -l"}
+  - {id: upper, title: "The states are shown in capital letters. In **Styles**, untick the property that does it", type: simulated_state, condition: "probe.upper == true"}
+  - {id: layer, title: "Something lies over the button **Release**. Which `z-index` does this layer have?", type: answer_submitted, prompt: Number, accept: ["40"], verify: "curl -s https://yard.harbourline.lab/css/yard.css | grep z-index | grep -o '[0-9]*'"}
+  - {id: lift, title: "Take the layer away, in Styles or in the tree", type: simulated_state, condition: "probe.veil == true"}
+  - {id: release, title: "Press **Release**. Does the server object?", type: simulated_state, condition: "sentLike(/^browser\\S* POST https:\\/\\/yard\\.harbourline\\.lab\\/release 200/)"}
+  - {id: gate, title: "Back on the page: the button **Open gate 3** does not react. Find out why, switch it on, and press it. Which status does the server answer?", type: answer_submitted, prompt: Status, accept: ["403", "403 forbidden"], verify: "curl -s -o /dev/null -w '%{http_code}' -X POST https://yard.harbourline.lab/gate"}
+  - {id: staff, title: "One paragraph is switched off with `display: none`. What is the code for the radio?", type: answer_submitted, prompt: Code, accept: [HERON 44], verify: "curl -s https://yard.harbourline.lab/ | grep -o 'HERON [0-9]*'"}
+  - {id: ghost, title: "One link in the bar at the top is there, but fully transparent. Where does it lead?", type: answer_submitted, prompt: Path, accept: [/yard/export.csv, "https://yard.harbourline.lab/yard/export.csv"], verify: "curl -s https://yard.harbourline.lab/ | grep ghost | grep -o '/yard/[a-z.]*'"}
+  - {id: trap, title: "One field of the form is pushed out of the screen, 9999 pixels to the left. What is its `name`?", detail: "The comment in the style sheet says what it is for", type: answer_submitted, prompt: Name, accept: [website], verify: "curl -s https://yard.harbourline.lab/ | grep trap | grep -o 'name=\"[a-z]*' | cut -d'\"' -f2"}
+  - {id: write, title: "In `~/site/links.css`, give every link that begins with `https://` a colour of its own", detail: "`https://dev.harbourline.lab/`. The other link must keep its colour", type: simulated_state, condition: "probe.out == true"}
+  - {id: hide, title: "In the same file, make everything with the class `old` disappear from the page", type: simulated_state, condition: "probe.old == true"}
+flags: []
+quiz:
+  - {id: q1, prompt: "`.btn { color: green }` stands below `#go { color: red }`. The button has both. Which colour does it get?", options: ["Green, because it stands further down in the file", "Red, because an id counts more than a class", "Black, because they cancel each other", "Green, because classes are read first"], correct: 1, explanation: "First the weight of the selector counts, and an id outweighs any number of classes. The order only decides between rules of the same weight."}
+  - {id: q2, prompt: "What does the selector `tr[data-state=\"held\"] a` find?", options: ["Links inside rows with this attribute", "Rows that contain a link", "The first link that comes after a held row", "Rows and links with this attribute"], correct: 0, explanation: "The space means inside. The last part is what you get, the parts before it say where."}
+  - {id: q3, prompt: "Which of these keeps a visitor from pressing a button?", options: ["`pointer-events: none` on the button in the style sheet", "A layer with a high z-index", "`display: none` on the button", "None of them, only the server can refuse"], correct: 3, explanation: "All three only change what the browser draws and where it lets you click. The request behind the button can still be sent."}
+  - {id: q4, prompt: "How do `display: none` and `opacity: 0` differ?", options: ["Only opacity hides it from View source", "With opacity it can still be clicked", "There is no difference", "display none deletes the element from the tree"], correct: 1, explanation: "A transparent element is still there, takes space and receives clicks. That is what clickjacking uses. With display none there is no box at all, but the element stays in the tree."}
+  - {id: q5, prompt: "A form has a field that is moved far out of the screen, with `tabindex=\"-1\"`. What is it for?", options: ["It speeds the form up", "It is a mistake by the designer", "It holds the password of the server", "It catches robots, which fill in everything"], correct: 3, explanation: "Such a field is called a honeypot. People leave it empty, because they never see it. A simple robot does not notice the difference."}

@@ -1,0 +1,68 @@
+schema_version: 1
+id: 09-the-debugger
+title: The debugger
+summary: The best tool in DevTools, and the one that most people never open. You stop a running page at any line, look into every variable, go on step by step, and change a value while the page holds its breath. Then the mistakes find themselves.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [devtools, sources, breakpoints, stepping, scope, call-stack, exceptions, javascript]
+objectives: [Set breakpoints and step through a program, Read scope and call stack, Use conditional breakpoints logpoints and pauses on errors events and requests, Find and repair a mistake with these tools]
+standards: {cwe: [CWE-682, CWE-476]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, page]
+  apps: [tide, pad, guide]
+  open: [tide]
+  banner: false
+  notify: {title: "From Martin: wrong prices", body: "Customers whose name begins with Quay get 10 percent off. For 40 kg inside the United Kingdom that should make 28.80 pounds, but the page says something else. The total of the week is nonsense, too, and the label does not print. I have looked at the code for an hour. I see nothing.", icon: tide}
+  web:
+    sites: [quotes]
+    start: https://quotes.harbourline.lab/
+  page:
+    probes:
+      - {name: result, url: "^https://quotes", expr: "document.getElementById('result').textContent"}
+    pad:
+      free: false
+      files:
+        - name: price.js
+          id: price
+          code: |
+            // the function from the page. discount() is right: it gives the percent
+            const RATES = { uk: 0.5, eu: 0.9, us: 2.1 };
+            const discount = (customer) => (customer.startsWith('Quay') ? 10 : 0);
+
+            function price(kg, zone, customer) {
+              const base = 12;
+              const freight = kg * RATES[zone];
+              const off = discount(customer);
+              const total = base + freight - off;
+              return total;
+            }
+
+            console.log(price(40, 'uk', 'Quay Wine').toFixed(2));
+          tests:
+            - {t: "price(40, 'uk', 'Quay Wine').toFixed(2)", want: "28.80"}
+            - {t: "price(40, 'uk', 'Oak Boats').toFixed(2)", want: "32.00"}
+            - {t: "price(100, 'eu', 'Quayside Inn').toFixed(2)", want: "91.80"}
+checks:
+  - {id: stop, title: "Panel **Sources**, file `quote.js`: click the number of line **22** and set a breakpoint", type: simulated_state, condition: "dbg.stop == quote.js:22"}
+  - {id: pause, title: "Press **Calculate** in the page. The program stops at your line", type: simulated_state, condition: "dbg.was.breakpoint == quote.js:22"}
+  - {id: scope, title: "On the right, open **Scope**, Local. Which value has `freight`?", type: answer_submitted, prompt: Value, accept: ["20"]}
+  - {id: stack, title: "**Call Stack**: from which line of `quote.js` was `price` called?", type: answer_submitted, prompt: Line, accept: ["30", "quote.js:30"], verify: "curl -s https://quotes.harbourline.lab/js/quote.js | grep -n '= price(' | cut -d: -f1"}
+  - {id: over, title: "Go on by one line with **Step over** (F10), and read `total`. Which value does it get, before it goes back to the page?", type: answer_submitted, prompt: Value, accept: ["22"]}
+  - {id: into, title: "Now look into `discount`. Stop at line 21, press Calculate again, and use **Step into** (F11)", type: simulated_state, condition: "dbg.into && dbg.fn == discount"}
+  - {id: change, title: "Change the running program: while it is stopped at line 22, set `off` to `3.2`, and press Resume. The page must say 28.80", detail: "Click the value in Scope, or type `off = 3.2` in the console", type: simulated_state, condition: "dbg.set == off && probe.result ~ /28\\.80/"}
+  - {id: cond, title: "**Total of the week** shows nonsense. Set a **conditional** breakpoint at line 38 that stops only when the price is a text: `typeof entry.price === 'string'`. Which customer is it?", detail: "Right-click the line number", type: answer_submitted, prompt: Customer, accept: [Oak Boats], verify: "curl -s https://quotes.harbourline.lab/js/quote.js | grep \"price: '\" | cut -d\"'\" -f2"}
+  - {id: log, title: "Do it again without stopping: a **logpoint** at line 38 that writes `entry.customer, entry.price` into the console", type: simulated_state, condition: "dbg.log && console.log ~ /(Quay Wine|Oak Boats)\\D+\\d+/"}
+  - {id: error, title: "**Print the label** does nothing. Tick **Pause on uncaught exceptions**, and press it again. In which line does the program fall over?", type: answer_submitted, prompt: Line, accept: ["46", "quote.js:46"], verify: "curl -s https://quotes.harbourline.lab/js/quote.js | grep -n 'address.town' | cut -d: -f1"}
+  - {id: fetch, title: "The page tells the server about you when it loads. Add an **XHR/fetch Breakpoint** for `/api/`, and reload. It must stop there", type: simulated_state, condition: "dbg.was.fetch"}
+  - {id: event, title: "You do not know the code behind a button? Tick `click` in the **Event Listener Breakpoints**, and press any button of the page", type: simulated_state, condition: "dbg.was.event"}
+  - {id: repair, title: "You have seen the mistake: `off` is a percent, and the program takes away pounds. Repair `price` in the Script Pad", type: simulated_state, condition: "pad.price"}
+flags: []
+quiz:
+  - {id: q1, prompt: "The program is stopped at line 22. Has line 22 already run?", options: ["No, it runs next", "Yes, it was the last one", "Half of it", "Only if it contains a call"], correct: 0, explanation: "The debugger stops before the marked line. That is why `total` has no value yet when you stop at the line in which it is calculated."}
+  - {id: q2, prompt: "What is the difference between Step over and Step into?", options: ["Over skips the line and does not run it, into does", "Into only works for errors", "Into follows a call into the function, over does not", "Over goes back to the caller"], correct: 2, explanation: "Both run the line. If there is a call in it, into takes you inside of the function, and over waits until the function is finished."}
+  - {id: q3, prompt: "A loop runs 5000 times, and only one round is wrong. What do you use?", options: ["Resume, 5000 times", "Step over in every round", "A second browser", "A conditional breakpoint"], correct: 3, explanation: "It stops only when the expression is true, for example `typeof entry.price === 'string'`."}
+  - {id: q4, prompt: "What does the call stack show?", options: ["All functions of the file", "Which functions have called each other to get here", "The order in which the network requests were sent", "Every variable of the page"], correct: 1, explanation: "The top one is where you are, below it stands its caller, and so on. A click on an entry shows the variables there."}
+  - {id: q5, prompt: "You change a variable with the debugger. What is that good for in a test?", options: ["It repairs the file on the server", "It changes the page for all visitors until the next restart", "You see what the page would do with another value", "It protects the page from changes"], correct: 2, explanation: "You try an idea without editing anything. It also shows how little a check inside the page is worth: its result is a variable in your hands."}

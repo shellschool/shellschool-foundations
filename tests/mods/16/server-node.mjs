@@ -1,0 +1,3 @@
+// The "server" of a site in node: the same text as in the worker (src/kits/page/server-js.js, SERVE), in a context of its own. Import this file before a test starts a machine.
+import vm from 'node:vm'; import { SERVER, SERVE } from '../../../src/kits/page/server-js.js'; import { PARSER } from '../../../src/kits/page/parse.js'; import { RUNNER } from '../../../src/kits/page/run.js';
+SERVER.run = async (q) => { let out = ''; const self = vm.createContext({}); vm.runInContext('self = globalThis; performance = { now: () => Date.now() };', self); self.postMessage = (t) => { out = t; }; vm.runInContext(`(${SERVE.toString()})(self, (${PARSER.toString()})(), ${RUNNER.toString()})`, self); vm.runInContext(`self.onmessage({ data: ${JSON.stringify(q)} })`, self); return out; };

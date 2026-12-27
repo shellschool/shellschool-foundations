@@ -1,0 +1,84 @@
+schema_version: 1
+id: 07-events
+title: "Events: how a page listens"
+summary: A click, a key, a pasted word. A page can listen to everything that you do in it, and it does not have to tell you. You find every listener on a busy page, discover one that sends your words before you press the button, and write listeners of your own.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [javascript, events, addEventListener, bubbling, preventDefault, devtools]
+objectives: [Find the listeners of an element and their code, Explain bubbling and preventDefault, Notice when a page sends what you type, Write listeners for click input and submit]
+standards: {cwe: [CWE-359]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, page]
+  apps: [tide, editor, terminal, files, guide]
+  open: [tide]
+  banner: false
+  notify: {title: "From Lily: is somebody reading along?", body: "Yesterday I wrote a rude message on the signal desk, and deleted it before I sent it. Today somebody quoted it. How is that possible? Please look at what this page listens to.", icon: tide}
+  web:
+    sites:
+      - signal
+      - use: mine
+        files:
+          index.html: |
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Counter</title>
+              <link rel="stylesheet" href="/style.css">
+            </head>
+            <body>
+              <main>
+                <h1>Boxes on the quay</h1>
+                <p><button id="plus" type="button">One more box</button> <b id="count">0</b></p>
+                <form id="note" action="/echo" method="post">
+                  <label>Note, 20 characters at most <input id="text" name="text"></label>
+                  <p>Characters left: <b id="left">20</b></p>
+                  <button>Keep it</button>
+                </form>
+                <ul id="notes"></ul>
+              </main>
+              <script src="app.js"></script>
+            </body>
+            </html>
+          app.js: |
+            const $id = (id) => document.getElementById(id);
+            let boxes = 0;
+
+            // 1. a click on #plus: one more box, and show the number in #count
+
+            // 2. every change of #text: show in #left how many of the 20 characters are left
+
+            // 3. the form #note: stay on the page, and put the text as a new li into #notes
+
+    start: https://signal.harbourline.lab/
+  page:
+    probes:
+      - {name: open, url: "^https://signal", expr: "document.querySelectorAll('#signals li').length"}
+      - {name: service, url: "^https://signal", expr: "!document.getElementById('service').hidden"}
+      - {name: paste, url: "^https://signal", expr: "document.getElementById('mail2').value.length > 3"}
+      - {name: count, url: "^https://dev\\.", expr: "+document.getElementById('count').textContent"}
+      - {name: left, url: "^https://dev\\.", expr: "(() => { const n = document.getElementById('text').value.length; return n > 0 && +document.getElementById('left').textContent === 20 - n; })()"}
+      - {name: notes, url: "^https://dev\\.", expr: "[...document.querySelectorAll('#notes li')].some((x) => x.textContent.trim().length > 0)"}
+checks:
+  - {id: inline, title: "The button **Horn** has its listener directly in the HTML, in the attribute `onclick`. Which function does it call?", type: answer_submitted, prompt: Function, accept: [blow, "blow()", "blow(2)"], verify: "curl -s https://signal.harbourline.lab/ | grep -o 'onclick=\"[a-z]*' | cut -d'\"' -f2"}
+  - {id: submit, title: "Select the form `#send` in Elements and open **Event Listeners**. In which line of `signal.js` does the listener for `submit` begin?", type: answer_submitted, prompt: Line, accept: ["15", "signal.js:15"], verify: "curl -s https://signal.harbourline.lab/js/signal.js | grep -n \"'submit'\" | cut -d: -f1"}
+  - {id: bubble, title: "The buttons **Done** have no listener of their own. Click one and it works anyway. On which element does the listener sit?", detail: "Its id, or tag and id", type: answer_submitted, prompt: Element, accept: [signals, "#signals", "ul#signals"], verify: "curl -s https://signal.harbourline.lab/js/signal.js | grep \"'click'\" | grep -o \"'[a-z]*')\\.\" | grep -o '[a-z]*'"}
+  - {id: types, title: "Type something into **Message to all ships**, wait a second, and look at the panel **Network**. You did not press the button. To which path was a request sent?", type: answer_submitted, prompt: Path, accept: [/drafts/keep, keep, "https://signal.harbourline.lab/drafts/keep"], verify: "curl -s https://signal.harbourline.lab/js/drafts.js | grep -o '/drafts/[a-z]*'"}
+  - {id: draft, title: "So deleting does not help. Which **event** of the field does `drafts.js` listen to?", type: answer_submitted, prompt: Event, accept: [input], verify: "curl -s https://signal.harbourline.lab/js/drafts.js | grep -o \"Listener('[a-z]*\" | cut -d\"'\" -f2"}
+  - {id: paste, title: "The field **Your email again** refuses to be pasted into. Get an address into it from the console", detail: "Or take the listener away. Any way counts", type: simulated_state, condition: "probe.paste == true"}
+  - {id: key, title: "The page listens to a key on the whole `document`. Read the code: which key, together with **Alt**?", type: answer_submitted, prompt: Key, accept: [m, "alt+m", "alt m"], verify: "curl -s https://signal.harbourline.lab/js/signal.js | grep -o \"key === '[a-z]\" | tail -c 2"}
+  - {id: service, title: "Open the service panel with it. Click into the page first, so that the page gets the key", detail: "On a phone, do the same from the console", type: simulated_state, condition: "probe.service == true"}
+  - {id: clean, title: "In the console, press all **Done** buttons at once with one line", type: simulated_state, condition: "probe.open == 0"}
+  - {id: click, title: "Now you. In `~/site/app.js` write listener 1: a click on `#plus` counts the boxes. Try it at `https://dev.harbourline.lab/`", detail: "Count to 2 at least", type: simulated_state, condition: "probe.count >= 2"}
+  - {id: input, title: "Listener 2: while people type into `#text`, show how many of the 20 characters are left. Type something", type: simulated_state, condition: "probe.left == true"}
+  - {id: stay, title: "Listener 3: when the form is sent, stay on the page and put the text into the list. Send one", type: simulated_state, condition: "probe.notes == true"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You click a button inside a form inside a `div`. Who can hear the click?", options: ["Only the button", "All of them, and everything around", "Only the element with a listener that was added first", "Only the form, because it owns the button"], correct: 1, explanation: "Most events bubble: after the element itself, each element around it gets its turn, up to document and window."}
+  - {id: q2, prompt: "What does `event.preventDefault()` do in a listener for `submit`?", options: ["It stops other listeners", "It removes the form", "The browser does not send the form by itself", "It checks all fields"], correct: 2, explanation: "It switches off what the browser would do on its own. Other listeners still run. To stop the event on its way up, there is stopPropagation."}
+  - {id: q3, prompt: "`button.addEventListener('click', save())`. What is wrong?", options: ["save runs at once", "click must be written onclick", "The listener needs a name", "Buttons only know submit"], correct: 0, explanation: "With brackets the function is called in this moment. Hand over the function itself: `save` without brackets."}
+  - {id: q4, prompt: "You type into a field and delete everything again. Can the site know what you typed?", options: ["No, only the button Send submits data", "Only if the field is a password field", "Only after you accept cookies", "Yes, a listener can send every change"], correct: 3, explanation: "Scripts see each input event. Some services do this for honest reasons, such as keeping drafts or suggestions. Others record whole visits."}
+  - {id: q5, prompt: "Where do you see which script listens to a button?", options: ["Elements, Event Listeners", "Network, Timing", "Application, Local storage", "View page source, at the button"], correct: 0, explanation: "The pane lists the listeners of the element and, with Ancestors, those of the elements around it, each with file and line. The source shows only the old onclick attributes."}

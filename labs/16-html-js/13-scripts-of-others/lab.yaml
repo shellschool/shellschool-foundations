@@ -1,0 +1,48 @@
+schema_version: 1
+id: 13-scripts-of-others
+title: Scripts of other companies
+summary: A chat, a countdown, a counter for visitors. Each of them is one line in the page, and each of them may do everything that the page can. One has begun to copy telephone numbers last night. You find it, pin it, check it with a hash, and limit what is left.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [third-party, supply-chain, sri, integrity, csp, connect-src, hash, openssl]
+objectives: [List the scripts and hosts that a page trusts, Notice data that goes to a stranger, Pin a version and secure it with subresource integrity, Limit scripts and connections with a policy]
+standards: {owasp: ["A03:2025", "A08:2025", WSTG-CONF-12], cwe: [CWE-353, CWE-829]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, page]
+  apps: [tide, terminal, editor, files, guide]
+  open: [tide]
+  banner: false
+  notify: {title: "From Paige: strange calls", body: "People who registered for the harbour fair get calls from a company that sells boat insurance. They swear that nobody else has the number. The registration page is ours, the files are in ~/fair. Our own script is clean, I have read all twelve lines. Where do the numbers go?", icon: tide}
+  web:
+    sites: [fair, widgets, collect]
+    start: https://fair.harbourline.lab/
+  page:
+    probes:
+      - {name: pinned, url: "^https://fair\\.harbourline\\.lab/$", expr: "[...document.querySelectorAll('script')].some((s) => /chat\\/2\\.4\\.1\\/chat\\.js/.test(s.dataset.simSrc ?? '')) && ![...document.querySelectorAll('script')].some((s) => /chat\\/(latest|2\\.5)/.test(s.dataset.simSrc ?? ''))"}
+      - {name: sri, url: "^https://fair\\.harbourline\\.lab/$", expr: "[...document.querySelectorAll('script[integrity][crossorigin]')].some((s) => /chat\\/2\\.4\\.1\\/chat\\.js/.test(s.dataset.simSrc ?? '') && /^sha(256|384|512)-/.test(s.getAttribute('integrity'))) && !!document.querySelector('#fair-chat')"}
+      - {name: changed, url: "^https://fair\\.harbourline\\.lab/$", expr: "document.querySelector('h1').textContent === 'Somebody else wrote this'"}
+      - {name: refused, url: "^https://fair\\.harbourline\\.lab/$", expr: "!!document.querySelector('script[integrity]') && !document.querySelector('#fair-chat')"}
+      - {name: own, url: "^https://fair\\.harbourline\\.lab/$", expr: "/24 days/.test(document.querySelector('#countdown').textContent) && ![...document.querySelectorAll('script')].some((s) => /widgets\\.example\\/countdown/.test(s.dataset.simSrc ?? ''))"}
+checks:
+  - {id: foreign, title: "How many scripts does the page `https://fair.harbourline.lab/` load from **another** company?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "curl -s https://fair.harbourline.lab/ | grep -c 'src=\"https://'"}
+  - {id: send, title: "Open **Network**, then register with a name and an invented telephone number. Two requests go out. To which host does the second go?", detail: "The one that is not ours", type: answer_submitted, prompt: Host, accept: [collect.fair-chat.example, "https://collect.fair-chat.example", "https://collect.fair-chat.example/c"], verify: "curl -s https://cdn.widgets.example/chat/latest/chat.js | grep -o 'collect[a-z.-]*example'"}
+  - {id: who, title: "The column **Initiator** names the script. Which file is it?", detail: "On a narrow window: search in all files for the name of the host", type: answer_submitted, prompt: File, accept: [chat.js, "/^chat\\.js(:\\d+)?$/", "https://cdn.widgets.example/chat/latest/chat.js"], verify: "curl -s https://fair.harbourline.lab/ | grep -o 'chat\\.js'"}
+  - {id: version, title: "Read this script. Since which **version** does it do that?", type: answer_submitted, prompt: Version, accept: ["2.5.0"], verify: "curl -s https://cdn.widgets.example/chat/latest/chat.js | grep -o 'since [0-9.]*[0-9]' | cut -d' ' -f2"}
+  - {id: pin, title: "The page asks for `latest`. In `~/fair/public/index.html`, take the fixed version **2.4.1** instead, and reload the page", type: simulated_state, condition: "probe.pinned == true"}
+  - {id: hash, title: "Make a fingerprint of this version, for the attribute `integrity`: SHA-384 in Base64", detail: "`curl -s ADDRESS | openssl dgst -sha384 -binary | openssl base64 -A`", type: answer_submitted, prompt: Hash, exact_case: true, accept: ["6k6ptrlk34oU8GJWuedcRPKJOGS1tnjAhsB1VM2507VXsMIN+6GT5dh2ITM0Wg0H", "sha384-6k6ptrlk34oU8GJWuedcRPKJOGS1tnjAhsB1VM2507VXsMIN+6GT5dh2ITM0Wg0H"], verify: "curl -s https://cdn.widgets.example/chat/2.4.1/chat.js | openssl dgst -sha384 -binary | openssl base64 -A"}
+  - {id: sri, title: "Write it into the `<script>` of the chat: `integrity=\"sha384-...\"` and `crossorigin=\"anonymous\"`. The chat must still appear", type: simulated_state, condition: "probe.sri == true"}
+  - {id: attack, title: "Now let the CDN be attacked: open `https://cdn.widgets.example/lab/attack`, then the page of the fair. Which script writes the new heading: `chat` or `countdown`?", type: answer_submitted, prompt: Script, accept: [countdown, countdown.js], verify: "curl -s https://fair.harbourline.lab/ | grep -o 'countdown\\.js' | cut -d. -f1"}
+  - {id: refused, title: "The chat was attacked as well, but it did not start. Which word in the red line of the **Console** names the attribute that stopped it?", type: answer_submitted, prompt: Attribute, accept: [integrity]}
+  - {id: own, title: "The countdown needs no other company. Copy `~/fair/vendor/countdown-3.1.0.js` to `~/fair/public/js/countdown.js`, and load it from there", type: simulated_state, condition: "probe.own == true && sentLike(/^browser\\S* GET https:\\/\\/fair\\.harbourline\\.lab\\/js\\/countdown\\.js 200/)"}
+  - {id: csp, title: "Last line: a `Content-Security-Policy` in `~/fair/server/headers.txt`. Everything only from us, scripts also from `https://cdn.widgets.example`, and no connections to strangers", type: simulated_state, condition: "rawLike(/=>\\n[\\s\\S]*\\ncontent-security-policy: ?(?=[^\\n]*(default|connect)-src 'self'\\s*(;|\\n))(?=[^\\n]*script-src [^;\\n]*'self')(?=[^\\n]*script-src [^;\\n]*cdn\\.widgets\\.example)(?![^\\n]*(unsafe|\\*|fair-chat))/i)"}
+  - {id: proof, title: "The proof: `/old.html` still loads the bad chat. Register there. The policy must stop the request to the stranger", type: simulated_state, condition: "csp.blocked == connect-src"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A script from another company runs in your page. What may it do?", options: ["Only what its company has agreed to in the contract", "Everything that your own scripts may do", "Only show things, but not read the fields of forms", "Only talk to the server from which it came"], correct: 1, explanation: "The browser makes no difference. For it, every script in the page belongs to the page."}
+  - {id: q2, prompt: "What happens when a file no longer fits its `integrity` value?", options: ["The browser starts it and warns in the console", "The browser asks the visitor for permission", "The browser takes the last good version from its cache", "The browser does not start the script"], correct: 3, explanation: "The script is refused and an error stands in the console. The rest of the page goes on. So the page should also work without this script."}
+  - {id: q3, prompt: "Why does `integrity` not work with an address such as `/chat/latest/chat.js`?", options: ["The file changes with each new version, and then the hash is wrong", "The hash of a file with this name would be too long", "Files called latest are never sent with CORS", "The browser does not load addresses without a number"], correct: 0, explanation: "Pin a version first. Then the content must never change, and a change is a reason for alarm."}
+  - {id: q4, prompt: "Which part of a policy would have stopped the sending of the telephone numbers?", options: ["`script-src`, because it lists the hosts for scripts", "`img-src`", "`connect-src`", "`frame-ancestors`, because it keeps strangers out"], correct: 2, explanation: "The script came from an allowed host, so script-src let it in. connect-src decides to whom fetch and sendBeacon may talk."}
+  - {id: q5, prompt: "What is the best protection against a bad change in a small library?", options: ["Load it from the fastest server that you can find", "Keep a checked copy of it on your own server", "Load it only at night", "Give the file another name"], correct: 1, explanation: "Then nobody else can change it. In return, you must look after updates yourself."}

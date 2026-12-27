@@ -1,0 +1,63 @@
+schema_version: 1
+id: 02-forms
+title: Forms and hidden fields
+summary: A form is the place where a visitor talks to a server. You see what really goes over the wire, find fields that nobody shows you, change a price that was never meant to be changed, and build a form of your own.
+track: core
+difficulty: beginner
+estimated_minutes: 55
+tags: [html, forms, hidden-fields, get, post, devtools, parameter-tampering]
+objectives: [Say which fields of a form are sent and which are not, Choose between GET and POST, Find and change hidden and disabled fields, Build a form with labels and a hidden field]
+standards: {owasp: [WSTG-BUSL-02], cwe: [CWE-472, CWE-598]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, page]
+  apps: [tide, editor, terminal, files, guide]
+  open: [tide]
+  banner: false
+  notify: {title: "From Paige: is this form fine?", body: "Martin made a booking form for parcels. Customers use it from Monday on. Send a parcel or two, and look at what really arrives. This is our own test server, so you may change whatever you like.", icon: tide}
+  web:
+    sites:
+      - parcel
+      - use: mine
+        files:
+          index.html: |
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Contact</title>
+              <link rel="stylesheet" href="/style.css">
+            </head>
+            <body>
+              <h1>Write to the harbour</h1>
+
+            </body>
+            </html>
+    start: https://parcel.harbourline.lab/
+  page:
+    probes:
+      - {name: seen, url: "^https://parcel\\.", expr: "(() => { const p = document.querySelector('input[name=price]'); return !!p && p.type !== 'hidden'; })()"}
+      - {name: label, url: "^https://dev\\.", expr: "[...document.querySelectorAll('form input:not([type=hidden]):not([type=submit])')].some((i) => i.labels?.length && i.labels[0].textContent.trim().length > 1)"}
+      - {name: need, url: "^https://dev\\.", expr: "[...document.querySelectorAll('form input[type=email]')].some((i) => i.required && i.name)"}
+checks:
+  - {id: method, title: "Look at the form of `https://parcel.harbourline.lab/` in Elements. Which **method** does it use?", type: answer_submitted, prompt: Method, accept: [post], verify: "curl -s https://parcel.harbourline.lab/ | grep -o 'method=\"[a-z]*\"' | cut -d'\"' -f2"}
+  - {id: send, title: "Fill the form in and send it. Read the table of what the server received", type: simulated_state, condition: "sentLike(/^browser\\S* POST https:\\/\\/parcel\\.harbourline\\.lab\\/book 200/)"}
+  - {id: wire, title: "Panel **Network**, request `book`, tab **Payload**. Under which name does `Weight in kg` travel?", type: answer_submitted, prompt: Name, accept: [kg], verify: "curl -s https://parcel.harbourline.lab/ | grep Weight | grep -o 'name=\"[a-z]*\"' | cut -d'\"' -f2"}
+  - {id: tick, title: "Go back, tick **Insure the parcel**, and send it again. Which value does the ticked box send?", detail: "Without the tick, the server hears nothing about it", type: answer_submitted, prompt: Value, accept: ["on", "insured=on"]}
+  - {id: hidden, title: "How many **hidden** fields does the form have?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "curl -s https://parcel.harbourline.lab/ | grep -c 'type=\"hidden\"'"}
+  - {id: note, title: "Your gift note never reaches the server. Which attribute is missing on its `<textarea>`?", type: answer_submitted, prompt: Attribute, accept: [name, "name="]}
+  - {id: show, title: "In Elements, change the type of the field `price` from `hidden` to `text`. The field appears in the page", type: simulated_state, condition: "probe.seen == true"}
+  - {id: price, title: "Now send a booking for a price of **1**", detail: "Any way that works will do", type: simulated_state, condition: "rawLike(/ \\/book [\\s\\S]*\\bprice=1(\\.0+)?(&|\\s*=>)[\\s\\S]*HTTP\\/\\S+ 200/)"}
+  - {id: voucher, title: "The field **Voucher** is grey, so it is not sent. Make it work, and book with the voucher", type: simulated_state, condition: "rawLike(/ \\/book [\\s\\S]*\\bvoucher=HARBOUR10[\\s\\S]*HTTP\\/\\S+ 200/)"}
+  - {id: login, title: "Open **Sign in**, type any name and any password, and send it. Then look at the address bar. Which method did this form use?", type: answer_submitted, prompt: Method, accept: [get]}
+  - {id: mine, title: "Your own form: in `~/site/index.html`, build one that sends a field `visitor` with **POST** to `/echo`. Send it at `https://dev.harbourline.lab/`", type: simulated_state, condition: "rawLike(/^POST \\/echo [\\s\\S]*\\bvisitor=[^&\\s]/)"}
+  - {id: label, title: "Give the field a real `<label>`, and add an email field that must be filled in", detail: "`type=\"email\"`, `name=\"mail\"` and `required`", type: simulated_state, condition: "probe.label == true && probe.need == true"}
+  - {id: page, title: "Add a hidden field `page` with the value `contact`, and send the form once more", type: simulated_state, condition: "rawLike(/^POST \\/echo [\\s\\S]*\\bpage=contact/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A field has an `id` and a value, but no `name`. What happens when the form is sent?", options: ["It travels under its id", "It is left out", "The browser asks for a name", "It is sent as an empty text"], correct: 1, explanation: "Only `name` counts for sending. The `id` is for labels, styles and scripts."}
+  - {id: q2, prompt: "Which of these fields can the visitor **not** change?", options: ["A hidden field", "A disabled field", "A field with readonly", "None of them, all can be changed"], correct: 3, explanation: "Everything in the page is in the hands of the visitor. DevTools, a proxy or curl change any of it. The server must check."}
+  - {id: q3, prompt: "Why is GET wrong for a sign-in form?", options: ["GET is too slow for a password", "GET cannot send more than one field", "The password ends up in the address", "GET is not encrypted by https, but POST is"], correct: 2, explanation: "https encrypts both. But an address is written down in many places: the history of the browser, the log of the server, and bookmarks."}
+  - {id: q4, prompt: "A checkbox is not ticked. What does the server receive?", options: ["`insured=off`", "`insured=false`, as for every box", "`insured=`", "Nothing about it"], correct: 3, explanation: "An empty box is left out completely. The server has to know that missing means no."}
+  - {id: q5, prompt: "The shop puts the price into a hidden field. What is the right cure?", options: ["Disable the right mouse button", "The server looks up the price itself", "Give the field a name that nobody understands", "Set the field to readonly"], correct: 1, explanation: "The server knows its prices. It never needs to ask the visitor for one."}

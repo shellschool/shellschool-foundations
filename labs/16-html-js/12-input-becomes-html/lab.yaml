@@ -1,0 +1,46 @@
+schema_version: 1
+id: 12-input-becomes-html
+title: When input becomes HTML
+summary: A guest book shows the words of strangers. In this one, the words can become a program that runs in the browser of every reader. You see how it happens, repair it in three places, and put a second belt around the whole site.
+track: core
+difficulty: intermediate
+estimated_minutes: 70
+tags: [xss, innerHTML, textContent, encoding, csp, javascript, html]
+objectives: [Explain how text turns into elements and scripts, Tell stored and reflected and DOM-based cases apart, Repair a page with textContent and encoding, Add a Content Security Policy as the second line]
+standards: {owasp: ["A05:2025", WSTG-INPV-01, WSTG-INPV-02, WSTG-CLNT-01], cwe: [CWE-79, CWE-116, CWE-80]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, page]
+  apps: [tide, terminal, editor, files, guide]
+  open: [tide]
+  banner: false
+  notify: {title: "From Lily: somebody made the text fat", body: "A guest wrote in bold letters into our guest book. That is not possible, there is only a plain text field! Can you find out how he did it, and what else people could do? The site is yours: ~/guests. It is our own test copy, so try whatever you need.", icon: tide}
+  web:
+    sites: [guests]
+    start: https://guests.harbourline.lab/
+  page:
+    probes:
+      - {name: bold, url: "^https://guests\\.harbourline\\.lab/$", expr: "!!document.querySelector('#wall li b')"}
+      - {name: wall, url: "^https://guests\\.harbourline\\.lab/$", expr: "(() => { const L = [...document.querySelectorAll('#wall li')]; return L.some((x) => /<\\w+[^>]*>/.test(x.textContent)) && !document.querySelector('#wall li :not(a)'); })()"}
+      - {name: links, url: "^https://guests\\.harbourline\\.lab/$", expr: "(() => { const n = document.querySelectorAll('#wall li').length; const A = [...document.querySelectorAll('#wall a')].map((a) => a.getAttribute('href') ?? ''); return n > 2 && A.includes('https://notice.harbourline.lab/') && !A.some((h) => /^\\s*javascript:/i.test(h)); })()"}
+checks:
+  - {id: bold, title: "Write into the guest book: `<b>hello</b>`. It appears in bold", type: simulated_state, condition: "probe.bold == true"}
+  - {id: how, title: "Which property in `wall.js` writes the message into the page as HTML?", type: answer_submitted, prompt: Property, accept: [innerHTML, li.innerHTML], verify: "curl -s https://guests.harbourline.lab/js/wall.js | grep -o 'innerHTML'"}
+  - {id: script, title: "Write a message with a script: `<script>alert(1)</script>`. Does a window appear?", detail: "yes or no", type: answer_submitted, prompt: Answer, accept: ["no"]}
+  - {id: img, title: "Now a picture that does not exist: `<img src=x onerror=alert(1)>`. Its error handler runs", detail: "Reload afterwards: it now happens to every visitor", type: simulated_state, condition: "tide.alert == 1 && store(guests, messages ~ onerror)"}
+  - {id: wall, title: "Repair `~/guests/public/js/wall.js`, so that messages are only text. Reload the book", type: simulated_state, condition: "probe.wall == true && has(/home/learner/guests/public/js/wall.js, /textContent = |createTextNode|append\\(/) && !has(/home/learner/guests/public/js/wall.js, /innerHTML/)"}
+  - {id: search, title: "The search is made on the **server**. Open `/search?q=` with a script behind it that shows a window with a **2**", detail: "`https://guests.harbourline.lab/search?q=...`", type: simulated_state, condition: "tide.alert == 2 && sentLike(/^browser\\S* GET https:\\/\\/guests\\.harbourline\\.lab\\/search\\?q=/)"}
+  - {id: places, title: "Search for `coffee` and look at the page source. In how many places did the server write your word?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "grep -c '{q}' ~/guests/server/search.js"}
+  - {id: encode, title: "Repair `~/guests/server/search.js`: encode the word before it goes into the page", detail: "`rules-test` in the terminal checks your work", type: simulated_state, condition: "rules(encode)"}
+  - {id: link, title: "Text is safe now. The field **Your home page** is not: write a message with a link that starts a program instead of opening a page, and click it. It must show a **3**", detail: "Addresses can begin with `javascript:`", type: simulated_state, condition: "tide.alert == 3"}
+  - {id: scheme, title: "Repair this, too: `wall.js` may only make a link when the address begins with `https://` or `http://`", type: simulated_state, condition: "probe.links == true && store(guests, messages ~ javascript:)"}
+  - {id: csp, title: "The second belt: in `~/guests/server/headers.txt`, add a `Content-Security-Policy` that allows only files of the own site", type: simulated_state, condition: "rawLike(/=>\\n[\\s\\S]*\\ncontent-security-policy: ?(?![^\\n]*unsafe-inline)[^\\n]*(default|script)-src 'self'/i)"}
+  - {id: old, title: "Nobody has repaired `/old.html`. Open it. The mistake is still there, but the handler does not run. Read the console", type: simulated_state, condition: "csp.blocked && sentLike(/^browser\\S* GET https:\\/\\/guests\\.harbourline\\.lab\\/old\\.html 200/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the root of cross-site scripting?", options: ["The browser is too old to know the script", "The connection was not encrypted with TLS", "Text of a stranger is treated as a part of the page", "The visitor has clicked on a dangerous advertisement"], correct: 2, explanation: "Data becomes code. The cure follows from that: when text goes into a page, it must be marked as text, by encoding it or with textContent."}
+  - {id: q2, prompt: "Which line is safe for a text from a visitor?", options: ["`el.innerHTML = text`", "`el.textContent = text`", "`el.outerHTML = text`", "`document.write(text)`"], correct: 1, explanation: "textContent never makes elements. The other three read the text as HTML."}
+  - {id: q3, prompt: "A site removes the word `<script>` from all input. Is that enough?", options: ["No, there are many other ways to start a program in HTML", "Yes, because programs need this element", "Yes, if capital letters are removed as well", "No, but it is enough together with https"], correct: 0, explanation: "Event attributes, addresses with javascript: and many others work without it. Lists of forbidden words always have gaps. Encode the output instead."}
+  - {id: q4, prompt: "Where is the right place to encode?", options: ["When the text arrives, before it is stored", "In the browser of the person who writes it", "Once a day, in the database", "Where the text is put into the page"], correct: 3, explanation: "Only there it is known what the text goes into: HTML, an attribute, an address, JSON. Stored text should stay as it was written."}
+  - {id: q5, prompt: "Why a Content Security Policy, when the mistake is repaired?", options: ["It makes the encoding on the server unnecessary", "It limits the damage of a mistake that somebody overlooked", "It speeds the page up, because scripts load earlier", "It is needed for textContent to work in old browsers"], correct: 1, explanation: "It is the second line. It does not repair the page, but it stops most injected scripts from running. Both belong together."}

@@ -1,0 +1,72 @@
+schema_version: 1
+id: 03-the-dom
+title: The DOM, the living page
+summary: The text that arrives and the page that you see are not the same. In between, the browser repairs mistakes and scripts add, move and hide things. You learn to look at the living page, and to change it with a few words in the console.
+track: core
+difficulty: beginner
+estimated_minutes: 55
+tags: [dom, elements, console, querySelector, javascript, devtools]
+objectives: [Explain why the source and the page differ, Find elements with querySelector and selectors, Read and change text and attributes from the console, Build elements with a script]
+standards: {cwe: [CWE-476]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, page]
+  apps: [tide, editor, terminal, files, guide]
+  open: [tide]
+  banner: false
+  notify: {title: "From Martin: the roster", body: "People say that the duty roster is empty when they save it with curl. In the browser everything is there. Can you find out why? And please get that storm banner off my screen, the storm was yesterday.", icon: tide}
+  web:
+    sites:
+      - duty
+      - use: mine
+        files:
+          index.html: |
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My list</title>
+              <link rel="stylesheet" href="/style.css">
+            </head>
+            <body>
+              <h1>What I can do now</h1>
+              <ul id="mine"></ul>
+              <script src="list.js"></script>
+            </body>
+            </html>
+          list.js: |
+            const things = ['read a page', 'change a price', 'find a comment'];
+            const mine = document.querySelector('#mine');
+
+            // for every thing: make an li, write the text into it, put it into the list
+
+    start: https://duty.harbourline.lab/
+  page:
+    probes:
+      - {name: head, url: "^https://duty", expr: "document.querySelector('#day')?.textContent !== 'Wednesday'"}
+      - {name: gone, url: "^https://duty", expr: "!document.querySelector('#banner')"}
+      - {name: people, url: "^https://duty", expr: "document.querySelectorAll('#list li').length"}
+      - {name: shown, url: "^https://duty", expr: "(() => { const h = document.querySelector('#handover'); return !!h && !h.hidden; })()"}
+      - {name: mine, url: "^https://dev\\.", expr: "(() => { const L = [...document.querySelectorAll('ul#mine > li')].map((x) => x.textContent.trim()); return ['read a page', 'change a price', 'find a comment'].every((t) => L.includes(t)); })()"}
+checks:
+  - {id: curl, title: "In the terminal, ask for `https://duty.harbourline.lab/` with `curl`. Which single word stands in the list `<ul id=\"list\">`?", type: answer_submitted, prompt: Word, accept: [Loading], verify: "curl -s https://duty.harbourline.lab/ | grep '^<li>' | cut -c5-"}
+  - {id: count, title: "Now look at the same list in the panel **Elements**. How many `<li>` are there?", type: answer_submitted, prompt: Number, accept: ["6", six], verify: "curl -s https://duty.harbourline.lab/js/duty.js | grep -c 'name:'"}
+  - {id: tbody, title: "The browser also repaired careless HTML. Which element stands in the tree between `<table>` and `<tr>`, and is not in the source?", type: answer_submitted, prompt: Element, accept: [tbody, "<tbody>"]}
+  - {id: ask, title: "In the **Console**, read the text of the hidden paragraph: `document.querySelector('#handover').textContent`. Where is the key?", type: answer_submitted, prompt: Place, accept: [blue box, "/blue box/"], verify: "curl -s https://duty.harbourline.lab/ | grep -o 'blue box'"}
+  - {id: late, title: "How many elements of the page have the class `late`? Let the console count", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "curl -s https://duty.harbourline.lab/js/duty.js | grep -c 'late: true'"}
+  - {id: data, title: "The phone number of Martin is not on the page, but his `<li>` knows it. Which number is it?", type: answer_submitted, prompt: Number, accept: ["131"], verify: "curl -s https://duty.harbourline.lab/js/duty.js | grep Martin | grep -o \"phone: '[0-9]*\" | grep -o '[0-9]*'"}
+  - {id: dollar, title: "Select the button **Swap** in Elements, then use `$0` in the console to find the `className` of its **parent**", type: answer_submitted, prompt: Class, accept: [left], verify: "curl -s https://duty.harbourline.lab/ | grep Swap | grep -o 'class=\"[a-z]*\"' | cut -d'\"' -f2"}
+  - {id: value, title: "Type your name into the search field of the page. Then compare in the console: `document.querySelector('#q').value` and `document.querySelector('#q').getAttribute('value')`. What does the second one say?", type: answer_submitted, prompt: Text, accept: [Quay 1], verify: "curl -s https://duty.harbourline.lab/ | grep -o 'value=\"[^\"]*' | cut -d'\"' -f2"}
+  - {id: write, title: "From the console, give the heading `#day` a new text", type: simulated_state, condition: "probe.head == true && console.ran ~ /textContent|innerText|innerHTML/"}
+  - {id: remove, title: "Take the storm banner `#banner` out of the page, from the console", type: simulated_state, condition: "probe.gone == true"}
+  - {id: show, title: "Make the paragraph `#handover` visible, by changing its property `hidden`", type: simulated_state, condition: "probe.shown == true"}
+  - {id: add, title: "Add yourself to the roster: make a new `<li>` in the console and put it into `#list`", type: simulated_state, condition: "probe.people >= 7"}
+  - {id: build, title: "Finish `~/site/list.js`: for every text in `things`, one `<li>` in the list. See it at `https://dev.harbourline.lab/`", type: simulated_state, condition: "probe.mine == true"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A scanner reads only the text that curl gets. What can it miss?", options: ["Comments that the authors left in the source", "Fields of the type hidden", "Elements that a script adds later", "Words in the head"], correct: 2, explanation: "Such elements exist only after the script has run, inside a browser. That is why modern scanners drive a real one."}
+  - {id: q2, prompt: "What does `document.querySelector('.late')` give, when four elements fit?", options: [The first one, All four, The last one in the document, An error], correct: 0, explanation: "querySelector gives the first element that fits, or null. querySelectorAll gives them all."}
+  - {id: q3, prompt: "`document.querySelector('#nope').textContent` ends with an error. Why?", options: ["The console may not read the text of this page", "Nothing fits, so you ask null for its text", "A text cannot be read with querySelector", "The name must be written without #"], correct: 1, explanation: "querySelector answers null when nothing fits, and null has no properties. The message is: Cannot read properties of null."}
+  - {id: q4, prompt: "What is `$0` in the console?", options: ["The first script that the page has loaded", "The price of a request", "The element that is selected in Elements", "The last error"], correct: 2, explanation: "Select something in the tree, then use $0. It saves a lot of typing. It only exists in the console, not in the scripts of a page."}
+  - {id: q5, prompt: "The page shows an element, but View page source does not. What happened?", options: ["The browser cached an old source", "A script created it", "The server hides it from View source", "It is written in CSS"], correct: 1, explanation: "The source is the text as it arrived. Whatever scripts add afterwards is only in the living tree, the DOM."}

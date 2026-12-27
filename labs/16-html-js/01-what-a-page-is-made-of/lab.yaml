@@ -1,0 +1,74 @@
+schema_version: 1
+id: 01-what-a-page-is-made-of
+title: What a page is made of
+summary: A web page is a text file. You read the one that every colleague opens in the morning, find what the author forgot in it, and write a page of your own with links, a picture, a style sheet and a script.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [html, elements, attributes, links, view-source, devtools]
+objectives: [Read the skeleton of an HTML page, Tell elements attributes and text apart, Find comments and files that a page loads, Write a small page with a link a picture a style and a script]
+standards: {owasp: [WSTG-INFO-05], cwe: [CWE-615]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, page]
+  apps: [tide, editor, terminal, files, guide]
+  open: [tide]
+  banner: false
+  notify: {title: "From Lily: the notice board", body: "You are new, so you get the notice board. It is one page, written by hand. Read it from the inside first. Then write your own page in the folder ~/site. It appears at https://dev.harbourline.lab/ as soon as you save.", icon: tide}
+  web:
+    sites:
+      - notice
+      - use: mine
+        files:
+          index.html: |
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>My first page</title>
+            </head>
+            <body>
+              <p>Nothing here yet.</p>
+            </body>
+            </html>
+          ship.svg: |
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" width="160" height="90"><rect width="160" height="90" fill="#e4f1f4"/><path d="M22 52h116l-14 18H36z" fill="#0b2f3a"/><path d="M46 38h20v14H46zM68 38h20v14H68z" fill="#c2412d"/><path d="M104 28h16v24h-16z" fill="#fff"/></svg>
+          hello.css: |
+            body { font-family: sans-serif; background: #f7f3ea; }
+            h1 { color: #0f4c5c; }
+          hello.js: |
+            const line = document.createElement('p');
+            line.id = 'from-script';
+            line.textContent = 'This line was written by a script.';
+            document.body.append(line);
+    start: https://notice.harbourline.lab/
+  page:
+    probes:
+      - {name: h1, url: "^https://dev\\.", expr: "document.querySelector('h1')?.textContent.trim().length > 2"}
+      - {name: link, url: "^https://dev\\.", expr: "[...document.querySelectorAll('a[href]')].some((a) => /^https:\\/\\/notice\\.harbourline\\.lab\\/?/.test(a.getAttribute('href')) && a.textContent.trim().length > 0)"}
+      - {name: img, url: "^https://dev\\.", expr: "[...document.querySelectorAll('img')].some((i) => /ship\\.svg/.test(i.dataset.simSrc ?? '') && i.naturalWidth > 0 && (i.getAttribute('alt') ?? '').trim().length > 2)"}
+      - {name: entity, url: "^https://dev\\.", expr: "/<h1>/.test(document.body.innerText)"}
+      - {name: style, url: "^https://dev\\.", expr: "!!document.querySelector('style[data-sim-css]') && getComputedStyle(document.body).backgroundColor === 'rgb(247, 243, 234)'"}
+      - {name: script, url: "^https://dev\\.", expr: "!!document.getElementById('from-script')"}
+checks:
+  - {id: source, title: "Open the source of the notice board: the menu of Tidebrowser (three dots), **View page source**", type: simulated_state, condition: "tide.source ~ /notice/"}
+  - {id: title, title: "Which text stands between `<title>` and `</title>`?", detail: "You see it on the tab of the browser, but not in the page", type: answer_submitted, prompt: Text, accept: ["Notices | Harbourline"], verify: "curl -s https://notice.harbourline.lab/ | grep -o '<title>[^<]*' | cut -d'>' -f2"}
+  - {id: author, title: "The head also holds facts for machines, in `<meta>` elements. Who is the **author** of the page?", type: answer_submitted, prompt: Name, accept: [Lily Bright], verify: "curl -s https://notice.harbourline.lab/ | grep 'name=\"author\"' | cut -d'\"' -f4"}
+  - {id: comment, title: "Somebody left a **comment** in the source. Which address does it give away?", type: answer_submitted, prompt: Path, accept: [/old/staff.html, "https://notice.harbourline.lab/old/staff.html"], verify: "curl -s https://notice.harbourline.lab/ | grep -o '/old/[a-z.]*'"}
+  - {id: staff, title: "Open this address. Nothing links to it, and still everybody can read it. Which door code has Tyler?", type: answer_submitted, prompt: Code, accept: ["7193"], verify: "curl -s https://notice.harbourline.lab/old/staff.html | grep Tyler | grep -o '[0-9]\\{4\\}'"}
+  - {id: files, title: "Back on the notice board, open **DevTools** (F12), panel **Sources**. How many `.js` and `.css` files did this page load?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "curl -s https://notice.harbourline.lab/ | grep -oE '(href|src)=\"[^\"]*\\.(css|js)\"' | wc -l"}
+  - {id: change, title: "Panel **Elements**: find the large heading and double-click its text. Write something of your own", type: simulated_state, condition: "dev.edited == text"}
+  - {id: heading, title: "Now your page. Open `~/site/index.html` in the editor and give it a heading `<h1>`. Look at it at `https://dev.harbourline.lab/`", type: simulated_state, condition: "probe.h1 == true"}
+  - {id: link, title: "Add a **link** to the notice board, with a text that people can click", detail: "`https://notice.harbourline.lab/`", type: simulated_state, condition: "probe.link == true"}
+  - {id: picture, title: "Add the **picture** `ship.svg` from the same folder. Describe it in words, in the attribute `alt`", type: simulated_state, condition: "probe.img == true"}
+  - {id: entity, title: "Write a sentence that shows the characters `<h1>` to the reader, as text", detail: "For example: I used the element <h1>", type: simulated_state, condition: "probe.entity == true"}
+  - {id: style, title: "Connect the style sheet `hello.css` in the head of the page", type: simulated_state, condition: "probe.style == true"}
+  - {id: script, title: "Connect the script `hello.js`, at the end of the body. It adds one more line to your page", type: simulated_state, condition: "probe.script == true"}
+flags: []
+quiz:
+  - {id: q1, prompt: "`<a href=\"/canteen.html\">Canteen</a>`: what is `href`?", options: [An element, An attribute, A tag, A comment], correct: 1, explanation: "The element is `a`. It has the attribute `href` with the value `/canteen.html`, and the text Canteen between its two tags."}
+  - {id: q2, prompt: "You write `<!-- password: tide22 -->` into a page. Who can read it?", options: ["Only people with an account on the web server", "Nobody, because the browser removes comments", "Everybody who can open the page", "Only search engines, because they read the head"], correct: 2, explanation: "A comment is not shown, but it is sent. View source, curl and the Elements panel all show it."}
+  - {id: q3, prompt: "You changed a heading in the Elements panel. When do other visitors see the new text?", options: [Never, As soon as they reload, After the cache has expired, When you close DevTools], correct: 0, explanation: "Elements shows the copy in your own browser. The file on the server is untouched, and your own reload brings the old text back."}
+  - {id: q4, prompt: "How do you show the text `<b>` on a page?", options: ["With `<b></b>`", "With `&lt;b&gt;`", "With `<!-- b -->`", "With `\"<b>\"` in quotes"], correct: 1, explanation: "`<` begins a tag, so it must be written as an entity. `&lt;` means less than, `&gt;` means greater than."}
+  - {id: q5, prompt: "Which part of a page decides how it **behaves** when you click?", options: [The HTML, The style sheet, The JavaScript, The meta elements], correct: 2, explanation: "HTML is the content and its structure, CSS is the look, JavaScript is the behaviour."}

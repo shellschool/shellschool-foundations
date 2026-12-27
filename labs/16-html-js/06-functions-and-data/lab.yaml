@@ -1,0 +1,216 @@
+schema_version: 1
+id: 06-functions-and-data
+title: "JavaScript 2: functions, objects, arrays"
+summary: Every real script is made of these three. You write small functions, dig values out of nested data as it comes from a server, and read the short style in which programmers write lists, so that no script looks foreign any more.
+track: core
+difficulty: beginner
+estimated_minutes: 65
+tags: [javascript, functions, objects, arrays, map, filter, json, scope, closures]
+objectives: [Write and call a function with parameters, Reach any value in nested objects and arrays, Read chains of filter map and reduce, Turn JSON into objects and back]
+standards: {cwe: [CWE-476, CWE-1321]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, page]
+  apps: [pad, tide, guide]
+  open: [pad]
+  banner: false
+  notify: {title: "From Martin: the freight scripts", body: "The next bundle, please. The data in it looks like what our server sends. Half of the functions are empty, I only wrote down what they should do.", icon: pad}
+  page:
+    pad:
+      files:
+        - name: 1-tax.js
+          id: tax
+          code: |
+            // gives the price with 20 percent tax on top
+            function withTax(price) {
+              price * 1.2;
+            }
+
+            console.log(withTax(10));
+          tests:
+            - {t: withTax(10), want: 12}
+            - {t: withTax(50), want: 60}
+        - name: 2-label.js
+          id: label
+          code: |
+            // label('Mary', 'Accounts')  gives  'Mary (Accounts)'
+            // label('Tyler')             gives  'Tyler (Gate)'
+            const label = (name, desk) => name;
+
+            console.log(label('Mary', 'Accounts'));
+            console.log(label('Tyler'));
+          tests:
+            - {t: "label('Mary', 'Accounts')", want: "Mary (Accounts)"}
+            - {t: "label('Tyler')", want: "Tyler (Gate)"}
+        - name: 3-scope.js
+          code: |
+            let code = 'red';
+
+            function change() {
+              let code = 'green';
+              return code;
+            }
+
+            change();
+            console.log(code);
+        - name: 4-booking.js
+          code: |
+            // an answer of the booking server
+            const booking = {
+              id: 7001,
+              customer: { name: 'Quay Wine', contact: { mail: 'orders@quaywine.example', phone: null } },
+              items: [
+                { sku: 'ROPE-10', pieces: 2, price: 14.5 },
+                { sku: 'COAT-M', pieces: 1, price: 62 },
+                { sku: 'LAMP-3', pieces: 6, price: 9.25 },
+              ],
+              'internal-note': 'pays late',
+              flags: ['fragile', 'dry', 'priority'],
+            };
+
+            console.log(booking.customer.name);
+        - name: 5-phone.js
+          id: phone
+          code: |
+            const a = { name: 'Quay Wine', contact: { phone: '0191 555' } };
+            const b = { name: 'Mill and Sons' };
+
+            // gives the phone number, or 'no phone' when there is none
+            function phoneOf(customer) {
+              return customer.contact.phone;
+            }
+
+            console.log(phoneOf(a));
+            console.log(phoneOf(b));
+          tests:
+            - {t: "phoneOf({ contact: { phone: '12' } })", want: "12"}
+            - {t: "phoneOf({ name: 'Mill and Sons' })", want: no phone}
+            - {t: "phoneOf({ contact: {} })", want: no phone}
+        - name: 6-heavy.js
+          id: heavy
+          code: |
+            const boxes = [
+              { id: 'A1', kg: 12 },
+              { id: 'B4', kg: 45 },
+              { id: 'C2', kg: 31 },
+              { id: 'D9', kg: 8 },
+            ];
+
+            // the ids of all boxes over 30 kg, as an array
+            const heavy = boxes;
+
+            console.log(heavy);
+          tests:
+            - {t: heavy, want: [B4, C2]}
+            - {swap: ["kg: 12", "kg: 99"], t: heavy, want: [A1, B4, C2]}
+        - name: 7-total.js
+          id: total
+          code: |
+            const items = [
+              { sku: 'ROPE-10', pieces: 2, price: 14.5 },
+              { sku: 'COAT-M', pieces: 1, price: 62 },
+              { sku: 'LAMP-3', pieces: 6, price: 9 },
+            ];
+
+            // the price of everything together
+            function total(list) {
+              return 0;
+            }
+
+            console.log(total(items));
+          tests:
+            - {t: total(items), want: 145}
+            - {t: "total([])", want: 0}
+            - {t: "total([{ pieces: 3, price: 5 }])", want: 15}
+        - name: 8-json.js
+          id: json
+          code: |
+            // this arrived over the network. It is a text, not an object
+            const text = '{"ship":"Grey Heron","crew":["Ann","Jason","Owen"],"berth":1}';
+
+            const crew = 0;      // how many people are on board?
+            const answer = '';   // the JSON text of { ship: 'Grey Heron', berth: 2 }
+
+            console.log(crew, answer);
+          tests:
+            - {t: crew, want: 3}
+            - {t: answer, want: '{"ship":"Grey Heron","berth":2}'}
+            - {swap: ['"Ann",', ""], t: crew, want: 2}
+        - name: 9-same.js
+          code: |
+            const mine = { role: 'guest', desk: 4 };
+            const yours = mine;
+            const copy = { ...mine };
+
+            yours.role = 'admin';
+            copy.desk = 9;
+
+            console.log(mine.role, mine.desk);
+        - name: 10-counter.js
+          code: |
+            function makeCounter(start) {
+              let n = start;
+              return () => {
+                n += 1;
+                return n;
+              };
+            }
+
+            const gate = makeCounter(100);
+            const crane = makeCounter(0);
+            gate();
+            crane();
+            gate();
+            // console.log(gate());
+        - name: 11-short.js
+          code: |
+            // as you find it in real scripts
+            const log = [
+              { u: 'mary', ok: true }, { u: 'root', ok: false }, { u: 'root', ok: false },
+              { u: 'lily', ok: true }, { u: 'admin', ok: false }, { u: 'root', ok: true },
+            ];
+            const r = log.filter((x) => !x.ok).reduce((a, { u }) => ({ ...a, [u]: (a[u] ?? 0) + 1 }), {});
+            // console.log(r);
+        - name: 12-access.js
+          id: access
+          code: |
+            const people = [
+              { name: 'Mary', role: 'clerk', active: true },
+              { name: 'Jason', role: 'lead', active: false },
+              { name: 'Paige', role: 'lead', active: true },
+            ];
+
+            // true only for a person who exists, is active, and is a lead
+            function mayOpen(name) {
+              const p = people.find((x) => x.name === name);
+              return p.role === 'lead';
+            }
+
+            console.log(mayOpen('Paige'), mayOpen('Mary'), mayOpen('Jason'));
+          tests:
+            - {t: "mayOpen('Paige')", want: true}
+            - {t: "mayOpen('Mary')", want: false}
+            - {t: "mayOpen('Jason')", want: false}
+            - {t: "!!mayOpen('Nobody')", want: false}
+checks:
+  - {id: tax, title: "`1-tax.js` prints `undefined`. The function calculates, but gives nothing back. Repair it", type: simulated_state, condition: "pad.tax"}
+  - {id: label, title: "`2-label.js`: write the function `label`. Without a desk, it takes `Gate`", type: simulated_state, condition: "pad.label"}
+  - {id: scope, title: "`3-scope.js`: what will it print? Decide first, then run it", type: answer_submitted, prompt: Word, accept: [red]}
+  - {id: sku, title: "`4-booking.js`: print the `sku` of the **last** item.", detail: "Change the last line until the console shows LAMP-3", type: simulated_state, condition: "pad.ran == 4-booking.js && pad.said ~ /^LAMP-3$/"}
+  - {id: note, title: "In the same file, the name `internal-note` contains a minus. Print its value", type: simulated_state, condition: "pad.ran == 4-booking.js && pad.said ~ /^pays late$/"}
+  - {id: phone, title: "`5-phone.js` crashes for a customer without contact. Make it answer `no phone`", type: simulated_state, condition: "pad.phone"}
+  - {id: heavy, title: "`6-heavy.js`: get the ids of all boxes over 30 kg, with `filter` and `map`", type: simulated_state, condition: "pad.heavy"}
+  - {id: total, title: "`7-total.js`: write `total`, the price of all pieces together", type: simulated_state, condition: "pad.total"}
+  - {id: json, title: "`8-json.js`: read a value out of JSON text, and make JSON text yourself", type: simulated_state, condition: "pad.json"}
+  - {id: same, title: "`9-same.js`: two names, one object. What will the program print?", type: answer_submitted, prompt: Output, accept: [admin 4], detail: "Two values with a space between them"}
+  - {id: counter, title: "`10-counter.js`: work out what `gate()` in the last line gives. Then take away the slashes and check", type: answer_submitted, prompt: Number, accept: ["103"]}
+  - {id: short, title: "`11-short.js` is one long line, as in real scripts. What does it say about `root`?", type: answer_submitted, prompt: Number, accept: ["2", two]}
+  - {id: access, title: "`12-access.js` lets Jason in, who has left, and crashes for a name that nobody has. Repair `mayOpen`", type: simulated_state, condition: "pad.access"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A function has no `return`. What does a call of it give?", options: ["Its last calculation", "undefined", "null", "An error"], correct: 1, explanation: "Only `return` gives a value back. The short arrow form without curly brackets returns by itself."}
+  - {id: q2, prompt: "`const f = (x) => { x * 2 }`. What does `f(4)` give?", options: ["8", "`'44'`", "undefined", "A syntax error"], correct: 2, explanation: "With curly brackets, an arrow function needs `return`. Without them, `(x) => x * 2`, the value is returned."}
+  - {id: q3, prompt: "`a.b.c` fails with: Cannot read properties of undefined (reading 'c'). What was undefined?", options: ["a", "a.b", "c", "The whole script"], correct: 1, explanation: "The program had `a.b`, got undefined, and then asked it for `c`. Read the message from the back: reading 'c' of something that is not there."}
+  - {id: q4, prompt: "What does `list.filter((x) => x.kg > 30)` give?", options: ["The first element over 30", "true or false", "The number of elements that are heavier", "A new array with every element that fits"], correct: 3, explanation: "find gives the first one, some gives true or false. filter gives a new array and leaves the old one as it is."}
+  - {id: q5, prompt: "`const b = a;` where a is an object. You change `b.role`. What happens to `a.role`?", options: ["It changes too, because both names mean one object", "It stays, because b is a copy", "It becomes undefined", "The program stops, because a const cannot be changed"], correct: 0, explanation: "Assigning an object copies the pointer to it, not the content. `{ ...a }` makes a copy, but only one level deep. const only protects the name, not the inside."}

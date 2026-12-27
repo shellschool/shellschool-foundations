@@ -1,0 +1,133 @@
+schema_version: 1
+id: 08-promises-and-fetch
+title: Promises, fetch and modules
+summary: A page asks the server for data while you look at it, and the answer comes later. You learn how programs wait, talk to an API from the console, and see how a modern page is put together from many small files.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [javascript, promises, async, await, fetch, api, json, modules, import]
+objectives: [Predict the order in which asynchronous code runs, Ask an API with fetch and read the answer, Send JSON with POST, Follow import and export through the files of a page]
+standards: {owasp: ["API3:2023"], cwe: [CWE-755]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, page]
+  apps: [tide, pad, editor, terminal, files, guide]
+  open: [tide, pad]
+  banner: false
+  notify: {title: "From Paige: book it by hand", body: "The page for the berths only shows what is free. The button for booking comes next month. The API behind it is finished, though. Can you book berth 3 for the Mary Celestine without a button?", icon: tide}
+  web:
+    sites:
+      - berths
+      - use: mine
+        files:
+          index.html: |
+            <!DOCTYPE html>
+            <html lang="en">
+            <head>
+              <meta charset="utf-8">
+              <title>Tides</title>
+              <link rel="stylesheet" href="/style.css">
+            </head>
+            <body>
+              <main>
+                <h1>Tides today</h1>
+                <p id="high">Loading</p>
+              </main>
+              <script type="module" src="tides.js"></script>
+            </body>
+            </html>
+          tides.json: |
+            { "place": "Quayside", "high": "11:52", "low": "18:07" }
+          tides.js: |
+            const high = document.querySelector('#high');
+
+            // ask for tides.json, and write the time of high water into the page
+
+    start: https://berths.harbourline.lab/
+  page:
+    probes:
+      - {name: high, url: "^https://dev\\.", expr: "/11:52/.test(document.querySelector('#high').textContent)"}
+    pad:
+      files:
+        - name: 1-order.js
+          code: |
+            console.log('A');
+
+            setTimeout(() => {
+              console.log('B');
+            }, 0);
+
+            console.log('C');
+        - name: 2-wait.js
+          id: wait
+          code: |
+            // stands for a server that needs a moment
+            const ask = () => new Promise((resolve) => {
+              setTimeout(() => resolve({ ship: 'Grey Heron', berth: 2 }), 100);
+            });
+
+            async function show() {
+              const answer = ask();
+              console.log('The ship is', answer.ship);
+            }
+
+            show();
+          tests:
+            - {out: The ship is Grey Heron, later: true}
+            - {swap: ["'Grey Heron'", "'Oak Lady'"], out: The ship is Oak Lady, later: true}
+        - name: 3-catch.js
+          id: catch
+          code: |
+            const ask = async () => {
+              throw new Error('The line is dead');
+            };
+
+            // must give the data, or the text 'No answer' when something goes wrong
+            async function load() {
+              const data = await ask();
+              return data;
+            }
+
+            load().then((x) => console.log('Result:', x));
+          tests:
+            - {out: "Result: No answer", later: true}
+            - {swap: ["throw new Error('The line is dead')", "return 'High tide 11:52'"], out: "Result: High tide 11:52", later: true}
+        - name: 4-together.js
+          id: together
+          code: |
+            const ask = (what, ms) => new Promise((ok) => setTimeout(() => ok(what), ms));
+
+            // each answer takes 300 ms. One after the other makes 900 ms.
+            // Ask all three at the same time: Promise.all([...])
+            async function all() {
+              const t = Date.now();
+              const a = await ask('berths', 300);
+              const b = await ask('tides', 300);
+              const c = await ask('ships', 300);
+              console.log(a, b, c, Date.now() - t < 600 ? 'fast' : 'slow');
+            }
+
+            all();
+          tests:
+            - {out: berths tides ships fast, later: true}
+checks:
+  - {id: order, title: "Script Pad, `1-order.js`: the timer waits 0 milliseconds. In which order do the letters appear?", detail: "Three letters without spaces", type: answer_submitted, prompt: Order, accept: [ACB, "A C B", "A, C, B"]}
+  - {id: wait, title: "`2-wait.js` prints `undefined`, because it does not wait for the answer. One word is missing", type: simulated_state, condition: "pad.wait"}
+  - {id: "catch", title: "`3-catch.js`: when the server does not answer, `load` must give the text `No answer`", type: simulated_state, condition: "pad.catch"}
+  - {id: together, title: "`4-together.js` is slow, because it asks one after the other. Ask all three at once", type: simulated_state, condition: "pad.together"}
+  - {id: fetch, title: "In the console of `https://berths.harbourline.lab/`: `const r = await fetch('/api/berths')`, then `(await r.json()).length`. How many berths does the server know?", type: answer_submitted, prompt: Number, accept: ["5", five], verify: "curl -s https://berths.harbourline.lab/api/berths | grep -c '\"id\"'"}
+  - {id: hidden, title: "The page shows only the free ones. Which ship lies at berth 4, according to the answer of the server?", type: answer_submitted, prompt: Ship, accept: [Northern Lark], verify: "curl -s https://berths.harbourline.lab/api/berths/4 | grep ship | cut -d'\"' -f4"}
+  - {id: miss, title: "Ask for `/api/berths/99` with `fetch`. There is no such berth. What is the value of `ok` in the answer?", detail: "Look also at `status`. Did fetch complain?", type: answer_submitted, prompt: Value, accept: ["false"]}
+  - {id: book, title: "Book berth **3** for the **Mary Celestine**: send JSON with `POST` to `/api/bookings`", detail: "The API wants `berth` and `ship`", type: simulated_state, condition: "store(berths, bookings ~ Mary Celestine)"}
+  - {id: files, title: "The page loads its script as a **module**. How many `.js` files does it get in total? Panel Network or Sources", type: answer_submitted, prompt: Number, accept: ["3", three]}
+  - {id: private, title: "Type `perNight(60)` into the console. The page uses this function, but the console says: Uncaught ...?", detail: "The kind of the error, one word", type: answer_submitted, prompt: Error, accept: [ReferenceError, "/^(uncaught )?referenceerror\\b/"]}
+  - {id: import, title: "Get it anyway: `const m = await import('/js/rates.js')`. What does a berth of **100** metres cost for one night?", type: answer_submitted, prompt: Pounds, accept: ["190"]}
+  - {id: write, title: "Your page: in `~/site/tides.js`, fetch `tides.json` and write the time of high water into `#high`", detail: "`https://dev.harbourline.lab/`", type: simulated_state, condition: "probe.high == true && sentLike(/^browser\\S* GET https:\\/\\/dev\\.harbourline\\.lab\\/tides\\.json 200/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `fetch('/api/berths')` give you at once, without `await`?", options: ["The data of the berths", "The status of the answer", "A promise", "Nothing, until the page is reloaded"], correct: 2, explanation: "A promise is an object that stands for a result that comes later. await waits for it and gives the result."}
+  - {id: q2, prompt: "The server answers with status 500. What does `await fetch(...)` do?", options: ["It throws an error with the text of the server", "It gives an answer with ok false", "It tries again three times", "It gives null"], correct: 1, explanation: "fetch only fails when there is no answer at all. A 404 or 500 is an answer. A program must look at ok or status itself."}
+  - {id: q3, prompt: "Where can you use `await`?", options: ["In async functions, in modules and in the console", "Only behind fetch", "Everywhere, in every script since the year 2017", "Only inside of a loop"], correct: 0, explanation: "An ordinary function cannot wait. The word async in front of it changes that. In a module it also works at the top level."}
+  - {id: q4, prompt: "A script is loaded with `type=\"module\"`. What is different?", options: ["It runs before the rest of the page has been read by the browser", "It may not use fetch", "Only administrators can read it", "Its names stay inside, and it can import other files"], correct: 3, explanation: "Modules have a scope of their own and run after the HTML has been read. Everybody can still download and read them."}
+  - {id: q5, prompt: "The page only shows free berths, but the API sends all of them with the names of the ships. What does that mean?", options: ["Nothing, because the page hides the others", "Every visitor can read the names", "Only visitors with an account can read them", "The browser deletes the names after filtering"], correct: 1, explanation: "Filtering in the page happens after the data has arrived. What a visitor must not see, the server must not send."}

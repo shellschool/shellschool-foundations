@@ -1,0 +1,44 @@
+schema_version: 1
+id: 11-checks-in-the-page
+title: Checks in the page protect nothing
+summary: The order desk checks everything, and all of it in your browser. You find the rules, walk around each of them in a different way, delete all orders as a member of the crew, and then write the rules where they belong. On the server.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [client-side-validation, javascript, authorization, business-logic, server, devtools]
+objectives: [Find checks in the code of a page, Go around them with the console the debugger and curl, Tell which values a server may believe, Write the same rules on the server and test them]
+standards: {owasp: ["A01:2025", "A06:2025", WSTG-BUSL-01], cwe: [CWE-602, CWE-807, CWE-20]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, page]
+  apps: [tide, terminal, editor, files, guide]
+  open: [tide]
+  banner: false
+  notify: {title: "From Martin: it is all checked", body: "The order desk for the crews is ready. Nobody can order more than 10 pieces, the voucher is hidden, and the button for the shift leaders is invisible for everybody else. Do you want to have a look? The files are in ~/orders on your computer. The server reads its rules from ~/orders/server/rules.js.", icon: tide}
+  web:
+    sites: [orders]
+    start: https://orders.harbourline.lab/
+  page:
+    probes:
+      - {name: lead, url: "^https://orders", expr: "(() => { const l = document.getElementById('lead'); return !!l && !l.hidden; })()"}
+checks:
+  - {id: try, title: "Order **50** ropes in the page. It refuses. Did the browser send a request to `/api/orders`? Look at Network", detail: "yes or no", type: answer_submitted, prompt: Answer, accept: ["no"]}
+  - {id: line, title: "So the refusal comes from the page itself. In which line of `order.js` is the number of pieces compared with 10?", type: answer_submitted, prompt: Line, accept: ["15", "order.js:15"], verify: "curl -s https://orders.harbourline.lab/js/order.js | grep -n 'pieces > 10' | cut -d: -f1"}
+  - {id: fifty, title: "Order 50 ropes anyway. Send the request yourself, with the console or with `curl`", detail: "`POST /api/orders` with JSON: `item`, `pieces`, `total`", type: simulated_state, condition: "rawLike(/^POST \\/api\\/orders [\\s\\S]*\"pieces\": ?50\\b[\\s\\S]*HTTP\\/\\S+ 201/)"}
+  - {id: voucher, title: "The voucher is written backwards, so that nobody finds it. What is it?", type: answer_submitted, prompt: Code, accept: [FRIENDS20], verify: "curl -s https://orders.harbourline.lab/js/order.js | grep -o \"'[0-9A-Z]*'\" | tr -d \"'\" | head -1 | rev"}
+  - {id: pound, title: "Who calculates the price? Order one **coat**, and pay **1** pound for it", type: simulated_state, condition: "rawLike(/^POST \\/api\\/orders [\\s\\S]*\"coat\"[\\s\\S]*HTTP\\/\\S+ 201[\\s\\S]*\"pay\": \"1\\.00\"/)"}
+  - {id: lead, title: "The page has a part for shift leaders. Make it appear", type: simulated_state, condition: "probe.lead == true"}
+  - {id: clear, title: "Now delete all orders, although you are only crew. The server must say yes", type: simulated_state, condition: "store(orders, cleared >= 1)"}
+  - {id: believe, title: "Which value in the request did the server believe, so that it let you do that?", detail: "The name of the field", type: answer_submitted, prompt: Field, accept: [role, "role: lead", "role=lead"], verify: "curl -s https://orders.harbourline.lab/js/order.js | grep clear -A3 | grep -o '{ role' | cut -c3-"}
+  - {id: pieces, title: "Now the server. In `~/orders/server/rules.js`, let `check` refuse everything that is not a whole number from 1 to 10", detail: "The command `rules-test` tells you how far you are", type: simulated_state, condition: "rules(pieces)"}
+  - {id: total, title: "Let `total` calculate the price from `PRICES`, with 20 percent off for the right voucher. It must not look at `order.total`", type: simulated_state, condition: "rules(total)"}
+  - {id: may, title: "Repair `mayClear`. The server knows who is signed in: `who`", type: simulated_state, condition: "rules(clear)"}
+  - {id: proof, title: "The proof: attack once more. An order of 50 pieces must give **422**, and deleting all orders **403**", type: simulated_state, condition: "rules(all) && sinceLike(may, /POST \\S*\\/api\\/orders 422/) && sinceLike(may, /POST \\S*\\/api\\/orders\\/clear 403/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What are checks in the page good for?", options: ["They save the server from doing the same check again", "They tell an honest visitor quickly what is wrong", "They stop attackers who have no account", "They are needed for the encryption"], correct: 1, explanation: "They are a help. The visitor gets an answer without waiting. The server repeats every one of them, because it cannot know who has sent the request, and how."}
+  - {id: q2, prompt: "Which of these values may a server believe?", options: ["The price in a hidden field of the form", "The role in the body of the request", "The user that belongs to its own session", "The User-Agent header"], correct: 2, explanation: "The session lies on the server. The visitor has only its number. Everything else in a request was written by somebody else."}
+  - {id: q3, prompt: "A page hides the button for administrators. What is still needed?", options: ["The server checks the right for each request behind it", "The button must also be removed from the style sheet", "The script must be minified", "The address must be long and hard to guess"], correct: 0, explanation: "The request can be sent without the button. This check on the server is called authorisation, and its absence is number one of the OWASP Top 10."}
+  - {id: q4, prompt: "`if (pieces > 10) refuse`. Which value slips through?", options: ["11", "10.5", "100", "-3"], correct: 3, explanation: "Negative numbers are smaller than 10. Say what is allowed, not what is forbidden: a whole number from 1 to 10. Everything else is refused."}
+  - {id: q5, prompt: "The voucher code is stored in the page in an encrypted form, and the page can check it. Is it safe?", options: ["Yes, if the key is long enough", "Yes, as long as the script is minified", "No, because the page holds all that it needs to check it", "No, because encryption is forbidden in scripts"], correct: 2, explanation: "Whatever the page can do, the visitor can do as well: read the code, stop it at the right line, or let it check all possible codes. The server has to check it."}

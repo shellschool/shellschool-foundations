@@ -1,0 +1,58 @@
+schema_version: 1
+id: 14-the-wrong-account
+title: "Case file: the wrong account"
+summary: Passengers have paid for the ferry, and the ferry has no money. The page on the server is right, and still everybody sees a wrong account number. Follow it through the page, the data and the logs, find the hole, close it in three places and write the report.
+track: core
+difficulty: advanced
+estimated_minutes: 75
+tags: [case-file, devtools, dom, xss, source-maps, authorization, csp, incident-report]
+objectives: [Compare what the server sends with what the visitor sees, Trace a change in the page back to its origin, Repair the cause on the server and in the page, Write a short and exact report]
+standards: {owasp: ["A05:2025", "A01:2025", WSTG-INPV-02], cwe: [CWE-79, CWE-602, CWE-862]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, page]
+  apps: [tide, terminal, report, editor, files, guide]
+  open: [tide]
+  banner: false
+  notify: {title: "Ticket 2611: money for the ferry", body: "From Mary, accounts: 31 passengers say that they have paid since last night. Nothing has arrived. Lily has looked at index.html three times, and the account number in it is right. You have a copy of the whole site in ~/ferry, with the folder server. Find out what happens, please, and stop it.", icon: report}
+  web:
+    sites: [ferry]
+    start: https://ferry.harbourline.lab/
+  page:
+    probes:
+      - {name: right, url: "^https://ferry\\.harbourline\\.lab/(\\?.*)?$", expr: "document.querySelector('#account').textContent === 'HARB-0042-7719' && document.querySelectorAll('#notices p').length >= 2"}
+report:
+  title: Incident report, ticket 2611
+  intro: Short and exact. Everything is in the page, in its data and in ~/ferry/server.
+  fields:
+    - {label: Account number of the thief, placeholder: "HARB-...", accept: [HARB-0091-3306], wrong: "The number that passengers saw, not the one in index.html."}
+    - {label: How did it get into the page?, options: ["Somebody changed index.html on the server", "A notice contained HTML with a program", "A script of another company was changed", "The connection was not encrypted"], accept: ["A notice contained HTML with a program"], wrong: "The file on the server is right. What does the page load afterwards?"}
+    - {label: When was it planted?, help: "Hours and minutes, on 17 November.", placeholder: "00:00", accept: ["23:41", "23:41:07"], wrong: "The field at of the notice, or the log."}
+    - {label: From which address?, placeholder: "...", accept: [203.0.113.77], wrong: "See ~/ferry/server/notices.log."}
+    - {label: Was it Tyler?, options: ["Yes, his name stands in the notice", "The name was typed by the sender. It proves nothing", "Yes, only the crew knows the page"], accept: ["The name was typed by the sender. It proves nothing"], wrong: "Look at the column session in the log."}
+    - {label: First cause, options: ["The server believed the role in the request", "The password of the crew was too short", "The page had no lock symbol", "The notices were too long"], accept: ["The server believed the role in the request"], wrong: "Why could a stranger write a notice?"}
+    - {label: Second cause, options: ["The browser was too old", "The source map was too large", "The page put the text of the notice into the page as HTML", "The price was calculated in the page"], accept: ["The page put the text of the notice into the page as HTML"], wrong: "Why did a text become a program?"}
+    - {label: What must happen next?, options: ["Delete the logs, they contain addresses", "Inform the bank and the 31 passengers, keep the logs as evidence", "Ask Tyler to choose another name", "Nothing, the hole is closed"], accept: ["Inform the bank and the 31 passengers, keep the logs as evidence"], wrong: "The people who have paid do not know it yet."}
+  success: Ticket closed. You have shown how a number changed on its way from the server to the eye, and you have closed every door that it went through. The bank could stop 27 of the 31 payments.
+checks:
+  - {id: seen, title: "Open the ticket page. Which **account number** does a passenger see?", type: answer_submitted, prompt: Account, accept: [HARB-0091-3306], verify: "grep -o \"atob('[^']*\" ~/ferry/server/notices.json | cut -d\"'\" -f2 | base64 -d"}
+  - {id: sent, title: "And which number does the **server** send?", detail: "View page source, or `curl`", type: answer_submitted, prompt: Account, accept: [HARB-0042-7719], verify: "curl -s https://ferry.harbourline.lab/ | grep -o 'HARB-[0-9-]*'"}
+  - {id: trace, title: "Something in the browser changes it. The **Console** shows one failed request. For which picture?", type: answer_submitted, prompt: Path, accept: [/img/lift.png, lift.png, "https://ferry.harbourline.lab/img/lift.png"], verify: "grep -o '/img/lift.png' ~/ferry/server/notices.json"}
+  - {id: notice, title: "The page asks `/api/notices` for data. Which **id** has the notice that brings this picture with it?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "curl -s https://ferry.harbourline.lab/api/notices | grep -B4 lift.png | grep -o '\"id\": [0-9]*' | tail -1 | grep -o '[0-9]*'"}
+  - {id: file, title: "A picture in a text should be harmless. Which **original file** puts the text into the page as HTML?", detail: "The source map helps", type: answer_submitted, prompt: File, accept: [banner.js, src/banner.js, "https://ferry.harbourline.lab/src/banner.js"], verify: "curl -s https://ferry.harbourline.lab/js/ferry.min.js.map | grep -o 'src/banner\\.js' | head -1 | cut -d/ -f2"}
+  - {id: form, title: "How did a stranger find the form for notices? The original files mention its path in a comment. Which path?", type: answer_submitted, prompt: Path, accept: [/crew/notice.html, "https://ferry.harbourline.lab/crew/notice.html"], verify: "curl -s https://ferry.harbourline.lab/js/ferry.min.js.map | grep -o '/crew/[a-z.]*'"}
+  - {id: test, title: "Do what he did, but harmless: publish a notice with the word **test**. You are not signed in", type: simulated_state, condition: "store(ferry, posts ~ est)"}
+  - {id: log, title: "`~/ferry/server/notices.log` remembers. From which **address** came notice 3, without a session?", type: answer_submitted, prompt: IP address, accept: [203.0.113.77], verify: "grep 'id=3 ' ~/ferry/server/notices.log | awk '{print $3}'"}
+  - {id: rule, title: "Close the first hole: repair `mayWrite` in `~/ferry/server/rules.js`. Then try to publish once more. It must give **403**", detail: "`rules-test` checks the function", type: simulated_state, condition: "rules(notice) && sinceLike(test, /POST \\S*\\/api\\/notices 403/)"}
+  - {id: text, title: "Close the second hole: in `~/ferry/public/js/ferry.min.js`, notices must become text. Reload: the right account number is back", type: simulated_state, condition: "probe.right == true && !has(/home/learner/ferry/public/js/ferry.min.js, /innerHTML/)"}
+  - {id: clean, title: "Take the bad notice out of `~/ferry/server/notices.json`. The others must stay, and the page must still show them", type: simulated_state, condition: "!has(/home/learner/ferry/server/notices.json, /onerror/) && has(/home/learner/ferry/server/notices.json, /Bicycles/) && has(/home/learner/ferry/server/notices.json, /Fog/) && sinceLike(text, /^browser\\S* GET \\S*\\/api\\/notices 200/)"}
+  - {id: csp, title: "Add the belt: a `Content-Security-Policy` with `default-src 'self'` in `~/ferry/server/headers.txt`", type: simulated_state, condition: "rawLike(/=>\\n[\\s\\S]*\\ncontent-security-policy: ?(?![^\\n]*unsafe-inline)[^\\n]*(default|script)-src 'self'/i)"}
+  - {id: rep, title: "Fill in the **Incident Report**", type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "The source is right, and the page is wrong. What do you conclude?", options: ["The visitor has an old copy in the cache", "Something in the browser changes the page after it has arrived", "The server sends every visitor another page", "DNS leads to a wrong server"], correct: 1, explanation: "View source shows what came, Elements shows what is. If the two differ, a script is at work, or an extension of the browser."}
+  - {id: q2, prompt: "Which single repair would have stopped this attack, even with the open form?", options: ["A longer address for the form", "`textContent` for the notices", "Minifying the script once more", "A lock symbol next to the account"], correct: 1, explanation: "Then the passengers would have read a strange text, and nothing more. The open form would still be a hole, so both are repaired."}
+  - {id: q3, prompt: "Why did you repair the page before you deleted the bad notice?", options: ["Because the file with the notices was locked by the server", "Because deleted notices come back after a reload of the page", "The next notice would do the same", "Because the log is deleted together with the notice"], correct: 2, explanation: "Deleting removes one symptom. As long as the cause is there, the thief needs one minute for a new one."}
+  - {id: q4, prompt: "The form was on a page without a link. What was that worth?", options: ["Enough, because search engines did not find it", "Much, because nobody can guess a path in a folder", "It would have been enough together with https", "Nothing, the server must ask who is there"], correct: 3, explanation: "Addresses appear in scripts, maps, logs and histories. Hiding is not a check."}
+  - {id: q5, prompt: "What do you keep, although it is embarrassing for the company?", options: ["The log and a copy of the bad notice", "Only the new version of the page", "Nothing, to protect the passengers", "Only the names of the passengers who have paid"], correct: 0, explanation: "They show what happened, when and from where. The bank, the insurance and perhaps the police will ask for them."}

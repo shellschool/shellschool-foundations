@@ -1,0 +1,3 @@
+import vm from 'node:vm'; import { WORKER } from '../../../src/kits/page/pad-core.js';
+// for the tests in node: the same worker function in a context of its own
+export async function runInNode(code, tests = []) { const out = [], res = []; let end; const fin = new Promise((r) => { end = r; }); const self = vm.createContext({ setTimeout, clearTimeout, setInterval, clearInterval, structuredClone, URL, URLSearchParams, encodeURIComponent, decodeURIComponent }); self.self = self; self.postMessage = (m) => { if (m.k === 'log') out.push([m.kind, m.text]); if (m.k === 'test') res[m.i] = m; if (m.k === 'end') end(); }; vm.runInContext(`(${WORKER.toString()})(self)`, self); self.onmessage({ data: { code, tests, token: 't' } }); await fin; return { out, res }; }

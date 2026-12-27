@@ -53,7 +53,7 @@ The panel **Network** lists every request:
 | Method | What the browser wants: GET means "give me" |
 | Status | The answer of the server as a number. 200 is good, 404 means not found |
 | Type | What the browser needs it for |
-| Started by | Which file, or who, caused this request |
+| Initiator | Which file, or who, caused this request |
 | Size | Bytes that came over the network. `(cache)` means that nothing was sent |
 | Time | From the start to the last byte |
 | Waterfall | The same time as a bar, next to the other requests |
