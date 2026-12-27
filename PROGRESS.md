@@ -2,18 +2,22 @@
 
 Removed before publishing. Update with every commit. Never add `docs/` (the build rewrites it): commit with explicit paths.
 
-## Plan
-Kit `src/kits/git`: `bytes.js` (UTF-8, SHA-1, zlib), `diff.js` (xdiff port, merge3, renames), `repo.js` (objects, index, refs, reflog, config, ignore, revisions, packs), `work.js` (status, checkout, commit, tree merge), `cmd-*.js` (the command line), `net.js` (clone, fetch, push), `hub.js` (Boatyard, the code hosting server), `hubui.js` (its website), `by.js` (its command line tool), `graph.js` (window with the live commit graph), `auth.js` (authenticator window), `seed.js` (builds repositories from lab.yaml).
-Invented product: **Boatyard** (`boatyard.example`), workflows in `.boatyard/workflows`, command line tool `by` (not Slipway: module 07 uses it; not Quayside: module 14 has a shop with that name).
+## State (27 December)
+- All 15 labs are written (181 tasks, 45 rabbit holes and one for the module, 75 quiz questions). Every lab passes `node tests/mods/headless.mjs 26-git/NN`.
+- Own tests: `node tests/mods/26-git.test.mjs [lines] [seed]`: known answers, zlib, SHA-1, diff and merge against the real git, YAML against js-yaml, Markdown, random git command lines in all labs.
+- Quiz: the right option is the longest one in 20% of the questions.
+- Browser: see the end of this file.
 
-Rule of the owner (26 December): like the original. Git output, hints and errors exactly as the real 2.43. Boatyard is organised like the common code hosting sites (tabs Code, Issues, Pull requests, Actions, Security, Settings; the same steps for a review, a branch rule, a token). Own: logos, icons, colours, long texts. The lessons say what the simulation leaves out.
+## Kit `src/kits/git`
+`bytes.js` (UTF-8, SHA-1, zlib), `diff.js` (diff, merge3, renames), `repo.js` (objects, index, refs, reflog, config, packs), `work.js`, `show.js`, `cmd.js`, `flow.js` (branch, merge, stash, rebase), `seq.js`, `tags.js`, `hist.js`, `plumb.js`, `sign.js`, `net.js` (clone, fetch, push, SSH, tokens), `seed.js` (makes the repositories of a lab), `hub.js` (Boatyard server), `ci.js` and `yaml.js` (workflows), `site.js`, `sitelib.js`, `sitecss.js`, `pages-*.js` (browser window), `graph.js` (Repo Graph), `atoms.js` (conditions), `gantry.js` (invented cloud), `man.js`, `icons.js`, `index.js` (options are described at its top).
 
-## Labs planned (15)
-01 first commits, 02 history, 03 undo, 04 branches, 05 merging, 06 remotes, 07 pull requests, 08 rewriting, 09 detective, 10 inside .git, 11 releases and signing, 12 hooks and workflows, 13 secrets, 14 securing a repository, 15 case file
+## Decisions
+- Git behaves as 2.43. Hashes are real. Seeds use a fixed clock, so hashes are always the same. If the seed of lab 03, 10, 11 or 14 changes, the hashes in lab.yaml and guide.md must be calculated again.
+- Boatyard (`boatyard.example`) is invented and organised like the common hosting sites. The lessons name the parts on the well-known sites.
+- Signatures are simulated: the format is right, the mathematics is not.
 
-## Done
-- bytes.js, diff.js: equal to the real git in 1700 random cases (diff, merge, diff3, zdiff3)
-- repo.js, work.js, show.js, cmd.js written, NOT yet compared with the real git
+## Known differences from the real git
+Progress lines, relative dates, long usage texts, sizes of packs, `log -L` through a rename, `git describe` for a file.
 
-## Next
-flow.js (branch, merge, stash, rebase, tag, worktree), then hist.js, plumb.js, net.js, then a scenario comparison with the real git in /tmp/m26
+## Changes outside the module (own commits with `core:`)
+`src/core/shell.js` (errors and exit codes of `$(...)`, `set -e` inside it) and `tests/mods/headless.mjs`.

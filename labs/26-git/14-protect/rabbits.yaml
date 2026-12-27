@@ -7,7 +7,7 @@
   link: ["The analysis of StepSecurity", "https://www.stepsecurity.io/blog/harden-runner-detection-tj-actions-changed-files-action-is-compromised"]
 - id: git-leftpadtwo
   title: "The dependency with the kindest maintainer"
-  story: "In 2018, a tired author gave a small package to a stranger who offered to help. The stranger was friendly, repaired things, and then added code that stole Bitcoin from one certain wallet program. Two million downloads per week carried it. It was found because of a warning that nobody understood."
+  story: "In 2018, a tired author gave a small package to a stranger who offered to help. The stranger was friendly, repaired things, and then added code that stole Bitcoin from one certain wallet program. Millions of downloads carried it. It was found because of a warning that nobody understood."
   clue: "Ask who wrote how much in this repository, sorted by number."
   when: "typed(/^git shortlog/)"
   try: ["git shortlog -sn"]
