@@ -41,8 +41,13 @@ If nothing comes back at all, there are no duplicates. Then only the clock helps
 
 If the second attempt fails as well, TCP waits twice as long, then four times as long:
 
-| Attempt | after 0.2 s | 0.4 s | 0.8 s | 1.6 s | 3.2 s | 6.4 s |
-|---|---|---|---|---|---|---|
+| Repetition | Waits for |
+|---|---|
+| 1st | 0.2 seconds |
+| 2nd | 0.4 seconds |
+| 3rd | 0.8 seconds |
+| 4th | 1.6 seconds |
+| 5th | 3.2 seconds |
 
 This is called **exponential backoff**. If a network is overloaded, computers that shout louder and louder make it worse. Computers that wait longer and longer give it a chance. After a normal Linux connection has tried for about 15 minutes, it gives up, and the program reports `Connection timed out`.
 
