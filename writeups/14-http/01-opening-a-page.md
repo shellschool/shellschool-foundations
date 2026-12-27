@@ -106,7 +106,7 @@ What you see is not always what the server sent. `View page source` shows the or
 
 The time of the high tide is not in the HTML, so it came later, with another request. A script sent it. In the list, such a request has the type **fetch**, because `fetch` is the name of the command in the script.
 
-- Go back to the tab of the shop. Choose the filter `Fetch` in the panel Network.
+- Go back to the tab of the shop. Choose the filter `Fetch/XHR` in the panel Network.
 - Click the only line, and read its address. You can also find it in the file `app.js`.
 
 **Answer:** `/api/today`

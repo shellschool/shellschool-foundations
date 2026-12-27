@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 20 modules, 284 labs, 3558 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 21 modules, 298 labs, 3735 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 14 | Module 15 | Module 17 | Module 18 | Module 19 | Module 20 | Module 23 | Module 25 | Module 26 | Module 27 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 19 | 18 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 13 | 13 | 14 | 14 | 14 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 93 | 92 | 90 | 90 | 91 | 92 | 91 | 92 | 91 | 92 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 23 | Module 25 | Module 26 | Module 27 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 91 | 92 | 91 | 92 | |
 
 ## 1. How computers work
 
@@ -244,6 +244,25 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 12. The same-origin policy | Say what an origin is and compare two addresses. Say what a page may send and embed and what it may not read. Tell origin and site apart. Explain why curl does not care about the rule | RFC 6454, CWE-346, A01:2025 |
 | 13. CORS: doors in the wall | Read a CORS error and find the missing header. Tell a simple request from one with a preflight. Allow single origins with and without cookies. Recognise the dangerous settings | CWE-942, CWE-346, A02:2025, A01:2025 |
 | 14. Case file: the borrowed session | Follow a stolen session through a log. Find out how the session got outside. Stop the misuse and repair the settings. Write a short report | T1539, T1550.004, SP 800-61r3, SP 800-92, CWE-613, CWE-1275, A07:2025 |
+
+## 16. HTML, JavaScript and DevTools
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. What a page is made of | Read the skeleton of an HTML page. Tell elements attributes and text apart. Find comments and files that a page loads. Write a small page with a link a picture a style and a script | WSTG-INFO-05, CWE-615 |
+| 2. Forms and hidden fields | Say which fields of a form are sent and which are not. Choose between GET and POST. Find and change hidden and disabled fields. Build a form with labels and a hidden field | WSTG-BUSL-02, CWE-472, CWE-598 |
+| 3. The DOM, the living page | Explain why the source and the page differ. Find elements with querySelector and selectors. Read and change text and attributes from the console. Build elements with a script | CWE-476 |
+| 4. CSS as far as you need it | Read and write selectors. Say which rule wins and why. Find everything that a style sheet hides. Tell a hidden control from a protected one | WSTG-CLNT-09, CWE-602, CWE-1021 |
+| 5. JavaScript 1: values and decisions | Tell the types of values apart. Predict what plus and the two kinds of equals do. Read conditions and loops. Use an error message to find a mistake | CWE-697, CWE-481, CWE-835 |
+| 6. JavaScript 2: functions, objects, arrays | Write and call a function with parameters. Reach any value in nested objects and arrays. Read chains of filter map and reduce. Turn JSON into objects and back | CWE-476, CWE-1321 |
+| 7. Events: how a page listens | Find the listeners of an element and their code. Explain bubbling and preventDefault. Notice when a page sends what you type. Write listeners for click input and submit | CWE-359 |
+| 8. Promises, fetch and modules | Predict the order in which asynchronous code runs. Ask an API with fetch and read the answer. Send JSON with POST. Follow import and export through the files of a page | API3:2023, CWE-755 |
+| 9. The debugger | Set breakpoints and step through a program. Read scope and call stack. Use conditional breakpoints logpoints and pauses on errors events and requests. Find and repair a mistake with these tools | CWE-682, CWE-476 |
+| 10. Reading a strange page | Make a minified script readable. Use a source map to read the original files. Find addresses and keys in the code of a page. Close a leak by changing the key first | WSTG-INFO-05, WSTG-CONF-04, A02:2025, CWE-540, CWE-615, CWE-798 |
+| 11. Checks in the page protect nothing | Find checks in the code of a page. Go around them with the console the debugger and curl. Tell which values a server may believe. Write the same rules on the server and test them | A01:2025, A06:2025, WSTG-BUSL-01, CWE-602, CWE-807, CWE-20 |
+| 12. When input becomes HTML | Explain how text turns into elements and scripts. Tell stored and reflected and DOM-based cases apart. Repair a page with textContent and encoding. Add a Content Security Policy as the second line | A05:2025, WSTG-INPV-01, WSTG-INPV-02, WSTG-CLNT-01, CWE-79, CWE-116, CWE-80 |
+| 13. Scripts of other companies | List the scripts and hosts that a page trusts. Notice data that goes to a stranger. Pin a version and secure it with subresource integrity. Limit scripts and connections with a policy | A03:2025, A08:2025, WSTG-CONF-12, CWE-353, CWE-829 |
+| 14. Case file: the wrong account | Compare what the server sends with what the visitor sees. Trace a change in the page back to its origin. Repair the cause on the server and in the page. Write a short and exact report | A05:2025, A01:2025, WSTG-INPV-02, CWE-79, CWE-602, CWE-862 |
 
 ## 17. Web architecture
 

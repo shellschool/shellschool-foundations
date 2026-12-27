@@ -206,6 +206,23 @@ The complete solution of every lab: each task, why it works, the commands and th
 13. [CORS: doors in the wall](./15-cookies/13-cors.md)
 14. [Case file: the borrowed session](./15-cookies/14-the-borrowed-session.md)
 
+## 16. HTML, JavaScript and DevTools
+
+1. [What a page is made of](./16-html-js/01-what-a-page-is-made-of.md)
+2. [Forms and hidden fields](./16-html-js/02-forms.md)
+3. [The DOM, the living page](./16-html-js/03-the-dom.md)
+4. [CSS as far as you need it](./16-html-js/04-css-for-testers.md)
+5. [JavaScript 1: values and decisions](./16-html-js/05-javascript-values.md)
+6. [JavaScript 2: functions, objects, arrays](./16-html-js/06-functions-and-data.md)
+7. [Events: how a page listens](./16-html-js/07-events.md)
+8. [Promises, fetch and modules](./16-html-js/08-promises-and-fetch.md)
+9. [The debugger](./16-html-js/09-the-debugger.md)
+10. [Reading a strange page](./16-html-js/10-reading-a-strange-page.md)
+11. [Checks in the page protect nothing](./16-html-js/11-checks-in-the-page.md)
+12. [When input becomes HTML](./16-html-js/12-input-becomes-html.md)
+13. [Scripts of other companies](./16-html-js/13-scripts-of-others.md)
+14. [Case file: the wrong account](./16-html-js/14-the-wrong-account.md)
+
 ## 17. Web architecture
 
 1. [From a click to a page](./17-web-architecture/01-click-to-page.md)
