@@ -1,0 +1,19 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+- id: l08-testnet
+  title: "Addresses that nobody owns"
+  story: "The attackers here come from 203.0.113.0/24, 198.51.100.0/24 and 192.0.2.0/24. RFC 5737 set these three ranges aside in 2010 as TEST-NET-1 to 3, for examples and manuals. They are never given to a real network, so no lab can accuse a real person."
+  clue: "Ask `whois` who owns one of the attacking addresses."
+  when: "tried(/\\bwhois\\s+(203\\.0\\.113|198\\.51\\.100|192\\.0\\.2)\\./)"
+  link: ["RFC 5737", "https://www.rfc-editor.org/rfc/rfc5737"]
+- id: l08-fail2ban
+  title: "The script that bans"
+  story: "Your script finds the guessers. fail2ban, which Cyril Jaquier started in 2004, does the next step on its own: it reads the same auth.log, counts failures per address, and adds a firewall rule that blocks an address for a while after a few failures."
+  clue: "Ask apt about the package that blocks guessers by itself."
+  when: "tried(/fail2ban/)"
+  link: ["fail2ban", "https://github.com/fail2ban/fail2ban"]
+- id: l08-lastb
+  title: "Last, but bad"
+  story: "Linux keeps a second record of failed logins, in the binary file /var/log/btmp. The command lastb reads it. Its name means last bad: it is the twin of last, which lists the logins that worked from /var/log/wtmp."
+  clue: "There is a command that lists failed logins from a binary file. Its name is one letter longer than `last`."
+  when: "tried(/^(sudo\\s+)?lastb\\b/)"
+  link: ["The manual of last and lastb", "https://man7.org/linux/man-pages/man1/last.1.html"]

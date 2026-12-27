@@ -1,0 +1,19 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+- id: l07-steam
+  title: "An empty variable and a slash"
+  story: "In January 2015 a Steam for Linux user moved his Steam folder. The launcher script then ran rm -rf \"$STEAMROOT/\"* with an empty variable, which means /*, and deleted every file his account could reach, a mounted backup drive included. Writing ${STEAMROOT:?} would have stopped it."
+  clue: "Ask `rm` to delete everything inside a folder whose name is in a variable. Nothing here is real."
+  when: "tried(/\\brm\\s+-\\w*\\s+\"?\\$\\{?\\w+\\}?\"?\\/\"?\\*/)"
+  link: ["The bug report", "https://github.com/valvesoftware/steam-for-linux/issues/3671"]
+- id: l07-faq105
+  title: "Page 105 of the Bash FAQ"
+  story: "set -e has so many exceptions that the Bash FAQ on the wiki of Greg Wooledge gives it a page of its own, number 105, full of surprises like (( n++ )) stopping a script when n is 0. Its advice is blunt: understand every rule, or check the errors yourself."
+  clue: "Ask bash for help about its `set` builtin."
+  when: "tried(/^help\\s+set\\b/)"
+  link: ["Why doesn't set -e do what I expected?", "https://mywiki.wooledge.org/BashFAQ/105"]
+- id: l07-getopt
+  title: "getopts, or getopt?"
+  story: "There are two. getopts is built into every POSIX shell and knows only short options. getopt is a separate program. The old one broke arguments with spaces apart, so util-linux wrote a new one that also reads long options like --dry-run. getopt -T exits with 4 when you have the new one."
+  clue: "Try the program `getopt`, without the s."
+  when: "tried(/(^|[;|&]\\s*)getopt\\s/)"
+  link: ["The manual of getopt", "https://man7.org/linux/man-pages/man1/getopt.1.html"]
