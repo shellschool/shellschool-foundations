@@ -1,0 +1,70 @@
+schema_version: 1
+id: 08-caching
+title: "Caching: copies that make trouble"
+summary: The shop became very fast on Monday. Since then customers see old prices, and one of them saw the account of somebody else. Learn who keeps copies, and who may.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [http, caching, cache-control, etag, 304, cdn, nginx]
+objectives: [Say how long a copy may live and why, Use ETag and 304, Explain the difference between a private and a shared cache, Repair a server that lets private pages be stored]
+standards: {rfc: [RFC 9111, RFC 9110], cwe: [CWE-524, CWE-525]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: web01, ip: 10.20.4.20}
+  kits: [web]
+  apps: [tide, terminal, bench, editor, files, guide]
+  open: [tide, terminal]
+  banner: false
+  notify: {title: "From Lena: wrong prices, and worse", body: "A customer sees £11.00 for the enamel mug. The price went down on Monday. Another one opened the shop through edge.harbourline.lab, our fast copy of the shop, and saw the account of a stranger. Marcus says he only made the shop faster. You are signed in on the web server, web01. The sudo password is shellschool.", icon: tide}
+  web:
+    sites:
+      - use: shop
+        nginx: |
+          server {
+              listen 80;
+              server_name shop.harbourline.lab;
+              return 301 https://$host$request_uri;
+          }
+
+          server {
+              listen 443 ssl;
+              server_name shop.harbourline.lab;
+              ssl_certificate /etc/ssl/certs/shop.pem;
+              ssl_certificate_key /etc/ssl/private/shop.key;
+
+              # now everything is much faster! (marcus, Monday)
+              expires 30d;
+
+              location / {
+                  proxy_pass http://127.0.0.1:3000;
+              }
+
+              location /static/ {
+                  proxy_pass http://127.0.0.1:3000;
+              }
+          }
+      - edge
+    cached:
+      - {url: "https://shop.harbourline.lab/products/3", age: 259200, replace: {"£9.50": "£11.00"}}
+    bench: {host: shop.harbourline.lab, port: 443}
+checks:
+  - {id: old, title: "Open `https://shop.harbourline.lab/products/3` in Tidebrowser. Then ask the server with curl. What does the mug really cost?", type: answer_submitted, prompt: "£...", accept: ["9.50", "£9.50", "9.5", "£ 9.50"], verify: "curl -s https://shop.harbourline.lab/products/3 | grep -o '£[0-9.]*'"}
+  - {id: from, title: "Reload nothing yet. Open the DevTools, click into the address bar and press Enter. What stands in the column `Size` for the page?", type: answer_submitted, prompt: "Size of the request 3", accept: ["(cache)", cache]}
+  - {id: life, title: "For how many seconds may a browser keep this page, says the server?", detail: "The header `Cache-Control`", type: answer_submitted, prompt: Seconds, accept: ["2592000", "max-age=2592000", "2592000 s", "2592000 seconds"], verify: "curl -sI https://shop.harbourline.lab/products/3 | tr -d '\\r' | grep -i '^cache-control' | cut -d= -f2"}
+  - {id: hard, title: "Get the page past the cache: reload **without cache**", detail: "In the menu with the three dots, or Ctrl+F5", type: simulated_state, condition: "tide.hard >= 1 && sentLike(/^browser GET \\S+\\/products\\/3 200/)"}
+  - {id: etag, title: "Ask politely if a file has changed: send the `ETag` of `/static/app.css` back with `If-None-Match`, and get the answer **304**", type: simulated_state, condition: "handLike(/ \\/static\\/app\\.css [\\s\\S]*\\nif-none-match: ?\\S[\\s\\S]*=>\\nHTTP\\/\\S+ 304/i)"}
+  - {id: edge, title: "Now the fast copy, `https://edge.harbourline.lab/products`. Ask twice with `curl -I`. Which header says that the second answer came from its cache?", type: answer_submitted, prompt: Header, accept: [x-cache, "x-cache: hit"], verify: "curl -sI https://edge.harbourline.lab/products >/dev/null; curl -sI https://edge.harbourline.lab/products | grep -i ' HIT' | cut -d: -f1"}
+  - {id: sign, title: "Be the customer: sign in at `https://edge.harbourline.lab/login` in Tidebrowser as `mira` with `Lantern-Quay-7`", type: simulated_state, condition: "sentLike(/^browser GET https:\\/\\/edge\\S+\\/account 200/)"}
+  - {id: leak, title: "Be the stranger: ask for `https://edge.harbourline.lab/account` with curl, without any cookie. Whose account do you see?", type: answer_submitted, prompt: Name, accept: [Mira Okafor, mira]}
+  - {id: fix, title: "Repair `/etc/nginx/sites-available/shop`: only `/static/` may be kept, and only for one hour. Then `/cart` must say `no-store` again", type: simulated_state, condition: "rawLike(/ \\/cart [\\s\\S]*=>[\\s\\S]*cache-control: no-store/i) && rawLike(/ \\/static\\/app\\.css [\\s\\S]*=>[\\s\\S]*cache-control: max-age=3600/i)", detail: "Reload nginx, and prove it with `curl -I` for `/cart` and for `/static/app.css`"}
+  - {id: purge, title: "The stranger's copy still lies in the cache of `edge`. Delete it with the method `PURGE`", type: simulated_state, condition: "sentLike(/ PURGE https:\\/\\/edge\\S+\\/account 200/)", after: leak}
+  - {id: safe, title: "Ask as a stranger once more. With which status does the edge send you away now?", type: answer_submitted, prompt: Number, accept: ["302", "302 Found"], verify: "curl -s -o /dev/null -w '%{http_code}' https://edge.harbourline.lab/account"}
+  - {id: again, title: "Reload the shop without cache once, let one hour pass on the lab clock, and open a page of the shop. The style sheet is checked with a **304**", detail: "DevTools, Storage, HTTP cache: there is a button `+1 hour`", type: simulated_state, condition: "clock.skip >= 3600 && sentLike(/^browser GET https:\\/\\/shop\\S+\\/static\\/app\\.css 304/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `Cache-Control: no-cache` mean?", options: ["Keep a copy if you like, but ask me before you use it", Never store this, Delete your whole cache, The page has no pictures], correct: 0, explanation: "The name misleads. The one that forbids storing is `no-store`."}
+  - {id: q2, prompt: Which line fits the page with your bank account?, options: ["Cache-Control: public, max-age=86400", "Cache-Control: max-age=60", "Expires: tomorrow", "Cache-Control: private, no-store"], correct: 3, explanation: "`no-store` means that nobody keeps it. `private` alone would still let your own browser store it, on a computer that others may use."}
+  - {id: q3, prompt: What does the status 304 save?, options: [The question to the server, "The body: the copy is still good, so only headers travel", The TLS connection, Nothing], correct: 1, explanation: "The browser still has to ask, so it costs one round trip. Only a fresh copy costs nothing at all."}
+  - {id: q4, prompt: "Style sheets are kept for one year. How can a new version reach everybody at once?", options: [Send an e-mail, Restart the server, "Give the new file a new name, such as app.4f1c.css", Wait one year], correct: 2, explanation: "The page is always asked for, and it names the new file. The old copy is simply never used again."}
+  - {id: q5, prompt: A wrong page was stored for 30 days in the browsers of customers. You repaired the server. What about these copies?, options: [They are deleted at once, "They stay until they expire, or until the customer reloads without cache", The server can fetch them back, They turn into 404], correct: 1, explanation: "You cannot reach into other people's browsers. That is why long times are only for files that never change."}

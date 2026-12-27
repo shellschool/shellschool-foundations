@@ -13,6 +13,12 @@ export const menu = async (u, text) => { await u.p.locator('.menu button, .ctx b
 // HTTP Workbench: send(u, 'GET / HTTP/1.1\nHost: x\n\n', { host, auto })
 export const bench = async (u, raw, { host, auto, http } = {}) => { await u.app('bench'); const B = '.app-bench'; if (http !== undefined) await u.p.selectOption(`${B} [aria-label=Protocol]`, http ? 'http' : 'https'); if (host) await u.p.fill(`${B} .host`, host); if (auto !== undefined) await u.p.locator(`${B} .wb-t input[type=checkbox]`).setChecked(auto); await u.p.fill(`${B} .wb-e`, raw); await u.p.click(`${B} .wb-t .btn.pri`); await u.sleep(350); };
 export const lens = async (u, tab) => { await u.app('lens'); await u.p.locator('.app-lens .apptabs button').nth(tab).click(); await u.sleep(80); };
+const hardReload = async (u) => { await u.p.click(`${T} .td-bar [aria-label=Menu]`); await menu(u, 'without cache'); await u.sleep(100); await still(u); await u.sleep(150); };
+const signIn = async (u, base, name = 'mira', pass = 'Lantern-Quay-7') => { await go(u, base + '/login'); const F = inPage(u); await F.locator('[name=user]').fill(name); await F.locator('[name=password]').fill(pass); await F.locator('button').last().click(); await u.sleep(250); await still(u); await u.sleep(200); };
+// What such a task leaves behind for the next ones, for the test without a browser window
+export const WITHOUT = {
+  '08-caching/sign': async (net) => { await net.agent.fetch({ url: 'https://edge.harbourline.lab/login', method: 'POST', body: 'user=mira&password=Lantern-Quay-7', headers: [['Content-Type', 'application/x-www-form-urlencoded']], dest: 'document' }); },
+};
 const SHOP = 'https://shop.harbourline.lab';
 const G = (path = '/', host = 'shop.harbourline.lab', m = 'GET', more = '') => `${m} ${path} HTTP/1.1\nHost: ${host}\nAccept: */*\n${more}\n`;
 export default {
@@ -20,5 +26,8 @@ export default {
   '02-urls/enc': async (u) => { await lens(u, 2); await u.p.locator('.app-lens .seg button').first().click(); await u.p.fill('.app-lens [aria-label="Plain text"]', '50% off & more'); },
   '03-the-request/send': (u) => bench(u, G()), '03-the-request/path': (u) => bench(u, G('/products')), '03-the-request/space': (u) => bench(u, G('/search?q=wool%20cap')), '03-the-request/colon': (u) => bench(u, G().replace('Accept:', 'Accept :')), '03-the-request/two': (u) => bench(u, G() + G('/robots.txt')),
   '07-bodies/browser': async (u) => { await dev(u); await go(u, 'https://drop.harbourline.lab/'); const F = inPage(u); await F.locator('[name=sender]').fill('Marcus'); await F.locator('[name=shipment]').fill('HL-4402'); await F.locator('[name=document]').click(); await u.p.locator(`${T} .td-files button`, { hasText: 'damage.txt' }).click(); await u.sleep(200); await F.locator('button').last().click(); await u.sleep(200); await still(u); await row(u, 'upload', 'payload'); },
+  '08-caching/hard': async (u) => { await go(u, SHOP + '/products/3'); await hardReload(u); },
+  '08-caching/sign': async (u) => { await signIn(u, 'https://edge.harbourline.lab'); },
+  '08-caching/again': async (u) => { await go(u, SHOP + '/'); await hardReload(u); await dev(u, 'store'); await u.p.click(`${T} .dv-ch.v [data-s=cache]`); await u.p.locator(`${T} .dv-clk button`, { hasText: '+1 hour' }).click(); await u.sleep(150); await go(u, SHOP + '/products'); },
 };
 void [report, menu, lens, bench, inPage];

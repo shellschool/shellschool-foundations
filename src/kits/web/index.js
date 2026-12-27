@@ -12,6 +12,7 @@
 //       trust: [Harbourline Internal CA]   more certificate authorities that everybody trusts
 //       preload: [name]     names on the HSTS preload list
 //       start: address that Tidebrowser opens first    links: [[title, address]] of the start page
+//       cached: [{url, age: 172800, replace: {'new text': old text}}]   the browser was there before (age in seconds) and still has the page of that day in its cache
 //       bench: {host, port, tls, raw, autoLength}      lens: address      proxy: true (Tidebrowser uses Sluice from the start)
 //
 // Files (everything without "apps/" also runs in node):
@@ -34,12 +35,14 @@
 //   console.log, console.ran, csp.blocked, cors.blocked, clock.skip, bench.status, bench.sent, bench.compared, bench.part, sluice.forward, sluice.drop, sluice.edited, repeater.status, repeater.sent, lens.*, race.*
 //
 // More about the design, and how modules 15, 16, 17 and 22 should use it: NOTES.md
-import { WebNet, adoptOld } from './net.js'; import { commands } from './commands.js'; import { Agent } from './agent.js'; import tide from './apps/tide.js'; import bench from './apps/bench.js'; import sluice from './apps/sluice.js'; import lens from './apps/lens.js'; import race from './apps/race.js'; import css from './css.js'; import man from './manual.js'; import { shown } from './http.js';
+import { WebNet, adoptOld } from './net.js'; import { commands } from './commands.js'; import { Agent } from './agent.js'; import tide from './apps/tide.js'; import bench from './apps/bench.js'; import sluice from './apps/sluice.js'; import lens from './apps/lens.js'; import race from './apps/race.js'; import css from './css.js'; import man from './manual.js'; import { shown, parseURL, Fields, fromB, toB, httpDate, siteOf } from './http.js';
 export const apps = { tide, bench, sluice, lens, race }; export { commands, css, man };
 export function setup(m, d) {
   const conf = d.web ?? {}; const net = new WebNet(m, conf); m.web = net; m.net.web = net; net.agent = new Agent(net); net.agent.proxy = !!conf.proxy; net.storage = { local: {} }; net.ui.hasSluice = (d.apps ?? []).includes('sluice'); adoptOld(net); for (const R of new Set(Object.values(m.net.remote ?? {}))) { if (!R.net) R.net = {}; R.net.web = Object.assign(Object.create(net), { me: R.net.ip ?? net.names[R.host] ?? net.me }); }
-  const old = m.started; m.started = (x) => { old?.(x); const S = x.state; net.on(() => S.poke()); }; conf.ready?.(net); for (const s of net.sites) s.def.ready?.(net, s, m);
+  const old = m.started; m.started = (x) => { old?.(x); const S = x.state; net.on(() => S.poke()); }; net.ready = remember(net, conf.cached ?? []); conf.ready?.(net); for (const s of net.sites) s.def.ready?.(net, s, m);
 }
+// "cached": the browser visited these addresses some time ago, and still has the pages of that day
+async function remember(net, L) { for (const { url, age = 86400, replace = {} } of L) { const u = parseURL(url), t = net.now(); const h = new Fields([['Host', u.host], ['User-Agent', net.agent.ua], ['Accept-Language', net.agent.lang], ['Accept-Encoding', 'gzip, deflate, br']]); const x = await net.send({ url: u, headers: [...h].filter(([k]) => k !== 'Accept-Encoding'), via: 'before', internal: true }); const r = x.replies[0]; if (!r) continue; let body = fromB(r.body); for (const [a, b] of Object.entries(replace)) body = body.split(a).join(b); const H = r.headers.copy(); H.set('date', httpDate(t - age * 1000)); net.agent.cache.put({ method: 'GET', url: u.href, headers: h }, { status: r.status, reason: r.reason, headers: H, body: toB(body), extra: { proto: 'h2', ip: x.ip, tls: x.tls, cert: x.cert } }, { key: `${siteOf(u.hostname)}|${u.href}`, sent: t - age * 1000 }); } }
 const re = (t) => { const i = t.lastIndexOf('/'); return new RegExp(t.slice(1, i), t.slice(i + 1)); };
 const get = (o, path) => path.split('.').reduce((x, k) => (x == null ? undefined : Array.isArray(x) && !/^(\d+|length)$/.test(k) ? x.find((y) => String(y.id) === k || String(y.name) === k) : x[k]), o);
 export const atoms = {
