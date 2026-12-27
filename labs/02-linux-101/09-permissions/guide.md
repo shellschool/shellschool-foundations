@@ -3,9 +3,9 @@
 Every user belongs to one or more **groups**, so that a team can share files. `id` shows yours. `/etc/group` lists each group with its members.
 ? Type `id` and read the last part, after "groups=".
 ? You are in four groups. Now look up their members: `cat /etc/group`.
-? The line `analysts:x:1500:learner,prism,marble` has all three names. The group is **analysts**.
-~ ans sudo: Those members may act as root. Which group has prism and marble in it?
-~ ans adm: That one may read logs. Which group has prism and marble in it?
+? The line `analysts:x:1500:learner,priya,marcus` has all three names. The group is **analysts**.
+~ ans sudo: Those members may act as root. Which group has priya and marcus in it?
+~ ans adm: That one may read logs. Which group has priya and marcus in it?
 ~ ans learner: That is your private group. Which one do you share?
 # Read and set permissions
 ## calc > Reading `rwxr-x---`
@@ -46,7 +46,7 @@ A file that everyone can change is a gift to an attacker. `find` can search for 
 ? `o-w` takes writing away from others. The file is not yours, so you need `sudo`.
 ? `sudo chmod o-w /srv/share/payments.csv`. The password is `shellschool`. You do not see it while you type.
 ! sudo chmod o-w /srv/share/payments.csv
-~ cmd /^chmod .*payments/: It belongs to prism, so you are not allowed. Put `sudo` in front.
+~ cmd /^chmod .*payments/: It belongs to priya, so you are not allowed. Put `sudo` in front.
 ~ cmd /^sudo chmod o\+/: A plus adds access. You want to take it away, so use a minus.
 ## own > Changing
 Often the answer is not more permissions but the right owner. `chown user:group file` changes both, and only root may do it.

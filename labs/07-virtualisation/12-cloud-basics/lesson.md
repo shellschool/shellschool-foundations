@@ -113,7 +113,7 @@ A month has about 730 hours. A server for €0.20 an hour is about €146 a mont
 8. `pier-cam` uses Ubuntu 20.04
 9. `skerry compute stop-instances --instance-ids i-...`: AccessDenied
 10. Audit log, StopInstances: AccessDenied
-11. Audit log, RunInstances: marble
+11. Audit log, RunInstances: marcus
 12. Billing, Running costs: 146
 
 ## Further reading

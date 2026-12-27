@@ -18,8 +18,8 @@ A **local account** exists only on this computer. In a company, most people use 
 | Command | Does |
 |---|---|
 | `Get-LocalUser` | Lists the accounts |
-| `Get-LocalUser miso \| Format-List *` | Everything: last sign-in, age of the password, SID |
-| `net user miso` | The classic view of the same |
+| `Get-LocalUser mira \| Format-List *` | Everything: last sign-in, age of the password, SID |
+| `net user mira` | The classic view of the same |
 
 ## The SID
 Windows does not work with names, but with a **SID**, a security identifier:
@@ -53,7 +53,7 @@ Rights are given to **groups**, people become members.
 
 ```
 Get-LocalGroupMember Administrators
-Add-LocalGroupMember Users lens
+Add-LocalGroupMember Users lena
 Remove-LocalGroupMember Administrators svcprint
 ```
 Look at Administrators often. The list should be short, and you should be able to explain each name on it.
@@ -85,19 +85,19 @@ The best protection is a second account: an ordinary one for daily work, and an 
 ## Create an account
 ```
 $p = Read-Host -AsSecureString
-New-LocalUser lens -Password $p -FullName "Lens Bright"
-Add-LocalGroupMember Users lens
+New-LocalUser lena -Password $p -FullName "Lena Brandt"
+Add-LocalGroupMember Users lena
 ```
 `-AsSecureString` hides the password while you type, and it does not end up in the history. Never write a password directly into a command.
 
-`New-LocalUser` does not put the account into any group. Without the group Users, Lens could not even sign in properly.
+`New-LocalUser` does not put the account into any group. Without the group Users, Lena could not even sign in properly.
 
 | Command | Does |
 |---|---|
-| `Disable-LocalUser marble` | Switches it off, keeps everything |
-| `Enable-LocalUser marble` | Switches it on again |
-| `Set-LocalUser prism -Password $p` | A new password |
-| `Remove-LocalUser marble` | Deletes it for good |
+| `Disable-LocalUser marcus` | Switches it off, keeps everything |
+| `Enable-LocalUser marcus` | Switches it on again |
+| `Set-LocalUser priya -Password $p` | A new password |
+| `Remove-LocalUser marcus` | Deletes it for good |
 
 ## Rules for passwords
 `net accounts` shows and changes the rules of the computer.
@@ -122,16 +122,16 @@ Every change of an account writes an event into the Security log: 4720 (created)
 
 ## Walkthrough
 1. `(Get-LocalUser | Where-Object Enabled).Count`: 4
-2. `Get-LocalUser | Select-Object Name, Enabled, LastLogon`: marble
-3. `(Get-LocalUser miso).SID`: 1001
+2. `Get-LocalUser | Select-Object Name, Enabled, LastLogon`: marcus
+3. `(Get-LocalUser mira).SID`: 1001
 4. `Get-LocalGroupMember Administrators`: svcprint
 5. Normal window: `whoami /groups`: Group used for deny only
 6. Administrator window: `whoami /priv`: SeDebugPrivilege
-7. `$p = Read-Host -AsSecureString`, `New-LocalUser lens -Password $p -FullName "Lens Bright"`
-8. `Add-LocalGroupMember Users lens`
-9. `Disable-LocalUser marble`
+7. `$p = Read-Host -AsSecureString`, `New-LocalUser lena -Password $p -FullName "Lena Brandt"`
+8. `Add-LocalGroupMember Users lena`
+9. `Disable-LocalUser marcus`
 10. `Remove-LocalGroupMember Administrators svcprint`, `Disable-LocalUser svcprint`
-11. `Set-LocalUser prism -Password $p`
+11. `Set-LocalUser priya -Password $p`
 12. `net accounts /minpwlen:12`
 13. `net accounts /lockoutthreshold:10`
 

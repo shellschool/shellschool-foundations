@@ -88,7 +88,7 @@ With this policy, the thief of our story could have written a file into a bucket
 10. All four settings of Block public access
 11. `db-sg`: 5432 from `web-sg`. `web-sg`: 22 from 203.0.113.20/32
 12. New document for `deploy-all`
-13. MFA for root and marble, the key of old-scanner off
+13. MFA for root and marcus, the key of old-scanner off
 14. Budget of 100 euros
 
 ## Further reading

@@ -10,7 +10,7 @@ Guests need help from the processor, or they are far too slow. Intel and AMD hav
 The question is always the same: what was installed on the hardware first? If the hypervisor is the first thing, it is type 1. If there is a normal desktop system, and the hypervisor is an app on it, it is type 2.
 ? Read the file: `cat estate.csv`. One computer in the list has no hypervisor at all.
 ? hv01 and hv02 have only a hypervisor on the hardware. That is type 1. Who runs a virtual machine in an app?
-? It is **laptop-miso**: first Windows 11, and then an app that runs one Linux machine.
+? It is **laptop-mira**: first Windows 11, and then an app that runs one Linux machine.
 ~ ans hv01: There, the hypervisor sits directly on the hardware. That is type 1.
 ~ ans hv02: There, the hypervisor sits directly on the hardware. That is type 1.
 ~ ans files01: This one has only file shares, and no hypervisor.

@@ -15,16 +15,16 @@ desktop:
   apps: [console, terminal, editor, guide]
   open: [console]
   banner: false
-  notify: {title: "Is this normal?", body: "From Miso: the cloud cost less than two euros a day until Monday. This morning it was over a hundred. Marble says that he did nothing. But he remembers that he has put a script on a public code page yesterday. You are administrator now. Please hurry.", icon: report}
+  notify: {title: "Is this normal?", body: "From Mira: the cloud cost less than two euros a day until Monday. This morning it was over a hundred. Marcus says that he did nothing. But he remembers that he has put a script on a public code page yesterday. You are administrator now. Please hurry.", icon: report}
   files:
-    - {path: /home/learner/from-marble.txt, content: "This is the script that I shared. It copies the backup.\n\n  #!/bin/bash\n  export SKERRY_ACCESS_KEY_ID=SKAKD3PL0Y7N2QX84JTM\n  export SKERRY_SECRET_ACCESS_KEY=xxxxx   (the real one was in it, sorry)\n  skerry storage cp /srv/backup.tar.gz sky://harbourline-backup/\n\nI have deleted the page this morning. So it is fine now, right?\n"}
+    - {path: /home/learner/from-marcus.txt, content: "This is the script that I shared. It copies the backup.\n\n  #!/bin/bash\n  export SKERRY_ACCESS_KEY_ID=SKAKD3PL0Y7N2QX84JTM\n  export SKERRY_SECRET_ACCESS_KEY=xxxxx   (the real one was in it, sorry)\n  skerry storage cp /srv/backup.tar.gz sky://harbourline-backup/\n\nI have deleted the page this morning. So it is fine now, right?\n"}
   cloud:
     account: {name: Harbourline, rootMfa: false}
     trail: {on: false, bucket: harbourline-logs}
     users:
       - {name: learner, policies: [AdministratorAccess], mfa: true, console: true, last: 0, keys: [{age: 12, used: 1}]}
       - {name: ops, policies: [AdministratorAccess], mfa: true, console: true, last: 2}
-      - {name: marble, policies: [ComputeFullAccess], mfa: false, console: true, last: 1}
+      - {name: marcus, policies: [ComputeFullAccess], mfa: false, console: true, last: 1}
       - {name: deploy, policies: [deploy-all], keys: [{id: SKAKD3PL0Y7N2QX84JTM, secret: q8ZtR4vNw2LsYb7KcHx3PmDj9FaEu6GiVoXk5TrQ, age: 80, used: 0}]}
       - {name: old-scanner, policies: [StorageReadOnlyAccess], keys: [{id: SKAK0LDSC4NN3RB7WQ2E, age: 420, used: 310}]}
       - {name: svc-monitor, policies: [AdministratorAccess], age: 0.4, keys: [{id: SKAKZ9M0N1T0RP4X6KHD, age: 0.4, used: 0.3}]}
@@ -53,7 +53,7 @@ desktop:
     events:
       - {t: "2026-11-16 03:00:04", user: deploy, key: SKAKD3PL0Y7N2QX84JTM, service: storage, op: PutObject, res: "srn:skerry:storage:::harbourline-backup/backup-2026-11-16.tar.gz"}
       - {t: "2026-11-16 08:15:33", user: ops, service: compute, op: RebootInstances, params: {instanceIds: [shop-web]}, agent: console.skerry.example}
-      - {t: "2026-11-17 13:20:51", user: marble, service: compute, op: CreateTags, agent: console.skerry.example}
+      - {t: "2026-11-17 13:20:51", user: marcus, service: compute, op: CreateTags, agent: console.skerry.example}
       - {t: "2026-11-17 22:41:10", user: deploy, key: SKAKD3PL0Y7N2QX84JTM, service: identity, op: GetCallerIdentity, ip: 198.51.100.201, agent: python-requests/2.31}
       - {t: "2026-11-17 22:41:25", user: deploy, key: SKAKD3PL0Y7N2QX84JTM, service: identity, op: ListUsers, ip: 198.51.100.201, agent: python-requests/2.31}
       - {t: "2026-11-17 22:41:39", user: deploy, key: SKAKD3PL0Y7N2QX84JTM, service: storage, op: ListBuckets, ip: 198.51.100.201, agent: python-requests/2.31}
@@ -69,17 +69,17 @@ checks:
   - {id: count, title: "Start with the Advisor of the console. It knows the usual mistakes. How many findings are CRITICAL?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "skerry advisor list-findings --severity CRITICAL --query 'length(Findings)'"}
   - {id: region, title: "Now the money. Harbourline works in `north-1` only. In which region have the new costs appeared?", type: answer_submitted, prompt: Region, accept: [south-1, "south-1, porto", porto], verify: "skerry billing get-cost-and-usage --group-by REGION --query 'ResultsByTime[0].Groups[0].Key' --output text"}
   - {id: who, title: "Three large servers run there. The audit log knows the user who started them. Which one?", type: answer_submitted, prompt: User, accept: [deploy], verify: "skerry audit lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=RunInstances --query 'Events[0].Username' --output text"}
-  - {id: key, title: "`deploy` is not a person. It is the key from the script of Marble. Make this key useless, now", type: simulated_state, condition: "keyoff(SKAKD3PL0Y7N2QX84JTM)"}
+  - {id: key, title: "`deploy` is not a person. It is the key from the script of Marcus. Make this key useless, now", type: simulated_state, condition: "keyoff(SKAKD3PL0Y7N2QX84JTM)"}
   - {id: door, title: "Thieves like to have a second key. What is the name of the user that they have made?", type: answer_submitted, prompt: User, accept: [svc-monitor], verify: "skerry audit lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=CreateUser --query 'Events[0].RequestParameters.userName' --output text"}
   - {id: out, title: "Close this second door, too. No key and no rights may be left for `svc-monitor`", type: simulated_state, condition: "nocuser(svc-monitor) || nokeys(svc-monitor) && cannot(svc-monitor, identity:CreateUser)"}
   - {id: miners, title: "Now stop the costs: terminate all servers in the wrong region", type: simulated_state, condition: "region(south-1, 0) && server(shop-web) && server(shop-db)"}
   - {id: trail, title: "At 22:50, they switched something off, so that nobody sees them. Switch it on again", type: simulated_state, condition: "trailon()"}
-  - {id: data, title: "Miso has to know whether data is gone. Which file did they download from `harbourline-backup`?", type: answer_submitted, prompt: File, accept: [customers-2026.csv, harbourline-backup/customers-2026.csv], verify: "skerry audit lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=GetObject --query 'Events[-1].Resource' --output text | cut -d/ -f2"}
+  - {id: data, title: "Mira has to know whether data is gone. Which file did they download from `harbourline-backup`?", type: answer_submitted, prompt: File, accept: [customers-2026.csv, harbourline-backup/customers-2026.csv], verify: "skerry audit lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=GetObject --query 'Events[-1].Resource' --output text | cut -d/ -f2"}
   - {id: bucket, title: "They did not even need the key for that: the whole world can read this bucket. Close it, with all four settings", type: simulated_state, condition: "bucketprivate(harbourline-backup) && bucketblock(harbourline-backup)"}
   - {id: ports, title: "The database `shop-db` is open to the whole internet, and so is SSH of `shop-web`. Allow the database only for servers of `web-sg`, and SSH only for the office, 203.0.113.20", type: simulated_state, condition: "ruled(db-sg, 5432, web-sg) && sgclosed(db-sg, 5432) && worldclosed(shop-web, 22) && ruled(web-sg, 22, 203.0.113.20/32) && worldopen(shop-web, 80)"}
   - {id: small, title: "The policy `deploy-all` allows everything. Change its document: only `storage:PutObject`, and only into `harbourline-backup`", type: simulated_state, condition: "can(deploy, storage:PutObject, srn:skerry:storage:::harbourline-backup/x.tar.gz) && cannot(deploy, storage:GetObject, srn:skerry:storage:::harbourline-backup/customers-2026.csv) && cannot(deploy, compute:RunInstances) && cannot(deploy, identity:CreateUser)"}
-  - {id: rest, title: "Clear the rest of the list: no finding may be CRITICAL or HIGH any more", type: simulated_state, condition: "findings(CRITICAL, 0) && findings(HIGH, 0) && mfa(marble) && mfa(root)"}
-  - {id: budget, title: "Next time, Miso wants to know it on the same day. Create a budget of 100 euros a month", type: simulated_state, condition: "budget(100)"}
+  - {id: rest, title: "Clear the rest of the list: no finding may be CRITICAL or HIGH any more", type: simulated_state, condition: "findings(CRITICAL, 0) && findings(HIGH, 0) && mfa(marcus) && mfa(root)"}
+  - {id: budget, title: "Next time, Mira wants to know it on the same day. Create a budget of 100 euros a month", type: simulated_state, condition: "budget(100)"}
 flags: []
 quiz:
   - {id: q1, prompt: "A key was on a public page for ten minutes, and you have deleted the page. What now?", options: ["Nothing, ten minutes are too short for a thief", "Wait, and watch the bill for some days", "Switch the key off, and read the audit log", "Change the name of the user that has the key"], correct: 2, explanation: "Machines read new public code all the time. Treat a key that has been public for one minute as stolen."}

@@ -16,17 +16,17 @@ desktop:
   apps: [slipway, vmwin, terminal, files, guide]
   open: [slipway, terminal]
   banner: false
-  notify: {title: "Your new workbench", body: "From ops: bench01 is yours now. It has a lot of memory, and Slipway is installed. Marble left two machines on it. Please look at them, then build one for the tide board.", icon: slipway}
+  notify: {title: "Your new workbench", body: "From ops: bench01 is yours now. It has a lot of memory, and Slipway is installed. Marcus left two machines on it. Please look at them, then build one for the tide board.", icon: slipway}
   files:
-    - {path: /home/learner/estate.csv, age: 9, content: "computer,what is installed on the hardware,what runs on top\nhv01,a hypervisor and nothing else,14 virtual machines\nhv02,a hypervisor and nothing else,9 virtual machines\nlaptop-miso,Windows 11,\"a mail program, a browser, and an app that runs one Linux machine\"\nfiles01,Ubuntu Server,file shares\n"}
+    - {path: /home/learner/estate.csv, age: 9, content: "computer,what is installed on the hardware,what runs on top\nhv01,a hypervisor and nothing else,14 virtual machines\nhv02,a hypervisor and nothing else,9 virtual machines\nlaptop-mira,Windows 11,\"a mail program, a browser, and an app that runs one Linux machine\"\nfiles01,Ubuntu Server,file shares\n"}
   vmm:
     hw: {threads: 8, mem: 16384, own: 3072, disk: 200}
     machines:
-      - {name: web-test, os: ubuntu, cpu: 2, mem: 2048, disk: 20, mode: nat, state: running, web: "<h1>Test page</h1>\n", note: "Marble tests the new web page here"}
+      - {name: web-test, os: ubuntu, cpu: 2, mem: 2048, disk: 20, mode: nat, state: running, web: "<h1>Test page</h1>\n", note: "Marcus tests the new web page here"}
       - {name: berth-old, os: ubuntu, cpu: 4, mem: 12288, disk: 60, mode: nat, note: "The old berth planner. Do not delete", grown: 9.5}
 checks:
   - {id: cpu, title: "`lscpu` in the terminal describes the processor of bench01. What does it call the hardware help for virtual machines?", detail: "Look at the line `Virtualization`.", type: answer_submitted, prompt: "A short name", accept: [VT-x, vtx, vt x], verify: "lscpu | awk '/Virtualization: /{print $2}'"}
-  - {id: type2, title: "`~/estate.csv` lists four computers. Which one has a type 2 hypervisor?", type: answer_submitted, prompt: Name of the computer, accept: [laptop-miso], verify: "awk -F, '/Windows/{print $1}' estate.csv"}
+  - {id: type2, title: "`~/estate.csv` lists four computers. Which one has a type 2 hypervisor?", type: answer_submitted, prompt: Name of the computer, accept: [laptop-mira], verify: "awk -F, '/Windows/{print $1}' estate.csv"}
   - {id: mem, title: "`web-test` is running. How many MB of memory did it get?", detail: "Slipway shows it under Details, System. In the terminal: `slipway showvminfo web-test`.", type: answer_submitted, prompt: MB, accept: ["2048", 2048 mb, 2048mb, 2 gb, 2gb], verify: "slipway showvminfo web-test | awk '/^Memory size/{print $3}'"}
   - {id: left, title: "How many MB of memory has bench01 left for more machines?", detail: "`slipway list hostinfo` prints it as Memory available.", type: answer_submitted, prompt: MB, accept: ["11264", 11264 mb, 11 gb, 11gb], verify: "slipway list hostinfo | awk '/Memory available/{print $3}'"}
   - {id: inside, title: "Go inside. On the screen of `web-test`, run `systemd-detect-virt`", detail: "Select web-test in Slipway, and press Show.", type: simulated_state, condition: "detect-virt == web-test"}

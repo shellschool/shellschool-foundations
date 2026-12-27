@@ -16,12 +16,12 @@ desktop:
   apps: [terminal, editor, boxview, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Four commands on a sticky note", body: "From Marble: whenever files01 restarts, I type four long docker commands from a sticky note. Last week I forgot one option, and the ships were gone. There must be a better way. The start of one is in ~/berth.", icon: report}
+  notify: {title: "Four commands on a sticky note", body: "From Marcus: whenever files01 restarts, I type four long docker commands from a sticky note. Last week I forgot one option, and the ships were gone. There must be a better way. The start of one is in ~/berth.", icon: report}
   files:
-    - {path: /home/learner/berth/compose.yaml, content: "# The berth board. Marble\nservices:\n  api:\n    image: registry.harbourline.lab/berth-api:1.5\n    ports:\n      - \"8080:8080\"\n"}
+    - {path: /home/learner/berth/compose.yaml, content: "# The berth board. Marcus\nservices:\n  api:\n    image: registry.harbourline.lab/berth-api:1.5\n    ports:\n      - \"8080:8080\"\n"}
     - {path: /home/learner/berth/.env, mode: "600", content: "# Read by docker compose. Never put this file into Git.\nDB_PASSWORD=Quay-Lantern-42\n"}
     - {path: /home/learner/berth/sticky-note.txt, content: "docker network create berth\ndocker run -d --name cache --network berth redis:7-alpine\ndocker run -d --name db --network berth -v dbdata:/var/lib/postgresql/data -e POSTGRES_PASSWORD=... postgres:16-alpine\ndocker run -d --name api --network berth -p 8080:8080 -e CACHE_HOST=cache -e DB_HOST=db -e DB_PASSWORD=... registry.harbourline.lab/berth-api:1.5\n"}
-    - {path: /home/learner/tug/compose.yaml, content: "# Page of the tug crew. It never started. Lens\nservices:\n  page:\n    image: nginx:1.27-alpine\n     ports:\n      - \"80:80\"\n    volumes:\n      - pages:/usr/share/nginx/html\n"}
+    - {path: /home/learner/tug/compose.yaml, content: "# Page of the tug crew. It never started. Lena\nservices:\n  page:\n    image: nginx:1.27-alpine\n     ports:\n      - \"80:80\"\n    volumes:\n      - pages:/usr/share/nginx/html\n"}
   docker:
     images: ["registry.harbourline.lab/berth-api:1.5", "redis:7-alpine", "postgres:16-alpine", "nginx:1.27-alpine"]
     ago: 2

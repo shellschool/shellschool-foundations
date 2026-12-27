@@ -17,7 +17,7 @@ checks:
   - {id: post, title: Press power and get past the self-test, type: simulated_state, condition: pc.post}
   - {id: usb, title: Find out what the machine starts if you change nothing, type: simulated_state, condition: pc.usbboot || pc.blocked}
   - {id: fw, title: "In firmware setup, put the SSD first and turn on Secure Boot", type: simulated_state, condition: pc.secure && pc.first == nvme}
-  - {id: boot, title: Boot all the way to Miso's login screen, type: simulated_state, condition: pc.booted}
+  - {id: boot, title: Boot all the way to Mira's login screen, type: simulated_state, condition: pc.booted}
 flags: []
 quiz:
   - {id: q1, prompt: Which part loses everything it holds when the power goes off?, options: [RAM, SSD, Firmware chip, Hard disk], correct: 0, explanation: RAM needs power to remember. That is why unsaved work is lost in a power cut.}

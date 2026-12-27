@@ -17,7 +17,7 @@ A key pair has two halves. The **private key** stays with you. The **public key*
 ## Make and use a key
 | Command | Does |
 |---|---|
-| `ssh-keygen -t ed25519 -C "miso at work"` | A new pair. Say yes to a passphrase |
+| `ssh-keygen -t ed25519 -C "mira at work"` | A new pair. Say yes to a passphrase |
 | `ssh-copy-id user@host` | Puts the public half on a server |
 | `eval "$(ssh-agent)"` | Starts the agent in this shell |
 | `ssh-add` | Gives the key to the agent. You type the passphrase once |
@@ -83,7 +83,7 @@ The settings of the server are in `/etc/ssh/sshd_config`.
 |---|---|
 | `PasswordAuthentication no` | Ends the guessing of passwords |
 | `PermitRootLogin no` | People log in with their own name, and use sudo |
-| `AllowUsers miso ops` | Everybody else is refused |
+| `AllowUsers mira ops` | Everybody else is refused |
 | `MaxAuthTries 3` | Fewer attempts per connection |
 | `X11Forwarding no` | Off, if nobody needs it |
 

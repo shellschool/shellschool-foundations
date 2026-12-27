@@ -15,7 +15,7 @@ desktop:
   apps: [terminal, console, editor, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Three wishes", body: "From Prism: please put the manifests of this week into the cloud. The customs office needs one of them, but only that one, and not for ever. And Lens starts today: she should read our documents, and nothing else. Oh, and somebody has deleted the contract for the north depot.", icon: report}
+  notify: {title: "Three wishes", body: "From Priya: please put the manifests of this week into the cloud. The customs office needs one of them, but only that one, and not for ever. And Lena starts today: she should read our documents, and nothing else. Oh, and somebody has deleted the contract for the north depot.", icon: report}
   files:
     - {path: /home/learner/manifests/aurora.csv, content: "ship,container,contents\nAurora,HBLU 204417,coffee\nAurora,HBLU 204418,bicycles\n"}
     - {path: /home/learner/manifests/nordlys.csv, content: "ship,container,contents\nNordlys,HBLU 771203,frozen fish\n"}
@@ -23,8 +23,8 @@ desktop:
   cloud:
     users:
       - {name: learner, policies: [AdministratorAccess], mfa: true, console: true, last: 0, keys: [{age: 12, used: 1}]}
-      - {name: marble, groups: [it], mfa: true, console: true, last: 1, keys: [{age: 50, used: 3}]}
-      - {name: prism, groups: [office], mfa: true, console: true, last: 1}
+      - {name: marcus, groups: [it], mfa: true, console: true, last: 1, keys: [{age: 50, used: 3}]}
+      - {name: priya, groups: [office], mfa: true, console: true, last: 1}
     groups: [{name: it, policies: [AdministratorAccess]}, {name: office, policies: [StorageReadOnlyAccess]}]
     sgs: [{name: web-sg, desc: Web servers, in: ["80 0.0.0.0/0"]}]
     instances:
@@ -37,12 +37,12 @@ desktop:
           - {key: contracts/2026-south.txt, body: "Contract for the south depot, 2026 to 2028\n", age: 190}
           - {key: handbook/first-day.txt, body: "Welcome! Your desk is the one with the plant.\n", age: 90}
       - name: harbourline-payroll
-        policy: {Version: "2024-05-01", Statement: [{Sid: OnlyPeopleOffice, Effect: Deny, Principal: "*", Action: "storage:GetObject", Resource: "srn:skerry:storage:::harbourline-payroll/*", Condition: {StringNotEquals: {"skerry:username": prism}}}]}
+        policy: {Version: "2024-05-01", Statement: [{Sid: OnlyPeopleOffice, Effect: Deny, Principal: "*", Action: "storage:GetObject", Resource: "srn:skerry:storage:::harbourline-payroll/*", Condition: {StringNotEquals: {"skerry:username": priya}}}]}
         objects: [{key: 2026-11.csv, body: "name,amount\n(only for the people office)\n", age: 3}]
       - name: harbourline-www
         objects: [{key: public/index.html, body: "<h1>Harbourline</h1>\n<p>Small ships, on time.</p>\n", age: 12}, {key: public/prices.html, body: "<h1>Prices 2026</h1>\n", age: 12}, {key: drafts/prices-2027.html, body: "<h1>Prices 2027, secret until January</h1>\n", age: 2}]
       - {name: harbourline-logs, objects: [{key: audit/2026-11-17.json.gz, size: 48211}]}
-    prepare: [{user: marble, service: storage, op: delete-object, args: {bucket: harbourline-docs, key: contracts/2026-north.txt}}]
+    prepare: [{user: marcus, service: storage, op: delete-object, args: {bucket: harbourline-docs, key: contracts/2026-north.txt}}]
 checks:
   - {id: make, title: "Make a bucket `harbourline-manifests`", type: simulated_state, condition: "bucket(harbourline-manifests)"}
   - {id: up, title: "Copy the whole folder `~/manifests` into it", type: simulated_state, condition: "objectLike(harbourline-manifests, aurora.csv, /coffee/) && object(harbourline-manifests, nordlys.csv) && object(harbourline-manifests, skua.csv)"}
@@ -51,10 +51,10 @@ checks:
   - {id: ver, title: "Turn on versioning for `harbourline-manifests`, so that nobody can lose a file by mistake", type: simulated_state, condition: "bucketis(harbourline-manifests, versioning, Enabled)"}
   - {id: rescue, title: "`harbourline-docs` had versioning already. Bring the deleted contract `contracts/2026-north.txt` back", type: simulated_state, condition: "objectLike(harbourline-docs, contracts/2026-north.txt, /4,100/)"}
   - {id: www, title: "The bucket `harbourline-www` holds a small website. Make everything in `public/` readable for the whole world, but not the drafts", detail: "Two things are in the way: Block public access, and the missing policy.", type: simulated_state, condition: "anonymous(harbourline-www, public/index.html) && anonymous(harbourline-www, public/prices.html) && notanonymous(harbourline-www, drafts/prices-2027.html)"}
-  - {id: user, title: "Lens starts today. Make a user `lens`, and a group `crew` with her in it", type: simulated_state, condition: "cuser(lens) && ingroup(lens, crew)"}
-  - {id: policy, title: "Write a policy `ReadDocs`: list the bucket `harbourline-docs` and read its objects, nothing else. Attach it to the group `crew`", type: simulated_state, condition: "can(lens, storage:GetObject, srn:skerry:storage:::harbourline-docs/handbook/first-day.txt) && can(lens, storage:ListBucket, srn:skerry:storage:::harbourline-docs) && cannot(lens, storage:DeleteObject, srn:skerry:storage:::harbourline-docs/handbook/first-day.txt) && cannot(lens, storage:PutObject, srn:skerry:storage:::harbourline-docs/x) && cannot(lens, storage:GetObject, srn:skerry:storage:::harbourline-manifests/aurora.csv) && cannot(lens, compute:RunInstances)"}
-  - {id: sim, title: "Test it without Lens. Ask the cloud whether `lens` may do `storage:DeleteObject` on `harbourline-docs`. What is the `EvalDecision`?", type: answer_submitted, prompt: Decision, accept: [implicitdeny, implicit deny], verify: ["skerry identity create-user --user-name lens", "skerry identity simulate-principal-policy --user-name lens --action-names storage:DeleteObject --resource-srns 'srn:skerry:storage:::harbourline-docs/*' --query 'EvaluationResults[0].EvalDecision' --output text"]}
-  - {id: marble, title: "Marble is an administrator, and still he cannot read `2026-11.csv` in `harbourline-payroll`. A rule in the bucket policy forbids it. What is its `Sid`?", type: answer_submitted, prompt: Sid, accept: [onlypeopleoffice], verify: "skerry storage get-bucket-policy --bucket harbourline-payroll --query Policy --output text | grep -o '\"Sid\":\"[A-Za-z]*\"' | cut -d'\"' -f4"}
+  - {id: user, title: "Lena starts today. Make a user `lena`, and a group `crew` with her in it", type: simulated_state, condition: "cuser(lena) && ingroup(lena, crew)"}
+  - {id: policy, title: "Write a policy `ReadDocs`: list the bucket `harbourline-docs` and read its objects, nothing else. Attach it to the group `crew`", type: simulated_state, condition: "can(lena, storage:GetObject, srn:skerry:storage:::harbourline-docs/handbook/first-day.txt) && can(lena, storage:ListBucket, srn:skerry:storage:::harbourline-docs) && cannot(lena, storage:DeleteObject, srn:skerry:storage:::harbourline-docs/handbook/first-day.txt) && cannot(lena, storage:PutObject, srn:skerry:storage:::harbourline-docs/x) && cannot(lena, storage:GetObject, srn:skerry:storage:::harbourline-manifests/aurora.csv) && cannot(lena, compute:RunInstances)"}
+  - {id: sim, title: "Test it without Lena. Ask the cloud whether `lena` may do `storage:DeleteObject` on `harbourline-docs`. What is the `EvalDecision`?", type: answer_submitted, prompt: Decision, accept: [implicitdeny, implicit deny], verify: ["skerry identity create-user --user-name lena", "skerry identity simulate-principal-policy --user-name lena --action-names storage:DeleteObject --resource-srns 'srn:skerry:storage:::harbourline-docs/*' --query 'EvaluationResults[0].EvalDecision' --output text"]}
+  - {id: marcus, title: "Marcus is an administrator, and still he cannot read `2026-11.csv` in `harbourline-payroll`. A rule in the bucket policy forbids it. What is its `Sid`?", type: answer_submitted, prompt: Sid, accept: [onlypeopleoffice], verify: "skerry storage get-bucket-policy --bucket harbourline-payroll --query Policy --output text | grep -o '\"Sid\":\"[A-Za-z]*\"' | cut -d'\"' -f4"}
   - {id: role, title: "The server `tide-web` should write into `harbourline-manifests`. Do not put a key on it. Make a role `tide-writer` that may only do `storage:PutObject` there, and give it to the server", type: simulated_state, condition: "serveris(tide-web, role, tide-writer) && rolecan(tide-writer, storage:PutObject, srn:skerry:storage:::harbourline-manifests/tides.csv) && rolecannot(tide-writer, storage:PutObject, srn:skerry:storage:::harbourline-docs/x) && rolecannot(tide-writer, storage:DeleteObject, srn:skerry:storage:::harbourline-manifests/aurora.csv)"}
 flags: []
 quiz:

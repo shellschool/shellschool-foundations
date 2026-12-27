@@ -45,4 +45,4 @@ After the self-test, the firmware works down a list of devices and starts the fi
 Now the real chain runs: firmware, boot loader, kernel, services, login. Each step starts the next one, so watch the list as they light up.
 ? Once setup is right, there is nothing left to press. Each stage starts the next one.
 ? If it does not start, one of the two settings is still wrong. Go back into setup and check the first row and the switch.
-? Power off, power on, press **Enter setup**, put the NVMe drive first, turn on Secure Boot, press **Save and exit** and wait for "Welcome, Miso".
+? Power off, power on, press **Enter setup**, put the NVMe drive first, turn on Secure Boot, press **Save and exit** and wait for "Welcome, Mira".

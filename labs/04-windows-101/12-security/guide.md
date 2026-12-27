@@ -55,11 +55,11 @@ A laptop is easily left on a train. Without encryption, anybody can take out the
 # Scripts
 ## pol > Execution policies
 A **script** is a text file with commands, ending with `.ps1`. By default, Windows PowerShell refuses to run any. Try it, and read the error.
-? In the normal window, type the path of the script: `C:\Users\miso\Documents\hello.ps1`.
+? In the normal window, type the path of the script: `C:\Users\mira\Documents\hello.ps1`.
 ? Look at the last line of the red text, FullyQualifiedErrorId.
 ? It is **UnauthorizedAccess**: running scripts is disabled on this system.
 ~ ans securityerror: That is the category, one line higher. Look at FullyQualifiedErrorId.
-~ ans commandnotfoundexception: Then the path was wrong. Try `C:\Users\miso\Documents\hello.ps1`.
+~ ans commandnotfoundexception: Then the path was wrong. Try `C:\Users\mira\Documents\hello.ps1`.
 ## rs > Execution policies
 **RemoteSigned** is a good middle way: your own scripts run, downloaded ones need a signature. With the scope CurrentUser, it only changes something for you.
 ? The command is `Set-ExecutionPolicy`.
@@ -71,11 +71,11 @@ A **script** is a text file with commands, ending with `.ps1`. By default, Windo
 This script came from the intranet, so it carries the mark of the web. RemoteSigned still stops it. Before you take the mark away, **read the script**. That is the whole point of the warning.
 ? Read it with `Get-Content`. Then `Unblock-File`. Then run it, with `.\` in front.
 ? In the normal window: `Get-Content Downloads\tide-report.ps1`, then `Unblock-File Downloads\tide-report.ps1`, then `.\Downloads\tide-report.ps1`.
-! [powershell] Get-Content C:\Users\miso\Downloads\tide-report.ps1
-! [powershell] Unblock-File C:\Users\miso\Downloads\tide-report.ps1
-! [powershell] C:\Users\miso\Downloads\tide-report.ps1
-~ if nostream(C:\Users\miso\Downloads\tide-report.ps1, Zone.Identifier) && !read(/C/Users/miso/Downloads/tide-report.ps1): You unblocked it without reading it! Have a look now: `Get-Content Downloads\tide-report.ps1`.
-~ if read(/C/Users/miso/Downloads/tide-report.ps1) && stream(C:\Users\miso\Downloads\tide-report.ps1, Zone.Identifier): It only prints the tides. Now `Unblock-File Downloads\tide-report.ps1`, then run it.
+! [powershell] Get-Content C:\Users\mira\Downloads\tide-report.ps1
+! [powershell] Unblock-File C:\Users\mira\Downloads\tide-report.ps1
+! [powershell] C:\Users\mira\Downloads\tide-report.ps1
+~ if nostream(C:\Users\mira\Downloads\tide-report.ps1, Zone.Identifier) && !read(/C/Users/mira/Downloads/tide-report.ps1): You unblocked it without reading it! Have a look now: `Get-Content Downloads\tide-report.ps1`.
+~ if read(/C/Users/mira/Downloads/tide-report.ps1) && stream(C:\Users\mira\Downloads\tide-report.ps1, Zone.Identifier): It only prints the tides. Now `Unblock-File Downloads\tide-report.ps1`, then run it.
 ## lock > A list for every laptop
 Two minutes at the coffee machine are enough for somebody to use an open laptop. The screen saver starts after 15 minutes here, but it does not ask for a password.
 ? It is a registry value, so you know the command: `Set-ItemProperty`.

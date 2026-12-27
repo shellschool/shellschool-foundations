@@ -96,7 +96,7 @@ qemu-img info ~/VMs/web-test/web-test.qcow2
 
 ## Walkthrough
 1. `lscpu`: Virtualization: VT-x
-2. `cat ~/estate.csv`: laptop-miso has Windows first, and the hypervisor is an app
+2. `cat ~/estate.csv`: laptop-mira has Windows first, and the hypervisor is an app
 3. Details, System: Base Memory 2048 MB
 4. `slipway list hostinfo`: 11264 MByte available
 5. Slipway, web-test, Show. There, `systemd-detect-virt` prints kvm

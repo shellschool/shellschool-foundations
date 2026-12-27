@@ -15,7 +15,7 @@ desktop:
   apps: [terminal, console, editor, guide]
   open: [console]
   banner: false
-  notify: {title: "We have a cloud now", body: "From Miso: last year somebody opened an account at Skerry Cloud. I get a bill every month, and I do not know for what. Please look around. You may see everything, but not change anything. Your key is in ~/skerry-key.txt.", icon: report}
+  notify: {title: "We have a cloud now", body: "From Mira: last year somebody opened an account at Skerry Cloud. I get a bill every month, and I do not know for what. Please look around. You may see everything, but not change anything. Your key is in ~/skerry-key.txt.", icon: report}
   files:
     - {path: /home/learner/skerry-key.txt, mode: "600", content: "For learner, account Harbourline. Keep it for yourself.\n\nAccess key ID:      SKAK7Q2M9XH4T8LW3RBN\nSecret access key:  9fK2vXw7LrTq4ZsYb8NcHd3PmGj6RaEu5VxQk1Wt\nRegion:             north-1\n"}
   cloud:
@@ -23,7 +23,7 @@ desktop:
     users:
       - {name: learner, policies: [ReadOnlyAccess], mfa: true, console: true, last: 0, age: 1, keys: [{id: SKAK7Q2M9XH4T8LW3RBN, secret: 9fK2vXw7LrTq4ZsYb8NcHd3PmGj6RaEu5VxQk1Wt, age: 1}]}
       - {name: ops, policies: [AdministratorAccess], mfa: true, console: true, last: 3, keys: [{age: 40, used: 1}]}
-      - {name: marble, policies: [ComputeFullAccess], mfa: true, console: true, last: 34}
+      - {name: marcus, policies: [ComputeFullAccess], mfa: true, console: true, last: 34}
     sgs:
       - {name: web-sg, desc: Web servers, in: ["22 203.0.113.20/32", "80 0.0.0.0/0"]}
       - {name: db-sg, desc: Databases, in: ["5432 web-sg"]}
@@ -31,7 +31,7 @@ desktop:
     instances:
       - {name: tide-web, type: s1.small, sgs: [web-sg], web: "<h1>Tides</h1>\n<p>High water at 14:20</p>\n", age: 210, encrypted: true}
       - {name: tide-db, type: s1.medium, sgs: [db-sg], subnet: default-b, ports: [5432], age: 210, encrypted: true, disk: 40}
-      - {name: old-test, type: m1.xlarge, sgs: [default], age: 34, by: marble, encrypted: true, cpu: 0}
+      - {name: old-test, type: m1.xlarge, sgs: [default], age: 34, by: marcus, encrypted: true, cpu: 0}
       - {name: demo-1, type: s1.micro, sgs: [web-sg], state: stopped, age: 160, encrypted: true}
       - {name: demo-2, type: s1.micro, sgs: [web-sg], state: stopped, age: 158, encrypted: true}
       - {name: pier-cam, type: s1.nano, region: west-1, sgs: [cam-sg], image: img-ubuntu2004, web: "<h1>Pier 4</h1>\n", age: 380, encrypted: true}
@@ -40,7 +40,7 @@ desktop:
       - {name: harbourline-logs, objects: [{key: audit/2026-11-17.json.gz, size: 48211}]}
     costs: {days: 48, base: {compute: 7.9, storage: 0.21, network: 1.1}}
     events:
-      - {t: "2026-10-15 08:02:11", user: marble, service: compute, op: RunInstances, agent: console.skerry.example, params: {name: old-test, instanceType: m1.xlarge}}
+      - {t: "2026-10-15 08:02:11", user: marcus, service: compute, op: RunInstances, agent: console.skerry.example, params: {name: old-test, instanceType: m1.xlarge}}
       - {t: "2026-11-15 07:31:40", user: ops, service: compute, op: StopInstances, params: {instanceIds: [demo-2]}}
       - {t: "2026-11-17 15:12:02", user: ops, service: identity, op: CreateUser, params: {userName: learner}}
 checks:
@@ -54,8 +54,8 @@ checks:
   - {id: old, title: "The provider takes care of the machines, but the system on a server is your job. One server uses an image that gets no free updates any more. Which server?", type: answer_submitted, prompt: Name, accept: [pier-cam], verify: ["export SKERRY_ACCESS_KEY_ID=SKAK7Q2M9XH4T8LW3RBN SKERRY_SECRET_ACCESS_KEY=9fK2vXw7LrTq4ZsYb8NcHd3PmGj6RaEu5VxQk1Wt", "skerry compute describe-instances --region west-1 --query \"Instances[?ImageId=='img-ubuntu2004'].Name\" --output text"]}
   - {id: deny, title: "Nobody seems to need `old-test`. Try to stop it. What does the cloud say?", type: simulated_state, condition: "denied stop-instances == AccessDenied"}
   - {id: event, title: "Your attempt was written down. Find it in the audit log. Which error code does the event have?", type: answer_submitted, prompt: Error code, accept: [accessdenied, access denied]}
-  - {id: who, title: "The log also knows who started `old-test`. Who was it?", type: answer_submitted, prompt: User, accept: [marble], verify: ["export SKERRY_ACCESS_KEY_ID=SKAK7Q2M9XH4T8LW3RBN SKERRY_SECRET_ACCESS_KEY=9fK2vXw7LrTq4ZsYb8NcHd3PmGj6RaEu5VxQk1Wt SKERRY_REGION=north-1", "skerry audit lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=RunInstances --query 'Events[].Username' --output text"]}
-  - {id: money, title: "Now the question of Miso. What does `old-test` cost in a full month, in whole euros?", detail: "Look under Billing, Running costs, or ask `skerry billing get-estimate`.", type: answer_submitted, prompt: Euros, accept: ["146", "€146", 146 euros, "146.00", "€146.00"], verify: ["export SKERRY_ACCESS_KEY_ID=SKAK7Q2M9XH4T8LW3RBN SKERRY_SECRET_ACCESS_KEY=9fK2vXw7LrTq4ZsYb8NcHd3PmGj6RaEu5VxQk1Wt SKERRY_REGION=north-1", "skerry billing get-estimate --query \"Resources[?Resource=='old-test'].PerMonth\" --output text"]}
+  - {id: who, title: "The log also knows who started `old-test`. Who was it?", type: answer_submitted, prompt: User, accept: [marcus], verify: ["export SKERRY_ACCESS_KEY_ID=SKAK7Q2M9XH4T8LW3RBN SKERRY_SECRET_ACCESS_KEY=9fK2vXw7LrTq4ZsYb8NcHd3PmGj6RaEu5VxQk1Wt SKERRY_REGION=north-1", "skerry audit lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=RunInstances --query 'Events[].Username' --output text"]}
+  - {id: money, title: "Now the question of Mira. What does `old-test` cost in a full month, in whole euros?", detail: "Look under Billing, Running costs, or ask `skerry billing get-estimate`.", type: answer_submitted, prompt: Euros, accept: ["146", "€146", 146 euros, "146.00", "€146.00"], verify: ["export SKERRY_ACCESS_KEY_ID=SKAK7Q2M9XH4T8LW3RBN SKERRY_SECRET_ACCESS_KEY=9fK2vXw7LrTq4ZsYb8NcHd3PmGj6RaEu5VxQk1Wt SKERRY_REGION=north-1", "skerry billing get-estimate --query \"Resources[?Resource=='old-test'].PerMonth\" --output text"]}
 flags: []
 quiz:
   - {id: q1, prompt: "You rent a virtual server. A hole is found in the Linux on it. Who has to update it?", options: ["The provider", "You", "Nobody, a cloud is always safe", "The maker of the processor"], correct: 1, explanation: "With servers, the provider looks after the building, the hardware and the hypervisor. The system, the programs, the settings and the data are yours."}
