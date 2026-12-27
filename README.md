@@ -28,6 +28,7 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 18 | Databases and SQL | 16 | Ready |
 | 19 | Security concepts | 12 | Ready |
 | 20 | Cryptography | 17 | Ready |
+| 21 | Authentication and access control | 16 | Ready |
 | 23 | Vulnerability management | 12 | Ready |
 | 25 | Pentest methodology | 13 | Ready |
 | 26 | Git and GitHub | 15 | Ready |
@@ -36,7 +37,6 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 29 | Secure SDLC and threat modelling | 14 | Ready |
 | 12 | Packet analysis | | In build |
 | 13 | Firewalls, VPNs and proxies | | In build |
-| 21 | Authentication and access control | | In build |
 | 22 | OWASP Top 10 | | In build |
 | 24 | Frameworks and careers | | In build |
 | 30 | Security operations | | In build |

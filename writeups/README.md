@@ -314,6 +314,25 @@ The complete solution of every lab: each task, why it works, the commands and th
 16. [The mistakes that everybody makes](./20-cryptography/16-mistakes.md)
 17. [Case file: the false invoice](./20-cryptography/17-case-file.md)
 
+## 21. Authentication and access control
+
+1. [Who are you, and may you do that?](./21-identity/01-who-are-you.md)
+2. [Passwords nobody has to remember](./21-identity/02-passwords.md)
+3. [Three ways to guess](./21-identity/03-guessing.md)
+4. [Six digits from nowhere](./21-identity/04-one-time-codes.md)
+5. [Tired of saying yes](./21-identity/05-tired-of-yes.md)
+6. [A key that knows its door](./21-identity/06-passkeys.md)
+7. [The side door](./21-identity/07-forgotten.md)
+8. [One sign-in for everything](./21-identity/08-saml.md)
+9. [Lend a key, not your password](./21-identity/09-oauth.md)
+10. [Sign in with somebody else](./21-identity/10-openid-connect.md)
+11. [Who decides who may?](./21-identity/11-access-models.md)
+12. [Rules in a file](./21-identity/12-policy-files.md)
+13. [Who may do what in the cloud](./21-identity/13-cloud-iam.md)
+14. [The man who left in October](./21-identity/14-joiners-and-leavers.md)
+15. [Number 4101 is not yours](./21-identity/15-broken-access.md)
+16. [The second Lily](./21-identity/16-case-file.md)
+
 ## 23. Vulnerability management
 
 1. [Weakness, vulnerability, CVE](./23-vulnerability-management/01-names-for-holes.md)

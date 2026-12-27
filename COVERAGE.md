@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 24 modules, 346 labs, 4344 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 25 modules, 362 labs, 4553 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 11 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 23 | Module 25 | Module 26 | Module 27 | Module 28 | Module 29 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 19 | 19 | 19 | 18 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 91 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 91 | 92 | 91 | 92 | 90 | 91 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 11 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 21 | Module 23 | Module 25 | Module 26 | Module 27 | Module 28 | Module 29 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 19 | 18 | 19 | 19 | 19 | 18 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 91 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 92 | 91 | 92 | 91 | 92 | 90 | 91 | |
 
 ## 1. How computers work
 
@@ -364,6 +364,27 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 15. Data at rest: files, disks and lost sticks | Explain what disk encryption protects against and what not. Create and use a LUKS disk. Add and remove passphrases. Encrypt a backup and remove the readable copy | T1005, T1025, T1052.001, CWE-311, CWE-312, CWE-226, SP 800-111, SP 800-38E, SP 800-88 |
 | 16. The mistakes that everybody makes | Find secrets in files and scripts. Break a stream that was used twice. Notice weak and shared keys. Repair the usual mistakes | T1552.001, T1552.004, T1600, CWE-798, CWE-323, CWE-327, CWE-295, CWE-326, CWE-916, CWE-1240, SP 800-57, A02:2021 |
 | 17. Case file: the false invoice | Combine hashes signatures and decryption in one investigation. Tell a valid signature from a trusted one. Find an account that was taken over. Close the case with a clear report | T1566.001, T1110.002, T1070.002, T1583.001, T1657, CWE-347, CWE-521, SP 800-61, SP 800-86 |
+
+## 21. Authentication and access control
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. Who are you, and may you do that? | Tell identification, authentication, authorisation and accounting apart. Explain the difference between 401 and 403. Name the three kinds of proof. Recognise shared accounts and service accounts in a log | SP 800-63-4, SP 800-63B-4, CWE-287, CWE-862, CWE-1391, A01:2025, A07:2025, T1078 |
+| 2. Passwords nobody has to remember | Use a password manager with one strong master password. Judge a password by the number of guesses, not by its look. Set password rules that follow NIST SP 800-63B-4. Ask a leak service without giving away the password | SP 800-63B-4, CWE-521, CWE-1391, A07:2025, T1110.004, T1555.005 |
+| 3. Three ways to guess | Recognise brute force, credential stuffing and password spraying in a log. Close the leak that tells who has an account. Set a limit for each address and test it. Explain how a lockout can be turned against your own people | SP 800-63B-4, CWE-307, CWE-204, CWE-645, A07:2025, T1110.001, T1110.003, T1110.004, T1078 |
+| 4. Six digits from nowhere | Set up an authenticator app and sign in with it. Calculate a time-based code from the key and the clock. Explain clock drift, the time window and the use of each code only once. Keep recovery codes and use one | SP 800-63B-4, RFC 4226, RFC 6238, CWE-308, CWE-294, CWE-307, A07:2025, T1111 |
+| 5. Tired of saying yes | Recognise push fatigue and a SIM swap in a log. Switch on number matching and a limit for questions. Explain why codes and pushes can be passed on by a false page. Compare second proofs by the attacks that they stop | SP 800-63B-4, CWE-308, CWE-307, A07:2025, T1621, T1557, T1451, T1111, T1098.005 |
+| 6. A key that knows its door | Create a passkey and sign in with it. Read challenge, origin and signature in the messages of WebAuthn. Explain why a false page and an old answer get nothing. Plan for a lost device | SP 800-63B-4, Web Authentication Level 3, CWE-294, CWE-308, A07:2025, T1557, T1550.004 |
+| 7. The side door | Find the weaknesses of a password reset and close them. Name the properties of a good reset link: random, short, once. Explain why security questions are no proof. Handle a call at the service desk safely | SP 800-63B-4, CWE-640, CWE-330, CWE-204, CWE-613, A07:2025, A06:2025, T1078, T1566.004 |
+| 8. One sign-in for everything | Explain single sign-on, identity provider and service provider. Read a SAML request and a SAML response. Replace a signing certificate after a key change. Show why signature, audience, time and one-time use must be checked | SP 800-63C-4, SAML 2.0, CWE-347, CWE-294, CWE-345, A07:2025, A08:2025, T1606.002 |
+| 9. Lend a key, not your password | Explain the four parts of OAuth and what each of them knows. Read a consent page, and refuse what is not needed. Go through the authorization code flow with PKCE by hand. Explain why the code, the redirect address and the scopes are limited | RFC 6749, RFC 7636, RFC 9700, RFC 6750, CWE-601, CWE-863, CWE-294, A01:2025, A07:2025, T1528, T1550.001 |
+| 10. Sign in with somebody else | Say what OpenID Connect adds to OAuth. Read an ID token and find the key that signed it. Check issuer, audience, end, nonce and state. Connect accounts by issuer and subject and not by the mail address | OpenID Connect Core 1.0, OpenID Connect Discovery 1.0, SP 800-63C-4, CWE-287, CWE-345, CWE-352, A07:2025, T1550.001 |
+| 11. Who decides who may? | Tell DAC, MAC, RBAC and ABAC apart. Give a single person access with an ACL. Read and repair an SELinux label instead of switching SELinux off. Manage rights by job with groups | SP 800-53 AC-3, SP 800-162, CWE-732, CWE-284, CWE-269, A01:2025, T1222.002 |
+| 12. Rules in a file | Read and write rules in a policy language. Use default deny, and a forbid that beats every permit. Combine roles with attributes of person and thing. Test a decision and read why it was made | SP 800-162, SP 800-53 AC-3, SP 800-53 AC-5, CWE-863, CWE-862, CWE-636, A01:2025, A10:2025 |
+| 13. Who may do what in the cloud | Compare the rights of a person with what was really used. Write a policy of the right size and give it to a group. Recognise rights that lead to more rights. Take over a role with a second proof, and explain why its keys end | SP 800-53 AC-6, SP 800-207, CWE-250, CWE-269, CWE-1390, Control 5, Control 6, T1078.004, T1098.001, T1098.003, T1548.005 |
+| 14. The man who left in October | Compare a staff list with the accounts and find what does not fit. Close all ways of a leaver: sign-in, sessions, system account, keys, jobs and files. Take roles back when somebody moves. Lend an administrator role for a short time and watch the emergency account | SP 800-53 AC-2, SP 800-53 AC-6, CSF PR.AA-05, CWE-286, CWE-269, CIS 5.3, CIS 6.2, T1078, T1098.004, T1053.003 |
+| 15. Number 4101 is not yours | Find an object that is served without a check of its owner. Recognise a rule that exists only in the page or in the request. Write access checks on the server, and test that they refuse and allow. Read an attack on access control in a log | SP 800-53 AC-3, CWE-639, CWE-862, CWE-863, CWE-915, CWE-602, A01:2025, API1:2023, API3:2023, API5:2023, API9:2023, T1190, T1213 |
+| 16. The second Lily | Rebuild an attack on accounts from a log. Tell a password that was found from an account that was taken. Remove everything that an attacker left in an account. Change the rules and prove that the same attack fails now | SP 800-61 Rev. 3, SP 800-63B-4, CWE-307, CWE-1390, T1110.003, T1621, T1098.005, T1528, T1078 |
 
 ## 23. Vulnerability management
 
