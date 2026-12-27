@@ -68,7 +68,7 @@ git log --merge -p           # the commits that caused the conflict
 If you do not understand both changes, do not solve the conflict. Ask the people who made them. Checks for permissions and input have disappeared in hurried merges.
 
 ## One side as a whole
-Pictures and other binary files cannot be mixed. For some text files, too, one side is simply right:
+Pictures and other binary files cannot be mixed. For some text files, too, one side is completely right:
 
 ```bash
 git checkout --theirs logo.png     # the incoming version
@@ -136,4 +136,4 @@ You solve conflicts in the Text Editor or in nano. Real code editors show the sa
 ## Further reading
 - [Pro Git: Advanced Merging](https://git-scm.com/book/en/v2/Git-Tools-Advanced-Merging)
 - [The manual of git merge](https://git-scm.com/docs/git-merge)
-- [How to revert a faulty merge](https://github.com/git/git/blob/master/Documentation/howto/revert-a-faulty-merge.txt)
+- [How to revert a faulty merge](https://git-scm.com/docs/howto/revert-a-faulty-merge)

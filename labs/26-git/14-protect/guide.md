@@ -53,15 +53,15 @@ Your last merge has started the test, and with it the foreign action. Its check 
 The tag `v2` was moved last night to bad code. You go back to the last good version, and you name it by its hash. No thief can change what a hash means. In real life, you would also replace BOARD_KEY now.
 ? You find the commit on `boatyard.example/dockside/lint-action/tags`. Click the short hash behind v2.0.1, and copy the full one.
 ? In the terminal, `git ls-remote https://boatyard.example/dockside/lint-action.git` lists them all. For v2.0.1, take the line with `^{}`.
-? `git pull`, `sed -i 's|lint-action@v2|lint-action@1c5e87845f01993c49ad832ba4730403bdd52725 # v2.0.1|' .boatyard/workflows/test.yml`, `git commit -am "Pin the lint action to a hash"`, `git push`.
+? `git pull`, `sed -i 's|lint-action@v2|lint-action@410697d7bcc54ef6b88dc7f50a0dc131fa7adbf2 # v2.0.1|' .boatyard/workflows/test.yml`, `git commit -am "Pin the lint action to a hash"`, `git push`.
 ! git pull --no-rebase
 ! git ls-remote https://boatyard.example/dockside/lint-action.git
-! sed -i 's|lint-action@v2|lint-action@1c5e87845f01993c49ad832ba4730403bdd52725 # v2.0.1|' .boatyard/workflows/test.yml
+! sed -i 's|lint-action@v2|lint-action@410697d7bcc54ef6b88dc7f50a0dc131fa7adbf2 # v2.0.1|' .boatyard/workflows/test.yml
 ! git commit -am "Pin the lint action to a hash"
 ! git push
 ~ if fileLike(hub:harbourline/berth-board, main, .boatyard/workflows/test.yml, /lint-action@v2\.0/): Better, but `v2.0.1` is a tag too, and tags can be moved. Use the full hash.
 ~ if fileLike(hub:harbourline/berth-board, main, .boatyard/workflows/test.yml, /lint-action@[0-9a-f]{7,39}\b/): Use all 40 characters. A short hash can be made to fit something else.
-~ if fileLike(hub:harbourline/berth-board, main, .boatyard/workflows/test.yml, /lint-action@bfd6305/): That is the commit from last night, the bad one. You need the one of v2.0.1.
+~ if fileLike(hub:harbourline/berth-board, main, .boatyard/workflows/test.yml, /lint-action@e8decc2/): That is the commit from last night, the bad one. You need the one of v2.0.1.
 ~ if fileLike(hub:harbourline/berth-board, main, .boatyard/workflows/test.yml, /lint-action@[0-9a-f]{40}/): A full hash, but not the right one. For v2.0.1, `ls-remote` prints two lines. The one with `^{}` is the commit.
 ## own > Rules for a branch
 Two small files. One is for people outside, who have found a hole and want to help you. The other one makes sure that nobody changes your workflows without Mary.

@@ -12,10 +12,10 @@
   when: "typed(/^git shortlog/)"
   try: ["git shortlog -sn"]
   link: ["The event-stream incident", "https://blog.npmjs.org/post/180565383195/details-about-the-event-stream-incident"]
-- id: git-recovery
-  title: "Two hundred million, somewhere"
-  story: "Stefan Thomas has a hard-to-crack USB stick with 7,002 Bitcoin and has forgotten its password. He had written it on paper and lost the paper. He has ten tries, and eight are used. So yes, you should really save your recovery codes, and in more than one place."
+- id: git-securitykeys
+  title: "85,000 people, no catch"
+  story: "In early 2017, Google gave each of its more than 85,000 employees a small key for the USB port and made it a duty. A year and a half later, the company told a journalist how many of their work accounts had been taken over by phishing since then: none."
   clue: "Download a file from Boatyard that you should never lose."
   when: "hub-recovery"
   try: ["@js __lab.state.note('hub-recovery')"]
-  link: ["Ten tries, eight used", "https://www.bbc.com/news/technology-55645408"]
+  link: ["The report of 2018", "https://krebsonsecurity.com/2018/07/google-security-keys-neutralized-employee-phishing/"]

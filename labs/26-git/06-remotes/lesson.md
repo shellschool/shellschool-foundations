@@ -43,7 +43,7 @@ There are two kinds of address:
 A **public** repository can be cloned by everybody. For a private one, and for every push, the site wants to know who you are.
 
 ## Tokens
-Hosting sites do not accept your password for Git any more. In its place you make a **personal access token**: a long random text for a program. It is better than a password for three reasons:
+The big hosting sites, GitHub first in 2021, do not accept your password for Git any more. In its place you make a **personal access token**: a long random text for a program. It is better than a password for three reasons:
 
 - you choose **which repositories** it opens,
 - you choose **what it may do** there,

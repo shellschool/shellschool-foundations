@@ -5,7 +5,8 @@ Everybody in this team signs. So a commit without a signature is a question. You
 ? `git log --format='%h %G? %an %s'`, and count the letter N.
 ? There are **2**: one with the name of Mary, one with the name of Paige.
 ! git log --format='%h %G? %an %s'
-~ ans 6: Those are the good ones. Count the lines with N.
+~ ans 5: Those are the good ones. Count the lines with N.
+~ ans 7: That is every commit. Count only the lines with N.
 ## who > Names are not facts
 Now you compare. Git says Mary. The site knows which account was signed in when the commit arrived. Both can be true at the same time, because the name in a commit is only text.
 ? On Boatyard: the icon with the two people at the top, then Audit log.
@@ -53,7 +54,7 @@ As long as the token is valid, the stranger can come back. Only Martin can revok
 ~ if hub-role ~ /^martin=(write|maintain|triage)/: With `write`, the token can still push. Choose `read`.
 ~ if role(harbourline/berth-board, lily, none) || role(harbourline/berth-board, paige, none): You removed the wrong person. Add her again, with Add people, and give her the role write.
 ## key > Find every door
-At 01:37, something was created that does not depend on Martin at all. With it, the stranger could push even after a new password and a new token. That is why you look for all changes of the night, and not only for commits.
+At 01:36, something was created that does not depend on Martin at all. With it, the stranger could push even after a new password and a new token. That is why you look for all changes of the night, and not only for commits.
 ? Look at the audit log again: which action follows the two pushes?
 ? `public_key.create`, called ci-cache. It is a deploy key.
 ? Open `boatyard.example/harbourline/berth-board/settings/keys`. Click Delete next to ci-cache.

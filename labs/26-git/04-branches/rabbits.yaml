@@ -2,7 +2,7 @@
   title: "Octopus and Cthulhu"
   story: "A merge can have more than two parents. Git calls that an octopus. In 2014, the Linux kernel got one with 66 parents. Linus Torvalds commented that this is not an octopus any more, but a Cthulhu merge. Some graphical programs could not draw it."
   clue: "Merge two branches with one single command."
-  when: "tried(/^git merge( -\\S+)* [\\w\\/.-]+ [\\w\\/.-]+/)"
+  when: "tried(/^git merge( -\\S+)* [^-\\s][\\w\\/.-]* [^-\\s][\\w\\/.-]*/)"
   try: ["git merge --no-edit fix-typos night-mode"]
   link: ["The strangest merges in the kernel", "https://www.destroyallsoftware.com/blog/2017/the-biggest-and-weirdest-commits-in-linux-kernel-git-history"]
 - id: git-master

@@ -127,8 +127,9 @@ export class Repo {
   // ---- walking through history ----
   walk(from, { not = [], first = false } = {}) { // newest first, as git log does it
     const seen = new Set(), Q = [], out = []; const bad = not.length ? this.reach(not) : new Set(); const add = (id) => { if (seen.has(id) || bad.has(id)) return; seen.add(id); const c = this.commit(id); let i = 0; while (i < Q.length && Q[i].committer.t >= c.committer.t) i++; Q.splice(i, 0, c); }; from.forEach(add); while (Q.length) { const c = Q.shift(); out.push(c); for (const p of first ? c.parents.slice(0, 1) : c.parents) if (this.has(p)) add(p); } return out; }
-  reach(ids) { const s = new Set(), Q = [...ids]; while (Q.length) { const i = Q.pop(); if (s.has(i)) continue; s.add(i); if (this.has(i)) Q.push(...this.commit(i).parents); } return s; }
-  isAnc(a, b) { return a === b || this.reach([b]).has(a); }
+  reach(ids) { const s = new Set(), Q = ids.map((i) => (this.has(i) ? this.peel(i) ?? i : i)); // a tag object counts as its commit
+    while (Q.length) { const i = Q.pop(); if (s.has(i)) continue; s.add(i); if (this.has(i)) Q.push(...this.commit(i).parents); } return s; }
+  isAnc(a, b) { return a === b || this.reach([b]).has(this.has(a) ? this.peel(a) ?? a : a); }
   bases(a, b) { const A = this.reach([a]), B = this.reach([b]); const C = [...A].filter((x) => B.has(x)); const low = C.filter((x) => !C.some((y) => y !== x && this.reach([y]).has(x))); return low.sort((x, y) => this.commit(y).committer.t - this.commit(x).committer.t); }
   count(a, b) { const A = this.reach([a]), B = this.reach([b]); return [[...A].filter((x) => !B.has(x)).length, [...B].filter((x) => !A.has(x)).length]; }
   // ---- packs ----

@@ -86,11 +86,12 @@ If you give `--since` a date without a time, Git takes the current time of day. 
 `git blame file` puts the last change in front of each line:
 
 ```
-^3c1d0a2 (Paige Riley  2026-09-13 09:14:06 +0000 1) title="Berth board"
-81f2e6b9 (Lily Bright  2026-10-09 09:14:06 +0000 2) refresh=30
+09276495 settings.ini (Paige Riley 2026-09-13 09:14:06 +0000 1) title="Berth board"
+f6b13d96 settings.ini (Lily Bright 2026-10-09 09:14:06 +0000 2) refresh=30
+fb8d83fd board.conf   (Lily Bright 2026-11-15 09:14:06 +0000 3) timeout=30
 ```
 
-A `^` marks lines that are there since the first commit of the file's history. With `-L 10,20` you see only some lines, with `-w` changes of spaces are ignored. Then read the whole commit with `git show`: the message often has the reason. The name of the command sounds harsher than it is. The answer is usually: it was me, last year.
+The second column appears when the file had another name in that commit. A `^` in front of a hash (try `git blame berths.csv`) marks lines that are unchanged since the very first commit of the repository. With `-L 10,20` you see only some lines, with `-w` changes of spaces are ignored. Then read the whole commit with `git show`: the message often has the reason. The name of the command sounds harsher than it is. The answer is usually: it was me, last year.
 
 ## An alias for long commands
 An **alias** is your own short name. This one is in the configuration of half the world:

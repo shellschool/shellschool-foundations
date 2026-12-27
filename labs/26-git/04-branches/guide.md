@@ -55,7 +55,7 @@ Before you merge the work of somebody else, look at what it brings. Two dots mea
 ~ cmd /fix-typos\.\.main/: That is the other direction: what the branch is missing. Swap the names.
 ~ cmd /^git log( --oneline)? fix-typos/: That lists all commits of the branch, also the old ones. Use `main..fix-typos`.
 ## merge > Merge
-Now both sides have new commits, so the label cannot just move. Git makes a commit with two parents. An editor opens for the message; the suggestion is fine.
+Now both sides have new commits, so the label cannot move forward. Git makes a commit with two parents. An editor opens for the message; the suggestion is fine.
 ? Stay on `main`, and merge as before.
 ? `git merge fix-typos`. In nano, press Ctrl+X to accept the message.
 ? Without the editor: `git merge --no-edit fix-typos`.

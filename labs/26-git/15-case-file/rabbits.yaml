@@ -5,13 +5,13 @@
   when: "typed(/^git (show|diff|log) .*(-w|--ignore-all-space|--ignore-space-change|-b)\\b/)"
   try: ["git show -w ':/^Fix the spaces'"]
   link: ["The message of the PHP team", "https://news-web.php.net/php.internals/113838"]
-- id: git-cuckoo
-  title: "75 cents"
-  story: "In 1986, an astronomer in Berkeley had to explain why the bill for computer time was wrong by 75 cents. It took him a year. He wrote down every session of an unknown guest, and in the end he had caught a spy who sold secrets to the KGB. Good notes and stubbornness: nothing has changed."
+- id: git-secondphone
+  title: "Why do you have two phones?"
+  story: "In 2020, the security company FireEye noticed in its own logs that an employee had registered a second phone for the login. Somebody asked him. It was not his phone. This one question led to one of the biggest spy cases of the decade, with thousands of companies and offices."
   clue: "Search the audit log for the address of the stranger."
   when: "hub-audit-search ~ /203\\.0\\.113/"
   try: ["@js __lab.state.note('hub-audit-search', 'ip:203.0.113.66')"]
-  link: ["Clifford Stoll and The Cuckoo's Egg", "https://en.wikipedia.org/wiki/The_Cuckoo%27s_Egg_(book)"]
+  link: ["How a second phone gave the game away", "https://www.theregister.com/2021/02/15/solarwinds_microsoft_fireeye_analysis/"]
 - id: git-end
   title: "One command for everything"
   story: "You have reached the end of the Git module. Linus Torvalds once said that he wrote Git in about ten days for himself, and stopped being its maintainer after about four months. Junio Hamano took over in the summer of 2005 and is still at it. Say thank you to a maintainer today."

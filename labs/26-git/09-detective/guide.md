@@ -44,6 +44,7 @@ At each stop you do the same two things: run the test, tell Git the result. Clos
 ! if ./gate.sh 905 | grep -q closed; then git bisect good; else git bisect bad; fi
 ! if ./gate.sh 905 | grep -q closed; then git bisect good; else git bisect bad; fi
 ! if ./gate.sh 905 | grep -q closed; then git bisect good; else git bisect bad; fi
+~ if git-bisect-found && !git-bisect-found ~ /^0aeed7d/: Git found another commit, so one of your answers was wrong. `git bisect reset`, start again, and test every stop with `./gate.sh 905`.
 ~ if !exists(/home/learner/gate/.git/BISECT_START) && !git-bisect-found: The bisect is not running. `git bisect start main v1.0`.
 ~ cmd /^\.\/gate\.sh/: Now tell Git what you saw: closed is `git bisect good`, open is `git bisect bad`.
 ~ cmd /^git bisect (good|bad)/: Git has moved to the next version. Test again: `./gate.sh 905`.
@@ -71,6 +72,7 @@ The same search, without you. With a slow test you could go to lunch. Teams run 
 ! git bisect run ~/test-gate.sh
 ! git bisect reset
 ~ if !mode(/home/learner/test-gate.sh, 755) && !mode(/home/learner/test-gate.sh, 775) && !mode(/home/learner/test-gate.sh, 700): The script is not executable. `chmod +x ~/test-gate.sh`.
+~ if git-bisect == run && !git-bisect-found ~ /^0aeed7d/: Git found another commit. Your script gives the wrong exit code: it must be 0 when `./gate.sh 905` says closed, and 1 when it says open.
 ~ cmd /^git bisect run/: If Git says that you must start first: `git bisect start main v1.0`.
 # Ask the history
 ## who > Author and committer

@@ -32,7 +32,7 @@ Two things to know:
 - **The name is not checked.** Git believes whatever you type. Anybody can make a commit that carries your name. Lab 11 shows signatures, the answer to that.
 - **The address is not private.** Everybody with a copy of the repository can read it.
 
-`init.defaultBranch` is the name of the first branch. Older Git versions use `master`, most hosting sites use `main`. A **branch** is a line of work. Until lab 4, one is enough.
+`init.defaultBranch` is the name of the first branch. Git itself still starts with `master` unless you set this (Git 3.0 is planned to change that). Most hosting sites use `main`. A **branch** is a line of work. Until lab 4, one is enough.
 
 ## Make a repository
 A **repository** (short: repo) is a folder with a history. `git init` makes one out of the folder you are in:

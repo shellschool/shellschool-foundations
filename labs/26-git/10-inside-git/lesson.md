@@ -113,7 +113,7 @@ location ~ /\.git {
 Test this only on your own sites, or with written permission.
 
 ## In the simulation
-The hashes here are real: the same content gives the same hash on any computer. Signatures and file system details such as inode numbers are simplified.
+The website `shop.example` cannot be reached from this computer, so you look at its folder on the disk instead. The hashes here are real: the same content gives the same hash on any computer. Signatures and file system details such as inode numbers are simplified.
 
 ## Walkthrough
 1. Read `.git/HEAD`.

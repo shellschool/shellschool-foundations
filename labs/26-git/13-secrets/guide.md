@@ -87,7 +87,7 @@ An alert is closed with a reason, so that others understand later what was done.
 ~ if hub-alert-closed && !alerts(harbourline/berth-board, 0): One is still open. Do the same with the other alert.
 ~ if hub-alert-closed != revoked && alerts(harbourline/berth-board, 0): Both are closed, but the reason is wrong. They were real, and now they are revoked. That difference matters to the next person who looks for real incidents.
 ## prot > Prevent the next one
-Scanning finds a secret after it has arrived. Then it is already too late to be calm. Push protection looks into the push and refuses it. The secret stays on your computer, and you can simply repair the commit.
+Scanning finds a secret after it has arrived. Then it is already too late to be calm. Push protection looks into the push and refuses it. The secret stays on your computer, and you can repair the commit.
 ? It is a setting of the repository.
 ? Settings, Code security, Push protection.
 ? Open `boatyard.example/harbourline/berth-board/settings/security`. Tick Push protection.

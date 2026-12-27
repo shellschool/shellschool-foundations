@@ -1,7 +1,7 @@
 - id: git-fivefigures
   title: "Five minutes"
   story: "Researchers put cloud keys into public repositories on purpose, as bait. Within about five minutes, the first bots had found them and started big computers to mine cryptocurrency. The people behind it had probably been doing this for two years or more."
-  clue: "Make a new key at Gantry Cloud, just for fun. Do not commit it."
+  clue: "Make a new key at Gantry Cloud. Do not commit it."
   when: "gantry-created"
   try: ["gantryctl keys create bait"]
   link: ["EleKtra-Leak, by Unit 42", "https://unit42.paloaltonetworks.com/malicious-operations-of-exposed-iam-keys-cryptojacking/"]
