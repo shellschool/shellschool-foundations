@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 29 modules, 425 labs, 5336 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 30 modules, 442 labs, 5557 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 11 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 21 | Module 22 | Module 23 | Module 24 | Module 25 | Module 26 | Module 27 | Module 28 | Module 29 | Module 30 | Module 31 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | 18 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 91 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 92 | 93 | 91 | 91 | 92 | 91 | 92 | 90 | 91 | 90 | 91 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 11 | Module 12 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 21 | Module 22 | Module 23 | Module 24 | Module 25 | Module 26 | Module 27 | Module 28 | Module 29 | Module 30 | Module 31 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | 18 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 91 | 92 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 92 | 93 | 91 | 91 | 92 | 91 | 92 | 90 | 91 | 90 | 91 | |
 
 ## 1. How computers work
 
@@ -225,6 +225,28 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 14. NTP and syslog: the right time, in one place | Read the state of a clock with chronyc. Set up several time servers. Send and receive log messages over the network. Compare UDP TCP and TLS for logs. Put events of several computers into one order | T1685.005, T1685.006, T1070.006, CWE-778, CWE-223, SP 800-92, Control 8 |
 | 15. Choosing the safe version | Name the safe version of each protocol and its port. Test TLS with openssl for any service. Read the three classic certificate errors. Recognise a downgrade. Close or limit what has no safe version | T1040, T1557, T1689, CWE-319, CWE-295, CWE-757, SP 800-52, SP 800-123, Control 3, Control 4, Control 12 |
 | 16. Case file: Invoice 4518 | Connect traces of several protocols. Build a timeline from logs and a recording. Find what an intruder left behind. Close every door in the right order. Write a short report | T1110.003, T1078, T1114.002, T1021.004, T1135, T1098.004, T1566, CWE-306, CWE-287, SP 800-61, SP 800-92, Control 8, Control 17 |
+
+## 12. Packet analysis
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. Where to listen, and when you may | Say what a computer can record at its own network card. Set up a mirror port on a switch and remove it again. Choose the place that fits the question. Know which permission and which care a recording needs | T1040, SP 800-86, SP 800-94, Control 13 |
+| 2. The first recording with tcpdump | Choose the right network card and stop a recording. Read a line of tcpdump. Show names or numbers, more or less detail. Read the content of a packet as text and as hexadecimal | T1040, SP 800-86 |
+| 3. Capture filters: record only what you need | Filter by host, network, port and direction. Combine conditions with and, or, not and brackets. Find connection attempts, refusals and unanswered pings. Look for bytes at a fixed place | T1040, SP 800-86, SP 800-94 |
+| 4. Files: save, cut, split and protect | Write recordings to files and read them again. Record for a long time without filling the disk. Cut, split and merge recordings. Keep a recording as evidence | SP 800-86, T1040, Control 3 |
+| 5. The Packet Viewer, a full tour | Know every part of the window and what it is for. Choose columns, times and colours that fit the question. Find, mark and comment packets. Keep your settings in a profile | SP 800-86, T0212 |
+| 6. Display filters: ask the recording | Filter by protocol, field and value. Combine conditions, and use in, contains and matches. Avoid the traps with not and with flags. Build filters by clicking and keep the good ones | SP 800-86, T0212 |
+| 7. Statistics: from thousands of packets to one answer | Get an overview of an unknown recording. Find the largest conversation and its direction. Draw a graph over time and compare two lines in it. Use Expert Information, HTTP and DNS statistics | SP 800-86, SP 800-94, Control 13 |
+| 8. Follow a stream, take out the files | Follow a TCP conversation and read each side on its own. Export files from HTTP and FTP. Check exported files with a hash. Recognise passwords and attachments in plain protocols, and say what protects them | T1040, T1552, SP 800-86, CWE-319, A02:2021 |
+| 9. Encrypted, and still telling: reading TLS | Say what stays visible in TLS 1.2 and 1.3. Find names, versions and certificates in a recording. Compare programs by their JA4 fingerprint. Open your own connections with a key log | T1071.001, T1573.002, SP 800-52, Control 13 |
+| 10. The network is slow. Is it? | Tell the time of the network from the time of the server. Read retransmissions, zero windows and missing DNS answers. Calculate what a window allows over a long way. Give the fault to the right team with proof | SP 800-86, Control 12, Control 13 |
+| 11. Somebody tries every door: scans and password guessing | Recognise an ARP sweep and a port scan by their pattern. Read from the answers what the scanner has learned. Tell a typing mistake, spraying and brute force apart. Find the one login that worked. and save the evidence | T1018, T1046, T1110.003, T1110.001, T1200, SP 800-61, SP 800-115, Control 1, Control 6, Control 13 |
+| 12. A heartbeat in the traffic: beacons and DNS tunnels | Find a beacon by its rhythm and by its fingerprint. Tell it from clocks, cameras and weather widgets. Recognise and decode data inside DNS names. Build a filter that finds the program next time | T1071.001, T1071.004, T1573, T1048, T1132.001, SP 800-61, Control 9, Control 13 |
+| 13. One hour at night: from computer to computer, and out | Find data that leaves the network and tell it from a backup. Read SMB: shares, accounts, files and errors. Follow an intruder from computer to computer. Write a timeline that others can use | T1021.002, T1110, T1039, T1567, T1570, SP 800-61, SP 800-86, Control 3, Control 5, Control 12, Control 13 |
+| 14. Many files, one question: tshark in the shell | Turn packets into columns with -T fields. Ask the same question of many files with a loop. Make statistics and tables for others. Cut out the packets that matter | SP 800-86, SP 800-92, Control 8, Control 13 |
+| 15. One line per connection: Zeek logs | Turn a recording into logs with Zeek. Read conn.log: service, duration, bytes and state. Follow one connection through several logs with its uid. Find odd things: long connections, wrong ports, false file types | T1571, T1572, T1036.008, SP 800-92, SP 800-94, Control 8, Control 13 |
+| 16. Forty seconds of air: Wi-Fi frames | Say what monitor mode shows and a normal recording does not. Read beacons, probe requests and the way into a network. Find a false access point and forged goodbye frames. Explain what WPA2, WPA3 and protected management frames do | T1557.004, T1040, T1499, SP 800-153, SP 800-97, Control 12, Control 13 |
+| 17. Case 0063: the paid invoice | Work on a case without step-by-step help. Prove where a letter was written and how the password was lost. Tell people who are affected from people who are not. Save the evidence, and write a report for people who read no packets | T1566.002, T1078, T1114.002, T1656, SP 800-61, SP 800-86, Control 6, Control 9, Control 17 |
 
 ## 14. HTTP in depth
 

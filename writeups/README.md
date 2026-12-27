@@ -189,6 +189,26 @@ The complete solution of every lab: each task, why it works, the commands and th
 15. [Choosing the safe version](./11-protocols/15-secure-choices.md)
 16. [Case file: Invoice 4518](./11-protocols/16-case-file.md)
 
+## 12. Packet analysis
+
+1. [Where to listen, and when you may](./12-packet-analysis/01-where-to-listen.md)
+2. [The first recording with tcpdump](./12-packet-analysis/02-first-capture.md)
+3. [Capture filters: record only what you need](./12-packet-analysis/03-capture-filters.md)
+4. [Files: save, cut, split and protect](./12-packet-analysis/04-capture-files.md)
+5. [The Packet Viewer, a full tour](./12-packet-analysis/05-packet-viewer.md)
+6. [Display filters: ask the recording](./12-packet-analysis/06-display-filters.md)
+7. [Statistics: from thousands of packets to one answer](./12-packet-analysis/07-statistics.md)
+8. [Follow a stream, take out the files](./12-packet-analysis/08-streams-and-objects.md)
+9. [Encrypted, and still telling: reading TLS](./12-packet-analysis/09-reading-tls.md)
+10. [The network is slow. Is it?](./12-packet-analysis/10-slow-network.md)
+11. [Somebody tries every door: scans and password guessing](./12-packet-analysis/11-scans-and-guesses.md)
+12. [A heartbeat in the traffic: beacons and DNS tunnels](./12-packet-analysis/12-beacons-and-tunnels.md)
+13. [One hour at night: from computer to computer, and out](./12-packet-analysis/13-theft-and-movement.md)
+14. [Many files, one question: tshark in the shell](./12-packet-analysis/14-tshark.md)
+15. [One line per connection: Zeek logs](./12-packet-analysis/15-connection-logs.md)
+16. [Forty seconds of air: Wi-Fi frames](./12-packet-analysis/16-wifi-frames.md)
+17. [Case 0063: the paid invoice](./12-packet-analysis/17-case-file.md)
+
 ## 14. HTTP in depth
 
 1. [What happens when you open a page](./14-http/01-opening-a-page.md)
