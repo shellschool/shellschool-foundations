@@ -1,0 +1,21 @@
+- id: git-tjactions
+  title: "The day the tags moved"
+  story: "In March 2025, all tags of a popular action were moved to one bad commit. The commit pretended to come from a well-known bot. It wrote the secrets of thousands of projects into their public logs, encoded twice. A company that watches the network traffic of runners noticed it first."
+  clue: "Look at the commit on which the tag `v2` of the action lies now."
+  when: "page ~ /dockside\\/lint-action\\/(commit|tree\\/v2$|commits)/"
+  try: ["@js __lab.desk.open('boatyard'); __lab.machine.browser.go('/dockside/lint-action/commits/v2')"]
+  link: ["The analysis of StepSecurity", "https://www.stepsecurity.io/blog/harden-runner-detection-tj-actions-changed-files-action-is-compromised"]
+- id: git-leftpadtwo
+  title: "The dependency with the kindest maintainer"
+  story: "In 2018, a tired author gave a small package to a stranger who offered to help. The stranger was friendly, repaired things, and then added code that stole Bitcoin from one certain wallet program. Two million downloads per week carried it. It was found because of a warning that nobody understood."
+  clue: "Ask who wrote how much in this repository, sorted by number."
+  when: "typed(/^git shortlog/)"
+  try: ["git shortlog -sn"]
+  link: ["The event-stream incident", "https://blog.npmjs.org/post/180565383195/details-about-the-event-stream-incident"]
+- id: git-recovery
+  title: "Two hundred million, somewhere"
+  story: "Stefan Thomas has a hard-to-crack USB stick with 7,002 Bitcoin and has forgotten its password. He had written it on paper and lost the paper. He has ten tries, and eight are used. So yes, you should really save your recovery codes, and in more than one place."
+  clue: "Download a file from Boatyard that you should never lose."
+  when: "hub-recovery"
+  try: ["@js __lab.state.note('hub-recovery')"]
+  link: ["Ten tries, eight used", "https://www.bbc.com/news/technology-55645408"]
