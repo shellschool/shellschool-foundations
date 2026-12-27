@@ -13,7 +13,7 @@ export const fdOf = (n) => ({ sshd: 3, nginx: 5, named: 22, postgres: 6, mysqld:
 export function sockets(h) { // every socket of this computer, the listening ones first
   const L = []; for (const s of h.udp.values()) if (s.server) L.push({ net: 'udp', st: 'UNCONN', rq: 0, sq: 0, la: s.addr, lp: s.port, name: s.name, pid: s.pid, own: s.own });
   for (const s of h.tcp.ports.values()) for (const la of [s.addr, ...(s.also ?? [])]) L.push({ net: 'tcp', st: 'LISTEN', rq: s.queue.length, sq: s.backlog, la, lp: s.port, name: s.name, pid: s.pid, own: s.own });
-  for (const k of h.tcp.list()) { const live = !['TIME_WAIT', 'SYN_RCVD'].includes(k.state) && !(k.gone && /^FIN_WAIT_2|LAST_ACK|CLOSING/.test(k.state)); L.push({ net: 'tcp', st: ST[k.state] ?? k.state, rq: k.pendLen + (k.state === 'CLOSE_WAIT' && k.cb.hold ? 1 : 0), sq: ((k.nxt - k.una) >>> 0) - (/^SYN|^FIN|LAST/.test(k.state) ? 1 : 0) + k.buf.length + (k.state === 'SYN_SENT' ? 1 : 0), la: k.lip, lp: k.lport, ra: k.rip, rp: k.rport, name: live ? k.name : '', pid: k.pid, own: !k.listener, c: k }); }
+  for (const k of h.tcp.list()) { const live = !['TIME_WAIT', 'SYN_RCVD'].includes(k.state) && !(k.gone && /^FIN_WAIT_2|LAST_ACK|CLOSING/.test(k.state)); L.push({ net: 'tcp', st: ST[k.state] ?? k.state, rq: k.pendLen + (k.state === 'CLOSE_WAIT' && k.cb.hold ? 1 : 0), sq: ((k.nxt - k.una) >>> 0) + k.buf.length, la: k.lip, lp: k.lport, ra: k.rip, rp: k.rport, name: live ? k.name : '', pid: k.pid, own: !k.listener, c: k }); }
   return L;
 }
 const HELP = `Usage: ss [ OPTIONS ]

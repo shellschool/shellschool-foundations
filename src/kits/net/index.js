@@ -26,6 +26,7 @@
 // Device types (TYPES in net.js): pc laptop server printer camera phone  switch hub ap  router firewall internet. Keys for all: type, at, label, info, locked, power: false (off at the start), ghost: true (works, but is not drawn on the map and has no window)
 //   with an IP address: ip (one or a list), gw, dns, ip6, gw6, dhcp: true, mac, mtu, max (Mbit/s), force, duplex, up: false, routes: ["10.20.7.0/24 via 10.20.0.2"], arp: { ip: mac }, hosts: { name: ip },
 //     ifs: { eth0: { ip, ... }, eth0.20: { ip } } for several cards or VLAN interfaces, os: linux | windows | router | iot, user, ping: false (does not answer), linux: { files, ... } like the desktop of a lab,
+//     visits: [{ to, port, every: 15, burst: 6, send: text, hold: 3 }] (uses a service again and again, so that ss has something to show),
 //     beacon: { to, every: 60 } (pings an address for ever, every so many seconds), services: { http: { body } or { paths: { "/": ... } }, ssh: true, dns: true, 5000/udp: { echo: true }, 23: { banner } }, zone: { name: ip } (DNS), dhcpd: { pool: [a, b], gw, dns, lease, fixed: { mac: ip } },
 //     wifi: { ssid, pass } (then the card is wlan0), nat: eth1 or { out, fwd: [{ proto, port, to, tport }] }, forward: true, rules + policy (firewall), input: { rules, policy } (own firewall), v6: false
 //   switch: ports, vlans: { 10: office }, access: { 1: 10 }, trunk: [[8, [10, 20], 1]], shut: [5], stp: false, dai: { trust: [8] }, snoop: { trust: [8] }, raguard: [6], bind: [[ip, mac, port]], portsec: { 1: { max: 1 } }, mirror, desc, age, statics
@@ -87,6 +88,7 @@
 //      sent(udp port 53 and host 10.20.4.2)      a frame that fits this capture filter was on a cable         dropped(fw1, fw)      a device dropped something. Codes: net.drop(...) in host.js and sim.js
 //      addr(r1, 10.20.4.1/24)  gw(pc1, 10.20.4.1)  route(r1, 10.20.7.0/24, 10.20.0.2)  dnsis(pc1, 10.20.4.2)  lease(pc2)  nat(r1, eth1)  rule(fw1, allow, any, 10.20.4.20, 80)  policy(fw1, deny)  port(sw1, 5, off)  vlan(sw1, 1, 10)  trunk(sw1, 7, 10, 20)
 //      conn(pc1, web01, 80), conn(pc1, web01, 80, TIME-WAIT)  a connection right now    listen(db1, 5432, 127.0.0.1), listen(web01, 80, *), nolisten(web01, 23)    ctl(web01, net.ipv4.tcp_syncookies, 1)
+//      fileLike(app01:/etc/x.conf, /re/m)  a file on another Linux computer
 //      devLike(r1, /"port":8080/)      a look into the settings of a device as JSON, for everything that has no condition of its own
 //      From the windows: pk.file == /srv/captures/scan.pcap, pk.filter == TEXT, frame.DNS (a DNS packet was opened), field.tcp.flags (this field was clicked), lab.tab == story
 //    A condition with a comma that does not stand in ( ) needs double quotes. An answer that a learner could guess needs a tip (~ ans).
