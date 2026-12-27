@@ -1,0 +1,54 @@
+schema_version: 1
+id: 12-overload
+title: "Overload: SYN floods and full queues"
+summary: The website is gone, but the server is not down. Its waiting room is full. Find out which kind of overload it is, and get the real visitors back in.
+track: core
+difficulty: advanced
+estimated_minutes: 60
+tags: [denial of service, syn flood, syn cookies, backlog, incident response]
+objectives: [Explain half-open connections and the two queues, Recognise a SYN flood with ss and nstat, Switch on SYN cookies for good, Handle a single client that occupies all places]
+standards: {mitre_attack: [T1499.001, T1499.002, T1498.001], nist: [SP 800-61, "SP 800-53 SC-5"], cwe: [CWE-400, CWE-770], cis: [Control 12, Control 17]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, web01, packets, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Booking day", body: "Paige: today at nine, all shipping companies book their places for spring. Please keep an eye on web01. It must not go down, not today.", icon: report}
+  net:
+    me: pc1
+    title: The booking server and the internet
+    about: The router passes port 80 from the internet to web01.
+    lock: true
+    ports: true
+    floods:
+      - {node: isp, to: 203.0.113.2, port: 80, rate: 25, from: 192.0.2.0/24, after: normal, until: keep}
+    holds:
+      - {host: 198.51.100.66, to: 203.0.113.2, port: 80, n: 140, every: 0.05, after: keep}
+    devices:
+      pc1: {type: pc, at: [90, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {web01: 10.20.4.20}}
+      web01: {type: server, at: [90, 320], ip: 10.20.4.20/24, gw: 10.20.4.1, info: "The booking server", ctl: {net.ipv4.tcp_syncookies: 0, net.ipv4.tcp_max_syn_backlog: 64}, hosts: {pc1: 10.20.4.21}, services: {ssh: true, http: {body: "Harbourline booking: 41 places are free\n", max: 50, backlog: 64, idle: {file: /etc/nginx/nginx.conf, re: "^\\s*client_header_timeout\\s+(\\d+)s?;"}}}, linux: {world: {admin: true}, stopped: [harbour-sync], files: [{path: /etc/sysctl.d/10-old-tuning.conf, owner: root, age: 700, content: "# from the old server, 2019. Nobody knows why\nnet.ipv4.tcp_syncookies = 0\nnet.ipv4.tcp_max_syn_backlog = 64\n"}]}}
+      sw1: {type: switch, at: [260, 200]}
+      r1: {type: router, at: [430, 200], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: {out: eth1, fwd: [{proto: tcp, port: 80, to: 10.20.4.20, tport: 80}]}, info: "The router. It passes port 80 on to web01"}
+      isp: {type: internet, at: [620, 200], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, hosts: {198.51.100.66: {name: slow.example, ms: 40}, 198.51.100.10: {name: www.example, ms: 24, services: {http: true}}}}
+    cables: ["pc1 sw1", "web01 sw1", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}]]
+checks:
+  - {id: normal, title: "First see how it looks when all is well: load `http://web01/`, and look at the sockets of web01 with `ss -tan`", type: simulated_state, condition: "typed(/^curl .*web01/) && typed(/^(sudo )?ss -\\w*(a|t)/)"}
+  - {id: state, title: "It has begun. Look at `ss -tan` on `web01` again. In which state are dozens of connections now?", type: answer_submitted, prompt: State, accept: ["SYN-RECV", "SYN_RECV", "syn recv"]}
+  - {id: limit, title: "The kernel keeps only a certain number of such half-open connections. How many, on this server?", detail: "`sysctl net.ipv4.tcp_max_syn_backlog`", type: answer_submitted, prompt: Number, accept: ["64"]}
+  - {id: gone, title: "Load the page once more, with 5 seconds of patience: `curl -m 5 http://web01/`. Then ask the kernel of `web01` how many SYNs it had to throw away: `nstat -az TcpExtListenDrops`", type: simulated_state, condition: "typed(/^(sudo )?nstat .*Listen/) && dropped(web01, synfull)"}
+  - {id: why, title: "Linux has a remedy, and here it is switched off. Which setting is it? Look into `/etc/sysctl.d/` on `web01`", detail: "The name of the setting that is 0", type: answer_submitted, prompt: Setting, accept: [net.ipv4.tcp_syncookies, tcp_syncookies, "net.ipv4.tcp_syncookies = 0"]}
+  - {id: cookies, title: "Switch it on, now, while the flood is running", type: simulated_state, condition: "ctl(web01, net.ipv4.tcp_syncookies, 1)"}
+  - {id: back, title: "Load the page again. The flood is still there, but you get in", type: simulated_state, condition: "ctl(web01, net.ipv4.tcp_syncookies, 1) && cookies(web01)"}
+  - {id: keep, title: "After the next start, the old value would be back. Correct it in the file as well", detail: "`/etc/sysctl.d/10-old-tuning.conf`", type: simulated_state, condition: "ctl(web01, net.ipv4.tcp_syncookies, 1) && !fileLike(web01:/etc/sysctl.d/10-old-tuning.conf, /^\\s*net\\.ipv4\\.tcp_syncookies\\s*=\\s*0/m)"}
+  - {id: again, title: "The flood is over, and still Paige calls: the page does not load! Look at `ss -tan` on `web01`. In which state are the connections of port 80 this time?", type: answer_submitted, prompt: State, accept: [ESTAB, ESTABLISHED]}
+  - {id: culprit, title: "Who occupies all the places? Which address has by far the most connections?", detail: "`ss -tn | awk '{print $5}' | cut -d: -f1 | sort | uniq -c`", type: answer_submitted, prompt: IP address, accept: ["198.51.100.66"]}
+  - {id: throw, title: "Lock this address out with `ufw`, and cut its open connections", detail: "`sudo ufw deny from ...`, then the rules for 22 and 80, then enable. And `ss -K`", type: simulated_state, condition: "devLike(web01, /198\\.51\\.100\\.66/) && !conn(web01, 198.51.100.66, *) && reach(pc1, web01, 80)"}
+  - {id: patience, title: "The next one will come from another address. nginx should not wait for ever: set `client_header_timeout 10s;` in the `http` part of `/etc/nginx/nginx.conf`, and reload nginx", type: simulated_state, condition: "fileLike(web01:/etc/nginx/nginx.conf, /^\\s*client_header_timeout\\s+([1-9]|[12]\\d|30)s?;/m) && typed(/(systemctl (reload|restart) nginx|nginx -s reload|service nginx (reload|restart))/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does an attacker leave out in a SYN flood?", options: ["The SYN", "The port number", "The third step, the ACK", "The checksum"], correct: 2, explanation: "The server has answered and waits. It keeps a place for each of these half-open connections."}
+  - {id: q2, prompt: "What do SYN cookies do?", options: ["The server remembers nothing, and hides the information in its own sequence number", "They store the visitors in the browser", "They block all addresses that send more than one SYN", "They make the queue ten times longer"], correct: 0, explanation: "Only if the ACK comes back with the right number, the connection is created. A forged sender can never send it."}
+  - {id: q3, prompt: "During a SYN flood, you want to block the senders in the firewall. What is the problem?", options: ["ufw cannot block addresses", "The sender addresses are usually forged and change all the time", "It is forbidden", "A firewall knows only ports, never addresses"], correct: 1, explanation: "You would block innocent people, and the flood would go on with other addresses."}
+  - {id: q4, prompt: "Recv-Q of a listening socket shows 21, Send-Q shows 20. What does that say?", options: ["21 bytes have arrived", "The network cable is overloaded", "The server has 20 processors, and all of them are busy", "The program does not fetch its finished connections quickly enough, the queue is full"], correct: 3, explanation: "For LISTEN, Recv-Q is the number of waiting connections, and Send-Q is the limit."}
+  - {id: q5, prompt: "What helps if an attack fills the whole internet line of the company?", options: ["SYN cookies on the server", "Only somebody before your line: the provider or a protection service", "A faster web server", "Restarting the router every minute, so that it forgets the attackers"], correct: 1, explanation: "What has already blocked the line cannot be repaired behind it."}

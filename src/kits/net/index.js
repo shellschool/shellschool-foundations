@@ -22,6 +22,7 @@
 //       bench: { tabs, ip, base, kinds, plan }     settings of the Subnet Bench, see ui-subnets.js
 //       captures: [{ path, on, at, run }]          .pcap files that are recorded before the lab begins, from a script. See captures.js and "For later modules"
 //       events: [{ after: check-id, on: lap9, off, cut: "a b", connect: ["a b"], fault: { "a b": noisy } }]     something changes in the network after a task is done
+//       floods, holds: overload of a server, simulated, started after a task. See events.js
 //       attacks: [{ node: guest1, a: 10.20.4.21, b: 10.20.4.1, after: gateway }]   this device tells a and b lies with ARP, from the start or after the task with this id is done
 // Device types (TYPES in net.js): pc laptop server printer camera phone  switch hub ap  router firewall internet. Keys for all: type, at, label, info, locked, power: false (off at the start), ghost: true (works, but is not drawn on the map and has no window)
 //   with an IP address: ip (one or a list), gw, dns, ip6, gw6, dhcp: true, mac, mtu, max (Mbit/s), force, duplex, up: false, routes: ["10.20.7.0/24 via 10.20.0.2"], arp: { ip: mac }, hosts: { name: ip },
