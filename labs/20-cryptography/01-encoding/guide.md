@@ -99,7 +99,7 @@ Encodings cost space. Three bytes become four characters. That is one reason why
 ~ ans 4053: You counted the line breaks too. `-w0` leaves them out.
 ~ ans 6000: That is hex, two characters for each byte. Base64 is shorter.
 ## real > How to recognise them
-Now tell Priya the truth. All three look alike at first sight. If you can open a text without a key, it was not encrypted. If you decode it and get only noise, there may be real encryption underneath.
+Now tell Paige the truth. All three look alike at first sight. If you can open a text without a key, it was not encrypted. If you decode it and get only noise, there may be real encryption underneath.
 ? Decode all three. Two of them give English sentences.
 ? `base64 -d protected/a.txt`, `base64 -d protected/b.txt`, `xxd -r -p protected/c.txt`.
 ? `a.txt` and `c.txt` are readable. **b.txt** gives random bytes, so it is the one that is really encrypted.

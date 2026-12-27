@@ -17,7 +17,7 @@ desktop:
   apps: [terminal, tlsview, certview, files, editor, guide]
   open: [terminal]
   banner: false
-  notify: {title: "From Priya", body: "Some customers cannot open our booking page. Others say it works fine. And the auditor asks why we still speak TLS 1.0. Help?", icon: tlsview}
+  notify: {title: "From Paige", body: "Some customers cannot open our booking page. Others say it works fine. And the auditor asks why we still speak TLS 1.0. Help?", icon: tlsview}
   crypto:
     nginx: true
     make:
@@ -27,7 +27,7 @@ desktop:
       - {cert: /etc/ssl/certs/booking.crt, key: /etc/ssl/private/booking.key, subject: "/O=Harbourline Logistics/CN=booking.harbourline.lab", ca: /home/learner/tls/chain.crt, cakey: "@int.key", san: "DNS:booking.harbourline.lab", from: -30, days: 90, age: 30}
       - {key: "@tw.key", type: ec, curve: P-256, name: tw}
       - {cert: "@tw.crt", key: "@tw.key", subject: "/O=Tidewater Tools/CN=portal.tidewater.example", ca: /home/learner/tls/chain.crt, cakey: "@int.key", san: "DNS:portal.tidewater.example,DNS:tidewater.example", from: -12, days: 90, with: [/home/learner/tls/chain.crt]}
-      - {tls: portal.tidewater.example, ip: 203.0.113.20, cert: "@tw.crt", key: "@tw.key", pages: {/: "<h1>Tidewater Tools</h1>\n<p>Welcome back, Lena.</p>\n"}}
+      - {tls: portal.tidewater.example, ip: 203.0.113.20, cert: "@tw.crt", key: "@tw.key", pages: {/: "<h1>Tidewater Tools</h1>\n<p>Welcome back, Lily.</p>\n"}}
       - {key: "@ng.key", type: rsa, name: r5}
       - {cert: "@ng.crt", key: "@ng.key", subject: "/O=Northgate/CN=old.northgate.example", ca: /home/learner/tls/chain.crt, cakey: "@int.key", san: "DNS:old.northgate.example", from: -60, days: 90, with: [/home/learner/tls/chain.crt]}
       - {tls: old.northgate.example, ip: 203.0.113.44, cert: "@ng.crt", key: "@ng.key", versions: [TLSv1.2], pages: {/: "<h1>Northgate</h1>\n"}}

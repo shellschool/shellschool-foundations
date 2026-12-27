@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, curve, files, editor, guide]
   open: [curve]
   banner: false
-  notify: {title: "From Marcus", body: "The new door readers have very little memory. An RSA key does not fit into them. Is there something smaller that is just as safe?", icon: curve}
+  notify: {title: "From Martin", body: "The new door readers have very little memory. An RSA key does not fit into them. Is there something smaller that is just as safe?", icon: curve}
   crypto:
     make:
       - {key: "@pa", type: ec, curve: P-256, name: box-a, pub: /home/learner/curves/box/a.pub, age: 9}

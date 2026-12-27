@@ -48,8 +48,8 @@ The log server has its own copy, and nobody could delete anything there. What wa
 ? `diff logs/login.log logs/log-server/login.log`
 ? Four lines are missing, all about **zoe**, in the middle of the night, from a foreign address.
 ! diff logs/login.log logs/log-server/login.log
-~ ans lena: She is in both files. Who is only in the copy?
-~ ans priya: She is in both files. Who is only in the copy?
+~ ans lily: She is in both files. Who is only in the copy?
+~ ans paige: She is in both files. Who is only in the copy?
 ## crack > Ask the right questions
 The log shows one wrong try, and then the right password. So the attacker did not guess for hours. The password must have been very easy to guess, or known from somewhere else. The ticket allows you to test it.
 ? `john` with a word list and the rules, as in lab 5. The list is `/usr/share/john/password.lst`.
@@ -100,7 +100,7 @@ Zoe did nothing evil, she only had a bad password. Give her a random one, from t
 ~ if has(/home/learner/case/accounts/zoe.new, /Encoded:/): This is the long output. Add `-e`, so that only the hash is stored.
 ~ if has(/home/learner/case/accounts/zoe.new, /\$argon2i\$/): That is Argon2i. Add `-id`.
 ## rep > After the analysis
-Now write it down. Mira needs facts that she can read out. Every answer is somewhere in your terminal. If you are not sure, go back and look. A guess in a report is worse than a gap.
+Now write it down. Mary needs facts that she can read out. Every answer is somewhere in your terminal. If you are not sure, go back and look. A guess in a report is worse than a gap.
 ? Open **Incident Report** on the desktop. It checks each field and tells you where to look again.
 ? The address is in the deleted lines of the log. The next victim is in the plan.
 ? invoice-a.txt, the key came in the same email, zoe, 198.51.100.77, a word list with a small change, login.log, Northgate, only control of the name, check the key on another way and use a second factor.

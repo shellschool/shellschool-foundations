@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, galley, files, editor, guide]
   open: [terminal]
   banner: false
-  notify: {title: "From Priya", body: "The old booking system left a folder full of strange texts. The supplier says that all of it is encrypted. I have my doubts. Can you look?", icon: galley}
+  notify: {title: "From Paige", body: "The old booking system left a folder full of strange texts. The supplier says that all of it is encrypted. I have my doubts. Can you look?", icon: galley}
   crypto:
     make:
       - {file: /home/learner/encoding/note.b64, content: "{{b64 The spare key hangs behind the tide table in the harbour office.}}\n", age: 400}
@@ -24,7 +24,7 @@ desktop:
       - {bin: /home/learner/encoding/upload.dat, hex: "89504e470d0a1a0a0000000d4948445200000002000000020802000000fdd49a730000001649444154789c6310d18b11d18b61386b6770d6ce0000164b03b3cf2c228f0000000049454e44ae426082", age: 90}
       - {file: /home/learner/encoding/request.txt, content: "GET /cranes/status HTTP/1.1\nHost: booking.harbourline.lab\nAuthorization: Basic {{b64 ops:Gangway-Monday}}\nAccept: */*\n", age: 20}
       - {file: /home/learner/encoding/berth.txt, content: "{{b32 Berth 12 opens at 0600}}\n", age: 60}
-      - {file: /home/learner/encoding/form.txt, content: "name=Zo%C3%AB+Lindqvist&berth=12&remark=50%25+paid%2C+rest+on+arrival\n", age: 15}
+      - {file: /home/learner/encoding/form.txt, content: "name=Zo%C3%AB+Linfield&berth=12&remark=50%25+paid%2C+rest+on+arrival\n", age: 15}
       - {file: /home/learner/encoding/session.txt, content: "{{jwt harbour-signing-key {\"user\":\"zoe\",\"role\":\"planner\",\"berth\":12} }}\n", age: 2}
       - {file: /home/learner/encoding/parcel.txt, content: "NDM3NjcyNjUyMDYxNzY2MTcyMmMyMDMyMzEzYTM0MzUyYzIwNmY2NTc2NjE3NDIwNjU2MjYzNzI=\n", age: 9}
       - {bin: /home/learner/encoding/photo.jpg, rand: 3000, age: 33}

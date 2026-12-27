@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, files, editor, guide]
   open: [terminal]
   banner: false
-  notify: {title: "From Lena", body: "There are three versions of the new TideSync update on our server, and I do not know which one is real. The crane team wants to install it at noon!", icon: terminal}
+  notify: {title: "From Lily", body: "There are three versions of the new TideSync update on our server, and I do not know which one is real. The crane team wants to install it at noon!", icon: terminal}
   crypto:
     make:
       - {key: /home/learner/sign/my.pem, type: ec, curve: P-256, name: my-sign, pub: /home/learner/sign/my.pub, age: 20}
@@ -25,11 +25,11 @@ desktop:
       - {bin: /home/learner/sign/update/a.run, rand: 900, age: 1}
       - {bin: /home/learner/sign/update/c.run, rand: 912, age: 1}
       - {sig: /home/learner/sign/update/update.sig, key: "@tide", file: /home/learner/sign/update/b.run, age: 1}
-      - {key: "@lena", type: ed25519, name: lena-s, pub: /home/learner/sign/letter/lena.pub, age: 90}
-      - {key: "@marcus", type: ed25519, name: marcus-s, pub: /home/learner/sign/letter/marcus.pub, age: 90}
-      - {key: "@priya", type: ed25519, name: priya-s, pub: /home/learner/sign/letter/priya.pub, age: 90}
+      - {key: "@lily", type: ed25519, name: lily-s, pub: /home/learner/sign/letter/lily.pub, age: 90}
+      - {key: "@martin", type: ed25519, name: martin-s, pub: /home/learner/sign/letter/martin.pub, age: 90}
+      - {key: "@paige", type: ed25519, name: paige-s, pub: /home/learner/sign/letter/paige.pub, age: 90}
       - {file: /home/learner/sign/letter/letter.txt, content: "I took the last piece of cake, and I am not sorry.\n", age: 1}
-      - {sig: /home/learner/sign/letter/letter.sig, key: "@marcus", file: /home/learner/sign/letter/letter.txt, age: 1}
+      - {sig: /home/learner/sign/letter/letter.sig, key: "@martin", file: /home/learner/sign/letter/letter.txt, age: 1}
       - {gpgkey: "@gantry", uid: "Gantry Release Team <release@gantry.example>", ago: 700, pub: /home/learner/sign/gantry/release-key.asc, age: 5}
       - {file: /home/learner/sign/gantry/website.txt, content: "Gantry, the planner for cranes\n\nOur release key has this fingerprint. It is also printed in every manual:\n{{fpr @gantry}}\n", age: 5}
       - {bin: /home/learner/sign/gantry/gantry-7.1.tar.gz, rand: 1400, age: 5}
@@ -49,7 +49,7 @@ checks:
   - {id: verify, title: "Verify it as a reader would, with the public key `my.pub`", type: simulated_state, condition: "said(/openssl .*-verify \\S*my\\.pub/, /Verified OK/)"}
   - {id: fake, title: "Make a changed copy of the notice, `fake.txt`, and verify it with the same signature", type: simulated_state, condition: "differs(/home/learner/sign/fake.txt, /home/learner/sign/notice.txt) && said(/openssl .*-verify .*fake\\.txt/, /Verification failure/)"}
   - {id: update, title: "Three versions of the update in `update`, one signature. Which file is the real one?", type: answer_submitted, prompt: File, accept: [b.run, b, update/b.run], verify: "cd update; for f in a b c; do openssl dgst -sha256 -verify maker.pub -signature update.sig $f.run | grep -q OK && echo $f.run; done"}
-  - {id: who, title: "`letter` holds a signed letter and three Ed25519 public keys. Who signed it?", detail: "For Ed25519, use `openssl pkeyutl -verify -rawin`.", type: answer_submitted, prompt: Name, accept: [marcus], verify: "cd letter; for p in lena marcus priya; do openssl pkeyutl -verify -pubin -inkey $p.pub -rawin -in letter.txt -sigfile letter.sig | grep -q Successfully && echo $p; done"}
+  - {id: who, title: "`letter` holds a signed letter and three Ed25519 public keys. Who signed it?", detail: "For Ed25519, use `openssl pkeyutl -verify -rawin`.", type: answer_submitted, prompt: Name, accept: [martin], verify: "cd letter; for p in lily martin paige; do openssl pkeyutl -verify -pubin -inkey $p.pub -rawin -in letter.txt -sigfile letter.sig | grep -q Successfully && echo $p; done"}
   - {id: import, title: "Now gpg. Import the public key of the Gantry team from `gantry/release-key.asc`", type: simulated_state, condition: gpg.imported}
   - {id: fpr, title: "Show its fingerprint, and compare it with `gantry/website.txt`. What are its last four characters?", type: answer_submitted, prompt: Last 4 characters, accept: ["7A00"], verify: "gpg --show-keys gantry/release-key.asc | sed -n 2p | tr -d ' ' | tail -c 5"}
   - {id: good, title: "Verify `gantry-7.1.tar.gz` with its signature", type: simulated_state, condition: "gpg.good:/home/learner/sign/gantry/gantry-7.1.tar.gz"}

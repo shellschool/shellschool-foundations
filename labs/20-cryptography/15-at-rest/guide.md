@@ -1,6 +1,6 @@
 # The lost stick
 ## raw > Read the raw bytes
-Before you answer Priya, find out what a stranger could see. You do not need to mount the stick, and you do not need a password. Root can read every byte of a disk. This is also the careful way, because nothing on it is changed.
+Before you answer Paige, find out what a stranger could see. You do not need to mount the stick, and you do not need a password. Root can read every byte of a disk. This is also the careful way, because nothing on it is changed.
 ? The disk is the file `/dev/vdd`. Which tool shows only the readable text in binary data?
 ? `sudo strings /dev/vdd` shows it. Search for the number with `grep`.
 ? `sudo strings /dev/vdd | grep 555-0188` prints **Tidewater Tools**, with the contact and the discount. Everybody on the ferry could have read this.
@@ -87,9 +87,9 @@ As long as the vault is open, it protects nothing. Everybody with rights on this
 People move on, and their keys must not. Because each person has an own passphrase, you can take one away, and the others do not even notice. If everybody shared one, you would have to change it for all.
 ? `cat ticket-2517.txt` has the passphrase. The action is `luksRemoveKey`.
 ? `sudo cryptsetup luksRemoveKey /dev/vde` asks which passphrase must go.
-? Type `Marcus-Ferry-9`. After that, only the one of Mira opens the disk.
-! printf Marcus-Ferry-9 | sudo cryptsetup luksRemoveKey /dev/vde
-~ if luks(vde) && !luks(vde, opens, Old-Harbour-77): You removed the wrong one. That was Mira's passphrase. Press Reset at the top, and try again.
+? Type `Martin-Ferry-9`. After that, only the one of Mary opens the disk.
+! printf Martin-Ferry-9 | sudo cryptsetup luksRemoveKey /dev/vde
+~ if luks(vde) && !luks(vde, opens, Old-Harbour-77): You removed the wrong one. That was Mary's passphrase. Press Reset at the top, and try again.
 ~ cmd /luksRemoveKey .*vdc/: That is the new disk. The ticket is about `/dev/vde`.
 # Files and leftovers
 ## backup > Single files

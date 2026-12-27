@@ -10,8 +10,8 @@ Every letter was moved by the same number of places. The number is the whole key
 Without any idea of the key, you try them all. That is **brute force**. It works here because there are only 25. Remember this number when you see how many keys AES has.
 ? Open `ciphers/unknown.txt`. There is a button that does all the work.
 ? Press **Show all 25** and read the list. Only one line is English.
-? Line 18 says: "Ask **Marcus** for it."
-~ ans lena: That was the other letter. Open `unknown.txt`.
+? Line 18 says: "Ask **Martin** for it."
+~ ans lily: That was the other letter. Open `unknown.txt`.
 ## tr > The Caesar cipher
 The terminal can do it too. `tr` replaces each character of the first list by the one at the same place in the second list. The second list begins where A lands.
 ? With a move of 3, A becomes D. So the second list starts at D, goes to Z, and continues with A to C.

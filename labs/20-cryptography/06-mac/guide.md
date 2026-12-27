@@ -1,6 +1,6 @@
 # Why a hash is not enough
 ## sums > A hash is not enough
-Marcus trusts the checksums. Look at them yourself. Everything fits. That proves only one thing: the list belongs to these files. It does not prove that nobody touched **both**.
+Martin trusts the checksums. Look at them yourself. Everything fits. That proves only one thing: the list belongs to these files. It does not prove that nobody touched **both**.
 ? You know this command from lab 4. The list has only names, so go into the folder first.
 ? `cd orders`, then `sha256sum -c SHA256SUMS`.
 ? All three say OK. Go back with `cd ..`.
@@ -27,7 +27,7 @@ Now sit in the attacker's chair. You can read the message, change it, and calcul
 ~ cmd /^sha256sum orders/: That is the plain hash. It has no key in it. Use `openssl dgst -sha256 -hmac`.
 ~ prog openssl
 ## forged > HMAC in the terminal
-Lena kept the tags from the day when the orders were written. The attacker could not make new ones. So now you see what the checksums did not tell you.
+Lily kept the tags from the day when the orders were written. The attacker could not make new ones. So now you see what the checksums did not tell you.
 ? Calculate the tag for each order, and look for it in `orders/tags.txt`.
 ? You can give several files at once: `openssl dgst -sha256 -hmac "$(cat orders/key.txt)" orders/order-?.txt`.
 ? The tag of **order-3.txt** is not in the list. The container should have gone to somebody else.

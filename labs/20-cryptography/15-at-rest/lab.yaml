@@ -17,29 +17,29 @@ desktop:
   apps: [terminal, files, editor, guide]
   open: [terminal]
   banner: false
-  notify: {title: "From Priya", body: "Somebody found one of our USB sticks on the ferry and brought it back. It is plugged in as vdd. Who else has read it? And please make sure this never hurts us again. The new disk is vdc.", icon: terminal}
+  notify: {title: "From Paige", body: "Somebody found one of our USB sticks on the ferry and brought it back. It is plugged in as vdd. Who else has read it? And please make sure this never hurts us again. The new disk is vdc.", icon: terminal}
   crypto:
     disk:
       - {name: vdc, size: 20G}
-      - {name: vdd, size: 8G, kb: 8388608, label: FERRY, plain: "customer;contact;phone;discount\nTidewater Tools;Anna Reyes;555-0188;12%\nNorthgate;Tom Hale;555-0121;5%\nGrey Heron;Iris Lund;555-0150;20%\n", files: {customers.csv: "customer;contact;phone;discount\nTidewater Tools;Anna Reyes;555-0188;12%\nNorthgate;Tom Hale;555-0121;5%\nGrey Heron;Iris Lund;555-0150;20%\n"}}
-      - {name: vde, size: 8G, kb: 8388608, luks: [Old-Harbour-77, Marcus-Ferry-9], files: {contracts.txt: "Contracts 2024, scanned\n"}}
+      - {name: vdd, size: 8G, kb: 8388608, label: FERRY, plain: "customer;contact;phone;discount\nTidewater Tools;Anna Reeve;555-0188;12%\nNorthgate;Tom Hale;555-0121;5%\nGrey Heron;Iris Lane;555-0150;20%\n", files: {customers.csv: "customer;contact;phone;discount\nTidewater Tools;Anna Reeve;555-0188;12%\nNorthgate;Tom Hale;555-0121;5%\nGrey Heron;Iris Lane;555-0150;20%\n"}}
+      - {name: vde, size: 8G, kb: 8388608, luks: [Old-Harbour-77, Martin-Ferry-9], files: {contracts.txt: "Contracts 2024, scanned\n"}}
   files:
-    - {path: /home/learner/rest/customers.csv, content: "customer;contact;phone;discount\nTidewater Tools;Anna Reyes;555-0188;12%\nNorthgate;Tom Hale;555-0121;5%\nGrey Heron;Iris Lund;555-0150;20%\n", age: 2}
-    - {path: /home/learner/rest/hr/salaries.csv, content: "name;salary\nLena;41000\nMarcus;39500\nPriya;48000\n", age: 6}
-    - {path: /home/learner/rest/hr/holidays.csv, content: "name;days\nLena;12\nMarcus;3\nPriya;20\n", age: 6}
-    - {path: /home/learner/rest/ticket-2517.txt, content: "Ticket 2517\nMarcus has moved to another department. He knew one of the two passphrases of the archive disk vde:\n\n    Marcus-Ferry-9\n\nPlease make sure that it does not open the disk any more. The other passphrase stays with Mira.\n", age: 0}
+    - {path: /home/learner/rest/customers.csv, content: "customer;contact;phone;discount\nTidewater Tools;Anna Reeve;555-0188;12%\nNorthgate;Tom Hale;555-0121;5%\nGrey Heron;Iris Lane;555-0150;20%\n", age: 2}
+    - {path: /home/learner/rest/hr/salaries.csv, content: "name;salary\nLily;41000\nMartin;39500\nPaige;48000\n", age: 6}
+    - {path: /home/learner/rest/hr/holidays.csv, content: "name;days\nLily;12\nMartin;3\nPaige;20\n", age: 6}
+    - {path: /home/learner/rest/ticket-2517.txt, content: "Ticket 2517\nMartin has moved to another department. He knew one of the two passphrases of the archive disk vde:\n\n    Martin-Ferry-9\n\nPlease make sure that it does not open the disk any more. The other passphrase stays with Mary.\n", age: 0}
 checks:
-  - {id: raw, title: "The stick is `/dev/vdd`. Do not mount it, only read its raw bytes. Which customer has the phone number 555-0188?", type: answer_submitted, prompt: Customer, accept: [tidewater tools, tidewater, anna reyes], verify: ["sudo true", "sudo strings /dev/vdd | grep 555-0188 | cut -d';' -f1"]}
+  - {id: raw, title: "The stick is `/dev/vdd`. Do not mount it, only read its raw bytes. Which customer has the phone number 555-0188?", type: answer_submitted, prompt: Customer, accept: [tidewater tools, tidewater, anna reeve], verify: ["sudo true", "sudo strings /dev/vdd | grep 555-0188 | cut -d';' -f1"]}
   - {id: format, title: "Turn the new disk `/dev/vdc` into an encrypted disk with LUKS. Choose a long passphrase", type: simulated_state, condition: luks(vdc)}
   - {id: magic, title: "Look at the raw bytes of `/dev/vdc` now. Which four letters stand at the very start?", type: answer_submitted, prompt: Four letters, accept: [luks], verify: ["sudo true", "echo -n verify-this-disk | sudo cryptsetup -q luksFormat /dev/vdc -d -", "sudo head -c 4 /dev/vdc"]}
   - {id: open, title: "Unlock the disk under the name `vault`", type: simulated_state, condition: "luks.open == vault && luks(vdc, open)"}
   - {id: mount, title: "Put an ext4 file system on `/dev/mapper/vault`, and mount it at `/srv/vault`", type: simulated_state, condition: mounted(/srv/vault)}
   - {id: copy, title: "Copy `customers.csv` into the vault", type: simulated_state, condition: "has(/srv/vault/customers.csv, /Tidewater/)"}
   - {id: cipher, title: "Ask for the status of `vault`. Which cipher does it use?", type: answer_submitted, prompt: Cipher, accept: [aes-xts-plain64, aes-xts, aes xts, xts], verify: ["sudo true", "echo -n verify-this-disk | sudo cryptsetup -q luksFormat /dev/vdc -d -", "echo -n verify-this-disk | sudo cryptsetup open /dev/vdc vault -d -", "sudo cryptsetup status vault | awk '/cipher/{print $2}'"]}
-  - {id: second, title: "What if you forget your passphrase? Add a second one to `/dev/vdc`, for Mira's safe", type: simulated_state, condition: "luks(vdc, slots, 2)"}
+  - {id: second, title: "What if you forget your passphrase? Add a second one to `/dev/vdc`, for Mary's safe", type: simulated_state, condition: "luks(vdc, slots, 2)"}
   - {id: header, title: "Save the header of `/dev/vdc` in a file, for the case that the start of the disk gets damaged", type: simulated_state, condition: luks.backup}
   - {id: close, title: "The work is done. Unmount the vault, and lock it", type: simulated_state, condition: "luks.closed == vault && luks(vdc, closed) && !mounted(/srv/vault)"}
-  - {id: leave, title: "Do ticket 2517: the passphrase of Marcus must not open `/dev/vde` any more", type: simulated_state, condition: "luks(vde) && !luks(vde, opens, Marcus-Ferry-9) && luks(vde, opens, Old-Harbour-77)"}
+  - {id: leave, title: "Do ticket 2517: the passphrase of Martin must not open `/dev/vde` any more", type: simulated_state, condition: "luks(vde) && !luks(vde, opens, Martin-Ferry-9) && luks(vde, opens, Old-Harbour-77)"}
   - {id: backup, title: "The folder `hr` goes to a cloud backup. Pack it into `hr.tar.gz`, and lock that file with `gpg -c`", type: simulated_state, condition: "made(/home/learner/rest/hr.tar.gz.gpg, kind, gpg)"}
   - {id: clean, title: "Remove what is still readable: `hr.tar.gz` and `customers.csv`. Overwrite them before you delete them", type: simulated_state, condition: "gone(/home/learner/rest/hr.tar.gz) && gone(/home/learner/rest/customers.csv) && typed(/shred .*(-\\w*u|--remove)/) && exists(/home/learner/rest/hr.tar.gz.gpg)"}
 flags: []

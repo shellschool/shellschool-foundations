@@ -1,6 +1,6 @@
 # Too open
 ## read > The access control list
-The folder Payroll holds the salaries. You are working as Mira, without administrator rights, and she is not in the payroll team. See what happens.
+The folder Payroll holds the salaries. You are working as Mary, without administrator rights, and she is not in the payroll team. See what happens.
 ? You know the command from the first labs: `Get-Content`.
 ? In the normal window: `Get-Content C:\Data\Payroll\bonus.txt`
 ! [powershell] Get-Content C:\Data\Payroll\bonus.txt
@@ -20,12 +20,12 @@ Nobody gave these rights to Payroll on purpose. The folder took them from `C:\Da
 ~ ans ci: That one says: folders below get it, too. Which mark says that it came from above?
 # Close it
 ## grp > Give and take
-Rights go to groups, not to people. So first you need a group for everybody who works with salaries. Today it is only Priya. Next year you only change the group.
+Rights go to groups, not to people. So first you need a group for everybody who works with salaries. Today it is only Paige. Next year you only change the group.
 ? `New-LocalGroup` makes the group, `Add-LocalGroupMember` puts somebody in.
-? In the administrator window: `New-LocalGroup Payroll`, then `Add-LocalGroupMember Payroll priya`.
+? In the administrator window: `New-LocalGroup Payroll`, then `Add-LocalGroupMember Payroll paige`.
 ! [psadmin] New-LocalGroup Payroll
-! [psadmin] Add-LocalGroupMember Payroll priya
-~ if lgroup(Payroll) && nolmember(Payroll, priya): The group is there. Now add Priya: `Add-LocalGroupMember Payroll priya`.
+! [psadmin] Add-LocalGroupMember Payroll paige
+~ if lgroup(Payroll) && nolmember(Payroll, paige): The group is there. Now add Paige: `Add-LocalGroupMember Payroll paige`.
 ## cut > Inheritance
 Inherited entries cannot be removed one by one, because they belong to the folder above. So cut the connection. With `d` the current entries are copied and become this folder's own.
 ? The option is `/inheritance:`, followed by a letter.
@@ -41,30 +41,30 @@ Now give the new group the right to change files, and remove the two large group
 ! [psadmin] icacls C:\Data\Payroll /remove Users "Authenticated Users"
 ~ cmd /\/grant [^"']*\(/i: PowerShell wants to run what is in brackets. Put the entry in quotes: `/grant "Payroll:(OI)(CI)M"`.
 ~ if noace(C:\Data\Payroll, Users) && ace(C:\Data\Payroll, Authenticated Users): One is left: Authenticated Users. That means everybody who has signed in.
-~ if ace(C:\Data\Payroll, Payroll) && cannot(C:\Data\Payroll\bonus.txt, priya, r): The right holds only for the folder itself. Add the marks so that files get it, too: `"Payroll:(OI)(CI)M"`.
+~ if ace(C:\Data\Payroll, Payroll) && cannot(C:\Data\Payroll\bonus.txt, paige, r): The right holds only for the folder itself. Add the marks so that files get it, too: `"Payroll:(OI)(CI)M"`.
 ## test > Give and take
-Never trust a setting that you have not tested. Mira is not in the group, so now she must get an error.
+Never trust a setting that you have not tested. Mary is not in the group, so now she must get an error.
 ? The same command as at the beginning, in the normal window.
 ? `Get-Content C:\Data\Payroll\bonus.txt`
 ! [powershell] Get-Content C:\Data\Payroll\bonus.txt
 ~ if read(/C/Data/Payroll/bonus.txt) && ace(C:\Data\Payroll, Users): Users still have a right there. Look with `icacls C:\Data\Payroll`.
 # Riddles
 ## deny > Who wins?
-Lena and Omar are in the same group, and the group may change files. Still, Omar gets "Access is denied". So there must be an entry that is only for him.
+Lily and Owen are in the same group, and the group may change files. Still, Owen gets "Access is denied". So there must be an entry that is only for him.
 ? Look at the file: `icacls C:\Data\Plans\new-berth.txt`, in the administrator window.
-? The line with omar has a mark that the others do not have.
+? The line with owen has a mark that the others do not have.
 ? It is a **Deny** entry. It wins against every Allow. Perhaps somebody was angry once, and forgot about it.
 ~ ans read: That is the right. But the entry does not give it. Which word stands in front?
 ~ cmd /icacls c:\\data\\plans\s*$/i: That is the folder. The special entry is on the file: `icacls C:\Data\Plans\new-berth.txt`.
 ## own > The owner
-This folder belonged to Marcus, who has left. Only he had rights. But an administrator can take over the **ownership**, and an owner may change the rights. So it needs three steps: own, allow, read.
+This folder belonged to Martin, who has left. Only he had rights. But an administrator can take over the **ownership**, and an owner may change the rights. So it needs three steps: own, allow, read.
 ? `takeown /f` with the path, `/r` for everything inside.
-? Then `icacls` with `/grant "mira:(OI)(CI)F"` and `/t`.
-? `takeown /f C:\Data\Archive /r /d y`, `icacls C:\Data\Archive /grant "mira:(OI)(CI)F" /t`, then `Get-Content C:\Data\Archive\contracts-2019.txt`
+? Then `icacls` with `/grant "mary:(OI)(CI)F"` and `/t`.
+? `takeown /f C:\Data\Archive /r /d y`, `icacls C:\Data\Archive /grant "mary:(OI)(CI)F" /t`, then `Get-Content C:\Data\Archive\contracts-2019.txt`
 ! [psadmin] takeown /f C:\Data\Archive /r /d y
-! [psadmin] icacls C:\Data\Archive /grant "mira:(OI)(CI)F" /t
+! [psadmin] icacls C:\Data\Archive /grant "mary:(OI)(CI)F" /t
 ! [psadmin] Get-Content C:\Data\Archive\contracts-2019.txt
-~ if ntowner(C:\Data\Archive, Administrators) || ntowner(C:\Data\Archive, mira): You own it. Now give yourself the right: `icacls C:\Data\Archive /grant "mira:(OI)(CI)F" /t`.
+~ if ntowner(C:\Data\Archive, Administrators) || ntowner(C:\Data\Archive, mary): You own it. Now give yourself the right: `icacls C:\Data\Archive /grant "mary:(OI)(CI)F" /t`.
 ~ cmd /^takeown.*archive\s*$/i: That is only the folder. Add `/r /d y` for everything inside.
 # On the network
 ## hidden > Shares
@@ -78,7 +78,7 @@ A **share** makes a folder visible on the network. Some exist on every Windows w
 Over the network, a request has to pass two doors: the rights of the share, and the rights of the folder. It gets only what **both** allow.
 ? The share allows everything. What does the folder allow?
 ? The stricter one decides.
-? Omar can only **read**. The careless share does no harm here, because the folder is strict.
+? Owen can only **read**. The careless share does no harm here, because the folder is strict.
 ~ ans full: Only if both doors allowed it. What does the folder say?
 ~ ans nothing: Both allow reading. So that is possible.
 ~ ans change: The folder does not allow it. The stricter one decides.

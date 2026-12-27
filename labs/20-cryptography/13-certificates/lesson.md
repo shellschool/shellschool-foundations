@@ -7,7 +7,7 @@
 - How to recognise expired, revoked and self-signed ones
 
 ## The missing piece
-In the last labs, one question always stayed open: is this public key really the key of Mira, of Gantry, of my bank? You compared fingerprints by hand. Nobody can do that for each website.
+In the last labs, one question always stayed open: is this public key really the key of Mary, of Gantry, of my bank? You compared fingerprints by hand. Nobody can do that for each website.
 
 A **certificate** solves it. An authority that you already trust writes: "This public key belongs to this name", and signs it. It works like a passport. You do not know the person, but you trust the office that issued the passport.
 

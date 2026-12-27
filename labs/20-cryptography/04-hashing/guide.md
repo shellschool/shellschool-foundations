@@ -3,7 +3,7 @@
 A **hash** turns any data into a short number. It is like a fingerprint: small, but it belongs to exactly this file. The same file gives the same hash on every computer in the world.
 ? The name of the command is the name of the hash, with `sum` at the end.
 ? `sha256sum letter.txt`
-? The first 8 characters are **b8e8aa71**.
+? The first 8 characters are **fa8a5379**.
 ! sha256sum letter.txt
 ~ cmd /^md5sum/: That is MD5. Use `sha256sum`.
 ## len > What a hash is
@@ -29,7 +29,7 @@ It is never one bit, and never all of them. A good hash behaves as if a coin was
 ~ ans 1: One bit of the message, but how many of the hash?
 # Check files
 ## check > Check a list of files
-Lena made a list when the files were right. The command can read this list, calculate every hash again and compare. So you find a change even if the size and the date look the same.
+Lily made a list when the files were right. The command can read this list, calculate every hash again and compare. So you find a change even if the size and the date look the same.
 ? The files are in `shipping`. Go there first, because the list contains only names.
 ? The option is `-c`, for check.
 ? `cd shipping`, then `sha256sum -c SHA256SUMS`. It says that **rates.csv** has FAILED.

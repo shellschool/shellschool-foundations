@@ -16,7 +16,7 @@ desktop:
   open: [terminal]
   banner: false
   used: 31662694
-  notify: {title: "Ticket 2311: the website is down", body: "From Priya: customers see an error page since 07:50. The new disk that we ordered was plugged in on Friday. Can you help?", icon: report}
+  notify: {title: "Ticket 2311: the website is down", body: "From Paige: customers see an error page since 07:50. The new disk that we ordered was plugged in on Friday. Can you help?", icon: report}
   disks:
     - {name: vdc, size: 50G, kb: 52428800}
   files:
@@ -24,9 +24,9 @@ desktop:
     - {path: /opt/gantry/gantryd, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE9%", age: 100}
     - {path: /etc/gantry/gantry.env, owner: root, age: 3, content: "# Settings of the crane control\nPORT=7070\n# info is enough. debug writes every movement of every crane\nLOG_LEVEL=debug\n"}
     - {path: /var/log/gantry/debug.log, owner: root, size: 8.4G, age: 0, content: "2026-11-18 09:13:58 DEBUG crane=4 axis=x pos=118.204 speed=0.31\n2026-11-18 09:13:58 DEBUG crane=4 axis=y pos=22.910 speed=0.00\n2026-11-18 09:13:59 DEBUG crane=2 axis=x pos=9.447 speed=0.52\n2026-11-18 09:13:59 ERROR write failed: No space left on device\n"}
-    - {path: /var/log/gantry/gantry.log, owner: root, age: 0, content: "2026-11-15 16:20:11 INFO started, log level debug (changed by marcus)\n"}
+    - {path: /var/log/gantry/gantry.log, owner: root, age: 0, content: "2026-11-15 16:20:11 INFO started, log level debug (changed by martin)\n"}
     - {path: /home/learner/ops-notes.txt, content: "Backups\n-------\nThe old backup disk died in August. Until there is a new one: no backups.\nPlan: new disk, mounted at /srv/archive, a copy of /srv/share every night at 02:30.\n                                                        (ops, September)\n", age: 60}
-    - {path: /srv/share/contracts/2026-terminal-east.pdf, owner: priya, group: analysts, binary: true, content: "%PDF-1.7 %NOISE11%", age: 40}
+    - {path: /srv/share/contracts/2026-terminal-east.pdf, owner: paige, group: analysts, binary: true, content: "%PDF-1.7 %NOISE11%", age: 40}
   services:
     - {unit: gantry, state: active, since: 3d, enabled: true, id: gantryd, name: gantryd, cpu: 6.2, ports: [{port: 7070, addr: 127.0.0.1}]}
     - {unit: nginx, state: failed, since: 85m, needs: [{space: "/", say: ["nginx: [emerg] open() \"/run/nginx.pid\" failed (28: No space left on device)"]}]}
@@ -58,7 +58,7 @@ checks:
   - {id: part, title: "Find the new, empty disk, and make one partition on it", detail: "`fdisk`: g, n, Enter three times, w", type: simulated_state, condition: partitioned == vdc}
   - {id: fs, title: "Put an ext4 file system on it, and mount it at `/srv/archive`", type: simulated_state, condition: mounted(/srv/archive)}
   - {id: tab, title: "Mount it at every boot. Use the UUID, and test the line before you trust it", type: simulated_state, condition: "has(/etc/fstab, /^UUID=\"?[0-9a-f-]{36}\"?\\s+\\/srv\\/archive\\s+ext4\\s+\\S+/m) && (mount-a == 0 || fstab-checked == 0)"}
-  - {id: copy, title: "Copy `/srv/share` to `/srv/archive/share`. Keep owners, times and permissions", type: simulated_state, condition: "has(/srv/archive/share/shipments.csv, /HLXU/) && exists(/srv/archive/share/contracts/2026-terminal-east.pdf) && owner(/srv/archive/share/shipments.csv, priya)"}
+  - {id: copy, title: "Copy `/srv/share` to `/srv/archive/share`. Keep owners, times and permissions", type: simulated_state, condition: "has(/srv/archive/share/shipments.csv, /HLXU/) && exists(/srv/archive/share/contracts/2026-terminal-east.pdf) && owner(/srv/archive/share/shipments.csv, paige)"}
   - {id: night, title: "Do that every night at 02:30, as root", type: simulated_state, condition: "crontab(root, /^30 0?2 \\* \\* \\* .*rsync .*\\/srv\\/share.*\\/srv\\/archive/m)"}
   - {id: test, title: "A backup counts only if you can restore it. Restore `shipments.csv` from the archive into your home folder", type: simulated_state, condition: "has(/home/learner/shipments.csv, /HLXU/) && typed(/^(sudo )?(cp|rsync|install) .*\\/srv\\/archive\\/share\\/.*shipments\\.csv/)"}
   - {id: patch, title: "Install the waiting updates", type: simulated_state, condition: apt == upgrade}

@@ -92,7 +92,7 @@ Play the attacker once more, and damage the file. A tool with a good check does 
 ~ if gpg.fail == key: That was a wrong passphrase. Use the one from the last task.
 ~ cmd /^dd .*contract(?!.*notrunc)|\| *dd .*contract(?!.*notrunc)/: Add `conv=notrunc`, or `dd` cuts the file off.
 ## conf > GCM: secrecy and a check
-Now the answer for Priya. ShipSync did use AES, as the maker said. Only the mode was wrong, and one line repairs it. Every connected system must get the same setting, and old data must be encrypted again.
+Now the answer for Paige. ShipSync did use AES, as the maker said. Only the mode was wrong, and one line repairs it. Every connected system must get the same setting, and old data must be encrypted again.
 ? Open the settings: `nano shipsync.conf`. Which word in the line `cipher` is the problem?
 ? A mode with a tag is needed. The table in the lesson shows two good ones.
 ? Change the line to `cipher = aes-256-gcm`.

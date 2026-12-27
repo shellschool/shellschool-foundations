@@ -52,7 +52,7 @@ The tab **A small curve** shows y² = x³ + 2x + 2 with p = 17. It has 19 points
 After 19 steps you are back at O, and it starts again. This number is the **order** of G.
 
 ## The key exchange again
-Diffie-Hellman works here as well. Mira has a, Priya has b. They send the points a × G and b × G. Both calculate a × b × G. This is called **ECDH**.
+Diffie-Hellman works here as well. Mary has a, Paige has b. They send the points a × G and b × G. Both calculate a × b × G. This is called **ECDH**.
 
 Both must use the same curve and the same G. A point of another curve makes no sense, and openssl refuses it: `mismatching domain parameters`.
 

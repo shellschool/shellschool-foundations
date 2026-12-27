@@ -65,7 +65,7 @@ The public exponent e is nearly always **65537**. It is a prime, and in binary i
 
 ## Encrypt with a public key
 ```
-openssl pkeyutl -encrypt -pubin -inkey mira.pub -in reply.txt -out reply.enc \
+openssl pkeyutl -encrypt -pubin -inkey mary.pub -in reply.txt -out reply.enc \
   -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
 openssl pkeyutl -decrypt -inkey me.pem -in for-me.enc \
   -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
@@ -89,11 +89,11 @@ So people combine them. This is **hybrid encryption**:
 ```
 openssl rand -hex 32 > session.key
 openssl enc -aes-256-cbc -pbkdf2 -in manifest.csv -out manifest.enc -pass file:session.key
-openssl pkeyutl -encrypt -pubin -inkey mira.pub -in session.key -out session.enc \
+openssl pkeyutl -encrypt -pubin -inkey mary.pub -in session.key -out session.enc \
   -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
 ```
 
-Encrypted email works like this. One question stays open: how do you know that `mira.pub` really comes from Mira? The labs about signatures and certificates answer it.
+Encrypted email works like this. One question stays open: how do you know that `mary.pub` really comes from Mary? The labs about signatures and certificates answer it.
 
 ## Walkthrough
 1. RSA Bench: p = 61, q = 53, e = 17: n = 3233
@@ -106,7 +106,7 @@ Encrypted email works like this. One question stays open: how do you know that `
 8. `openssl pkey -in mine.pem -pubout -out mine.pub`
 9. `openssl pkey -in mine.pem -noout -text`: 65537
 10. Decrypt for-me.enc with me.pem: 4471
-11. Encrypt reply.txt with mira.pub
+11. Encrypt reply.txt with mary.pub
 12. The same with manifest.csv: data too large for key size
 13. The three lines under "Hybrid"
 14. Decrypt parcel/key.enc into a file, then parcel/letter.enc with it: the old lighthouse

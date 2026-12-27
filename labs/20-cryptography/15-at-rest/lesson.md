@@ -106,7 +106,7 @@ And do not leave the passphrase on a sticker under the laptop.
 8. `sudo cryptsetup luksAddKey /dev/vdc`
 9. `sudo cryptsetup luksHeaderBackup /dev/vdc --header-backup-file vdc-header.img`
 10. `sudo umount /srv/vault`, `sudo cryptsetup close vault`
-11. `sudo cryptsetup luksRemoveKey /dev/vde`, then the passphrase of Marcus
+11. `sudo cryptsetup luksRemoveKey /dev/vde`, then the passphrase of Martin
 12. `tar czf hr.tar.gz hr`, `gpg -c hr.tar.gz`
 13. `shred -u hr.tar.gz customers.csv`
 
