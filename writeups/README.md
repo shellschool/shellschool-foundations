@@ -260,6 +260,21 @@ The complete solution of every lab: each task, why it works, the commands and th
 16. [The mistakes that everybody makes](./20-cryptography/16-mistakes.md)
 17. [Case file: the false invoice](./20-cryptography/17-case-file.md)
 
+## 23. Vulnerability management
+
+1. [Weakness, vulnerability, CVE](./23-vulnerability-management/01-names-for-holes.md)
+2. [CVSS: how bad is it?](./23-vulnerability-management/02-cvss.md)
+3. [Which hole comes first?](./23-vulnerability-management/03-priority.md)
+4. [What do we have?](./23-vulnerability-management/04-assets.md)
+5. [Scan without breaking things](./23-vulnerability-management/05-scanning.md)
+6. [Is it true?](./23-vulnerability-management/06-results.md)
+7. [Patch a Linux server](./23-vulnerability-management/07-patch-linux.md)
+8. [Patch the Windows laptops](./23-vulnerability-management/08-patch-windows.md)
+9. [When there is no patch](./23-vulnerability-management/09-no-patch.md)
+10. [Are we getting better?](./23-vulnerability-management/10-measures.md)
+11. [A stranger finds a hole](./23-vulnerability-management/11-disclosure.md)
+12. [Case file: the long weekend](./23-vulnerability-management/12-long-weekend.md)
+
 ## 26. Git and GitHub
 
 1. [Your first commits](./26-git/01-first-commits.md)

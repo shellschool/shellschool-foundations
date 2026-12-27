@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 17 modules, 244 labs, 3032 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 18 modules, 256 labs, 3189 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 14 | Module 15 | Module 18 | Module 19 | Module 20 | Module 26 | Module 27 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 18 | 18 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 13 | 14 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 93 | 92 | 90 | 91 | 92 | 91 | 92 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 14 | Module 15 | Module 18 | Module 19 | Module 20 | Module 23 | Module 26 | Module 27 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 18 | 18 | 19 | 18 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 93 | 92 | 90 | 91 | 92 | 91 | 91 | 92 | |
 
 ## 1. How computers work
 
@@ -304,6 +304,23 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 15. Data at rest: files, disks and lost sticks | Explain what disk encryption protects against and what not. Create and use a LUKS disk. Add and remove passphrases. Encrypt a backup and remove the readable copy | T1005, T1025, T1052.001, CWE-311, CWE-312, CWE-226, SP 800-111, SP 800-38E, SP 800-88 |
 | 16. The mistakes that everybody makes | Find secrets in files and scripts. Break a stream that was used twice. Notice weak and shared keys. Repair the usual mistakes | T1552.001, T1552.004, T1600, CWE-798, CWE-323, CWE-327, CWE-295, CWE-326, CWE-916, CWE-1240, SP 800-57, A02:2021 |
 | 17. Case file: the false invoice | Combine hashes signatures and decryption in one investigation. Tell a valid signature from a trusted one. Find an account that was taken over. Close the case with a clear report | T1566.001, T1110.002, T1070.002, T1583.001, T1657, CWE-347, CWE-521, SP 800-61, SP 800-86 |
+
+## 23. Vulnerability management
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. Weakness, vulnerability, CVE | Tell a weakness, a vulnerability, an exposure and a threat apart. Read a CVE record and say who wrote which part. Use the advisory of the maker to decide whether you are affected. Know why an old version number can still be repaired | SP 800-40r4, ISO/IEC 27002 8.8, CWE-732, CWE-125, Control 7 |
+| 2. CVSS: how bad is it? | Read and write a CVSS vector. Work out a CVSS 3.1 base score by hand. Change a score with time and with your own environment. Name the groups of CVSS 4.0 and read a MacroVector | SP 800-40r4, Control 7 |
+| 3. Which hole comes first? | Read EPSS and say what it does not tell you. Use a list of exploited holes. Decide with SSVC. Combine severity, attacks, exposure and value into an order | SP 800-40r4, SP 800-30r1, Control 7 |
+| 4. What do we have? | Compare an inventory with the real network. Decide what to do with a computer that nobody owns. Read a parts list of a program (SBOM). Find a library that a scanner does not see | SP 800-40r4, SP 800-218, Control 1, Control 2, CWE-1104, CWE-502, A03:2025 |
+| 5. Scan without breaking things | Explain what a scan with sign-in sees and one without does not. Give a scanner its own account. Choose ports, speed and hour so that nothing breaks. Know which devices must not be scanned. Scan only what you may scan | SP 800-115, SP 800-40r4, SP 800-82r3, T1595.002, Control 7 |
+| 6. Is it true? | Judge a finding by how it was found. Prove a hole with the smallest harmless step. Mark a false positive so that others can follow you. Notice a finding that is missing for the wrong reason | SP 800-115, SP 800-40r4, CWE-22, CWE-79, Control 7 |
+| 7. Patch a Linux server | Test an update before the real server gets it. Put an older version back. Know when a service or the whole computer must restart. Let security updates install themselves. Prove that a hole is closed | SP 800-40r4, Control 7, T1190 |
+| 8. Patch the Windows laptops | Read the update state of a Windows computer. Plan the restart, and check that it has happened. Roll out updates in rings. Stop and remove a bad update without stopping the good one | SP 800-40r4, Control 7 |
+| 9. When there is no patch | Use a workaround of the maker. Write a filter rule that stops attacks and no customers. Limit who can reach a service. Accept a risk with an owner, a reason and an end | SP 800-40r4, SP 800-41r1, Control 7, Control 12, Control 13, T1190, CWE-22, CWE-502, CWE-668 |
+| 10. Are we getting better? | Set and check repair times. Tell a mean from a median, and know when it matters. Notice when a number changes for the wrong reason. Report to managers so that they can decide | SP 800-40r4, SP 800-55v1, Control 7 |
+| 11. A stranger finds a hole | Answer a report so that the finder stays on your side. Check a report without looking at real data. Publish a security.txt that follows the standard. Report a hole to a maker in a fair way. Apply the rules of a bug bounty | ISO/IEC 29147, ISO/IEC 30111, SP 800-216, CWE-306 |
+| 12. Case file: the long weekend | Decide quickly, with the little that is known. Close a hole without an update and without stopping the work. Find out whether somebody was inside already. Save evidence, throw the intruder out, and then patch. Tell others what they need to know | SP 800-40r4, SP 800-61r3, T1190, T1136, T1078, T1133, CWE-787, Control 7, Control 17 |
 
 ## 26. Git and GitHub
 
