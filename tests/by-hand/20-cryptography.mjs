@@ -23,5 +23,6 @@ export default {
   '04-hashing/coll': async (u) => { await u.app('avalanche'); await u.tab(2); await u.p.selectOption('.app-avalanche [aria-label="Bits of the hash"]', '24'); await u.p.locator('.app-avalanche .btn', { hasText: 'any two' }).click(); await u.p.waitForSelector('.app-avalanche .cy-say.ok', { timeout: 20000 }); },
   '04-hashing/pre': async (u) => { await u.app('avalanche'); await u.tab(2); await u.p.selectOption('.app-avalanche [aria-label="Bits of the hash"]', '16'); await u.p.locator('.app-avalanche .btn', { hasText: 'given hash' }).click(); await u.p.waitForSelector('.app-avalanche .cy-say.ok', { timeout: 60000 }); },
   '05-passwords/years': async (u, c) => { await u.app('guess'); await u.p.selectOption('.app-guess [aria-label="What the attacker has"]', 'bcrypt12'); if (!/2\.3 years/.test(await u.text('.app-guess .cy-3'))) throw new Error(await u.text('.app-guess .cy-3')); await u.ans('years', c.answer.v); },
+  '06-mac/attack': async (u) => { await u.app('avalanche'); await u.tab(3); await u.p.fill('.app-avalanche [aria-label="Changed message"]', 'Release container HLXU 4410 to Northgate'); },
 };
 void report;

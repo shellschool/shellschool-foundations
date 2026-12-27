@@ -1,0 +1,59 @@
+schema_version: 1
+id: 06-mac
+title: Messages that nobody can change
+summary: See why a hash is not enough against an attacker, and protect orders, webhooks and login tokens with HMAC.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [hmac, mac, integrity, webhook, jwt, replay]
+objectives: [Explain the difference between a hash and a MAC, Calculate and check an HMAC, Verify a webhook and a signed token, Notice a replayed message]
+standards: {mitre_attack: [T1565.002, T1557], cwe: [CWE-345, CWE-294, CWE-347, CWE-208], nist: [FIPS 198-1, SP 800-107]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [crypto]
+  start: /home/learner/mac
+  apps: [terminal, avalanche, files, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Marcus", body: "Container HLXU 4481 went to the wrong company. The checksums of the orders are all fine, so the order must have been like that. Right?", icon: avalanche}
+  files:
+    - {path: /home/learner/mac/orders/order-1.txt, content: "Release container HLXU 4410 to Tidewater\n", age: 0}
+    - {path: /home/learner/mac/orders/order-2.txt, content: "Move container MSKU 9021 to berth 2\n", age: 1}
+    - {path: /home/learner/mac/orders/order-3.txt, content: "Release container HLXU 4481 to Northgate\n", age: 2}
+    - {path: /home/learner/mac/orders/order-4.txt, content: "Keep container TCLU 7730 until Friday\n", age: 3}
+    - {path: /home/learner/mac/orders/SHA256SUMS, content: "bb96dd8a956b044ecb09a38e96cf567674b6886277836a0a1716949e7c08e133  order-1.txt\n21574fbc71357ec79600eb42bcad71ae6f36247f03e38939ad9b12612760ebff  order-2.txt\n3381b31ada29376a6186c1f0dd9c2c7a971f25513c0fb06bb1f2b6317c422779  order-3.txt\n", age: 4}
+    - {path: /home/learner/mac/orders/tags.txt, content: "f392ee883ebd303af36e9bb42e10cde89a4e875c7f188da4917d541e6d6d1b11  order-1.txt\n947bdf978cf8fde146c81f9bc4ff771f943d3d65412ca0d9be4cfaf0d220ec45  order-2.txt\n0b22492f9c59b491c32331033b00d7c6d6d21cfc9047786d8486b61910a15f4f  order-3.txt\n", age: 0}
+    - {path: /home/learner/mac/orders/key.txt, content: "quay-7-lantern\n", age: 1}
+    - {path: /home/learner/mac/hook/headers.txt, content: "Every request came with this header. Which body fits its tag?\n\na.json  X-Signature-256: sha256=ee35e3582d54306374a22019ecc3e77d274afed3387bc99dff697801c2d03141\nb.json  X-Signature-256: sha256=1af61432a84bec680d0d14666d813fd220b8236aa8d1b8e8a9f8870d8e1d0345\nc.json  X-Signature-256: sha256=1ff0845006f693826c954df54fe854d711f78e336b7a112486690274997e5c4e\n", age: 2}
+    - {path: /home/learner/mac/hook/secret.txt, content: "whsec-tide-5519\n", age: 3}
+    - {path: /home/learner/mac/hook/a.json, content: "{\"id\":\"evt_7711\",\"type\":\"payment.ok\",\"invoice\":2291,\"amount\":18400}", age: 4}
+    - {path: /home/learner/mac/hook/b.json, content: "{\"id\":\"evt_7712\",\"type\":\"payment.ok\",\"invoice\":2304,\"amount\":100}", age: 0}
+    - {path: /home/learner/mac/hook/c.json, content: "{\"id\":\"evt_7713\",\"type\":\"payment.failed\",\"invoice\":2310,\"amount\":950}", age: 1}
+    - {path: /home/learner/mac/hook/requests.log, content: "09:01:12 evt_7701 payment.ok tag=1507dd593e0dfe50 tag check: OK\n09:01:40 evt_7702 payment.ok tag=07cd8abaccfc4cca tag check: OK\n09:02:05 evt_7703 payment.ok tag=41ad6839c53ef49c tag check: OK\n09:02:31 evt_7704 payment.ok tag=fad701e4faa3a7ce tag check: OK\n09:03:18 evt_7705 payment.ok tag=b2a9f9e92f71d48f tag check: OK\n09:04:02 evt_7706 payment.ok tag=31ff823ef5c5ceec tag check: OK\n09:05:47 evt_7703 payment.ok tag=41ad6839c53ef49c tag check: OK\n09:06:20 evt_7707 payment.ok tag=5314714eae3e27f8 tag check: OK\n", age: 2}
+    - {path: /home/learner/mac/tokens/token-a.txt, content: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjoiem9lIiwicm9sZSI6InBsYW5uZXIifQ.TsmSY_HyIBNqEzRMfNAaEABi-UQk8vvjKg-PtlbRX1Q\n", age: 3}
+    - {path: /home/learner/mac/tokens/token-b.txt, content: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjoidG9tIiwicm9sZSI6ImFkbWluIn0.0KHVw7DhrnH_D74n2BD8oyZcspzDUhIOamRwJjzjtxI\n", age: 4}
+    - {path: /home/learner/mac/tokens/jwt.key, content: "harbour-signing-key\n", age: 0}
+    - {path: /home/learner/mac/gate/message.txt, content: "gate 3 open 06:00\n", age: 1}
+    - {path: /home/learner/mac/gate/tag.txt, content: "92b5785f4f24be6295990b326653dd8f18a6bf574fc77e1201a68ee86820e3b6\n", age: 2}
+    - {path: /home/learner/mac/gate/words.txt, content: "anchor\ntide\nharbour\nlighthouse\ncrane\nrudder\ncompass\nlantern\ncaptain\nseagull\n", age: 3}
+checks:
+  - {id: sums, title: "Check the orders with the checksums in `orders/SHA256SUMS`. Do they fit?", type: simulated_state, condition: "said(/sha256sum .*-c|sha256sum --check/, /order-3\\.txt: OK/)"}
+  - {id: attack, title: "Hash Viewer, tab **With a key**: play the attacker, and change the message on the way", type: simulated_state, condition: "hash.mac"}
+  - {id: tag, title: "Calculate the HMAC-SHA256 of `orders/order-1.txt`. The key is in `orders/key.txt`. First 8 characters?", type: answer_submitted, prompt: First 8 characters, accept: ["f392ee88", "f392ee883ebd303af36e9bb42e10cde89a4e875c7f188da4917d541e6d6d1b11"], verify: "openssl dgst -sha256 -hmac \"$(cat orders/key.txt)\" orders/order-1.txt | sed 's/.*= //' | cut -c1-8"}
+  - {id: forged, title: "`orders/tags.txt` has the right tags. Which of the three orders was changed?", type: answer_submitted, prompt: File, accept: [order-3.txt, order-3, "3", orders/order-3.txt], verify: "cd orders; for n in 1 2 3; do t=$(openssl dgst -sha256 -hmac \"$(cat key.txt)\" order-$n.txt | sed 's/.*= //'); grep -q $t tags.txt || echo order-$n.txt; done"}
+  - {id: newtag, title: "Protect the new order. Write the HMAC of `orders/order-4.txt` into `orders/order-4.tag`, with the same key", type: simulated_state, condition: "has(/home/learner/mac/orders/order-4.tag, /7e7b2f98abd7054f29272143c682a1d1b254eef389247b110825995ce8a9986c/)"}
+  - {id: hook, title: "The payment service sent three messages to `hook`. Which one is genuine?", type: answer_submitted, prompt: File, accept: [b.json, b, hook/b.json], verify: "cd hook; for f in a b c; do t=$(openssl dgst -sha256 -hmac \"$(cat secret.txt)\" $f.json | sed 's/.*= //'); grep $f.json headers.txt | grep -q $t && echo $f.json; done"}
+  - {id: replay, title: "In `hook/requests.log`, every tag is right. Still, one event was sent a second time by somebody else. Which event?", type: answer_submitted, prompt: Event, accept: [evt_7703, "7703"], verify: "cut -d' ' -f2 hook/requests.log | sort | uniq -d"}
+  - {id: jwt, title: "Two login tokens in `tokens`. For one of them, the signature does not fit. Which file is forged?", type: answer_submitted, prompt: File, accept: [token-b.txt, token-b, b, tokens/token-b.txt], verify: "cd tokens; for f in a b; do s=$(printf %s $(cut -d. -f1,2 token-$f.txt) | openssl dgst -sha256 -hmac \"$(cat jwt.key)\" -binary | base64 | tr '+/' '-_' | tr -d '='); [ $s = $(cut -d. -f3 token-$f.txt) ] || echo token-$f.txt; done"}
+  - {id: role, title: "Which role did the forger want?", type: answer_submitted, prompt: Role, accept: [admin], verify: "cut -d. -f2 tokens/token-b.txt | base64 -d 2>/dev/null | grep -o admin"}
+  - {id: weak, title: "The gate uses HMAC too, but its key is a word from `gate/words.txt`. Find the key", type: answer_submitted, prompt: Key, accept: [compass], verify: "cd gate; for k in $(cat words.txt); do openssl dgst -sha256 -hmac $k message.txt | grep -q $(cat tag.txt) && echo $k; done"}
+  - {id: key, title: "Make a proper key for the gate: 32 random bytes in hex, in `gate/new.key`. Only you may read the file", type: simulated_state, condition: "has(/home/learner/mac/gate/new.key, /^[0-9a-f]{64}\\n?$/) && mode(/home/learner/mac/gate/new.key, 600)"}
+  - {id: use, title: "Write the tag of `gate/message.txt` with the new key into `gate/new.tag`", type: simulated_state, condition: "hmacok(/home/learner/mac/gate/new.tag, /home/learner/mac/gate/message.txt, /home/learner/mac/gate/new.key)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why does a plain hash not stop an attacker?", options: ["It is too short", "The attacker can calculate a new hash for the changed message", "It is broken", "It is only for files"], correct: 1, explanation: "Everybody can calculate a hash. For a MAC you need the key, and the attacker does not have it."}
+  - {id: q2, prompt: "Which of these does HMAC give you?", options: ["Secrecy of the message", "Proof to a judge that Mira wrote it", "Proof that the message is unchanged and comes from somebody with the key", "A shorter message"], correct: 2, explanation: "Both sides have the same key, so each of them could have made the tag. For a proof to others, you need a signature, lab 12."}
+  - {id: q3, prompt: "An attacker copies a valid message with its tag and sends it again. How do you stop that?", options: ["Put a time or a unique number into the message, and refuse old and known ones", "Use a longer tag", "Use SHA-512", "Hash twice"], correct: 0, explanation: "The tag of a copy is still right. The receiver must notice that it has seen this message before."}
+  - {id: q4, prompt: "Why do programs compare tags with a special function, and not with `==`?", options: ["`==` cannot compare hex", "It is shorter", "It saves memory", "A normal comparison stops at the first difference, and the time tells an attacker how far they were right"], correct: 3, explanation: "This is a timing attack. Libraries offer a comparison that always takes the same time, such as `hmac.compare_digest` in Python."}
+  - {id: q5, prompt: "What do you do with the key of a webhook?", options: ["Put it into the web page", "Treat it like a password: random, long, never in the code, changed when it leaks", "Send it with each message", "Use the name of the company"], correct: 1, explanation: "Whoever has it can make valid messages in your name."}
