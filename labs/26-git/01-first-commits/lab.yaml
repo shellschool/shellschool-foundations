@@ -1,0 +1,48 @@
+schema_version: 1
+id: 01-first-commits
+title: Your first commits
+summary: Turn a messy folder with files called final2 into a repository that remembers every version, and learn the three places where a change can be.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [git, commit, staging, gitignore]
+objectives: [Set up Git with your name, Make a repository and commit to it, Explain the staging area, Keep files out with .gitignore, Write commit messages that help others]
+standards: {nist: [SP 800-218], cwe: [CWE-540]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [git]
+  world: {host: dev01, ip: 10.20.4.31}
+  apps: [terminal, gitgraph, editor, files, guide]
+  open: [gitgraph, terminal]
+  banner: false
+  git: {config: false, show: /home/learner/berth-board, tab: areas}
+  notify: {title: "From: Mira Okafor", body: "The berth board is yours now. It is a folder with files called final2 and OLD. Please put it into Git, so that we can see who changed what, and when.", icon: report}
+  files:
+    - {path: /home/learner/berth-board/berths.csv, age: 2, content: "berth,ship,since\n1,Albatross,2026-11-14\n2,Sandpiper,2026-11-16\n3,free,\n4,Cormorant,2026-11-17\n5,free,\n6,Petrel,2026-11-15\n"}
+    - {path: /home/learner/berth-board/berths_final2_OLD.csv, age: 40, content: "berth,ship,since\n1,Albatross,2026-10-02\n2,free,\n3,Gannet,2026-10-05\n"}
+    - {path: /home/learner/berth-board/README.md, age: 30, content: "# Berth board\n\nWhich ship lies at which berth of Harbourline.\n\nPrint the board with `./show.sh`.\n"}
+    - {path: /home/learner/berth-board/show.sh, age: 12, mode: "755", content: "#!/usr/bin/env bash\n# Prints the berth board as a table\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\nmkdir -p build\ncolumn -t -s, berths.csv | tee build/board.txt\necho \"$(date '+%F %T') printed\" >> debug.log\n"}
+    - {path: /home/learner/berth-board/debug.log, age: 1, content: "2026-11-16 08:01:12 printed\n2026-11-17 08:00:58 printed\n"}
+    - {path: /home/learner/berth-board/build/board.txt, age: 1, content: "berth  ship       since\n1      Albatross  2026-11-14\n"}
+checks:
+  - {id: ver, title: "Which version of Git is on this computer?", type: answer_submitted, prompt: Version, accept: ["2.43.0", "git version 2.43.0"], verify: "git --version | cut -d' ' -f3"}
+  - {id: who, title: "Tell Git your name and your email address, for all repositories of your account", detail: "Any name you like. For the address, use something like `sam@harbourline.lab`.", type: simulated_state, condition: "gitconfLike(global, user.name, /\\S/) && gitconfLike(global, user.email, /^\\S+@\\S+\\.\\S+$/)"}
+  - {id: init, title: "New repositories should start with a branch called `main`. Set that, then make `~/berth-board` a repository", type: simulated_state, condition: "gitconfLike(global, init.defaultbranch, /^main$/) && onbranch(/home/learner/berth-board, main)"}
+  - {id: unk, title: "Ask Git for the state of the folder. What does it call files that it does not know yet?", type: answer_submitted, prompt: One word, accept: [untracked, untracked files], verify: "cd ~/berth-board; git init -qb main; git status | grep -o Untracked"}
+  - {id: add, title: "Stage `berths.csv`, and only that file", detail: "Watch the window Repo Graph.", type: simulated_state, condition: "staged(/home/learner/berth-board, berths.csv) && untracked(/home/learner/berth-board, README.md) && untracked(/home/learner/berth-board, debug.log)"}
+  - {id: first, title: "Make your first commit, with a message", type: simulated_state, condition: "commits(/home/learner/berth-board, >=1) && intree(/home/learner/berth-board, HEAD, berths.csv)"}
+  - {id: edit, title: "The ship `Kestrel` arrived at berth 3 today. Write that into `berths.csv`, then let Git show you the difference", type: simulated_state, condition: "has(/home/learner/berth-board/berths.csv, /^3,Kestrel/m) && said(/^git diff/, /\\+3,Kestrel/)"}
+  - {id: stg, title: "Stage the change. Now a plain `git diff` shows nothing. Show what is staged", type: simulated_state, condition: "stagedLike(/home/learner/berth-board, berths.csv, /^3,Kestrel/m) && said(/^git (diff .*--(staged|cached)|status .*-v|commit .*-v)/, /\\+3,Kestrel/)"}
+  - {id: msg, title: "Commit it. Write the message like a professional: a capital letter, a verb such as Add or Move, 50 characters or fewer, no full stop", type: simulated_state, condition: "fileLike(/home/learner/berth-board, HEAD, berths.csv, /^3,Kestrel/m) && anymsgLike(/home/learner/berth-board, HEAD, /^[A-Z][a-z]+ [^\\n]{3,45}[^.\\n]\\n/)"}
+  - {id: ign, title: "Log files and the folder `build` do not belong in a repository. Write a `.gitignore` and commit it", type: simulated_state, condition: "ignored(/home/learner/berth-board, debug.log) && ignored(/home/learner/berth-board, other.log) && ignored(/home/learner/berth-board, build/board.txt) && intree(/home/learner/berth-board, HEAD, .gitignore)"}
+  - {id: rest, title: "Stage and commit everything else, until Git says that the working tree is clean", type: simulated_state, condition: "nothingnew(/home/learner/berth-board) && intree(/home/learner/berth-board, HEAD, show.sh) && intree(/home/learner/berth-board, HEAD, README.md) && nointree(/home/learner/berth-board, HEAD, debug.log)"}
+  - {id: old, title: "Delete `berths_final2_OLD.csv` with Git. In the commit, explain why, in a second paragraph below the first line", type: simulated_state, condition: "nointree(/home/learner/berth-board, HEAD, berths_final2_OLD.csv) && gone(/home/learner/berth-board/berths_final2_OLD.csv) && intree(/home/learner/berth-board, HEAD, show.sh) && anymsgLike(/home/learner/berth-board, HEAD, /^[^\\n]+\\n\\n\\S/)"}
+  - {id: back, title: "The old file is gone from the folder, but not from the history. Print it from the commit before", detail: "`git show`, with the name of a commit, a colon and the file.", type: simulated_state, condition: "said(/^git (show|cat-file)/, /3,Gannet/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You changed a file, ran `git add`, and then changed it again. What does `git commit` save?", options: [The newest text of the file, "The text as it was when you ran `git add`", Nothing until you add it again, Both versions], correct: 1, explanation: "`git add` takes a copy into the staging area. A later change is not in it. `git status` shows the file twice then: once as staged, once as not staged."}
+  - {id: q2, prompt: Is your email address in a commit private?, options: ["Yes, only you can see it", "Yes, unless you push to a public site", "No. Everybody who has the repository can read it", It is stored as a hash], correct: 2, explanation: "Every copy of the repository contains name and address of every author. Hosting sites offer an address that hides yours. Attackers collect these addresses for phishing."}
+  - {id: q3, prompt: "Which message helps a colleague most, a year from now?", options: ["update", "Fix berth 7 showing twice after midnight", "changes from Tuesday", "asdf"], correct: 1, explanation: "It says what the commit does. The change itself shows how. If the reason is not obvious, it belongs in the paragraph below."}
+  - {id: q4, prompt: "`passwords.txt` is already committed. You add it to `.gitignore`. What happens?", options: ["It disappears from the history", "Git deletes the file", "Nothing. Git goes on tracking it", Git encrypts it], correct: 2, explanation: "`.gitignore` works only for files that Git does not know yet. `git rm --cached` stops the tracking, but older commits still contain the file. Lab 13 shows how to clean that up."}
+  - {id: q5, prompt: Where is the whole history of a repository stored?, options: [On a server of the Git project, "In the folder `.git`, inside your project", In your home folder, In the last commit only], correct: 1, explanation: "Copy the folder and you have the full history. Delete `.git` and only the current files are left. That is also why a web server must never hand out this folder."}
