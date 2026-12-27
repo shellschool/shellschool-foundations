@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 31 modules, 458 labs, 5770 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 32 modules, 474 labs, 5981 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 11 | Module 12 | Module 13 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 21 | Module 22 | Module 23 | Module 24 | Module 25 | Module 26 | Module 27 | Module 28 | Module 29 | Module 30 | Module 31 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | 18 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 13 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 91 | 92 | 90 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 92 | 93 | 91 | 91 | 92 | 91 | 92 | 90 | 91 | 90 | 91 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 11 | Module 12 | Module 13 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 21 | Module 22 | Module 23 | Module 24 | Module 25 | Module 26 | Module 27 | Module 28 | Module 29 | Module 30 | Module 31 | Module 32 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | 18 | 18 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 13 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | 13 | 14 | 13 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 91 | 92 | 90 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 92 | 93 | 91 | 91 | 92 | 91 | 92 | 90 | 91 | 90 | 91 | 90 | |
 
 ## 1. How computers work
 
@@ -629,6 +629,27 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 13. Findings, causes and the certificate | Tell a major from a minor nonconformity. Write a finding with rule, fact and effect. Find a cause that is not a person. Check a corrective action with PowerShell | ISO/IEC 27001:2022, 10.2, ISO/IEC 17021-1:2015, Control 4, Control 5, SP 800-53A |
 | 14. Questions to and from suppliers | Answer a security questionnaire truthfully and with evidence. Sort suppliers by risk. Find contradictions in the answers of a supplier. Put the right clauses into a contract | ISO/IEC 27002:2022, controls 5.19 to 5.22, SP 800-161r1, NIST CSF 2.0 GV.SC, Control 15 |
 | 15. Case file: the day of the audit | Collect evidence for a customer audit and repair what is wrong. Secure and measure a leak of personal data and card data. Decide who has to know it, and until when. Find a cause and write an honest report | UK GDPR articles 33 and 34, PCI DSS 4.0.1: 12.10, ISO/IEC 27001:2022, 10.2, SP 800-61r3, CWE-552 |
+
+## 32. Toolkit and lab hygiene
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. What belongs in a toolkit | Keep an inventory of your tools and know where each one comes from. Decide what you may do with a tool and what not. Read a permission with its dates and addresses. Write a script that stops you before a mistake | SP 800-115, Control 2 |
+| 2. Planning a home lab | Calculate what a practice lab needs. Choose the right network for the attack machine and the targets. Find an open door from the internet into a lab. Pick an address range that does not collide with others | SP 800-125, SP 800-125B, Control 12 |
+| 3. Building the lab | Build machines from one golden image. Prove who can reach whom. Take snapshots before every exercise. Reset a whole lab with one script | SP 800-125, Control 4 |
+| 4. Downloads that you can trust | Explain what a checksum proves and what it does not. Verify a signature and read what was signed. Check a public key over a second way. Add a package source that is bound to one key | T1195.002, T1553.006, CWE-494, CWE-347, SP 800-218, A08:2021 |
+| 5. Installing tools properly | Choose the right way to install a tool. Keep the libraries of tools apart. Pin a version and find out later what was installed. Remove a tool with everything that belongs to it | T1195.001, T1036.005, CWE-1104, CWE-427, SP 800-218, Control 2 |
+| 6. The terminal as a workplace | Work in several panes and windows. Leave a session and come back without losing anything. Keep a history with date and time. Record a whole session and play it again | SP 800-115, SP 800-92, CWE-214 |
+| 7. A browser for testing | Use one browser profile for each client. Send the traffic of one profile through a proxy. Explain what it means to trust the authority of a proxy. Judge an extension by its permissions | T1176, T1553.004, T1539, A07:2021, Control 9 |
+| 8. Word lists and own scripts | Clean a word list and remove double lines. Make a list smaller so that it fits the target. Recognise data that you must not keep. Write a script that survives strange file names. Keep a repository without secrets | T1595.003, T1110.003, CWE-798, CWE-78, A07:2021 |
+| 9. Notes, pictures and proof | Set up the same folders for every engagement. Preserve originals and prove that they are unchanged. Read and remove metadata. Bring times from several sources onto one clock | T1592, SP 800-86, SP 800-115, CWE-1230 |
+| 10. Passwords, keys and tokens | Keep every password in one encrypted store. Use one protected SSH key for each client. Find secrets in notes and know what a scanner misses. Recognise a token that can do too much | T1552.001, T1552.004, CWE-256, CWE-312, CWE-798, SP 800-63B, Control 5, Control 6 |
+| 11. The data of your clients | Keep the data of one client in one encrypted volume. Explain why overwriting does not work on an SSD. Find all copies of a file. Destroy data by destroying the key | SP 800-88r2, SP 800-111, CWE-226, CWE-311, CWE-459, Control 3 |
+| 12. Handling unknown files safely | Prepare an isolated machine for unknown files. Transport a sample so that nobody starts it by accident. Test a virus scanner without malware. Pass on addresses and hashes in a safe form | T1027.013, T1204.002, T1547, SP 800-83r1, Control 10 |
+| 13. Clean work during a test | Send your traffic through the agreed address and prove it. Choose a speed that does no harm. Notice trouble and stop in time. Write a message that helps the client | SP 800-115, T1595.003, T1499 |
+| 14. Backups and rebuilding | Decide what is saved and what is built again. Make encrypted backups in two places. Test a backup down to the last byte. Write a script that sets up a new computer and may run twice | SP 800-34r1, SP 800-209, Control 11, T1490 |
+| 15. Keeping up | Choose sources that are worth the time. Compare advisories with your own inventory. Let the computer look for new versions. Make a learning plan that lasts | SP 800-40r4, SP 800-150, Control 7 |
+| 16. Case file: seat 41 | Judge what a finder can really read. Find every key and token that was on a computer. Close the doors and only these. Tell a client what has happened. Write a timeline and a report | SP 800-61r3, SP 800-111, CWE-311, CWE-522, Control 3, Control 17 |
 
 ## Commands in the Linux terminal
 

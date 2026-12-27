@@ -41,7 +41,9 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 29 | Secure SDLC and threat modelling | 14 | Ready |
 | 30 | Security operations | 16 | Ready |
 | 31 | Compliance and standards | 15 | Ready |
-| 32 | Toolkit and lab hygiene | | In build |
+| 32 | Toolkit and lab hygiene | 16 | Ready |
+
+
 
 ## How a lab works
 

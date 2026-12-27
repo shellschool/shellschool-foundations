@@ -552,3 +552,22 @@ The complete solution of every lab: each task, why it works, the commands and th
 13. [Findings, causes and the certificate](./31-compliance/13-findings-and-certificate.md)
 14. [Questions to and from suppliers](./31-compliance/14-suppliers.md)
 15. [Case file: the day of the audit](./31-compliance/15-case-file.md)
+
+## 32. Toolkit and lab hygiene
+
+1. [What belongs in a toolkit](./32-toolkit/01-the-toolkit.md)
+2. [Planning a home lab](./32-toolkit/02-plan-a-lab.md)
+3. [Building the lab](./32-toolkit/03-build-the-lab.md)
+4. [Downloads that you can trust](./32-toolkit/04-trusted-downloads.md)
+5. [Installing tools properly](./32-toolkit/05-installing-tools.md)
+6. [The terminal as a workplace](./32-toolkit/06-terminal.md)
+7. [A browser for testing](./32-toolkit/07-browser.md)
+8. [Word lists and own scripts](./32-toolkit/08-wordlists.md)
+9. [Notes, pictures and proof](./32-toolkit/09-evidence.md)
+10. [Passwords, keys and tokens](./32-toolkit/10-secrets.md)
+11. [The data of your clients](./32-toolkit/11-client-data.md)
+12. [Handling unknown files safely](./32-toolkit/12-unknown-files.md)
+13. [Clean work during a test](./32-toolkit/13-during-a-test.md)
+14. [Backups and rebuilding](./32-toolkit/14-rebuild.md)
+15. [Keeping up](./32-toolkit/15-keeping-up.md)
+16. [Case file: seat 41](./32-toolkit/16-case-file.md)
