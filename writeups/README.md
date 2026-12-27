@@ -98,6 +98,25 @@ The complete solution of every lab: each task, why it works, the commands and th
 15. [Tests and safe code](./06-python/15-tests-and-safe-code.md)
 16. [Case file: the night visitor](./06-python/16-case-night-visitor.md)
 
+## 7. Virtualisation and cloud
+
+1. [A computer inside a computer](./07-virtualisation/01-virtual-machines.md)
+2. [Snapshots and a safe test lab](./07-virtualisation/02-snapshots.md)
+3. [Virtual cables](./07-virtualisation/03-vm-networks.md)
+4. [What a container really is](./07-virtualisation/04-inside-a-container.md)
+5. [The life of a container](./07-virtualisation/05-running-containers.md)
+6. [Images, tags and registries](./07-virtualisation/06-images.md)
+7. [Write a Dockerfile](./07-virtualisation/07-dockerfile.md)
+8. [Data that must stay](./07-virtualisation/08-volumes.md)
+9. [Containers that talk](./07-virtualisation/09-container-networks.md)
+10. [One file, many containers](./07-virtualisation/10-compose.md)
+11. [Audit the containers](./07-virtualisation/11-container-security.md)
+12. [Somebody else's computer](./07-virtualisation/12-cloud-basics.md)
+13. [A server in the cloud](./07-virtualisation/13-cloud-servers.md)
+14. [Buckets, users and policies](./07-virtualisation/14-storage-and-access.md)
+15. [The account is not alone](./07-virtualisation/15-cloud-mistakes.md)
+16. [Case file: the open door](./07-virtualisation/16-case-file.md)
+
 ## 8. Networking fundamentals
 
 1. [What is a network?](./08-networking/01-what-is-a-network.md)

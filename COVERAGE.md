@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 8 modules, 110 labs, 1343 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 9 modules, 126 labs, 1553 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 8 | Module 14 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 19 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 93 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 14 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 19 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 93 | |
 
 ## 1. How computers work
 
@@ -124,6 +124,27 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 14. Command-line tools | Read options and arguments with argparse. Work in pipes and with exit codes. Write output for people and for programs. Start other programs safely | T1059.004, SP 800-218, CWE-78, A03:2021 |
 | 15. Tests and safe code | Run and write unit tests. Write code against tests that exist already. Build a small class. Find and replace dangerous code | SP 800-218, CWE-95, CWE-617, CWE-502, A03:2021, A08:2021 |
 | 16. Case file: the night visitor | Check evidence before you use it. Follow an intruder through several logs. Read a hidden setting without running the file. Find regular connections in network data. Write a report that others can act on | T1110.001, T1078, T1105, T1027, T1071.001, T1041, SP 800-61r3, SP 800-86, SP 800-92 |
+
+## 7. Virtualisation and cloud
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. A computer inside a computer | Say what a hypervisor does and tell the two types apart. See a virtual machine from the host and from the guest. Build a machine and install a system. Share memory and disk between machines | SP 800-125, SP 800-125A Rev. 1, Control 1 |
+| 2. Snapshots and a safe test lab | Take a snapshot and return to it. Say why a snapshot is no backup. Close the bridges between guest and host. Watch what an unknown program does. Clone a machine and give the copy its own identity | T1497, T1546.004, T1486, SP 800-125, SP 800-83 Rev. 1 |
+| 3. Virtual cables | Tell the network modes apart. Open one port of a machine behind NAT. Build a network that only two machines share. Find two cards with the same address. Isolate a suspicious machine | T1046, T1021, SP 800-125B, Control 12 |
+| 4. What a container really is | Say how a container differs from a virtual machine. See the processes of a container from both sides. Build a namespace by hand. Limit memory and recognise what happens. Explain where the changes of a container go | SP 800-190, T1610 |
+| 5. The life of a container | Run a service in the background and reach it. Read the logs of a container. Explain exit codes. Choose a restart policy and limits. Clean up safely | SP 800-190, Control 4 |
+| 6. Images, tags and registries | Read the full name of an image. Compare images by size and layers. Publish an image in a registry. Pin a version by its digest. Clean up unused images | SP 800-190, T1525, T1552.001, Control 2 |
+| 7. Write a Dockerfile | Write a Dockerfile for a small web program. Order the steps so that the cache helps. Keep secrets and rubbish out of the image. Run the program as a normal user. Build in one stage and ship in another | SP 800-190, CWE-250, CWE-798, T1552.001 |
+| 8. Data that must stay | Keep the data of a database in a volume. Give a container files of the host. Give only the rights that are needed. Back up a volume | SP 800-190, SP 800-34 Rev. 1, Control 11 |
+| 9. Containers that talk | Say why names do not work on the default bridge. Make a network and join containers to it. Publish a port for one address only. Cut a network off from the outside. Debug from inside a network | SP 800-190, T1046, T1133, Control 12 |
+| 10. One file, many containers | Read and write a compose file. Let services find each other. Keep a password out of the file. Start things in the right order with a health check. Read the errors of compose and repair a file | SP 800-190, CWE-798, Control 4 |
+| 11. Audit the containers | Say why a container is a thin wall. Find privileged containers and dangerous mounts. Read the rights of a process from its capabilities. Scan an image for known holes and forgotten secrets. Start a container with as few rights as possible | SP 800-190, CWE-250, CWE-798, CWE-1104, T1611, T1552.001, Control 4, Control 7 |
+| 12. Somebody else's computer | Say what you rent in a cloud and what stays your own job. Find your way in a cloud console. Work with the command line of a provider. Tell regions and zones apart. Read what things cost | SP 800-145, SP 800-210, Control 1, Control 15 |
+| 13. A server in the cloud | Launch a server that sets itself up. Write firewall rules for the right people only. Log in with a key. Tell a closed door from a missing program. Say what is lost when a server is stopped or terminated | SP 800-210, T1133, T1552.005, Control 4, Control 12 |
+| 14. Buckets, users and policies | Use a bucket from the console and the command line. Share a file without making it public. Publish only what is meant for the public. Read and write a policy in JSON. Give people and servers as few rights as possible | SP 800-162, SP 800-210, CWE-732, CWE-284, T1530, T1078.004, Control 3, Control 6 |
+| 15. The account is not alone | Read the signs of a stolen access key. Follow a stranger through the audit log. Throw them out in the right order. Find and repair the usual mistakes in a cloud account. Set up alarms for the next time | SP 800-61, SP 800-210, T1078.004, T1098.001, T1136.003, T1496, T1530, T1562.008, CWE-798, CWE-732, Control 5, Control 6, Control 8 |
+| 16. Case file: the open door | Find a container that does not belong there. Save evidence before you clean up. Follow a stolen key into the cloud. Look at a strange program in an isolated machine. Repair the cause, and write a short report | SP 800-61, SP 800-190, T1610, T1611, T1552.001, T1078.004, T1530, Control 8, Control 17 |
 
 ## 8. Networking fundamentals
 
