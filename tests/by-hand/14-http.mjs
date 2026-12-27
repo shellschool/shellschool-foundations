@@ -29,5 +29,7 @@ export default {
   '08-caching/hard': async (u) => { await go(u, SHOP + '/products/3'); await hardReload(u); },
   '08-caching/sign': async (u) => { await signIn(u, 'https://edge.harbourline.lab'); },
   '08-caching/again': async (u) => { await go(u, SHOP + '/'); await hardReload(u); await dev(u, 'store'); await u.p.click(`${T} .dv-ch.v [data-s=cache]`); await u.p.locator(`${T} .dv-clk button`, { hasText: '+1 hour' }).click(); await u.sleep(150); await go(u, SHOP + '/products'); },
+  '09-redirects/loop': (u) => go(u, 'https://track.harbourline.lab/closed'), '09-redirects/open': (u) => go(u, 'https://track.harbourline.lab/go?to=https://prizes.example/'),
+  '09-redirects/form': async (u) => { await go(u, 'https://track.harbourline.lab/damage'); const F = inPage(u); await F.locator('[name=text]').fill('Crate 4 is wet'); await F.locator('button').click(); await u.sleep(250); await still(u); await u.sleep(150); await reload(u); },
 };
 void [report, menu, lens, bench, inPage];
