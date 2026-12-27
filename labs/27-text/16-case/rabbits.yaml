@@ -1,0 +1,26 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml.
+
+- id: giftghost
+  title: "The ghost at the till"
+  story: "In February 2017, a security company saw a bot that asked about 1,000 shops for the balance of gift cards, over and over. Some shops counted four million requests in an hour, from thousands of addresses. Several switched the page off. They called it GiftGhostBot."
+  clue: "Such an attack once had a spooky name. Search the evidence for a ghost."
+  when: "tried(/ghost/i)"
+  try: ["grep -ri ghost evidence"]
+  link: ["GiftGhostBot, by Graham Cluley", "https://grahamcluley.com/giftghostbot-malicious-bot-attempting-compromise-gift-cards-across-1000-websites/"]
+
+- id: ilou
+  title: "The letters that are missing"
+  story: "No card has an I, an L or an O behind the HL. People read them as 1 and 0, on paper and on the phone. Douglas Crockford wrote such an alphabet down as Base32, with 10 digits and 22 letters. He also left out the U, so that no code turns into a rude word by accident."
+  clue: "Look at many card codes. Which letters never appear? Search for a code with an O in it."
+  when: "tried(/grep.*HL-.*O/)"
+  try: ["grep -E 'HL-[A-Z0-9]*O' evidence/orders.csv"]
+  link: ["Base 32, by Douglas Crockford", "https://www.crockford.com/base32.html"]
+
+- id: testcard
+  title: "The girl and the clown"
+  story: "The monitoring asks for HL-TEST-CARD every ten minutes. The most famous test card is from the BBC: a girl who plays noughts and crosses with a toy clown, shown from 1967 on whenever there was no programme. Carole Hersee was on the screen for about 70,000 hours, nearly eight years."
+  clue: "One card is checked every ten minutes, day and night, and it is no attack. Search for its code."
+  when: "tried(/TEST-CARD/)"
+  try: ["grep -c HL-TEST-CARD evidence/api-2026-11-18.jsonl"]
+  link: ["Test Card F", "https://en.wikipedia.org/wiki/Test_Card_F"]
