@@ -11,10 +11,13 @@
 Traceback (most recent call last):
   File "/home/learner/ship.py", line 12, in <module>
     print(load("tide.txt"))
+          ^^^^^^^^^^^^^^^^
   File "/home/learner/ship.py", line 8, in load
     return parse(line)
+           ^^^^^^^^^^^
   File "/home/learner/ship.py", line 3, in parse
     return float(text)
+           ^^^^^^^^^^^
 ValueError: could not convert string to float: 'high'
 ```
 

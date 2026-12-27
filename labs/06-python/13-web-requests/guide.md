@@ -13,6 +13,7 @@ Many servers write into each answer what they are. For an inventory that is a gi
 ? `requests.get("http://web01:8080/", timeout=5).headers["Server"]` gives **ShipSync/2.8.1**.
 ~ ans nginx: That is the website on port 80. Ask port 8080.
 ~ ans nginx/1.24.0: That is the website on port 80. Ask port 8080.
+~ ans nginx/1.24.0 (Ubuntu): That is the website on port 80. Ask port 8080.
 ## json > Ask and answer
 An **API** answers with data and not with a page. `answer.json()` turns it into dictionaries and lists, which you know well by now. One call, and you have the state of all depots.
 ? `requests.get("http://api/v2/status", timeout=5).json()`.

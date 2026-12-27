@@ -58,7 +58,7 @@ A **program** is a text file with lines of Python. In a program you need `print(
 ~ if failed(hello): Your program runs, but it prints something else. Compare it with `Hello, Harbourline`, comma included.
 ~ if exists(/home/learner/hello.py) && !pyran(hello.py): The file is there. Now run it: `python3 hello.py`.
 ~ cmd /^hello\.py/: The shell looks for a command with this name. Say who runs it: `python3 hello.py`.
-~ cmd /^print/: That is Python, but you are in the shell. Put the line into a file, or start `python3`.
+~ cmd /^print/: That is Python. For this task the line belongs into a file: write it in the editor, save it as `hello.py` and run it.
 ## greet > Ask the user
 `input()` shows a question, waits for a line, and gives it back to you. Store it under a name, or it is gone. The lab tests your program with other names than yours, so do not write a fixed name into it.
 ? You need two lines: one asks and stores the answer, the other one prints.

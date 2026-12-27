@@ -162,7 +162,7 @@ report:
   success: You followed one person through four files, and every sentence of your report stands on evidence. Your four tools are ready for the next case.
   flag: "SHELLSCHOOL{python_found_the_rhythm}"
 checks:
-  - {id: ev, title: "Read `ticket-2318.txt`. Then check the evidence in `case` against `manifest.txt`", detail: "With your verify.py from an earlier lab, with sha256sum -c, or with a few new lines of Python.", type: simulated_state, condition: "read(/home/learner/ticket-2318.txt) && printed(/web\\.jsonl: OK/)"}
+  - {id: ev, title: "Read `ticket-2318.txt`. Then check the evidence in `case` against `manifest.txt`", detail: "With sha256sum -c, or with a few lines of Python like your verify.py.", type: simulated_state, condition: "read(/home/learner/ticket-2318.txt) && printed(/web\\.jsonl: OK/)"}
   - {id: fails, title: "How many failed passwords are in `case/auth.log`?", type: answer_submitted, prompt: Lines, accept: ["23"], verify: "python3 -c 'print(open(\"case/auth.log\").read().count(\"Failed password\"))'"}
   - {id: intruder, title: "Write `intruder.py LOG [-t N]`: it prints time, address and account of every login that came after at least N failures from the same address. N is 5 without the option", detail: "Exit code 1 when it finds something, 0 when not.", type: simulated_state, condition: passes(intruder)}
   - {id: visits, title: "Write `visits.py FILE ADDRESS`: it prints what an address did on the website, like `02:18:02 GET /admin 200`", type: simulated_state, condition: passes(visits)}

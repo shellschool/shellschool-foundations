@@ -21,7 +21,7 @@ Private addresses are your own network, everything else is outside. With a **lis
 ? The condition is a method of text: `v.startswith("10.")`.
 ? Type `[v for v in visitors if v.startswith("10.")]`.
 ! [v for v in visitors if v.startswith("10.")]
-~ cmd /["']10["']\)/: With the point, please. Without it, 100.64.0.1 and 101.2.3.4 would be yours too.
+~ cmd /["']10["']\)/: With the point, please. Without it, 100.64.0.1 would be yours too.
 ~ cmd /^for v in visitors/: A loop works too, but then you need `append`. In one line: `[v for v in visitors if ...]`.
 ~ cmd /^\{v for v/: With braces you get a set, and the repeats are gone. Use square brackets.
 ## alias > Lists

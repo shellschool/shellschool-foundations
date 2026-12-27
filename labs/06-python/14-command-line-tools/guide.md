@@ -2,7 +2,7 @@
 ## tides > Help is part of the tool
 A good tool explains itself. Before you write one, look at one as a user. `tides.py` knows `-h`, although its author has not written a line for that. The text comes from the descriptions of the options.
 ? The option is the same as for most Linux commands.
-? `python3 tides.py -h`, or with `--help`.
+? `python3 tides.py -h`.
 ? Next to `--days` stands "default: 3", so it is **3**.
 ~ ans 6: These are the lines: two tides for each day. How many days?
 ## file > argparse

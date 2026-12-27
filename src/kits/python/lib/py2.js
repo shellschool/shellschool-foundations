@@ -1016,17 +1016,28 @@ class TestSuite:
     def __iter__(self): return iter(self._t)
     def flat(self): return [y for t in self._t for y in (t.flat() if isinstance(t, TestSuite) else [t])]
     def countTestCases(self): return len(self.flat())
+class _FailedTest(TestCase):
+    def __init__(self, name, f): setattr(self, name, _FailedCall(f)); super().__init__(name)
+    def __str__(self): return f"{self._m} (unittest.loader._FailedTest.{self._m})"
+class _FailedCall:
+    def __init__(self, f): self.f = f
+    def __call__(self): return self.f(None)
 class TestLoader:
     def getTestCaseNames(self, c): return sorted(n for n in dir(c) if n.startswith("test") and callable(getattr(c, n)))
     def loadTestsFromTestCase(self, c): return TestSuite([c(n) for n in self.getTestCaseNames(c)])
     def loadTestsFromModule(self, m): return TestSuite([self.loadTestsFromTestCase(v) for k, v in sorted(vars(m).items()) if isinstance(v, type) and issubclass(v, TestCase) and v is not TestCase])
+    def _bad(self, name, e, gone=False):
+        import traceback
+        text = f"Failed to import test module: {name}\n" + "".join(traceback.format_exception(e))
+        def test(self): raise ImportError(text)
+        test.__name__ = name; t = _FailedTest(name, test); return t
     def loadTestsFromName(self, name, module=None):
         parts = name.split("."); o = module
         if o is None:
             for i in range(len(parts), 0, -1):
                 try: o = __import__(".".join(parts[:i]), fromlist=["x"]); parts = parts[i:]; break
-                except ModuleNotFoundError:
-                    if i == 1: raise
+                except Exception as e:
+                    if i == 1: return TestSuite([self._bad(parts[0], e, isinstance(e, ModuleNotFoundError) and e.name == parts[0])])
         for i, p in enumerate(parts):
             if isinstance(o, type) and issubclass(o, TestCase): return TestSuite([o(p)])
             o = getattr(o, p)
@@ -1035,7 +1046,10 @@ class TestLoader:
         import os, fnmatch
         s = TestSuite(); _sys.path.insert(0, os.path.abspath(start_dir))
         for n in sorted(os.listdir(start_dir)):
-            if fnmatch.fnmatch(n, pattern): s.addTest(self.loadTestsFromModule(__import__(n[:-3])))
+            if fnmatch.fnmatch(n, pattern):
+                try: s.addTest(self.loadTestsFromModule(__import__(n[:-3])))
+                except SkipTest: pass
+                except Exception as e: s.addTest(self._bad(n[:-3], e))
         return s
 defaultTestLoader = TestLoader()
 class TestResult:
@@ -1804,7 +1818,8 @@ class InvalidSchema(RequestException, ValueError): pass
 class InvalidURL(RequestException, ValueError): pass
 class SSLError(ConnectionError): pass
 class JSONDecodeError(RequestException, _json.JSONDecodeError):
-    def __init__(self, *a): _json.JSONDecodeError.__init__(self, *a)
+    def __init__(self, msg, doc, pos): self._j = msg, doc, pos; l = doc.count("\n", 0, pos) + 1; c = pos - doc.rfind("\n", 0, pos); RequestException.__init__(self, f"{msg}: line {l} column {c} (char {pos})")
+    msg = property(lambda s: s._j[0]); doc = property(lambda s: s._j[1]); pos = property(lambda s: s._j[2]); lineno = property(lambda s: s._j[1].count("\n", 0, s._j[2]) + 1); colno = property(lambda s: s._j[2] - s._j[1].rfind("\n", 0, s._j[2]))
 for _c in (RequestException, HTTPError, ConnectionError, Timeout, ConnectTimeout, ReadTimeout, TooManyRedirects, MissingSchema, InvalidSchema, InvalidURL, SSLError, JSONDecodeError): _c.__module__ = "requests.exceptions"
 class CaseInsensitiveDict:
     def __init__(self, items=()): self._d = {k.lower(): (k, v) for k, v in items}

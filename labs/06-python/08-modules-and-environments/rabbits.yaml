@@ -1,6 +1,6 @@
 - id: py-colourama
   title: "Two letters for your wallet"
-  story: "In 2018 somebody published a package colourama, with the British u. It looked like the popular colorama, but on Windows it watched the clipboard. When a victim copied the address of a Bitcoin wallet, it was replaced with the address of the thief."
+  story: "In December 2017 somebody published a package colourama, with the British u. It looked like the popular colorama, but on Windows it watched the clipboard. When a victim copied the address of a Bitcoin wallet, it was replaced with the address of the thief."
   clue: "Try to install the misspelt package by its name. Here it is safe."
   when: "tried(/pip3? (install|download|show) .*colourama/)"
   try: ["pip3 install colourama"]

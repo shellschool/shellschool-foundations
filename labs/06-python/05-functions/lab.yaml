@@ -79,7 +79,7 @@ desktop:
               return address.startswith("10.20.4.")
         cases:
           - {name: answers with True and False, calls: [["is_internal('10.20.4.31')", "True"], ["is_internal('203.0.113.45')", "False"]]}
-          - {name: addresses that look similar, calls: [["is_internal('10.20.40.1')", "False"], ["is_internal('110.20.4.1')", "False"]], say: "10.20.40.1 and 110.20.4.1 are not in our network 10.20.4.0/24."}
+          - {name: addresses that look similar, calls: [["is_internal('10.20.40.1')", "False"], ["is_internal('x10.20.4.1')", "False"]], say: "10.20.40.1 is not in our network, and an address inside of another text does not count."}
       safe:
         file: safe.py
         title: "mask(secret, show=4) hides the end of a secret"

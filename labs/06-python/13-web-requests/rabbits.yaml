@@ -1,10 +1,10 @@
-- id: py-robotsfile
-  title: "A note for robots and humans"
-  story: "In 1994 a badly written robot brought down the website of Martijn Koster. So he proposed a small text file that tells robots where not to go. No law, no lock, only manners. For 28 years it was not even an official standard. Some companies answer with a second file: humans.txt."
-  clue: "Ask web01 for the file that is meant for people, and not for robots."
-  when: "fetched(web01, /humans.txt) || fetched(api, /humans.txt) || tried(/humans\\.txt/) || replLike(/humans\\.txt/)"
-  try: ["curl http://web01/humans.txt"]
-  link: ["RFC 9309: the robots exclusion protocol", "https://www.rfc-editor.org/rfc/rfc9309"]
+- id: py-leakedkey
+  title: "The key under the doormat"
+  story: "In 2016 attackers found a password-like key in a program of Uber, in a private folder on GitHub. It opened a store with the data of 57 million people. The company paid them 100,000 dollars and kept quiet for a year. A key in a program is a key under the doormat."
+  clue: "Where do secrets live instead? List all variables of your environment, in the shell or with `os.environ`."
+  when: "tried(/^\\s*(env|printenv)\\s*(\\||$)/) || replLike(/environ\\s*\\)?\\s*$/) || tried(/python3 -c .*environ\\)/)"
+  try: ["printenv"]
+  link: ["Uber paid hackers $100K to conceal the breach", "https://www.darkreading.com/cyberattacks-data-breaches/uber-paid-hackers-100k-to-conceal-2016-data-breach"]
 - id: py-urllib
   title: "One, two, three, and none of them"
   story: "Python had urllib, then urllib2, and later the package urllib3, which is not part of Python. In 2011 Kenneth Reitz was tired of it and wrote requests, HTTP for Humans. Today it is downloaded more than ten million times a day. And below its surface works: urllib3."

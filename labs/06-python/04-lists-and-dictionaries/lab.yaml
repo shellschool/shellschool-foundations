@@ -144,7 +144,7 @@ checks:
   - {id: safe, title: "Ask `owners` for `printer`, so that you get `'nobody'` and not an error", type: simulated_state, condition: "replLike(/owners\\.get\\(/) && replOutLike(/^'?nobody'?\\s*$/)"}
   - {id: services, title: "`services.py` stops at a port that it does not know. Let it print `unknown` instead and go on", detail: "Try it with: 22 9100 80", type: simulated_state, condition: passes(services)}
   - {id: tally, title: "Write `tally.py`: it counts how often each address is in `failed` and prints `address count`, the highest count first", type: simulated_state, condition: passes(tally)}
-  - {id: news, title: "Which computer is in `today` but not in `yesterday`?", type: answer_submitted, prompt: Computer, accept: ["kiosk-9"], verify: "python3 -c 'from inventory import *; print((today - yesterday).pop())'"}
+  - {id: news, title: "Which computer is in `today` but not in `yesterday`?", type: answer_submitted, prompt: Computer, accept: ["kiosk-9", "/^\\{?'?kiosk-9'?\\}?$/"], verify: "python3 -c 'from inventory import *; print((today - yesterday).pop())'"}
   - {id: drift, title: "Write `drift.py`: it prints `New: name` for every new computer and `Gone: name` for every missing one, both sorted", type: simulated_state, condition: passes(drift)}
   - {id: patch, title: "Write `patch.py`: it lists the servers whose last update is more than 30 days ago, the oldest first", detail: "One line each, like this: backup01 (ops): 162 days", type: simulated_state, condition: passes(patch)}
 flags: []

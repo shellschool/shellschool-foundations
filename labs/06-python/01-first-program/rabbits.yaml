@@ -7,7 +7,7 @@
   link: ["Why is it called Python?", "https://docs.python.org/3/faq/general.html#why-is-it-called-python"]
 - id: py-xkcd
   title: "Flying is a standard feature"
-  story: "In 2007 a web comic showed a man floating in the sky: Python was so easy that he just typed import antigravity. The people behind Python liked it, and since 2008 this line really exists. In the real one it opens the comic in your browser."
+  story: "In 2007 a web comic showed a man floating in the sky: Python was so easy that he typed import antigravity. The people behind Python liked it, and since 2008 this line really exists. In the real one it opens the comic in your browser."
   clue: "Import the module that switches off gravity."
   when: "tried(/import antigravity/) || replLike(/^import antigravity/)"
   try: ["python3 -c 'import antigravity'"]

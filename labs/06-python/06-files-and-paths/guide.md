@@ -4,14 +4,14 @@
 ? Start `python3`. The file name is text, so it stands in quotes.
 ? `open("logs/auth.log").readlines()` is a list. You know the function that counts.
 ? `len(open("logs/auth.log").readlines())` gives **13**.
-~ ans 1279: That is the number of characters, or close to it. Count the lines: `readlines()`.
+~ ans 1271: That is the number of characters, or close to it. Count the lines: `readlines()`.
 ~ ans 12: Nearly. Let Python count, and do not start at zero.
 ## again > Read a file
 A file object is like a finger in a book: it stays where you stopped. After reading everything it stands at the end. This surprises people who read a file once to count and a second time to search.
 ? Type the lines one after the other. The first number is the size of the file.
 ? What is left to read after you have read everything?
 ? The second `len(f.read())` gives **0**. `f.seek(0)` would go back to the beginning.
-~ ans 117: That is the first number. Type `len(f.read())` once more.
+~ ans 98: That is the first number. Type `len(f.read())` once more.
 ## head > Arguments from the command line
 Now a tool that takes the file name from the command line, as real tools do. `enumerate()` gives you the number together with each line. Do not read the whole file for five lines: leave the loop.
 ? `import sys`, then `sys.argv[1]` is the file name. Open it with `with`.

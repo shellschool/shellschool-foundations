@@ -10,7 +10,7 @@
 Broken settings are a classic reason why a service does not start after a change. Python has a small checker on board. It says where it was when it could not go on. The mistake is often a little before that place.
 ? Type the command from the task, in the shell and not in Python.
 ? The message has the form `...: line N column N (char N)`.
-? Python 3.12 stops at line **6**, where it finds a bracket instead of the next entry. The comma that causes it stands at the end of line 5. Both count.
+? Python 3.12 stops at line **6**, where it finds a closing brace instead of the next entry. The comma that causes it stands at the end of line 5. Both count.
 ~ ans 1: The first line is fine. Read the number after the word line.
 ## fix > JSON
 A comma means: something follows. After the last entry nothing follows. Python forgives this comma in its own lists, and JSON does not. So people who write Python make this mistake in JSON all the time.

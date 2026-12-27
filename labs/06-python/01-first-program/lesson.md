@@ -96,9 +96,9 @@ Every programmer sees error messages all day. They are not a punishment. They te
 ```
 Traceback (most recent call last):
   File "/home/learner/depot.py", line 3, in <module>
-    print(prot + 1)
-          ^^^^
-NameError: name 'prot' is not defined. Did you mean: 'port'?
+    print(prt + 1)
+          ^^^
+NameError: name 'prt' is not defined. Did you mean: 'port'?
 ```
 
 Read it from the bottom:
