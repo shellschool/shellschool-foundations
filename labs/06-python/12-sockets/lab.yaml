@@ -1,0 +1,203 @@
+schema_version: 1
+id: 12-sockets
+title: "Sockets: talk to a server"
+summary: Open connections yourself, one byte at a time. Greet a server, speak HTTP by hand, build a small port checker that knows its limits, and use it to find a door that should be closed.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [python, sockets, tcp, ports, banner, scanner, scope]
+objectives: [Connect to a TCP port and exchange bytes, Tell open and closed and silent ports apart, Keep a tool inside its scope, Ask many computers at the same time]
+standards: {mitre_attack: [T1046], nist: [SP 800-115]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [python]
+  apps: [terminal, pyedit, files, guide]
+  open: [terminal, pyedit]
+  banner: false
+  notify: {title: "Permission for today", body: "From Mary: you may check the servers of Harbourline. Read scope.txt before you start.", icon: guide}
+  files:
+    - path: /home/learner/scope.txt
+      age: 0.1
+      content: |
+        Permission for a port check, 18 November 2026
+
+        Allowed:      10.20.4.0/24, the network of Harbourline
+        Not allowed:  10.20.4.71, the office printer. It prints nonsense when somebody
+                      connects to it, and Lily has to clean up
+        Who:          you
+        When:         today, 09:00 to 18:00
+        Contact:      Mary Oakley, extension 12
+
+        Expected open ports:
+          files01   22, 80, 445
+          web01     22, 80, 443
+          api       80
+          backup01  21, 22, 873
+  python:
+    open: scope.txt
+    net:
+      web01: {ports: {5432: {}}}
+    tests:
+      raw:
+        file: raw.py
+        title: "raw.py HOST PATH shows the first line of a web answer"
+        solution: |
+          import socket
+          import sys
+
+          host, path = sys.argv[1], sys.argv[2]
+          with socket.create_connection((host, 80), timeout=5) as s:
+              s.sendall(f"GET {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n".encode())
+              answer = b""
+              while piece := s.recv(4096):
+                  answer += piece
+          print(answer.decode().split("\r\n")[0])
+        cases:
+          - {name: the start page of web01, args: [web01, /], has: ["/^HTTP\\/1\\.[01] 200 OK\\s*$/"], want: HTTP/1.1 200 OK}
+          - {name: a forbidden page, args: [web01, /old-admin], has: ["/^HTTP\\/1\\.[01] 403 Forbidden\\s*$/"], want: HTTP/1.1 403 Forbidden, say: "The path comes from the command line."}
+          - {name: another server, args: [api, /nowhere], has: ["/^HTTP\\/1\\.[01] 404 Not Found\\s*$/"], want: HTTP/1.1 404 Not Found}
+      check:
+        file: check.py
+        title: "check.py HOST PORT says open, closed or no answer"
+        solution: |
+          import socket
+          import sys
+
+          host, port = sys.argv[1], int(sys.argv[2])
+          try:
+              with socket.create_connection((host, port), timeout=1):
+                  print("open")
+          except ConnectionRefusedError:
+              print("closed")
+          except TimeoutError:
+              print("no answer")
+        cases:
+          - {name: web01 port 80, args: [web01, "80"], has: ["/^open\\s*$/i"], want: open}
+          - {name: web01 port 81, args: [web01, "81"], has: ["/^closed\\s*$/i"], want: closed}
+          - {name: web01 port 8443, args: [web01, "8443"], has: ["/^no answer\\s*$/i"], want: no answer, say: "A firewall throws these packets away. Only a timeout ends the waiting."}
+          - {name: a computer that is off, args: [laptop7, "22"], has: ["/^no answer\\s*$/i"], want: no answer}
+      scan:
+        file: scan.py
+        title: "scan.py HOST FIRST LAST lists the open ports"
+        solution: |
+          import socket
+          import sys
+
+          host, first, last = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+          for port in range(first, last + 1):
+              with socket.socket() as s:
+                  s.settimeout(0.5)
+                  if s.connect_ex((host, port)) == 0:
+                      print(port)
+        cases:
+          - {name: backup01 from 1 to 1000, args: [backup01, "1", "1000"], has: ["/^21\\s*\\n22\\s*\\n873\\s*$/"], want: "21\n22\n873"}
+          - {name: the first and the last port, args: [web01, "80", "443"], has: ["/^80\\s*\\n443\\s*$/"], want: "80\n443", say: "Both ends of the range count."}
+          - {name: nothing open, args: [api, "20", "25"], not: ["/\\d/"], code: 0, prints: false}
+      scope:
+        file: scope.py
+        title: "allowed(address) knows the permission"
+        solution: |
+          import ipaddress
+
+          NETWORK = ipaddress.ip_network("10.20.4.0/24")
+          PRINTER = ipaddress.ip_address("10.20.4.71")
+
+
+          def allowed(address):
+              ip = ipaddress.ip_address(address)
+              return ip in NETWORK and ip != PRINTER
+        cases:
+          - {name: servers of Harbourline, calls: [["allowed('10.20.4.20')", "True"], ["allowed('10.20.4.254')", "True"]]}
+          - {name: other networks, calls: [["allowed('10.20.40.1')", "False"], ["allowed('203.0.113.9')", "False"]], say: "10.20.40.1 only looks similar."}
+          - {name: the printer, calls: [["allowed('10.20.4.71')", "False"], ["allowed('10.20.4.7')", "True"]], say: "Somebody has to clean up otherwise."}
+      refuse:
+        file: scan.py
+        title: "scan.py does nothing outside of the scope"
+        solution: |
+          import socket
+          import sys
+
+          from scope import allowed
+
+          host, first, last = sys.argv[1], int(sys.argv[2]), int(sys.argv[3])
+          address = socket.gethostbyname(host)
+          if not allowed(address):
+              sys.exit(f"{host} ({address}) is not in scope")
+
+          for port in range(first, last + 1):
+              with socket.socket() as s:
+                  s.settimeout(0.5)
+                  if s.connect_ex((address, port)) == 0:
+                      print(port)
+        cases:
+          - {name: the printer by its name, args: [printer, "75", "85"], files: {scope.py: "def allowed(address):\n    return address.startswith('10.20.4.') and address != '10.20.4.71'\n"}, not: ["/^80$/m"], err: "/not in scope/", code: fail, noerr: true, want: "printer (10.20.4.71) is not in scope, with an error code, and no connection", say: "People type names. Find the address first, then ask allowed()."}
+          - {name: web01 still works, args: [web01, "78", "82"], files: {scope.py: "def allowed(address):\n    return address.startswith('10.20.4.') and address != '10.20.4.71'\n"}, has: ["/^80\\s*$/"], code: 0}
+      sweep:
+        file: sweep.py
+        title: "sweep.py PORT finds all computers with this port open"
+        solution: |
+          import ipaddress
+          import socket
+          import sys
+          from concurrent.futures import ThreadPoolExecutor
+
+          port = int(sys.argv[1])
+
+
+          def is_open(ip):
+              with socket.socket() as s:
+                  s.settimeout(1)
+                  return s.connect_ex((str(ip), port)) == 0
+
+
+          hosts = [ip for ip in ipaddress.ip_network("10.20.4.0/24").hosts() if str(ip) != "10.20.4.71"]
+          with ThreadPoolExecutor(max_workers=50) as pool:
+              for ip, found in zip(hosts, pool.map(is_open, hosts)):
+                  if found:
+                      print(ip)
+        cases:
+          - {name: port 22, args: ["22"], has: ["/^10\\.20\\.4\\.17\\s*\\n10\\.20\\.4\\.20\\s*\\n10\\.20\\.4\\.60\\s*$/"], want: "10.20.4.17\n10.20.4.20\n10.20.4.60"}
+          - {name: port 80 without the printer, args: ["80"], has: ["10.20.4.25"], not: ["10.20.4.71"], want: "files01, web01 and api, but not 10.20.4.71", say: "The printer is not in scope."}
+      banners:
+        file: banners.py
+        title: "banners.py FILE shows how servers introduce themselves"
+        solution: |
+          import socket
+          import sys
+
+          with open(sys.argv[1]) as f:
+              for line in f:
+                  host, port = line.split()
+                  try:
+                      with socket.create_connection((host, int(port)), timeout=2) as s:
+                          text = s.recv(200).decode(errors="replace").strip()
+                  except TimeoutError:
+                      text = "(silent)"
+                  except OSError as error:
+                      text = f"({error.strerror})"
+                  print(host, port, text)
+        cases:
+          - {name: two that talk, args: [t.txt], files: {t.txt: "web01 22\nbackup01 21\n"}, has: ["/^web01 22 SSH-2\\.0-OpenSSH_9\\.6p1[^\\n]*\\nbackup01 21 220 backup01 FTP server ready\\s*$/"], want: "web01 22 SSH-2.0-OpenSSH_9.6p1 ...\nbackup01 21 220 backup01 FTP server ready"}
+          - {name: one that waits for you, args: [t.txt], files: {t.txt: "web01 80\nweb01 22\n"}, has: ["/web01 80 \\(silent\\)/", "/web01 22 SSH/"], say: "A web server says nothing until you ask. After the timeout, go on with the next line."}
+          - {name: one that is closed, args: [t.txt], files: {t.txt: "web01 23\nweb01 22\n"}, has: ["/web01 22 SSH/"], code: 0, say: "A closed port must not stop the list."}
+checks:
+  - {id: name, title: "Read `scope.txt`. Then find out at the prompt: which address belongs to the name `api.harbourline.lab`?", type: answer_submitted, prompt: Address, accept: ["10.20.4.25"], verify: "python3 -c 'import socket; print(socket.gethostbyname(\"api.harbourline.lab\"))'"}
+  - {id: hello, title: "Connect to port 22 of `backup01` at the prompt and read what it says. Which version of OpenSSH is it?", type: answer_submitted, prompt: Version, accept: ["8.9p1", "OpenSSH_8.9p1", "8.9", "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.6"], verify: "python3 -c 'import socket; print(socket.create_connection((\"backup01\", 22)).recv(100).decode().split(\"_\")[1].split()[0])'"}
+  - {id: raw, title: "Write `raw.py HOST PATH`: it sends a web request with a socket and prints the first line of the answer, like `HTTP/1.1 200 OK`", type: simulated_state, condition: passes(raw)}
+  - {id: number, title: "`connect_ex()` gives a number and no error, and 0 means open. Which number do you get for port 81 of `web01`?", type: answer_submitted, prompt: Number, accept: ["111"], verify: "python3 -c 'import socket; print(socket.socket().connect_ex((\"web01\", 81)))'"}
+  - {id: check, title: "Write `check.py HOST PORT`: it prints `open`, `closed` or `no answer`", detail: "Wait one second at most. Try it with web01 and the ports 80, 81 and 8443.", type: simulated_state, condition: passes(check)}
+  - {id: scan, title: "Write `scan.py HOST FIRST LAST`: it prints every open port in this range", type: simulated_state, condition: passes(scan)}
+  - {id: extra, title: "Check the ports 1 to 6000 of `web01` and compare with `scope.txt`. Which open port is not expected there?", type: answer_submitted, prompt: Port, accept: ["5432"], verify: "python3 -c 'import socket; print([p for p in range(1, 6001) if p not in (22, 80, 443) and socket.socket().connect_ex((\"web01\", p)) == 0][0])'"}
+  - {id: scope, title: "Write `scope.py` with `allowed(address)`: True for addresses in 10.20.4.0/24, but not for the printer and not for other networks", type: simulated_state, condition: passes(scope)}
+  - {id: refuse, title: "Build this into `scan.py`: when the target is not allowed, it says `not in scope` and ends with an error code, before the first connection", type: simulated_state, condition: "passes(refuse) && passes(scan) && passes(scope)"}
+  - {id: sweep, title: "Write `sweep.py PORT`: it asks all addresses of 10.20.4.0/24, except the printer, and prints those with this port open", detail: "One after the other takes minutes. Use a ThreadPoolExecutor.", type: simulated_state, condition: passes(sweep)}
+  - {id: ftp, title: "Which computer offers the old, unencrypted FTP on port 21? Give its address", type: answer_submitted, prompt: Address, accept: ["10.20.4.60", backup01], verify: "python3 -c 'import socket; print([i for i in range(1, 255) if i != 71 and i in (17, 20, 25, 60) and socket.socket().connect_ex((f\"10.20.4.{i}\", 21)) == 0][0])' | sed 's/^/10.20.4./'"}
+  - {id: banners, title: "Write `banners.py FILE`: for each line like `web01 22` it prints host, port and what the server says first, or `(silent)`", type: simulated_state, condition: passes(banners)}
+flags: []
+quiz:
+  - {id: q1, prompt: "`s.send(\"hello\")` gives a TypeError. Why?", options: ["The server is switched off, so nothing can be sent", "Sockets send bytes: `\"hello\".encode()`", "The text is too short, sockets need 8 characters"], correct: 1, explanation: "A network carries bytes. Encode before you send, decode after you receive."}
+  - {id: q2, prompt: "What does \"Connection refused\" tell you?", options: ["The computer answered: nothing listens on this port", "A firewall on the way has thrown the packet away", "The name does not exist, so there is no address", "The port is open, but your password was wrong"], correct: 0, explanation: "A refusal is an answer. When a firewall drops packets, you hear nothing at all and run into the timeout."}
+  - {id: q3, prompt: "Why do you call `recv()` in a loop?", options: ["To be polite: the server waits for a second call", "Because one call is slower than many short ones", "It gives what has arrived so far, maybe not all"], correct: 2, explanation: "TCP is a stream. An empty result `b\"\"` means that the other side has closed the connection."}
+  - {id: q4, prompt: "What do you need before you check the ports of a computer that is not yours?", options: ["A fast connection, so that nobody notices it", "A VPN, so that your own address stays hidden", "Nothing: looking at open ports is always free", "Written permission of the owner"], correct: 3, explanation: "It says what, when and who. In many countries, scanning without it can bring you trouble with the law."}
+  - {id: q5, prompt: "Why do threads make a sweep faster?", options: ["They make the processor faster while the program runs", "Most of the time is waiting, and many can wait at once", "They skip the closed ports and look only at open ones"], correct: 1, explanation: "One silent computer costs a second. With 50 threads, 50 of them cost the same second."}

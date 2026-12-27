@@ -1,0 +1,15 @@
+# Rabbit holes that work anywhere in this module.
+- id: py-braces
+  title: "Python has an opinion"
+  story: "Many languages mark blocks with curly braces, and Python uses spaces. For years people asked for braces. The answer was built into the language itself, as an error message, in 2001. It has never changed."
+  clue: "Ask Python to import `braces` from its future."
+  when: "tried(/from\\s+__future__\\s+import\\s+braces/)"
+  try: ["python3 -c 'from __future__ import braces'"]
+  link: ["What is __future__?", "https://docs.python.org/3/library/__future__.html"]
+- id: py-zen
+  title: "Nineteen lines of wisdom"
+  story: "Tim Peters wrote these rules in 1999 on a mailing list. There are 19, although he said that there are 20: the last one is missing on purpose. In the real Python, even its source code is a joke: the text is hidden with ROT13."
+  clue: "Import `this`."
+  when: "tried(/\\bimport\\s+this\\b/) || replLike(/^\\s*import\\s+this\\b/)"
+  try: ["python3 -c 'import this'"]
+  link: ["PEP 20, the Zen of Python", "https://peps.python.org/pep-0020/"]

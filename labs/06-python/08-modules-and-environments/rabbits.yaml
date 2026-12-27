@@ -1,0 +1,21 @@
+- id: py-colourama
+  title: "Two letters for your wallet"
+  story: "In December 2017 somebody published a package colourama, with the British u. It looked like the popular colorama, but on Windows it watched the clipboard. When a victim copied the address of a Bitcoin wallet, it was replaced with the address of the thief."
+  clue: "Try to install the misspelt package by its name. Here it is safe."
+  when: "tried(/pip3? (install|download|show) .*colourama/)"
+  try: ["pip3 install colourama"]
+  link: ["The case of colourama", "https://tag-security.cncf.io/community/catalog/compromises/2018/colourama/"]
+- id: py-cheese
+  title: "The Cheese Shop"
+  story: "The index of Python packages was first called the Cheese Shop, after a Monty Python sketch: a customer asks for more than forty kinds of cheese, and the shop has none. The name is gone, but the files that pip downloads still end in .whl. That is a wheel, as in a wheel of cheese."
+  clue: "Ask the shell or Python for a cheese. Any cheese."
+  when: "tried(/\\b(cheese|cheddar|gouda|brie|camembert)\\b/i) || replLike(/\\b(cheese|cheddar|gouda|brie|camembert)\\b/i)"
+  try: ["pip3 show cheddar"]
+  link: ["Cheese Shop sketch", "https://en.wikipedia.org/wiki/Cheese_Shop_sketch"]
+- id: py-lottery
+  title: "He knew the numbers"
+  story: "Eddie Tipton looked after the computers that drew the numbers of American lotteries. He added a few lines: on three days of the year, the random numbers began with a seed that he could work out. In 2010 a ticket hit the jackpot of more than 14 million dollars. A video of him buying it brought him to prison."
+  clue: "Choose your own seed for `random` at the prompt, and roll twice."
+  when: "replLike(/random\\.seed\\(|^\\s*seed\\(/) || tried(/python3 -c .*random\\.seed\\(/)"
+  try: ["python3 -c 'import random; random.seed(1); print(random.randint(1, 49))'"]
+  link: ["Hot Lotto fraud scandal", "https://en.wikipedia.org/wiki/Hot_Lotto_fraud_scandal"]

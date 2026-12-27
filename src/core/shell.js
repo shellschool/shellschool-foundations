@@ -395,7 +395,7 @@ export class Shell {
   popFrame() { const f = this.frames.pop(); if (!f) return null; if (f.net) this.net = f.net; if (f.users) this.users = f.users; if (f.sudoUntil !== undefined) this.sudoUntil = f.sudoUntil; f.undo?.forEach((x) => x()); Object.assign(this, { user: f.user, cwd: f.cwd, vars: f.vars, host: f.host, vfs: f.vfs, procs: f.procs, exported: f.exported }); return f; }
   prompt() {
     const home = this.user.home; const d = this.cwd === home ? '~' : this.cwd.startsWith(home + '/') ? '~' + this.cwd.slice(home.length) : this.cwd;
-    return { user: this.user.name, host: this.host, dir: d, sym: this.user.name === 'root' ? '#' : '$' };
+    return { pre: this.vars.VIRTUAL_ENV_PROMPT ?? '', user: this.user.name, host: this.host, dir: d, sym: this.user.name === 'root' ? '#' : '$' };
   }
   abs(path) { return normalize(path, this.cwd); }
   get(name) {
@@ -815,7 +815,7 @@ export class Shell {
     return code ?? 0;
   }
   async script(text, name, args, io, path, flags = {}) {
-    const sb = /^#!\s*(\S+)(?:\s+(\S+))?/.exec(text); const by = basename(sb?.[1] === '/usr/bin/env' ? sb[2] ?? '' : sb?.[1] ?? 'bash'); if (!['bash', 'sh', 'dash'].includes(by) && !flags.forced) { io.err(`${name}: this lab can run bash scripts, but not ${by} scripts\n`); return 126; }
+    const sb = /^#!\s*(\S+)(?:\s+(\S+))?/.exec(text); const by = basename(sb?.[1] === '/usr/bin/env' ? sb[2] ?? '' : sb?.[1] ?? 'bash'); if (!['bash', 'sh', 'dash'].includes(by) && !flags.forced) { if (this.cmds[by]?.runsScripts) return this.invoke([by, name.includes('/') ? name : path, ...args], io); io.err(`${name}: this lab can run bash scripts, but not ${by} scripts\n`); return 126; }
     const s = { flags: this.flags, pos: this.pos, sn: this.scriptName, vars: { ...this.vars }, cwd: this.cwd, funcs: { ...this.funcs }, aliases: this.aliases, traps: this.traps, scopes: this.scopes, attr: this.attr, shopt: this.shopt, opt: this.optState };
     this.pos = args; this.scriptName = name; this.aliases = {}; this.flags = { ...flags }; this.traps = {}; this.scopes = []; this.attr = {}; this.shopt = {}; this.optState = null;
     for (const k of Object.keys(this.vars)) if (!this.exported.has(k)) delete this.vars[k];

@@ -1,0 +1,176 @@
+schema_version: 1
+id: 03-decisions-and-loops
+title: Decisions and loops
+summary: A program becomes useful when it can choose and repeat. Sort ports, count failed logins, stop a program that runs for ever, and find the PIN of a toy lock.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [python, if, for, while, range, brute force]
+objectives: [Let a program choose with if and elif and else, Repeat with for and while, Leave a loop at the right moment, Find mistakes in conditions]
+standards: {nist: [SP 800-181], cwe: [CWE-835, CWE-307]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [python]
+  apps: [terminal, pyedit, files, guide]
+  open: [terminal, pyedit]
+  banner: false
+  files:
+    - path: /home/learner/login.py
+      age: 5
+      content: |
+        # Powerful accounts get a second look
+        user = input("Who logged in? ")
+        if user == "admin" or "root":
+            print("look closer")
+        else:
+            print("fine")
+    - path: /home/learner/beacon.py
+      age: 5
+      content: |
+        # Sends five pings and stops
+        import time
+
+        n = 1
+        while n <= 5:
+            print("ping", n)
+            time.sleep(0.5)
+        print("done")
+    - path: /home/learner/lock.py
+      age: 30
+      content: |
+        # The toy lock of the training room. It opens with one PIN from 0000 to 9999.
+        import hashlib
+
+        SECRET = "c2eb43314e25851e09e6461a30b1c53a40172dcf"
+
+
+        def opens(pin):
+            """Give True when this PIN, a text with 4 digits, opens the lock."""
+            return hashlib.sha1(("training-room:" + pin).encode()).hexdigest() == SECRET
+  python:
+    open: login.py
+    tests:
+      port:
+        file: port.py
+        title: "Says to which range a port belongs"
+        solution: |
+          port = int(input("Port: "))
+          if port < 0 or port > 65535:
+              print("not a port")
+          elif port < 1024:
+              print("well-known")
+          elif port < 49152:
+              print("registered")
+          else:
+              print("dynamic")
+        cases:
+          - {name: port 22, stdin: "22\n", has: [well-known], not: [registered, dynamic, not a port]}
+          - {name: port 8080, stdin: "8080\n", has: [registered], not: [well-known, dynamic, not a port]}
+          - {name: port 50000, stdin: "50000\n", has: [dynamic], not: [well-known, registered, not a port]}
+          - {name: port 70000, stdin: "70000\n", has: [not a port], not: [dynamic], say: "Ports end at 65535."}
+          - {name: port 1023, stdin: "1023\n", has: [well-known], say: "1023 is the last well-known port."}
+          - {name: port 1024, stdin: "1024\n", has: [registered], say: "1024 is the first registered port. Mistakes like to sit exactly on the border."}
+          - {name: port 49151, stdin: "49151\n", has: [registered], say: "49151 is the last registered port."}
+          - {name: port -1, stdin: "-1\n", has: [not a port], say: "There are no negative ports."}
+      login:
+        file: login.py
+        title: "Looks closer at admin and root, and at nobody else"
+        solution: |
+          # Powerful accounts get a second look
+          user = input("Who logged in? ")
+          if user == "admin" or user == "root":
+              print("look closer")
+          else:
+              print("fine")
+        cases:
+          - {name: admin, stdin: "admin\n", has: [look closer], not: [fine]}
+          - {name: root, stdin: "root\n", has: [look closer], not: [fine]}
+          - {name: mary, stdin: "mary\n", has: [fine], not: [look closer], say: "Mary is a normal account."}
+      hosts:
+        file: hosts.py
+        title: "Prints the addresses from the first to the last host"
+        solution: |
+          first = int(input("First: "))
+          last = int(input("Last: "))
+          for host in range(first, last + 1):
+              print(f"10.20.4.{host}")
+        cases:
+          - {name: 1 to 5, stdin: "1\n5\n", has: ["/10\\.20\\.4\\.1\\s*\\n10\\.20\\.4\\.2\\s*\\n10\\.20\\.4\\.3\\s*\\n10\\.20\\.4\\.4\\s*\\n10\\.20\\.4\\.5\\s*$/"], want: "10.20.4.1\n10.20.4.2\n10.20.4.3\n10.20.4.4\n10.20.4.5"}
+          - {name: 250 to 252, stdin: "250\n252\n", has: ["/10\\.20\\.4\\.250\\s*\\n10\\.20\\.4\\.251\\s*\\n10\\.20\\.4\\.252\\s*$/"], want: "10.20.4.250\n10.20.4.251\n10.20.4.252", say: "The last address counts too."}
+      count:
+        file: count.py
+        title: "Counts the lines with Failed, until an empty line comes"
+        solution: |
+          failed = 0
+          while True:
+              line = input()
+              if line == "":
+                  break
+              if "Failed" in line:
+                  failed += 1
+          print("Failed logins:", failed)
+        cases:
+          - {name: two of three, stdin: "Failed password for root\nAccepted password for mary\nFailed password for admin\n\n", has: ["/Failed logins: *2\\b/"]}
+          - {name: none at all, stdin: "Accepted password for mary\n\n", has: ["/Failed logins: *0\\b/"], say: "When nothing failed, the program should say 0 and not crash."}
+          - {name: stops at the empty line, stdin: "Failed password for root\n\nFailed password for root\n", has: ["/Failed logins: *1\\b/"], say: "The empty line ends the counting."}
+      beacon:
+        file: beacon.py
+        title: "Sends five pings and stops"
+        cases: [{name: five pings and done, has: ["/ping 1\\s*\\nping 2\\s*\\nping 3\\s*\\nping 4\\s*\\nping 5\\s*\\ndone\\s*$/"], want: "ping 1 to ping 5, then done", code: 0}]
+      pin:
+        file: pin.py
+        title: "Three tries for the PIN 4071, then the door stays shut"
+        solution: |
+          for attempt in range(3):
+              pin = input("PIN: ")
+              if pin == "4071":
+                  print("Open")
+                  break
+              print("Wrong")
+          else:
+              print("Locked")
+        cases:
+          - {name: right at once, stdin: "4071\n", has: [Open], not: [Locked, Wrong]}
+          - {name: right at the third try, stdin: "1234\n0000\n4071\n", has: [Open], not: [Locked]}
+          - {name: three times wrong, stdin: "1\n2\n3\n", has: [Locked], not: [Open]}
+          - {name: no fourth try, stdin: "1\n2\n3\n4071\n", has: [Locked], not: [Open], say: "After three wrong tries, the right PIN must not help any more."}
+      policy:
+        file: policy.py
+        title: "Asks again until the password is good enough"
+        solution: |
+          while True:
+              password = input("New password: ")
+              if len(password) < 12:
+                  print("Too short")
+                  continue
+              if "harbour" in password.lower():
+                  print("Not the company name")
+                  continue
+              print("Accepted")
+              break
+        cases:
+          - {name: good at once, stdin: "blue crane over berth 4\n", has: [Accepted], not: [Too short, Not the company]}
+          - {name: short first, stdin: "ship\nblue crane over berth 4\n", has: [Too short, Accepted]}
+          - {name: company name, stdin: "Harbourline2026!\nblue crane over berth 4\n", has: [Not the company name, Accepted], not: [Too short], say: "Capitals must not help to get around the rule."}
+          - {name: exactly 12 characters, stdin: "abcdefghijkl\n", has: [Accepted], not: [Too short], say: "At least 12 means that 12 is enough."}
+checks:
+  - {id: cmp, title: "Ask Python: is `\"10\" < \"9\"`? Mind the quotes", type: answer_submitted, prompt: True or False, accept: ["True"], verify: "python3 -c 'print(\"10\" < \"9\")'"}
+  - {id: port, title: "Write `port.py`: it asks for a port and prints `well-known` (0 to 1023), `registered` (1024 to 49151), `dynamic` (49152 to 65535) or `not a port`", type: simulated_state, condition: passes(port)}
+  - {id: login, title: "`login.py` should look closer at admin and root only. Try it with `mary`, then repair it", type: simulated_state, condition: passes(login)}
+  - {id: rng, title: "How many numbers are in `range(1, 1024)`?", type: answer_submitted, prompt: Numbers, accept: ["1023"], verify: "python3 -c 'print(len(range(1, 1024)))'"}
+  - {id: hosts, title: "Write `hosts.py`: it asks for the first and the last host number and prints every address, for example `10.20.4.1` to `10.20.4.5`", type: simulated_state, condition: passes(hosts)}
+  - {id: count, title: "Write `count.py`: it reads lines until an empty line comes, then prints `Failed logins:` and how many lines had the word `Failed`", type: simulated_state, condition: passes(count)}
+  - {id: stop, title: "Start `beacon.py`. It does not stop as it should. Stop it with Ctrl+C", type: simulated_state, condition: "pyerrLike(/KeyboardInterrupt/)"}
+  - {id: beacon, title: "Repair `beacon.py`, so that it sends `ping 1` to `ping 5` and then prints `done`", type: simulated_state, condition: passes(beacon)}
+  - {id: pin, title: "Write `pin.py`: it gives three tries for the PIN 4071 and prints `Open`, or `Locked` after the third mistake", type: simulated_state, condition: passes(pin)}
+  - {id: nozero, title: "How many PINs from 0000 to 9999 have no 0 in them? Let a loop count", type: answer_submitted, prompt: PINs, accept: ["6561", "6,561"], verify: "python3 -c 'print(sum(\"0\" not in f\"{n:04d}\" for n in range(10000)))'"}
+  - {id: lock, title: "The toy lock in `lock.py` has forgotten its owner. Let a loop try all PINs. Which one opens it?", detail: "Use `from lock import opens`. Then `opens(\"0000\")` gives True or False.", type: answer_submitted, prompt: PIN, accept: ["7319"], verify: "python3 -c 'from lock import opens; print([f\"{n:04d}\" for n in range(10000) if opens(f\"{n:04d}\")][0])'"}
+  - {id: policy, title: "Write `policy.py`: it asks for a new password until one is good, and then prints `Accepted`", detail: "Fewer than 12 characters: `Too short`. With harbour in it, in any spelling: `Not the company name`.", type: simulated_state, condition: passes(policy)}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which numbers does `for i in range(3)` give?", options: ["1, 2, 3", "0, 1, 2, 3", "0, 1, 2"], correct: 2, explanation: "It starts at 0 and stops before 3. That makes three numbers."}
+  - {id: q2, prompt: "What does `break` do?", options: ["It leaves the loop at once", "It ends the program", "It starts the next round of the loop", "It waits for a key"], correct: 0, explanation: "`break` leaves the innermost loop. `continue` starts the next round."}
+  - {id: q3, prompt: "Why is `if user == \"admin\" or \"root\":` always true?", options: ["Python compares user with the first word and ignores the rest", "The text `\"root\"` alone is not empty, so it counts as true", "The word `or` always gives True, whatever stands beside it"], correct: 1, explanation: "Each side of `or` is a question of its own. Write `user == \"admin\" or user == \"root\"`, or shorter `user in (\"admin\", \"root\")`."}
+  - {id: q4, prompt: "How does Python know which lines belong to an `if`?", options: ["By the braces around them", "By a word at the end", "The next line always belongs to it, and no more", "By the spaces in front of them"], correct: 3, explanation: "All lines with the same indentation form the block. The usual width is four spaces."}
+  - {id: q5, prompt: "A login page allows any number of tries. What makes it hard to guess a PIN with four digits?", options: ["Nothing. 10,000 tries are quickly done", "The PIN is a number, and numbers are hard to guess", "Python loops are too slow for so many tries"], correct: 0, explanation: "A computer tries 10,000 values in seconds. That is why real systems count the failures and lock, or slow down."}
