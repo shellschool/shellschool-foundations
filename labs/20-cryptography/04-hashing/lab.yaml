@@ -1,0 +1,61 @@
+schema_version: 1
+id: 04-hashing
+title: "Hashes: fingerprints of data"
+summary: Give every file a fingerprint, notice the smallest change, check a download, and see why MD5 is finished.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [hash, sha256, md5, collision, integrity]
+objectives: [Explain what a hash function promises, Create and check lists of checksums, Verify a download, Explain collisions and why MD5 and SHA-1 are out of use]
+standards: {mitre_attack: [T1565.001, T1036], cwe: [CWE-328, CWE-353, CWE-354], nist: [FIPS 180-4, FIPS 202]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [crypto]
+  start: /home/learner/hashing
+  apps: [terminal, avalanche, files, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Lena", body: "A customer paid 59 for a crane hour. Our price is 95. Somebody must have changed a file. Can you find out which one?", icon: avalanche}
+  crypto:
+    make:
+      - {bin: /home/learner/hashing/contract-a.bin, hex: "d131dd02c5e6eec4693d9a0698aff95c2fcab58712467eab4004583eb8fb7f8955ad340609f4b30283e488832571415a085125e8f7cdc99fd91dbdf280373c5bd8823e3156348f5bae6dacd436c919c6dd53e2b487da03fd02396306d248cda0e99f33420f577ee8ce54b67080a80d1ec69821bcb6a8839396f9652b6ff72a70"}
+      - {bin: /home/learner/hashing/contract-b.bin, hex: "d131dd02c5e6eec4693d9a0698aff95c2fcab50712467eab4004583eb8fb7f8955ad340609f4b30283e4888325f1415a085125e8f7cdc99fd91dbd7280373c5bd8823e3156348f5bae6dacd436c919c6dd53e23487da03fd02396306d248cda0e99f33420f577ee8ce54b67080280d1ec69821bcb6a8839396f965ab6ff72a70"}
+      - {bin: /home/learner/hashing/download/mirror-a/tidesync-4.2.run, hex: "789b34caf54f2e220acd941e71b88d5836866d0d858b63549e94be2cacc67f5b7ef28f2d9903959f63d3d893dce752779c84162917ec8ff1af4a6422d367e18d5eb6dfa465a5331f758e793ea95a94eb0d15b62a92a709a593a44ed2279662e3954580c351a904ba16e856bab99431e06ad96a3a1e1f1c564c14fb7fa4123e95d166f4677be0d2fb1270d7e37fdb6eff60101282817c6a76d58548a61aa13bce14fdc62fdc6b54ac97f1a1d76e89adc8fe268f6116ca41891e55edf1cec76f016c5006833bcac3711b6752a9f1e10d281139fa834715b9280598b1262be8c3699fc677f9cc30273abbded4e322649af5d83c55be535a4ca7fdad840256029f3d38f9f7267dd296b6755c001ba0ef9ce1e2c84880b9ae44dd2a495a92be65b32f27ce5ba8bea759990b0a2db732515dfd273b58f5719bcf79fa719ebc75a7e7cccda091e0d206805eeabacec60e4b22eab19f2e84f771f4214c7a2399431853cb86097d50316910a2293e8a1f93584cd44229ba014fd24e6e98f722c0565383c89bcda857c61fd80e8e099b4e2b503b07767604f45ee7c2ac586036f3b69cd3136c829df4ad2a78a13513a5f3b4295a16ff7f136624ac469d3b0024738c091105f44a6db87fb098c6ce1158d3fc2098906adfa4596d09f5df8da9d0d1a46b838f2c0fce869343a02c542f6c816eff3aae04e968552f7d303aa1974d265b0d5c698611a6a8ba53576e191b521d86fc356646c8f5fda5b9dccf12135c4eb7709779ba63b0c4ba397261b25e6c0a0d3c6197a4fe159cc95347c0edb3b602e445e50fd66c3aa9971b28f6521f5c7baa0a0bc3df764615445d9277dea0be57b0b084ab104dbb64fdf13d25645149471ab129184c5a861d97f38f6bf1901f4793d51701b1b82466dd28d9109165645867292f050195d9212fad56661f1f2147df4535a6ad8d443c240250168bd99bb74eb9e97ee757f70d6385e7aa529b52a1"}
+      - {bin: /home/learner/hashing/download/mirror-b/tidesync-4.2.run, hex: "789b34caf54f2e220acd941e71b88d5836866d0d858b63549e94be2cacc67f5b7ef28f2d9903959f63d3d893dce752779c84162917ec8ff1af4a6422d367e18d5eb6dfa465a5331f758e793ea95a94eb0d15b62a92a709a593a44ed2279662e3954580c351a904ba16e856bab99431e06ad96a3a1e1f1c564c14fb7fa4123e95d166f4677be0d2fb1270d7e37fdb6eff60101282817c6a76d58548a61aa13bce14fdc62fdc6b54ac97f1a1d76e89adc8fe268f6116ca41891e55edf1cec76f016c5006833bcac3711b6752a9f1e10d281139fa834715b9280598b1262be8c3699fc677f9cc30273abbded4e322649af5d83c55be535a4ca7fdad840256029f3d38f9f7267dd296b6755c001ba0ef9ce1e2c84880b9ae44dd2a495a92be65b32f27ce5ba8bea759990b0a2db732515dfd273b58f5719bcf79fa719ebc75a7e7cccda091e0d206805eeabacec60e4f22eab19f2e84f771f4214c7a2399431853cb86097d50316910a2293e8a1f93584cd44229ba014fd24e6e98f722c0565383c89bcda857c61fd80e8e099b4e2b503b07767604f45ee7c2ac586036f3b69cd3136c829df4ad2a78a13513a5f3b4295a16ff7f136624ac469d3b0024738c091105f44a6db87fb098c6ce1158d3fc2098906adfa4596d09f5df8da9d0d1a46b838f2c0fce869343a02c542f6c816eff3aae04e968552f7d303aa1974d265b0d5c698611a6a8ba53576e191b521d86fc356646c8f5fda5b9dccf12135c4eb7709779ba63b0c4ba397261b25e6c0a0d3c6197a4fe159cc95347c0edb3b602e445e50fd66c3aa9971b28f6521f5c7baa0a0bc3df764615445d9277dea0be57b0b084ab104dbb64fdf13d25645149471ab129184c5a861d97f38f6bf1901f4793d51701b1b82466dd28d9109165645867292f050195d9212fad56661f1f2147df4535a6ad8d443c240250168bd99bb74eb9e97ee757f70d6385e7aa529b52a1"}
+  files:
+    - {path: /home/learner/hashing/letter.txt, content: "Dear Tidewater team,\nthe price for berth 4 is 18,400 for the whole year.\nBest wishes, Lena Brandt\n", age: 3}
+    - {path: /home/learner/hashing/shipping/plan.txt, content: "Monday: berth 2\nTuesday: berth 4\nWednesday: closed\n", age: 4}
+    - {path: /home/learner/hashing/shipping/rates.csv, content: "service,price\nberth per day,240\ncrane per hour,59\nwater,12\n", age: 5}
+    - {path: /home/learner/hashing/shipping/contacts.txt, content: "Harbour office 555-0142\nTug 555-0177\nPilot 555-0163\n", age: 6}
+    - {path: /home/learner/hashing/shipping/rules.txt, content: "No smoking near the fuel pier.\nWear your helmet.\n", age: 7}
+    - {path: /home/learner/hashing/shipping/SHA256SUMS, content: "0a634135b5551d7c6e1c8fdd62cff390733a889c85e11dd3ae3207b6c5ac1bab  plan.txt\n3cd4bc4015f07076cd7748b3531bdc130e3853852a0a8f82826ecc211000980b  rates.csv\n816cc7dcabcb1a94be28441840808e739cbd2d27fc8f08c30eecf9b1c0e09a64  contacts.txt\n85f803b90a654018d427b014ed1f1896b15f94f02eb6a578614104c21c6280d0  rules.txt\n", age: 8}
+    - {path: /home/learner/hashing/archive/2019-03.txt, content: "Storm on the 11th. Two fenders lost at pier 1.\n", age: 9}
+    - {path: /home/learner/hashing/archive/2019-07.txt, content: "Regatta weekend. All berths full.\n", age: 10}
+    - {path: /home/learner/hashing/archive/2020-01.txt, content: "New crane arrives. Test run on Thursday.\n", age: 11}
+    - {path: /home/learner/hashing/archive/2021-09.txt, content: "Pier 3 closed for repairs until October.\n", age: 12}
+    - {path: /home/learner/hashing/archive/2022-05.txt, content: "Storm on the 11th. Two fenders lost at pier 1.\n", age: 13}
+    - {path: /home/learner/hashing/archive/2023-12.txt, content: "Quiet month. The office closes on the 23rd.\n", age: 14}
+    - {path: /home/learner/hashing/download/website.txt, content: "TideSync 4.2 for Linux\n\nSHA-256 of tidesync-4.2.run:\n67542ccb7a29f232aabdba05156d23969e786bb732b80c44d572e772442343e7\n", age: 15}
+    - {path: /home/learner/hashing/gate.hash, content: "b6cb293891dd62748d85aa2e00eb97e267870905edefdfe53a2ea0f3da49e88d\n", age: 16}
+checks:
+  - {id: sum, title: "Make the SHA-256 hash of `letter.txt`. What are its first 8 characters?", type: answer_submitted, prompt: First 8 characters, accept: ["b8e8aa71", "b8e8aa714c563165a2d7c21d5f1f948a2b7a15202aa7b931e6d568c414d2754f"], verify: "sha256sum letter.txt | cut -c1-8"}
+  - {id: len, title: "Hash a single letter, and then a whole file. How many hex digits does a SHA-256 hash always have?", type: answer_submitted, prompt: Number of digits, accept: ["64"], verify: "echo a | sha256sum | cut -d' ' -f1 | tr -d '\n' | wc -c"}
+  - {id: flip, title: "In the Hash Viewer, flip five different bits of the message, one after the other", type: simulated_state, condition: "hash.flips >= 5"}
+  - {id: half, title: "How many of the 256 bits of the hash change then, roughly?", type: answer_submitted, prompt: Number of bits, accept: ["128", "/^1[1-4]\\d$/", half, "about half", "50%"]}
+  - {id: check, title: "Lena keeps a list of checksums in `shipping`. Check the files against it. Which one was changed?", type: answer_submitted, prompt: File, accept: [rates.csv, shipping/rates.csv, rates], verify: "cd shipping; sha256sum -c SHA256SUMS 2>/dev/null | grep FAILED | cut -d: -f1"}
+  - {id: list, title: "Make such a list for the six text files in `archive`. Call it `archive/SHA256SUMS`", type: simulated_state, condition: "has(/home/learner/hashing/archive/SHA256SUMS, /^([0-9a-f]{64} [ *]\\S*20\\d\\d-\\d\\d\\.txt\\n){6}$/)"}
+  - {id: dup, title: "Two files in `archive` have the same content. One is `2019-03.txt`. What is the name of the other one?", type: answer_submitted, prompt: File, accept: [2022-05.txt, 2022-05, archive/2022-05.txt], verify: "cd archive; sha256sum *.txt | sort | uniq -w64 -D | tail -1 | cut -c67-"}
+  - {id: dl, title: "You downloaded a program twice. The maker's website shows the right hash. Which mirror gave you the real file?", type: answer_submitted, prompt: Mirror, accept: [mirror-b, b, mirror b], verify: "cd download; h=$(tail -1 website.txt); for m in mirror-a mirror-b; do sha256sum $m/*.run | grep -q $h && echo $m; done"}
+  - {id: md5, title: "Now `contract-a.bin` and `contract-b.bin`. Compare their MD5 hashes. How do both of them start? 6 characters", type: answer_submitted, prompt: First 6 characters, accept: ["790540", "79054025255fb1a26e4bc422aef54eb4"], verify: "md5sum contract-a.bin contract-b.bin | cut -c1-6 | uniq"}
+  - {id: differ, title: "Prove that the two contracts are not the same, with `cmp` or with a better hash", type: simulated_state, condition: "tried(/^(cmp|diff)\\b.*contract-[ab]\\.bin.*contract-[ab]\\.bin/) || typed(/^(sha(224|256|384|512)sum|b2sum|openssl (dgst )?-?sha).*contract-(a\\.bin.*contract-b\\.bin|b\\.bin.*contract-a\\.bin|[*?])/) || typed(/^(sha(224|256|384|512)sum|b2sum) .*(contract\\*|\\*\\.bin)/) || typed(/^sha(224|256|384|512)sum .*contract-a/) && typed(/^sha(224|256|384|512)sum .*contract-b/)"}
+  - {id: coll, title: "In the Hash Viewer, tab **Short hashes**: find any two messages with the same 24-bit hash", type: simulated_state, condition: "hash.collision == 24 || hash.collision == 28"}
+  - {id: pre, title: "Now find a message for one **given** hash, with only 16 bits. Watch how many tries it takes", type: simulated_state, condition: "hash.preimage >= 16"}
+  - {id: gate, title: "`gate.hash` is the SHA-256 hash of the gate code, three digits. Find the code", type: answer_submitted, prompt: Code, accept: ["472"], verify: "h=$(cat gate.hash); for c in $(seq -w 0 999); do [ \"$(printf %s $c | sha256sum | cut -c1-64)\" = $h ] && echo $c; done"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does it mean that a hash is one-way?", options: ["It works only on one computer", "It can be sent only once", "From the hash, nobody can calculate the data", "It has no key"], correct: 2, explanation: "You can only guess the data, hash the guess and compare. That is why small secrets such as a PIN are still found."}
+  - {id: q2, prompt: "Two different files have the same hash. What is this called?", options: ["A collision", "A salt", "A backup", "A nonce"], correct: 0, explanation: "There must be collisions, because there are more files than hashes. For a good hash, nobody can find one."}
+  - {id: q3, prompt: "A website shows a download and its hash on the same page. An attacker controls the page. What is the hash worth?", options: ["It still proves everything", "Nothing: the attacker changes the hash as well", "Half", "It depends on the size of the file"], correct: 1, explanation: "It then only finds damage by accident. Against an attacker you need a signature, lab 12, or the hash from another place."}
+  - {id: q4, prompt: "Which hash do you choose for a new project today?", options: ["MD5, because it is fast", "SHA-1", "CRC32", "SHA-256"], correct: 3, explanation: "SHA-256, SHA-3 and BLAKE2 are fine. MD5 and SHA-1 are broken. CRC32 finds errors on a cable, but was never made against attackers."}
+  - {id: q5, prompt: "Finding two equal hashes of 24 bits takes only about 5000 tries. Why not 16 million?", options: ["The computer is lucky", "Every new hash is compared with all the ones before it", "24 bits are only 5000 values", "SHA-256 has a weakness"], correct: 1, explanation: "This is the birthday problem: in a room of 23 people, two probably share a birthday. The number of pairs grows much faster than the number of people."}
