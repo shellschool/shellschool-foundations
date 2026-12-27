@@ -1,0 +1,39 @@
+schema_version: 1
+id: 06-sed
+title: sed, the editor without hands
+summary: Change text while it flows past. Repair configurations, turn dates around, and cut a crash out of a log, without opening a single file.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [linux, sed, regex, configuration]
+objectives: [Replace text and patterns, Change files safely with a copy, Limit a change to certain lines, "Rearrange a line with groups"]
+standards: {nist: [SP 800-92], cwe: [CWE-489]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [text]
+  data: [edits]
+  apps: [terminal, editor, files, tester, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From: ops", body: "A few files on app01 need small changes, and there are 200 more servers like it. So please no editor. Show me how to do it with one command each.", icon: report}
+checks:
+  - {id: show, title: "Print `booking.conf` with `port = 3100` instead of `port = 3000`. Do not change the file yet", type: simulated_state, condition: "said(/^sed /, /port = 3100/)"}
+  - {id: keep, title: "Now change it in the file itself, and let sed keep the old version as `booking.conf.bak`", type: simulated_state, condition: "has(/home/learner/booking.conf, /^port = 3100$/m) && has(/home/learner/booking.conf.bak, /^port = 3000$/m)"}
+  - {id: slash, title: "`shares.txt` has Windows paths. Write a version with `/` instead of every `\\` to `~/shares-unix.txt`", type: simulated_state, condition: "has(/home/learner/shares-unix.txt, /^files01\\/public\\/forms\\/visitor\\.pdf\\nfiles01\\/public\\/maps\\/yard-north\\.png\\nfiles01\\/ops\\/backup\\/2026\\/november\\.zip\\n$/)"}
+  - {id: path, title: "The website has moved. In `site.conf`, change every `/srv/old/www` to `/srv/www`", type: simulated_state, condition: "has(/home/learner/site.conf, /root \\/srv\\/www;[\\s\\S]*alias \\/srv\\/www\\/static\\/[\\s\\S]*alias \\/srv\\/www\\/docs\\//) && !has(/home/learner/site.conf, /old/)"}
+  - {id: debug, title: "Switch off `debug = on` in `booking.conf`: put a `#` in front of the line, and leave the rest as it is", type: simulated_state, condition: "has(/home/learner/booking.conf, /^#\\s?debug = on$/m) && !has(/home/learner/booking.conf, /^debug/m)"}
+  - {id: section, title: "Only the port of the **database** changes to 5433. The two other ports stay", type: simulated_state, condition: "has(/home/learner/booking.conf, /\\[database\\][^[]*\\nport = 5433\\n/) && has(/home/learner/booking.conf, /\\[server\\][^[]*\\nport = 3100\\n/) && has(/home/learner/booking.conf, /\\[mail\\][^[]*\\nport = 25\\n/)"}
+  - {id: append, title: "Add the line `max_upload = 20M` directly below `[server]`", type: simulated_state, condition: "has(/home/learner/booking.conf, /^\\[server\\]\\nmax_upload = 20M\\n/m)"}
+  - {id: clean, title: "Write `booking.conf` without comments and empty lines to `~/clean.conf`", type: simulated_state, condition: "has(/home/learner/clean.conf, /^\\[server\\]\\n/) && has(/home/learner/clean.conf, /port = 25\\n?$/) && !has(/home/learner/clean.conf, /^\\s*(#|\\n)/m)"}
+  - {id: names, title: "Turn the names in `staff.txt` around, `Brandt, Lena` instead of `Lena Brandt`, and write them to `~/staff-list.txt`", type: simulated_state, condition: "has(/home/learner/staff-list.txt, /^Brandt, Lena\\nOkafor, Mira\\nRaman, Priya\\nOduya, Marcus\\nHale, Tom\\nCosta, Ines\\n$/)"}
+  - {id: dates, title: "The dates in `visits.txt` cannot be sorted. Write them as `2026-11-16` to `~/visits-iso.txt`. The rest of each line stays", type: simulated_state, condition: "has(/home/learner/visits-iso.txt, /^2026-11-16 berth 4, tide 05\\/40\\n2026-11-17 gate 2, visitor 3\\n2026-11-17 berth 1, crane check\\n2026-11-18 office, 2 visitors\\n$/)"}
+  - {id: range, title: "Cut the crash out of `booking.log`: from the first line with `06:10:02` to the line with `06:25:31`. Save it as `~/crash.log`", type: simulated_state, condition: "lines(/home/learner/crash.log, 71) && has(/home/learner/crash.log, /^2026-11-18 06:10:02 ERROR no free[\\s\\S]*06:25:31 INFO  all workers are back\\n$/)"}
+  - {id: count, title: "In `booking.log`, the stack trace is spread over several lines that begin with spaces. Join them to the line before. How many lines are left?", detail: "The lesson has the recipe.", type: answer_submitted, prompt: Number of lines, accept: ["591"], verify: "sed -e ':a' -e '$!N;s/\\n    at / < at /;ta' -e 'P;D' booking.log | wc -l"}
+flags: []
+quiz:
+  - {id: q1, prompt: "`sed 's/a/b/' file` runs without an error, but the file is the same as before. Why?", options: [The file is protected, "sed prints the result. Only `-i` changes the file", The g is missing, sed needs sudo], correct: 1, explanation: "That is good for you: look at the result first, and add `-i` when it is right."}
+  - {id: q2, prompt: "What is the g for in `s/old/new/g`?", options: ["It replaces every match in the line, not only the first one", "It asks before each change", "It ignores upper and lower case", "It works on all files"], correct: 0, explanation: "Without g, only the first match of each line changes. `I` ignores upper and lower case."}
+  - {id: q3, prompt: "You want to replace `/etc/old` with `/etc/new`. Which form is the easiest to read?", options: ["`s/\\/etc\\/old/\\/etc\\/new/`", "`s//etc/old//etc/new/`", "`s|/etc/old|/etc/new|`", "It is not possible"], correct: 2, explanation: "The character behind `s` is the separator. Choose one that does not appear in the text."}
+  - {id: q4, prompt: "What does `sed -n '10,20p' app.log` do?", options: ["It deletes lines 10 to 20", "It prints lines 10 to 20 twice", "It prints 10 columns", "It prints only lines 10 to 20"], correct: 3, explanation: "`-n` switches off the normal output, `p` prints. Without `-n`, these lines would appear twice."}
+  - {id: q5, prompt: "In the new text of `s/.../.../`, `&` means", options: [and, "The whole text that was matched", "Run in the background", "The first group"], correct: 1, explanation: "So `s/^debug/#&/` puts a `#` in front. For groups, use `\\1`, `\\2` and so on."}

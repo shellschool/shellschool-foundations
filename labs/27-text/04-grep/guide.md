@@ -3,7 +3,7 @@
 Programs do not agree on how to write "error". This log has ERROR, Error and errors. If you search for only one of them, you miss the others and draw the wrong conclusion.
 ? One option counts, another one ignores upper and lower case.
 ? `-c` and `-i`. You can write them together.
-? `grep -ci error app01/booking.log` prints **54**.
+? `grep -ci error app01/booking.log` prints **53**.
 ~ cmd /^grep -c ('|")?error/: That finds only small letters. Add `-i`.
 ~ cmd /^grep -i(?!.*-\w*c)(?!.*wc)/: Now count them, with `-ci`.
 ## conf > What to match
@@ -17,7 +17,7 @@ Half of a configuration is comments, and some old settings are only switched off
 "berth 4" is also the beginning of "berth 41". `-w` demands that the match stands alone, with no letter or digit next to it. This is a common mistake with short numbers and with addresses.
 ? There is an option for whole words.
 ? It is `-w`. Put the text in quotes, because it contains a space.
-? `grep -cw 'berth 4' app01/booking.log` prints **30**.
+? `grep -cw 'berth 4' app01/booking.log` prints **27**.
 ~ cmd /^grep -c ('|")berth 4('|") /: This also counts berth 40 to 48. Add `-w`.
 ~ cmd /^grep .*berth 4 /: Without quotes, `4` is taken as the name of a file. Write `'berth 4'`.
 # What happened at 06:10?

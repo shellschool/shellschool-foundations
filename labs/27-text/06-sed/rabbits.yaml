@@ -1,0 +1,26 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml.
+
+- id: medireview
+  title: "The age of medireview"
+  story: "Around 2001, Yahoo Mail protected people from scripts in emails. It replaced a few dangerous words, eval became review, also in the middle of other words. So medieval times turned into medireview times, and the new word ended up in many serious texts."
+  clue: "Send the word for the time of knights and castles through sed."
+  when: "tried(/medi(a)?eval/i)"
+  try: ["echo 'medieval history' | sed 's/eval/review/'"]
+  link: ["Medireview", "https://en.wikipedia.org/wiki/Medireview"]
+
+- id: sedtris
+  title: "Tetris, written in sed"
+  story: "sed can remember, compare and jump, and that is all a computer needs. So somebody wrote Tetris in it. There is also a Sokoban and a calculator with any number of digits. Nobody should do that, and that is exactly why they did."
+  clue: "Which game with falling blocks could sed play? Search for it in a file with sed."
+  when: "tried(/tetris/i)"
+  try: ["sed -n '/tetris/p' booking.log"]
+  link: ["sedtris", "https://github.com/uuner/sedtris"]
+
+- id: mcmahon
+  title: "The man who needed both tools"
+  story: "Lee McMahon studied psychology, not computers. At Bell Labs, he wanted to find out who wrote the disputed Federalist Papers, by counting words. The texts were too big for the editor. For him, grep was taken out of it, and in 1974 he wrote sed himself."
+  clue: "sed was written by a man named Lee. Let `echo` greet him with his full name, or name the papers that he studied."
+  when: "tried(/mcmahon|federalist/i)"
+  try: ["echo 'Thank you, Lee McMahon'"]
+  link: ["Lee E. McMahon", "https://en.wikipedia.org/wiki/Lee_E._McMahon"]

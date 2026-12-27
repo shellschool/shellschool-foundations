@@ -1,0 +1,42 @@
+schema_version: 1
+id: 05-count
+title: Cut, sort and count
+summary: The classic chain of small tools. Turn 2,000 log lines into a top list, compare two days, and join two lists that belong together.
+track: core
+difficulty: beginner
+estimated_minutes: 55
+tags: [linux, sort, uniq, cut, join, pipes]
+objectives: [Cut columns out of lines, "Build a top list with sort and uniq", Sort numbers and sizes and addresses properly, Compare and join two lists]
+standards: {mitre_attack: [T1595.002, T1530], nist: [SP 800-92]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [text]
+  data: [counting]
+  apps: [terminal, files, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From: Priya", body: "Here is the log of the customer portal since yesterday, plus a few lists from the office. I need numbers, not lines. Thank you!", icon: report}
+checks:
+  - {id: first, title: "Cut the first column out of `access.log`: the addresses. Which address sent the most requests?", type: answer_submitted, prompt: Address, accept: ["192.0.2.83"], verify: "cut -d' ' -f1 access.log | sort | uniq -c | sort -rn | head -1 | tr -s ' ' | cut -d' ' -f3"}
+  - {id: distinct, title: "How many different addresses are in the log?", type: answer_submitted, prompt: Number, accept: ["37"], verify: "cut -d' ' -f1 access.log | sort -u | wc -l"}
+  - {id: status, title: "Count the status codes (column 9). How many requests ended with 404?", type: answer_submitted, prompt: Number, accept: ["277"], verify: "cut -d' ' -f9 access.log | sort | uniq -c | grep ' 404$' | tr -dc '0-9 ' | cut -c1-8 | tr -d ' '"}
+  - {id: scan, title: "Who gets most of these 404? Count the addresses of these lines only", type: answer_submitted, prompt: Address, accept: [203.0.113.77], verify: "grep ' 404 ' access.log | cut -d' ' -f1 | sort | uniq -c | sort -rn | head -1 | tr -s ' ' | cut -d' ' -f3"}
+  - {id: agent, title: "The last part in quotes is the program of the visitor. How many different programs are there?", detail: "Cut at the quote sign instead of the space. It is field 6.", type: answer_submitted, prompt: Number, accept: ["8"], verify: "cut -d'\"' -f6 access.log | sort -u | wc -l"}
+  - {id: big, title: "Sort the log by the size of the answer (column 10). Which path sent the most data?", type: answer_submitted, prompt: Path, accept: [/export/customers.csv, export/customers.csv, customers.csv], verify: "sort -k10,10n access.log | tail -1 | cut -d' ' -f7"}
+  - {id: hour, title: "On 18 November, which hour had the most requests?", detail: "Two digits, for example `09`. The hour stands behind the first colon.", type: answer_submitted, prompt: Hour, accept: ["02", "2", "02:00"], verify: "grep 18/Nov access.log | cut -d: -f2 | sort | uniq -c | sort -rn | head -1 | tr -s ' ' | cut -d' ' -f3"}
+  - {id: top, title: "Save the ten busiest addresses with their numbers to `~/top10.txt`, the biggest first", type: simulated_state, condition: "lines(/home/learner/top10.txt, 10) && has(/home/learner/top10.txt, /^\\s*172 192\\.0\\.2\\.83\\n\\s*157 203\\.0\\.113\\.77\\n\\s*118 /)"}
+  - {id: sizes, title: "`folders.txt` shows how much space each folder takes. Sort it properly. Which folder is the third biggest?", type: answer_submitted, prompt: Folder, accept: [/srv/share, srv/share, share], verify: "sort -rh folders.txt | sed -n 3p | cut -f2"}
+  - {id: ips, title: "Sort `blocked.txt` so that .9 comes before .23, and save it as `~/blocked-sorted.txt`", type: simulated_state, condition: "has(/home/learner/blocked-sorted.txt, /^192\\.0\\.2\\.45\\n192\\.0\\.2\\.250\\n198\\.51\\.100\\.9\\n198\\.51\\.100\\.23\\n198\\.51\\.100\\.100\\n198\\.51\\.100\\.201\\n203\\.0\\.113\\.9\\n203\\.0\\.113\\.77\\n203\\.0\\.113\\.142\\n$/)"}
+  - {id: line, title: "The firewall wants them in one line with commas between them. Write it to `~/blocked-line.txt`", type: simulated_state, condition: "has(/home/learner/blocked-line.txt, /^(?=.*203\\.0\\.113\\.9(,|$))(?=.*192\\.0\\.2\\.45(,|$))\\d+(\\.\\d+){3}(,\\d+(\\.\\d+){3}){8}\\n?$/)"}
+  - {id: case, title: "In `logins.txt`, people write their names as they like. How many logins did `mira` really have?", type: answer_submitted, prompt: Number, accept: ["8"], verify: "tr A-Z a-z < logins.txt | grep -cx mira"}
+  - {id: twice, title: "One badge number in `printed-badges.txt` was printed twice. Which one?", type: answer_submitted, prompt: Badge number, accept: ["4502"], verify: "sort printed-badges.txt | uniq -d"}
+  - {id: new, title: "`seen-monday.txt` and `seen-tuesday.txt` list the computers on our network. How many were there on Tuesday but not on Monday?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "comm -13 <(sort seen-monday.txt) <(sort seen-tuesday.txt) | wc -l"}
+  - {id: orphan, title: "`people.csv` has numbers and names, `badges.csv` has badges and the numbers of people. Join them. Which badge belongs to nobody?", detail: "Both files must be sorted by the number of the person.", type: answer_submitted, prompt: Badge number, accept: ["4599"], verify: "join -t, -1 1 -2 2 -v 2 <(sort people.csv) <(sort -t, -k2,2 badges.csv) | cut -d, -f2"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why does `uniq -c` need `sort` before it?", options: [uniq is slow without it, "uniq only compares lines that stand next to each other", sort removes the empty lines, It does not need it], correct: 1, explanation: "`sort | uniq -c | sort -rn` is the classic top list. Without the first sort, the same value is counted in several places."}
+  - {id: q2, prompt: "`sort numbers.txt` puts 10 before 9. Why?", options: ["It compares character by character, and 1 comes before 9", The file is damaged, 10 is an even number, sort goes backwards], correct: 0, explanation: "`sort -n` compares numbers. For sizes such as 2K and 1G use `-h`."}
+  - {id: q3, prompt: "What does `sort -k2,2nr` mean?", options: ["Sort by the first two columns", "Take only two lines", "Sort twice", "Sort by the second column only, as a number, biggest first"], correct: 3, explanation: "Without the second 2, the key would go from column 2 to the end of the line."}
+  - {id: q4, prompt: "`cut -d' '` gives strange results for the output of `uniq -c`. Why?", options: ["The numbers are too big", cut cannot read pipes, "There are several spaces in front, and cut counts an empty field between two spaces", The output is binary], correct: 2, explanation: "`tr -s ' '` squeezes them into one. awk, which comes soon, does not have this problem."}
+  - {id: q5, prompt: "What does `comm -13 a b` show?", options: ["Lines that stand only in b", "Lines that stand in both", "Lines 1 to 3", "Lines that stand only in a"], correct: 0, explanation: "comm has three columns: only in the first, only in the second, in both. The options hide columns. Both files must be sorted."}

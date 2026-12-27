@@ -1,0 +1,26 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml.
+
+- id: zipf
+  title: "The most common word"
+  story: "Count the words of any long text. The second most common appears about half as often as the first one, the third a third as often. It works for books, for the size of cities, and for passwords, which is good news for people who guess them. It is called Zipf's law."
+  clue: "Make a list of words, one per line: let `tr` replace every space with a line end."
+  when: "typed(/\\btr\\b.*' ' .*\\\\n/)"
+  try: ["tr ' ' '\\n' < logins.txt | sort | uniq -c"]
+  link: ["Zipf's law", "https://en.wikipedia.org/wiki/Zipf%27s_law"]
+
+- id: benford
+  title: "Real numbers begin with 1"
+  story: "Look at the first digit of real numbers, for example the sizes in a log. About 30 percent begin with 1, only 5 percent with 9. This is Benford's law. People who invent numbers do not know it, and so tax offices use it to find them."
+  clue: "Count the first digits of a column of numbers: cut out only the first character."
+  when: "typed(/cut -c ?1 ?\\|.*uniq -c/)"
+  try: ["cut -d' ' -f10 access.log | cut -c1 | sort | uniq -c"]
+  link: ["Benford's law", "https://en.wikipedia.org/wiki/Benford%27s_law"]
+
+- id: comma
+  title: "The most expensive comma"
+  story: "In 2017, dairy drivers in Maine won a case about overtime, because one comma was missing in a law. The list said \"packing for shipment or distribution of\" goods. Was distribution a part of the list? Without the comma nobody could say. It cost five million dollars."
+  clue: "Take away every comma from a list, with `tr -d`."
+  when: "typed(/\\btr -d ['\\\"]?,/)"
+  try: ["tr -d , < people.csv"]
+  link: ["The decision of the court", "https://media.ca1.uscourts.gov/pdf.opinions/16-1901P-01A.pdf"]

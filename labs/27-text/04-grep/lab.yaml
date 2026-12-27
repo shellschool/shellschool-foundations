@@ -19,9 +19,9 @@ desktop:
   banner: false
   notify: {title: "From: Mira", body: "The booking service was down this morning, and Priya saw a strange login last night. All logs are in ~/srv-logs. Can you look?", icon: report}
 checks:
-  - {id: any, title: "How many lines of `app01/booking.log` contain the word error, in any spelling?", type: answer_submitted, prompt: Number of lines, accept: ["54"], verify: "grep -ci error app01/booking.log"}
+  - {id: any, title: "How many lines of `app01/booking.log` contain the word error, in any spelling?", type: answer_submitted, prompt: Number of lines, accept: ["53"], verify: "grep -ci error app01/booking.log"}
   - {id: conf, title: "Show `app01/booking.ini` without comments and empty lines. Which port does the service really use?", detail: "Comments begin with `#` or `;`.", type: answer_submitted, prompt: Port, accept: ["3000"], verify: "grep -vE '^[#;]|^$' app01/booking.ini | grep '^port' | tr -d 'port= '"}
-  - {id: berth, title: "How many lines of `booking.log` mention berth 4? Not berth 41 or 48", type: answer_submitted, prompt: Number of lines, accept: ["30"], verify: "grep -cw 'berth 4' app01/booking.log"}
+  - {id: berth, title: "How many lines of `booking.log` mention berth 4? Not berth 41 or 48", type: answer_submitted, prompt: Number of lines, accept: ["27"], verify: "grep -cw 'berth 4' app01/booking.log"}
   - {id: line, title: "The service stopped with the word `FATAL`. In which line of `booking.log`?", type: answer_submitted, prompt: Line number, accept: ["526"], verify: "grep -n FATAL app01/booking.log | cut -d: -f1"}
   - {id: before, title: "Look at the three lines before it. Which setting had somebody changed?", type: answer_submitted, prompt: Name of the setting, accept: [pool_size, pool size], verify: "grep -B3 FATAL app01/booking.log | grep -o 'pool_[a-z]*'"}
   - {id: after, title: "And the lines after it: in which file did the program stop? Give the first one", detail: "Only the name, for example `server.js`.", type: answer_submitted, prompt: File name, accept: [pool.js, "pool.js:118", /srv/booking/lib/pool.js], verify: "grep -A1 FATAL app01/booking.log | grep -o '[a-z]*\\.js'"}
