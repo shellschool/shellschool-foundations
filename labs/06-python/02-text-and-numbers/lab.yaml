@@ -13,7 +13,7 @@ desktop:
   machine: linux
   kits: [python]
   apps: [terminal, pyedit, files, guide]
-  open: [pyedit, terminal]
+  open: [terminal, pyedit]
   banner: false
   files:
     - path: /home/learner/samples.py

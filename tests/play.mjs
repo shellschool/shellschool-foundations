@@ -16,7 +16,7 @@ if (!only) { const cx = await b.newContext({ viewport: { width: 1280, height: 80
 writeFileSync(shots + 'report.json', JSON.stringify(report, null, 1)); console.log(`${report.length} runs, ${fails} failed`); await b.close(); srv.close(); process.exit(fails ? 1 : 0);
 
 function tools(p, L, phone) {
-  const T = `.app-${L.desktop.term ?? 'terminal'} .t-in`; const idle = (ask) => p.waitForFunction((ask) => { const t = __lab.machine.term ?? __lab.machine.sh?.term; return ask ? !!t.asking : !t.busy && !t.asking; }, ask, { timeout: 15000 });
+  const T = `.app.app-${L.desktop.term ?? 'terminal'} .t-in`; const idle = (ask) => p.waitForFunction((ask) => { const t = __lab.machine.term ?? __lab.machine.sh?.term; return ask ? !!t.asking : !t.busy && !t.asking; }, ask, { timeout: 15000 });
   const u = {
     p, phone, pane: async (k) => { if (phone) await p.click(`.pane-sw [data-p=${k}]`); }, sleep: (ms) => p.waitForTimeout(ms), app: async (id) => { await p.evaluate((id) => { __lab.desk.show(id); }, id); await p.waitForTimeout(320); }, launch: async (title) => { await p.click(`.bar [aria-label="${title}"]`); await p.waitForTimeout(350); },
     t: async (line, ...ans) => { await p.focus(T); await p.keyboard.type(line); await p.keyboard.press('Enter'); for (const x of ans) { await idle(true); await p.keyboard.type(x); await p.keyboard.press('Enter'); await p.waitForTimeout(40); } await idle(false); }, raw: async (line) => { await p.focus(T); await p.keyboard.type(line); await p.keyboard.press('Enter'); await p.waitForTimeout(120); }, key: async (...k) => { for (const x of k) { await p.keyboard.press(x); await p.waitForTimeout(25); } }, type: (s) => p.keyboard.type(s), idle, asking: () => p.evaluate(() => !!__lab.machine.term.asking),
