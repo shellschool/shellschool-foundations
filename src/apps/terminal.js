@@ -16,7 +16,7 @@ export function ansi(text, st = {}) { // text with escape codes -> nodes
 }
 // The language of a terminal. A kit can bring its own: new Term(el, ctx, lang).
 export const BASH = { parse, complete, more: (e) => e instanceof Incomplete, syntax: (e, l, t) => { if (!(e instanceof SyntaxErr)) return false; t.write(`bash: ${e.message}\n`); t.sh.code = 2; return true; }, crash: (e) => `bash: something went wrong in the simulation: ${e.message}\n`, hist: true, cont: () => ['> '], keys: ['|', '/', '-', '~', '>'],
-  prompt: (p) => [p.pre, h('b.p-u', { class: p.user === 'root' ? 'root' : '' }, `${p.user}@${p.host}`), ':', h('b.p-d', {}, p.dir), p.sym + ' '],
+  prompt: (p) => p.raw ? [p.raw] : [p.pre, h('b.p-u', { class: p.user === 'root' ? 'root' : '' }, `${p.user}@${p.host}`), ':', h('b.p-d', {}, p.dir), p.sym + ' '],
   start: (t, note) => { const m = t.m; const sh = new Shell({ ...m, user: m.user, cmds, missing: [...(m.missing ?? [])], note }); sh.term = t; m.sh = sh; sh.history = m.history ??= []; Object.assign(sh.aliases, { ls: 'ls --color=auto', grep: 'grep --color=auto', ll: 'ls -alF', la: 'ls -A', l: 'ls -CF' }); if (m.start) sh.cwd = m.start; sh.vars.PWD = sh.cwd; return sh; },
   hello: (t) => { if (typeof t.m.banner === 'string') t.write(t.m.banner + '\n'); else if (t.m.banner !== false) t.write(`Welcome to Ubuntu 24.04.1 LTS (GNU/Linux 6.8.0-49-generic x86_64)\n\n  This is a simulated computer. Nothing here can harm yours.\n  \x1b[32mman ls\x1b[0m opens the manual. \x1b[32mCtrl+C\x1b[0m stops a command.\n\nLast login: Tue Nov 17 17:41:09 2026 from 10.20.4.31\n`); } };
 export class Term {

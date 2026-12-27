@@ -1,0 +1,49 @@
+schema_version: 1
+id: 05-running-containers
+title: The life of a container
+summary: Run a real service in the background, read its output, look inside, and find out why others have stopped.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [docker, logs, exec, exit codes, restart policy, limits]
+objectives: [Run a service in the background and reach it, Read the logs of a container, Explain exit codes, Choose a restart policy and limits, Clean up safely]
+standards: {nist: [SP 800-190], cis: [Control 4]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [containers]
+  world: {admin: true}
+  apps: [terminal, boxview, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "The berth API moves in", body: "From ops: the program that knows which ship lies where is now a container image. Please start it on files01. By the way, there are some old containers around that nobody understands.", icon: report}
+  docker:
+    images: ["alpine:3.20"]
+    run:
+      - docker run --name nightly alpine:3.20 sh -c "backup-tool --all"
+      - docker run --name import alpine:3.20 sh -c "echo reading the manifest; echo ERROR cannot open /data/manifest.csv >&2; exit 1"
+      - docker run --name report alpine:3.20 echo "report written"
+      - docker run -d --name berths-new --restart always registry.harbourline.lab/berth-api:1.6
+    ago: 1
+    mayfail: true
+checks:
+  - {id: start, title: "Run `registry.harbourline.lab/berth-api:1.4` in the background. Call it `berths`, and publish its port 8080 as port 8080 of files01", type: simulated_state, condition: "running(berths) && boxLike(berths, HostConfig.PortBindings, /8080\\/tcp.*8080/)"}
+  - {id: ask, title: "Ask it from files01: `curl localhost:8080/berths`. Which ship lies at berth 2?", type: answer_submitted, prompt: Name of the ship, accept: [nordlys], verify: ["docker run -d --name berths -p 8080:8080 registry.harbourline.lab/berth-api:1.4", "curl -s localhost:8080/berths | grep -o 'Nordlys'"]}
+  - {id: logs, title: "Read the logs of `berths`. Which variable is not set, so that it keeps everything in memory?", type: answer_submitted, prompt: Name of the variable, accept: [db_host], verify: ["docker run -d --name berths -p 8080:8080 registry.harbourline.lab/berth-api:1.4", "docker logs berths | grep -o DB_HOST"]}
+  - {id: who, title: "Run `id` inside `berths`. Which user number does the program use?", type: answer_submitted, prompt: Number, accept: ["10001"], verify: ["docker run -d --name berths -p 8080:8080 registry.harbourline.lab/berth-api:1.4", "docker exec berths id -u"]}
+  - {id: env, title: "The start page should greet with `Harbour West`. Replace the container by a new one with the variable `GREETING`", detail: "Same name, same port, same image.", type: simulated_state, condition: "running(berths) && boxLike(berths, Config.Env, /GREETING=Harbour West/) && boxLike(berths, HostConfig.PortBindings, /8080/)"}
+  - {id: missing, title: "Three stopped containers are left from yesterday. Which one did not find its program?", detail: "`docker ps -a` shows the exit codes.", type: answer_submitted, prompt: Name, accept: [nightly], verify: "docker ps -a --filter exited=127 --format '{{.Names}}'"}
+  - {id: why, title: "And why did `import` fail? Which file is missing?", type: answer_submitted, prompt: Path, accept: [/data/manifest.csv], verify: "docker logs import 2>&1 | grep -o '/data.*'"}
+  - {id: loop, title: "`berths-new` starts and dies again and again. Read its last words, then remove it", type: simulated_state, condition: "logs == berths-new && nobox(berths-new) || rm-box == berths-new && typed(/docker logs.*berths-new/)"}
+  - {id: policy, title: "`berths` should come back after a crash or a reboot, unless somebody stops it on purpose. Set that without a new container", type: simulated_state, condition: "boxis(berths, HostConfig.RestartPolicy.Name, unless-stopped)"}
+  - {id: memory, title: "Give `berths` a memory limit of 128 MB, also without a new container", detail: "docker wants a value for the swap as well. Give it the same number.", type: simulated_state, condition: "running(berths) && boxis(berths, HostConfig.Memory, 134217728)"}
+  - {id: stubborn, title: "Start `docker run -d --name sleeper alpine:3.20 sleep 600`, then stop it. Why does it take so long? Which exit code is left?", type: answer_submitted, prompt: Exit code, accept: ["137"], verify: ["docker run -d --name sleeper alpine:3.20 sleep 600", "docker stop sleeper", "docker inspect -f '{{.State.ExitCode}}' sleeper"]}
+  - {id: tool, title: "Use a program without installing it: print the version of Python with the image `python:3.12-slim`, and leave no container behind", type: simulated_state, condition: "typed(/^(sudo )?docker (container )?run .*--rm .*python:3\\.12-slim .*python3? (--version|-V)/)"}
+  - {id: clean, title: "Clean up: remove all stopped containers at once. `berths` stays", type: simulated_state, condition: "nobox(nightly) && nobox(import) && nobox(report) && running(berths)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `-p 8080:80` mean?", options: ["Port 80 of the host leads to port 8080 of the container", "Port 8080 of the host leads to port 80 of the container", "The container may use ports 80 to 8080", "Two containers share a port"], correct: 1, explanation: "Outside first, inside second. The same order is used for volumes: `-v outside:inside`."}
+  - {id: q2, prompt: "A container ended with code 127. What do you check first?", options: ["How much memory it may use", "Which network it is connected to", "The name or path of the program", "The free space on the disk of the host"], correct: 2, explanation: "127 means that the program was not found, 126 that it could not be started. 125 means that docker itself had a problem."}
+  - {id: q3, prompt: "You want to change an environment variable of a running container. How?", options: ["With `docker env`, while it runs", "With `docker update -e NAME=VALUE`", "By editing a file inside the container", "By replacing the container with a new one"], correct: 3, explanation: "Variables, ports and volumes are fixed when the container is made. That is why containers should be easy to replace."}
+  - {id: q4, prompt: "Which restart policy leaves a container alone after you have stopped it by hand, even after a reboot?", options: ["unless-stopped", "always", "on-failure", "no"], correct: 0, explanation: "`always` starts it again when the Docker service restarts, for example after a reboot, even if you had stopped it."}
+  - {id: q5, prompt: "`docker logs web` shows nothing, although the program writes a log. What is the likely reason?", options: ["Only root can read the logs of a container", "It writes into a file, not to its output", "The container has to be started with `--logs`", "Docker keeps logs for one hour, and then deletes them"], correct: 1, explanation: "`docker logs` shows what the first process writes to standard output and standard error. Good images send their logs there."}

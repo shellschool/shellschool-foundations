@@ -1,0 +1,20 @@
+- id: whalesay
+  title: "The whale that talks"
+  story: "For years, the first image that people built in Docker's own tutorial was a joke: docker-whale. It was made from docker/whalesay, a version of cowsay with a whale instead of the cow, plus the program fortune. So millions of first images did nothing but let a whale say something clever."
+  clue: "Look for the image `docker/whalesay`."
+  when: "tried(/whalesay/i)"
+  try: ["docker pull docker/whalesay"]
+  link: ["whalesay on Docker Hub", "https://hub.docker.com/r/docker/whalesay/"]
+- id: worksonmymachine
+  title: "Officially certified"
+  story: "There is a certificate for programmers called Works on My Machine. In 2007, the blogger Jeff Atwood spread it, with a golden badge. The rules: compile your code once, start it, do not test more. And a joke about Docker says: it works on your machine? Then we will ship your machine."
+  clue: "Say the famous excuse aloud in a file or on the screen: echo that it `works on my machine`."
+  when: "tried(/works on my machine/i)"
+  try: ["echo it works on my machine"]
+  link: ["The certification program", "https://blog.codinghorror.com/the-works-on-my-machine-certification-program/"]
+- id: heredoc
+  title: "A build inside a build"
+  story: "You can build an image without any Dockerfile on the disk. With a dash instead of the folder, docker reads the recipe from the keyboard: echo 'FROM alpine' | docker build -. It is the shortest useful Dockerfile there is, one line and two words."
+  clue: "Pipe a recipe with one line into `docker build -`."
+  when: "typed(/\\| *docker (image )?build .*-( |$)/)"
+  try: ["echo 'FROM alpine:3.20' | docker build -t tiny:1 -"]

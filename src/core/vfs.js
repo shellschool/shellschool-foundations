@@ -232,7 +232,7 @@ export function collate(a, b) {
 }
 export function modeStr(n) {
   const m = n.mode, c = (r, w, x, s, on) => (r ? 'r' : '-') + (w ? 'w' : '-') + (s ? (x ? on : on.toUpperCase()) : x ? 'x' : '-');
-  return ({ d: 'd', l: 'l', f: '-' })[n.t]
+  return (n.sock ? 's' : { d: 'd', l: 'l', f: '-' }[n.t])
     + c(m & 256, m & 128, m & 64, m & 0o4000, 's') + c(m & 32, m & 16, m & 8, m & 0o2000, 's') + c(m & 4, m & 2, m & 1, m & 0o1000, 't');
 }
 export const octal = (n) => (n.mode > 0o777 ? n.mode.toString(8).padStart(4, '0') : n.mode.toString(8).padStart(3, '0'));
