@@ -1,0 +1,52 @@
+schema_version: 1
+id: 14-powershell-for-ad
+title: Reports and bulk changes with PowerShell
+summary: The console is good for one person. For fifty you need PowerShell. Ask precise questions, write reports, change many accounts safely, and bring back somebody who was deleted by mistake.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [active directory, powershell, ldap filter, csv, recycle bin]
+objectives: [Write filters for the directory, Export reports, Change many objects safely, Restore a deleted object]
+standards: {nist: [SP 800-53 AC-2, SP 800-53 CP-10], mitre_attack: [T1087.002]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [ad]
+  user: martin.adm
+  world: {host: DC01}
+  term: psadmin
+  apps: [psadmin, aduc, files, editor, guide]
+  open: [aduc]
+  notify: {title: From Mary, body: "Nancy Doyle cannot sign in. It is as if she did not exist any more! And the management wants a list of all staff by eleven."}
+  policy: {exec: {LocalMachine: RemoteSigned}}
+  files:
+    - {path: /C/Scripts, dir: true}
+  ad:
+    bin: true
+    deleted: [nancy.doyle]
+    users:
+      megan.fisher: {phone: null}
+    computers:
+      NP-05: {os: Windows 10 Pro, osv: "10.0 (19045)", ip: 10.20.8.105, desc: "Northport, old scanner"}
+    groups:
+      GG-Northport: {desc: Everybody in the Northport office}
+checks:
+  - {id: on, title: "How many user accounts are enabled in the whole domain?", type: answer_submitted, prompt: Number, accept: ["24"], verify: "(Get-ADUser -Filter 'Enabled -eq $true').Count"}
+  - {id: dept, title: "Which department has the most people?", type: answer_submitted, prompt: Department, accept: [port], verify: "(Get-ADUser -Filter 'Department -like \"*\"' -Properties Department | Group-Object Department | Sort-Object Count -Descending | Select-Object -First 1).Name"}
+  - {id: old, title: "One computer still runs Windows 10. What is its name?", type: answer_submitted, prompt: Name, accept: [np-05], verify: "(Get-ADComputer -Filter 'OperatingSystem -like \"Windows 10*\"').Name"}
+  - {id: phone, title: "Somebody in the OU `Staff` has **no telephone number** in the directory. Who?", type: answer_submitted, prompt: Logon name, accept: [megan.fisher, megan fisher], verify: "(Get-ADUser -LDAPFilter '(!(telephoneNumber=*))' -SearchBase 'OU=Staff,OU=Harbourline,DC=harbourline,DC=lab').SamAccountName"}
+  - {id: pw, title: "Whose password in the OU `Staff` is the oldest?", type: answer_submitted, prompt: Logon name, accept: [mary.oakley, mary oakley], verify: "(Get-ADUser -Filter * -SearchBase 'OU=Staff,OU=Harbourline,DC=harbourline,DC=lab' -Properties PasswordLastSet | Sort-Object PasswordLastSet | Select-Object -First 1).SamAccountName"}
+  - {id: csv, title: "Write a list of all staff with Name, Title and Department into `C:\\Scripts\\staff.csv`", type: simulated_state, condition: "wLike(C:\\Scripts\\staff.csv, /Name.*Title.*Department/i) && wLike(C:\\Scripts\\staff.csv, /Grace Miller.*Payroll Clerk.*Finance/)"}
+  - {id: whatif, title: "The port moves. All people of the department `Port` get the office `Pier 9`. Try the command with `-WhatIf` first", type: simulated_state, condition: "typed(/set-aduser.*-whatif/i)"}
+  - {id: move, title: "Now really: set the office of everybody in `Port` to `Pier 9`", type: simulated_state, condition: "adis(owen.price, Office, Pier 9) && adis(sam.baker, Office, Pier 9) && adis(ruth.palmer, Office, Pier 9) && adis(harry.cooper, Office, Pier 9) && adis(megan.fisher, Office, Pier 9) && adis(luke.bennett, Office, Pier 9) && !adis(chloe.ward, Office, Pier 9)"}
+  - {id: group, title: "Put everybody whose office is `Pier 9` into the group `GG-Northport`", type: simulated_state, condition: "admember(GG-Northport, owen.price) && admember(GG-Northport, ruth.palmer) && admember(GG-Northport, luke.bennett) && admember(GG-Northport, megan.fisher)"}
+  - {id: gone, title: "Now Nancy. Look into the recycle bin of the directory. In which OU was she? Write its name", type: answer_submitted, prompt: OU, accept: [operations, "/ou=operations/"], verify: "((Get-ADObject -Filter 'Name -like \"Nancy*\"' -IncludeDeletedObjects -Properties LastKnownParent).LastKnownParent -split ',|=')[1]"}
+  - {id: back, title: "Bring her back", type: simulated_state, condition: "aduser(nancy.doyle) && adin(nancy.doyle, Operations) && admember(GG-Operations, nancy.doyle)"}
+  - {id: script, title: "Write the script `C:\\Scripts\\report.ps1`. It writes the **number of disabled accounts** into `C:\\Scripts\\report.txt`. Then run it", type: simulated_state, condition: "wLike(C:\\Scripts\\report.ps1, /AD(User|Account)/i) && wLike(C:\\Scripts\\report.txt, /^\\s*3\\s*$/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which command is better, and why? `-Filter 'Department -eq \"Port\"'` or `-Filter * | Where-Object Department -eq Port`", options: ["The second one, it is easier to read", "They always do exactly the same", "The first one. The server searches, and only the hits travel over the network", "The first one, because Where-Object does not work with the accounts of a domain"], correct: 2, explanation: "Filter left. With 50,000 accounts, the second one loads all of them first. And here it finds nothing, because Department is not loaded without -Properties."}
+  - {id: q2, prompt: "What does `-WhatIf` do?", options: ["It says what would happen, and changes nothing", "It asks a question before each step", "It undoes the last command", "It runs the command on another server as a test"], correct: 0, explanation: "A free rehearsal. Make it a habit before every command that changes more than one object."}
+  - {id: q3, prompt: "A filter finds one person instead of twenty in the variable `$people`. What is often forgotten?", options: ["The console must be open", "The property must be asked for with -Properties", "A computer cannot be found with a filter", "The names must be sorted from A to Z before that"], correct: 1, explanation: "Attributes outside the ten standard ones are empty in the pipeline, unless you load them."}
+  - {id: q4, prompt: "What does the LDAP filter `(&(objectClass=user)(!(mail=*)))` find?", options: ["All users with a mail address", "All mails of all users", "Users whose mail address is a star", "Users without a mail address"], correct: 3, explanation: "& means and, ! means not, and =* means: has any value."}
+  - {id: q5, prompt: "The Active Directory Recycle Bin was switched on **after** the accident. What helps now?", options: ["Restore-ADObject brings everything back", "Only a backup of a domain controller", "A restart of the server", "Emptying the recycle bin on the desktop of the server"], correct: 1, explanation: "Without it, a deleted object loses most attributes and all groups at once. Switch it on today."}

@@ -1,0 +1,51 @@
+schema_version: 1
+id: 01-why-a-directory
+title: Why a company needs a directory
+summary: One laptop keeps its own list of accounts. A company needs one list for everybody. Look at both, and see what happens when somebody leaves.
+track: core
+difficulty: beginner
+estimated_minutes: 35
+tags: [active directory, directory, accounts, workgroup, domain]
+objectives: [Explain what a directory service is, Compare a workgroup with a domain, Find an object and read its attributes, Change an account once for the whole company]
+standards: {nist: [SP 800-53 AC-2], mitre_attack: [T1078]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [ad]
+  user: martin.adm
+  world: {host: DC01}
+  term: psadmin
+  apps: [aduc, psadmin, ws12, guide]
+  open: [aduc]
+  notify: {title: Good morning, body: "You are Martin Olson, IT manager at Harbourline. This desktop is DC01, the server with the directory. Remote Desktop shows WS-30, a laptop that does not belong to the domain yet."}
+  ad:
+    users:
+      jack.turner: {desc: "Last day was yesterday"}
+    ws:
+      host: WS-30
+      joined: false
+      ip: 10.20.4.130
+      user: mary
+      admin: true
+      users:
+        jack: {full: Jack Turner, pw: jack2024, last: 1d, set: 610d, desc: Shared laptop account}
+checks:
+  - {id: local, title: "Open **Remote Desktop**. How many accounts on WS-30 are switched on?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "[ws12] (Get-LocalUser | Where-Object Enabled).Count"}
+  - {id: group, title: "WS-30 is not in a domain. What does Windows show as its **domain or workgroup** instead?", type: answer_submitted, prompt: Name, accept: [workgroup], verify: "[ws12] (Get-CimInstance Win32_ComputerSystem).Domain"}
+  - {id: open, title: "Back on DC01: in **Active Directory Users and Computers**, open the folder `Finance` below Harbourline and Staff", type: simulated_state, condition: "adsel == Finance"}
+  - {id: count, title: "How many people work in `Finance`?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "(Get-ADUser -Filter 'Department -eq \"Finance\"').Count"}
+  - {id: title, title: "Open the properties of **Paige Riley**. What is her job title?", detail: "Double-click her name, then look at the tab Organization.", type: answer_submitted, prompt: Job title, accept: [finance manager], verify: "(Get-ADUser paige.riley -Properties Title).Title"}
+  - {id: office, title: "Now with PowerShell: in which office does `owen.price` work?", type: answer_submitted, prompt: Office, accept: [northport], verify: "(Get-ADUser owen.price -Properties Office).Office"}
+  - {id: pcs, title: "The directory knows computers, too. How many computer accounts are there?", type: answer_submitted, prompt: Number, accept: ["10", ten], verify: "(Get-ADComputer -Filter *).Count"}
+  - {id: class, title: "Every object has a class. What is the **ObjectClass** of `FILES01`?", type: answer_submitted, prompt: Class, accept: [computer], verify: "(Get-ADObject -Filter 'Name -eq \"FILES01\"').ObjectClass"}
+  - {id: phone, title: "Paige has a new telephone number, `+44 1632 960177`. Write it into the directory", type: simulated_state, condition: "adis(paige.riley, OfficePhone, +44 1632 960177)"}
+  - {id: leave, title: "Jack Turner has left the company. Disable his account in the directory", type: simulated_state, condition: "adoff(jack.turner)"}
+  - {id: still, title: "WS-30 also has a local account `jack`. Is it still enabled? Answer True or False", type: answer_submitted, prompt: True or False, accept: ["true", "yes"], verify: "[ws12] (Get-LocalUser jack).Enabled"}
+  - {id: hand, title: "The directory cannot help here. Disable the local account `jack` on WS-30 by hand", type: simulated_state, condition: "wsloff(jack)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is a directory service, in one sentence?", options: ["A program that copies files and folders between computers every night", "A central list of people, computers and groups that others can ask", "The list of folders on a disk", "A backup of all passwords on a USB stick"], correct: 1, explanation: "It stores objects with attributes, and it answers questions about them, for example: is this password right?"}
+  - {id: q2, prompt: "50 people use 60 computers in a workgroup. Somebody leaves. Where must you look?", options: ["On one server", "Only on her own computer, because the others never knew her", "On every computer that may have a local account of hers", "Nowhere, Windows notices it"], correct: 2, explanation: "In a workgroup every computer has its own list. Forgotten accounts are the usual result."}
+  - {id: q3, prompt: "What is an attribute?", options: ["One piece of information about an object, such as the job title", "A second password for administrators and for all service accounts", "A folder in the directory", "A computer without a user"], correct: 0, explanation: "The object Paige Riley has the attributes title, office, telephone number, and many more."}
+  - {id: q4, prompt: "What does the word **domain** mean in Active Directory?", options: ["Only the address of the company website", "All computers on one floor that share a printer and a network cable", "The cable between two buildings of the same company", "People and computers that share one directory and its rules"], correct: 3, explanation: "A domain has a name that looks like an internet name, but it is a group of accounts with common rules."}
+  - {id: q5, prompt: "Which disadvantage does one central directory have?", options: ["People must remember more passwords, one for each computer that they use", "Whoever controls it controls everything, so it must be protected very well", "Accounts can never be deleted again from the whole network", "It works only with 10 users"], correct: 1, explanation: "This is why attackers look for it, and why half of this module is about protecting it."}

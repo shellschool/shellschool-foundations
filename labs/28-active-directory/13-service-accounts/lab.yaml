@@ -1,0 +1,48 @@
+schema_version: 1
+id: 13-service-accounts
+title: Service accounts and gMSA
+summary: Programs need accounts, too, and theirs are the ones that nobody looks at. Find a backup account with too much power, and replace it with one whose password changes by itself.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [active directory, service accounts, gmsa, spn, least privilege]
+objectives: [Find out which account a service uses, Judge the risks of service accounts, Create and install a group managed service account, Move a service to it]
+standards: {nist: [SP 800-53 IA-5, SP 800-53 AC-6], mitre_attack: [T1078.002, T1558.003], cwe: [CWE-250]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [ad]
+  user: martin.adm
+  world: {host: FILES01}
+  term: psadmin
+  apps: [psadmin, services, aduc, guide]
+  open: [aduc]
+  notify: {title: From the auditor, body: "The account svc-backup is a member of Domain Admins, and its password is older than five months. Please explain, or better: change it."}
+  services:
+    - {name: HarbourBackup, disp: Harbour Backup Agent, status: Running, start: Automatic, path: 'C:\Program Files\HarbourBackup\agent.exe', acct: 'HARBOURLINE\svc-backup', desc: Copies the shares every night}
+    - {name: ShipSyncSrv, disp: ShipSync Server, status: Running, start: Automatic, path: 'C:\Program Files\Harbourline\ShipSync\server.exe', acct: 'HARBOURLINE\jason.cole', desc: Exchanges manifests with the ships}
+  files:
+    - {path: /C/Program Files/HarbourBackup/agent.exe, exe: 11, pub: Harbourline IT}
+    - {path: /C/Program Files/Harbourline/ShipSync/server.exe, exe: 12, pub: Harbourline IT}
+  ad:
+    groups: {Domain Admins: {members: [svc-backup]}}
+checks:
+  - {id: who, title: "Under which account does the service `HarbourBackup` run on FILES01?", type: answer_submitted, prompt: Account, accept: [svc-backup, 'harbourline\svc-backup'], verify: "(Get-CimInstance Win32_Service | Where-Object Name -eq HarbourBackup).StartName"}
+  - {id: person, title: "One service runs under the account of a **person**. Whose?", type: answer_submitted, prompt: Logon name, accept: [jason.cole, 'harbourline\jason.cole', jason cole], verify: "(Get-CimInstance Win32_Service | Where-Object { $_.StartName -like 'HARBOURLINE\\*.*' }).StartName"}
+  - {id: local, title: "And which built-in account does the `Spooler` use?", type: answer_submitted, prompt: Account, accept: [localsystem, local system, system], verify: "(Get-CimInstance Win32_Service | Where-Object Name -eq Spooler).StartName"}
+  - {id: drop, title: "A backup does not need the whole domain. Take `svc-backup` out of `Domain Admins`", type: simulated_state, condition: "noadmember(Domain Admins, svc-backup)"}
+  - {id: spns, title: "Besides `krbtgt`: how many **user accounts** have a service principal name?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "@(Get-ADUser -Filter 'ServicePrincipalName -like \"*\" -and SamAccountName -ne \"krbtgt\"').Count"}
+  - {id: old, title: "Which of these two has the **older** password?", type: answer_submitted, prompt: Account, accept: [svc-sql], verify: "(Get-ADUser -Filter 'ServicePrincipalName -like \"*\" -and SamAccountName -ne \"krbtgt\"' -Properties PasswordLastSet | Sort-Object PasswordLastSet | Select-Object -First 1).SamAccountName"}
+  - {id: kds, title: "Prepare the domain for managed accounts: create the KDS root key, so that it counts at once", type: simulated_state, condition: "adkds()"}
+  - {id: gmsa, title: "Create the managed account `gmsa-backup`. Only the computer `FILES01` may use it", type: simulated_state, condition: "gmsa(gmsa-backup, FILES01$)"}
+  - {id: test, title: "Ask FILES01 whether it may use the account. What does `Test-ADServiceAccount` answer?", type: answer_submitted, prompt: True or False, accept: ["true"], verify: ["Add-KdsRootKey -EffectiveTime ((Get-Date).AddHours(-10))", "New-ADServiceAccount gmsa-backup -DNSHostName gmsa-backup.harbourline.lab -PrincipalsAllowedToRetrieveManagedPassword FILES01$", "Test-ADServiceAccount gmsa-backup"]}
+  - {id: install, title: "Install the account on FILES01", type: simulated_state, condition: "msain(gmsa-backup)"}
+  - {id: move, title: "Let `HarbourBackup` use `HARBOURLINE\\gmsa-backup$`, and restart the service", type: simulated_state, condition: "svcruns(HarbourBackup, HARBOURLINE\\gmsa-backup$)"}
+  - {id: off, title: "The old account is not needed any more. Disable `svc-backup`", type: simulated_state, condition: "adoff(svc-backup)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is special about a group managed service account?", options: ["It has no password at all", "The domain chooses a very long password and changes it by itself", "It works only on domain controllers", "Its password is the same as that of the administrator, so there is one less"], correct: 1, explanation: "240 bytes of random data, new every 30 days. Nobody has to know it, so nobody can lose it."}
+  - {id: q2, prompt: "Why do attackers love accounts with an SPN and a password made by a person?", options: ["Any user can get a ticket for them and guess the password offline", "They are always administrators on every server of the company, by default", "They can sign in without any password at night", "They never appear in the log"], correct: 0, explanation: "The ticket is encrypted with a key from the password. Guessing happens at home, without a single failed sign-in. A long random password makes it hopeless."}
+  - {id: q3, prompt: "The manual of a program says: the service needs Domain Admin. What do you do?", options: ["Follow the manual", "Use the account of the manager instead", "Ask for the exact rights that are needed, and give only those", "Install the program directly on the domain controller"], correct: 2, explanation: "It is nearly never true. Often a local group on one server is enough."}
+  - {id: q4, prompt: "What happens when Jason leaves and his account is disabled?", options: ["Nothing happens to services", "ShipSync does not start any more, because it runs under his name", "ShipSync looks for a new account by itself", "All services on the server stop for ever, until he signs in once more"], correct: 1, explanation: "It works until the next restart, and then fails at the worst moment. Services get accounts of their own."}
+  - {id: q5, prompt: "Which right should an ordinary service account **not** have?", options: ["Log on as a service", "Read the files that it copies", "A long password", "Sign in at a screen or by Remote Desktop"], correct: 3, explanation: "Forbid it with a policy: Deny log on locally, and Deny log on through Remote Desktop Services. Then a stolen password is worth much less."}

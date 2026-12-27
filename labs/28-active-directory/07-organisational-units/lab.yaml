@@ -1,0 +1,49 @@
+schema_version: 1
+id: 07-organisational-units
+title: Organisational units and delegation
+summary: Put the directory in order, protect it from careless hands, and let the help desk reset passwords without making them administrators of everything.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [active directory, organizational unit, delegation, permissions, adminsdholder]
+objectives: [Plan and build OUs, Tell an OU from a container and from a group, Delegate one task to one group, Find delegated rights that are too wide]
+standards: {nist: [SP 800-53 AC-6], mitre_attack: [T1098, T1222.001]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [ad]
+  user: martin.adm
+  world: {host: DC01}
+  term: psadmin
+  apps: [aduc, psadmin, ws12, guide]
+  open: [aduc]
+  notify: {title: From Jason, body: "Hi Martin, I still need you for every forgotten password. Can I do this myself? I am signed in on WS-12 with my administration account jason.adm."}
+  ad:
+    ous: [{path: Harbourline/Old Projects, desc: Finished in 2024}]
+    users:
+      diana.frost: {name: Diana Frost, ou: Harbourline/Staff/Finance, dept: Legal, title: Company Lawyer, office: HQ}
+    computers:
+      WS-22: {ou: Computers, desc: "New laptop, joined last week"}
+    acl: [{at: Harbourline/Workstations, who: chloe.ward, right: full}]
+    ws: {user: jason.adm, rsat: true}
+checks:
+  - {id: count, title: "How many OUs are directly below `Staff`?", type: answer_submitted, prompt: Number, accept: ["5", five], verify: "(Get-ADOrganizationalUnit -Filter * -SearchBase 'OU=Staff,OU=Harbourline,DC=harbourline,DC=lab' -SearchScope OneLevel).Count"}
+  - {id: legal, title: "The company has a lawyer now. Create the OU `Legal` below `Staff`", type: simulated_state, condition: "adou(Harbourline/Staff/Legal)"}
+  - {id: diana, title: "Move `Diana Frost` into it", type: simulated_state, condition: "adin(diana.frost, Harbourline/Staff/Legal)"}
+  - {id: stray, title: "One computer still lies in the container `Computers`, where no policy reaches it. What is its name?", type: answer_submitted, prompt: Name, accept: [ws-22], verify: "(Get-ADComputer -Filter * -SearchBase 'CN=Computers,DC=harbourline,DC=lab').Name"}
+  - {id: home, title: "Move this computer into the OU `Workstations`", type: simulated_state, condition: "adin(WS-22, Workstations)"}
+  - {id: try, title: "Try to delete the empty OU `Old Projects` with PowerShell. What does the error message say?", type: answer_submitted, prompt: Error message, accept: [access is denied, access denied, "/access is denied/"]}
+  - {id: del, title: "Take the protection away, then delete `Old Projects`", type: simulated_state, condition: "noadou(Harbourline/Old Projects)"}
+  - {id: deleg, title: "Let the group `GG-HelpDesk` **reset passwords** of everybody below `Staff`", detail: "Use the Delegation of Control Wizard.", type: simulated_state, condition: "adacl(Staff, GG-HelpDesk, reset)"}
+  - {id: jason, title: "On WS-12, as Jason: reset the password of `lily.bright`", type: simulated_state, condition: "pwnew(lily.bright)"}
+  - {id: limit, title: "Still as Jason: try the same with `martin.adm`. What does the error message say?", type: answer_submitted, prompt: Error message, accept: [access is denied, access denied, "/access is denied/", insufficient access rights, "/^insufficient access/"], verify: "[ws12] try { Set-ADAccountPassword martin.adm -Reset -NewPassword (ConvertTo-SecureString Quay-Lantern-42 -AsPlainText -Force) -ErrorAction Stop } catch { $_.Exception.Message }"}
+  - {id: flag, title: "On DC01: accounts with power are marked. What is the value of `adminCount` of `martin.adm`?", type: answer_submitted, prompt: Value, accept: ["1", one], verify: "(Get-ADUser martin.adm -Properties adminCount).adminCount"}
+  - {id: wide, title: "Somebody has **Full control** over the OU `Workstations` who should not. Who is it?", type: answer_submitted, prompt: Logon name, accept: [chloe.ward, chloe ward, 'harbourline\chloe.ward'], verify: "((Get-Acl 'AD:\\OU=Workstations,OU=Harbourline,DC=harbourline,DC=lab').Access | Where-Object { $_.ActiveDirectoryRights -eq 'GenericAll' -and $_.IdentityReference -notmatch 'SYSTEM|Domain Admins' }).IdentityReference"}
+  - {id: close, title: "Remove this entry", type: simulated_state, condition: "noadacl(Workstations, chloe.ward)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the difference between an OU and a group?", options: ["An OU is for computers, a group is for people", "There is none. Both are lists of users, and both can be written into the permissions of a folder", "An object lies in one OU and can be in many groups. Only groups give access to files", "A group can have policies, an OU cannot"], correct: 2, explanation: "OUs are for order, delegation and Group Policy. In a permission of a folder you can never write an OU."}
+  - {id: q2, prompt: "Which idea is best for planning OUs?", options: ["By what you want to delegate and which policies you need", "By the first letter of the names", "One OU for each person and one more for each of the computers", "As in the organisation chart, down to the smallest team"], correct: 0, explanation: "A tree that copies the organisation chart must be rebuilt after every reorganisation, and helps nobody."}
+  - {id: q3, prompt: "Jason may reset passwords below Staff. Why not that of a Domain Admin who also lies there?", options: ["Domain Admins have no password, they sign in with the key of the server room", "Protected accounts get their permissions from AdminSDHolder, not from the OU", "Jason would have to restart the domain controller first and sign in again", "He can, but he must ask twice"], correct: 1, explanation: "Once an hour the permissions of members of powerful groups are set back to a strict template, and inheritance is off."}
+  - {id: q4, prompt: "What does **Protect object from accidental deletion** do?", options: ["It makes a backup every night", "It hides the object from everybody except administrators", "It locks all accounts inside the OU", "Deleting and moving are refused until somebody removes the tick"], correct: 3, explanation: "It is an entry in the permissions that denies deletion to everybody. New OUs have it, users do not."}
+  - {id: q5, prompt: "Who controls the OU of the workstations completely can...", options: ["only change the descriptions", "read the mails of all users of the company, but only while they are signed in there", "take over these computers, for example with a policy or a changed computer account", "do nothing, because OUs are only folders"], correct: 2, explanation: "Attackers search for such entries. They are quieter than a membership in a powerful group."}

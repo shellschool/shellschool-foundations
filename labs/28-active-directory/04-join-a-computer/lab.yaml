@@ -1,0 +1,43 @@
+schema_version: 1
+id: 04-join-a-computer
+title: Bring a computer into the domain
+summary: The laptop WS-30 stands alone. Give it the right DNS server, join it to the domain, sign in with a domain account, and repair it when the domain does not believe it any more.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [active directory, domain join, dns, secure channel, computer account]
+objectives: [Prepare a computer for a domain join, Join and check it, Explain the computer account and the secure channel, Repair a broken trust relationship]
+standards: {nist: [SP 800-53 IA-3], mitre_attack: [T1136.002]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [ad]
+  user: martin.adm
+  world: {host: DC01}
+  term: psadmin
+  apps: [ws12, psadmin, aduc, guide]
+  open: [ws12]
+  notify: {title: A new laptop, body: "WS-30 is on your desk. You are signed in there as the local administrator mary. Your account for the domain is martin.adm, with the password Bollard-Compass-61!"}
+  ad:
+    ws: {host: WS-30, joined: false, ip: 10.20.4.130, user: mary, admin: true, dns: 192.0.2.53}
+checks:
+  - {id: olddns, title: "On WS-30, `harbourline.lab` cannot be found. Which DNS server does the laptop use?", type: answer_submitted, prompt: Address, accept: [192.0.2.53], verify: "[ws12] (Get-DnsClientServerAddress | Where-Object InterfaceAlias -eq Ethernet).ServerAddresses"}
+  - {id: dns, title: "Set the DNS server of WS-30 to DC01, `10.20.4.5`", type: simulated_state, condition: "wsdns(10.20.4.5)"}
+  - {id: find, title: "Check it: which domain controller does WS-30 find now?", type: answer_submitted, prompt: Name, accept: [dc01, dc01.harbourline.lab, '\\dc01', '\\dc01.harbourline.lab'], verify: ["[ws12] Set-DnsClientServerAddress -InterfaceAlias Ethernet -ServerAddresses 10.20.4.5", "[ws12] ((nltest /dsgetdc:harbourline.lab)[0] -split 'DC: ')[1]"]}
+  - {id: stage, title: "On DC01: create the computer account `WS-30` in the OU `Workstations`, before the laptop joins", type: simulated_state, condition: "adcomp(WS-30) && adin(WS-30, Workstations)"}
+  - {id: join, title: "Join WS-30 to the domain `harbourline.lab`", detail: "Name martin.adm, password Bollard-Compass-61!", type: simulated_state, condition: "joined"}
+  - {id: restart, title: "Restart WS-30", type: simulated_state, condition: "wsjoined()"}
+  - {id: signin, title: "Sign in on WS-30 as `mary.oakley`, password `Tide-Table-2026!`", type: simulated_state, condition: "wsuser(mary.oakley)"}
+  - {id: admins, title: "Which group of the domain is now a member of the local group `Administrators` on WS-30?", type: answer_submitted, prompt: Group, accept: [domain admins, 'harbourline\domain admins']}
+  - {id: quota, title: "On DC01: how many computers may an ordinary user join? Look at `ms-DS-MachineAccountQuota` of the domain", type: answer_submitted, prompt: Number, accept: ["10", ten], verify: "(Get-ADObject 'DC=harbourline,DC=lab' -Properties ms-DS-MachineAccountQuota).'ms-DS-MachineAccountQuota'"}
+  - {id: noquota, title: "Nobody except the IT team should do that. Set the number to 0", type: simulated_state, condition: "maq(0)"}
+  - {id: reset, title: "See what a careless click does: in **Users and Computers**, use **Reset Account** on WS-30", type: simulated_state, condition: "wsbroken()"}
+  - {id: test, title: "Sign in on WS-30 as the local administrator `WS-30\\mary`, password `shellschool`. What does `Test-ComputerSecureChannel` answer?", type: answer_submitted, prompt: True or False, accept: ["false"]}
+  - {id: repair, title: "Repair the secure channel, without joining again", type: simulated_state, condition: "channel == repaired && wschannel()"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A domain join fails with: the domain could not be contacted. What do you check first?", options: ["The size of the hard disk, and whether all of its updates are installed", "Whether the computer uses a DNS server that knows the domain", "The screen saver", "Whether the user has at least 14 characters in the password"], correct: 1, explanation: "The computer finds the domain controllers through DNS. The router at home or a public server does not know them."}
+  - {id: q2, prompt: "What is a computer account for?", options: ["The computer proves who it is, with its own password", "It stores the files and the settings of the user who works there", "It counts the hours of work", "It is needed only for printers"], correct: 0, explanation: "The computer signs in at the domain, too, before any person does. By default it changes its password every 30 days."}
+  - {id: q3, prompt: "After the join, who is an administrator on the laptop?", options: ["Everybody in the domain", "Only the first person who signs in there", "Nobody any more, until the next restart", "The local administrators and the Domain Admins"], correct: 3, explanation: "Domain Admins is added to the local group Administrators, and Domain Users to Users."}
+  - {id: q4, prompt: "What is the cause of: the trust relationship between this workstation and the primary domain failed?", options: ["The user has typed a wrong password too often", "The network cable is broken", "The password of the computer is not the same on both sides", "The laptop has a virus"], correct: 2, explanation: "Typical reasons are an old snapshot or image that was restored, or an account that was reset or made again."}
+  - {id: q5, prompt: "Why do you create the computer account in advance?", options: ["The join is not possible otherwise", "It lands in the right OU at once and gets the right policies", "The laptop gets faster and uses less memory", "The user needs no password then, only the name of the computer"], correct: 1, explanation: "Without it, the account lands in the container Computers, where no Group Policy of an OU reaches it."}

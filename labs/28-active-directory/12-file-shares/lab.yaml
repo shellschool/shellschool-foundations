@@ -1,0 +1,49 @@
+schema_version: 1
+id: 12-file-shares
+title: File shares and permissions
+summary: Two locks hang on every shared folder, and the stricter one wins. Find out why Jack cannot save his report, build a clean share for the lawyer, and close one that is open to everybody.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [active directory, smb, share permissions, ntfs, effective access]
+objectives: [Read share and NTFS permissions, Work out the effective access over the network, Build a share with groups, Find shares that are too open]
+standards: {nist: [SP 800-53 AC-3, SP 800-53 AC-6], mitre_attack: [T1135, T1039]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [ad]
+  user: martin.adm
+  world: {host: FILES01}
+  term: psadmin
+  apps: [sharesapp, psadmin, aduc, ws12, guide]
+  open: [sharesapp]
+  notify: {title: From Jack, body: "I can open the folder Reports, but I cannot save anything in it. The error says access denied. I am in Finance, so I should be allowed!"}
+  ad:
+    users:
+      diana.frost: {name: Diana Frost, ou: Harbourline/Staff/Operations, dept: Legal, title: Company Lawyer, office: HQ}
+    groups:
+      DL-Finance-Read: {members: [jason.cole]}
+    shares:
+      - {name: Reports, desc: Monthly reports, share: [[Everyone, Read]], ntfs: [[GG-Finance, M], [Domain Users, RX]], files: {october.txt: "Report October 2026\nAll ships in time.\n"}}
+      - {name: Transfer, desc: "Exchange, please delete old files", share: [[Everyone, Full]], ntfs: [[Everyone, F]], files: {passports-crew.pdf: "%PDF scan of 14 passports", new-laptop-passwords.txt: "This file was left here in 2024.\n"}}
+    ws: {user: jack.turner}
+checks:
+  - {id: path, title: "You are on FILES01. Which local folder is behind the share `Finance`?", type: answer_submitted, prompt: Path, accept: ['D:\Shares\Finance'], verify: "(Get-SmbShare Finance).Path"}
+  - {id: sperm, title: "Which **share permission** does `Authenticated Users` have on `Finance`?", type: answer_submitted, prompt: Permission, accept: [change], verify: "(Get-SmbShareAccess Finance | Where-Object AccountName -like '*Authenticated Users').AccessRight"}
+  - {id: ntfs, title: "Which group may only **read** the folder, according to its NTFS permissions?", type: answer_submitted, prompt: Group, accept: [dl-finance-read, 'harbourline\dl-finance-read'], verify: "((icacls D:\\Shares\\Finance | Select-String '\\(RX\\)' | Select-Object -First 1) -split '\\\\|:')[1]"}
+  - {id: eff, title: "`jason.cole` is in this group. What can he do in `Finance` over the network: nothing, read, or change?", type: answer_submitted, prompt: One word, accept: [read, only read, can only read]}
+  - {id: which, title: "Now to Jack. Compare both permissions of the share `Reports`. Which of the two stops him: **share** or **NTFS**?", type: answer_submitted, prompt: Share or NTFS, accept: [share, share permission, share permissions, the share permission]}
+  - {id: fix, title: "Repair it, so that Jack can change files in `Reports` over the network", type: simulated_state, condition: "wscan(jack.turner, Reports, change)"}
+  - {id: write, title: "On WS-12, as Jack: write any text into `\\\\files01\\Reports\\november.txt`", type: simulated_state, condition: "wexists(D:\\Shares\\Reports\\november.txt)"}
+  - {id: group, title: "The lawyer needs a folder of her own. Create the **domain local** group `DL-Legal-Modify` in the OU `Groups`, with `diana.frost` as a member", type: simulated_state, condition: "adgroup(DL-Legal-Modify, DomainLocal) && adin(DL-Legal-Modify, Groups) && addeep(DL-Legal-Modify, diana.frost)"}
+  - {id: legal, title: "Create the folder `D:\\Shares\\Legal`. Only administrators, SYSTEM and this group may enter it, and the group may change files", type: simulated_state, condition: "can(D:\\Shares\\Legal, HARBOURLINE\\DL-Legal-Modify, M) && noace(D:\\Shares\\Legal, users) && noace(D:\\Shares\\Legal, everyone) && ace(D:\\Shares\\Legal, admins)"}
+  - {id: share, title: "Share it as `Legal`. Diana can change files there, Tyler Reed cannot even look inside", type: simulated_state, condition: "wscan(diana.frost, Legal, change) && wscan(tyler.reed, Legal, none)"}
+  - {id: open, title: "One share lets **everybody** change everything, and private data lies in it. Which one?", type: answer_submitted, prompt: Share, accept: [transfer], verify: "(Get-SmbShare | ForEach-Object { Get-SmbShareAccess $_.Name } | Where-Object { $_.AccountName -eq 'Everyone' -and $_.AccessRight -eq 'Full' }).Name"}
+  - {id: close, title: "Nobody answers for this share. Stop sharing it, but keep the files", type: simulated_state, condition: "noshare(Transfer) && wexists(D:\\Shares\\Transfer\\passports-crew.pdf)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Share permission: Read. NTFS permission: Modify. What can the user do over the network?", options: ["Change files, because Modify is the larger one", "Only read, the stricter of the two wins", "Nothing at all, because the two do not agree", "It depends on the time of day"], correct: 1, explanation: "Both locks must open. Within one list the rights of several groups are added, but between the two lists the smaller result counts."}
+  - {id: q2, prompt: "The same user sits directly at the server. Which permission counts there?", options: ["Only NTFS", "Only the share permission", "Both", "Neither of them"], correct: 0, explanation: "The share permission is a lock on the network door. Whoever works locally, or by Remote Desktop, does not pass it."}
+  - {id: q3, prompt: "What does an explicit **Deny** do?", options: ["It is weaker than Allow", "It counts only for administrators", "It beats the Allow entries of all other groups on this level", "It deletes the file after one warning, whoever opens it"], correct: 2, explanation: "Use it rarely. If somebody should not have a right, do not give it."}
+  - {id: q4, prompt: "A share is called `Payroll$`. What does the dollar sign do?", options: ["It encrypts the files", "Only managers can open it", "It costs money for each access and for each single user", "It hides the share from the list, nothing more"], correct: 3, explanation: "Whoever knows or guesses the name can still try to open it. Hidden is not protected."}
+  - {id: q5, prompt: "Which entry in a permission is hardest to understand in three years?", options: ["DL-Finance-Read: Read", "Ben Foster: Modify", "SYSTEM: Full control", "GG-Port: Modify"], correct: 1, explanation: "Was it for a project? Is he still in that job? A group with a clear name answers the question by itself."}

@@ -1,0 +1,61 @@
+schema_version: 1
+id: 16-attackers-view
+title: How attackers look at a domain
+summary: With one ordinary account you can read almost everything in a directory. See what attackers search for there, which traces they leave in the log, and close each hole yourself.
+track: core
+difficulty: advanced
+estimated_minutes: 55
+tags: [active directory, detection, kerberoasting, password spraying, dcsync, event log]
+objectives: [Name the usual weak spots of a domain, Find them with ordinary read access, Recognise the traces in the Security log, Close each of them]
+standards: {nist: [SP 800-53 SI-4, SP 800-53 RA-5], mitre_attack: [T1087.002, T1110.003, T1558.003, T1558.004, T1003.006, T1552.006], cwe: [CWE-256, CWE-521]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [ad]
+  user: martin.adm
+  world: {host: DC01}
+  term: psadmin
+  apps: [psadmin, eventvwr, aduc, guide]
+  open: [aduc]
+  notify: {title: Your task today, body: "Look at our own domain as a stranger would. You have written permission from Mary Oakley, and only for harbourline.lab."}
+  files:
+    - path: /C/Windows/SYSVOL/sysvol/harbourline.lab/Policies/{8F3C1A52-77B0-4E19-A2C4-51D0E6B9F713}/Machine/Preferences/Groups/Groups.xml
+      age: 4100
+      content: "<?xml version=\"1.0\" encoding=\"utf-8\"?>\n<Groups>\n  <User name=\"helpdesk-local\" changed=\"2015-08-26 09:12:44\">\n    <Properties action=\"U\" userName=\"helpdesk-local\" cpassword=\"NOT-A-REAL-VALUE-ONLY-FOR-THIS-LAB\" neverExpires=\"1\"/>\n  </User>\n</Groups>\n"
+  ad:
+    gpos:
+      Local Help Desk 2015: {guid: 8f3c1a52-77b0-4e19-a2c4-51d0e6b9f713, made: 4100d, links: [Harbourline/Workstations]}
+    users:
+      port.terminal: {name: Port Terminal, ou: Harbourline/Staff/Port, dept: Port, title: Shared account, office: Northport, pw: Harbour2024x, pwset: 700d, never: true, last: 1d, desc: "Terminal at gate 2, pw: Harbour2024x"}
+      harry.cooper: {x: {nopre: true}}
+      svc-sql: {x: {rc4: true}}
+      svc-shipsync: {x: {rc4: true}}
+      svc-gantry: {name: svc-gantry, ou: Harbourline/Service Accounts, spns: [HTTP/gantry.harbourline.lab], pwset: 1500d, never: true, desc: Old web application, x: {rc4: true}}
+    acl: [{at: "", who: svc-shipsync, right: dcsync}]
+    log:
+      - {ev: guess, user: [chloe.ward, emma.clarke, jack.turner, grace.miller, tyler.reed, nancy.doyle, ben.foster, sam.baker, luke.bennett, owen.price, lily.bright, mary.oakley], ip: 10.20.4.77, at: 95m, step: 3}
+      - {ev: logon, user: sarah.hill, ip: 10.20.4.77, at: 94m}
+      - {ev: tgs, user: megan.fisher, ip: 10.20.4.77, service: [svc-sql, svc-shipsync, svc-gantry], etype: "0x17", at: 71m}
+      - {id: 4662, by: svc-shipsync, at: 52m, data: {ObjectServer: DS, ObjectType: domainDNS, ObjectName: "DC=harbourline,DC=lab", OperationType: Object Access, AccessList: Control Access, Properties: "{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2} DS-Replication-Get-Changes-All"}}
+checks:
+  - {id: desc, title: "Everybody can read the descriptions of all accounts. Which account has its password there?", type: answer_submitted, prompt: Logon name, accept: [port.terminal, port terminal], verify: "(Get-ADUser -Filter 'Description -like \"*pw*\"').SamAccountName"}
+  - {id: clean, title: "Clean up: remove the password from the description, and give this account a new one", type: simulated_state, condition: "!adLike(port.terminal, Description, /Harbour2024x|pw/i) && pwnew(port.terminal)"}
+  - {id: sysvol, title: "Everybody can read SYSVOL, too. An old policy file contains the word `cpassword`. For which user name?", type: answer_submitted, prompt: User name, accept: [helpdesk-local], verify: "((Get-ChildItem C:\\Windows\\SYSVOL\\sysvol\\harbourline.lab\\Policies -Recurse -Filter Groups.xml | Select-String cpassword) -split 'userName=\"')[1].Split('\"')[0]"}
+  - {id: gpp, title: "Delete the policy `Local Help Desk 2015`, and its file with it", type: simulated_state, condition: "nogpo(Local Help Desk 2015) && wgone(/C/Windows/SYSVOL/sysvol/harbourline.lab/Policies/{8F3C1A52-77B0-4E19-A2C4-51D0E6B9F713}/Machine/Preferences/Groups/Groups.xml)"}
+  - {id: spray, title: "Now the log. This morning, wrong passwords were tried for **many** accounts, one per account. From which address?", type: answer_submitted, prompt: Address, accept: [10.20.4.77, "::ffff:10.20.4.77"], verify: "((((Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4771} -MaxEvents 1).Message -split \"`n\" | Select-String 'Client Address') -split '\\s+')[-1]) -replace '::ffff:'"}
+  - {id: hit, title: "One guess was right. Which account got a ticket (4768) from the same address?", type: answer_submitted, prompt: Account, accept: [sarah.hill, sarah hill], verify: "((Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4768} | Where-Object Message -match '10\\.20\\.4\\.77').Message -split \"`n\" | Select-String 'Account Name') -replace '.*\\s'"}
+  - {id: react, title: "Give this person a new password", type: simulated_state, condition: "pwnew(sarah.hill)"}
+  - {id: roast, title: "Twenty minutes later, somebody asked for service tickets with the old encryption **RC4** (`0x17`). Which account was used?", type: answer_submitted, prompt: Account, accept: [megan.fisher, megan.fisher@harbourline.lab, megan fisher], verify: "(((Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4769} | Where-Object Message -match '0x17' | Select-Object -First 1).Message -split \"`n\" | Select-String 'Account Name') -replace '.*\\s').Split('@')[0]"}
+  - {id: weak, title: "One of the three services has not changed its password for about four years. Which account?", type: answer_submitted, prompt: Account, accept: [svc-gantry], verify: "(Get-ADUser -Filter 'ServicePrincipalName -like \"*\" -and SamAccountName -ne \"krbtgt\"' -Properties PasswordLastSet | Sort-Object PasswordLastSet | Select-Object -First 1).SamAccountName"}
+  - {id: gantry, title: "The program behind it was switched off long ago. Disable the account, and remove its service principal name", type: simulated_state, condition: "adoff(svc-gantry) && nospn(svc-gantry)"}
+  - {id: asrep, title: "For one person in `Staff`, the domain does not ask for pre-authentication. For whom?", type: answer_submitted, prompt: Logon name, accept: [harry.cooper, harry cooper], verify: "(Get-ADUser -Filter 'DoesNotRequirePreAuth -eq $true').SamAccountName"}
+  - {id: pre, title: "Switch pre-authentication on again for him", type: simulated_state, condition: "noadflag(harry.cooper, nopre)"}
+  - {id: dcsync, title: "Event **4662**: an account asked for all secrets of the domain, as only a domain controller should. Which one?", type: answer_submitted, prompt: Account, accept: [svc-shipsync], verify: "((Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4662} -MaxEvents 1).Message -split \"`n\" | Select-String 'Account Name') -replace '.*\\s'"}
+  - {id: right, title: "Take this right away from it. It stands in the permissions of the domain itself", type: simulated_state, condition: "noadacl(domain, svc-shipsync)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which rights does an attacker need to list all users, groups and computers of a domain?", options: ["Domain Admin", "Any valid account of the domain", "A key for the server room", "Local administrator on the domain controller or on a file server"], correct: 1, explanation: "Reading is allowed for Authenticated Users. So one caught password of any clerk is enough for a complete map."}
+  - {id: q2, prompt: "How does password **spraying** differ from ordinary guessing?", options: ["It tries one frequent password with many accounts, so that nobody is locked out", "It works only with wireless networks", "It uses only passwords of administrators", "It tries every possible password with one account until it is locked"], correct: 0, explanation: "The lockout counts per account. Look for many accounts and one address, not for many failures of one account."}
+  - {id: q3, prompt: "Why is Kerberoasting so quiet?", options: ["It deletes the log afterwards, together with all failed sign-ins of the last day", "It happens only at night", "The domain controller only sees ordinary ticket requests. The guessing happens elsewhere", "It needs no network and no account"], correct: 2, explanation: "There are no failed sign-ins. The signs are many different services in a short time, and the old encryption type 0x17."}
+  - {id: q4, prompt: "What is a **DCSync**?", options: ["The normal synchronisation of the clocks", "A cable between two domain controllers in the same rack", "A backup program of Microsoft that copies the directory to the cloud every night", "Somebody pretends to be a domain controller and lets the hashes be sent to him"], correct: 3, explanation: "It needs the right Replicating Directory Changes All. So check who has it at the top of the domain."}
+  - {id: q5, prompt: "What helps against nearly all attacks of this lab at once?", options: ["A darker wallpaper", "Long random passwords for services, MFA or strong passwords for people, and few powerful rights", "Renaming the domain", "Renaming all administrators once a month, and a new name for all domain controllers once every year"], correct: 1, explanation: "Most of them live from weak passwords, old settings and forgotten rights. All three can be found with a few lines of PowerShell."}

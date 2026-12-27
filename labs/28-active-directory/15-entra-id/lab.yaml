@@ -1,0 +1,63 @@
+schema_version: 1
+id: 15-entra-id
+title: Entra ID and the hybrid company
+summary: The same people, a second directory, this time in the cloud. See how accounts get there, give them the right names, and put two rules in front of the door.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [entra id, hybrid identity, sync, conditional access, mfa]
+objectives: [Compare Active Directory with Entra ID, Follow an account through the sync, Read sign-in logs, Write two basic Conditional Access policies]
+standards: {nist: [SP 800-63B, SP 800-207], mitre_attack: [T1078.004, T1556.009]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [ad]
+  user: martin.adm
+  world: {host: DC01}
+  term: psadmin
+  apps: [entra, domtrust, aduc, psadmin, ws12, guide]
+  open: [entra]
+  notify: {title: From Paige, body: "The new office portal shows a strange address for me, something with onmicrosoft. And why did I get a mail about a sign-in at night?"}
+  ad:
+    ws: {user: lily.bright}
+    entra:
+      ca:
+        - {name: MFA for the office portal, state: "On", apps: Office portal, not: [emergency1@harbourline.onmicrosoft.example]}
+      users:
+        - {name: Emergency Access 1, upn: emergency1@harbourline.onmicrosoft.example, roles: [Global Administrator], mfa: [Security key]}
+        - {name: Solway Guest, upn: "ferry.desk_solway-ferries.example#EXT#@harbourline.onmicrosoft.example"}
+      set:
+        jason.cole: {roles: [Global Administrator]}
+        paige.riley: {mfa: [Authenticator app]}
+        lily.bright: {mfa: [Authenticator app]}
+        mary.oakley: {mfa: [Authenticator app]}
+      signins:
+        - {ago: 12m, user: lily.bright@harbourline.onmicrosoft.example}
+        - {ago: 41m, user: mary.oakley@harbourline.onmicrosoft.example}
+        - {ago: 58m, user: paige.riley@harbourline.onmicrosoft.example}
+        - {ago: 3h, user: owen.price@harbourline.onmicrosoft.example, app: Shift Planner, auth: Single-factor authentication}
+        - {ago: 7h, user: paige.riley@harbourline.onmicrosoft.example, app: Shift Planner, ip: 198.51.100.77, place: Unknown, auth: Single-factor authentication}
+        - {ago: 7.5h, user: paige.riley@harbourline.onmicrosoft.example, app: Exchange Online, client: Authenticated SMTP, ip: 198.51.100.77, place: Unknown, status: Failure, auth: Single-factor authentication}
+        - {ago: 8h, user: paige.riley@harbourline.onmicrosoft.example, app: Office portal, client: Browser, ip: 198.51.100.77, place: Unknown, status: Failure}
+        - {ago: 21h, user: jason.cole@harbourline.onmicrosoft.example, app: Entra admin center}
+        - {ago: 1d, user: sarah.hill@harbourline.onmicrosoft.example}
+checks:
+  - {id: join, title: "Look at **Devices**. What is the join type of `WS-12`?", type: answer_submitted, prompt: Join type, accept: [microsoft entra hybrid joined, hybrid joined, entra hybrid joined, hybrid]}
+  - {id: cloud, title: "How many users exist **only** in the cloud and do not come from the domain?", type: answer_submitted, prompt: Number, accept: ["2", two]}
+  - {id: name, title: "What is Lily's user principal name in the cloud at the moment?", type: answer_submitted, prompt: Address, accept: [lily.bright@harbourline.onmicrosoft.example]}
+  - {id: suffix, title: "The company owns the domain `harbourline.example`. Add it as a **UPN suffix** in Active Directory", type: simulated_state, condition: "adsuffix(harbourline.example)"}
+  - {id: upn, title: "Change Lily's UPN in Active Directory to `lily.bright@harbourline.example`", type: simulated_state, condition: "adis(lily.bright, UserPrincipalName, lily.bright@harbourline.example)"}
+  - {id: every, title: "How often does the sync run by itself? Ask `Get-ADSyncScheduler`", type: answer_submitted, prompt: Minutes, accept: ["30", 30 minutes, "00:30:00", half an hour], verify: "(Get-ADSyncScheduler).CurrentlyEffectiveSyncCycleInterval.TotalMinutes"}
+  - {id: sync, title: "Do not wait: start a **delta** sync now. Lily must have her new name in the cloud", type: simulated_state, condition: "clouduser(lily.bright@harbourline.example)"}
+  - {id: leave, title: "Tyler Reed leaves today. Disable him in the right place, so that he is disabled in the domain **and** in the cloud", type: simulated_state, condition: "adoff(tyler.reed) && cloudoff(tyler.reed)"}
+  - {id: night, title: "Read the sign-in logs. Somebody got in as Paige from an unknown place, with one factor only. Into which **application**?", type: answer_submitted, prompt: Application, accept: [shift planner]}
+  - {id: legacy, title: "He also tried an old mail protocol. Close this way for good: a Conditional Access policy that **blocks legacy authentication** for all users, switched on", type: simulated_state, condition: "capol(legacy, On)"}
+  - {id: mfa, title: "A second policy: **require multifactor authentication** for all users and **all resources**, but exclude `emergency1`. Switch it on", type: simulated_state, condition: "capol(mfa, On) && caexcl(mfa, emergency1@harbourline.onmicrosoft.example)"}
+  - {id: role, title: "Jason's everyday account comes from the domain, and it is **Global Administrator** in the cloud. Take this role away from him", type: simulated_state, condition: "nocloudrole(jason.cole, Global Administrator)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Is Entra ID the same as Active Directory on a server of Microsoft?", options: ["Yes, only the name is new. OUs, policies and Kerberos work there as you know them from the domain", "No, it has no OUs, no Group Policy and no Kerberos for clients, and works with web protocols", "Yes, but without passwords", "No, it can only manage telephones and tablets of the staff"], correct: 1, explanation: "It speaks OAuth, OpenID Connect and SAML. Settings for devices come from another service, for example Intune."}
+  - {id: q2, prompt: "A synchronised user has a wrong department in the cloud. Where do you correct it?", options: ["In the cloud, it is faster", "In both places, one after the other", "In Active Directory, and the next sync carries it over", "In the browser of the user"], correct: 2, explanation: "For synced users, the domain is the source. The portal does not even let you change most fields."}
+  - {id: q3, prompt: "What does password hash sync send to the cloud?", options: ["A hash of the hash of the password", "The password in plain text", "Nothing, only the names", "The last ten passwords and the birthday of each user"], correct: 0, explanation: "The hash of the domain is hashed again with salt and many rounds. It cannot be used to sign in at the domain."}
+  - {id: q4, prompt: "Why does every company need an emergency account that is excluded from the policies?", options: ["For the holidays of the administrators", "To test new programs and new rules for some weeks before all the others get them", "Because Microsoft asks for its name on the invoice", "If a policy or the MFA service locks everybody out, somebody must still get in"], correct: 3, explanation: "Two of them, only in the cloud, with a security key in the safe, and an alarm at every use."}
+  - {id: q5, prompt: "Why must the server with Entra Connect be protected like a domain controller?", options: ["It is very expensive", "It may read the password hashes of the whole domain", "It is always connected to the television in the hall", "It stores all mails of the last ten years"], correct: 1, explanation: "Its account has the right to replicate the directory. Whoever controls this server can get all hashes."}

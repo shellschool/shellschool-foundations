@@ -1,0 +1,45 @@
+schema_version: 1
+id: 02-domain-controllers
+title: Domain controllers and replication
+summary: The directory lives on servers called domain controllers. See what is inside one, which roles it has, how two of them stay equal, and find out what is wrong with DC01.
+track: core
+difficulty: beginner
+estimated_minutes: 40
+tags: [active directory, domain controller, fsmo, sysvol, replication]
+objectives: [Name the parts and services of a domain controller, Find the domain controller that a computer uses, Explain the five operations master roles, Check health and replication]
+standards: {nist: [SP 800-53 CP-10], mitre_attack: [T1018, T1003.003]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [ad]
+  user: martin.adm
+  world: {host: DC01}
+  term: psadmin
+  apps: [psadmin, services, dssite, ws12, guide]
+  open: [dssite]
+  notify: {title: From Jason, body: "Morning Martin. Something on DC01 is not healthy, the monitoring sent a mail at night. Can you have a look?"}
+  ad:
+    stopped: [DFSR]
+    repl: {last: 7h}
+    ws: {user: lily.bright}
+checks:
+  - {id: dcs, title: "How many domain controllers does `harbourline.lab` have?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "@(Get-ADDomainController -Filter *).Count"}
+  - {id: ip, title: "What is the IPv4 address of `DC02`?", type: answer_submitted, prompt: Address, accept: [10.20.8.5], verify: "(Get-ADDomainController DC02).IPv4Address"}
+  - {id: kdc, title: "One service on DC01 gives out Kerberos tickets. What is its short **Name**?", type: answer_submitted, prompt: Service name, accept: [kdc], verify: "(Get-Service | Where-Object DisplayName -like '*Key Distribution*').Name"}
+  - {id: db, title: "Look into `C:\\Windows\\NTDS`. Which file is the database of the directory?", type: answer_submitted, prompt: File name, accept: [ntds.dit], verify: "(Get-ChildItem C:\\Windows\\NTDS\\*.dit).Name"}
+  - {id: share, title: "Two shares exist only on domain controllers. Which one holds the files of the Group Policies?", type: answer_submitted, prompt: Share name, accept: [sysvol]}
+  - {id: which, title: "On **WS-12**: which domain controller does this laptop use?", type: answer_submitted, prompt: Name, accept: [dc01, dc01.harbourline.lab, '\\dc01', '\\dc01.harbourline.lab'], verify: "[ws12] $env:LOGONSERVER.Trim('\\')"}
+  - {id: port, title: "Test from WS-12 whether DC01 answers on the port of LDAP", type: simulated_state, condition: "typed(/(test-netconnection|tnc)\\b.*\\b(dc01\\S*|harbourline\\.lab|10\\.20\\.4\\.5)\\b.*\\b389\\b/i) || typed(/(test-netconnection|tnc)\\b.*\\b389\\b.*\\b(dc01\\S*|harbourline\\.lab|10\\.20\\.4\\.5)\\b/i)"}
+  - {id: roles, title: "How many of the five operations master roles does DC01 hold?", type: answer_submitted, prompt: Number, accept: ["5", five, all], verify: "(Get-ADDomainController DC01).OperationMasterRoles.Count"}
+  - {id: move, title: "Give the role **RID master** to DC02", type: simulated_state, condition: "adrole(RIDMaster, DC02)"}
+  - {id: bad, title: "Now the mail of the night: run `dcdiag /q`. Which service is stopped?", type: answer_submitted, prompt: Service name, accept: [dfsr, dfs replication], verify: "(Get-Service | Where-Object { $_.DisplayName -eq 'DFS Replication' -and $_.Status -eq 'Stopped' }).Name"}
+  - {id: start, title: "Start this service again", type: simulated_state, condition: "svc(DFSR, Running)"}
+  - {id: error, title: "How many hours ago did the domain controllers copy from each other for the last time?", type: answer_submitted, prompt: Hours, accept: ["7", seven, 7 hours, 7h, 07h], verify: "[math]::Floor(((Get-Date) - (Get-ADReplicationPartnerMetadata DC01).LastReplicationSuccess).TotalHours)"}
+  - {id: sync, title: "Do not wait for the next time. Replicate now", type: simulated_state, condition: "adrepl()"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why does a company need at least two domain controllers?", options: ["If one fails, people can still sign in", "One is for users, one for computers", "Microsoft sells them only in pairs", "The second one keeps the passwords, the first one the names"], correct: 0, explanation: "Both hold the whole directory. Without a domain controller nobody signs in for the first time, and no server can check anybody."}
+  - {id: q2, prompt: "Why is a stolen copy of `ntds.dit` a catastrophe?", options: ["It holds the licences of all servers", "The domain stops without it", "It contains the password hashes of all accounts", "It cannot be backed up, and must be typed in again"], correct: 2, explanation: "Nobody but the domain controller and its backup should ever touch this file. Protect the backups like the server itself."}
+  - {id: q3, prompt: "You create an account on DC01. When does DC02 know it?", options: ["Never, you must create it there again by hand", "After the next replication", "After the user has signed in", "After a restart of both servers"], correct: 1, explanation: "Changes are copied. Inside one site this takes seconds, between sites as long as the schedule says."}
+  - {id: q4, prompt: "What does the PDC emulator do?", options: ["It prints documents", "It creates PDF files for the other domain controllers of the forest", "It is the last word on fresh passwords, and it gives the time", "It is an old computer that can be deleted"], correct: 2, explanation: "If a password seems wrong elsewhere, the PDC emulator is asked, because it hears about every change first. It is also the clock of the domain."}
+  - {id: q5, prompt: "What is on the share SYSVOL?", options: ["Private files of the administrators", "The files of the Group Policies, and logon scripts", "The database with all user accounts", "Updates for Windows"], correct: 1, explanation: "Every computer of the domain reads it. So never put a password into a script there."}

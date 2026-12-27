@@ -1,0 +1,76 @@
+schema_version: 1
+id: 18-case-file
+title: "Case file: the night of the 17th"
+summary: A new account is a Domain Admin, and nobody has made it. Follow the traces back through the night, close every way in, and write the report.
+track: core
+difficulty: advanced
+estimated_minutes: 70
+tags: [active directory, incident response, investigation, event log]
+objectives: [Rebuild an attack on a domain from the log and the directory, Find every backdoor, Respond in the right order, Write a report]
+standards: {nist: [SP 800-61r3], mitre_attack: [T1110.003, T1558.003, T1136.002, T1098.007, T1484.001, T1003.006]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [ad]
+  user: martin.adm
+  world: {host: DC01}
+  term: psadmin
+  apps: [psadmin, eventvwr, aduc, gpmc, report, guide]
+  open: [aduc]
+  notify: {title: From Jason, body: "Good morning. The list of Domain Admins has one name more than yesterday. Was that you, Martin?", icon: report}
+  ad:
+    noise: true
+    groups:
+      GG-ServerAdmins: {made: 1000d, desc: "Admins of the servers, 2023", members: [martin.adm, support.desk]}
+      Domain Admins: {members: [GG-ServerAdmins]}
+    users:
+      support.desk: {name: Support Desk, ou: Harbourline/Service Accounts, made: 7.9h, pwset: 7.9h, last: 7.5h, never: true, title: "", dept: null}
+      svc-sql: {x: {rc4: true}, last: 8.6h}
+    gpos:
+      Windows Update Helper: {made: 7.2h, set: {t.sbl: {st: Disabled}}, links: [Harbourline/Workstations]}
+    acl:
+      - {at: Harbourline/Groups, who: svc-sql, right: "manage:group"}
+      - {at: Harbourline/Service Accounts, who: svc-sql, right: "manage:user"}
+      - {at: "", who: support.desk, right: dcsync}
+    log:
+      - {ev: guess, user: [chloe.ward, emma.clarke, jack.turner, grace.miller, tyler.reed, nancy.doyle, sarah.hill, sam.baker, luke.bennett, owen.price, lily.bright], ip: 10.20.4.118, at: "2026-11-17T22:41:10", step: 4}
+      - {ev: logon, user: ben.foster, ip: 10.20.4.118, at: "2026-11-17T22:41:58"}
+      - {ev: tgs, user: ben.foster, ip: 10.20.4.118, service: [svc-sql, svc-shipsync], etype: "0x17", at: "2026-11-17T23:05:31"}
+      - {ev: logon, user: svc-sql, ip: 10.20.4.118, at: "2026-11-18T00:38:02"}
+      - {id: 4720, by: svc-sql, at: "2026-11-18T01:19:40", data: {TargetUserName: support.desk, TargetSid: "sid:support.desk", TargetDomainName: HARBOURLINE, SamAccountName: support.desk, DisplayName: Support Desk}}
+      - {id: 4728, by: svc-sql, at: "2026-11-18T01:21:15", data: {MemberName: "dn:support.desk", MemberSid: "sid:support.desk", TargetUserName: GG-ServerAdmins, TargetSid: "sid:GG-ServerAdmins", TargetDomainName: HARBOURLINE}}
+      - {ev: logon, user: support.desk, ip: 10.20.4.118, at: "2026-11-18T01:44:20"}
+      - {id: 4662, by: support.desk, at: "2026-11-18T01:52:07", data: {ObjectServer: DS, ObjectType: domainDNS, ObjectName: "DC=harbourline,DC=lab", OperationType: Object Access, AccessList: Control Access, Properties: "{1131f6ad-9c07-11d1-f79f-00c04fc2dcd2} DS-Replication-Get-Changes-All"}}
+report:
+  title: Incident report
+  intro: "For Mary Oakley, and for the specialists who arrive at noon. Fill it in with what you have found."
+  fields:
+    - {label: How did the attacker get the first account?, options: [An infected USB stick, One password tried with many accounts, A stolen laptop, A weakness in the web server], accept: [One password tried with many accounts], wrong: "Look at the events 4771 at 22:41."}
+    - {label: From which computer did he work?, placeholder: Computer name, accept: [WS-18, WS-18.harbourline.lab, 10.20.4.118], wrong: "All events of the night have the same Client Address. nslookup knows its name."}
+    - {label: How did he get the password of svc-sql?, options: [It was in a description, He asked for a ticket with RC4 and guessed the password at home, The help desk told him, He read it from the screen], accept: [He asked for a ticket with RC4 and guessed the password at home], wrong: "Look at event 4769 at 23:05, and at its encryption type."}
+    - {label: Why did nobody see the new Domain Admin at once?, options: [The account was only a member of a group inside Domain Admins, The account was invisible, The log was deleted, It had the name of the boss], accept: [The account was only a member of a group inside Domain Admins], wrong: "Compare Get-ADGroupMember with and without -Recursive."}
+    - {label: Which passwords must count as stolen?, options: [Only that of Ben Foster, Only those of the service accounts, "All of the domain, also krbtgt", None], accept: ["All of the domain, also krbtgt"], wrong: "What does event 4662 at 01:52 mean?"}
+    - {label: What would have stopped the way from svc-sql to the whole domain?, options: [A longer password for the wireless network, "A managed service account, and no rights over the groups", A second monitor, A new name for the server], accept: ["A managed service account, and no rights over the groups"], wrong: "Which two things made svc-sql so useful for him?"}
+  success: "Mary reads it slowly. \"So it began with one weak password on a Tuesday evening.\" Then she signs the order for managed accounts, LAPS and the second log server, all on one page."
+checks:
+  - {id: who, title: "Which account is a Domain Admin since last night?", type: answer_submitted, prompt: Logon name, accept: [support.desk, support desk], verify: "((Get-ADGroupMember 'Domain Admins' -Recursive | ForEach-Object { Get-ADUser $_.SamAccountName -Properties whenCreated }) | Sort-Object whenCreated -Descending | Select-Object -First 1).SamAccountName"}
+  - {id: via, title: "It is not a direct member. Through which group did it get there?", type: answer_submitted, prompt: Group, accept: [gg-serveradmins], verify: "(Get-ADPrincipalGroupMembership support.desk | Where-Object Name -ne 'Domain Users').Name"}
+  - {id: maker, title: "Event **4720**: which account has created it?", type: answer_submitted, prompt: Account, accept: [svc-sql], verify: "((Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720} -MaxEvents 1).Message -split \"`n\" | Select-String 'Account Name' | Select-Object -First 1) -replace '.*\\s'"}
+  - {id: pc, title: "A service account should sign in only from its server. From which **computer** did `svc-sql` sign in that night? Write its name", type: answer_submitted, prompt: Computer name, accept: [ws-18, ws-18.harbourline.lab], verify: "((Resolve-DnsName ((((Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4768} | Where-Object Message -match 'svc-sql' | Select-Object -First 1).Message -split \"`n\" | Select-String 'Client Address') -split ':')[-1]).Trim()).NameHost -split '\\.')[0]"}
+  - {id: ticket, title: "About ninety minutes earlier, somebody asked for a ticket for `svc-sql` with RC4. Who?", type: answer_submitted, prompt: Account, accept: [ben.foster, ben.foster@harbourline.lab, ben foster], verify: "(((Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4769} | Where-Object Message -match '0x17' | Select-Object -First 1).Message -split \"`n\" | Select-String 'Account Name') -replace '.*\\s').Split('@')[0]"}
+  - {id: tries, title: "And how did he get Ben's password? Before the success at 22:41, how many **other** accounts were tried from this address?", type: answer_submitted, prompt: Number, accept: ["11", eleven], verify: "@(Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4771}).Count"}
+  - {id: gpo, title: "Which Group Policy object was created last night?", type: answer_submitted, prompt: Name, accept: [windows update helper], verify: "(Get-GPO -All | Sort-Object CreationTime -Descending | Select-Object -First 1).DisplayName"}
+  - {id: blind, title: "It has nothing to do with updates. Which kind of **logging** does it switch off?", type: answer_submitted, prompt: "... Logging", accept: [powershell script block logging, script block logging, turn on powershell script block logging]}
+  - {id: cut, title: "Now act. First take away his tools: disable `support.desk`, `svc-sql` and the computer account `WS-18`", type: simulated_state, condition: "adoff(support.desk) && adoff(svc-sql) && adoff(WS-18$)"}
+  - {id: chain, title: "Break the chain: `GG-ServerAdmins` must no longer be a member of `Domain Admins`", type: simulated_state, condition: "noadmember(Domain Admins, GG-ServerAdmins)"}
+  - {id: policy, title: "Delete the false policy", type: simulated_state, condition: "nogpo(Windows Update Helper)"}
+  - {id: door, title: "One more backdoor stands in the permissions of the domain itself. Remove it", type: simulated_state, condition: "noadacl(domain, support.desk)"}
+  - {id: keys, title: "New passwords for `ben.foster` and for `krbtgt`", type: simulated_state, condition: "pwnew(ben.foster) && pwnew(krbtgt)"}
+  - {id: rep, title: "Write the incident report", type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why do you look at the log **before** you change anything?", options: ["You should know all backdoors before he sees that you are there", "The log is deleted every hour, and the time of the first change is the start of the next one", "It is not allowed to change something before noon", "Because the report must be written in alphabetical order"], correct: 0, explanation: "If you close only one door, he uses the second one, and is warned. But if he is destroying something right now, stop him first."}
+  - {id: q2, prompt: "Why must the password of `krbtgt` be changed **twice**?", options: ["The first change is only a test, and it is taken back after a restart", "Once for each domain controller", "The domain remembers the last two, and accepts tickets of both", "Because it has two owners in every forest"], correct: 2, explanation: "Wait at least 10 hours between the two, or the tickets of honest users break. After the second change, forged tickets are worthless."}
+  - {id: q3, prompt: "Which single measure would have helped most against the first step?", options: ["A newer version of Windows on the server", "A longer name for the domain", "More disk space for the logs of the domain controllers", "Better passwords: a minimum length and a list of forbidden words"], correct: 3, explanation: "One frequent password worked for one of twelve accounts. That is a typical result of spraying."}
+  - {id: q4, prompt: "What is suspicious about the sign-in of `svc-sql`?", options: ["Services may not sign in on Wednesdays", "A service signed in from the PC of a salesman, at half past midnight", "It used AES", "It was successful at the first try, without one wrong password before"], correct: 1, explanation: "Right account, wrong place, wrong time. This is why you should know where each service account belongs."}
+  - {id: q5, prompt: "All known backdoors are closed. Is the domain clean?", options: ["Yes, everything is as before", "Yes, after a restart of all servers", "Not for sure. With all hashes in his hands, only new passwords and a careful search give back the trust", "No, a domain can never be repaired and must be made new in every case"], correct: 2, explanation: "Sometimes building a new forest is the honest answer. Specialists help to decide that. Tell the authorities if personal data was reached."}

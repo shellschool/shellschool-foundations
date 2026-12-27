@@ -1,0 +1,46 @@
+schema_version: 1
+id: 03-trees-and-forests
+title: Names, trees, forests and trusts
+summary: Every object has a long, exact name. Domains form trees, trees form forests, and forests can trust each other. Read the names, count the domains, and close a door that nobody needs any more.
+track: core
+difficulty: beginner
+estimated_minutes: 40
+tags: [active directory, distinguished name, forest, tree, trust]
+objectives: [Read and write distinguished names, Tell domain tree and forest apart, Explain direction and transitivity of a trust, Remove or limit a trust]
+standards: {nist: [SP 800-53 AC-20], mitre_attack: [T1482]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [ad]
+  user: martin.adm
+  world: {host: DC01}
+  term: psadmin
+  apps: [domtrust, psadmin, aduc, guide]
+  open: [domtrust]
+  notify: {title: From Mary, body: "We have bought Solway Ferries, and the project with Oldport Marine ended in spring. Does our network know that?"}
+  ad:
+    trusts:
+      - {name: training.harbourline.lab, nb: TRAINING, dir: BiDirectional, intra: true}
+      - {name: solway-ferries.example, nb: SOLWAY, dir: BiDirectional, forest: true}
+      - {name: oldport.example, nb: OLDPORT, dir: Outbound, quar: true}
+    kv: {forest: {root: harbourline.lab, domains: [harbourline.lab, training.harbourline.lab], schema: 88}}
+checks:
+  - {id: dns, title: "What is the DNS name of the domain?", type: answer_submitted, prompt: Name, accept: [harbourline.lab], verify: "(Get-ADDomain).DNSRoot"}
+  - {id: nb, title: "Old programs use a short name without dots, the **NetBIOS name**. What is it?", type: answer_submitted, prompt: Name, accept: [harbourline], verify: "(Get-ADDomain).NetBIOSName"}
+  - {id: dn, title: "How is the domain written as a **distinguished name**?", type: answer_submitted, prompt: DC=..., accept: ["dc=harbourline,dc=lab", "dc=harbourline, dc=lab"], verify: "(Get-ADDomain).DistinguishedName"}
+  - {id: oudn, title: "What is the distinguished name of the OU `Finance`?", type: answer_submitted, prompt: OU=..., accept: ["ou=finance,ou=staff,ou=harbourline,dc=harbourline,dc=lab"], verify: "(Get-ADOrganizationalUnit -Filter 'Name -eq \"Finance\"').DistinguishedName"}
+  - {id: cn, title: "The built-in folder `Users` is not an OU. Which two letters stand in front of it in the name of the account `krbtgt`?", type: answer_submitted, prompt: Two letters, accept: [cn, "cn="], verify: "((Get-ADUser krbtgt).DistinguishedName -split ',')[1].Substring(0,2)"}
+  - {id: domains, title: "How many domains does this forest have?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "(Get-ADForest).Domains.Count"}
+  - {id: child, title: "What is the full name of the child domain?", type: answer_submitted, prompt: Name, accept: [training.harbourline.lab], verify: "(Get-ADForest).Domains | Where-Object { $_ -ne (Get-ADForest).RootDomain }"}
+  - {id: level, title: "What is the **ForestMode**, the functional level of the forest?", type: answer_submitted, prompt: Level, accept: [windows2016forest, windows server 2016, "2016", windows 2016], verify: "(Get-ADForest).ForestMode"}
+  - {id: trust, title: "With which company outside does Harbourline have a **forest trust**?", type: answer_submitted, prompt: Domain, accept: [solway-ferries.example, solway, solway ferries], verify: "(Get-ADTrust -Filter * | Where-Object ForestTransitive).Name"}
+  - {id: dir, title: "What is the **Direction** of the trust with `oldport.example`?", type: answer_submitted, prompt: Direction, accept: [outbound, outgoing], verify: "(Get-ADTrust oldport.example).Direction"}
+  - {id: gone, title: "The project with Oldport is over. Remove this trust", type: simulated_state, condition: "adnotrust(oldport.example)"}
+  - {id: sel, title: "Solway stays, but not with open doors: switch its trust to **Selective authentication**", type: simulated_state, condition: "trustsel(solway-ferries.example)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which object does `CN=Ben Foster,OU=Sales,OU=Staff,DC=harbourline,DC=lab` describe?", options: ["A domain with the name Ben Foster", "Ben Foster, in the OU Sales, which is inside Staff", "The OU Staff, which is inside Sales", "A group for sales staff called Harbourline, made by Ben"], correct: 1, explanation: "Read from left to right: first the object, then outwards to the domain."}
+  - {id: q2, prompt: "What is the real security boundary in Active Directory?", options: ["The OU", "The domain", "The forest", "The site"], correct: 2, explanation: "All domains of a forest share schema and configuration, and an administrator of one domain can reach the others. Microsoft says so, too."}
+  - {id: q3, prompt: "Harbourline trusts Oldport (outgoing trust). What does this allow?", options: ["Accounts from Oldport can be used on servers of Harbourline", "Accounts from Harbourline can be used on servers of Oldport", "Administrators of both sides become the same group of people", "Files are copied every night"], correct: 0, explanation: "Trust and access go in opposite directions. Who is trusted may come in."}
+  - {id: q4, prompt: "What does **transitive** mean?", options: ["The trust ends after a year", "The trust is only for printers and scanners of the partner company", "It works only from left to right", "If A trusts B and B trusts C, then A also trusts C"], correct: 3, explanation: "Inside a forest all trusts are transitive. An external trust is not."}
+  - {id: q5, prompt: "What changes with selective authentication?", options: ["People from the other forest must type longer passwords", "For each server you say who from the other forest may use it", "The trust works only during office hours and only for managers", "The trust becomes transitive"], correct: 1, explanation: "Without it, everybody from the other side counts as an authenticated user on all your servers."}

@@ -1,0 +1,52 @@
+schema_version: 1
+id: 08-dns-and-sites
+title: DNS and sites in a domain
+summary: Without DNS nobody finds the domain. Read the service records, throw out the ghost of a dead server, add new names, and tell a new office which domain controller is near.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [active directory, dns, srv, sites, subnets, dynamic update]
+objectives: [Read SRV records of a domain, Create and delete records, Make dynamic updates safe, Connect subnets with sites]
+standards: {nist: [SP 800-81r2], mitre_attack: [T1018, T1557.001]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [ad]
+  user: martin.adm
+  world: {host: DC01}
+  term: psadmin
+  apps: [dnsmgr, dssite, psadmin, ws12, guide]
+  open: [dnsmgr]
+  notify: {title: From Owen, body: "The new office at Southquay is open. But signing in there takes ages, and sometimes it does not work at all."}
+  ad:
+    computers:
+      SQ-01: {ip: 10.20.12.41, desc: Southquay office}
+    dns:
+      _msdcs.harbourline.lab:
+        - {n: _ldap._tcp.dc, t: SRV, v: dc03.harbourline.lab, port: 389, pr: 0, w: 100, ttl: 600}
+      harbourline.lab:
+        - {n: sq-01, t: A, v: 10.20.12.41, ttl: 1200, stamp: 2d}
+        - {n: old-printer, t: A, v: 10.20.4.77, ttl: 1200, stamp: 410d}
+    ws: {host: SQ-01, user: owen.price}
+    kv: {}
+    zonedyn: {harbourline.lab: NonsecureAndSecure}
+checks:
+  - {id: zones, title: "How many **forward** lookup zones are on DC01?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "@(Get-DnsServerZone | Where-Object { -not $_.IsReverseLookupZone }).Count"}
+  - {id: host, title: "Which address does the name `files01` have?", type: answer_submitted, prompt: Address, accept: [10.20.4.17], verify: "(Resolve-DnsName files01).IPAddress"}
+  - {id: port, title: "Ask for the service `_kerberos._tcp.dc._msdcs.harbourline.lab`. On which port does it run?", type: answer_submitted, prompt: Port, accept: ["88"], verify: "(Resolve-DnsName _kerberos._tcp.dc._msdcs.harbourline.lab -Type SRV)[0].Port"}
+  - {id: ghost, title: "Now ask for `_ldap._tcp.dc._msdcs.harbourline.lab`. One of the servers was scrapped last year. Which one?", detail: "Compare with the list of domain controllers.", type: answer_submitted, prompt: Name, accept: [dc03, dc03.harbourline.lab], verify: "((Resolve-DnsName _ldap._tcp.dc._msdcs.harbourline.lab -Type SRV).NameTarget | Where-Object { $_ -notmatch 'dc0[12]' })"}
+  - {id: bury, title: "Delete the record of this dead server", type: simulated_state, condition: "nodnsrec(_msdcs.harbourline.lab, _ldap._tcp.dc, SRV, dc03.harbourline.lab) && dnsrec(_msdcs.harbourline.lab, _ldap._tcp.dc, SRV, dc01.harbourline.lab)"}
+  - {id: crane, title: "The crane has a computer now. Create the host record `crane01` with the address `10.20.8.60`", type: simulated_state, condition: "dnsrec(harbourline.lab, crane01, A, 10.20.8.60)"}
+  - {id: wiki, title: "`wiki.harbourline.lab` should lead to `files01`. Create an alias (CNAME)", type: simulated_state, condition: "dnsrec(harbourline.lab, wiki, CNAME, files01.harbourline.lab)"}
+  - {id: dyn, title: "Which **dynamic updates** does the zone `harbourline.lab` accept at the moment?", type: answer_submitted, prompt: Setting, accept: [nonsecureandsecure, nonsecure and secure], verify: "(Get-DnsServerZone harbourline.lab).DynamicUpdate"}
+  - {id: secure, title: "Allow only secure updates", type: simulated_state, condition: "dnsdyn(harbourline.lab, Secure)"}
+  - {id: nosite, title: "On **SQ-01** in Southquay: ask for the site of this computer. Which error name do you get?", type: answer_submitted, prompt: ERROR_..., accept: [error_no_sitename, no_sitename], verify: "[ws12] ((nltest /dsgetsite) -split ' ')[-1]"}
+  - {id: subnet, title: "Southquay is close to Northport. Connect the subnet `10.20.12.0/24` with the site `Northport`", type: simulated_state, condition: "adnet(10.20.12.0/24, Northport)"}
+  - {id: near, title: "Ask again on SQ-01: which domain controller does it find now?", type: answer_submitted, prompt: Name, accept: [dc02, dc02.harbourline.lab, '\\dc02', '\\dc02.harbourline.lab'], verify: ["New-ADReplicationSubnet -Name 10.20.12.0/24 -Site Northport", "[ws12] ((nltest /dsgetdc:harbourline.lab)[0] -split 'DC: ')[1]"]}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does an SRV record contain?", options: ["The name of a person who looks after a server", "The server, the port and a priority for one service", "The software version of a server and the date of its update", "A second name for one computer in the same zone"], correct: 1, explanation: "So a client can ask for a service, such as LDAP in this domain, without knowing any name of a server."}
+  - {id: q2, prompt: "A client uses a public DNS server, 192.0.2.53, as its second DNS server, in case the first one fails. What is the problem?", options: ["Two servers are forbidden", "The internet gets slower for everybody in the company, because it asks twice", "If it asks there, it gets the answer that the domain does not exist", "Nothing, this is good practice"], correct: 2, explanation: "Clients of a domain use only DNS servers that know the domain. These forward all other questions to the internet."}
+  - {id: q3, prompt: "Why are **nonsecure** dynamic updates dangerous?", options: ["Anybody on the network can overwrite a record and send others to his own computer", "They need too much disk space", "They delete the zone after 30 days", "The records become too long for old computers"], correct: 0, explanation: "With secure updates, only the computer that created its record may change it, and it proves who it is with Kerberos."}
+  - {id: q4, prompt: "What is a **site** in Active Directory?", options: ["A web page for the staff", "A folder for users", "Another word for a domain", "A place with fast connections, described by its subnets"], correct: 3, explanation: "Computers prefer a domain controller of their own site, and replication between sites follows a plan."}
+  - {id: q5, prompt: "A computer has an address that belongs to no subnet in Active Directory. What happens?", options: ["It is thrown out of the domain", "It takes any domain controller, perhaps one far away", "It gets a new address from the DHCP server", "It cannot use the internet any more, only the intranet"], correct: 1, explanation: "Everything works, but slowly. The Netlogon log of the domain controller lists such addresses."}

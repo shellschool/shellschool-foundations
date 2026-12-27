@@ -1,0 +1,47 @@
+schema_version: 1
+id: 17-protect-the-domain
+title: Protect the domain
+summary: Put the powerful accounts behind their own walls. Tiers, Protected Users, stricter passwords, Windows LAPS, and a log that sees what matters.
+track: core
+difficulty: advanced
+estimated_minutes: 55
+tags: [active directory, hardening, tiering, laps, protected users, auditing]
+objectives: [Explain the tier model, Protect administration accounts, Switch on Windows LAPS and read a password, Audit changes in the directory]
+standards: {nist: [SP 800-53 AC-6, SP 800-53 IA-5, SP 800-53 AU-12, SP 800-207], mitre_attack: [T1078.002, T1003.001, T1550.002]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [ad]
+  user: martin.adm
+  world: {host: DC01}
+  term: psadmin
+  apps: [psadmin, gpmc, gpedit, aduc, ws12, guide]
+  open: [gpmc]
+  notify: {title: From Mary, body: "After what you showed me yesterday I did not sleep well. Please close the doors. And start with me: why am I a Domain Admin?"}
+  ad:
+    groups: {Domain Admins: {members: [mary.oakley]}}
+    computers: {FILES01: {x: {deleg: true}}}
+    gpos:
+      Default Domain Policy: {set: {pw.min: 12, lock.n: 10, lock.dur: 15, lock.win: 15}}
+    ws: {}
+checks:
+  - {id: mary, title: "`mary.oakley` is an everyday account with mail and web. Take it out of `Domain Admins`", type: simulated_state, condition: "noadmember(Domain Admins, mary.oakley)"}
+  - {id: prot, title: "Put your administration account `martin.adm` into the group `Protected Users`", type: simulated_state, condition: "admember(Protected Users, martin.adm)"}
+  - {id: deleg, title: "One computer is **trusted for delegation** to any service, although it is no domain controller. Which one?", type: answer_submitted, prompt: Name, accept: [files01, 'files01$'], verify: "(Get-ADComputer -Filter 'TrustedForDelegation -eq $true' | Where-Object Name -notlike 'DC0*').Name"}
+  - {id: nodeleg, title: "Switch this off", type: simulated_state, condition: "noadflag(FILES01$, deleg)"}
+  - {id: pso, title: "Administrators need longer passwords. Create the fine-grained password policy `PSO-Admins`: precedence 10, at least **16** characters, for the group `Domain Admins`", type: simulated_state, condition: "pso(PSO-Admins, min, >=16) && psofor(martin.adm, PSO-Admins)"}
+  - {id: tier, title: "Create the GPO `Tier Rule` and link it to `Workstations`. It must **deny Domain Admins the local logon** there", detail: "Computer Configuration, Policies, Windows Settings, Security Settings, Local Policies, User Rights Assignment, Deny log on locally.", type: simulated_state, condition: "gpset(Tier Rule, r.nolocal, Domain Admins) && gplink(Tier Rule, Workstations)"}
+  - {id: try, title: "Test it: sign in on WS-12 as `martin.adm`, password `Bollard-Compass-61!`. Windows must refuse", type: simulated_state, condition: "logon-failed == right"}
+  - {id: ou, title: "Now LAPS. Allow the computers in `Workstations` to write their own password into the directory", type: simulated_state, condition: "lapsou(Workstations)"}
+  - {id: laps, title: "Switch LAPS on in the policy `Workstation Baseline`: the backup directory is **Active Directory**", type: simulated_state, condition: "gpset(Workstation Baseline, t.lapsdir, Enabled)"}
+  - {id: got, title: "Refresh the policies of WS-12, so that it stores its first password", type: simulated_state, condition: "haslaps(WS-12)"}
+  - {id: read, title: "Read the password of the local administrator of WS-12 from the directory", type: simulated_state, condition: "laps-read == WS-12"}
+  - {id: audit, title: "The log is blind for changes of objects. In the **Default Domain Controllers Policy**, audit **Directory Service Changes** for Success", type: simulated_state, condition: "gpset(Default Domain Controllers Policy, au.Directory Service Changes, Success) || gpset(Default Domain Controllers Policy, au.Directory Service Changes, Success, Failure)"}
+  - {id: krb, title: "How many days ago was the password of `krbtgt` changed?", type: answer_submitted, prompt: Days, accept: ["95", 95 days], verify: "((Get-Date) - (Get-ADUser krbtgt -Properties PasswordLastSet).PasswordLastSet).Days"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the main rule of the tier model?", options: ["Every administrator needs three computers", "Accounts of a higher tier never sign in on systems of a lower tier", "Only the oldest administrator may use the domain controller", "Workstations are more important than servers"], correct: 1, explanation: "Whoever controls a computer can steal what is in its memory. So a Domain Admin must never sign in on an ordinary laptop."}
+  - {id: q2, prompt: "What problem does LAPS solve?", options: ["The same local administrator password on every computer", "Slow sign-ins in the morning", "Forgotten passwords of the staff", "The missing backup of the file server and of the domain controllers"], correct: 0, explanation: "With one common password, one hacked laptop opens all the others. LAPS gives each one its own, and changes it."}
+  - {id: q3, prompt: "Which effect does **Protected Users** have on a member?", options: ["The account cannot be deleted", "It may be used only on Mondays", "No NTLM, no RC4, no delegation, and a TGT of only four hours", "Its password never expires, and it cannot be guessed any more"], correct: 2, explanation: "Good for administration accounts. Never put services or computers into it, they would stop working."}
+  - {id: q4, prompt: "What is **unconstrained delegation**?", options: ["A right to change all policies of the domain, given to a group without a time limit", "A server keeps the tickets of everybody who connects, and can act in their name", "A group without members", "The permission to work from home without a VPN connection"], correct: 1, explanation: "If an administrator connects to such a server, his TGT is in its memory. Only domain controllers should have this setting."}
+  - {id: q5, prompt: "Where should the logs of the domain controllers be kept?", options: ["Only on the domain controller", "Printed on paper in a locked room", "Nowhere, because they contain personal data and must be deleted every evening", "Also on another system that an intruder in the domain cannot change"], correct: 3, explanation: "Whoever owns the domain controller can clear its log. A copy that has left the server at once stays."}

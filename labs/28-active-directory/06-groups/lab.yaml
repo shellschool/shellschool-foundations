@@ -1,0 +1,46 @@
+schema_version: 1
+id: 06-groups
+title: Groups, scopes and AGDLP
+summary: Rights are given to groups, never to people. Learn which kind of group is for what, give a new team access to one folder, and find somebody who is an administrator without looking like one.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [active directory, groups, agdlp, scope, privileged groups]
+objectives: [Choose scope and type of a group, Build access with the AGDLP pattern, Explain why a new sign-in is needed, Find nested members of powerful groups]
+standards: {nist: [SP 800-53 AC-3, SP 800-53 AC-6], mitre_attack: [T1069.002, T1098.007]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [ad]
+  user: martin.adm
+  world: {host: DC01}
+  term: psadmin
+  apps: [aduc, psadmin, ws12, guide]
+  open: [aduc]
+  notify: {title: From Paige, body: "Sarah Hill and Jason Cole check our books this month. They need to read the folder Finance on FILES01, but they must not change anything."}
+  ad:
+    groups:
+      GG-Projects: {desc: "Project Crane 2025", members: [chloe.ward, luke.bennett]}
+      Domain Admins: {members: [GG-Projects]}
+    ws: {user: sarah.hill}
+checks:
+  - {id: scope, title: "What is the **scope** of the group `GG-Finance`?", type: answer_submitted, prompt: Scope, accept: [global], verify: "(Get-ADGroup GG-Finance).GroupScope"}
+  - {id: member, title: "`DL-Finance-Modify` may change the folder Finance. Who is its only direct member?", type: answer_submitted, prompt: Name, accept: [gg-finance], verify: "(Get-ADGroupMember DL-Finance-Modify).Name"}
+  - {id: deep, title: "How many **people** get rights through `DL-Shipping-Modify`, with all groups inside it?", type: answer_submitted, prompt: Number, accept: ["10", ten], verify: "(Get-ADGroupMember DL-Shipping-Modify -Recursive).Count"}
+  - {id: mail, title: "The group `Everyone at Harbourline` cannot be used for rights. What is its **GroupCategory**?", type: answer_submitted, prompt: Category, accept: [distribution], verify: "(Get-ADGroup all-staff).GroupCategory"}
+  - {id: gg, title: "Create a **global security** group `GG-Audit` in the OU `Groups`", type: simulated_state, condition: "adgroup(GG-Audit, Global, Security) && adin(GG-Audit, Groups)"}
+  - {id: people, title: "Make `sarah.hill` and `jason.cole` members of `GG-Audit`", type: simulated_state, condition: "admember(GG-Audit, sarah.hill) && admember(GG-Audit, jason.cole)"}
+  - {id: nest, title: "Now connect the role with the right: make `GG-Audit` a member of `DL-Finance-Read`", type: simulated_state, condition: "admember(DL-Finance-Read, GG-Audit)"}
+  - {id: early, title: "Sarah is signed in on WS-12. Try there to open `\\\\files01\\Finance`. What does Windows say about the path?", type: answer_submitted, prompt: Access is ..., accept: [denied, access is denied, "/denied/"]}
+  - {id: again, title: "Sign Sarah out and in again on WS-12. Password `Tide-Table-2026!`", type: simulated_state, condition: "wsuser(sarah.hill) && wsin(GG-Audit)"}
+  - {id: read, title: "Now read `budget-2027.csv` in this share. How much money does Port get?", type: answer_submitted, prompt: Amount, accept: ["109000", "109,000", "109.000"]}
+  - {id: hidden, title: "Back on DC01. `Domain Admins` has a group as a member that does not belong there. Which one?", type: answer_submitted, prompt: Group, accept: [gg-projects], verify: "(Get-ADGroupMember 'Domain Admins' | Where-Object objectClass -eq group).Name"}
+  - {id: full, title: "How many accounts are Domain Admins in reality, with nested groups?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "(Get-ADGroupMember 'Domain Admins' -Recursive).Count"}
+  - {id: out, title: "Take this group out of `Domain Admins`", type: simulated_state, condition: "noadmember(Domain Admins, GG-Projects)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does AGDLP say?", options: ["Accounts into Domain Local groups, Permissions into Global groups", "Accounts into Global groups, those into Domain Local groups, which get the Permission", "All Groups Delete Local Permissions every night", "Administrators Give Direct Long-term Permissions"], correct: 1, explanation: "People belong to roles (global), roles are connected with resources (domain local)."}
+  - {id: q2, prompt: "A new member of a group still gets Access is denied. What is the first idea?", options: ["The group is too new and needs a day", "The file is broken", "She must sign out and in again", "The group needs a longer name and a description"], correct: 2, explanation: "The list of groups is written into the token at sign-in. The old token does not change."}
+  - {id: q3, prompt: "Which group can contain accounts from another trusted domain, and give rights on a server here?", options: ["Domain local", "Global", "Distribution", "None"], correct: 0, explanation: "A domain local group accepts members from everywhere, but it gives rights only in its own domain."}
+  - {id: q4, prompt: "Why is it bad to give a folder directly to **Ben Foster**?", options: ["Windows forbids this", "People cannot be in the list of a folder", "The folder gets slower with each person who is added to it", "After he moves to another job, nobody remembers the entry"], correct: 3, explanation: "With groups, you change the membership in one place. Entries of single people stay on servers for years."}
+  - {id: q5, prompt: "Which of these groups is **not** as harmless as its name sounds?", options: ["Domain Users", "Backup Operators", "GG-Sales", "Domain Guests"], correct: 1, explanation: "Its members may read every file on a domain controller for a backup, also the database with all hashes."}

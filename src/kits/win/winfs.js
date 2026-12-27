@@ -1,7 +1,7 @@
 // The disk C: of the simulated Windows computer: names without case, NTFS permissions, attributes and hidden streams. And the registry.
 import { VFS, FSErr, normalize, dirname, basename } from '../../core/vfs.js';
 Object.assign(FSErr.text, {});
-export const toWin = (p) => { const m = /^\/([A-Za-z])(\/.*)?$/.exec(p); return m ? `${m[1].toUpperCase()}:${(m[2] ?? '/').replace(/\//g, '\\')}` : p.replace(/\//g, '\\'); };
+export const toWin = (p) => { const m = /^\/([A-Za-z])(\/.*)?$/.exec(p); return m ? `${m[1].toUpperCase()}:${(m[2] ?? '/').replace(/\//g, '\\')}` : p.replace(/^\/net\//, '//').replace(/\//g, '\\'); };
 export const R = { F: 'rwxdpo', M: 'rwxd', RX: 'rx', R: 'r', W: 'w', D: 'd', X: 'x', AD: 'a', WD: 'w', GA: 'rwxdpo' };
 export const bits = (r) => r.split(',').map((x) => R[x] ?? '').join('');
 export const FULL = { admins: 'BUILTIN\\Administrators', administrators: 'BUILTIN\\Administrators', users: 'BUILTIN\\Users', system: 'NT AUTHORITY\\SYSTEM', everyone: 'Everyone', au: 'NT AUTHORITY\\Authenticated Users', 'authenticated users': 'NT AUTHORITY\\Authenticated Users', guests: 'BUILTIN\\Guests', ti: 'NT SERVICE\\TrustedInstaller', trustedinstaller: 'NT SERVICE\\TrustedInstaller', 'creator owner': 'CREATOR OWNER', 'network service': 'NT AUTHORITY\\NETWORK SERVICE', 'local service': 'NT AUTHORITY\\LOCAL SERVICE', 'backup operators': 'BUILTIN\\Backup Operators', 'remote desktop users': 'BUILTIN\\Remote Desktop Users', interactive: 'NT AUTHORITY\\INTERACTIVE' };

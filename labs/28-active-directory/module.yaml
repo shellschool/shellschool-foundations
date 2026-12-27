@@ -1,0 +1,7 @@
+id: 28-active-directory
+number: 28
+title: Active Directory
+tagline: The one place that decides who may sign in, and what every computer in a company does.
+skills: [Users groups and OUs, Domain controllers, Group Policy, Kerberos and NTLM, DNS and sites, Shares and NTFS, PowerShell for AD, Entra ID, Protecting a domain]
+summary: Almost every company runs a Windows domain, and almost every attacker looks for it. You look after the domain of a small shipping firm, first with the consoles and PowerShell, then with the eyes of an attacker, and at the end you find out what happened to it one night.
+qc: [18, 18, 18, 13, 9, 9, 5]

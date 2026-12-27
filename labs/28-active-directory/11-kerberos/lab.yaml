@@ -1,0 +1,45 @@
+schema_version: 1
+id: 11-kerberos
+title: Signing in with Kerberos and NTLM
+summary: You type your password once in the morning, and all servers believe you. Look at the tickets that make this possible, find the old way next to it, and read both in the log of the domain controller.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [active directory, kerberos, ntlm, tickets, event log]
+objectives: [Explain a Kerberos sign-in step by step, Read tickets with klist, Tell when Windows uses NTLM, Find both in the Security log]
+standards: {nist: [SP 800-63B], mitre_attack: [T1558, T1550.003, T1110]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [ad]
+  user: martin.adm
+  world: {host: DC01}
+  term: psadmin
+  apps: [ws12, psadmin, eventvwr, guide]
+  open: [ws12]
+  notify: {title: From Lily, body: "I signed in this morning, and since then no server has asked me for a password. How do they know who I am?"}
+  ad:
+    log:
+      - {ev: guess, user: paige.riley, ip: 10.20.4.114, at: 47m, n: 4, step: 9}
+    ws: {user: lily.bright, admin: true, drift: 11}
+checks:
+  - {id: count, title: "On WS-12, as Lily: how many Kerberos tickets are in the cache?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "[ws12] @(klist | Select-String 'Server:').Count"}
+  - {id: tgt, title: "Ticket #0 is the ticket for getting tickets. What is the name of its **Server**, before the slash?", type: answer_submitted, prompt: Name, accept: [krbtgt, krbtgt/harbourline.lab], verify: "[ws12] ((klist tgt | Select-String 'Server:') -split 'Server: ')[1].Split('/')[0]"}
+  - {id: life, title: "How many hours is this ticket valid, from start to end?", type: answer_submitted, prompt: Hours, accept: ["10", ten, 10 hours]}
+  - {id: share, title: "Open the share `\\\\files01\\Shipping` from WS-12, and get a ticket for the file server that way", type: simulated_state, condition: "wstix(cifs/files01)"}
+  - {id: event, title: "On DC01: which **Event ID** says that a service ticket was requested?", type: answer_submitted, prompt: Event ID, accept: ["4769"], verify: ["[ws12] dir \\\\files01\\Shipping", "(Get-WinEvent -LogName Security -MaxEvents 1).Id"]}
+  - {id: etype, title: "Open the newest of these events. What is its **Ticket Encryption Type**?", type: answer_submitted, prompt: 0x..., accept: ["0x12"], verify: ["[ws12] dir \\\\files01\\Shipping", "(((Get-WinEvent -LogName Security -MaxEvents 1).Message -split \"`n\" | Select-String 'Encryption Type') -split '\\s+')[-1]"]}
+  - {id: ip, title: "On WS-12: open the same share with the **address** of the server instead of its name, `10.20.4.17`", type: simulated_state, condition: "smb == ntlm"}
+  - {id: ntlm, title: "No new ticket appeared, because Windows used NTLM. Which Event ID did DC01 write this time?", type: answer_submitted, prompt: Event ID, accept: ["4776"], verify: ["[ws12] dir \\\\10.20.4.17\\Shipping", "(Get-WinEvent -LogName Security -MaxEvents 1).Id"]}
+  - {id: code, title: "Somebody typed wrong passwords this morning: event 4771. Which **Failure Code** does it have?", type: answer_submitted, prompt: 0x..., accept: ["0x18"], verify: "(((Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4771} -MaxEvents 1).Message -split \"`n\" | Select-String 'Failure Code') -split '\\s+')[-1]"}
+  - {id: from, title: "From which computer address did these attempts come?", type: answer_submitted, prompt: Address, accept: [10.20.4.114, "::ffff:10.20.4.114"], verify: "((((Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4771} -MaxEvents 1).Message -split \"`n\" | Select-String 'Client Address') -split '\\s+')[-1]) -replace '::ffff:'"}
+  - {id: spn, title: "The database on SQL01 has the service name `MSSQLSvc/sql01.harbourline.lab:1433`. Which account does it belong to?", type: answer_submitted, prompt: Account, accept: [svc-sql], verify: "(Get-ADUser -Filter 'ServicePrincipalName -like \"MSSQLSvc*\"').SamAccountName"}
+  - {id: skew, title: "Sign Lily out on WS-12 and try to sign in again, password `Tide-Table-2026!`. The message says there is a difference between client and server. A difference of what?", type: answer_submitted, prompt: Word, accept: [time, date, time and date, clock, time and/or date]}
+  - {id: clock, title: "Sign in as the local administrator `WS-12\\mary`, password `shellschool`, and set the clock right", type: simulated_state, condition: "wsclock()"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What travels over the network when Lily signs in with Kerberos?", options: ["Her password in plain text", "Her password, but encrypted with a key that both sides have agreed on", "The current time, encrypted with a key made from her password", "A photo of her for comparison"], correct: 2, explanation: "The domain controller has the same key. If it can decrypt a fresh time, the password was right."}
+  - {id: q2, prompt: "What is a TGT?", options: ["Proof that you have signed in. You exchange it for service tickets", "A permission for one single folder", "The password file of the domain", "A program that watches the network for wrong passwords"], correct: 0, explanation: "Ticket Granting Ticket. It is encrypted with the key of krbtgt, so nobody can change it on the way."}
+  - {id: q3, prompt: "Does a service ticket mean that you may open the files?", options: ["Yes, always", "Only on Mondays", "Yes, if it is encrypted with AES and the time is not over yet", "No, it says who you are. The server decides what you may do"], correct: 3, explanation: "Everybody in the domain can get a ticket for every service. That is authentication, not authorization."}
+  - {id: q4, prompt: "When does Windows fall back from Kerberos to NTLM?", options: ["Every evening", "For example when you use an IP address instead of a name", "If the user belongs to more than ten groups", "When the password is longer than 14 characters"], correct: 1, explanation: "Without a name there is no service principal name, and without that no ticket. A wrong alias has the same effect."}
+  - {id: q5, prompt: "Why is NTLM the weaker way?", options: ["It is slower than Kerberos, because every single file needs a new sign-in with the password", "It works only with short names of up to eight letters", "The hash of the password is enough to sign in, and answers can be relayed to other servers", "It needs a certificate that has expired"], correct: 2, explanation: "Microsoft wants to switch it off by default. Until then: find out who still uses it, and reduce it."}

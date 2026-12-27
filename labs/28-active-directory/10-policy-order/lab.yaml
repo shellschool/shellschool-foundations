@@ -1,0 +1,51 @@
+schema_version: 1
+id: 10-policy-order
+title: Which policy wins?
+summary: Several policies say different things about the same setting. Learn the order, the exceptions, and how to find out in one minute why a policy does not arrive.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [active directory, group policy, inheritance, enforced, security filtering, troubleshooting]
+objectives: [Predict which policy wins, Use link order enforced and block inheritance, Find out why a policy is filtered, Link settings to the right objects]
+standards: {nist: [SP 800-53 CM-6], mitre_attack: [T1484.001]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [ad]
+  user: martin.adm
+  world: {host: DC01}
+  term: psadmin
+  apps: [gpmc, gpedit, psadmin, ws12, guide]
+  open: [gpmc]
+  notify: {title: From Paige, body: "My screen locks after five minutes, others have ten. And why can I still use USB sticks? I thought they were forbidden."}
+  ad:
+    ous: [{path: Harbourline/Staff/Sales, block: true}]
+    gpos:
+      Staff Screen Lock: {set: {t.saver: {st: Enabled}, t.savpw: {st: Enabled}, t.savt: {st: Enabled, s: "600"}}, links: [Harbourline/Staff]}
+      Finance Strict: {set: {t.savt: {st: Enabled, s: "300"}, t.cmd: {st: Enabled, s: "No"}}, links: [Harbourline/Staff/Finance]}
+      USB Block: {set: {t.usb: {st: Enabled}}, links: [Harbourline/Staff], filter: [GG-Port, {o: au, p: GpoRead}]}
+      Updates at Night: {set: {t.au: {st: Enabled, mode: "4 - Auto download and schedule the install"}, so.idle: 900}, links: [Harbourline/Staff]}
+      Plain Wallpaper: {set: {t.wall: {st: Enabled, p: 'C:\Windows\Web\Wallpaper\plain.jpg', s: Fill}}, links: [Harbourline/Staff/Operations]}
+      Winter Wallpaper: {set: {t.wall: {st: Enabled, p: 'C:\Windows\Web\Wallpaper\winter.jpg', s: Fill}}, links: [Harbourline/Staff/Operations]}
+    ws: {host: WS-14, user: paige.riley}
+checks:
+  - {id: first, title: "Look at the OU `Finance`: which policy has **precedence 1** there?", type: answer_submitted, prompt: Name, accept: [finance strict], verify: "(Get-GPInheritance -Target 'OU=Finance,OU=Staff,OU=Harbourline,DC=harbourline,DC=lab').InheritedGpoLinks[0]"}
+  - {id: value, title: "On WS-14, as Paige: after how many seconds does her screen lock?", type: answer_submitted, prompt: Seconds, accept: ["300"], verify: "[ws12] (Get-ItemProperty 'HKCU:\\Software\\Policies\\Microsoft\\Windows\\Control Panel\\Desktop').ScreenSaveTimeOut"}
+  - {id: denied, title: "`gpresult /r` lists policies that were filtered out. Which one was **Denied (Security)**?", type: answer_submitted, prompt: Name, accept: [usb block]}
+  - {id: who, title: "Which group may **apply** this policy?", type: answer_submitted, prompt: Group, accept: [gg-port], verify: "(Get-GPPermission 'USB Block' -All | Where-Object Permission -eq GpoApply).Trustee"}
+  - {id: add, title: "Let the group `GG-Finance` apply it, too", type: simulated_state, condition: "gpapply(USB Block, GG-Finance)"}
+  - {id: usb, title: "Fetch the policies on WS-14. The rule about USB sticks must arrive at Paige", type: simulated_state, condition: "wsgp(t.usb, Enabled)"}
+  - {id: enf, title: "Mary decides: ten minutes for everybody, no exceptions. **Enforce** the link of `Staff Screen Lock` at the OU `Staff`", type: simulated_state, condition: "gpenf(Staff Screen Lock, Staff)"}
+  - {id: ten, title: "Fetch again on WS-14: Paige now has 600 seconds", type: simulated_state, condition: "wsgpnum(t.savt, 600)"}
+  - {id: block, title: "One OU below `Staff` **blocks inheritance**. Which one?", type: answer_submitted, prompt: OU, accept: [sales], verify: "(Get-ADOrganizationalUnit -Filter * | Where-Object { (Get-GPInheritance -Target $_.DistinguishedName).GpoInheritanceBlocked -eq 'Yes' }).Name"}
+  - {id: spite, title: "Which policy reaches this OU in spite of the block?", type: answer_submitted, prompt: Name, accept: [staff screen lock], verify: ["Set-GPLink 'Staff Screen Lock' -Target 'OU=Staff,OU=Harbourline,DC=harbourline,DC=lab' -Enforced Yes", "(Get-GPInheritance -Target 'OU=Sales,OU=Staff,OU=Harbourline,DC=harbourline,DC=lab').InheritedGpoLinks"]}
+  - {id: open, title: "Nobody remembers why Sales is special. Switch the block off", type: simulated_state, condition: "gpnoblock(Sales)"}
+  - {id: order, title: "Two wallpapers are linked to `Operations`. Change the link order so that `Winter Wallpaper` wins", type: simulated_state, condition: "gpfirst(Winter Wallpaper, Operations)"}
+  - {id: place, title: "`Updates at Night` has only computer settings, but it is linked to people. Link it to the OU where the workstations are", type: simulated_state, condition: "gplink(Updates at Night, Workstations)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Domain says 15 minutes, OU Staff says 10, OU Finance says 5. What does Paige in Finance get?", options: ["15, the domain is the highest", "5, the OU closest to her is applied last", "10, the middle", "30, Windows adds the three values together"], correct: 1, explanation: "Later policies overwrite earlier ones. The OU closest to the account is the last one."}
+  - {id: q2, prompt: "What beats **Block Inheritance**?", options: ["An enforced link from above", "A longer name", "A second block", "Nothing can beat a block in Active Directory"], correct: 0, explanation: "That is the purpose of Enforced: rules of the company that no department can switch off."}
+  - {id: q3, prompt: "Two GPOs are linked to the same OU. Which one wins?", options: ["The older one", "The one with more settings", "The one with link order 1", "Both are ignored until one of them is deleted"], correct: 2, explanation: "They are applied from the highest number to the lowest. Number 1 comes last."}
+  - {id: q4, prompt: "A GPO is not in the output of `gpresult /r` at all, not even as filtered. What is likely?", options: ["The user has too many groups, and the list is cut off after twenty", "It is not linked above this user or computer, or the link is off", "The screen is too small to show it", "It was denied by security filtering"], correct: 1, explanation: "Filtered GPOs are listed with a reason. If the name is missing, Windows never saw it. Check the place of the account and the link."}
+  - {id: q5, prompt: "What is **loopback processing** for?", options: ["A computer applies its policies twice, for safety", "It repairs broken policies", "It sends the result back to the domain controller every night", "On certain computers, user settings follow the computer, not the user"], correct: 3, explanation: "Useful for terminals in a hall or training rooms: whoever signs in there gets the settings of the room."}

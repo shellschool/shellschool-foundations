@@ -1,0 +1,43 @@
+schema_version: 1
+id: 09-group-policy
+title: Group Policy
+summary: One change on the server, and every computer follows. Make better password rules, lock unattended screens, connect a drive for a department, and watch it all arrive on a laptop.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [active directory, group policy, gpo, gpupdate, gpresult]
+objectives: [Create edit and link a Group Policy object, Set the password rules of a domain, Refresh and check policies on a client, Explain computer and user settings]
+standards: {nist: [SP 800-63B, SP 800-53 CM-6], mitre_attack: [T1484.001]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [ad]
+  user: martin.adm
+  world: {host: DC01}
+  term: psadmin
+  apps: [gpmc, gpedit, psadmin, ws12, guide]
+  open: [gpmc]
+  notify: {title: From Mary, body: "The insurance asks two questions: how long are our passwords, and do our screens lock by themselves? I am afraid I know the answers."}
+  ad:
+    ws: {user: lily.bright}
+checks:
+  - {id: list, title: "How many Group Policy objects does the domain have?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "(Get-GPO -All).Count"}
+  - {id: len, title: "Which minimum password length does the **Default Domain Policy** ask for?", type: answer_submitted, prompt: Characters, accept: ["7", seven, 7 characters], verify: "(Get-ADDefaultDomainPasswordPolicy).MinPasswordLength"}
+  - {id: twelve, title: "Raise the minimum length to **12** characters or more", type: simulated_state, condition: "pwrule(min, >=12)"}
+  - {id: lock, title: "Lock accounts after **10** wrong passwords, for **15** minutes", detail: "Threshold 10, duration 15, reset the counter after 15.", type: simulated_state, condition: "pwrule(lock, 10) && pwrule(dur, 15) && pwrule(win, 15)"}
+  - {id: new, title: "Create a new Group Policy object with the name `Screen Lock`", type: simulated_state, condition: "gpo(Screen Lock)"}
+  - {id: edit, title: "In `Screen Lock`, enable the screen saver, set its timeout to **600** seconds, and protect it with a password", detail: "User Configuration, Policies, Administrative Templates, Control Panel, Personalization.", type: simulated_state, condition: "gpset(Screen Lock, t.saver, Enabled) && gpset(Screen Lock, t.savpw, Enabled) && gpset(Screen Lock, t.savt, Enabled) && gpnum(Screen Lock, t.savt, 600)"}
+  - {id: link, title: "Link `Screen Lock` to the OU `Staff`", type: simulated_state, condition: "gplink(Screen Lock, Staff)"}
+  - {id: fetch, title: "On WS-12, Lily is signed in. Fetch the new policies now", type: simulated_state, condition: "wsgp(t.savt, Enabled) && wsgpnum(t.savt, 600)"}
+  - {id: result, title: "Check on WS-12: which Group Policy object is listed under **Applied** in the user settings?", type: answer_submitted, prompt: Name, accept: [screen lock]}
+  - {id: reg, title: "A policy is a value in the registry. Which number does `ScreenSaveTimeOut` have in Lily's part of it?", type: answer_submitted, prompt: Number, accept: ["600"]}
+  - {id: drive, title: "Create the GPO `Drive Shipping`. It connects drive **S:** with `\\\\files01\\Shipping`. Link it to the OU `Operations`", type: simulated_state, condition: "gpset(Drive Shipping, p.drives, S) && gplink(Drive Shipping, Operations)"}
+  - {id: see, title: "Sign Lily out and in again on WS-12, password `Tide-Table-2026!`. Drive S: must be there", type: simulated_state, condition: "wsuser(lily.bright) && wsdrive(S)"}
+  - {id: legal, title: "Now a rule for computers: in `Workstation Baseline`, set the title of the message before the sign-in to `Harbourline`", type: simulated_state, condition: "gpset(Workstation Baseline, so.title, Harbourline)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You have created a GPO and set everything in it. Nothing happens. What did you forget?", options: ["To restart the domain controller", "To link it to a domain, a site or an OU", "To give it a password", "To send it to all users by mail with instructions"], correct: 1, explanation: "A GPO without a link is a letter without an address."}
+  - {id: q2, prompt: "Where does a **user setting** count?", options: ["For the users in the OU to which the GPO is linked", "For all users of the domain, wherever the link is", "Only for administrators of the workstations", "For the computers in the OU, whoever signs in there"], correct: 0, explanation: "User settings follow the place of the user account, computer settings follow the place of the computer account."}
+  - {id: q3, prompt: "How long can it take until a running computer notices a new policy by itself?", options: ["Five seconds", "It never does without a restart", "90 minutes, plus up to 30", "Exactly one day"], correct: 2, explanation: "The random part prevents all computers from asking at the same moment. Domain controllers ask every 5 minutes."}
+  - {id: q4, prompt: "You set the password length to 14 in a GPO that is linked to the OU Finance. What happens to the people there?", options: ["They need 14 characters from now on, everybody else still needs 7", "They cannot sign in any more until they call the help desk", "Their old passwords are deleted", "Nothing. For domain accounts only the policy at the domain counts"], correct: 3, explanation: "An own rule for one group needs a fine-grained password policy, which you meet later."}
+  - {id: q5, prompt: "Why are the rights to edit GPOs so valuable for an attacker?", options: ["He can see the wallpaper of everybody", "With one change he runs his program on all computers", "He gets the licence keys of Windows for all computers", "The policies contain the private mails of the staff"], correct: 1, explanation: "Ransomware groups use exactly this way to start their program everywhere in the same minute."}

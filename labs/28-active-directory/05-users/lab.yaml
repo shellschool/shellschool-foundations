@@ -1,0 +1,49 @@
+schema_version: 1
+id: 05-users
+title: User accounts
+summary: A morning at the help desk. Somebody is locked out, somebody starts, somebody leaves, and three interns come in a list.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [active directory, users, passwords, lockout, csv]
+objectives: [Create and change user accounts, Reset passwords and unlock accounts, Treat leavers correctly, Create accounts from a list]
+standards: {nist: [SP 800-53 AC-2], mitre_attack: [T1136.002, T1098]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [ad]
+  user: martin.adm
+  world: {host: DC01}
+  term: psadmin
+  apps: [aduc, psadmin, ws12, files, guide]
+  open: [aduc]
+  notify: {title: Help desk, body: "8 open tickets. Tyler cannot sign in, Grace has forgotten her password, Nora West starts today, Ben Foster has left."}
+  files:
+    - {path: /C/Users/martin.adm/Documents/interns.csv, age: 1, content: "Name,Sam\nAmy Collins,amy.collins\nDan Murray,dan.murray\nElla Grant,ella.grant\n"}
+  ad:
+    gpos: {Default Domain Policy: {set: {lock.n: 10, lock.dur: 0, lock.win: 30}}}
+    lockNow: [tyler.reed]
+    users:
+      peter.lane: {name: Peter Lane, ou: Harbourline/Staff/Port, dept: Port, title: Dock Worker, office: Northport, pwset: 200d, last: 143d, never: true}
+      owen.price: {never: true}
+    ws: {}
+checks:
+  - {id: who, title: "Somebody is locked out. What is the logon name of this person?", type: answer_submitted, prompt: Logon name, accept: [tyler.reed, tyler reed], verify: "(Search-ADAccount -LockedOut).SamAccountName"}
+  - {id: unlock, title: "Unlock the account", type: simulated_state, condition: "notlocked(tyler.reed)"}
+  - {id: new, title: "Create an account for **Nora West** in the OU `Port`: logon name `nora.west`, switched on", type: simulated_state, condition: "aduser(nora.west) && adon(nora.west) && adin(nora.west, Port)"}
+  - {id: attrs, title: "Fill in her department `Port` and her job title `Crane Operator`", type: simulated_state, condition: "adis(nora.west, Department, Port) && adis(nora.west, Title, Crane Operator)"}
+  - {id: reset, title: "Grace Miller has forgotten her password. Give her a new one, which she must change at the next sign-in", type: simulated_state, condition: "pwnew(grace.miller) && adLike(grace.miller, PasswordExpired, /true/)"}
+  - {id: first, title: "Play Grace: sign in on WS-12 with your new password, and choose another one", type: simulated_state, condition: "pwchanged == grace.miller"}
+  - {id: ends, title: "The contract of Ruth Palmer ends on **31 December 2026**. Let her account end with it", type: simulated_state, condition: "adexpires(ruth.palmer, 2026-12-31)"}
+  - {id: leave, title: "Ben Foster has left. Disable his account, and move it into the OU `Disabled`", type: simulated_state, condition: "adoff(ben.foster) && adin(ben.foster, Disabled)"}
+  - {id: idle, title: "Besides the built-in Administrator, one enabled user account has not been used for more than 90 days. Which one?", type: answer_submitted, prompt: Logon name, accept: [peter.lane, peter lane], verify: "(Search-ADAccount -AccountInactive -TimeSpan 90 -UsersOnly | Where-Object { $_.Enabled -and $_.SamAccountName -ne 'Administrator' }).SamAccountName"}
+  - {id: never, title: "Whose password in the OU `Port` **never expires**, although he works here every day?", type: answer_submitted, prompt: Logon name, accept: [owen.price, owen price], verify: "(Get-ADUser -Filter 'PasswordNeverExpires -eq $true' -SearchBase 'OU=Port,OU=Staff,OU=Harbourline,DC=harbourline,DC=lab' -Properties LastLogonDate | Sort-Object LastLogonDate | Select-Object -Last 1).SamAccountName"}
+  - {id: fix, title: "Take this special right away from him", type: simulated_state, condition: "adLike(owen.price, PasswordNeverExpires, /false/)"}
+  - {id: csv, title: "Three interns are in `Documents\\interns.csv`. Create all three in the OU `Sales`, switched on", type: simulated_state, condition: "adon(amy.collins) && adon(dan.murray) && adon(ella.grant) && adin(amy.collins, Sales) && adin(dan.murray, Sales) && adin(ella.grant, Sales)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which of these is a **user principal name**?", options: ["HARBOURLINE\\paige.riley", "CN=Paige Riley,OU=Finance,DC=lab", "paige.riley@harbourline.lab", "S-1-5-21-2718281828-1111"], correct: 2, explanation: "It looks like a mail address and is often the same. The first one is the down-level name with the NetBIOS name in front."}
+  - {id: q2, prompt: "Someone calls and asks for a new password for her colleague, who is on holiday. What do you do?", options: ["Refuse, and call the owner of the account back on a known number", "Set it, but only a short one", "Set it, and write the reason in the description field of the account", "Ask her for the old password first"], correct: 0, explanation: "Calling the help desk with a good story is one of the oldest ways in. A reset needs proof of who is asking."}
+  - {id: q3, prompt: "Why does a person get locked out again and again, minutes after each unlock?", options: ["The account is too old", "Active Directory is full and must be made larger", "The person has too many groups", "Some device still tries an old saved password"], correct: 3, explanation: "Typical are a phone, a mapped drive, a service or a forgotten session. Event 4740 on the domain controller names the computer."}
+  - {id: q4, prompt: "A new password was set by the help desk. Why should the user change it at the next sign-in?", options: ["The first password is always too short for Windows", "Then only she knows it", "Otherwise the account is deleted", "To test the keyboard"], correct: 1, explanation: "Two people know the first one. After the change nobody can say that it was somebody from the help desk."}
+  - {id: q5, prompt: "What is wrong with a service that runs under the account of a person?", options: ["Nothing, this is the usual way", "Services cannot read passwords", "It stops when she changes her password or leaves", "The person can no longer open mails while it runs"], correct: 2, explanation: "Services get accounts of their own. Lab 13 is about them."}
