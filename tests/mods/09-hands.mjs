@@ -1,7 +1,16 @@
 // What the mouse and a second window do in the browser, as calls to the simulator, so that the labs of module 9 can be played in Node. The real clicks are in tests/by-hand/09-tcp-udp.mjs
 const S = (o) => (l) => { for (const [k, v] of Object.entries(o)) l.st.kv[k] = v; }; const both = (...F) => async (l) => { for (const f of F) await f(l); }; const run = (c, app) => (l) => l.run(c, app);
-export { S, both, run };
-export const SEE = {};
+// a program that stays connected, like nc in a window
+const hold = (n, to, port, o) => (l) => { const h = l.net.node(n); (l.held ??= []).push(h.tcp.connect(l.net.addressOf(to) ?? l.net.hosts().flatMap((x) => [...(x.far ?? [])]).find(([, v]) => v.name === to)?.[0], port, {}, { name: 'nc', ...o })); l.idle(2e5); }; const letgo = (l) => { for (const c of l.held?.splice(0) ?? []) c?.end(); l.idle(2e5); };
+const of = (app, cmd, re) => async (l) => { const o = await l.run(cmd, app); const m = re.exec(o); return m ? m[1] : `nothing in: ${o.slice(0, 300)}`; };
+export { S, both, run, hold, letgo, of };
+export const SEE = {
+  '02-sockets/local': of('web01', 'ss -tn', /ESTAB.*10\.20\.4\.20:(\d+)/), '02-sockets/peer': of('web01', 'ss -tn', /ESTAB.* ([\d.]+):\d+$/m), '02-sockets/count': async (l) => String((await l.run('ss -tn', 'web01')).split('ESTAB').length - 1), '02-sockets/wait': of('web01', 'ss -tln', /LISTEN.*:7000 +(\S+)/),
+  '03-udp/truth': async (l) => ((await l.run('ss -uln', 'radio1')).includes(':5002') ? 'there is a program' : '5002'),
+  '02-sockets/program': of('web01', 'sudo ss -tlnp', /:7000 .*\(\("(\w+)"/), '02-sockets/old': of('web01', 'netstat -tn', /:7000 .* (\w+)$/m), '02-sockets/udp': of('web01', 'ss -uln', /^(\w+) .*:123/m),
+};
 export const NODE = {
   '01-ports/ranges': S({ 'ports.range': 5, 'ports.right': 5 }), '01-ports/train': S({ 'ports.num': 5, 'ports.name': 5 }),
+  '02-sockets/open': hold('pc1', 'web01', 7000), '02-sockets/second': hold('pc2', 'web01', 7000), '02-sockets/leave': (l) => { letgo(l); l.st.note('line', 'nc web01 7000', 130); },
+  '03-udp/send': S({ 'frame.UDP': true }), '03-udp/compare': S({ 'pk.stats': 'conversations', 'stats.conv': 'tcp' }),
 };

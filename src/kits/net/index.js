@@ -52,7 +52,7 @@
 //
 // 2. SERVICES. Key: http https ssh dns dhcp telnet ftp smtp mysql postgres print rdp smb ntp mqtt rtsp, or "PORT" / "PORT/udp" for anything else.
 //      services: { http: { paths: { "/": "start\n", "/plans/": "berths.csv\n" } }, ssh: true, 2525: { banner: "220 mail ready\r\n", reply: "250 OK\r\n" }, 5000/udp: { echo: true }, 9000: false }
-//    Values: true, or { body | paths (web), banner (sent at once), reply (to everything), echo, close: true (after the reply), name (the program in ss -p), addr (listens only on this address), port,
+//    Values: true, or { body | paths (web), banner (sent at once; %PEER% becomes the address and port of the client), reply (to everything), echo, close: true (after the reply), name (the program in ss -p), addr (listens only on this address), port,
 //             backlog (length of the accept queue), max (so many connections are served at once, more wait in the queue: Recv-Q of ss -l), idle: 30 (seconds until a silent connection is closed), slow: 20000 (reads so many bytes per second: the window closes), leak: true (never closes its side: CLOSE-WAIT) }.
 //    Kernel settings of a host: ctl: { net.ipv4.tcp_syncookies: 0, net.ipv4.tcp_max_syn_backlog: 64 } (all: CTL in tcp.js, changed by the learner with sysctl). Counters: nstat, netstat -s. On a full server (world: admin) connections write into auth.log, access.log and ufw.log.
 //    A file moves with "nc -l 5000 > f" and "nc -N host 5000 < f". Loss, delay and speed of a cable: { loss: 0.02, wan: 20000 (microseconds, one way) }.
@@ -86,6 +86,7 @@
 //      reach(pc1, web01), reach(pc1, web01, 443), noreach(guest1, web01, 22)      would it work now?          pinged(pc1, 10.20.4.20), pingfail(...), pingerr(pc1, web01, frag)      did somebody really do it?
 //      sent(udp port 53 and host 10.20.4.2)      a frame that fits this capture filter was on a cable         dropped(fw1, fw)      a device dropped something. Codes: net.drop(...) in host.js and sim.js
 //      addr(r1, 10.20.4.1/24)  gw(pc1, 10.20.4.1)  route(r1, 10.20.7.0/24, 10.20.0.2)  dnsis(pc1, 10.20.4.2)  lease(pc2)  nat(r1, eth1)  rule(fw1, allow, any, 10.20.4.20, 80)  policy(fw1, deny)  port(sw1, 5, off)  vlan(sw1, 1, 10)  trunk(sw1, 7, 10, 20)
+//      conn(pc1, web01, 80), conn(pc1, web01, 80, TIME-WAIT)  a connection right now    listen(db1, 5432, 127.0.0.1), listen(web01, 80, *), nolisten(web01, 23)    ctl(web01, net.ipv4.tcp_syncookies, 1)
 //      devLike(r1, /"port":8080/)      a look into the settings of a device as JSON, for everything that has no condition of its own
 //      From the windows: pk.file == /srv/captures/scan.pcap, pk.filter == TEXT, frame.DNS (a DNS packet was opened), field.tcp.flags (this field was clicked), lab.tab == story
 //    A condition with a comma that does not stand in ( ) needs double quotes. An answer that a learner could guess needs a tip (~ ans).

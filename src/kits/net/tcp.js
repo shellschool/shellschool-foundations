@@ -1,6 +1,6 @@
 // TCP: the state machine of RFC 9293 with sequence numbers, acknowledgements, retransmission, flow control, congestion control (CUBIC or Reno), SYN backlog, SYN cookies, and an orderly end.
 // host.tcp.listen(port, (conn) => {...}, { name, addr, backlog, max })   host.tcp.connect(ip, port, { open, data, close, error })   conn.write(bytes or text), conn.end(), conn.shut(), conn.abort()
-//   max: the program serves only so many connections at the same time. More wait in the accept queue (Recv-Q of ss -l). conn.read(false) stops reading: the window shrinks to 0. conn.slow = bytes per second reads slowly
+//   addr: one address or a list, only there it listens. max: the program serves only so many connections at the same time. More wait in the accept queue (Recv-Q of ss -l). conn.read(false) stops reading: the window shrinks to 0. conn.slow = bytes per second reads slowly
 //   cb.hold: the program does not close its side when the other one does (CLOSE-WAIT). conn.shut() closes only the way out, conn.end() closes the program's side for good
 // Settings, as with sysctl: tcp.ctl. Counters, as with nstat: tcp.n. tcp.raw: functions that see every segment first, for scanners.
 import { make, PR, utf, isV6, FL, cat } from './bytes.js';
@@ -16,7 +16,7 @@ export class Tcp {
   num(k) { return +this.ctl['net.ipv4.' + k]; }
   listen(port, fn, o = {}) {
     if (this.ports.has(port)) return null;
-    const l = { port, fn, addr: o.addr ?? null, name: o.name ?? '', pid: o.pid, backlog: Math.min(+(o.backlog ?? 128), +this.ctl['net.core.somaxconn']), max: +(o.max ?? 0), queue: [], busy: 0, close: () => { this.ports.delete(port); for (const c of l.queue.splice(0)) c.abort(); } };
+    const l = { port, fn, addr: Array.isArray(o.addr) ? o.addr[0] : o.addr ?? null, also: Array.isArray(o.addr) ? o.addr.slice(1) : null, name: o.name ?? '', pid: o.pid, backlog: Math.min(+(o.backlog ?? 128), +this.ctl['net.core.somaxconn']), max: +(o.max ?? 0), queue: [], busy: 0, close: () => { this.ports.delete(port); for (const c of l.queue.splice(0)) c.abort(); } };
     this.ports.set(port, l); return l;
   }
   connect(ip, port, cb = {}, o = {}) {
@@ -29,7 +29,7 @@ export class Tcp {
   half(port) { let n = 0; for (const c of this.conns.values()) if (c.state === 'SYN_RCVD' && c.lport === port) n++; return n; }
   room(l) { return Math.min(l.backlog, this.num('tcp_max_syn_backlog')); }
   input(p, t, meta, raw, i) {
-    this.n.in++; for (const f of this.raw) f(p, t, meta); const k = [p.dst, t.dport, p.src, t.sport].join(); const c = this.conns.get(k); if (c) return c.input(t, meta); const l = this.ports.get(t.dport); const { h } = this, lo = l?.addr == null || l.addr === p.dst;
+    this.n.in++; for (const f of this.raw) f(p, t, meta); const k = [p.dst, t.dport, p.src, t.sport].join(); const c = this.conns.get(k); if (c) return c.input(t, meta); const l = this.ports.get(t.dport); const { h } = this, lo = l?.addr == null || l.addr === p.dst || !!l.also?.includes(p.dst);
     if (l && lo && (t.flags & (SYN | ACK | RST)) === SYN) {
       if (l.queue.length > l.backlog) { this.n.full++; return h.net.drop(h, 'acceptfull', `A SYN for port ${t.dport}, but ${l.queue.length} finished connections already wait for the program. The queue is full, so I say nothing.`, raw, meta, i); }
       if (this.half(t.dport) >= this.room(l)) {
@@ -113,10 +113,10 @@ export class Conn {
   closed2() { this.cb.close?.(this); if (this.state === 'CLOSE_WAIT' && !this.cb.hold) this.end(); }
   input(t, meta) {
     const S = this.state, sim = this.T.sim; this.acked = false; const { h } = this; this.segsIn++;
-    if (S === 'SYN_SENT') { if (t.flags & ACK && t.ack !== this.nxt) return; if (t.flags & RST) { if (t.flags & ACK) this.fail('ECONNREFUSED'); return; } if (t.flags & SYN && t.flags & ACK) { this.irs = t.seq; this.rcv = m32(t.seq + 1); this.una = t.ack; this.wnd = t.win; if (t.opts.mss) this.mss = Math.min(this.mss, t.opts.mss); this.wscale = t.opts.wscale !== undefined; this.rtt(this.q[0]); this.q = []; this.tries = 0; this.arm(); this.set('ESTABLISHED'); h.net.say(h, 'TCP: SYN and ACK have arrived. I answer with ACK, and the connection is open.', meta, 'good'); this.cb.open?.(this); if (!this.acked && this.state !== 'CLOSED') this.xmit(ACK); this.pump(); } return; }
+    if (S === 'SYN_SENT') { if (t.flags & ACK && t.ack !== this.nxt) return; if (t.flags & RST) { if (t.flags & ACK) this.fail('ECONNREFUSED'); return; } if (t.flags & SYN && t.flags & ACK) { this.irs = t.seq; this.rcv = m32(t.seq + 1); this.una = t.ack; this.wnd = t.win; if (t.opts.mss) this.mss = Math.min(this.mss, t.opts.mss); this.wscale = t.opts.wscale !== undefined; this.rtt(this.q[0]); this.q = []; this.tries = 0; this.arm(); this.set('ESTABLISHED'); h.net.say(h, 'TCP: SYN and ACK have arrived. I answer with ACK, and the connection is open.', meta, 'good'); this.cb.open?.(this); if (!this.acked && this.state !== 'CLOSED') this.xmit(ACK); this.pump(); } else if (t.flags & SYN) { /* both call each other at the same moment, or a program calls itself */ this.irs = t.seq; this.rcv = m32(t.seq + 1); this.wnd = t.win; if (t.opts.mss) this.mss = Math.min(this.mss, t.opts.mss); this.wscale = t.opts.wscale !== undefined; this.simul = true; this.set('SYN_RCVD'); const q = this.q[0]; q.f = SYN | ACK; this.xmit(SYN | ACK, undefined, { again: q }); } return; }
     if (S === 'TIME_WAIT') { if (t.flags & FIN) this.xmit(ACK); return; }
     const len = t.body.length + (t.flags & SYN ? 1 : 0) + (t.flags & FIN ? 1 : 0); if (t.flags & RST) { if (t.seq === this.rcv || lt(this.rcv, t.seq)) { this.drop(); this.T.n.reset++; h.net.say(h, 'TCP: the other side cut the connection with RST.', meta, 'bad'); this.cb.error?.('ECONNRESET', { state: S }); } return; }
-    if (t.flags & SYN) { if (S === 'SYN_RCVD') this.resend(); else this.xmit(ACK); return; } t.win *= this.wscale ? 128 : 1;
+    if (t.flags & SYN && S === 'SYN_RCVD' && this.simul && t.flags & ACK && t.ack === this.nxt) { this.una = t.ack; this.q = []; this.arm(); this.set('ESTABLISHED'); this.cb.open?.(this); this.pump(); return; } if (t.flags & SYN) { if (S === 'SYN_RCVD') this.resend(); else this.xmit(ACK); return; } t.win *= this.wscale ? 128 : 1;
     if (t.flags & ACK) {
       if (S === 'SYN_RCVD') { if (t.ack !== this.nxt) return; this.una = t.ack; this.rtt(this.q[0]); this.q = []; this.tries = 0; this.arm(); this.wnd = t.win; this.T.n.pas++; this.set('ESTABLISHED'); h.net.say(h, 'TCP: the last ACK of the handshake has arrived. The connection is open.', meta, 'good'); this.accept(); this.pump(); }
       else if (lt(this.una, t.ack) && le(t.ack, this.nxt)) {
