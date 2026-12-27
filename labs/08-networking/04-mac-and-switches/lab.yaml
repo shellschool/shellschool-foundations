@@ -1,0 +1,57 @@
+schema_version: 1
+id: 04-mac-and-switches
+title: MAC addresses and switches
+summary: How does a switch know where to send a frame? Watch it learn, make it forget, use its command line, and lock a socket in the waiting room.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [ethernet, mac address, switch, hub, cli, port security]
+objectives: [Read a MAC address and find its maker, Explain how a switch learns, Use the command line of a switch, Protect unused and public ports]
+standards: {mitre_attack: [T1200], nist: [SP 800-53 AC-4], cis: [Control 12, Control 13]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [netlab, terminal, sw1, guide, kiosk1, guest1]
+  open: [netlab]
+  banner: false
+  notify: {title: "The switch in the cabinet", body: "ops: please have a look at sw1. The kiosk in the waiting room still hangs on an old hub, and nobody knows what else is plugged in there.", icon: netsw}
+  files:
+    - {path: /home/learner/oui.txt, content: "Makers of network cards (excerpt from the public IEEE list)\n00-1B-21  Intel Corporate\n00-50-56  VMware, Inc.\n00-80-77  Brother Industries, Ltd.\n08-00-27  PCS Systemtechnik GmbH (VirtualBox)\nB8-27-EB  Raspberry Pi Foundation\nDC-A6-32  Raspberry Pi Trading Ltd\n", age: 200}
+  net:
+    me: pc1
+    title: Office and waiting room
+    about: All devices of the depot meet in sw1. The waiting room has its own small hub.
+    lock: devices
+    devices:
+      pc1: {type: pc, at: [110, 80], ip: 10.20.4.21/24, mac: "00:1b:21:3a:4f:10", info: Your computer, hosts: {web01: 10.20.4.20, pc2: 10.20.4.22, printer1: 10.20.4.50, kiosk1: 10.20.4.61, guest1: 10.20.4.66}}
+      pc2: {type: pc, at: [110, 220], os: windows, user: paige, ip: 10.20.4.22/24, mac: "00:1b:21:3a:4f:22", info: The computer of Paige}
+      web01: {type: server, at: [290, 330], ip: 10.20.4.20/24, mac: "00:50:56:0a:14:20", info: The web server, services: {http: {body: "Harbourline intranet\n"}}}
+      printer1: {type: printer, at: [430, 330], ip: 10.20.4.50/24, mac: "00:80:77:5c:02:9e", info: The printer in the corridor}
+      sw1: {type: switch, at: [290, 150], info: The switch in the cabinet}
+      hub1: {type: hub, at: [490, 150], ports: 4, info: A very old hub}
+      kiosk1: {type: pc, at: [640, 80], ip: 10.20.4.61/24, mac: "b8:27:eb:91:3c:07", info: The information screen in the waiting room, hosts: {web01: 10.20.4.20}}
+      guest1: {type: laptop, at: [640, 230], ip: 10.20.4.66/24, mac: "08:00:27:e4:77:5a", info: The laptop of a visitor, hosts: {web01: 10.20.4.20}, ifs: {eth0: {ip: 10.20.4.66/24, mac: "08:00:27:e4:77:5a"}}}
+    cables: ["pc1 sw1:1", "pc2 sw1:2", "web01 sw1:3", "printer1 sw1:4", "hub1 sw1:5", "kiosk1 hub1", "guest1 hub1"]
+    notes: [{at: [30, 10], w: 490, h: 395, text: Office, tone: 0}, {at: [560, 10], w: 170, h: 300, text: Waiting room, tone: 1}]
+checks:
+  - {id: mine, title: "Which MAC address does the card `eth0` of your computer have?", detail: "`ip link`", type: answer_submitted, prompt: MAC address, accept: ["00:1b:21:3a:4f:10", "00-1b-21-3a-4f-10"], verify: "ip link show eth0 | awk '/ether/{print $2}'"}
+  - {id: maker, title: "Ping `kiosk1`, then look at `ip n`. Who made its network card?", detail: "The list is in `~/oui.txt`", type: answer_submitted, prompt: Maker, accept: ["raspberry pi foundation", "raspberry pi", raspberry]}
+  - {id: enable, title: "Open the command line of `sw1`, and enter the privileged mode", type: simulated_state, condition: "ios-enable"}
+  - {id: table, title: Show the MAC address table of the switch, type: simulated_state, condition: "show-mac && ios-enable"}
+  - {id: where, title: "Behind which port is `web01`? Its MAC address is in your `ip n`, after a ping", type: answer_submitted, prompt: "Port, for example Gi0/7", accept: [gi0/3, g0/3, gigabitethernet0/3, "0/3", "gi 0/3", "gigabitethernet 0/3"]}
+  - {id: forget, title: "Let the switch forget everything it has learned, then ping `web01` again. The table fills up by itself", type: simulated_state, condition: "clear-mac && macof(sw1, pc1) && macof(sw1, web01)"}
+  - {id: flood, title: "Clear the table once more, and ping `web01` in Simulation mode. To how many devices does `sw1` send the first ICMP frame, because it does not know the receiver?", type: answer_submitted, prompt: Number, accept: ["4", four]}
+  - {id: hub, title: "`kiosk1` talks to `web01`. Which device in the waiting room gets a copy of every frame, although it is none of its business?", type: answer_submitted, prompt: Device, accept: [guest1, "guest 1", the guest, "laptop"]}
+  - {id: direct, title: "Take `kiosk1` off the hub, and connect it directly with port Gi0/6 of `sw1`", type: simulated_state, condition: "cable(kiosk1, sw1) && nocable(kiosk1, hub1)"}
+  - {id: name, title: "Write down where the cable goes: give port Gi0/3 the description `web01`", type: simulated_state, condition: "desc(sw1, 3, web01)"}
+  - {id: off, title: "Port Gi0/8 is not used. Switch it off", type: simulated_state, condition: "port(sw1, 8, off)"}
+  - {id: secure, title: "The socket in the waiting room (Gi0/5): allow only one MAC address there", type: simulated_state, condition: "portsec(sw1, 5)"}
+  - {id: alarm, title: "Test it: plug `kiosk1` back into the hub, and let both devices ping `web01`. What does the switch do?", type: simulated_state, condition: "portsec(sw1, 5) && port(sw1, 5, stopped)"}
+  - {id: save, title: "Save the configuration, so that it survives a power cut", type: simulated_state, condition: "saved(sw1)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does a switch do with a frame for a MAC address that is not in its table?", options: ["It throws the frame away, and writes that into its log", "It sends the frame out of all other ports", "It asks the router", "It sends the frame back"], correct: 1, explanation: "This is called flooding. The receiver answers, and from the answer the switch learns where it is."}
+  - {id: q2, prompt: From which field does the switch learn?, options: ["The source MAC address", The destination MAC address, The IP address, The size of the frame], correct: 0, explanation: "A frame that comes in on port 3 with the sender A proves that A is behind port 3."}
+  - {id: q3, prompt: What does the first half of a MAC address tell you?, options: ["The country in which the computer stands", "The IP network", "The maker of the network card", "The speed"], correct: 2, explanation: "The first three bytes are called OUI. But software can set any MAC address, so it is a hint, not a proof."}
+  - {id: q4, prompt: Why is a hub a gift for eavesdroppers?, options: [It is unencrypted, "Everybody on it gets a copy of all frames", It stores passwords, It has a web page], correct: 1, explanation: "A hub repeats everything on all ports. On a switch, you see only your own frames and broadcasts."}
+  - {id: q5, prompt: "The prompt says `sw1(config-if)#`. Where are you?", options: ["In the normal user mode", "In the privileged mode", "In the settings of one interface", "In the settings of the whole switch"], correct: 2, explanation: "`>` is user mode, `#` privileged, `(config)#` the global configuration, `(config-if)#` one interface. `exit` goes one step back."}

@@ -8,7 +8,7 @@ Decide who may read, change and run. Fix five real mistakes, and use root withou
 
 ## Who are you?
 
-### 1. Which group, shared with priya and marcus, are you in?
+### 1. Which group, shared with paige and martin, are you in?
 
 Every user belongs to one or more **groups**, so that a team can share files. `id` shows yours. `/etc/group` lists each group with its members.
 

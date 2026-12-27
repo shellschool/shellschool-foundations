@@ -1,9 +1,0 @@
-# Rabbit holes that work anywhere in this module.
-# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
-- id: bash-birthday
-  title: "Born again"
-  story: "bash stands for Bourne Again SHell, a pun on the Bourne shell that came before it. Brian Fox wrote it for the GNU project and released it in 1989. The version in front of you is 5.2."
-  clue: "Ask bash which version it is."
-  when: "tried(/^bash --version|\\$\\{?BASH_VERSION/)"
-  try: ["bash --version"]
-  link: ["A short history of bash", "https://en.wikipedia.org/wiki/Bash_(Unix_shell)"]

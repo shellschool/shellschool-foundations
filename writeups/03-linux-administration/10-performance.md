@@ -35,9 +35,9 @@ You know that the load is above 4, so programs are waiting in a queue. Now find 
 
 **Answer:** `tide-model`
 
-### 4. Priya needs the result, so do not stop it. Let it wait politely for everybody else
+### 4. Paige needs the result, so do not stop it. Let it wait politely for everybody else
 
-The **nice value** says how politely a program waits. With 19, it takes only what nobody else wants. Priya's calculation goes on, and the others do not notice it. It belongs to Priya, so you need root rights.
+The **nice value** says how politely a program waits. With 19, it takes only what nobody else wants. Paige's calculation goes on, and the others do not notice it. It belongs to Paige, so you need root rights.
 
 ```
 sudo renice -n 19 -p 51207

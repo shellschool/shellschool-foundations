@@ -54,8 +54,8 @@ After the self-test, the firmware works down a list of devices and starts the fi
 
 - Move **NVMe: TIDE SSD 1TB** to the top, click the **Secure Boot** switch so it turns green, then press **Save and exit**.
 
-### 7. Boot all the way to Mira's login screen
+### 7. Boot all the way to Mary's login screen
 
 Now the real chain runs: firmware, boot loader, kernel, services, login. Each step starts the next one, so watch the list as they light up.
 
-- Power off, power on, press **Enter setup**, put the NVMe drive first, turn on Secure Boot, press **Save and exit** and wait for "Welcome, Mira".
+- Power off, power on, press **Enter setup**, put the NVMe drive first, turn on Secure Boot, press **Save and exit** and wait for "Welcome, Mary".

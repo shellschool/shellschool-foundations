@@ -4,9 +4,8 @@ import { line } from './icons.js';
 import { soundOn, setSound } from './sound.js';
 import MODS from '../gen/index.json' with { type: 'json' };
 import { MODULES } from '../gen/load.js';
-import { learnEggs } from '../data/eggs.js';
 export { MODS }; // titles and numbers only. loadModule brings the lessons, tasks and quizzes
-const full = {}; export const loadModule = (id) => (full[id] ??= MODULES[id]().then((x) => { learnEggs(x.default); return x.default; }, (e) => { delete full[id]; throw e; }));
+const full = {}; export const loadModule = (id) => (full[id] ??= MODULES[id]().then((x) => x.default, (e) => { delete full[id]; throw e; }));
 export const labKey = (l) => `${l.module}/${l.id}`;
 export const findLab = (m, l) => { const M = MODS.find((x) => x.id === m); return M && [M, M.labs.find((x) => x.id === l)]; };
 export const nextLab = (mod, lab) => mod.labs[mod.labs.indexOf(lab) + 1] ?? MODS[MODS.findIndex((m) => m.id === mod.id) + 1]?.labs[0] ?? null;

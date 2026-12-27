@@ -21,7 +21,7 @@ export class LabState {
     this.poke();
   }
   poke() { if (this.queued || this.stopped) return; this.queued = true; queueMicrotask(() => { this.queued = false; if (!this.stopped) this.evaluate(); }); }
-  evaluate() { for (const r of [...(this.lab.rabbits ?? []), ...(this.lab.anywhere ?? [])]) { if (!r.when || this.sets.egg.has(r.id)) continue; let ok = false; try { ok = this.test(r.when); } catch (e) { console.warn('rabbit', r.id, e); } if (ok) { this.sets.egg.add(r.id); this.emit('egg', r.id, true); } } let ch = false; for (const c of this.lab.checks) { if (this.done[c.id] || c.type === 'answer_submitted' || c.type === 'flag_submitted') continue; if (c.after && !this.done[c.after]) continue; let ok = false; try { ok = this.test(c.condition); } catch (e) { console.warn('check', c.id, e); } if (ok) { this.finish(c, false); ch = true; } } if (ch) this.poke(); else { this.emit('idle', this.fresh); this.fresh = null; } }
+  evaluate() { let ch = false; for (const c of this.lab.checks) { if (this.done[c.id] || c.type === 'answer_submitted' || c.type === 'flag_submitted') continue; if (c.after && !this.done[c.after]) continue; let ok = false; try { ok = this.test(c.condition); } catch (e) { console.warn('check', c.id, e); } if (ok) { this.finish(c, false); ch = true; } } if (ch) this.poke(); else { this.emit('idle', this.fresh); this.fresh = null; } }
   tip(c, line) { // what to say when the learner is close but not there: the newest command first, then the state of the machine
     if (!c || this.done[c.id]) return null; const N = c.near ?? []; const s = line?.s.trim();
     if (s) for (const n of N) if (n.k === 'cmd' && new RegExp(n.re, n.fl).test(s)) return n.html;

@@ -24,14 +24,14 @@ An account that nobody uses is a gift for an attacker: nobody notices when it su
 - The normal list does not show it. Choose the columns yourself.
 - `Get-LocalUser | Select-Object Name, Enabled, LastLogon`
 
-**Answer:** `marcus`
+**Answer:** `martin`
 
-### 3. Every account has a **SID**. What are the last four digits of Mira's?
+### 3. Every account has a **SID**. What are the last four digits of Mary's?
 
 For Windows, a name is only a label. What counts is the **SID**, a long number that never changes and is never used twice. Its last part is the number of the account. The first one that a person creates gets 1000 or 1001.
 
 - The SID is a property of the account.
-- `(Get-LocalUser mira).SID`, or `whoami /user`.
+- `(Get-LocalUser mary).SID`, or `whoami /user`.
 
 **Answer:** `1001`
 
@@ -46,9 +46,9 @@ Whoever is in the group **Administrators** owns this computer. You should be abl
 
 ## Two badges
 
-### 5. Mira is an administrator. Run `whoami /groups` in the **normal** window. What is this group used for there?
+### 5. Mary is an administrator. Run `whoami /groups` in the **normal** window. What is this group used for there?
 
-Mira's badge, the **token**, exists twice. In the normal window, the group Administrators is on it, but it cannot allow anything. Windows says so in the last column.
+Mary's badge, the **token**, exists twice. In the normal window, the group Administrators is on it, but it cannot allow anything. Windows says so in the last column.
 
 - Use the normal PowerShell window, not the one for administrators.
 - `whoami /groups`, then look at the line BUILTIN\Administrators.
@@ -66,29 +66,29 @@ The full token has more **privileges**. One of them allows a program to look int
 
 ## New people, old people
 
-### 7. Lena Brandt starts on Monday. Create an account `lena` with her full name
+### 7. Lily Bright starts on Monday. Create an account `lily` with her full name
 
 A new account needs a name and a password. Never write the password into the command, because it would stay in the history. `Read-Host -AsSecureString` lets you type it in secret.
 
 ```
 [psadmin] $p = Read-Host -AsSecureString
-[psadmin] New-LocalUser lena -Password $p -FullName "Lena Brandt"
+[psadmin] New-LocalUser lily -Password $p -FullName "Lily Bright"
 ```
 
 ### 8. Make her an ordinary user: a member of `Users`, not of `Administrators`
 
-`New-LocalUser` puts nobody into a group. Rights come from groups, so without one, Lena can do almost nothing. She does not need more than **Users** for her work.
+`New-LocalUser` puts nobody into a group. Rights come from groups, so without one, Lily can do almost nothing. She does not need more than **Users** for her work.
 
 ```
-[psadmin] Add-LocalGroupMember Users lena
+[psadmin] Add-LocalGroupMember Users lily
 ```
 
-### 9. Marcus has left. Lock his account without deleting it
+### 9. Martin has left. Lock his account without deleting it
 
 If you delete an account, its SID is gone, and with it the connection to files and logs. Disable it first. After some months, when nobody has missed it, you can delete it.
 
 ```
-[psadmin] Disable-LocalUser marcus
+[psadmin] Disable-LocalUser martin
 ```
 
 ### 10. Take `svcprint` out of the administrators, and disable it
@@ -100,13 +100,13 @@ Two steps: take away the power, then switch the account off. It may be evidence,
 [psadmin] Disable-LocalUser svcprint
 ```
 
-### 11. Priya has forgotten her password. Set a new one
+### 11. Paige has forgotten her password. Set a new one
 
-An administrator can set a new password without knowing the old one. Before you do that in real life, make sure that it really is Priya who asks. Calling the help desk with a sad story is an old trick.
+An administrator can set a new password without knowing the old one. Before you do that in real life, make sure that it really is Paige who asks. Calling the help desk with a sad story is an old trick.
 
 ```
 [psadmin] $p = Read-Host -AsSecureString
-[psadmin] Set-LocalUser priya -Password $p
+[psadmin] Set-LocalUser paige -Password $p
 ```
 
 ## Rules

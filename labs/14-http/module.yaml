@@ -1,0 +1,7 @@
+id: 14-http
+number: 14
+title: HTTP in depth
+tagline: Read, write and change every message between a browser and a server.
+skills: [URLs, Requests and responses, Methods, Status codes, Headers, Forms and uploads, Caching, Redirects, HTTPS and HSTS, Security headers, curl, Intercepting proxy, Web logs]
+summary: Every page, app and API speaks HTTP. You take it apart with a real browser, its developer tools, curl and a proxy that stops messages on the way. Then you repair servers, and find out what a visitor was really doing.
+qc: [19, 19, 18, 14, 9, 9, 5]

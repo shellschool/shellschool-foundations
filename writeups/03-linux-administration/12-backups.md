@@ -17,9 +17,9 @@ Nobody noticed when the file disappeared, so yesterday's backup does not have it
 
 **Answer:** `2026-11-14`
 
-### 2. Bring it back to `/srv/share/contracts`. It must still belong to priya
+### 2. Bring it back to `/srv/share/contracts`. It must still belong to paige
 
-Now copy it back. A normal copy made with `sudo` would belong to root, and Priya could not change her own contract. One option of `cp` keeps the owner, the permissions and the time.
+Now copy it back. A normal copy made with `sudo` would belong to root, and Paige could not change her own contract. One option of `cp` keeps the owner, the permissions and the time.
 
 ```
 sudo cp -a /srv/archive/daily/2026-11-14/contracts/terminal-east.txt /srv/share/contracts/

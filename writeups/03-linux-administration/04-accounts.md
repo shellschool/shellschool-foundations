@@ -8,12 +8,12 @@ A new colleague starts, another one has left, and somebody has far too many righ
 
 ## Somebody starts
 
-### 1. Create an account for Mira: name `mira`, with a home folder and `/bin/bash`
+### 1. Create an account for Mary: name `mary`, with a home folder and `/bin/bash`
 
 An account needs a name, a home folder and a login shell. `useradd` makes only what you ask for: without `-m`, there is no home folder. `adduser` asks for everything instead. Both need `sudo`.
 
 ```
-sudo useradd -m -s /bin/bash -c "Mira Lindqvist" mira
+sudo useradd -m -s /bin/bash -c "Mary Lindqvist" mary
 ```
 
 ### 2. Set a first password for her, and make sure that she must change it when she logs in
@@ -21,24 +21,24 @@ sudo useradd -m -s /bin/bash -c "Mira Lindqvist" mira
 You choose the first password, so you know it. That is why she should replace it at once. `chage` controls the age of a password, and an age of "day 0" means: too old, change it now.
 
 ```
-sudo passwd mira
-sudo chage -d 0 mira
+sudo passwd mary
+sudo chage -d 0 mary
 ```
 
-### 3. Put `priya` into the group `berth`. She must stay in `analysts`
+### 3. Put `paige` into the group `berth`. She must stay in `analysts`
 
 Groups decide which files a person can open. `usermod -G` **replaces** the whole list. `-aG` adds to it. Forgetting the `a` has locked many administrators out of their own server.
 
 ```
-sudo usermod -aG berth priya
+sudo usermod -aG berth paige
 ```
 
-### 4. Mira joins the group `analysts`
+### 4. Mary joins the group `analysts`
 
 The same again, for the new colleague. The analysts share `/srv/share`, so she needs this group for her work.
 
 ```
-sudo usermod -aG analysts mira
+sudo usermod -aG analysts mary
 ```
 
 ## Clean up
@@ -52,20 +52,20 @@ Linux does not look at the name. **Number 0 is root**, whatever it is called. A 
 
 **Answer:** `svc-old`
 
-### 6. Marcus has left. Lock his password, and let the account end yesterday, 2026-11-17
+### 6. Martin has left. Lock his password, and let the account end yesterday, 2026-11-17
 
 A locked password stops logins with a password. But an SSH key does not need one. So you also give the account an end date. After that day, nobody gets in at all.
 
 ```
-sudo usermod -L -e 2026-11-17 marcus
+sudo usermod -L -e 2026-11-17 martin
 ```
 
-### 7. Everything he owns under `/srv/share` now belongs to `priya`
+### 7. Everything he owns under `/srv/share` now belongs to `paige`
 
 His files still have his name on them. Somebody else has to take over. `find` can search for the owner, and `-exec` runs a command on everything it finds. `{}` stands for the names.
 
 ```
-sudo find /srv/share -user marcus -exec chown priya {} +
+sudo find /srv/share -user martin -exec chown paige {} +
 ```
 
 ### 8. Delete the account `tempuser`, together with its home folder
@@ -95,12 +95,12 @@ Rules for `sudo` are often spread over several small files. Each line says who m
 
 **Answer:** `deploy`
 
-### 11. Mira may restart the web server, and nothing else: exactly `/usr/bin/systemctl restart nginx`
+### 11. Mary may restart the web server, and nothing else: exactly `/usr/bin/systemctl restart nginx`
 
 Give exactly what the job needs, and nothing more. This is called **least privilege**. A rule names the person, where it counts, as whom, and the full command. `visudo` checks it before saving.
 
 ```
-echo 'mira ALL=(root) /usr/bin/systemctl restart nginx' | sudo tee /etc/sudoers.d/mira
+echo 'mary ALL=(root) /usr/bin/systemctl restart nginx' | sudo tee /etc/sudoers.d/mary
 sudo visudo -c
 ```
 
@@ -114,7 +114,7 @@ sudo rm /etc/sudoers.d/deploy
 
 ### 13. One file in `/etc/sudoers.d` is ignored, because of its name. Which one?
 
-A strange detail that has cost people hours: `sudo` ignores files with a dot in their name. So backup copies do no harm, but a file called `mira.conf` does nothing either. `visudo -c` lists the files it really reads.
+A strange detail that has cost people hours: `sudo` ignores files with a dot in their name. So backup copies do no harm, but a file called `mary.conf` does nothing either. `visudo -c` lists the files it really reads.
 
 - Compare what is in the folder with what `sudo` reads.
 - `sudo ls /etc/sudoers.d` shows all files. `sudo visudo -c` shows only those that count.

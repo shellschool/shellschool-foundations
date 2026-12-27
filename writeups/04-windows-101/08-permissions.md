@@ -10,7 +10,7 @@ Decide who may read, change and share a folder, repair one that nobody can open,
 
 ### 1. Open `C:\Data\Payroll\bonus.txt` in the normal window. Should everybody be able to?
 
-The folder Payroll holds the salaries. You are working as Mira, without administrator rights, and she is not in the payroll team. See what happens.
+The folder Payroll holds the salaries. You are working as Mary, without administrator rights, and she is not in the payroll team. See what happens.
 
 ```
 [powershell] Get-Content C:\Data\Payroll\bonus.txt
@@ -36,13 +36,13 @@ Nobody gave these rights to Payroll on purpose. The folder took them from `C:\Da
 
 ## Close it
 
-### 4. Make a group `Payroll`, and put `priya` into it
+### 4. Make a group `Payroll`, and put `paige` into it
 
-Rights go to groups, not to people. So first you need a group for everybody who works with salaries. Today it is only Priya. Next year you only change the group.
+Rights go to groups, not to people. So first you need a group for everybody who works with salaries. Today it is only Paige. Next year you only change the group.
 
 ```
 [psadmin] New-LocalGroup Payroll
-[psadmin] Add-LocalGroupMember Payroll priya
+[psadmin] Add-LocalGroupMember Payroll paige
 ```
 
 ### 5. Cut `C:\Data\Payroll` off from the folder above, and keep the current entries for now
@@ -64,7 +64,7 @@ Now give the new group the right to change files, and remove the two large group
 
 ### 7. Test it: try to read `bonus.txt` again in the normal window
 
-Never trust a setting that you have not tested. Mira is not in the group, so now she must get an error.
+Never trust a setting that you have not tested. Mary is not in the group, so now she must get an error.
 
 ```
 [powershell] Get-Content C:\Data\Payroll\bonus.txt
@@ -72,22 +72,22 @@ Never trust a setting that you have not tested. Mira is not in the group, so now
 
 ## Riddles
 
-### 8. Omar is in the group `Planning` like Lena, but cannot open `C:\Data\Plans\new-berth.txt`. Which kind of entry stops him?
+### 8. Owen is in the group `Planning` like Lily, but cannot open `C:\Data\Plans\new-berth.txt`. Which kind of entry stops him?
 
-Lena and Omar are in the same group, and the group may change files. Still, Omar gets "Access is denied". So there must be an entry that is only for him.
+Lily and Owen are in the same group, and the group may change files. Still, Owen gets "Access is denied". So there must be an entry that is only for him.
 
 - Look at the file: `icacls C:\Data\Plans\new-berth.txt`, in the administrator window.
-- The line with omar has a mark that the others do not have.
+- The line with owen has a mark that the others do not have.
 
 **Answer:** `deny`
 
 ### 9. Nobody can open `C:\Data\Archive`, not even you. Become its owner, then give yourself the right to read
 
-This folder belonged to Marcus, who has left. Only he had rights. But an administrator can take over the **ownership**, and an owner may change the rights. So it needs three steps: own, allow, read.
+This folder belonged to Martin, who has left. Only he had rights. But an administrator can take over the **ownership**, and an owner may change the rights. So it needs three steps: own, allow, read.
 
 ```
 [psadmin] takeown /f C:\Data\Archive /r /d y
-[psadmin] icacls C:\Data\Archive /grant "mira:(OI)(CI)F" /t
+[psadmin] icacls C:\Data\Archive /grant "mary:(OI)(CI)F" /t
 [psadmin] Get-Content C:\Data\Archive\contracts-2019.txt
 ```
 
@@ -102,7 +102,7 @@ A **share** makes a folder visible on the network. Some exist on every Windows w
 
 **Answer:** `c$`
 
-### 11. The share `Scans` gives `Everyone` full rights. The folder gives `Users` read. What can Omar really do over the network?
+### 11. The share `Scans` gives `Everyone` full rights. The folder gives `Users` read. What can Owen really do over the network?
 
 Over the network, a request has to pass two doors: the rights of the share, and the rights of the folder. It gets only what **both** allow.
 

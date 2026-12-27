@@ -314,6 +314,6 @@ shellcheck scripts/bf-report.sh
 
 The report turns the output of your tool into facts for people who decide. Each answer comes from the CSV or the summary. The next step comes first in a real incident: close the door, then find out what happened behind it.
 
-- 198.51.100.23, marcus, 12, 03:17:42, 3 addresses. 10.20.4.66 is internal with two typos.
+- 198.51.100.23, martin, 12, 03:17:42, 3 addresses. 10.20.4.66 is internal with two typos.
 - Exit code 1 means at least one address needs a look.
-- Next: lock marcus, block the address, check the session.
+- Next: lock martin, block the address, check the session.

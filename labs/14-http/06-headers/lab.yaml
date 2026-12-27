@@ -1,0 +1,64 @@
+schema_version: 1
+id: 06-headers
+title: Headers, the small print
+summary: Headers choose the language, name the program and tell where you come from. One of them opens the door of the control room to anybody. Find it, and close it.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [http, headers, content negotiation, referer, user-agent, x-forwarded-for, nginx]
+objectives: [Read and write headers with curl, Ask for a language and a format, Explain why no header from a client can be trusted, Repair a proxy that passes a forged address on]
+standards: {rfc: [RFC 9110, RFC 7239], cwe: [CWE-348, CWE-290, CWE-497]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: port01, ip: 10.20.4.32}
+  kits: [web]
+  apps: [terminal, tide, bench, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Paige: who opened the barrier?", body: "The barrier at gate 2 was opened on Sunday, with the code of this week. Only the control room can see that code, on port.harbourline.lab/control. You are signed in on that server, port01. Learn what headers can do, find the hole, and close it. Your sudo password is shellschool.", icon: terminal}
+  web:
+    sites:
+      - echo
+      - use: port
+        nginx: |
+          server {
+              listen 80;
+              server_name port.harbourline.lab;
+              return 301 https://$host$request_uri;
+          }
+
+          server {
+              listen 443 ssl;
+              server_name port.harbourline.lab;
+              ssl_certificate /etc/ssl/certs/port.pem;
+              ssl_certificate_key /etc/ssl/private/port.key;
+
+              # the application of the port office listens on 9000
+              location / {
+                  proxy_pass http://127.0.0.1:9000;
+                  proxy_set_header Host $host;
+              }
+          }
+    bench: {host: port.harbourline.lab, port: 443}
+checks:
+  - {id: powered, title: "Look at the headers of `https://port.harbourline.lab/`. Which program makes the pages behind the web server?", type: answer_submitted, prompt: Name and version, accept: ["PHP/8.1.2", "PHP 8.1.2", "PHP"], verify: "curl -sI https://port.harbourline.lab/ | tr -d '\\r' | awk -F': ' 'tolower($1)==\"x-powered-by\"{print $2}'"}
+  - {id: own, title: "Send a header of your own invention, `X-Berth: 5`, to `https://echo.harbourline.lab/headers`", type: simulated_state, condition: "rawLike(/\\nx-berth: ?5\\b/i)"}
+  - {id: json, title: "The page `/notice` exists in several formats. Ask for it as **JSON**, with the header `Accept`", type: simulated_state, condition: "rawLike(/\\/notice [\\s\\S]*=>[\\s\\S]*content-type: application\\/json/i)"}
+  - {id: german, title: "Ask for the same page in **German**. What is its title?", type: answer_submitted, prompt: Title, accept: ["Hinweis für Schiffe", "Hinweis fuer Schiffe", "Hinweis fur Schiffe"], verify: "curl -s -H 'Accept: text/plain' -H 'Accept-Language: de' https://port.harbourline.lab/notice | head -1"}
+  - {id: weights, title: "A browser sends `Accept-Language: it, en;q=0.5, fr;q=0.8`. In which language does the page come?", detail: "Try it. The answer is also in the header `Content-Language`", type: answer_submitted, prompt: Language, accept: [fr, french, "français"], verify: "curl -sI -H 'Accept-Language: it, en;q=0.5, fr;q=0.8' https://port.harbourline.lab/notice | tr -d '\\r' | awk -F': ' 'tolower($1)==\"content-language\"{print $2}'"}
+  - {id: vary, title: "One address, many versions. Which header warns every cache about that?", type: answer_submitted, prompt: Header, accept: [vary, "/^vary: ?accept/"], verify: "curl -sI https://port.harbourline.lab/notice | grep -i '^vary' | cut -d: -f1"}
+  - {id: ref, title: "In Tidebrowser, open the port office and click `What we know about you`. Which header told the server the page that you came from?", type: answer_submitted, prompt: Header, accept: [referer]}
+  - {id: old, title: "Old terminals in the harbour get `/berths` as plain text. Pretend to be one: the program calls itself `Dockhand/1.3`", type: simulated_state, condition: "rawLike(/\\nuser-agent: ?Dockhand\\/1[\\s\\S]*=>[\\s\\S]*BERTH 2 FREE/i)"}
+  - {id: only, title: "Ask for `/control`. Which address is allowed to see it?", type: answer_submitted, prompt: IP address, accept: [10.20.4.5], verify: "curl -s https://port.harbourline.lab/control | grep -o '10.20.4.5' | head -1"}
+  - {id: forge, title: "The program believes the header `X-Forwarded-For`. Claim to be the control room. What is the barrier code?", type: answer_submitted, prompt: Code, accept: [tern-58], verify: "curl -s -H 'X-Forwarded-For: 10.20.4.5' https://port.harbourline.lab/control | grep -o 'tern-[0-9]*'"}
+  - {id: fix, title: "Close the hole: in `/etc/nginx/sites-available/port`, let nginx overwrite `X-Forwarded-For` with the real address, and reload", detail: "The directive is `proxy_set_header`, the variable `$remote_addr`", type: simulated_state, condition: "has(/etc/nginx/sites-available/port, /location\\s+\\/\\s*\\{[^}]*\\n\\s*proxy_set_header\\s+X-Forwarded-For\\s+\"?\\$remote_addr\"?\\s*;/i) && unit-reloaded == nginx.service || has(/etc/nginx/sites-available/port, /location\\s+\\/\\s*\\{[^}]*\\n\\s*proxy_set_header\\s+X-Forwarded-For\\s+\"?\\$remote_addr\"?\\s*;/i) && unit-restarted == nginx.service || has(/etc/nginx/sites-available/port, /^\\s*proxy_set_header\\s+X-Forwarded-For\\s+\"?\\$remote_addr\"?\\s*;/mi) && !has(/etc/nginx/sites-available/port, /location\\s+\\/\\s*\\{[^}]*\\n\\s*proxy_set_header/i) && unit-reloaded == nginx.service || has(/etc/nginx/sites-available/port, /^\\s*proxy_set_header\\s+X-Forwarded-For\\s+\"?\\$remote_addr\"?\\s*;/mi) && !has(/etc/nginx/sites-available/port, /location\\s+\\/\\s*\\{[^}]*\\n\\s*proxy_set_header/i) && unit-restarted == nginx.service"}
+  - {id: proof, title: "Try the trick again, and see that it is refused now", type: simulated_state, condition: "rawLike(/x-forwarded-for: ?10\\.20\\.4\\.5\\b[\\s\\S]*=>[\\s\\S]* 403[\\s\\S]*You are 10\\.20\\.4\\.32/i)", after: fix}
+  - {id: hide, title: "The world does not need to know the version of PHP. Remove the header `X-Powered-By` with `proxy_hide_header`", type: simulated_state, condition: "has(/etc/nginx/sites-available/port, /^\\s*proxy_hide_header\\s+X-Powered-By\\s*;/mi) && rawLike(/^(HEAD|GET) \\/\\S* [\\s\\S]*=>\\n(?![\\s\\S]*x-powered-by)[\\s\\S]*nginx/i)", detail: "Then look at the headers again with `curl -I`"}
+flags: []
+quiz:
+  - {id: q1, prompt: Does it matter if you write `content-type` or `Content-Type`?, options: ["Yes, the server compares the names letter by letter", "No, case does not matter in names", "Only in requests, because answers are always small", "Only with HTTP/1.1, because HTTP/2 has no names"], correct: 1, explanation: "HTTP/2 and HTTP/3 even send all names in small letters. The value is another matter: there, it can count."}
+  - {id: q2, prompt: "What does `q=0.8` mean in `Accept-Language: de, en;q=0.8`?", options: ["80 percent of the page should be in English", "The visitor has a language level of 80 percent", "English is fine too, but German is better", "The server should wait"], correct: 2, explanation: "q is the weight, from 0 to 1. Without q it is 1. The order in the line does not count, the weights do."}
+  - {id: q3, prompt: A page may be read only by visitors whose `User-Agent` says that they are the staff app. How good is this protection?, options: ["Worthless, anybody can write that", "Good, as long as the name of the app stays secret", "Good, but only if the page is sent over HTTPS", "Good against robots"], correct: 0, explanation: "Every header of a request comes from the client. HTTPS protects it on the way, but the client can still lie."}
+  - {id: q4, prompt: When may a server believe `X-Forwarded-For`?, options: ["Always, because the browser cannot change this header", "Never, because the header is not in any standard", "If the address in it belongs to a private network", "If its own proxy has overwritten it, and there is no way around it"], correct: 3, explanation: "The first proxy that you control must delete or overwrite what the client sent. Then the value is as good as your proxy."}
+  - {id: q5, prompt: Why do many sites remove `X-Powered-By`?, options: ["It makes the site slower", "It helps an attacker to choose his tools", "It is not allowed by the rules for private data", "Browsers warn about it"], correct: 1, explanation: "Hiding a version repairs nothing, so updates come first. But there is no reason to help a stranger who searches for old versions."}

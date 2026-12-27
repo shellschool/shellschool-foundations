@@ -1,0 +1,59 @@
+schema_version: 1
+id: 02-cables-and-wifi
+title: Cables, Wi-Fi and hardware
+summary: A slow computer, a dead one, a server that loses packets, and a laptop without signal. Test the cables, lay a glass fibre, and find a free channel in the air.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [cables, ethernet, fibre, wifi, channels, ethtool, hardware]
+objectives: [Find a bad cable with a tester and from the command line, Choose the right cable for a distance and a speed, Read signal strength and channels of a Wi-Fi network, Name the boxes in a network cabinet]
+standards: {nist: [NICE K0050], cis: [Control 12]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [netlab, terminal, air, guide, lap1, nas1]
+  open: [netlab]
+  banner: false
+  notify: {title: "Four complaints this morning", body: "Martin: my computer pc1 is slow, pc2 is dead, copying to nas1 breaks off all the time, and the laptop in the yard has no Wi-Fi. Can you have a look?", icon: netlab}
+  files:
+    - {path: /home/learner/wifi.txt, content: "Wi-Fi of the depot\n------------------\nName      Harbourline\nPassword  seagull-on-the-crane\n\nIf the laptop in the yard is slow, somebody should look at the channel.\nThe cafe and the marina have Wi-Fi, too.\n", age: 60}
+  net:
+    me: pc1
+    title: The depot, with problems
+    about: Click a cable to test it. Green dots mean that the link works.
+    lock: devices
+    far: {sw1 sw2: 300}
+    devices:
+      pc1: {type: pc, at: [100, 80], ip: 10.20.4.21/24, hosts: {nas1: 10.20.4.17, pc2: 10.20.4.22, cam1: 10.20.4.77}, locked: true, info: Your computer}
+      pc2: {type: pc, at: [100, 230], os: windows, user: martin, ip: 10.20.4.22/24, info: The computer of Martin}
+      nas1: {type: server, at: [275, 335], ip: 10.20.4.17/24, info: The file server}
+      sw1: {type: switch, at: [275, 160], info: The switch in the office}
+      sw2: {type: switch, at: [460, 70], ports: 4, info: The switch in the gatehouse}
+      cam1: {type: camera, at: [610, 70], ip: 10.20.4.77/24, info: The camera at the gate}
+      ap1: {type: ap, at: [410, 270], tx: 10, info: The access point of the depot, ssids: [{ssid: Harbourline, sec: wpa2, pass: seagull-on-the-crane, chan: 4}]}
+      lap1: {type: laptop, at: [610, 420], wifi: {}, ip: 10.20.4.31/24, info: The laptop in the yard}
+      cafe: {type: ap, at: [690, 215], tx: 12, locked: true, info: The access point of the cafe next door, ssids: [{ssid: Cafe Kai, sec: wpa2, pass: flatwhite2024, chan: 1}]}
+      marina: {type: ap, at: [720, 340], tx: 12, locked: true, info: The access point of the marina, ssids: [{ssid: Marina Guests, sec: open, chan: 11}]}
+    cables: ["pc1 sw1 cat=5e len=12 fault=pair", "pc2 sw1 cat=5e len=15 fault=cut", "nas1 sw1 cat=6 len=8 fault=noisy", "ap1 sw1 cat=6 len=22", "cam1 sw2 cat=5e len=20"]
+    notes: [{at: [30, 10], w: 440, h: 395, text: Office, tone: 0}, {at: [375, 25], w: 310, h: 105, text: "Gatehouse, 300 metres away", tone: 1}]
+checks:
+  - {id: slow, title: "Ask the network card of `pc1` about its cable. How fast is the link?", detail: "`ethtool eth0`", type: answer_submitted, prompt: "Number, in Mbit/s", accept: ["100", "/^100 ?m(bit|b)?(\\/s|ps)?$/"], verify: "ethtool eth0 | awk '/Speed/{print $2}' | tr -d 'a-zA-Z/'"}
+  - {id: wires, title: "Click the cable of `pc1` in the Network Lab. How many of its eight wires are broken?", type: answer_submitted, prompt: Number, accept: ["4", four]}
+  - {id: gigabit, title: "Replace this cable. Then the link has the full speed of 1 Gbit/s", type: simulated_state, condition: "cable(pc1, sw1, 1000) && clean(pc1, sw1)"}
+  - {id: dead, title: "`pc2` has no link at all. Find the reason, repair it, and ping it", type: simulated_state, condition: "clean(pc2, sw1) && pinged(pc1, pc2)"}
+  - {id: loss, title: "Send 20 fast pings to `nas1`. What happens to some of them?", detail: "`ping -c 20 -i 0.2 nas1`", type: simulated_state, condition: "typed(/^ping .*nas1/) && sent(icmp and host 10.20.4.17)"}
+  - {id: errors, title: "Look at the counters of the card in `nas1`. Which counter shows damaged frames?", detail: "Command line of nas1: `ethtool -S eth0`", type: answer_submitted, prompt: Name of the counter, accept: [rx_crc_errors, crc_errors, crc errors, rx crc errors]}
+  - {id: nas, title: "Repair the connection of `nas1`, and measure it with `iperf3`", type: simulated_state, condition: "clean(nas1, sw1) && iperf >= 900"}
+  - {id: gate, title: "Connect `sw1` with `sw2` in the gatehouse, 300 metres away", type: simulated_state, condition: "cable(sw1, sw2) && clean(sw1, sw2)"}
+  - {id: camera, title: "Is the camera at the gate alive? Ping `cam1`", type: simulated_state, condition: "pinged(pc1, cam1)"}
+  - {id: air, title: "Open the Wi-Fi Analyser. On which channel is the network Harbourline?", type: answer_submitted, prompt: Channel, accept: ["4"]}
+  - {id: channel, title: "Two neighbours disturb it. Give `ap1` a channel where nobody else is", type: simulated_state, condition: "quietair(ap1, Harbourline) && ssid(ap1, Harbourline, band, 2.4)"}
+  - {id: join, title: "Connect the laptop `lap1` to Harbourline. The password is in `~/wifi.txt`", type: simulated_state, condition: "wifi(lap1, Harbourline)"}
+  - {id: signal, title: "The signal is weak. Move the laptop or the access point until it is -60 dBm or better", type: simulated_state, condition: "wifi(lap1, Harbourline) && signal(lap1, -60)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A link shows 100 Mbit/s, although both devices can do 1 Gbit/s. What is the most likely reason?", options: ["A damaged cable: two of the four pairs do not work", "A wrong IP address: the frames have to take a longer way", "The switch has no internet", "Wi-Fi is disturbing it"], correct: 0, explanation: "100 Mbit/s needs two pairs of wires, 1 Gbit/s needs all four. A slow link is often a half broken cable."}
+  - {id: q2, prompt: How long may a copper network cable be?, options: [10 metres, 100 metres, 500 metres, As long as you like], correct: 1, explanation: "100 metres, with the plugs and patch cables. For more, use glass fibre, or put a switch in between."}
+  - {id: q3, prompt: "Which channels do not overlap on 2.4 GHz?", options: ["1, 2 and 3", "1, 6 and 11", "4, 8 and 12 are the official ones", All 13 are separate], correct: 1, explanation: "The channels are 5 MHz apart, but a network is about 20 MHz wide. So only every fifth channel is free of the others."}
+  - {id: q4, prompt: Which signal is the strongest?, options: ["-80 dBm", "-67 dBm", "-45 dBm", "-95 dBm"], correct: 2, explanation: "The numbers are negative, and closer to 0 is stronger. -45 dBm is excellent, -80 dBm is hardly usable."}
+  - {id: q5, prompt: What does a rising number of CRC errors tell you?, options: [Somebody guesses passwords, The disk is full, "Frames arrive damaged: look at the cable, the plug or the port", The DNS server is down], correct: 2, explanation: "Every frame ends with a checksum. If it does not fit, the card counts an error and throws the frame away."}
