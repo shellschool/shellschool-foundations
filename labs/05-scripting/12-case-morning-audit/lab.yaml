@@ -1,0 +1,75 @@
+schema_version: 1
+id: 12-case-morning-audit
+title: "Case file: the morning audit"
+summary: IT never wants to find out by luck again. Write one PowerShell script that checks WS-12 every morning for the things that went wrong last month, reports objects and a CSV, keeps going when a check fails, and says with its exit code whether somebody has to look.
+track: core
+difficulty: advanced
+estimated_minutes: 50
+tags: [powershell, scripting, automation, audit, incident response]
+objectives: [Turn a list of manual checks into one script that others can run, Collect findings as objects and export them, Keep a script running when one check fails and say so, Signal the result with an exit code and run it on a schedule]
+standards: {mitre_attack: [T1078.003, T1098, T1547.001, T1053.005, T1110, T1562.001], nist: [SP 800-137, SP 800-53 CA-7]}
+lesson: lesson.md
+desktop:
+  machine: win
+  term: powershell
+  apps: [powershell, psadmin, editor, files, taskschd, report, guide]
+  open: [powershell]
+  notify: {title: "Priya Raman", body: "Morning! After last month I never want to find out by luck again. Can you write one script, Invoke-MorningAudit.ps1, that checks WS-12 every morning and tells me what needs a look? Objects and a CSV for me, exit 1 when something is wrong.", icon: report}
+  policy: {exec: {LocalMachine: RemoteSigned}}
+  defender: {rt: true, sig: 9}
+  users:
+    tmp_support: {full: "", pw: Printer-Ticket-5, set: 2d, last: 2d, desc: "Temporary, for the printer ticket"}
+  groups:
+    Administrators: {members: [tmp_support]}
+  services:
+    - {name: BITS, start: Manual}
+    - {name: HLBackup, disp: Harbourline Backup Agent, path: '"C:\Program Files\Harbourline\Backup\hlbackup.exe" -service', start: Automatic, status: Stopped, acct: LocalSystem, pub: Harbourline IT, desc: "Copies Documents to the backup share every night."}
+  registry:
+    'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run': {PrintHelper: 'C:\Users\mira\AppData\Local\Temp\prnhelp.exe /q'}
+  tasks:
+    - {name: Printer Status Check, exe: 'C:\Users\Public\prncheck.exe', args: --quiet, user: SYSTEM, level: Highest, author: 'WS-12\tmp_support', desc: "", trig: [{type: Daily, at: "07:30"}], made: 2d, last: 2h, res: 0}
+  files:
+    - {path: 'C:\Scripts\Invoke-MorningAudit.ps1', content: "<#\nInvoke-MorningAudit.ps1\nRuns every morning on WS-12. Asked for by Priya Raman, IT.\n\nChecks\n  1. Members of the local Administrators group. Expected: Administrator, mira\n  2. Services set to start automatically that are not running\n  3. Programs that start by themselves: Run keys and scheduled tasks\n  4. Failed sign-ins (event 4625) in the last day\n  5. Microsoft Defender\n\nOutput: one object per finding, a CSV in C:\\Reports, exit code 1 when there are findings.\n#>\n", age: 0, owner: mira}
+    - {path: 'C:\Users\Public\prncheck.exe', exe: 61, strings: ["SHELLSCHOOL lab sample, harmless"], age: 2}
+    - {path: 'C:\Users\mira\AppData\Local\Temp\prnhelp.exe', exe: 58, strings: ["SHELLSCHOOL lab sample, harmless"], age: 2}
+    - {path: 'C:\Program Files\Harbourline\Backup\hlbackup.exe', exe: 70, strings: ["Harbourline Backup Agent"], age: 60}
+    - {path: 'C:\Reports\morning-audit-2026-11-17.csv', content: "\"Check\",\"Item\",\"Detail\"\n\"Admins\",\"WS-12\\tmp_support\",\"Not on the list of expected administrators\"\n\"Services\",\"Spooler\",\"Print Spooler is set to Automatic but is Stopped\"\n\"Autostart\",\"PrintHelper\",\"C:\\Users\\mira\\AppData\\Local\\Temp\\prnhelp.exe /q\"\n\"Autostart\",\"Printer Status Check\",\"C:\\Users\\Public\\prncheck.exe --quiet\"\n\"Defender\",\"Signatures\",\"8 days old\"\n", age: 1}
+  events:
+    - {id: 4625, at: 3d, data: {TargetUserName: mira, LogonType: 2, FailureReason: Unknown user name or bad password., Status: "0xC000006D", IpAddress: 127.0.0.1, WorkstationName: WS-12}}
+    - {id: 4732, at: 2d, data: {SubjectUserName: mira, SubjectDomainName: WS-12, MemberName: 'WS-12\tmp_support', TargetUserName: Administrators}}
+    - {id: 4625, at: 7h, repeat: 17, step: 23, data: {TargetUserName: Administrator, LogonType: 3, FailureReason: Unknown user name or bad password., Status: "0xC000006D", IpAddress: 10.20.4.71, WorkstationName: KIOSK-3}}
+    - {id: 4625, at: 2h, data: {TargetUserName: mira, LogonType: 2, FailureReason: Unknown user name or bad password., Status: "0xC000006D", IpAddress: 127.0.0.1, WorkstationName: WS-12}}
+report:
+  title: Morning audit, WS-12
+  intro: "For Priya. Answer from what your script found this morning, and from a closer look where it points."
+  fields:
+    - {label: Which account is an administrator but should not be?, placeholder: Account, accept: [tmp_support, 'WS-12\tmp_support'], wrong: "Compare Get-LocalGroupMember Administrators with the two that are expected."}
+    - {label: Which service should be running but is not?, placeholder: Service name, accept: [HLBackup, Harbourline Backup Agent], wrong: "Automatic, but not Running. Look at the Services finding."}
+    - {label: Which Run key entry starts a program from a Temp folder?, placeholder: Value name, accept: [PrintHelper], wrong: "Look at the Autostart findings that come from the registry."}
+    - {label: Which scheduled task runs a program from the Public folder?, placeholder: Task name, accept: [Printer Status Check, '\Printer Status Check'], wrong: "Look at the Autostart findings that come from Get-ScheduledTask."}
+    - {label: Who is the author of that task?, placeholder: Account, accept: [tmp_support, 'WS-12\tmp_support'], wrong: "Get-ScheduledTask 'Printer Status Check' | Select-Object Author"}
+    - {label: How many sign-ins failed in the last day?, placeholder: Number, accept: ["18"], wrong: "Run the audit in the administrator window. Only that one may read the Security log."}
+    - {label: Which account did most of them try?, placeholder: Account, accept: [Administrator, 'WS-12\Administrator'], wrong: "Group the events by the account name in their message."}
+    - {label: From which computer did they come?, placeholder: Computer or address, accept: [KIOSK-3, 10.20.4.71], wrong: "The message of each event 4625 has a Workstation Name and a Source Network Address."}
+    - {label: What is wrong with Defender?, options: [Real-time protection is off, Its signatures are 9 days old, It found a threat, Nothing], accept: [Its signatures are 9 days old], wrong: "Look at the Defender finding, or at Get-MpComputerStatus."}
+    - {label: What did your script do when it could not read the Security log?, options: [It stopped with a red error, It reported a finding and carried on with the next check, It skipped the check without a word, It asked for a password], accept: [It reported a finding and carried on with the next check], wrong: "That is what try and catch around Get-WinEvent are for."}
+  success: "Priya reads it with her coffee. \"tmp_support was meant to be gone two days ago, and somebody has been guessing the Administrator password from the lobby kiosk all night. Now I know before nine. Thank you.\""
+checks:
+  - {id: skel, title: "Start `C:\\Scripts\\Invoke-MorningAudit.ps1`: a `param()` for the CSV path, a list for the findings, and a function `Add-Finding` that adds one object to it. Run it once", detail: "It finds nothing yet, so it should print nothing and show no red.", type: simulated_state, condition: "wLike(C:\\Scripts\\Invoke-MorningAudit.ps1, /function\\s+Add-Finding/i) && wLike(C:\\Scripts\\Invoke-MorningAudit.ps1, /param\\s*\\(/i) && script ~ /Invoke-MorningAudit\\.ps1$/i"}
+  - {id: admins, title: "Check 1: every member of the local Administrators group who is not `Administrator` or `mira` is a finding", type: simulated_state, condition: "wLike(C:\\Scripts\\Invoke-MorningAudit.ps1, /Get-LocalGroupMember/i) && said(/Invoke-MorningAudit/i, /^(?![\\s\\S]*WS-12\\\\mira\\b)[\\s\\S]*tmp_support/)"}
+  - {id: svcs, title: "Check 2: a service that is set to start automatically but is not running is a finding", type: simulated_state, condition: "wLike(C:\\Scripts\\Invoke-MorningAudit.ps1, /StartType|StartMode/i) && said(/Invoke-MorningAudit/i, /HLBackup|Harbourline Backup Agent/)"}
+  - {id: auto, title: "Check 3: a Run key entry or a scheduled task outside `\\Microsoft\\` whose program is not under Program Files or Windows is a finding", detail: "Read both Run keys, HKLM and HKCU. Mailbox and Tidebrowser are fine and must not appear.", type: simulated_state, condition: "said(/Invoke-MorningAudit/i, /^(?![\\s\\S]*(Mailbox|Tidebrowser))(?=[\\s\\S]*PrintHelper)[\\s\\S]*Printer Status Check/i)"}
+  - {id: logon, title: "Check 4: five or more failed sign-ins (event 4625) in the last day are a finding. Run it as Mira: it must say that it could not read the log, without red text", type: simulated_state, condition: "wLike(C:\\Scripts\\Invoke-MorningAudit.ps1, /4625/) && wLike(C:\\Scripts\\Invoke-MorningAudit.ps1, /catch/i) && said(/Invoke-MorningAudit/i, /^(?![\\s\\S]*At line:)(?![\\s\\S]*\\b18\\b)[\\s\\S]*(Security|unauthori[sz]ed|not read)/i)"}
+  - {id: admin, title: "Now run the audit in PowerShell (Admin). How many sign-ins failed in the last day?", type: answer_submitted, prompt: Number, accept: ["18"], verify: "[psadmin] (Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625; StartTime=(Get-Date).AddDays(-1)}).Count"}
+  - {id: mp, title: "Check 5: Defender with real-time protection off, or with signatures older than 3 days, is a finding", type: simulated_state, condition: "wLike(C:\\Scripts\\Invoke-MorningAudit.ps1, /Get-MpComputerStatus/i) && said(/Invoke-MorningAudit/i, /Defender|Signature/i)"}
+  - {id: out, title: "At the end, export the findings to the CSV of the day, like `C:\\Reports\\morning-audit-2026-11-18.csv`, and leave with exit code 1 when there are any, 0 when there are none. Run it and read `$LASTEXITCODE`", type: simulated_state, condition: "((wLike(C:\\Reports\\morning-audit-2026-11-18.csv, /tmp_support/) && wLike(C:\\Reports\\morning-audit-2026-11-18.csv, /HLBackup|Harbourline Backup/)) || (wLike(C:\\Reports\\morning-audit.csv, /tmp_support/) && wLike(C:\\Reports\\morning-audit.csv, /HLBackup|Harbourline Backup/))) && said(/^\\s*\\$LASTEXITCODE\\s*$/i, /^\\s*1\\s*$/m)"}
+  - {id: diff, title: "Compare today's CSV with yesterday's, `C:\\Reports\\morning-audit-2026-11-17.csv`, on Check and Item. Which service was a finding yesterday and is fine today?", type: answer_submitted, prompt: Service, accept: [Spooler, Print Spooler], verify: "(Import-Csv C:\\Reports\\morning-audit-2026-11-17.csv | Where-Object Check -eq Services).Item"}
+  - {id: sched, title: "Let it run every morning at 6:30, as SYSTEM, as a task called `Morning audit`", detail: "Only the administrator window may make a task for SYSTEM.", type: simulated_state, condition: "taskat(Morning audit, 06:30) && taskLike(Morning audit, /Invoke-MorningAudit\\.ps1/i) && task(Morning audit, SYSTEM)"}
+  - {id: rep, title: "Write the morning report for Priya", type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why does the audit collect findings as objects in a list, instead of printing sentences?", options: ["Sentences are slower", "Objects can be exported to CSV, counted for the exit code and compared with yesterday", "PowerShell cannot print sentences in a script", "Lists use less memory"], correct: 1, explanation: "The same objects become the screen output, the CSV for Priya, the count behind the exit code and the input of Compare-Object."}
+  - {id: q2, prompt: "Mira runs the audit and cannot read the Security log. What should a good audit script do?", options: ["Stop at once", "Report that check as a finding of its own and carry on with the others", "Ignore it", "Try her password again"], correct: 1, explanation: "A check that could not run is something to know. Hiding it gives a false all clear; stopping loses every check after it."}
+  - {id: q3, prompt: "What is the exit code for?", options: ["Nothing, it is only for C programs", "Whoever started the script, a task, a monitoring tool or another script, sees at once whether something needs attention", "It decides how long the script runs", "It is shown in the CSV"], correct: 1, explanation: "Task Scheduler shows it as the last result, and other tools can raise an alert on anything but 0 without reading the CSV."}
+  - {id: q4, prompt: "Why compare today's findings with yesterday's?", options: ["To make the report longer", "A new finding is news, an old one is known work; the change tells you what happened overnight", "Because the CSV is deleted every day", "It is required by Windows"], correct: 1, explanation: "A list of 30 findings every day gets ignored. Two lines that say what is new get read."}
+  - {id: q5, prompt: "The audit runs as SYSTEM from a script in C:\\Scripts. What must you protect?", options: ["Nothing, SYSTEM is safe", "Who may change the script, because whoever can edit it runs code as SYSTEM every morning", "The colour of the console", "The name of the task"], correct: 1, explanation: "A scheduled script is only as safe as the folder it lives in. Only administrators should be able to write to it, and the task should not run a copy from a user folder."}
