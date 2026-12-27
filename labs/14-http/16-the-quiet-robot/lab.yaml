@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, report, tide, bench, editor, files, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Ticket 2398: strange orders", body: "From Priya: a customer says that a stranger called him and knew his last order and his address. Another one cannot sign in any more. Marcus says it was quiet, only a search robot in the night. The log of yesterday is /var/log/nginx/shop.access.log.1. You are on web01, the sudo password is shellschool.", icon: report}
+  notify: {title: "Ticket 2398: strange orders", body: "From Prism: a customer says that a stranger called him and knew his last order and his address. Another one cannot sign in any more. Marble says it was quiet, only a search robot in the night. The log of yesterday is /var/log/nginx/shop.access.log.1. You are on web01, the sudo password is shellschool.", icon: report}
   web:
     sites:
       - use: shop

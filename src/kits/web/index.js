@@ -46,7 +46,7 @@
 // 1. A SITE is a function (options, net) that returns a definition. All its keys are described at the top of server.js. Register it when your kit is loaded:
 //      import { SITES } from '../web/sites/index.js'; import { html, raw } from '../web/server.js'; import { doc, head, CSS } from '../web/sites/look.js';
 //      SITES.bank = (o) => ({ name: 'bank', title: 'Harbour Bank', hosts: ['bank.harbourline.lab'], ip: '10.20.4.70', tls: true, cookie: 'bank_sid', log: o.log,
-//        db: { users: { mira: { pass: 'x', role: 'customer' } }, notes: [] },                  free data. In lab.yaml: store(bank, notes.length >= 1), store(bank, users.mira.role == admin)
+//        db: { users: { miso: { pass: 'x', role: 'customer' } }, notes: [] },                  free data. In lab.yaml: store(bank, notes.length >= 1), store(bank, users.miso.role == admin)
 //        files: { '/style.css': { body: CSS, cache: 'public, max-age=3600' } }, routes: [ ... ] });
 //      lab.yaml:  web: { sites: [bank, {use: bank, broken: true}] }                              the second form passes options to the function
 //    A site that needs no program can stand in lab.yaml itself: {host: a.harbourline.lab, ip: 10.20.4.71, tls: true, routes: [{path: /, method: GET, status: 200, headers: {X-A: 1}, body: "<h1>Hi</h1>"}]}
@@ -63,7 +63,7 @@
 //
 // 4. USERS AND SESSIONS: r.start({ user }) makes a session and sends its cookie (name: "cookie" of the site, attributes: second argument). Later q.session.user is there. End it with q.site.sessions.delete(q.session.id).
 //      ['POST /login', (q, r) => { const f = q.form() ?? {}, u = q.site.db.users[f.user]; if (!u || u.pass !== f.password) return r.error(401, 'No'); r.start({ user: f.user }, 'Path=/; HttpOnly; Secure; SameSite=Lax'); r.redirect('/', 303); }]
-//      ['GET /admin', (q, r) => (q.session?.user === 'priya' ? r.html('...') : r.error(q.session ? 403 : 401))]
+//      ['GET /admin', (q, r) => (q.session?.user === 'prism' ? r.html('...') : r.error(q.session ? 403 : 401))]
 //    The cookie jar of the browser follows RFC 6265bis: Domain, Path, Secure, HttpOnly, SameSite, prefixes, expiry. DevTools, Storage shows why a cookie was refused, and lets the learner change and delete cookies. Tokens: see "who" and "need" in api(), sites/echo.js.
 //    jar(bank_sid) and jar(role, admin) are true for the cookies of the browser. A cookie that was changed by hand sets the note dev.cookie == name.
 //

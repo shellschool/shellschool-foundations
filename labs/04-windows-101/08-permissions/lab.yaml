@@ -15,21 +15,21 @@ desktop:
   apps: [psadmin, powershell, files, usersapp, guide]
   open: [powershell]
   users:
-    lena: {full: Lena Brandt, pw: Tide-Table-2026, last: 1d}
-    omar: {full: Omar Haddad, pw: Night-Shift-2026, last: 1d}
+    lens: {full: Lens Bright, pw: Tide-Table-2026, last: 1d}
+    onyx: {full: Onyx Haddad, pw: Night-Shift-2026, last: 1d}
   groups:
-    Planning: {desc: Plans the berths, members: [lena, omar]}
+    Planning: {desc: Plans the berths, members: [lens, onyx]}
   files:
     - {path: 'C:\Data', dir: true, age: 200}
     - {path: 'C:\Data\Payroll', dir: true, age: 200}
-    - {path: 'C:\Data\Payroll\salaries-2026.csv', content: "Name,Euro per month\nMira Okafor,(removed)\nOmar Haddad,(removed)\n", age: 20}
+    - {path: 'C:\Data\Payroll\salaries-2026.csv', content: "Name,Euro per month\nMiso Oddley,(removed)\nOnyx Haddad,(removed)\n", age: 20}
     - {path: 'C:\Data\Payroll\bonus.txt', content: "Bonus list. Not for everybody.\n", age: 20}
     - {path: 'C:\Data\Timetables', dir: true, age: 200}
     - {path: 'C:\Data\Timetables\november.txt', content: "MV Solveig 06:10\nMV Aurelia 13:45\n", age: 18}
     - {path: 'C:\Data\Plans', dir: true, age: 100, acl: ['admins:F', 'system:F', 'Planning:M']}
-    - {path: 'C:\Data\Plans\new-berth.txt', content: "Berth 5 will be 220 metres long.\n", age: 40, acl: ['-omar:R', 'admins:F', 'system:F', 'Planning:M']}
-    - {path: 'C:\Data\Archive', dir: true, age: 900, owner: marcus, acl: ['marcus:F']}
-    - {path: 'C:\Data\Archive\contracts-2019.txt', content: "Contracts of 2019\nCrane 3: Lantern Systems, until 2027\n", age: 900, owner: marcus, acl: ['marcus:F']}
+    - {path: 'C:\Data\Plans\new-berth.txt', content: "Berth 5 will be 220 metres long.\n", age: 40, acl: ['-onyx:R', 'admins:F', 'system:F', 'Planning:M']}
+    - {path: 'C:\Data\Archive', dir: true, age: 900, owner: marble, acl: ['marble:F']}
+    - {path: 'C:\Data\Archive\contracts-2019.txt', content: "Contracts of 2019\nCrane 3: Lantern Systems, until 2027\n", age: 900, owner: marble, acl: ['marble:F']}
     - {path: 'C:\Data\Scans', dir: true, age: 60, acl: ['admins:F', 'system:F', 'users:RX']}
     - {path: 'C:\Tools', dir: true, age: 150, acl: ['admins:F', 'system:F', 'users:RX']}
     - {path: 'C:\Tools\backup.cmd', content: "@echo off\nrobocopy C:\\Data D:\\Backup /mir\n", age: 150, acl: ['everyone:M', 'admins:F', 'system:F', 'users:RX']}
@@ -43,14 +43,14 @@ checks:
   - {id: read, title: "Open `C:\\Data\\Payroll\\bonus.txt` in the normal window. Should everybody be able to?", type: simulated_state, condition: "read(/C/Data/Payroll/bonus.txt)"}
   - {id: who, title: "Look at the permissions of `C:\\Data\\Payroll`. Which right does the group `Users` have?", detail: "`icacls` shows it in brackets at the end.", type: answer_submitted, prompt: Letters, accept: [rx, "(rx)", readandexecute, read and execute, "(i)(oi)(ci)(rx)"], verify: "[psadmin] ((icacls C:\\Data\\Payroll | Select-String 'BUILTIN.Users') -replace '.*\\((\\w+)\\)\\s*$','$1')"}
   - {id: inh, title: "The rights come from the folder above. What letter marks an inherited entry?", type: answer_submitted, prompt: Letter, accept: [i, "(i)"]}
-  - {id: grp, title: "Make a group `Payroll`, and put `priya` into it", type: simulated_state, condition: "lgroup(Payroll) && lmember(Payroll, priya)"}
+  - {id: grp, title: "Make a group `Payroll`, and put `prism` into it", type: simulated_state, condition: "lgroup(Payroll) && lmember(Payroll, prism)"}
   - {id: cut, title: "Cut `C:\\Data\\Payroll` off from the folder above, and keep the current entries for now", type: simulated_state, condition: "noinherit(C:\\Data\\Payroll)"}
-  - {id: give, title: "Let the group `Payroll` change files there, and take the rights of `Users` and `Authenticated Users` away", type: simulated_state, condition: "can(C:\\Data\\Payroll\\bonus.txt, priya, M) && noace(C:\\Data\\Payroll, Users) && noace(C:\\Data\\Payroll, Authenticated Users)"}
+  - {id: give, title: "Let the group `Payroll` change files there, and take the rights of `Users` and `Authenticated Users` away", type: simulated_state, condition: "can(C:\\Data\\Payroll\\bonus.txt, prism, M) && noace(C:\\Data\\Payroll, Users) && noace(C:\\Data\\Payroll, Authenticated Users)"}
   - {id: test, title: "Test it: try to read `bonus.txt` again in the normal window", type: simulated_state, condition: "pserror ~ /Unauthorized/ && noace(C:\\Data\\Payroll, Users)"}
-  - {id: deny, title: "Omar is in the group `Planning` like Lena, but cannot open `C:\\Data\\Plans\\new-berth.txt`. Which kind of entry stops him?", type: answer_submitted, prompt: One word, accept: [deny, a deny entry, "(deny)"], verify: "[psadmin] ((Get-Acl C:\\Data\\Plans\\new-berth.txt).Access | Where-Object IdentityReference -like '*omar').AccessControlType"}
+  - {id: deny, title: "Onyx is in the group `Planning` like Lens, but cannot open `C:\\Data\\Plans\\new-berth.txt`. Which kind of entry stops him?", type: answer_submitted, prompt: One word, accept: [deny, a deny entry, "(deny)"], verify: "[psadmin] ((Get-Acl C:\\Data\\Plans\\new-berth.txt).Access | Where-Object IdentityReference -like '*onyx').AccessControlType"}
   - {id: own, title: "Nobody can open `C:\\Data\\Archive`, not even you. Become its owner, then give yourself the right to read", detail: "Do it with everything inside: `/r` and `/t`.", type: simulated_state, condition: "read(/C/Data/Archive/contracts-2019.txt)"}
   - {id: hidden, title: "List the shares. What is the hidden share for the whole drive C: called?", type: answer_submitted, prompt: Share, accept: ["c$"], verify: "[psadmin] (Get-SmbShare | Where-Object Path -eq 'C:\\').Name"}
-  - {id: eff, title: "The share `Scans` gives `Everyone` full rights. The folder gives `Users` read. What can Omar really do over the network?", type: answer_submitted, prompt: One word, accept: [read, only read, read only, lesen]}
+  - {id: eff, title: "The share `Scans` gives `Everyone` full rights. The folder gives `Users` read. What can Onyx really do over the network?", type: answer_submitted, prompt: One word, accept: [read, only read, read only, lesen]}
   - {id: share, title: "Share `C:\\Data\\Timetables` as `Timetables`, so that `Users` can read it", type: simulated_state, condition: "shareacc(Timetables, Users, Read) && noshareacc(Timetables, Everyone)"}
   - {id: hole, title: "Two scripts in `C:\\Tools` run every night as SYSTEM. Everyone may change one of them. Which one?", type: answer_submitted, prompt: File, accept: [backup.cmd, 'C:\Tools\backup.cmd'], verify: "[psadmin] (Get-ChildItem C:\\Tools\\*.cmd | Where-Object { (Get-Acl $_.FullName).Access.IdentityReference -contains 'Everyone' }).Name"}
   - {id: close, title: "Close this hole", type: simulated_state, condition: "noace(C:\\Tools\\backup.cmd, Everyone) && can(C:\\Tools\\backup.cmd, SYSTEM, RX)"}

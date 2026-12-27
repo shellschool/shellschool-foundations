@@ -15,7 +15,7 @@ desktop:
   open: [terminal]
   files:
     - {path: /var/cache/depot/north/old/lost-manifest.txt, owner: root, content: "Container HLXU884120, berth 2. Found behind the vending machine.\n", age: 30}
-    - {path: /srv/share/draft-budget.txt, owner: marcus, group: analysts, content: "do not share yet\n", age: 6}
+    - {path: /srv/share/draft-budget.txt, owner: marble, group: analysts, content: "do not share yet\n", age: 6}
     - {path: /etc/cron.d/night-job, owner: root, content: "15 3 * * * root /usr/local/bin/night-job.sh\n", age: 0.3}
     - {path: /home/learner/scratch/one.tmp, content: "1\n"}
     - {path: /home/learner/scratch/two.tmp, content: "2\n"}
@@ -27,7 +27,7 @@ checks:
   - {id: conf, title: "How many files under `/etc` end in `.conf`?", type: answer_submitted, prompt: Files, accept: ["3", three], verify: "find /etc -name '*.conf' -type f 2>/dev/null | wc -l"}
   - {id: size, title: "Which file under `/var/log` is larger than 100 KB?", detail: "`-size +100k`", type: answer_submitted, prompt: File name, accept: [access.log, "/var/log/nginx/access.log"]}
   - {id: new, title: "Something in `/etc` changed in the last day. What?", detail: "`-mtime -1` means less than one day ago. Attackers love this folder.", type: answer_submitted, prompt: File name, accept: [night-job, "/etc/cron.d/night-job"], wrong: "Add -type f so you only see files."}
-  - {id: own, title: "Which file in `/srv/share` belongs to marcus?", detail: "`-user`", type: answer_submitted, prompt: File name, accept: [draft-budget.txt, "/srv/share/draft-budget.txt"]}
+  - {id: own, title: "Which file in `/srv/share` belongs to marble?", detail: "`-user`", type: answer_submitted, prompt: File name, accept: [draft-budget.txt, "/srv/share/draft-budget.txt"]}
   - {id: exec, title: "Delete every `.tmp` file under `scratch`, and nothing else, with one `find` command", type: simulated_state, condition: "typed(/^find .*(-delete|-exec)/) && gone(/home/learner/scratch/one.tmp) && gone(/home/learner/scratch/two.tmp) && gone(/home/learner/scratch/deep/three.tmp) && exists(/home/learner/scratch/keep.txt)"}
   - {id: which, title: "Find out which file runs when you type `python3`", type: simulated_state, condition: "typed(/^(which|whereis|type|command -v) .*python3/)"}
   - {id: g1, title: "How many lines in `/var/log/syslog` contain `error`, in any mix of capitals?", type: answer_submitted, prompt: Lines, accept: ["43"], verify: "grep -ic error /var/log/syslog"}

@@ -33,7 +33,7 @@ Ending a process stops it at once, and unsaved work is lost. That is fine for a 
 ## start > Starting by itself
 Programs can ask to start whenever you sign in. Malware loves this, because it survives a restart. Analysts call it **persistence**. The third tab lists every program that does it.
 ? Ending it now does not stop it from coming back tomorrow. There is a tab for that.
-? The third tab, **Start-up apps**, lists everything that starts when Mira signs in.
+? The third tab, **Start-up apps**, lists everything that starts when Miso signs in.
 ? Open **Start-up apps** and press **Turn off** beside **Tunes helper**.
 ~ if startup.off:HarbourGuard: That is the antivirus. Turn it back on, and look for the music helper.
 ~ if startup.off:Mailbox: That is the mail program. Turn it back on, and look for the music helper.

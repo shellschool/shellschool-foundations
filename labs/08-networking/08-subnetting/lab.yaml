@@ -14,7 +14,7 @@ desktop:
   apps: [subnets, terminal, r1, netlab, files, guide]
   open: [subnets]
   banner: false
-  notify: {title: "The new pier", body: "Mira: we get the network 10.20.8.0/24 for the new pier. Office, warehouse and gate must be separate, and there is a line to the main site. Please make a plan, and set up the router.", icon: subnets}
+  notify: {title: "The new pier", body: "Miso: we get the network 10.20.8.0/24 for the new pier. Office, warehouse and gate must be separate, and there is a line to the main site. Please make a plan, and set up the router.", icon: subnets}
   files:
     - {path: /home/learner/pier.txt, content: "New pier, 10.20.8.0/24\n======================\nOffice      100 devices\nWarehouse    50 devices\nGate         12 devices\nLine to the main site: 2 routers\n\nRule of ops: begin with the largest network, leave no gaps,\nand give every router interface the FIRST address of its network.\n\nGi0/0 office, Gi0/1 warehouse, Gi0/2 gate\n", age: 0}
   net:

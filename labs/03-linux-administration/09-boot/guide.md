@@ -12,7 +12,7 @@ systemd stopped, because something from `/etc/fstab` could not be mounted. Only 
 ? It is **/dev/vdc1**. The disk is there, so the mistake must be in fstab.
 ~ ans vdc: That is the whole disk. Which partition on it?
 ## fix > Emergency mode
-The **UUID** is the real name of a file system. Compare it character by character: Marcus typed it by hand. After the change, `mount -a` tries everything in the file. No output means that all is well.
+The **UUID** is the real name of a file system. Compare it character by character: Marble typed it by hand. After the change, `mount -a` tries everything in the file. No output means that all is well.
 ? `blkid /dev/vdc1` and `tail -1 /etc/fstab`. Look at the end of the two numbers.
 ? The right one ends in **b1**, the wrong one in b7. Correct it with `nano /etc/fstab`.
 ? Change the last character from 7 to 1, save, then type `mount -a`. `df -h` now shows /srv/archive.

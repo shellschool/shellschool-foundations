@@ -15,7 +15,7 @@ Host: echo.harbourline.lab           <- headers
 Content-Type: application/x-www-form-urlencoded
 Content-Length: 9
                                      <- empty line
-name=Mira                            <- body
+name=Miso                            <- body
 ```
 
 | Part | Rules |

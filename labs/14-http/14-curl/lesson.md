@@ -28,7 +28,7 @@ Always put the address into quotes if it contains `?` or `&`. Otherwise the shel
 `curl` comes with almost every system, also with Windows 10 and 11. In the old Windows PowerShell 5.1, `curl` is a different command. Write `curl.exe` there.
 
 ## Three ways to sign in
-**Basic.** Name and password with every request: `curl -u mira https://...` asks you for the password, so that it does not appear in the history.
+**Basic.** Name and password with every request: `curl -u miso https://...` asks you for the password, so that it does not appear in the history.
 
 **Token.** An API often gives you a long random text, a **token**. Who has it may come in, like with a cinema ticket. That is why the method is called **Bearer**:
 
@@ -48,7 +48,7 @@ curl -H @token.txt https://api.harbourline.lab/v2/me
 **Cookie.** A website for people gives you a cookie after the sign-in. curl can keep it in a file, the **cookie jar**:
 
 ```
-curl -c jar -d 'user=mira&password=...' https://shop.harbourline.lab/login
+curl -c jar -d 'user=miso&password=...' https://shop.harbourline.lab/login
 curl -b jar https://shop.harbourline.lab/account
 ```
 

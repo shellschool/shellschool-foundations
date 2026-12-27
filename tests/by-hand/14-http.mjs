@@ -17,11 +17,11 @@ export const lens = async (u, tab) => { await u.app('lens'); await u.p.locator('
 const SL = '.app-sluice', QUOTE = 'https://quote.harbourline.lab', tabS = async (u, t) => { await u.app('sluice'); await u.p.click(`${SL} [data-t=${t}]`); await u.sleep(100); };
 const forwardTill = async (u, part) => { await u.app('sluice'); for (let i = 0; i < 12; i++) { await u.sleep(250); const b = u.p.locator(`${SL} .btn.pri`, { hasText: 'Forward' }); if (!(await b.count())) { if (i > 2) break; continue; } await b.click(); } await still(u); void part; };
 const hardReload = async (u) => { await u.p.click(`${T} .td-bar [aria-label=Menu]`); await menu(u, 'without cache'); await u.sleep(100); await still(u); await u.sleep(150); };
-const signIn = async (u, base, name = 'mira', pass = 'Lantern-Quay-7') => { await go(u, base + '/login'); const F = inPage(u); await F.locator('[name=user]').fill(name); await F.locator('[name=password]').fill(pass); await F.locator('button').last().click(); await u.sleep(250); await still(u); await u.sleep(200); };
+const signIn = async (u, base, name = 'miso', pass = 'Lantern-Quay-7') => { await go(u, base + '/login'); const F = inPage(u); await F.locator('[name=user]').fill(name); await F.locator('[name=password]').fill(pass); await F.locator('button').last().click(); await u.sleep(250); await still(u); await u.sleep(200); };
 // What such a task leaves behind for the next ones, for the test without a browser window
 export const WITHOUT = {
   '13-security-headers/csp': async (net, type, c) => { for (const x of c.answer.cmds) await type(x); },
-  '08-caching/sign': async (net) => { await net.agent.fetch({ url: 'https://edge.harbourline.lab/login', method: 'POST', body: 'user=mira&password=Lantern-Quay-7', headers: [['Content-Type', 'application/x-www-form-urlencoded']], dest: 'document' }); },
+  '08-caching/sign': async (net) => { await net.agent.fetch({ url: 'https://edge.harbourline.lab/login', method: 'POST', body: 'user=miso&password=Lantern-Quay-7', headers: [['Content-Type', 'application/x-www-form-urlencoded']], dest: 'document' }); },
 };
 const SHOP = 'https://shop.harbourline.lab';
 const G = (path = '/', host = 'shop.harbourline.lab', m = 'GET', more = '') => `${m} ${path} HTTP/1.1\nHost: ${host}\nAccept: */*\n${more}\n`;
@@ -29,7 +29,7 @@ export default {
   '01-opening-a-page/open': (u) => go(u, SHOP + '/'), '01-opening-a-page/tools': (u) => dev(u), '01-opening-a-page/timing': (u) => row(u, 'ship.svg', 'timing'), '01-opening-a-page/slow': async (u) => { await line(u, 'slow'); await tick(u, 'No cache'); await reload(u); },
   '02-urls/enc': async (u) => { await lens(u, 2); await u.p.locator('.app-lens .seg button').first().click(); await u.p.fill('.app-lens [aria-label="Plain text"]', '50% off & more'); },
   '03-the-request/send': (u) => bench(u, G()), '03-the-request/path': (u) => bench(u, G('/products')), '03-the-request/space': (u) => bench(u, G('/search?q=wool%20cap')), '03-the-request/colon': (u) => bench(u, G().replace('Accept:', 'Accept :')), '03-the-request/two': (u) => bench(u, G() + G('/robots.txt')),
-  '07-bodies/browser': async (u) => { await dev(u); await go(u, 'https://drop.harbourline.lab/'); const F = inPage(u); await F.locator('[name=sender]').fill('Marcus'); await F.locator('[name=shipment]').fill('HL-4402'); await F.locator('[name=document]').click(); await u.p.locator(`${T} .td-files button`, { hasText: 'damage.txt' }).click(); await u.sleep(200); await F.locator('button').last().click(); await u.sleep(200); await still(u); await row(u, 'upload', 'payload'); },
+  '07-bodies/browser': async (u) => { await dev(u); await go(u, 'https://drop.harbourline.lab/'); const F = inPage(u); await F.locator('[name=sender]').fill('Marble'); await F.locator('[name=shipment]').fill('HL-4402'); await F.locator('[name=document]').click(); await u.p.locator(`${T} .td-files button`, { hasText: 'damage.txt' }).click(); await u.sleep(200); await F.locator('button').last().click(); await u.sleep(200); await still(u); await row(u, 'upload', 'payload'); },
   '08-caching/hard': async (u) => { await go(u, SHOP + '/products/3'); await hardReload(u); },
   '08-caching/sign': async (u) => { await signIn(u, 'https://edge.harbourline.lab'); },
   '08-caching/again': async (u) => { await go(u, SHOP + '/'); await hardReload(u); await dev(u, 'store'); await u.p.click(`${T} .dv-ch.v [data-s=cache]`); await u.p.locator(`${T} .dv-clk button`, { hasText: '+1 hour' }).click(); await u.sleep(150); await go(u, SHOP + '/products'); },
@@ -38,7 +38,7 @@ export default {
   '11-versions/second': async (u) => { await go(u, 'https://wall.harbourline.lab/'); await reload(u); }, '11-versions/queue': async (u) => { await dev(u); await go(u, 'https://oldwall.harbourline.lab/'); await row(u, '/tile/24.svg', 'timing'); },
   '11-versions/far': async (u) => { await raceWith(u, { 'Distance (round trip)': 200 }); },
   '12-https/lock': async (u) => { await go(u, SHOP + '/'); await u.p.click(`${T} .td-lock`); }, '12-https/old': (u) => go(u, 'https://vault.harbourline.lab/'),
-  '13-security-headers/leak': async (u) => { await go(u, SHOP + '/search?q=surprise+for+Lena'); await go(u, 'https://prizes.example/seen'); }, '13-security-headers/inject': async (u) => { await go(u, SHOP + '/search?q=<script>alert(1)</script>'); await u.p.locator(`${T} .td-dlg button`).last().click(); },
+  '13-security-headers/leak': async (u) => { await go(u, SHOP + '/search?q=surprise+for+Lens'); await go(u, 'https://prizes.example/seen'); }, '13-security-headers/inject': async (u) => { await go(u, SHOP + '/search?q=<script>alert(1)</script>'); await u.p.locator(`${T} .td-dlg button`).last().click(); },
   '13-security-headers/csp': async (u, c, p) => { await u.app('terminal'); for (const x of c.answer.cmds) await typeIn(p, 'terminal', x); await go(u, SHOP + '/'); },
   '14-curl/copy': async (u) => { await dev(u); await go(u, SHOP + '/'); await u.p.locator(`${T} .dv-r[data-u]`).first().click({ button: 'right' }); await menu(u, 'Copy as curl'); },
   '15-the-proxy/connect': async (u) => { await tabS(u, 'hold'); await u.p.locator(`${SL} button`, { hasText: 'Connect Tidebrowser' }).click(); },

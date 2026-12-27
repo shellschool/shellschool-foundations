@@ -10,7 +10,7 @@
 `cmd.exe` goes back to MS-DOS from 1981. It is slow to change, and that is its strength: what you learn here works on a Windows from 2003 and on one from today. Old scripts use it, the repair console uses it, and attackers use it.
 
 ```
-C:\Users\mira>
+C:\Users\miso>
 ```
 There is no `PS` in front. That is how you know where you are.
 
@@ -133,7 +133,7 @@ Several of them within a minute, by an account that never does this, is a good a
 9. `C:\Scripts\logon.cmd`, `type C:\Temp\logon.log`
 10. `net localgroup Administrators`
 11. `for %i in (1 2 3 4) do mkdir week%i`
-12. `echo @echo Hello %1 > C:\Scripts\hello.cmd`, `C:\Scripts\hello.cmd Mira`
+12. `echo @echo Hello %1 > C:\Scripts\hello.cmd`, `C:\Scripts\hello.cmd Miso`
 
 ## Further reading
 - [Windows commands from A to Z](https://learn.microsoft.com/en-us/windows-server/administration/windows-commands/windows-commands)

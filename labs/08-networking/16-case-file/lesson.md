@@ -8,7 +8,7 @@
 - What belongs in a report
 
 ## The case
-Harbourline has a berth plan on the intranet. It says when a ship lies at which pier, and if a guard is there. Somebody outside knew it. Mira wants to know how. The switch in the server room has recorded one night.
+Harbourline has a berth plan on the intranet. It says when a ship lies at which pier, and if a guard is there. Somebody outside knew it. Miso wants to know how. The switch in the server room has recorded one night.
 
 You have everything that you need from the last 15 labs: frames, MAC addresses, ARP, IP, ICMP, switches and the Packet Viewer. This lesson only adds the way of working.
 
@@ -24,7 +24,7 @@ A recording is a witness that does not forget and does not lie. But it can be de
 
 Professionals also calculate a **hash** (a fingerprint, for example with `sha256sum`) when they receive the file. Later they can prove that it is still the same.
 
-Recordings contain what people wrote and read. Who may record and look at them is decided by law and by the company, and not by curiosity. Here, Mira has asked you to do it.
+Recordings contain what people wrote and read. Who may record and look at them is decided by law and by the company, and not by curiosity. Here, Miso has asked you to do it.
 
 ## Begin with the inventory
 Unknown things are easy to find when you know all others. That is why the first rule of every security standard is: know what is connected to your network.
@@ -59,7 +59,7 @@ Then read it like a story, in the order of time. Most intrusions have the same c
 4. **Carry out.** The data leaves the house. This is called **exfiltration**. Look for large or unusual connections to unknown addresses, and for POST requests.
 5. **Stay.** Small, regular packets to the same address: a **beacon**. The device says "I am still here", and may get orders.
 
-Not everything in a recording belongs to the case. The camera and Priya's computer also talk to web01. That is normal traffic. Learn to know the normal, then you see the rest.
+Not everything in a recording belongs to the case. The camera and Prism's computer also talk to web01. That is normal traffic. Learn to know the normal, then you see the rest.
 
 ### DHCP says more than an address
 DHCP has four steps: **Discover, Offer, Request, Acknowledge**. In its messages, a device often writes its name (option 12, Host Name) and the address that it would like to have. Many attackers forget this.

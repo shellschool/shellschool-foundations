@@ -37,8 +37,8 @@ Letters such as é are not in the English alphabet of 128 characters. UTF-8 stor
 If a program encodes something that is already encoded, the percent sign becomes `%25`. So `%20` turns into `%2520`. The server decodes once, finds `%20` in the name, and knows no such file. To read it, you decode twice.
 ? Copy the end of link 6 into the right field of the tab `Encode`, and read the left side.
 ? The left side still has percent signs. Copy it to the right field again.
-? After the second time you read **notes for Mira.txt**.
-~ ans notes%20for%20Mira.txt: That was once. Now decode this text again.
+? After the second time you read **notes for Miso.txt**.
+~ ans notes%20for%20Miso.txt: That was once. Now decode this text again.
 # Follow a link
 ## rel > Relative links
 Pages rarely contain whole addresses. The browser completes a short link with the address of the page around it. Two dots mean one folder up, as in the shell.

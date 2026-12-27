@@ -104,7 +104,7 @@ There has been no backup since August, so this is the most important step of the
 ~ if rsync ~ /^dry/ && !exists(/srv/archive/share): That was the dry run. It looks good, so now do it without `-n`.
 ~ if exists(/srv/archive/share/share): You copied the folder into the folder. Remove the extra one, and write the source with a slash at the end: `/srv/share/`.
 ~ if exists(/srv/archive/shipments.csv): The files are there, but not in `/srv/archive/share`. Write the target with `/share/` at the end.
-~ if exists(/srv/archive/share/shipments.csv) && !owner(/srv/archive/share/shipments.csv, priya): The files belong to somebody else now. `-a` keeps the owner, but only with `sudo`.
+~ if exists(/srv/archive/share/shipments.csv) && !owner(/srv/archive/share/shipments.csv, prism): The files belong to somebody else now. `-a` keeps the owner, but only with `sudo`.
 ~ cmd /^rsync/: Without `sudo`, you cannot write there, and you cannot keep the owners.
 ## night > Backups
 A backup that depends on somebody's memory will be forgotten. So let cron do it, at 02:30, when nobody works. It has to run as root, because only root may read everything and keep the owners.

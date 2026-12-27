@@ -44,18 +44,18 @@ The edge stands in front of the shop. The first visitor waits, because the edge 
 ~ ans age: Good find: it says how old the copy is. But which header says HIT?
 ~ prog curl
 ## sign > The shared cache
-Mira is a customer like all others. She comes through the edge, signs in and looks at her account. Nothing strange so far. You do it for her, so that you know what the cache has seen.
+Miso is a customer like all others. She comes through the edge, signs in and looks at her account. Nothing strange so far. You do it for her, so that you know what the cache has seen.
 ? Open `https://edge.harbourline.lab/login` in Tidebrowser.
-? Name `mira`, password `Lantern-Quay-7`.
-? After the sign-in you must see the page with `Mira Okafor`.
+? Name `miso`, password `Lantern-Quay-7`.
+? After the sign-in you must see the page with `Miso Oddley`.
 ~ if sentLike(/^browser POST https:\/\/edge\S+\/login 401/): The name or the password is wrong. The password is `Lantern-Quay-7`.
 ~ if sentLike(/^browser GET https:\/\/shop\S+\/account 200/): That was the shop itself. This time go through `edge.harbourline.lab`.
 ## leak > The shared cache
 curl has no cookie and has never signed in. The shop would send it to the sign-in page. But the shop is not asked: the edge has a copy under this address, and it was told to keep it for 30 days.
 ? `curl https://edge.harbourline.lab/account`
 ? Look at the heading of the page, between `<h1>` and `</h1>`.
-? You see the account of **Mira Okafor**, without any password.
-~ ans priya: Sign in as mira first, in the browser, through the edge. Then ask with curl.
+? You see the account of **Miso Oddley**, without any password.
+~ ans prism: Sign in as miso first, in the browser, through the edge. Then ask with curl.
 ~ prog curl
 # Repair it
 ## fix > Caching in nginx
@@ -72,7 +72,7 @@ The line `expires 30d;` counts for everything, and it replaces what the applicat
 ~ if nginx-test == bad: `nginx -t` found a mistake. Read which line it names.
 ~ prog nginx
 ## purge > The shared cache
-The server is right again, but the edge does not know. It would show Mira's page to strangers for 30 more days. Caches have a way to throw things out. In real life this is a button in the console of the CDN, or a command.
+The server is right again, but the edge does not know. It would show Miso's page to strangers for 30 more days. Caches have a way to throw things out. In real life this is a button in the console of the CDN, or a command.
 ? It is a method, so you need `-X`.
 ? `curl -X PURGE https://edge.harbourline.lab/account`
 ! curl -X PURGE https://edge.harbourline.lab/account

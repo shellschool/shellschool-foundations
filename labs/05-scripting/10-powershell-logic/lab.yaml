@@ -15,8 +15,8 @@ desktop:
   apps: [powershell, editor, files, guide]
   open: [powershell]
   files:
-    - path: 'C:\Users\mira\Documents\arrivals.log'
-      owner: mira
+    - path: 'C:\Users\miso\Documents\arrivals.log'
+      owner: miso
       age: 0
       content: |
         # Arrivals at the Harbourline terminal, typed in by the gate office
@@ -35,8 +35,8 @@ desktop:
         2026-11-18 10:40 Tug Kestrel     berth 1
         2026-11-18 16:05 MV Saltmarsh    berth 2
         2026-11-18 22:30 MV Aurelia      berth 4
-    - path: 'C:\Users\mira\Documents\containers.csv'
-      owner: mira
+    - path: 'C:\Users\miso\Documents\containers.csv'
+      owner: miso
       age: 0
       content: |
         container,berth,declared_t,weighed_t
@@ -50,7 +50,7 @@ desktop:
         TCLU 662931,1,30.1,30.9
         MSKU 903377,3,8.4,9.6
         HLXU 452260,2,22.0,22.0
-    - {path: 'C:\Users\mira\Reports', dir: true, owner: mira, age: 40}
+    - {path: 'C:\Users\miso\Reports', dir: true, owner: miso, age: 40}
 checks:
   - {id: filter, title: "`Documents\\arrivals.log` lists the arrivals of three days. How many went to berth 4? Filter the lines with one comparison operator", type: answer_submitted, prompt: Arrivals, accept: ["3", three], verify: "((Get-Content Documents\\arrivals.log) -like '*berth 4').Count"}
   - {id: case, title: "Somebody typed one vessel type in capital letters. Find it with a case-sensitive operator. Which vessel is it?", type: answer_submitted, prompt: Vessel, accept: [Tug Osprey, osprey], verify: "(((Get-Content Documents\\arrivals.log) -cmatch ' TUG ') -split '\\s{2,}')[0].Substring(17)"}
@@ -58,13 +58,13 @@ checks:
   - {id: night, title: "How many arrivals came in the night shift?", type: answer_submitted, prompt: Arrivals, accept: ["4", four], verify: "$n = 0; foreach ($l in Get-Content Documents\\arrivals.log) { if ($l -like '#*') { continue }; if ($l.Substring(11,5) -lt '06:00') { $n++ } }; $n"}
   - {id: kind, title: "Sort the vessels with `switch -Wildcard`: `MV` is a ship, `Tug` a tug. How many arrivals are neither?", type: answer_submitted, prompt: Arrivals, accept: ["2", two], verify: "$n = 0; foreach ($l in Get-Content Documents\\arrivals.log) { if ($l -like '#*') { continue }; switch -Wildcard ($l.Substring(17)) { 'MV*' {} 'Tug*' {} default { $n++ } } }; $n"}
   - {id: count, title: "Count the arrivals per berth in a hash table. Print it sorted, one line per berth, like `berth 2: 5 arrivals`", type: simulated_state, condition: "said(/getenumerator|\\.keys|foreach/i, /berth 1: 4 arrivals[\\s\\S]*berth 2: 5 arrivals[\\s\\S]*berth 3: 2 arrivals[\\s\\S]*berth 4: 3 arrivals/i)"}
-  - {id: rows, title: "Turn every arrival into an object with `Date`, `Time`, `Vessel` and `Berth` (only the number), and save them all as `Reports\\arrivals.csv` without a type line", type: simulated_state, condition: "wLike(C:\\Users\\mira\\Reports\\arrivals.csv, /^\"Date\",\"Time\",\"Vessel\",\"Berth\"\\r?\\n/) && wLike(C:\\Users\\mira\\Reports\\arrivals.csv, /\"2026-11-18\",\"22:30\",\"MV Aurelia\",\"4\"/) && wLike(C:\\Users\\mira\\Reports\\arrivals.csv, /\"Tug Kestrel\",\"1\"/) && !wLike(C:\\Users\\mira\\Reports\\arrivals.csv, /#TYPE|night shift|\"Berth\"[\\s\\S]*\"\"/i)"}
+  - {id: rows, title: "Turn every arrival into an object with `Date`, `Time`, `Vessel` and `Berth` (only the number), and save them all as `Reports\\arrivals.csv` without a type line", type: simulated_state, condition: "wLike(C:\\Users\\miso\\Reports\\arrivals.csv, /^\"Date\",\"Time\",\"Vessel\",\"Berth\"\\r?\\n/) && wLike(C:\\Users\\miso\\Reports\\arrivals.csv, /\"2026-11-18\",\"22:30\",\"MV Aurelia\",\"4\"/) && wLike(C:\\Users\\miso\\Reports\\arrivals.csv, /\"Tug Kestrel\",\"1\"/) && !wLike(C:\\Users\\miso\\Reports\\arrivals.csv, /#TYPE|night shift|\"Berth\"[\\s\\S]*\"\"/i)"}
   - {id: group, title: "Read your CSV back with `Import-Csv` and group it by vessel. How many different vessels came?", type: answer_submitted, prompt: Vessels, accept: ["12", twelve], verify: "(Get-Content Documents\\arrivals.log | Where-Object { $_ -notlike '#*' } | ForEach-Object { ($_ -split '\\s{2,}')[0].Substring(17) } | Group-Object).Count"}
   - {id: svc, title: "The same tools work on Windows itself. Group the services of this laptop by their start type. How many start automatically?", type: answer_submitted, prompt: Services, accept: ["19"], verify: "(Get-Service | Where-Object StartType -eq 'Automatic').Count"}
   - {id: sort, title: "`Documents\\containers.csv` holds the weighing list of the cranes. Import it and sort it by `weighed_t`, heaviest first, as it comes. Which container ends up on top?", type: answer_submitted, prompt: Container, accept: [TGHU 310457, TGHU310457], verify: "(Import-Csv Documents\\containers.csv | Sort-Object weighed_t -Descending | Select-Object -First 1).container"}
   - {id: first, title: "The port accepts up to 5 percent more than the declared weight. Walk through the list in its order and stop at the first container that weighs more. Which is it?", type: answer_submitted, prompt: Container, accept: [MSKU 902114, MSKU902114], verify: "foreach ($c in Import-Csv Documents\\containers.csv) { if ([double]$c.weighed_t -gt [double]$c.declared_t * 1.05) { $c.container; break } }"}
-  - {id: report, title: "Build an object for every overweight container, with `Container`, `Berth`, `Declared`, `Weighed` and `OverPct`, and save them as `Reports\\overweight.csv` without a type line", detail: "OverPct is how many percent too heavy it is, rounded to one decimal.", type: simulated_state, condition: "wLike(C:\\Users\\mira\\Reports\\overweight.csv, /^\"Container\",\"Berth\",\"Declared\",\"Weighed\",\"OverPct\"\\r?\\n/) && wLike(C:\\Users\\mira\\Reports\\overweight.csv, /\"MSKU 902114\"[\\s\\S]*\"HLXU 451002\"[\\s\\S]*\"MSKU 903377\"/) && !wLike(C:\\Users\\mira\\Reports\\overweight.csv, /#TYPE|CMAU|TCLU|HLXU 448120/)"}
-  - {id: json, title: "The planning system of the terminal reads JSON. Save the same objects as `Reports\\overweight.json`", type: simulated_state, condition: "wLike(C:\\Users\\mira\\Reports\\overweight.json, /\"Container\"\\s*:\\s*\"MSKU 903377\"/) && wLike(C:\\Users\\mira\\Reports\\overweight.json, /\"OverPct\"\\s*:\\s*\\d/) && !wLike(C:\\Users\\mira\\Reports\\overweight.json, /CMAU|TCLU/)"}
+  - {id: report, title: "Build an object for every overweight container, with `Container`, `Berth`, `Declared`, `Weighed` and `OverPct`, and save them as `Reports\\overweight.csv` without a type line", detail: "OverPct is how many percent too heavy it is, rounded to one decimal.", type: simulated_state, condition: "wLike(C:\\Users\\miso\\Reports\\overweight.csv, /^\"Container\",\"Berth\",\"Declared\",\"Weighed\",\"OverPct\"\\r?\\n/) && wLike(C:\\Users\\miso\\Reports\\overweight.csv, /\"MSKU 902114\"[\\s\\S]*\"HLXU 451002\"[\\s\\S]*\"MSKU 903377\"/) && !wLike(C:\\Users\\miso\\Reports\\overweight.csv, /#TYPE|CMAU|TCLU|HLXU 448120/)"}
+  - {id: json, title: "The planning system of the terminal reads JSON. Save the same objects as `Reports\\overweight.json`", type: simulated_state, condition: "wLike(C:\\Users\\miso\\Reports\\overweight.json, /\"Container\"\\s*:\\s*\"MSKU 903377\"/) && wLike(C:\\Users\\miso\\Reports\\overweight.json, /\"OverPct\"\\s*:\\s*\\d/) && !wLike(C:\\Users\\miso\\Reports\\overweight.json, /CMAU|TCLU/)"}
   - {id: total, title: "How many tonnes too much do the overweight containers weigh together? Let `Measure-Object` add it up", type: answer_submitted, prompt: Tonnes, accept: ["5.4", "/^5[.,]4(0+\\d*)?\\s*(t|tonnes?)?$/"], verify: "[math]::Round((Import-Csv Documents\\containers.csv | Where-Object { [double]$_.weighed_t -gt [double]$_.declared_t * 1.05 } | ForEach-Object { [double]$_.weighed_t - [double]$_.declared_t } | Measure-Object -Sum).Sum, 1)"}
 flags: []
 quiz:

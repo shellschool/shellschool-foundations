@@ -1,6 +1,6 @@
 # Find your way
 ## go > Everyday commands
-You start in the folder of the user, `C:\Users\mira`. Windows writes paths with a backslash. `cd` works as everywhere, and Tab completes the names of folders.
+You start in the folder of the user, `C:\Users\miso`. Windows writes paths with a backslash. `cd` works as everywhere, and Tab completes the names of folders.
 ? The command is the same as in Linux.
 ? Type `cd Documents`. The prompt shows where you are.
 ! cd Documents
@@ -53,7 +53,7 @@ The command line has no recycle bin. A star in the wrong place can cost a day of
 ? `Remove-Item *.tmp -WhatIf`, then `Remove-Item *.tmp`.
 ! Remove-Item *.tmp -WhatIf
 ! Remove-Item *.tmp
-~ if wgone(C:\Users\mira\Documents\~draft1.tmp) && !typed(/-wh/i): They are gone, and it went well this time. Try the safe way once: `Remove-Item *.csv -WhatIf`, with tmp instead of csv.
+~ if wgone(C:\Users\miso\Documents\~draft1.tmp) && !typed(/-wh/i): They are gone, and it went well this time. Try the safe way once: `Remove-Item *.csv -WhatIf`, with tmp instead of csv.
 ~ cmd /-wh/i: Nothing has been deleted yet. If the list looks right, run it again without `-WhatIf`.
 # Can you trust a download?
 ## zone > Hidden streams
@@ -80,12 +80,12 @@ A **digital signature** connects a program with its maker, and breaks when someb
 Something that fails all three questions does not stay on the computer. In a company, you would keep a copy for the security team and tell them the address.
 ? `Remove-Item` and the name of the file.
 ? In Downloads, type `Remove-Item tidetable-setup-fast.exe`.
-! Remove-Item C:\Users\mira\Downloads\tidetable-setup-fast.exe
+! Remove-Item C:\Users\miso\Downloads\tidetable-setup-fast.exe
 ~ cmd /^(remove-item|rm|del|ri) \*\.exe/i: Careful, that takes the good one as well. Write the whole name.
 ## zip > Pack and unpack
 PowerShell can make zip files without any other program. The command gets the folder and the name of the new file.
 ? The verb is `Compress`, the noun is `Archive`.
 ? Back in Documents, type `Compress-Archive Berth4 Berth4.zip`.
-! cd C:\Users\mira\Documents
+! cd C:\Users\miso\Documents
 ! Compress-Archive Berth4 Berth4.zip
 ~ cmd /^zip /i: In PowerShell the command is `Compress-Archive Berth4 Berth4.zip`.

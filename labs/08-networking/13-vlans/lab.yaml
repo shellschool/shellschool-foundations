@@ -14,7 +14,7 @@ desktop:
   apps: [netlab, sw1, sw2, r1, terminal, guest1, packets, guide]
   open: [netlab]
   banner: false
-  notify: {title: "Three networks, please", body: "Mira: a visitor told me that he could see our computers from the guest socket. That must not happen. Please separate office, cameras and guests. The plan is in your home folder.", icon: netsw}
+  notify: {title: "Three networks, please", body: "Miso: a visitor told me that he could see our computers from the guest socket. That must not happen. Please separate office, cameras and guests. The plan is in your home folder.", icon: netsw}
   files:
     - {path: /home/learner/vlan-plan.txt, content: "VLAN plan\n=========\nVLAN  Name      Network          Router\n10    office    10.20.10.0/24    10.20.10.1\n20    cameras   10.20.20.0/24    10.20.20.1\n30    guests    (internet only, comes later. No way into the house!)\n\nSwitch  Port    What                VLAN\nsw1     Gi0/1   pc1, office         10\nsw1     Gi0/2   socket, office      10\nsw1     Gi0/3   cam1, camera        20\nsw1     Gi0/4   nothing             off\nsw1     Gi0/5   socket for guests   30\nsw1     Gi0/6   nothing             off\nsw1     Gi0/7   to sw2              trunk\nsw1     Gi0/8   to the router r1    trunk\n\nsw2 was set up by a colleague. Only its port to sw1 (Gi0/7) is still missing.\n", age: 1}
   net:
@@ -31,7 +31,7 @@ desktop:
       sw1: {type: switch, at: [310, 220], info: The switch on the ground floor}
       sw2: {type: switch, at: [530, 220], vlans: {10: office, 20: cameras, 30: guests}, access: {1: 10, 3: 20}, shut: [2, 4, 5, 6, 8], info: The switch on the first floor}
       r1: {type: router, at: [310, 60], ifs: {eth0: {ip: []}, eth1: {up: false}}, info: The router}
-      pc2: {type: pc, at: [690, 130], os: windows, user: priya, ip: 10.20.10.22/24, gw: 10.20.10.1, info: The computer of Priya}
+      pc2: {type: pc, at: [690, 130], os: windows, user: prism, ip: 10.20.10.22/24, gw: 10.20.10.1, info: The computer of Prism}
       nvr1: {type: server, at: [690, 330], ip: 10.20.20.10/24, gw: 10.20.20.1, info: Records the pictures of the cameras, services: {http: {body: "Recorder: 3 cameras, all fine\n"}}}
     cables: ["pc1 sw1:1", "cam1 sw1:3", "guest1 sw1:5", "sw1:7 sw2:7", "sw1:8 r1:eth0", "pc2 sw2:1", "nvr1 sw2:3"]
 checks:

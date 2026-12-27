@@ -26,7 +26,7 @@ The `1` in `.ps1` is not a version. PowerShell 2, 5.1 and 7 all use `.ps1`.
 Double-click a `.ps1` file and it opens in Notepad. Type its path and you get this:
 
 ```
-.\Get-Uptime.ps1 : File C:\Users\mira\Get-Uptime.ps1 cannot be loaded because running
+.\Get-Uptime.ps1 : File C:\Users\miso\Get-Uptime.ps1 cannot be loaded because running
 scripts is disabled on this system.
 ```
 
@@ -77,7 +77,7 @@ PowerShell does **not** run programs or scripts from the current folder by name,
 | `Get-DiskReport.ps1` | Not found, with a Suggestion to type `.\Get-DiskReport.ps1` |
 | `.\Get-DiskReport.ps1` | Runs. `.\` means "in this folder" |
 | `.\Get-DiskReport` | Runs too; the `.ps1` may be left out |
-| `C:\Users\mira\Scripts\Get-DiskReport.ps1` | Runs, from anywhere |
+| `C:\Users\miso\Scripts\Get-DiskReport.ps1` | Runs, from anywhere |
 
 The reason is safety. cmd.exe looks in the current folder first, so a file called `ping.bat` in your Downloads would run instead of the real ping. In PowerShell, a planted `Get-Process.ps1` never takes over the name of a real command.
 
@@ -85,8 +85,8 @@ The reason is safety. cmd.exe looks in the current folder first, so a file calle
 A path with a space needs quotes. But a quoted path on its own is only a string, and PowerShell prints it back to you. The **call operator** `&` turns the string into a command:
 
 ```
-'C:\Users\mira\Port Tools\Show-Tides.ps1'      prints the text
-& 'C:\Users\mira\Port Tools\Show-Tides.ps1'    runs the script
+'C:\Users\miso\Port Tools\Show-Tides.ps1'      prints the text
+& 'C:\Users\miso\Port Tools\Show-Tides.ps1'    runs the script
 & $path -Name Ana                              also works with a variable, and with parameters
 ```
 
@@ -224,6 +224,6 @@ The block between `@'` and `'@` is a **here-string**: many lines, taken exactly 
 9. Add `[switch]$Shout` and `if ($Shout) { $text = $text.ToUpper() }`. `.\Hello.ps1 -Name Ana -Shout`
 10. `Test-Berth.ps1` ends with `exit 2` when the berth is not 1 to 4. `.\Test-Berth.ps1 -Berth 7`, then `$LASTEXITCODE` is 2.
 11. `.\Hello.ps1 -Name Ana`, then `$LASTEXITCODE`: still **2**.
-12. `. .\Harbour.ps1`, then `$ReportDir` is `C:\Users\mira\Reports`.
-13. `& 'C:\Users\mira\Port Tools\Show-Tides.ps1'`: evening high water at **19:08**.
-14. Change the three data lines from `Write-Host` to `Write-Output`, keep the title as it is, then `& 'C:\Users\mira\Port Tools\Show-Tides.ps1' > C:\Users\mira\Reports\tides.txt`.
+12. `. .\Harbour.ps1`, then `$ReportDir` is `C:\Users\miso\Reports`.
+13. `& 'C:\Users\miso\Port Tools\Show-Tides.ps1'`: evening high water at **19:08**.
+14. Change the three data lines from `Write-Host` to `Write-Output`, keep the title as it is, then `& 'C:\Users\miso\Port Tools\Show-Tides.ps1' > C:\Users\miso\Reports\tides.txt`.

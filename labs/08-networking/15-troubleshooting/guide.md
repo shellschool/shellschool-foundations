@@ -25,7 +25,7 @@ A cable has two ends. At the other end is the switch. It knows if a port has no 
 ! [sw1] configure terminal
 ! [sw1] interface Gi0/2
 ! [sw1] no shutdown
-~ if port(sw1, 7, on) && !port(sw1, 2, on) && ios-conf: Is it the right interface? Marcus is on Gi0/2.
+~ if port(sw1, 7, on) && !port(sw1, 2, on) && ios-conf: Is it the right interface? Marble is on Gi0/2.
 # Ticket 2: the printer
 ## vlanseen > A port of the switch
 The printer has power and a link, and its address is right. But nobody reaches it. Then it is often in the wrong virtual network. The table that you already know has a column for that.
@@ -44,10 +44,10 @@ During the night, somebody has put the plug into another port, or typed a wrong 
 ! [sw1] switchport access vlan 10
 ! ping -c 1 prn1
 ~ if vlan(sw1, 4, 10) && !pinged(pc1, prn1): The port is right now. Test it: `ping -c 1 prn1`.
-~ if vlan(sw1, 2, 20): You have changed Gi0/2, that is Marcus. Set it back to 10.
+~ if vlan(sw1, 2, 20): You have changed Gi0/2, that is Marble. Set it back to 10.
 # Ticket 3: only some things work
 ## mask > An address on Linux
-Priya reaches the server at .20, but not the printer at .50. If only some neighbours answer, it is worth looking at the mask. It decides who is a neighbour at all.
+Prism reaches the server at .20, but not the printer at .50. If only some neighbours answer, it is worth looking at the mask. It decides who is a neighbour at all.
 ? In the window of `pc3`, type `ip a`.
 ? The number behind the slash after `inet`, at eth0.
 ? It says 10.20.4.23/**28**. So the network ends at 10.20.4.31.
@@ -55,7 +55,7 @@ Priya reaches the server at .20, but not the printer at .50. If only some neighb
 ~ ans 24: That is how it should be. Look at the line with `inet` at eth0 of pc3.
 ~ ans 8: That is the loopback address 127.0.0.1. Look at eth0.
 ## address > An address on Linux
-You cannot change the mask of an address. You remove the wrong address and add the right one. Priya sits in front of the computer, so you may do it. Over a remote connection you would lock yourself out.
+You cannot change the mask of an address. You remove the wrong address and add the right one. Prism sits in front of the computer, so you may do it. Over a remote connection you would lock yourself out.
 ? First `sudo ip addr del` with the old address and /28, and `dev eth0`.
 ? Then the same with `add` and /24.
 ? `sudo ip addr del 10.20.4.23/28 dev eth0`, `sudo ip addr add 10.20.4.23/24 dev eth0`

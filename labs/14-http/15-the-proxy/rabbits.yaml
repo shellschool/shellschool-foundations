@@ -5,7 +5,7 @@
   story: "In February 2000 the security firm ISS looked at programs for online shops. In eleven of them, the price stood in a hidden field of the form. Anybody could save the page, change the number and send it. The makers were surprised. More than 25 years later, testers still find this."
   clue: "Be generous for once: book a transport for more than £1000000."
   when: "rawLike(/ \\/book [\\s\\S]*\\bprice=\\d{7,}/)"
-  try: ["curl -d 'to=hull&kg=1&price=9999999&name=Mira' https://quote.harbourline.lab/book -o /dev/null"]
+  try: ["curl -d 'to=hull&kg=1&price=9999999&name=Miso' https://quote.harbourline.lab/book -o /dev/null"]
   link: ["The Register, February 2000", "https://www.theregister.co.uk/2000/02/03/online_store_security_holes_let/"]
 
 - id: upsidedown

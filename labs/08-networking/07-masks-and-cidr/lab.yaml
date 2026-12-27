@@ -14,7 +14,7 @@ desktop:
   apps: [subnets, terminal, netlab, guide, pc2, lap1]
   open: [netlab]
   banner: false
-  notify: {title: "Ticket 2410: strange faults since Monday", body: "Lena: we divided the network into two halves at the weekend. Since then pc2 cannot reach the file server any more, and the laptop lap1 reaches nothing at all. The cables are fine.", icon: netlab}
+  notify: {title: "Ticket 2410: strange faults since Monday", body: "Lens: we divided the network into two halves at the weekend. Since then pc2 cannot reach the file server any more, and the laptop lap1 reaches nothing at all. The cables are fine.", icon: netlab}
   net:
     me: pc1
     title: Two halves
@@ -24,8 +24,8 @@ desktop:
     bench: {tabs: [calc, drill], ip: 10.20.4.21/24, kinds: [mask, len, size]}
     devices:
       pc1: {type: pc, at: [100, 70], ip: 10.20.4.21/25, gw: 10.20.4.1, info: Your computer, hosts: {nas1: 10.20.4.140, pc2: 10.20.4.22}}
-      pc2: {type: pc, at: [100, 210], os: windows, user: priya, ip: 10.20.4.22/24, gw: 10.20.4.1, info: The computer of Priya, hosts: {nas1: 10.20.4.140}}
-      lap1: {type: laptop, at: [100, 340], ip: 10.20.4.25/30, info: The laptop of Marcus, ifs: {eth0: {ip: 10.20.4.25/30}}, hosts: {nas1: 10.20.4.140}}
+      pc2: {type: pc, at: [100, 210], os: windows, user: prism, ip: 10.20.4.22/24, gw: 10.20.4.1, info: The computer of Prism, hosts: {nas1: 10.20.4.140}}
+      lap1: {type: laptop, at: [100, 340], ip: 10.20.4.25/30, info: The laptop of Marble, ifs: {eth0: {ip: 10.20.4.25/30}}, hosts: {nas1: 10.20.4.140}}
       sw1: {type: switch, at: [270, 210]}
       r1: {type: router, at: [410, 210], ifs: {eth0: {ip: 10.20.4.1/25}, eth1: {ip: 10.20.4.129/25}}, info: The router between the two halves, locked: true}
       sw2: {type: switch, at: [550, 210]}

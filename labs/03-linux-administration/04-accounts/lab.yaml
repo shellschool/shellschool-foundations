@@ -15,7 +15,7 @@ desktop:
   apps: [terminal, perms, editor, files, guide]
   open: [terminal]
   banner: false
-  notify: {title: "From: Personnel", body: "Mira Lindqvist starts today and joins the analysts. Marcus Oduya left yesterday. Please take care of their accounts.", icon: report}
+  notify: {title: "From: Personnel", body: "Miso Lindqvist starts today and joins the analysts. Marble Ozone left yesterday. Please take care of their accounts.", icon: report}
   groups: {berth: 1600}
   users:
     svc-old: {uid: 0, home: /root, shell: /bin/bash, password: x, gecos: "old backup"}
@@ -23,30 +23,30 @@ desktop:
     auditor: {uid: 1011, gecos: "External auditor", password: x}
   files:
     - {path: /home/tempuser/notes.txt, owner: tempuser, content: "last day: 29 August\n", age: 80}
-    - {path: /srv/share/rates-2026.csv, owner: marcus, group: analysts, mode: "640", content: "route,rate\nnorth-east,412\nsouth-west,388\n", age: 9}
-    - {path: /srv/share/forecast/q4.csv, owner: marcus, group: analysts, mode: "640", content: "week,containers\n47,412\n48,438\n", age: 5}
-    - {path: /srv/share/forecast/q1.csv, owner: marcus, group: analysts, mode: "640", content: "week,containers\n1,390\n", age: 3}
+    - {path: /srv/share/rates-2026.csv, owner: marble, group: analysts, mode: "640", content: "route,rate\nnorth-east,412\nsouth-west,388\n", age: 9}
+    - {path: /srv/share/forecast/q4.csv, owner: marble, group: analysts, mode: "640", content: "week,containers\n47,412\n48,438\n", age: 5}
+    - {path: /srv/share/forecast/q1.csv, owner: marble, group: analysts, mode: "640", content: "week,containers\n1,390\n", age: 3}
     - {path: /etc/sudoers.d/deploy, owner: root, mode: "440", content: "# needed for the release in 2024\ndeploy ALL=(ALL) NOPASSWD: ALL\n", age: 700}
     - {path: /etc/sudoers.d/ops.bak, owner: root, mode: "440", content: "%analysts ALL=(ALL) /usr/bin/systemctl restart harbour-sync\n", age: 300}
 checks:
-  - {id: add, title: "Create an account for Mira: name `mira`, with a home folder and `/bin/bash`", type: simulated_state, condition: "account(mira) && isdir(/home/mira) && has(/etc/passwd, /^mira:.*:\\/bin\\/bash$/m)"}
-  - {id: pw, title: "Set a first password for her, and make sure that she must change it when she logs in", type: simulated_state, condition: "has(/etc/shadow, /^mira:\\$[^:]+:0:/m)"}
-  - {id: grp, title: "Put `priya` into the group `berth`. She must stay in `analysts`", type: simulated_state, condition: "member(priya, berth) && member(priya, analysts)"}
-  - {id: join, title: "Mira joins the group `analysts`", type: simulated_state, condition: "member(mira, analysts)"}
+  - {id: add, title: "Create an account for Miso: name `miso`, with a home folder and `/bin/bash`", type: simulated_state, condition: "account(miso) && isdir(/home/miso) && has(/etc/passwd, /^miso:.*:\\/bin\\/bash$/m)"}
+  - {id: pw, title: "Set a first password for her, and make sure that she must change it when she logs in", type: simulated_state, condition: "has(/etc/shadow, /^miso:\\$[^:]+:0:/m)"}
+  - {id: grp, title: "Put `prism` into the group `berth`. She must stay in `analysts`", type: simulated_state, condition: "member(prism, berth) && member(prism, analysts)"}
+  - {id: join, title: "Miso joins the group `analysts`", type: simulated_state, condition: "member(miso, analysts)"}
   - {id: zero, title: "Only `root` should have the user number 0. Which other account has it?", type: answer_submitted, prompt: Account, accept: [svc-old], verify: "awk -F: '$3 == 0 && $1 != \"root\" {print $1}' /etc/passwd"}
-  - {id: lock, title: "Marcus has left. Lock his password, and let the account end yesterday, 2026-11-17", type: simulated_state, condition: "locked(marcus) && has(/etc/shadow, /^marcus:(?:[^:]*:){6}20774:$/m)"}
-  - {id: hand, title: "Everything he owns under `/srv/share` now belongs to `priya`", type: simulated_state, condition: "owner(/srv/share/rates-2026.csv, priya) && owner(/srv/share/forecast/q4.csv, priya) && owner(/srv/share/forecast/q1.csv, priya) && owner(/srv/share/forecast, root)"}
+  - {id: lock, title: "Marble has left. Lock his password, and let the account end yesterday, 2026-11-17", type: simulated_state, condition: "locked(marble) && has(/etc/shadow, /^marble:(?:[^:]*:){6}20774:$/m)"}
+  - {id: hand, title: "Everything he owns under `/srv/share` now belongs to `prism`", type: simulated_state, condition: "owner(/srv/share/rates-2026.csv, prism) && owner(/srv/share/forecast/q4.csv, prism) && owner(/srv/share/forecast/q1.csv, prism) && owner(/srv/share/forecast, root)"}
   - {id: del, title: "Delete the account `tempuser`, together with its home folder", type: simulated_state, condition: "!account(tempuser) && gone(/home/tempuser)"}
   - {id: svc, title: "Create a system account `svc-tide` for a service. Nobody may log in with it", type: simulated_state, condition: "has(/etc/passwd, /^svc-tide:x:\\d{1,3}:.*(nologin|false)$/m)"}
   - {id: who, title: "One account may do everything with `sudo`, without a password. Which one?", detail: "Read the files in `/etc/sudoers.d`.", type: answer_submitted, prompt: Account, accept: [deploy], verify: "sudo grep -h NOPASSWD /etc/sudoers.d/deploy | awk '{print $1}'"}
-  - {id: rule, title: "Mira may restart the web server, and nothing else: exactly `/usr/bin/systemctl restart nginx`", type: simulated_state, condition: "maysudo(mira, /usr/bin/systemctl restart nginx) && !maysudo(mira, /usr/bin/cat /etc/shadow) && !maysudo(mira, /usr/bin/systemctl stop ssh)"}
+  - {id: rule, title: "Miso may restart the web server, and nothing else: exactly `/usr/bin/systemctl restart nginx`", type: simulated_state, condition: "maysudo(miso, /usr/bin/systemctl restart nginx) && !maysudo(miso, /usr/bin/cat /etc/shadow) && !maysudo(miso, /usr/bin/systemctl stop ssh)"}
   - {id: safe, title: "Take the unlimited rights away from the account that you found", type: simulated_state, condition: "!maysudo(deploy, /usr/bin/cat /etc/shadow)"}
   - {id: skip, title: "One file in `/etc/sudoers.d` is ignored, because of its name. Which one?", type: answer_submitted, prompt: File name, accept: [ops.bak, /etc/sudoers.d/ops.bak]}
   - {id: dir, title: "Make a folder `/srv/berths` for the group `berth`. New files in it should belong to the group, and other people see nothing", type: simulated_state, condition: "isdir(/srv/berths) && owner(/srv/berths, root:berth) && mode(/srv/berths, 2770)"}
   - {id: acl, title: "The account `auditor` may read `/srv/share/rates-2026.csv`. Change nothing for anybody else", type: simulated_state, condition: "acl(/srv/share/rates-2026.csv, auditor, 4) && mode(/srv/share/rates-2026.csv, 640) && !member(auditor, analysts)"}
 flags: []
 quiz:
-  - {id: q1, prompt: "What happens with `usermod -G berth priya`, without `-a`?", options: [She is added to berth, "She is in berth, and loses all her other extra groups", Nothing, Her account is locked], correct: 1, explanation: "`-G` sets the whole list. `-aG` adds to it. People have lost their own sudo rights this way."}
+  - {id: q1, prompt: "What happens with `usermod -G berth prism`, without `-a`?", options: [She is added to berth, "She is in berth, and loses all her other extra groups", Nothing, Her account is locked], correct: 1, explanation: "`-G` sets the whole list. `-aG` adds to it. People have lost their own sudo rights this way."}
   - {id: q2, prompt: You lock the password of someone who left. How could they still get in?, options: [They cannot, "With an SSH key, because a key does not need the password", By guessing, Through the web server], correct: 1, explanation: "Set an end date for the account as well, and remove their keys."}
   - {id: q3, prompt: "Why edit sudo rules with `visudo`?", options: [It is prettier, "It checks the file before it saves. A mistake could lock everybody out of sudo", It is faster, It needs no password], correct: 1, explanation: "`visudo -c` checks all files, also those that you wrote in another way."}
   - {id: q4, prompt: "Somebody may run `sudo vim`. Why is that dangerous?", options: [vim is hard to leave, "From inside vim you can start a shell, and it runs as root", vim is slow, It is not dangerous], correct: 1, explanation: "Many programs can start other programs. For editing one file as root, there is `sudoedit`."}

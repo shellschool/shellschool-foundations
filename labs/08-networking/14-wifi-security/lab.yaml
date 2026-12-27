@@ -14,7 +14,7 @@ desktop:
   apps: [terminal, netlab, air, lap2, lap3, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Ticket 2460", body: "Marcus: in the yard, my laptop says that it is connected to our Wi-Fi, but the intranet does not open. In the office everything works. And could you check our Wi-Fi settings while you are at it?", icon: air}
+  notify: {title: "Ticket 2460", body: "Marble: in the yard, my laptop says that it is connected to our Wi-Fi, but the intranet does not open. In the office everything works. And could you check our Wi-Fi settings while you are at it?", icon: air}
   files:
     - {path: /home/learner/wifi-inventory.txt, content: "Our access points\n=================\nap1, office\n  Harbourline-Staff   BSSID 00:1b:21:a0:01:01   password harbour1\n  Harbourline-Guest   BSSID 00:1b:21:a0:01:02   open\n\nap2, warehouse\n  HL-Scanner          BSSID 00:1b:21:a0:02:01   for the hand scanners\n  HL-Office-Old       BSSID 00:1b:21:a0:02:02   name hidden \"for security\"\n\nTo do\n  - New staff password: at least 16 characters, no words about the harbour\n  - WPA2/WPA3 for the staff, WPS off\n  - HL-Scanner: the new hand scanners can do WPA2. Password at least 12 characters\n  - Guests: VLAN 30, isolated from each other, Enhanced Open (OWE)\n    VLAN 30 is ready: sw1 carries it, and r1 lets it only into the internet\n", age: 2}
   net:
@@ -32,7 +32,7 @@ desktop:
       lap1: {type: laptop, at: [130, 330], wifi: {}, ip: 10.20.4.31/24, gw: 10.20.4.1, info: Your laptop, hosts: {web01: 10.20.4.20}}
       lap2: {type: laptop, at: [290, 400], wifi: {ssid: Harbourline-Guest}, dhcp: true, info: The laptop of a guest, hosts: {phone1: 10.20.30.101}}
       phone1: {type: phone, at: [420, 400], wifi: {ssid: Harbourline-Guest}, dhcp: true, info: The phone of another guest}
-      lap3: {type: laptop, at: [640, 340], wifi: {ssid: Harbourline-Staff, pass: harbour1}, ip: 10.20.4.33/24, gw: 10.20.4.1, info: The laptop of Marcus in the yard, hosts: {web01: 10.20.4.20}}
+      lap3: {type: laptop, at: [640, 340], wifi: {ssid: Harbourline-Staff, pass: harbour1}, ip: 10.20.4.33/24, gw: 10.20.4.1, info: The laptop of Marble in the yard, hosts: {web01: 10.20.4.20}}
       van: {type: ap, at: [765, 330], tx: 12, rogue: true, locked: true, label: "?", info: Something behind the fence, ssids: [{ssid: Harbourline-Staff, sec: wpa2, pass: harbour1, chan: 11, bssid: "02:c0:ca:77:10:0e"}]}
     cables: ["web01 sw1:1", "r1:eth0 sw1:2", "ap1 sw1:8", "ap2 sw1:7", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}]]
 checks:
@@ -44,7 +44,7 @@ checks:
   - {id: wpa3, title: "Change its security to WPA2/WPA3, or to WPA3 alone", type: simulated_state, condition: "ssid(ap1, Harbourline-Staff, sec, wpa3, wpa2/wpa3)"}
   - {id: wps, title: "Switch off WPS for it", type: simulated_state, condition: "ssid(ap1, Harbourline-Staff) && !ssid(ap1, Harbourline-Staff, wps)"}
   - {id: join, title: "Connect your laptop to `Harbourline-Staff` with the new password, and get the page of `web01`", type: simulated_state, condition: "wifi(lap1, Harbourline-Staff, ap1) && typed(/^(curl|wget) .*(web01|10\\.20\\.4\\.20)/)"}
-  - {id: marcus, title: "Marcus is still connected to the stranger. Connect `lap3` with the new password", type: simulated_state, condition: "wifi(lap3, Harbourline-Staff, ap1) && passlen(ap1, Harbourline-Staff, 16)"}
+  - {id: marble, title: "Marble is still connected to the stranger. Connect `lap3` with the new password", type: simulated_state, condition: "wifi(lap3, Harbourline-Staff, ap1) && passlen(ap1, Harbourline-Staff, 16)"}
   - {id: wep, title: "Get rid of WEP: `HL-Scanner` on `ap2` gets WPA2 and a new password of at least 12 characters", type: simulated_state, condition: "ssid(ap2, HL-Scanner, sec, wpa2, wpa3, wpa2/wpa3) && passlen(ap2, HL-Scanner, 12)"}
   - {id: see, title: "Now the guests. Can the laptop of a guest, `lap2`, reach the intranet at `10.20.4.20`? Ping it", type: simulated_state, condition: "pinged(lap2, web01)"}
   - {id: vlan, title: "Send the guests into VLAN 30: they keep the internet, and lose the office", type: simulated_state, condition: "ssid(ap1, Harbourline-Guest, vlan, 30) && noreach(lap2, web01) && reach(lap2, 198.51.100.10)"}
