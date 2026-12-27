@@ -64,5 +64,6 @@ export default {
   '14-wifi-security/vlan': async (u) => { await dev(u, 'ap1'); await type(u, 'VLAN of Harbourline-Guest', '30'); await u.sleep(1500); },
   '14-wifi-security/isolate': (u) => tick(u, 'ap1', 'Client isolation of Harbourline-Guest'),
   '14-wifi-security/owe': (u) => pick(u, 'ap1', 'Security of Harbourline-Guest', 'owe'),
+  '16-case-file/rep': (u) => report(u, [['At what time did the device appear?', '23:40'], ['Which MAC address does it have?', '0a:5e:07:c4:11:e7'], ['Where is it plugged in?', 'Pilot room'], ['Which file did it take?', '/plans/berths.csv'], ['To which address did it send the data?', '203.0.113.77'], ['What happens to the device now?', 'It stays as it is, cut off from the network, until the responsible people take it'], ['What would have prevented it?', 'Unused sockets switched off, and a password for the berth plan']]),
 };
 void report;

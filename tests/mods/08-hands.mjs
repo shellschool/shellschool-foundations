@@ -17,4 +17,5 @@ export const NODE = {
   '14-wifi-security/pass': air('ap1', 'Harbourline-Staff', { pass: 'violet-tractor-seven-moons' }), '14-wifi-security/wpa3': air('ap1', 'Harbourline-Staff', { sec: 'wpa2/wpa3' }), '14-wifi-security/wps': air('ap1', 'Harbourline-Staff', { wps: false }),
   '14-wifi-security/join': both(run('nmcli dev wifi connect Harbourline-Staff password violet-tractor-seven-moons'), run('curl http://web01/')), '14-wifi-security/marcus': run('nmcli dev wifi connect Harbourline-Staff password violet-tractor-seven-moons', 'lap3'),
   '14-wifi-security/wep': air('ap2', 'HL-Scanner', { sec: 'wpa2', pass: 'copper-lantern-42-owls' }), '14-wifi-security/vlan': air('ap1', 'Harbourline-Guest', { vlan: 30 }), '14-wifi-security/isolate': air('ap1', 'Harbourline-Guest', { isolate: true }), '14-wifi-security/owe': air('ap1', 'Harbourline-Guest', { sec: 'owe' }),
+  '16-case-file/rep': S({ 'report.ok': true }),
 };

@@ -1,0 +1,74 @@
+schema_version: 1
+id: 16-case-file
+title: "Case file: the quiet box"
+summary: Somebody knew when a ship would lie at the pier without a guard. The only witness is the network itself, with a recording of one night. Find out who listened, stop it, and write the report.
+track: core
+difficulty: advanced
+estimated_minutes: 60
+tags: [investigation, packet capture, dhcp, arp scan, exfiltration, mac table, quarantine]
+objectives: [Read a recording as evidence, Follow an unknown device from a MAC address to a socket, Stop it without destroying evidence, Write a short report]
+standards: {mitre_attack: [T1200, T1018, T1048.003], nist: [SP 800-61, SP 800-86], cis: [Control 1, Control 13, Control 17]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [packets, terminal, report, netlab, sw1, sw2, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Please be discreet", body: "Mira: last week somebody tried to get to the cargo of the Ardent Tern, exactly when no guard was there. Only our berth plan says that. ops has recorded the network last night, in /srv/captures. Can you have a look?", icon: report}
+  files:
+    - {path: /home/learner/inventory.txt, content: "Inventory of the depot, checked on 12 November 2026\n===================================================\nDevice   MAC address         Address       Place\npc1      00:1b:21:3a:4f:10   10.20.4.21    office (you). Was switched off last night\npc2      00:1b:21:3a:4f:22   10.20.4.22    office, Priya\nweb01    00:50:56:0a:14:20   10.20.4.20    server room, intranet with the berth plan\ncam1     00:1b:21:c4:00:77   10.20.4.77    stairs on the first floor\nr1       00:1b:21:77:00:01   10.20.4.1     server room, router and DHCP\n\nsw1      server room         Gi0/1 pc1   Gi0/2 pc2   Gi0/3 web01   Gi0/7 to sw2   Gi0/8 r1\nsw2      first floor         Gi0/2 cam1  Gi0/8 to sw1. All other ports should be free\n\nThe recording: /srv/captures/night.pcap, everything that sw1 saw in the night to 18 November.\n", age: 0}
+  net:
+    me: pc1
+    title: The depot, as it is drawn
+    about: This map was drawn by hand. It shows what we know about.
+    lock: true
+    ports: true
+    captures:
+      - path: /srv/captures/night.pcap
+        on: sw1
+        at: "2026-11-17T23:38:12Z"
+        off: [pc1, gull7]
+        run: ["[pc2] ping -c 1 web01", "[pc2] curl http://web01/", "wait 41", "[cam1] ping -c 2 10.20.4.20", "wait 96", "on gull7", "wait 6", "[gull7] ping -c 1 10.20.4.1", "[gull7] ping -c 1 -W 1 10.20.4.18", "[gull7] ping -c 1 -W 1 10.20.4.19", "[gull7] ping -c 1 -W 1 10.20.4.20", "[gull7] ping -c 1 -W 1 10.20.4.21", "[gull7] ping -c 1 -W 1 10.20.4.22", "[gull7] ping -c 1 -W 1 10.20.4.23", "[gull7] ping -c 1 -W 1 10.20.4.24", "wait 9", "[gull7] curl http://10.20.4.20/", "wait 7", "[gull7] curl http://10.20.4.20/plans/", "wait 5", "[gull7] curl http://10.20.4.20/plans/berths.csv", "wait 4", "[gull7] curl -d 'week=47;pier=4;ship=Ardent Tern;cargo=engine parts;guard=none' http://203.0.113.77/drop", "wait 20", "[gull7] ping -c 1 203.0.113.77", "wait 59.9", "[gull7] ping -c 1 203.0.113.77", "wait 59.9", "[gull7] ping -c 1 203.0.113.77", "wait 20", "[pc2] ping -c 1 web01", "wait 39.8", "[gull7] ping -c 1 203.0.113.77", "wait 59.9", "[gull7] ping -c 1 203.0.113.77"]
+    devices:
+      pc1: {type: pc, at: [100, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, mac: "00:1b:21:3a:4f:10", info: Your computer, hosts: {web01: 10.20.4.20}}
+      pc2: {type: pc, at: [100, 220], os: windows, user: priya, ip: 10.20.4.22/24, gw: 10.20.4.1, mac: "00:1b:21:3a:4f:22", info: The computer of Priya, hosts: {web01: 10.20.4.20}}
+      web01: {type: server, at: [100, 350], mac: "00:50:56:0a:14:20", ip: 10.20.4.20/24, gw: 10.20.4.1, info: The intranet server with the berth plan, services: {http: {paths: {"/": "Harbourline intranet\nBerth plan: /plans/\n", "/plans/": "berths.csv\n", "/plans/berths.csv": "week;pier;ship;cargo;guard\n47;4;Ardent Tern;engine parts;none\n48;2;Kestrel;bananas;none\n49;4;Blue Heron;furniture;yes\n"}}}}
+      sw1: {type: switch, at: [300, 220], desc: {7: to sw2, 8: router}, info: The switch in the server room}
+      sw2: {type: switch, at: [490, 340], desc: {2: camera stairs, 5: socket pilot room, 8: to sw1}, info: The switch on the first floor}
+      cam1: {type: camera, at: [650, 340], ip: 10.20.4.77/24, mac: "00:1b:21:c4:00:77", info: The camera at the stairs}
+      gull7: {type: laptop, at: [600, 440], ghost: true, beacon: {to: 203.0.113.77, every: 15}, dhcp: true, mac: "0a:5e:07:c4:11:e7"}
+      r1: {type: router, at: [490, 120], ifs: {eth0: {ip: 10.20.4.1/24, mac: "00:1b:21:77:00:01"}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: eth1, dhcpd: {pool: [10.20.4.160, 10.20.4.199], gw: 10.20.4.1}, info: The router. It also gives out addresses}
+      isp: {type: internet, at: [670, 120], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, hosts: {203.0.113.77: {name: drop.example, ms: 31, services: {http: {paths: {"/drop": "ok\n"}}}}}}
+    cables: ["pc1 sw1:1", "pc2 sw1:2", "web01 sw1:3", "cam1 sw2:2", "gull7 sw2:5", "sw1:7 sw2:8", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}]]
+report:
+  title: Incident report, case 0047
+  intro: Short and exact. Somebody who was not here must understand it.
+  fields:
+    - {label: At what time did the device appear?, placeholder: "23:..", accept: ["/^23:40/", "/^23\\.40/"], wrong: "tcpdump shows the time of day. Look for its first packet, a DHCP request."}
+    - {label: Which MAC address does it have?, placeholder: "..:..:..", accept: ["0a:5e:07:c4:11:e7", "0a-5e-07-c4-11-e7", "0a5e.07c4.11e7"], wrong: "Compare the addresses in the recording with the inventory."}
+    - {label: Where is it plugged in?, options: [Office of Priya, Server room, Pilot room, Stairs], accept: [Pilot room], wrong: "Look at the description of the port on sw2."}
+    - {label: Which file did it take?, placeholder: "/...", accept: [/plans/berths.csv, berths.csv, "http://10.20.4.20/plans/berths.csv"], wrong: "Look at its last GET request to web01."}
+    - {label: To which address did it send the data?, placeholder: IP address, accept: [203.0.113.77], wrong: "Look for the POST request."}
+    - {label: What happens to the device now?, options: ["It stays as it is, cut off from the network, until the responsible people take it", Somebody pulls the plug and throws it away, I connect it to my laptop to have a look, We put it into the lost property box], accept: ["It stays as it is, cut off from the network, until the responsible people take it"], wrong: "It is evidence, and maybe a danger for the next computer it touches."}
+    - {label: What would have prevented it?, options: [A longer Wi-Fi password, "Unused sockets switched off, and a password for the berth plan", A faster router, Bigger file names], accept: ["Unused sockets switched off, and a password for the berth plan"], wrong: "How did it get in, and why could it read the plan?"}
+  success: "Case closed for the network. The time, the socket and the address are now in the hands of the people who can ask who was in the pilot room at 23:40."
+checks:
+  - {id: open, title: "Open the recording `/srv/captures/night.pcap` in the Packet Viewer, or read it with tcpdump", type: simulated_state, condition: "pk.file == /srv/captures/night.pcap || typed(/tcpdump .*night\\.pcap/)"}
+  - {id: stranger, title: "One MAC address in the recording is not in `~/inventory.txt`. Which one?", type: answer_submitted, prompt: MAC address, accept: ["0a:5e:07:c4:11:e7", "0a-5e-07-c4-11-e7", "0a5e.07c4.11e7"], verify: "tcpdump -e -n -r /srv/captures/night.pcap  2>/dev/null | awk '{print $2}' | sort -u | grep ^0a"}
+  - {id: address, title: "It asked for an address with DHCP. Which one did it get?", type: answer_submitted, prompt: IP address, accept: [10.20.4.160], verify: "tcpdump -n -r /srv/captures/night.pcap udp port 67  2>/dev/null | awk '/Reply/{print $5}' | cut -d. -f1-4 | tail -1"}
+  - {id: name, title: "In its DHCP request, it also gave its own name. What is it called?", type: answer_submitted, prompt: Host name, accept: [gull7]}
+  - {id: hosts, title: "Then it pinged one address after the other. How many addresses of our network answered?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "tcpdump -n -r /srv/captures/night.pcap icmp and host 10.20.4.160  2>/dev/null | awk '/echo reply/{print $3}' | grep '^10.20.4' | sort -u | wc -l"}
+  - {id: file, title: "Which file did it get from `web01` in the end?", type: answer_submitted, prompt: Path of the file, accept: [/plans/berths.csv, berths.csv, "http://10.20.4.20/plans/berths.csv", 10.20.4.20/plans/berths.csv], verify: "tcpdump -n -r /srv/captures/night.pcap host 10.20.4.160 and tcp  2>/dev/null | grep -o 'GET [^ ]*' | tail -1 | cut -d' ' -f2"}
+  - {id: out, title: "To which address outside did it send what it had found?", type: answer_submitted, prompt: IP address, accept: [203.0.113.77, "203.0.113.77:80"], verify: "tcpdump -n -r /srv/captures/night.pcap  2>/dev/null | awk '/POST/{print $5}' | cut -d. -f1-4"}
+  - {id: beat, title: "After that, it gives a sign of life with ping, again and again. Every how many seconds?", type: answer_submitted, prompt: Seconds, accept: ["60", "60 seconds", "60 s", "1 minute", "one minute", minute]}
+  - {id: uplink, title: "Is it still in the house? Look for its MAC address on `sw1`. Behind which port?", type: answer_submitted, prompt: Port, accept: [gi0/7, g0/7, gigabitethernet0/7, "0/7", "gi 0/7"]}
+  - {id: socket, title: "There is another switch behind it. Ask `sw2`. In which room is the socket?", type: answer_submitted, prompt: Room, accept: [pilot room, the pilot room, socket pilot room, pilot]}
+  - {id: isolate, title: "Cut it off without switching it off: create VLAN `999` with the name `quarantine` on `sw2`, and put its port there", type: simulated_state, condition: "vlan(sw2, 5, 999) && devLike(sw2, /\"999\":\"quarantine\"/i) && port(sw2, 5, on)"}
+  - {id: unused, title: "Switch off all free ports of `sw2`, so that this does not happen again", type: simulated_state, condition: "port(sw2, 1, off) && port(sw2, 3, off) && port(sw2, 4, off) && port(sw2, 6, off) && port(sw2, 7, off) && port(sw2, 8, on) && port(sw2, 2, on)"}
+  - {id: rep, title: Submit the incident report, type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: Why do you not pull the plug of the device?, options: ["Everything in its memory would be lost, and that is evidence", It would be too loud, The switch would break, Its owner might be angry], correct: 0, explanation: "Cutting it off from the network stops the damage. Programs, connections and keys in memory stay there for the experts."}
+  - {id: q2, prompt: "The recording was made at sw1. What does it not show?", options: [Packets to the internet, ARP questions, "Packets that stayed on sw2, for example from one of its ports to another", DHCP], correct: 2, explanation: "A recording shows only what passes the place where it was made. Say that in every report."}
+  - {id: q3, prompt: "Every 60 seconds the device sends a ping to the same address. What is such a pattern called?", options: [A broadcast, "A beacon, a regular sign of life to a control server", A handshake, A redirect], correct: 1, explanation: "People are irregular, programs are not. Regular small packets to one address are a classic sign."}
+  - {id: q4, prompt: "How could the data have been hidden from your eyes?", options: ["With encryption, for example HTTPS. You would see address, time and amount, but not the content", With a shorter name, By sending it at noon, Not at all], correct: 0, explanation: "Most real cases are like that. So addresses, times and amounts are often all that you have, and often they are enough."}
