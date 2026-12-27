@@ -22,7 +22,7 @@ This is `cmd`, the Command Prompt. No objects, no verbs, only short words. Optio
 What is `cat` in Linux and `Get-Content` in PowerShell is called `type` here.
 
 ```
-cd C:\Users\mira\Documents
+cd C:\Users\mary\Documents
 type ship-list.txt
 ```
 
@@ -112,5 +112,5 @@ Now your own. `%1` stands for the first word that comes after the name of the sc
 
 ```
 echo @echo Hello %1 > C:\Scripts\hello.cmd
-C:\Scripts\hello.cmd Mira
+C:\Scripts\hello.cmd Mary
 ```

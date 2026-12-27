@@ -28,7 +28,7 @@ systemd stopped, because something from `/etc/fstab` could not be mounted. Only 
 
 ### 3. Compare its UUID with the one in `/etc/fstab`. Correct the line, and test it
 
-The **UUID** is the real name of a file system. Compare it character by character: Marcus typed it by hand. After the change, `mount -a` tries everything in the file. No output means that all is well.
+The **UUID** is the real name of a file system. Compare it character by character: Martin typed it by hand. After the change, `mount -a` tries everything in the file. No output means that all is well.
 
 ```
 sed -i 's/80d2e4b7/80d2e4b1/' /etc/fstab

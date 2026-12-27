@@ -1,0 +1,62 @@
+schema_version: 1
+id: 08-subnetting
+title: Subnetting in practice
+summary: Cut one network into many. Learn the trick with the block size, train until it is fast, then plan a real site and build it on the router.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [subnetting, vlsm, cidr, network design, router]
+objectives: [Cut a network into equal and unequal parts, Find network and broadcast without a calculator, Plan networks of the right size, Bring a plan onto a router]
+standards: {nist: [SP 800-41r1, NICE K0221], cis: [Control 12]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [subnets, terminal, r1, netlab, files, guide]
+  open: [subnets]
+  banner: false
+  notify: {title: "The new pier", body: "Mary: we get the network 10.20.8.0/24 for the new pier. Office, warehouse and gate must be separate, and there is a line to the main site. Please make a plan, and set up the router.", icon: subnets}
+  files:
+    - {path: /home/learner/pier.txt, content: "New pier, 10.20.8.0/24\n======================\nOffice      100 devices\nWarehouse    50 devices\nGate         12 devices\nLine to the main site: 2 routers\n\nRule of ops: begin with the largest network, leave no gaps,\nand give every router interface the FIRST address of its network.\n\nGi0/0 office, Gi0/1 warehouse, Gi0/2 gate\n", age: 0}
+  net:
+    me: pc1
+    title: The new pier
+    about: The cables are in, but the router has no addresses yet.
+    lock: true
+    ports: true
+    bench:
+      base: 10.20.4.0/24
+      tabs: [split, drill, plan, calc]
+      ip: 10.20.8.1/25
+      kinds: [net, bcast, first, last, size, need, same, next]
+      plan: {title: "The new pier: 10.20.8.0/24", text: "Give every area the smallest network that is large enough. Begin with the largest one, and leave no gaps.", base: 10.20.8.0/24, tight: true, needs: [{id: office, name: Office, hosts: 100}, {id: ware, name: Warehouse, hosts: 50}, {id: gate, name: Gate, hosts: 12}, {id: line, name: Line to the main site, hosts: 2}]}
+    devices:
+      pc1: {type: pc, at: [100, 90], info: Your computer in the office}
+      wh1: {type: pc, at: [100, 320], ip: 10.20.8.140/26, gw: 10.20.8.129, info: The computer in the warehouse}
+      gate1: {type: camera, at: [560, 330], ip: 10.20.8.200/28, gw: 10.20.8.193, info: The camera at the gate}
+      sw1: {type: switch, at: [260, 90]}
+      sw2: {type: switch, at: [260, 320]}
+      sw3: {type: switch, at: [430, 330]}
+      r1: {type: router, at: [400, 190], ifs: {eth0: {up: false}, eth1: {up: false}, eth2: {up: false}, eth3: {up: false}}, info: The new router of the pier}
+    cables: ["pc1 sw1", "wh1 sw2", "gate1 sw3", "sw1:8 r1:eth0", "sw2:8 r1:eth1", "sw3:8 r1:eth2"]
+    notes: [{at: [30, 20], w: 290, h: 150, text: Office, tone: 0}, {at: [30, 245], w: 290, h: 155, text: Warehouse, tone: 1}, {at: [375, 265], w: 260, h: 135, text: Gate, tone: 2}]
+checks:
+  - {id: four, title: "Cut `10.20.4.0/24` into four networks of the same size", type: simulated_state, condition: "split.list == \"26,26,26,26\""}
+  - {id: third, title: "At which address does the third of these four networks begin?", type: answer_submitted, prompt: Address, accept: [10.20.4.128, 10.20.4.128/26], verify: "ipcalc -b 10.20.4.0/24 26 | awk '/^Network/{print $2}' | sed -n 4p | cut -d/ -f1"}
+  - {id: uneven, title: "Now cut it into one large network, one of half the size, and two small ones: /25, /26, /27, /27", type: simulated_state, condition: "split.list == \"25,26,27,27\""}
+  - {id: netaddr, title: "Practice: find the network address 3 times", type: simulated_state, condition: "drill.net >= 3"}
+  - {id: bc, title: "Practice: find the broadcast address 2 times", type: simulated_state, condition: "drill.bcast >= 2"}
+  - {id: large, title: "Practice: choose the right size 3 times (How large?)", type: simulated_state, condition: "drill.need >= 3"}
+  - {id: streak, title: "A bit of everything: 5 right answers in a row", type: simulated_state, condition: "drill.best >= 5"}
+  - {id: plan, title: "Make the plan for the new pier, in the tab Plan. The wishes are in `~/pier.txt`", type: simulated_state, condition: "plan.ok"}
+  - {id: free, title: How many addresses of 10.20.8.0/24 are still free for later?, type: answer_submitted, prompt: Number, accept: ["44"]}
+  - {id: r0, title: "Give the router its address for the office on Gi0/0, and switch the interface on", type: simulated_state, condition: "addr(r1, 10.20.8.1/25) && port(r1, eth0, on)"}
+  - {id: r12, title: "Set up Gi0/1 for the warehouse and Gi0/2 for the gate in the same way", type: simulated_state, condition: "addr(r1, 10.20.8.129/26) && port(r1, eth1, on) && addr(r1, 10.20.8.193/28) && port(r1, eth2, on)"}
+  - {id: host, title: "Give `pc1` the last usable address of the office, and the router as its gateway", type: simulated_state, condition: "addr(pc1, 10.20.8.126/25) && gw(pc1, 10.20.8.1)"}
+  - {id: proof, title: "Prove it: reach the warehouse (`10.20.8.140`) and the gate (`10.20.8.200`) from `pc1`", type: simulated_state, condition: "pinged(pc1, 10.20.8.140) && pinged(pc1, 10.20.8.200)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "The mask ends with 224. How large are the blocks?", options: ["16", "32", "64", "224"], correct: 1, explanation: "256 - 224 = 32. So the networks begin at 0, 32, 64, 96 and so on."}
+  - {id: q2, prompt: "In which network is 10.0.0.100/27?", options: ["10.0.0.64", "10.0.0.100", "10.0.0.96", "10.0.0.0"], correct: 2, explanation: "Blocks of 32: 0, 32, 64, 96, 128. 100 lies between 96 and 127."}
+  - {id: q3, prompt: "You need a network for 30 computers and a router. Which one is the smallest that works?", options: ["/27", "/26", "/28", "/25"], correct: 1, explanation: "30 computers and the router are 31 devices. A /27 has room for only 30, so you need a /26."}
+  - {id: q4, prompt: Why do you begin a plan with the largest network?, options: ["The router accepts networks only in the order of their size", "Otherwise it may not fit at an allowed start address", "It is more important than the others", "It is faster"], correct: 1, explanation: "A network of 128 addresses can only begin at 0 or 128. If small ones are scattered there, no place is left."}
+  - {id: q5, prompt: What is VLSM?, options: ["Networks of different sizes inside one larger network", "A protocol with which routers tell each other about networks", "A kind of VLAN", "A Windows tool"], correct: 0, explanation: "Variable length subnet mask: every part gets the mask that it needs, and no addresses are wasted."}

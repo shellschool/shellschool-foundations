@@ -1,0 +1,21 @@
+- id: tulips
+  title: "The authority that died in a month"
+  story: "In 2011, somebody broke into a Dutch authority and made more than 500 false certificates, one of them for all of Google. With it, about 300,000 people in Iran were spied on. The browsers threw the authority off their lists. It was bankrupt within weeks."
+  clue: "In August 2011, a Dutch authority called DigiNotar made the news. Search for it in the list of this computer. You will not find it."
+  when: "tried(/diginotar/i)"
+  try: ["grep -i diginotar /etc/ssl/certs/ca-certificates.crt"]
+  link: ["DigiNotar", "https://en.wikipedia.org/wiki/DigiNotar"]
+- id: consoles
+  title: "200 game consoles and one authority"
+  story: "In 2008, researchers made a false authority that every browser trusted. They used a collision in MD5, calculated on 200 game consoles in a lab in Switzerland. They set its date to 2004, so that nobody could misuse it. MD5 left the world of certificates soon after."
+  clue: "Sign the request of the time server once with the oldest hash that you know. Use `-md5`."
+  when: "tried(/openssl (x509|req) .*-md5/)"
+  try: ["openssl req -in time.csr -noout -md5"]
+  link: ["MD5 considered harmful today", "https://www.win.tue.nl/hashclash/rogue-ca/"]
+- id: superfish
+  title: "The same key in every laptop"
+  story: "In 2014, a big maker sold laptops with a program that put adverts into web pages. To do so, it had its own root authority on board, with the same private key in every machine. A researcher found the password of the key in a few hours. It was: komodia."
+  clue: "How many authorities does this computer trust? Count the certificates in its list."
+  when: "typed(/grep .*(-c|wc).*BEGIN.*ca-certificates\\.crt|grep .*BEGIN.*ca-certificates\\.crt.*wc|grep -c .*ca-certificates\\.crt/)"
+  try: ["grep -c BEGIN /etc/ssl/certs/ca-certificates.crt"]
+  link: ["Superfish", "https://en.wikipedia.org/wiki/Superfish"]

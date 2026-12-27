@@ -1,0 +1,19 @@
+- id: storm
+  title: "A hospital goes back to paper"
+  story: "In November 2002, a hospital in Boston lost its network for days. The spanning tree between its switches had grown too large, and frames ran in circles. Doctors used paper forms again, and runners carried the lab results through the building."
+  clue: "Hubs know no spanning tree. Build a circle out of them, and send something to everybody."
+  when: "storm()"
+  try: ["@js (() => { const n = __lab.machine.netsim; n.add('hub', 'hub1', { at: [200, 380] }); n.add('hub', 'hub2', { at: [340, 380] }); n.connect('hub1', 'hub2'); n.connect('hub1', 'hub2'); n.connect('pc1', 'hub1'); n.node('pc1').setIp('eth0', '10.20.6.21/24'); })()", "ping -c 1 -W 1 10.20.6.99"]
+- id: datacentre
+  title: "A data centre in a box"
+  story: "Large data centres hold more than 100,000 servers. In 2005, Google packed 1,160 of them into one shipping container and later got a patent for the idea. Harbourline would like to know what the crane costs."
+  clue: "Fill the container: eight servers should be enough."
+  when: "devs(server, 8)"
+  try: ["@js (() => { const n = __lab.machine.netsim; for (let i = 1; i < 9; i++) n.add('server', 'server' + i, { at: [60 + i * 50, 420] }); })()"]
+- id: apipa
+  title: "The address nobody gave you"
+  story: "No DHCP server, no address? Some devices then choose one themselves, from 169.254.0.0/16. If you see it, it means: I asked, and nobody answered. Windows calls it APIPA, and support people see it in their dreams."
+  clue: "Let the printer ask for an address while there is nobody who could give it one."
+  when: "inside(printer1, 169.254.0.0/16)"
+  try: ["@js (() => { const n = __lab.machine.netsim; n.add('switch', 'sw1', { at: [200, 300] }); n.add('printer', 'printer1', { at: [200, 380], dhcp: true }); n.connect('sw1', 'printer1'); })()", "@js new Promise((r) => setTimeout(r, 6000))"]
+  link: ["RFC 3927, link-local addresses", "https://www.rfc-editor.org/rfc/rfc3927"]

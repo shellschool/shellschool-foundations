@@ -85,11 +85,11 @@ A laptop is easily left on a train. Without encryption, anybody can take out the
 
 ## Scripts
 
-### 10. Run `C:\Users\mira\Documents\hello.ps1` in the normal window. Which error comes?
+### 10. Run `C:\Users\mary\Documents\hello.ps1` in the normal window. Which error comes?
 
 A **script** is a text file with commands, ending with `.ps1`. By default, Windows PowerShell refuses to run any. Try it, and read the error.
 
-- In the normal window, type the path of the script: `C:\Users\mira\Documents\hello.ps1`.
+- In the normal window, type the path of the script: `C:\Users\mary\Documents\hello.ps1`.
 - Look at the last line of the red text, FullyQualifiedErrorId.
 
 **Answer:** `unauthorizedaccess`
@@ -107,9 +107,9 @@ A **script** is a text file with commands, ending with `.ps1`. By default, Windo
 This script came from the intranet, so it carries the mark of the web. RemoteSigned still stops it. Before you take the mark away, **read the script**. That is the whole point of the warning.
 
 ```
-[powershell] Get-Content C:\Users\mira\Downloads\tide-report.ps1
-[powershell] Unblock-File C:\Users\mira\Downloads\tide-report.ps1
-[powershell] C:\Users\mira\Downloads\tide-report.ps1
+[powershell] Get-Content C:\Users\mary\Downloads\tide-report.ps1
+[powershell] Unblock-File C:\Users\mary\Downloads\tide-report.ps1
+[powershell] C:\Users\mary\Downloads\tide-report.ps1
 ```
 
 ### 13. Let the screen saver ask for the password: set `ScreenSaverIsSecure` to 1

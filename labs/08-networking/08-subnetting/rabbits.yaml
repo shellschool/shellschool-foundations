@@ -1,0 +1,18 @@
+- id: tightfit
+  title: "The perfect size"
+  story: "A line between two routers needs two addresses. For 20 years, everybody used a /30 and wasted half of it: one for the network, one for the broadcast. In 2000, RFC 3021 allowed a /31, with nothing left over. It is the only network that is completely full."
+  clue: "Ask ipcalc about a network with 31 bits."
+  when: "typed(/^ipcalc .*\\/31\\b/)"
+  try: ["ipcalc 10.20.8.208/31"]
+- id: ants
+  title: "An address for every grain of sand"
+  story: "While you count single addresses, the next generation wastes them with a smile. One ordinary IPv6 network has room for 18 quintillion devices, and a home often gets 256 of these networks. Nobody will ever cut one of them to save addresses."
+  clue: "Get 25 practice questions right in one visit. You have earned a break."
+  when: "drill.right >= 25"
+  try: ["@js (() => { const a = __lab.desk.wm.wins.find((w) => w.app === 'subnets').inst.api; a.show('drill'); for (let i = 0; i < 25; i++) { a.solve(); a.next(); } })()"]
+- id: dust
+  title: "Address dust"
+  story: "How many /30 networks fit into the whole internet? About a billion. When addresses became rare, they were sold like land. In 2011, Microsoft paid 7.5 million dollars for 666,624 addresses of a bankrupt company: 11.25 dollars each."
+  clue: "Cut a network into dust: go on until you have at least 12 pieces."
+  when: "split.count >= 12"
+  try: ["@js (() => { const a = __lab.desk.wm.wins.find((w) => w.app === 'subnets').inst.api; a.show('split'); for (let i = 0; i < 4; i++) a.cut(0); for (let i = 5; i < 14; i++) a.cut(i - 1 - (i > 6 ? 1 : 0)); })()"]

@@ -38,7 +38,7 @@ A task has no window, so nobody sees when it fails. Windows keeps the last resul
 
 ## The task that does not belong
 
-### 4. One task sits among those of Microsoft, but Mira's account is its author. What is it called?
+### 4. One task sits among those of Microsoft, but Mary's account is its author. What is it called?
 
 Real tasks of Windows are in folders under `\Microsoft\Windows`, and their author is Microsoft. Attackers put theirs into the same place, because nobody reads such a long list. But the **author** often gives them away.
 
@@ -75,12 +75,12 @@ Disable-ScheduledTask "Display Driver Check"
 
 ## Other hiding places
 
-### 8. What else starts when Mira signs in? A file in her **Startup** folder does. What is it called?
+### 8. What else starts when Mary signs in? A file in her **Startup** folder does. What is it called?
 
 Everything in the **Startup** folder starts when the person signs in. It is the oldest place of all, and it still works. A file ending with .vbs is a script.
 
 - The folder is deep inside of AppData. In the normal window, start with `cd AppData\Roaming\Microsoft\Windows`, and let Tab help you.
-- `Get-ChildItem "C:\Users\mira\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup"`
+- `Get-ChildItem "C:\Users\mary\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup"`
 
 **Answer:** `welcome.vbs`
 
@@ -98,7 +98,7 @@ You know the `Run` key of a person. The one in **HKLM** is for everybody who sig
 Remove exactly these two. The value SecurityHealth next to it belongs to Windows and must stay. In a real case, you would export the key and keep a copy of the file first.
 
 ```
-Remove-Item "C:\Users\mira\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\welcome.vbs"
+Remove-Item "C:\Users\mary\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\welcome.vbs"
 Remove-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run AudioHelper
 ```
 

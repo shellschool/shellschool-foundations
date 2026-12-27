@@ -1,0 +1,44 @@
+schema_version: 1
+id: 10-transfer
+title: "Big files: pieces and compression"
+summary: A film of 24 kB would be nothing in the office. On a ship it breaks off in the middle, every time. Load it in pieces, save bytes with compression, and prove that nothing is damaged.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [http, range requests, 206, gzip, chunked, sha256, curl]
+objectives: [Load a part of a file, Continue a broken download, Check a file with its checksum, Explain compression and chunked transfer]
+standards: {rfc: [RFC 9110, RFC 9112, RFC 1952], cwe: [CWE-409, CWE-354]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web]
+  apps: [terminal, tide, bench, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Martin, on board: it always breaks off", body: "I need film.bin from depot.harbourline.lab. The satellite line drops after a few seconds, and then I start again from zero. Is there a better way? And everything costs money by the kilobyte here.", icon: terminal}
+  files:
+    - {path: /home/learner/Documents/berth-plan.txt, age: 1, content: "Berth plan, week 47\n2  Aurora, 120 m\n4  closed, crane repair\n5  Kittiwake, 85 m\n"}
+  web:
+    sites: [depot]
+    bench: {host: depot.harbourline.lab, port: 443}
+checks:
+  - {id: size, title: "How large is `https://depot.harbourline.lab/film.bin`? Find out **without** loading it", type: answer_submitted, prompt: Bytes, accept: ["24014", "24014 bytes", "24014 b"], verify: "curl -sI https://depot.harbourline.lab/film.bin | tr -d '\\r' | awk -F': ' 'tolower($1)==\"content-length\"{print $2}'"}
+  - {id: ranges, title: "Which header says that you may ask for parts of this file?", type: answer_submitted, prompt: Header, accept: [accept-ranges, "accept-ranges: bytes"], verify: "curl -sI https://depot.harbourline.lab/film.bin | grep -i 'ranges' | cut -d: -f1"}
+  - {id: start, title: "Load only the bytes 0 to 11. What do they say?", type: answer_submitted, prompt: Text, accept: [HARBOUR-FILM], verify: "curl -s -r 0-11 https://depot.harbourline.lab/film.bin"}
+  - {id: tail, title: "Load only the **last** 14 bytes. Which word comes after `THE-END:`?", type: answer_submitted, prompt: Word, accept: [tern, "THE-END: tern"], verify: "curl -s -r -14 https://depot.harbourline.lab/film.bin | cut -d' ' -f2"}
+  - {id: half, title: "Play the broken line: save only the bytes 0 to 9999 as `~/film.bin`", type: simulated_state, condition: "rawLike(/\\/film\\.bin [\\s\\S]*\\nrange: ?bytes=0-9999\\b[\\s\\S]*=>\\nHTTP\\/\\S+ 206/i) && wrote(/home/learner/film.bin)"}
+  - {id: resume, title: "Now continue where it stopped, without loading the first 10000 bytes again", type: simulated_state, condition: "rawLike(/\\/film\\.bin [\\s\\S]*\\nrange: ?bytes=10000-[\\s\\S]*=>\\nHTTP\\/\\S+ 206/i)"}
+  - {id: sum, title: "Is the file complete and correct? Load `film.bin.sha256` as well, and check it with `sha256sum -c`", type: simulated_state, condition: "said(/sha256sum/, /film\\.bin: OK/)"}
+  - {id: beyond, title: "Ask for the bytes from 90000 on. There are none. Which status do you get?", type: answer_submitted, prompt: Number, accept: ["416", "416 Range Not Satisfiable"], verify: "curl -s -o /dev/null -w '%{http_code}' -r 90000- https://depot.harbourline.lab/film.bin"}
+  - {id: gz, title: "Load `/shipments.csv` with `--compressed`. Which header of the answer says how it was packed?", type: answer_submitted, prompt: Header, accept: [content-encoding, "content-encoding: gzip"], verify: "curl -sv --compressed https://depot.harbourline.lab/shipments.csv 2>&1 >/dev/null | grep -i '^< content-enc' | tr -d '< ' | cut -d: -f1"}
+  - {id: ratio, title: "Compare the bytes on the line with and without `--compressed`. How many times smaller is it? A whole number is enough", detail: "`-w '%{size_download}'` prints the bytes that really came", type: answer_submitted, prompt: "... times", accept: ["7", "seven", "/^7([.,]\\d+)?( ?(x|times))?$/"], verify: "a=$(curl -s -o /dev/null -w '%{size_download}' https://depot.harbourline.lab/shipments.csv); b=$(curl -s --compressed -o /dev/null -w '%{size_download}' https://depot.harbourline.lab/shipments.csv); echo $((a/b))"}
+  - {id: chunked, title: "`/live` has no `Content-Length`, because nobody knows the end yet. Ask with `--http1.1`. Which value has the header `Transfer-Encoding`?", type: answer_submitted, prompt: Value, accept: [chunked], verify: "curl -s --http1.1 -i https://depot.harbourline.lab/live | tr -d '\\r' | awk -F': ' 'tolower($1)==\"transfer-encoding\"{print $2}'"}
+  - {id: hex, title: "Look at the pieces with `--raw`. Every piece begins with its size. How many bytes has the first piece, as a normal number?", detail: "The size is hexadecimal, it counts with 16", type: answer_submitted, prompt: Bytes, accept: ["24", "24 bytes"], verify: "echo $((16#$(curl -s --raw --http1.1 https://depot.harbourline.lab/live | tr -d '\\r' | head -1)))"}
+  - {id: put, title: "The other way round: upload `~/Documents/berth-plan.txt` with `curl -T` into the folder `/inbox/`", type: simulated_state, condition: "sentLike(/ PUT \\S+\\/inbox\\/\\S+ 201/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: What does the status 206 mean?, options: ["The file has changed", "This is only the part you asked for", "The file was compressed for the way", "The server needs more time for the rest"], correct: 1, explanation: "`Content-Range` says which part it is, and how large the whole file is."}
+  - {id: q2, prompt: How does a video player jump to the middle of a film?, options: ["It loads faster", "It asks for a second copy that begins in the middle", "It asks for the bytes from there on", "It sends the time to the server in a cookie"], correct: 2, explanation: "This is why films need a server with `Accept-Ranges: bytes`. A download manager and a PDF viewer use the same trick."}
+  - {id: q3, prompt: "Why does it make no sense to compress a JPEG or a ZIP file again?", options: ["They are compressed already", "Their type does not allow a Content-Encoding", "The picture would lose some of its colours", "Browsers unpack only text and never files"], correct: 0, explanation: "Compression removes repetition. What is already compressed has none left. It costs time and saves nothing."}
+  - {id: q4, prompt: A checksum of the file is right. What do you know?, options: ["The file comes from the real owner of the site", "It contains no virus", "The file is the newest version on the server", "It is the file the checksum was made for"], correct: 3, explanation: "If an attacker can change the file on the server, he can change the checksum beside it, too. Then only a signature helps."}
+  - {id: q5, prompt: "How does the receiver of a chunked body know that it is finished?", options: ["The server hangs up", "A piece of size 0 arrives", "The first piece says how many pieces will follow", "The header Content-Length says how many bytes there are"], correct: 1, explanation: "`0`, then an empty line. If the connection breaks before that, the receiver knows that something is missing."}

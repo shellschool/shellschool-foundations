@@ -1,0 +1,21 @@
+- id: py-float
+  title: "Point one plus point two"
+  story: "Computers store fractions in binary, and 0.1 has no exact end in binary, as one third has none in decimal. So almost every language on earth says 0.30000000000000004 here. Somebody made a whole website about this one sum."
+  clue: "Ask Python for the sum of a tenth and two tenths."
+  when: "replLike(/^\\s*(print\\()?0?\\.1\\s*\\+\\s*0?\\.2/) || tried(/python3 -c .*0?\\.1 ?\\+ ?0?\\.2/)"
+  try: ["python3 -c 'print(0.1 + 0.2)'"]
+  link: ["The website about one sum", "https://0.30000000000000004.com/"]
+- id: py-scunthorpe
+  title: "The town that could not register"
+  story: "In 1996 the internet company AOL did not let people from the English town of Scunthorpe open an account. A filter had found a rude word inside of the name. Filters that only ask whether one text is in another still make this mistake every day."
+  clue: "Ask Python whether a text is in `Scunthorpe`."
+  when: "replLike(/scunthorpe/i) || tried(/scunthorpe/i)"
+  try: ["python3 -c 'print(\"thor\" in \"Scunthorpe\")'"]
+  link: ["The Scunthorpe problem", "https://en.wikipedia.org/wiki/Scunthorpe_problem"]
+- id: py-digits
+  title: "A number with too many digits"
+  story: "Python used to turn text into numbers of any length. In 2022 it became clear that a web server could be kept busy with one enormous number. Since then the limit is 4300 digits. You can raise it, if you know what you do."
+  clue: "Let Python print a really big number, such as 10 to the power of 5000."
+  when: "replErrLike(/Exceeds the limit/) || pyerrLike(/Exceeds the limit/) || tried(/python3 -c .*\\*\\* ?\\d{4,}/)"
+  try: ["python3 -c 'print(10 ** 5000)'"]
+  link: ["The limit in the documentation", "https://docs.python.org/3/library/stdtypes.html#integer-string-conversion-length-limitation"]

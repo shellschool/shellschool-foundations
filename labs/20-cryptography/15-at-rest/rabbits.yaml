@@ -1,0 +1,21 @@
+- id: wrench
+  title: "The five dollar wrench"
+  story: "Two nerds discuss a laptop encrypted with 4096 bits. In their dream, the attackers give up. In reality, one of them says: hit him with this 5 dollar wrench until he tells us the password. The cartoon is from 2009, and explains risk better than many books."
+  clue: "What opens every disk in a famous cartoon? It costs five dollars, and belongs in a toolbox."
+  when: "tried(/\\bwrench\\b/i)"
+  try: ["echo wrench"]
+  link: ["Security", "https://xkcd.com/538/"]
+- id: truecrypt
+  title: "The program that said goodbye"
+  story: "For ten years, TrueCrypt was the favourite tool for encrypted disks. Nobody knew who made it. On 28 May 2014, its website suddenly said: using TrueCrypt is not secure. No reason was ever given. An audit found no back door, and volunteers went on with the code."
+  clue: "A famous disk encryption tool vanished in 2014. Its name begins with True."
+  when: "tried(/truecrypt/i)"
+  try: ["which truecrypt"]
+  link: ["TrueCrypt", "https://en.wikipedia.org/wiki/TrueCrypt"]
+- id: seven-keys
+  title: "The people with the keys to the internet"
+  story: "Four times a year, a small group meets in a guarded room in the United States. They pass locks, scanners and a cage, and open safes with smartcards. Then a computer signs the keys of DNS, the phone book of the internet. All of it is filmed, and anybody can watch it."
+  clue: "How many key slots are on `/dev/vde`? Look at its header, with `luksDump`."
+  when: "typed(/luksDump \\/dev\\/vde/)"
+  try: ["sudo cryptsetup luksDump /dev/vde"]
+  link: ["Root key signing ceremonies", "https://www.iana.org/dnssec/ceremonies"]

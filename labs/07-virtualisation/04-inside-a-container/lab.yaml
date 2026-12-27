@@ -1,0 +1,45 @@
+schema_version: 1
+id: 04-inside-a-container
+title: What a container really is
+summary: Start your first containers, then take the magic apart. Namespaces, control groups and layers are normal parts of Linux, and you can use them with your own hands.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [containers, docker, namespaces, cgroups, layers]
+objectives: [Say how a container differs from a virtual machine, See the processes of a container from both sides, Build a namespace by hand, Limit memory and recognise what happens, Explain where the changes of a container go]
+standards: {nist: [SP 800-190], mitre_attack: [T1610]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [containers]
+  world: {admin: true}
+  apps: [terminal, boxview, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Everybody says containers", body: "From Mary: ops wants to move the berth board into containers. I nodded in the meeting. Can you find out what a container is, and tell me in plain words?", icon: report}
+  docker:
+    images: ["alpine:3.20"]
+    run: ["docker run -d --name web nginx:1.27-alpine"]
+    ago: 2
+checks:
+  - {id: hello, title: "Start your first container: `docker run hello-world`", type: simulated_state, condition: "typed(/^(sudo )?docker (container )?run( .*)? hello-world/) && image(hello-world)"}
+  - {id: over, title: "`docker ps` does not show it any more. Show the stopped ones, too. With which code did `hello-world` exit?", type: answer_submitted, prompt: Exit code, accept: ["0", exited (0), "(0)"], verify: ["docker run hello-world", "docker ps -a --filter ancestor=hello-world --format '{{.Status}}' | grep -o '([0-9]*)' | tr -d '()'"]}
+  - {id: system, title: "Run `cat /etc/os-release` in a new `alpine:3.20` container. Which VERSION_ID does it show?", detail: "Add `--rm`, so that the container is removed afterwards.", type: answer_submitted, prompt: Version, accept: [3.20.3], verify: "docker run --rm alpine:3.20 cat /etc/os-release | grep VERSION_ID | cut -d= -f2"}
+  - {id: kernel, title: "Now ask the same container system for its kernel: `uname -r`. Which one is it?", detail: "Compare with `uname -r` on files01 itself.", type: answer_submitted, prompt: Kernel version, accept: [6.8.0-49-generic], verify: "docker run --rm alpine:3.20 uname -r"}
+  - {id: enter, title: "Go into a container. Start a shell in `alpine:3.20`, call the container `box`, and look at its processes with `ps`", detail: "`exit` brings you back.", type: simulated_state, condition: "in-box == box && ps-in-box == box"}
+  - {id: outside, title: "The container `web` has been running for two days. Show its processes from the outside, with their numbers on files01", type: simulated_state, condition: "top-box == web || typed(/^(sudo )?ps .*(aux|-ef|-e)\\b.*nginx/)"}
+  - {id: count, title: "Each container has its own list of processes. How many PID namespaces are there on files01 now?", detail: "`sudo lsns -t pid`", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "sudo lsns -t pid -n | grep -c pid"}
+  - {id: uts, title: "Make a namespace yourself: start `sudo unshare --uts bash`, change the host name to `box7` in it, and leave", type: simulated_state, condition: "hostname-ns == box7 && host(files01)"}
+  - {id: pid, title: "Do the same with processes: `sudo unshare --pid --fork --mount-proc bash`, then `ps aux`. Leave again", type: simulated_state, condition: "ps-ns && host(files01)"}
+  - {id: ip, title: "`web` also has its own network. Which IP address does it have?", type: answer_submitted, prompt: Address, accept: [172.17.0.2, 172.17.0.2/16], verify: "docker inspect -f '{{.NetworkSettings.Networks.bridge.IPAddress}}' web"}
+  - {id: limit, title: "Run `registry.harbourline.lab/tide-model:3` with at most 256 MB of memory, and call the container `tide`", type: simulated_state, condition: "oomed(tide) && boxis(tide, HostConfig.Memory, 268435456)"}
+  - {id: code, title: "`tide` did not finish. Which exit code does it have?", type: answer_submitted, prompt: Exit code, accept: ["137"], verify: ["docker run --name tide -m 256m registry.harbourline.lab/tide-model:3", "docker inspect -f '{{.State.ExitCode}}' tide"]}
+  - {id: diff, title: "Create the file `/tmp/note.txt` in `web`, and let docker show you what has changed in the container", type: simulated_state, condition: "diff == web && inboxLike(web, /tmp/note.txt, /[\\s\\S]*/)"}
+  - {id: fresh, title: "Remove `web`, and start a new one with the same name from the same image. Is the note still there?", type: simulated_state, condition: "rm-box == web && running(web) && !inboxLike(web, /tmp/note.txt, /[\\s\\S]*/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: What do all containers on a computer share?, options: ["The kernel", "The files", "The list of processes", "The IP address"], correct: 0, explanation: "There is only one kernel, the one of the host. That makes containers small and fast, and it is also why a hole in the kernel concerns all of them."}
+  - {id: q2, prompt: "What does a namespace do?", options: ["It limits how much memory a process gets", "It compresses the files of an image", "It decides what a process can see", "It gives each container a name that is easy to remember"], correct: 2, explanation: "Processes, network cards, mounted files, host name: each kind has its own namespace. How much a process may use is the job of control groups."}
+  - {id: q3, prompt: "A container ended with code 137. What is the most likely reason?", options: ["The program was not found in the image", "It was killed, often for using too much memory", "It finished its work without any problem at all", "The image was damaged during the download"], correct: 1, explanation: "137 is 128 plus 9, and signal 9 is SIGKILL. `docker inspect` shows OOMKilled: true if memory was the reason."}
+  - {id: q4, prompt: "You change a file in a running container, and then remove the container. Where is the change?", options: ["In the image", "In the registry", "In your home folder", "Gone"], correct: 3, explanation: "Changes go into a thin layer that belongs to this one container. The image stays as it was."}
+  - {id: q5, prompt: "When is a virtual machine the better choice?", options: ["When a hundred copies have to start in a second", "When programs must be kept strictly apart", "When the image should be as small as possible", "When the program needs a port of the host"], correct: 1, explanation: "A VM has its own kernel, so the wall is thicker. Many companies combine both: containers inside virtual machines."}

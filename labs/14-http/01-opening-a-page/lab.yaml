@@ -1,0 +1,40 @@
+schema_version: 1
+id: 01-opening-a-page
+title: What happens when you open a page
+summary: You type an address and a page appears. Look behind it with the developer tools, and find out why the shop is slow and which picture is missing.
+track: core
+difficulty: beginner
+estimated_minutes: 40
+tags: [http, browser, devtools, network panel, waterfall]
+objectives: [Say what a browser does between Enter and the finished page, Read the list of requests and the waterfall, Find missing and heavy files, Tell the HTML of the server from the page in the browser]
+standards: {nist: [SP 800-44v2], rfc: [RFC 9110]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web]
+  apps: [tide, terminal, files, guide]
+  open: [tide]
+  banner: false
+  notify: {title: "From Lily: the shop looks odd", body: "A customer says that our shop at shop.harbourline.lab is slow, and that one picture is missing. Can you look behind the page? The customer sits on a ship with a satellite line.", icon: tide}
+  web:
+    sites: [{use: shop, broken: true}, www]
+checks:
+  - {id: open, title: "Open `https://shop.harbourline.lab/` in Tidebrowser", type: simulated_state, condition: "tide.url == https://shop.harbourline.lab/"}
+  - {id: tools, title: "Open the **DevTools** of the browser", detail: "The button at the right of the address bar, or the key F12", type: simulated_state, condition: "tide.devtools"}
+  - {id: count, title: "How many requests did this one page need?", type: answer_submitted, prompt: Number, accept: ["9", nine], verify: "u=https://shop.harbourline.lab; curl -s $u/ | grep -oE '(src|href)=\"/(img|static)[^\"]*' | sort -u | wc -l | awk '{print $1+2}'"}
+  - {id: kind, title: "What does the browser fetch first? Look at the column `Type` in the first line", type: answer_submitted, prompt: Type, accept: [document, "the document", html]}
+  - {id: missing, title: "One picture is missing. What is its file name?", type: answer_submitted, prompt: File, accept: [flags.svg, /img/flags.svg], verify: "for f in $(curl -s https://shop.harbourline.lab/ | grep -o '/img/[a-z]*.svg'); do curl -s -o /dev/null -w \"%{http_code} $f\\n\" https://shop.harbourline.lab$f; done | awk '/^404/{sub(\".*/\",\"\"); print}'"}
+  - {id: heavy, title: "Which file is the largest one?", detail: "Click the title of the column `Size` twice", type: answer_submitted, prompt: File, accept: [ship.svg, /img/ship.svg], verify: "for f in $(curl -s https://shop.harbourline.lab/ | grep -oE '/(img|static)/[a-z]*.(svg|css|js)' | sort -u); do curl -s -o /dev/null -w \"%{size_download} $f\\n\" https://shop.harbourline.lab$f; done | sort -rn | head -1 | sed 's/.*\\///'"}
+  - {id: head, title: "Click the first request. Which program answers as the server?", detail: "Response headers, `Server`", type: answer_submitted, prompt: "Name and version", accept: ["/^nginx\\/1\\.24\\.0( \\(ubuntu\\))?$/", "nginx/1.24.0 (Ubuntu)", "nginx/1.24.0", nginx], verify: "curl -sI https://shop.harbourline.lab/ | tr -d '\\r' | awk -F': ' 'tolower($1)==\"server\"{print $2}'"}
+  - {id: timing, title: "Open the tab `Timing` of a request", type: simulated_state, condition: "dev.tab == timing"}
+  - {id: dns, title: "Before anything else, the browser needs an address. Which IP address has `shop.harbourline.lab`?", type: answer_submitted, prompt: Address, accept: [10.20.4.20], verify: "dig +short shop.harbourline.lab"}
+  - {id: slow, title: "Look at the shop like a new customer on the ship: tick `No cache`, choose the line `Slow satellite`, and reload", type: simulated_state, condition: "tide.line == slow && dev.nocache == true"}
+  - {id: source, title: "The page shows the time of the high tide. Which text stands in that place in the **source** that the server sent?", detail: "Menu (three dots), `View page source`", type: answer_submitted, prompt: Text, accept: ["Asking the harbour...", "asking the harbour"], verify: "curl -s https://shop.harbourline.lab/ | sed -n 's/.*id=\"today\">\\([^<]*\\)<.*/\\1/p'"}
+  - {id: news, title: "Which request brings the time of the high tide? Give its address without the name of the server", type: answer_submitted, prompt: Path, accept: [/api/today, api/today, today, "https://shop.harbourline.lab/api/today"], verify: "curl -s https://shop.harbourline.lab/static/app.js | grep -o '/api/[a-z]*'"}
+flags: []
+quiz:
+  - {id: q1, prompt: What does a browser do first when you type a new name and press Enter?, options: ["It asks DNS for the address", "It sends the cookies of this site to the server", "It loads the pictures from the cache", "It asks the server for the style sheet"], correct: 0, explanation: "Without an address there is no connection. Only after DNS, TCP and TLS can the first HTTP request leave the computer."}
+  - {id: q2, prompt: Why does one page need many requests?, options: ["Because the first answer is often broken and must be repeated", "The HTML names other files, and the browser fetches each one of them", "Because every request is sent several times for safety", "Because the server cuts a large page into small pieces"], correct: 1, explanation: "HTML is text. It contains addresses of style sheets, scripts and pictures. Each address is a request of its own."}
+  - {id: q3, prompt: "`View page source` and the panel Elements show different texts. Why?", options: ["Elements shows an older visit", "The source is packed", "Elements shows the page after the scripts changed it", "The source comes from the cache, Elements from the server"], correct: 2, explanation: "Scripts can add, change and remove parts of the page. curl and search engines often see only the source."}
+  - {id: q4, prompt: A request waits 900 ms in the phase "Waiting for the server". What does this tell you?, options: ["The file is too large", "DNS does not know the name", "The way is long, or the server thinks for a long time", "The browser had no free connection to this server"], correct: 2, explanation: "Waiting is one round trip plus the time that the server thinks. A large file would show a long phase Receiving."}
+  - {id: q5, prompt: One picture has the status 404. What happens to the rest of the page?, options: ["The browser shows an error page instead of the site", "Only this picture is missing", "The browser asks again until the picture arrives", "Nothing is shown at all"], correct: 1, explanation: "Every file has its own request and its own status. That is why a missing file is easy to overlook, and easy to find in the DevTools."}

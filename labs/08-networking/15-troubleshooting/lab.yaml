@@ -1,0 +1,57 @@
+schema_version: 1
+id: 15-troubleshooting
+title: Finding network faults
+summary: Six tickets on one morning, each with a fault on another layer. Learn to go from the cable to the program, step by step, and never to guess.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [troubleshooting, osi, ping, dns, routing, vlan, method]
+objectives: [Search for a fault layer by layer, Read the exact error message, Find faults at ports VLANs masks gateways DNS and services, Tell your own fault from a fault of the provider]
+standards: {nist: [SP 800-61, NICE T0081], cis: [Control 12, Control 17]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, sw1, pc2, pc3, web01, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Six tickets before coffee", body: "ops: last night somebody rebuilt the network cabinet, and this morning everybody is calling. The tickets are in ~/tickets.txt, with a list of how it should be.", icon: report}
+  files:
+    - {path: /home/learner/tickets.txt, content: "Tickets of this morning\n=======================\n1  Martin (pc2)   \"I have no network at all.\"\n2  Lily           \"The printer prn1 does not print. It has paper and is on.\"\n3  Paige (pc3)    \"The intranet server answers, but the printer and the internet do not.\"\n4  You (pc1)      Pages on the internet do not open.\n5  Everybody      \"The intranet http://web01/ is down.\"\n6  Mary           \"Our customer partner.example cannot be reached.\"\n\nHow it should be\n================\nNetwork     10.20.4.0/24, VLAN 10 (office). Cameras are in VLAN 20\nGateway     10.20.4.1   (r1)\nDNS         10.20.4.2   (dns1). The old one, 10.20.4.3, was thrown away last night\n\nDevice  Address       Port of sw1\npc1     10.20.4.21    Gi0/1\npc2     10.20.4.22    Gi0/2\npc3     10.20.4.23    Gi0/3\nprn1    10.20.4.50    Gi0/4\nweb01   10.20.4.20    Gi0/5   (web server: nginx, sudo password: shellschool)\ndns1    10.20.4.2     Gi0/6\nr1      10.20.4.1     Gi0/8\n", age: 0}
+  net:
+    me: pc1
+    title: The morning after
+    about: Six things are wrong. Not everything can be seen from here.
+    lock: true
+    ports: true
+    devices:
+      pc1: {type: pc, at: [90, 80], ip: 10.20.4.21/24, gw: 10.20.4.1, dns: 10.20.4.3, info: Your computer, hosts: {pc2: 10.20.4.22, pc3: 10.20.4.23, prn1: 10.20.4.50, web01: 10.20.4.20}}
+      pc2: {type: pc, at: [90, 210], os: windows, user: martin, ip: 10.20.4.22/24, gw: 10.20.4.1, dns: 10.20.4.2, info: The computer of Martin, hosts: {web01: 10.20.4.20}}
+      pc3: {type: pc, at: [90, 340], ip: 10.20.4.23/28, gw: 10.20.4.17, dns: 10.20.4.2, info: The computer of Paige, hosts: {prn1: 10.20.4.50, web01: 10.20.4.20}}
+      prn1: {type: printer, at: [240, 400], ip: 10.20.4.50/24, gw: 10.20.4.1, info: The printer in the corridor}
+      web01: {type: server, at: [400, 400], ip: 10.20.4.20/24, gw: 10.20.4.1, dns: 10.20.4.2, info: The intranet server, services: {http: {body: "Harbourline intranet\n"}}, linux: {world: {admin: true}, stopped: [nginx]}}
+      dns1: {type: server, at: [520, 330], ip: 10.20.4.2/24, gw: 10.20.4.1, info: The DNS server, zone: {www.example: 198.51.100.10, partner.example: 198.51.100.44, web01.harbourline.lab: 10.20.4.20, prn1.harbourline.lab: 10.20.4.50}}
+      sw1: {type: switch, at: [300, 200], vlans: {10: office, 20: cameras}, access: {1: 10, 2: 10, 3: 10, 4: 20, 5: 10, 6: 10, 7: 20, 8: 10}, shut: [2], info: The switch in the cabinet}
+      r1: {type: router, at: [500, 200], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: eth1, info: The router}
+      isp: {type: internet, at: [680, 200], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, hosts: {198.51.100.10: {name: www.example, ms: 24, services: {http: {body: "Hello from the other side of the sea.\n"}}}}}
+    cables: ["pc1 sw1:1", "pc2 sw1:2", "pc3 sw1:3", "prn1 sw1:4", "web01 sw1:5", "dns1 sw1:6", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}]]
+checks:
+  - {id: overview, title: "Read `~/tickets.txt`, then get an overview. Ping `pc2`, `pc3`, `prn1` and `web01` once each. How many answer?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "for h in pc2 pc3 prn1 web01; do ping -c 1 -W 1 $h > /dev/null && echo $h; done | wc -l"}
+  - {id: link, title: "Ticket 1: type `ipconfig` on `pc2`. What does it say at Media State?", type: answer_submitted, prompt: The two words, accept: [media disconnected, disconnected]}
+  - {id: porton, title: "The cable is fine. Look at port Gi0/2 of `sw1`, and repair it", type: simulated_state, condition: "port(sw1, 2, on) && reach(pc2, web01)"}
+  - {id: vlanseen, title: "Ticket 2: the link of the printer works. In which VLAN is its port Gi0/4?", type: answer_submitted, prompt: Number, accept: ["20", vlan 20, cameras]}
+  - {id: printer, title: "Put the printer back into the right VLAN, and ping it from `pc1`", type: simulated_state, condition: "vlan(sw1, 4, 10) && pinged(pc1, prn1)"}
+  - {id: mask, title: "Ticket 3: look at the address of `pc3`. Which prefix length does it have, instead of /24?", type: answer_submitted, prompt: Prefix length, accept: ["28", "/28", "10.20.4.23/28", "255.255.255.240"]}
+  - {id: address, title: "Give `pc3` the right mask, so that it reaches the printer", type: simulated_state, condition: "addr(pc3, 10.20.4.23/24) && noaddr(pc3, 10.20.4.23/28) && reach(pc3, prn1)"}
+  - {id: gateway, title: "Now the way out for `pc3`: set the right gateway, and ping `198.51.100.10`", type: simulated_state, condition: "gw(pc3, 10.20.4.1) && pinged(pc3, 198.51.100.10)"}
+  - {id: names, title: "Ticket 4: on `pc1`, `ping 198.51.100.10` works, and `ping www.example` does not. Which DNS server does `pc1` ask?", type: answer_submitted, prompt: IP address, accept: [10.20.4.3], verify: "resolvectl status | awk '/DNS Servers/{print $3}'"}
+  - {id: dns, title: "Set the right DNS server on `pc1`, and open `http://www.example/` with curl", type: simulated_state, condition: "dnsis(pc1, 10.20.4.2) && typed(/^(curl|wget) .*www\\.example/)"}
+  - {id: refused, title: "Ticket 5: `web01` answers ping. Now knock at port 80 with `nc -zv web01 80`. Which two words are at the end?", type: answer_submitted, prompt: The message, accept: [connection refused, refused], verify: "nc -zv web01 80 2>&1 | grep -o 'Connection refused'"}
+  - {id: service, title: "Refused means: the host is alive, the program is not. Start the web server on `web01`", type: simulated_state, condition: "reach(pc1, web01, 80)"}
+  - {id: where, title: "Ticket 6: follow the way to `partner.example`. Which is the last address that answers?", detail: "`traceroute -n -m 5 partner.example`", type: answer_submitted, prompt: IP address, accept: [203.0.113.1], verify: "traceroute -n -m 4 partner.example | awk '/^ /&&$2!=\"*\"{a=$2}END{print a}'"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Somebody says: the internet is broken. What do you ask first?", options: ["Which browser do you use, and is it the newest version", "What exactly do you see, and who else has it", "Have you paid the bill", "Nothing. You restart the server"], correct: 1, explanation: "One person or everybody, one page or all, since when: these answers rule out most causes before you type a command."}
+  - {id: q2, prompt: "`ping 198.51.100.10` works, `ping www.example` does not. Where is the fault?", options: ["Name resolution, so DNS", The cable, The router, The server], correct: 0, explanation: "The way is fine, or the first ping would fail. Only the name could not be turned into an address."}
+  - {id: q3, prompt: "`Connection refused` tells you a lot. What?", options: ["The cable is broken", "A firewall on the way has swallowed the packet without a word", "The host answers, but no program waits on this port", "The password was wrong"], correct: 2, explanation: "Somebody has sent a refusal. So layers 1 to 3 work. A firewall that drops packets leads to a timeout instead."}
+  - {id: q4, prompt: "A computer reaches some neighbours and not others in the same network. What do you check?", options: ["The screen", "The DNS server", "The line of the provider", "The subnet mask"], correct: 3, explanation: "With a wrong mask, the computer thinks that some neighbours are far away, and sends their packets to the gateway."}
+  - {id: q5, prompt: "You have changed three things at the same time, and now it works. What is the problem?", options: ["None", "You do not know what it was", "You have to do it again after every restart", "You have to pay three times"], correct: 1, explanation: "Change one thing, test, and take it back if it did not help. And write it down."}

@@ -1,0 +1,47 @@
+schema_version: 1
+id: 09-container-networks
+title: Containers that talk
+summary: Let containers find each other by name, open only the doors that you need, and lock a database away from the rest of the world.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [docker, networks, ports, dns, segmentation]
+objectives: [Say why names do not work on the default bridge, Make a network and join containers to it, Publish a port for one address only, Cut a network off from the outside, Debug from inside a network]
+standards: {nist: [SP 800-190], mitre_attack: [T1046, T1133], cis: [Control 12]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [containers]
+  world: {admin: true}
+  apps: [terminal, boxview, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "The counter says: no cache", body: "From ops: the berth API should count its visitors in Redis, but it cannot find it. And the security scan says that a database on files01 is open for the whole office. Whose is it?", icon: report}
+  docker:
+    images: ["alpine:3.20", "nginx:1.27-alpine"]
+    run:
+      - docker run -d --name cache redis:7-alpine
+      - docker run -d --name api -p 8080:8080 -e CACHE_HOST=cache registry.harbourline.lab/berth-api:1.5
+      - docker run -d --name debug-db -p 5432:5432 -e POSTGRES_PASSWORD=test postgres:16-alpine
+    ago: 2
+checks:
+  - {id: fail, title: "`api` should talk to `cache`. Let `api` ping `cache` by its name", type: simulated_state, condition: "ping-fail == \"api cache\""}
+  - {id: byip, title: "So the name does not work. Which IP address does `cache` have?", type: answer_submitted, prompt: Address, accept: [172.17.0.2, 172.17.0.2/16], verify: "docker inspect -f '{{.NetworkSettings.Networks.bridge.IPAddress}}' cache"}
+  - {id: create, title: "Make a network of your own, called `harbour`", type: simulated_state, condition: "network(harbour)"}
+  - {id: join, title: "Connect `cache` and `api` to it, while they are running", type: simulated_state, condition: "innet(cache, harbour) && innet(api, harbour)"}
+  - {id: visits, title: "Now open `http://localhost:8080/count`. The counter works", type: simulated_state, condition: "web ~ /^200 api \\/count .*visits/"}
+  - {id: dns, title: "Who answers questions about names inside `api`? Look into its `/etc/resolv.conf`. Which address is the nameserver?", type: answer_submitted, prompt: Address, accept: [127.0.0.11], verify: ["docker network create harbour", "docker network connect harbour api", "docker exec api cat /etc/resolv.conf | grep nameserver | awk '{print $2}'"]}
+  - {id: local, title: "The API is only for programs on files01. Replace `api` by a container that is in `harbour`, and whose port 8080 only files01 itself can reach", type: simulated_state, condition: "running(api) && innet(api, harbour) && boxLike(api, HostConfig.PortBindings, /127\\.0\\.0\\.1.*8080/)"}
+  - {id: whose, title: "And the open database? Which container publishes a port to the whole office?", type: answer_submitted, prompt: Name, accept: [debug-db], verify: ["docker rm -f api", "docker ps --format '{{.Names}} {{.Ports}}' | grep 0.0.0.0 | cut -d' ' -f1"]}
+  - {id: internal, title: "Make a network `backstage` that has no way out", type: simulated_state, condition: "network(backstage) && netis(backstage, Internal, true)"}
+  - {id: move, title: "Replace `debug-db` by a container that is only in `backstage`, and publishes nothing", type: simulated_state, condition: "running(debug-db) && innet(debug-db, backstage) && notinnet(debug-db, bridge) && boxis(debug-db, HostConfig.PortBindings, {})"}
+  - {id: bridge, title: "`api` needs the database. Connect it to `backstage` as well, and ping `debug-db` from `api`", type: simulated_state, condition: "innet(api, backstage) && innet(api, harbour) && ping-ok == \"api debug-db\""}
+  - {id: alone, title: "Run `ip a` in an `alpine:3.20` container without any network. How many network cards does it show?", type: answer_submitted, prompt: Number, accept: ["1", one], verify: "docker run --rm --network none alpine:3.20 ip a | grep -c '^[0-9]*: '"}
+  - {id: host, title: "Start `docker run --name probe --network host nginx:1.27-alpine`. It ends at once. Which port was taken already?", type: answer_submitted, prompt: Port, accept: ["80"], verify: "docker run --name probe --network host nginx:1.27-alpine 2>&1 | grep -o '0.0.0.0:[0-9]*' | head -1 | cut -d: -f2"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Two containers cannot find each other by name. What is the usual reason?", options: ["They use the default bridge network", "Names have to be registered at a provider", "They need the same image", "The names are too short"], correct: 0, explanation: "Docker's DNS server works only in networks that you make yourself. That is one of the reasons why the default bridge is not recommended for real use."}
+  - {id: q2, prompt: "Two containers are in the same network of your own. Do they need `-p` to talk to each other?", options: ["Yes, both of them need it", "Yes, but only the one that is the server", "No, inside a network all ports are reachable", "No, but only if they use the same image or the same port"], correct: 2, explanation: "`-p` opens a door from outside. A database that only other containers use needs no published port."}
+  - {id: q3, prompt: "What does `-p 127.0.0.1:8080:80` do?", options: ["Everybody on the internet can reach the port", "Only programs on the host can reach the port", "Only containers of the same network can reach it", "The traffic is sent on to another host"], correct: 1, explanation: "Without an address, docker uses 0.0.0.0, which means all network cards of the host."}
+  - {id: q4, prompt: "On a server, `ufw` blocks everything but SSH. You start a container with `-p 5432:5432`. Is the port closed from outside?", options: ["Yes, ufw blocks it like all others", "Yes, until ufw is started again", "It depends on the user in the image", "No, Docker's own rules go past ufw"], correct: 3, explanation: "Docker passes packets on before they reach the rules of ufw. This has surprised many people. Publish on 127.0.0.1, or do not publish at all."}
+  - {id: q5, prompt: "What does `--network host` mean?", options: ["The container gets the address of another computer", "The container uses the network of the host", "The container can only talk to the host, and to nobody else", "The host uses the network of the container"], correct: 1, explanation: "It is fast, and it removes the protection. `-p` has no effect in this mode."}

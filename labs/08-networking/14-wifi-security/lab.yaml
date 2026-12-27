@@ -1,0 +1,59 @@
+schema_version: 1
+id: 14-wifi-security
+title: Wi-Fi security
+summary: Radio does not stop at the fence. Look at what is in the air around Harbourline, replace weak protection, keep guests apart, and find an access point that nobody has bought.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [wi-fi, wpa2, wpa3, wep, wps, evil twin, guest network, client isolation]
+objectives: [Compare WEP WPA2 WPA3 and open networks, Set up an access point securely, Separate guests from the office and from each other, Recognise a false access point]
+standards: {mitre_attack: [T1557.004, T1040, T1110.002], nist: [SP 800-153, SP 800-53 AC-18], cis: [Control 12]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, netlab, air, lap2, lap3, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Ticket 2460", body: "Martin: in the yard, my laptop says that it is connected to our Wi-Fi, but the intranet does not open. In the office everything works. And could you check our Wi-Fi settings while you are at it?", icon: air}
+  files:
+    - {path: /home/learner/wifi-inventory.txt, content: "Our access points\n=================\nap1, office\n  Harbourline-Staff   BSSID 00:1b:21:a0:01:01   password harbour1\n  Harbourline-Guest   BSSID 00:1b:21:a0:01:02   open\n\nap2, warehouse\n  HL-Scanner          BSSID 00:1b:21:a0:02:01   for the hand scanners\n  HL-Office-Old       BSSID 00:1b:21:a0:02:02   name hidden \"for security\"\n\nTo do\n  - New staff password: at least 16 characters, no words about the harbour\n  - WPA2/WPA3 for the staff, WPS off\n  - HL-Scanner: the new hand scanners can do WPA2. Password at least 12 characters\n  - Guests: VLAN 30, isolated from each other, Enhanced Open (OWE)\n    VLAN 30 is ready: sw1 carries it, and r1 lets it only into the internet\n", age: 2}
+  net:
+    me: lap1
+    title: Wi-Fi of the depot
+    about: Click an access point to see its settings. On this laptop you can only work with radio.
+    lock: true
+    devices:
+      web01: {type: server, at: [90, 60], ip: 10.20.4.20/24, gw: 10.20.4.1, info: The intranet, services: {http: {body: "Harbourline intranet\n"}}}
+      sw1: {type: switch, at: [240, 60], vlans: {30: guests}, trunk: [[8, [1, 30]], [7, [1, 30]], [2, [1, 30]]]}
+      r1: {type: router, at: [400, 60], ifs: {eth0: {ip: 10.20.4.1/24}, eth0.30: {ip: 10.20.30.1/24}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: eth1, dhcpd: [{pool: [10.20.4.150, 10.20.4.199], gw: 10.20.4.1}, {pool: [10.20.30.100, 10.20.30.199], gw: 10.20.30.1}], policy: allow, rules: [{action: deny, from: 10.20.30.0/24, to: 10.20.0.0/16, name: guests stay outside}], info: The router}
+      isp: {type: internet, at: [560, 60], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, hosts: {198.51.100.10: {name: www.example, ms: 24, services: {http: {body: "Hello from the other side of the sea.\n"}}}}}
+      ap1: {type: ap, at: [290, 220], tx: 14, vlans: {30: guests}, info: The access point of the office, ssids: [{ssid: Harbourline-Staff, sec: wpa2, pass: harbour1, chan: 1, wps: true, bssid: "00:1b:21:a0:01:01"}, {ssid: Harbourline-Guest, sec: open, chan: 1, bssid: "00:1b:21:a0:01:02"}]}
+      ap2: {type: ap, at: [500, 200], tx: 14, info: The access point of the warehouse, ssids: [{ssid: HL-Scanner, sec: wep, pass: "12345", chan: 6, bssid: "00:1b:21:a0:02:01"}, {ssid: HL-Office-Old, sec: wpa2, pass: dockside7, chan: 6, hidden: true, bssid: "00:1b:21:a0:02:02"}]}
+      lap1: {type: laptop, at: [130, 330], wifi: {}, ip: 10.20.4.31/24, gw: 10.20.4.1, info: Your laptop, hosts: {web01: 10.20.4.20}}
+      lap2: {type: laptop, at: [290, 400], wifi: {ssid: Harbourline-Guest}, dhcp: true, info: The laptop of a guest, hosts: {phone1: 10.20.30.101}}
+      phone1: {type: phone, at: [420, 400], wifi: {ssid: Harbourline-Guest}, dhcp: true, info: The phone of another guest}
+      lap3: {type: laptop, at: [640, 340], wifi: {ssid: Harbourline-Staff, pass: harbour1}, ip: 10.20.4.33/24, gw: 10.20.4.1, info: The laptop of Martin in the yard, hosts: {web01: 10.20.4.20}}
+      van: {type: ap, at: [765, 330], tx: 12, rogue: true, locked: true, label: "?", info: Something behind the fence, ssids: [{ssid: Harbourline-Staff, sec: wpa2, pass: harbour1, chan: 11, bssid: "02:c0:ca:77:10:0e"}]}
+    cables: ["web01 sw1:1", "r1:eth0 sw1:2", "ap1 sw1:8", "ap2 sw1:7", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}]]
+checks:
+  - {id: scan, title: "List all wireless networks around you. Which one still uses WEP?", detail: "`nmcli dev wifi list`", type: answer_submitted, prompt: Name of the network, accept: [HL-Scanner, hl scanner], verify: "nmcli dev wifi list | awk '/WEP/{print $2}'"}
+  - {id: hidden, title: "One network hides its name, and is in the list all the same. On which channel?", type: answer_submitted, prompt: Channel, accept: ["6", "channel 6"], verify: "nmcli dev wifi list | awk '$2==\"--\"{print $4}'"}
+  - {id: twice, title: "`Harbourline-Staff` appears twice. Compare with `~/wifi-inventory.txt`: which BSSID is not ours?", type: answer_submitted, prompt: BSSID, accept: ["02:c0:ca:77:10:0e", "02-c0-ca-77-10-0e"], verify: "nmcli dev wifi list | awk '/02:C0/{print $1}'"}
+  - {id: near, title: "Where is it? In the Wi-Fi Analyser, measure at the place of each device. Where is this BSSID strongest?", type: answer_submitted, prompt: Name of the device, accept: [lap3, "at lap3"]}
+  - {id: pass, title: "Open `ap1` in the Network Lab. Give `Harbourline-Staff` a password of at least 16 characters", type: simulated_state, condition: "passlen(ap1, Harbourline-Staff, 16) && !devLike(ap1, /\"pass\":\"[^\"]*(harbou?r|ship|dock|port|anchor|crane)/i)"}
+  - {id: wpa3, title: "Change its security to WPA2/WPA3, or to WPA3 alone", type: simulated_state, condition: "ssid(ap1, Harbourline-Staff, sec, wpa3, wpa2/wpa3)"}
+  - {id: wps, title: "Switch off WPS for it", type: simulated_state, condition: "ssid(ap1, Harbourline-Staff) && !ssid(ap1, Harbourline-Staff, wps)"}
+  - {id: join, title: "Connect your laptop to `Harbourline-Staff` with the new password, and get the page of `web01`", type: simulated_state, condition: "wifi(lap1, Harbourline-Staff, ap1) && typed(/^(curl|wget) .*(web01|10\\.20\\.4\\.20)/)"}
+  - {id: martin, title: "Martin is still connected to the stranger. Connect `lap3` with the new password", type: simulated_state, condition: "wifi(lap3, Harbourline-Staff, ap1) && passlen(ap1, Harbourline-Staff, 16)"}
+  - {id: wep, title: "Get rid of WEP: `HL-Scanner` on `ap2` gets WPA2 and a new password of at least 12 characters", type: simulated_state, condition: "ssid(ap2, HL-Scanner, sec, wpa2, wpa3, wpa2/wpa3) && passlen(ap2, HL-Scanner, 12)"}
+  - {id: see, title: "Now the guests. Can the laptop of a guest, `lap2`, reach the intranet at `10.20.4.20`? Ping it", type: simulated_state, condition: "pinged(lap2, web01)"}
+  - {id: vlan, title: "Send the guests into VLAN 30: they keep the internet, and lose the office", type: simulated_state, condition: "ssid(ap1, Harbourline-Guest, vlan, 30) && noreach(lap2, web01) && reach(lap2, 198.51.100.10)"}
+  - {id: isolate, title: "Two guests do not have to see each other. Switch on client isolation for `Harbourline-Guest`", type: simulated_state, condition: "ssid(ap1, Harbourline-Guest, isolate) && noreach(lap2, phone1)"}
+  - {id: owe, title: "Encrypt the guest network without a password: choose OWE, also called Enhanced Open", type: simulated_state, condition: "ssid(ap1, Harbourline-Guest, sec, owe)"}
+flags: []
+quiz:
+  - {id: q1, prompt: Which security should a new Wi-Fi network use?, options: [WEP, WPA, "WPA3, or WPA2/WPA3 while old devices are around", "None, but a hidden name"], correct: 2, explanation: "WEP and WPA (TKIP) are broken or outdated. With WPA3, a recording of a connection cannot be used to guess the password later."}
+  - {id: q2, prompt: Why must a WPA2 password be long?, options: ["Somebody can record a connection, and try passwords at home", "The access point also uses it to encrypt the name of the network", "The law says so", "So that guests forget it"], correct: 0, explanation: "This is called an offline attack. No access point can slow it down. Only the length of the password helps."}
+  - {id: q3, prompt: "How do you recognise an evil twin?", options: ["Its name is always a little different from the name that you know", "Its name is the same, but its BSSID is not on your list", "Its signal is always weak", "The laptop shows a warning every time"], correct: 1, explanation: "Anybody can choose any name. The BSSID can be copied as well, but then other things do not fit, such as the channel and the place."}
+  - {id: q4, prompt: "You are in a cafe with open Wi-Fi. What protects your data the most?", options: ["The nice staff", "A strong signal, and a seat near the access point", "An address that you type in by hand", "HTTPS without warnings, and a VPN"], correct: 3, explanation: "Then it does not matter who listens on the way. Take a certificate warning in a strange network very seriously."}
+  - {id: q5, prompt: "Why is one shared password a problem in a large company?", options: ["When one person leaves, everybody needs a new one", "The access point can store it only for a few devices", "Passwords wear out", "It only works on channel 6"], correct: 0, explanation: "WPA2/WPA3-Enterprise gives every person an own account or certificate, checked by a RADIUS server."}

@@ -1,0 +1,713 @@
+print("a" + 1)
+#---
+print(1 + "a")
+#---
+print("5" * "5")
+#---
+print([1] + (2,))
+#---
+x = {"a": 1}; x["b"]
+#---
+x = {"a": 1}; x.b
+#---
+x = [1, 2]; print(x[5])
+#---
+x = [1, 2]; x["a"]
+#---
+x = (1, 2); x[0] = 5
+#---
+x = "abc"; x[0] = "z"
+#---
+print(undefined)
+#---
+def f(): print(y); y = 1
+f()
+#---
+import nothere
+#---
+from os import nothere
+#---
+from math import squirt
+#---
+int("abc")
+#---
+int("3.5")
+#---
+float("x")
+#---
+int(None)
+#---
+int([])
+#---
+"abc".foo()
+#---
+"abc".uper()
+#---
+len(5)
+#---
+len()
+#---
+len([1], [2])
+#---
+def f(a, b): pass
+f(1)
+#---
+def f(a, b): pass
+f(1, 2, 3)
+#---
+def f(a, b): pass
+f(1, 2, c=3)
+#---
+def f(a, b): pass
+f(1, a=2)
+#---
+def f(): pass
+f(1)
+#---
+def f(a, b=1): pass
+f()
+#---
+def f(a, b=1): pass
+f(1, 2, 3)
+#---
+def f(*, k): pass
+f()
+#---
+def f(a, b, c): pass
+f()
+#---
+class A:
+    def m(self): pass
+A().m(1)
+#---
+class A:
+    def m(): pass
+A().m()
+#---
+class A:
+    def __init__(self, x): pass
+A()
+#---
+class A: pass
+A(1)
+#---
+class A: pass
+A().foo
+#---
+class A: pass
+a = A()
+a + 1
+#---
+class A: pass
+sorted([A(), A()])
+#---
+None + 1
+#---
+None()
+#---
+5()
+#---
+for i in 5: pass
+#---
+for a, b in [1, 2]: pass
+#---
+for a, b in [(1, 2, 3)]: pass
+#---
+a, b, c = 1, 2
+#---
+a, b = 1, 2, 3
+#---
+a, *b, c = [1]
+#---
+[1, 2].remove(5)
+#---
+[1, 2].index(5)
+#---
+[].pop()
+#---
+{}.popitem()
+#---
+{}.pop("a")
+#---
+{1, 2}.remove(5)
+#---
+(1, 2).index(5)
+#---
+max([])
+#---
+max(1, "a")
+#---
+sum(["a", "b"])
+#---
+sum([1, "a"])
+#---
+sorted([1, "a"])
+#---
+[3, None].sort()
+#---
+1 / 0
+#---
+1 // 0
+#---
+1 % 0
+#---
+1.0 / 0
+#---
+1.0 // 0
+#---
+0 ** -1
+#---
+10.0 ** 400
+#---
+2.0 ** 10000
+#---
+chr(-1)
+#---
+ord("ab")
+#---
+range(1, 2, 0)
+#---
+range("a")
+#---
+range(1.5)
+#---
+"a".join([1, 2])
+#---
+"a".join(5)
+#---
+"abc".index("z")
+#---
+"a b".split("")
+#---
+"{} {}".format(1)
+#---
+"{x}".format(y=1)
+#---
+"%d" % "a"
+#---
+"%d %d" % (1,)
+#---
+"%s" % (1, 2)
+#---
+"%q" % 1
+#---
+f"{1:q}"
+#---
+f"{'a':d}"
+#---
+f"{3.5:d}"
+#---
+f"{'a':.2f}"
+#---
+f"{[1]:>5}"
+#---
+print(sep=5)
+#---
+print(foo=1)
+#---
+raise ValueError
+#---
+raise ValueError("bad thing")
+#---
+raise ValueError("a", 2)
+#---
+raise "text"
+#---
+raise KeyError("name")
+#---
+raise
+#---
+assert False
+#---
+assert 1 > 2, "one is not bigger"
+#---
+import sys
+sys.exit("Something is wrong")
+#---
+import sys
+sys.exit(4)
+#---
+import sys
+sys.exit()
+#---
+exit(2)
+#---
+import sys
+sys.foo
+#---
+import sys
+print(sys.argv[1])
+#---
+open("nofile.txt")
+#---
+open("/etc")
+#---
+open("a.txt", "q")
+#---
+open("a.txt", "x").close()
+open("a.txt", "x")
+#---
+f = open("a.txt", "w")
+f.read()
+#---
+f = open("a.txt", "w"); f.close()
+f.write("a")
+#---
+open("a.txt", "w").write(5)
+#---
+open("a.txt", "wb").write("text")
+#---
+open("a.bin", "wb").write(b"\xff\xfe\x00")
+open("a.bin").read()
+#---
+b"a" + "a"
+#---
+b"\xff".decode()
+#---
+"é".encode("ascii")
+#---
+"a".encode("nope")
+#---
+bytes([300])
+#---
+bytes("a")
+#---
+def f(): return f()
+f()
+#---
+def f(n):
+    if n == 0: raise ValueError("deep")
+    f(n - 1)
+f(6)
+#---
+def a():
+    b()
+def b():
+    c()
+def c():
+    return {}["x"]
+a()
+#---
+try:
+    1/0
+except ZeroDivisionError:
+    int("x")
+#---
+try:
+    1/0
+except ZeroDivisionError as e:
+    raise RuntimeError("wrapped") from e
+#---
+try:
+    1/0
+except ZeroDivisionError as e:
+    raise RuntimeError("wrapped") from None
+#---
+class MyError(Exception): pass
+raise MyError("own error", 3)
+#---
+class MyError(Exception):
+    def __str__(self): return "custom"
+raise MyError()
+#---
+next(iter([]))
+#---
+def g():
+    yield 1
+    raise ValueError("in gen")
+for x in g(): print(x)
+#---
+[int(x) for x in ["1", "x"]]
+#---
+list(map(int, ["1", "x"]))
+#---
+lambda: 0
+(lambda x: x / 0)(1)
+#---
+eval("1 +")
+#---
+eval("1 / 0")
+#---
+exec("x = 1\nprint(x)\n1/0")
+#---
+x = [1, 2, 3]
+print(x[0] + x[1] + x[7])
+#---
+d = {"a": {"b": 1}}
+print(d["a"]["c"]["e"])
+#---
+total = 5
+print(totl)
+#---
+import math
+math.sqrt(-1)
+#---
+import math
+math.sqroot(4)
+#---
+import math
+math.log(0)
+#---
+import math
+math.factorial(-1)
+#---
+class A:
+    x = 1
+A.y
+#---
+class A:
+    def __init__(self): self.name = 1
+    def show(self): print(name)
+A().show()
+#---
+class A:
+    @property
+    def x(self): return 1
+a = A()
+a.x = 5
+#---
+class A:
+    __slots__ = ("a",)
+b = A(); b.zz = 1
+#---
+class P:
+    def __init__(self): raise ValueError("no")
+P()
+#---
+class A:
+    def __repr__(self): return 5
+repr(A())
+#---
+from abc import ABC, abstractmethod
+class S(ABC):
+    @abstractmethod
+    def run(self): ...
+    @abstractmethod
+    def stop(self): ...
+S()
+#---
+with 5: pass
+#---
+del zz
+#---
+x = 5
+del x
+print(x)
+#---
+hash([])
+#---
+{[]: 1}
+#---
+{{}}
+#---
+isinstance(1, "int")
+#---
+issubclass(1, int)
+#---
+type(1, 2)
+#---
+int("9" * 5000)
+#---
+"a" < 1
+#---
+[1] < [2] < 5
+#---
+not_a_function = 3
+result = not_a_function(1, 2)
+#---
+print("one"); print("two") ; 1/0
+#---
+x = (1 +
+     2 + "a" +
+     3)
+#---
+def f(x):
+    return x["key"]["sub"] + 1
+f({"key": {}})
+#---
+int(x="5")
+#---
+"abc".startswith(5)
+#---
+"a".replace(1, 2)
+#---
+"abc".strip(5)
+#---
+"x".zfill("a")
+#---
+[1,2,3].insert("a", 1)
+#---
+dict([1, 2])
+#---
+dict([(1, 2, 3)])
+#---
+list(5)
+#---
+tuple(5)
+#---
+set(5)
+#---
+set([[1]])
+#---
+str(b"a", "nope")
+#---
+abs("a")
+#---
+round("a")
+#---
+-"a"
+#---
+~1.5
+#---
+1 << -1
+#---
+1 @ 2
+#---
+"a" in 5
+#---
+5 in "abc"
+#---
+5 in 5
+#---
+iter(5)
+#---
+next([1])
+#---
+zip(1, 2)
+#---
+enumerate(5)
+#---
+map(1)
+#---
+reversed({1})
+#---
+input()
+#---
+class A(int, str): pass
+#---
+class A(5): pass
+#---
+class A(bool): pass
+#---
+e = Exception("x"); e.add_note("a note"); raise e
+#---
+def f():
+    x = 1
+    del x
+    print(x)
+f()
+#---
+def f():
+    global q
+    print(q)
+f()
+#---
+print(1)
+print(2
+print(3)
+#---
+if True
+    print(1)
+#---
+if True:
+print(1)
+#---
+print("hello
+#---
+print('it's')
+#---
+x = [1, 2
+y = 5
+#---
+x = {1: 2
+
+#---
+def f(:
+    pass
+#---
+def f()
+    pass
+#---
+for i in range(3) print(i)
+#---
+while True print(1)
+#---
+else: pass
+#---
+x = = 5
+#---
+5 = x
+#---
+x + 1 = 5
+#---
+"a" = 5
+#---
+None = 1
+#---
+f() = 5
+#---
+if x = 5: pass
+#---
+print "hello"
+#---
+return 5
+#---
+break
+#---
+continue
+#---
+yield 1
+#---
+def f():
+    x = 1
+     y = 2
+#---
+def f():
+    x = 1
+  y = 2
+#---
+  x = 1
+#---
+x = 1
+    y = 2
+#---
+if True:
+	x = 1
+        y = 2
+#---
+class A
+    pass
+#---
+import
+#---
+from x import
+#---
+import a.b as
+#---
+x = 5 5
+#---
+x = (1, 2
+#---
+x = 1)
+#---
+x = [1, 2)
+#---
+f(a=1, 2)
+#---
+f(a=1, a=2)
+#---
+def f(a, a): pass
+#---
+def f(a=1, b): pass
+#---
+def f(): nonlocal x
+#---
+x = 1
+def f():
+    print(x)
+    global x
+#---
+print(f"{x")
+#---
+print(f"{}")
+#---
+print(f"{x!z}")
+#---
+print(f"}")
+#---
+print(f"{a b}")
+#---
+x = 08
+#---
+x = 0xZZ
+#---
+x = 1_
+#---
+x = 1abc
+#---
+x = 3.
+#---
+x = $5
+#---
+x = 5 ? 1 : 2
+#---
+x = “hello”
+#---
+"""abc
+#---
+a = 1 +
+#---
+a = 1 +
+b = 2
+#---
+try:
+    x = 1
+print(2)
+#---
+try:
+    pass
+except:
+    pass
+except ValueError:
+    pass
+#---
+x++
+#---
+++x
+#---
+x = not
+#---
+print(1,,2)
+#---
+lambda x: return 5
+#---
+x = yield = 5
+#---
+async = 5
+#---
+class = 5
+#---
+True = 5
+#---
+def f(x): return x
+
+f(1)(2)
+#---
+a, b += 1, 2
+#---
+del f()
+#---
+[x for x in range(3) if x else 5]
+#---
+(x for x in [1]) = 5
+#---
+assert (1, "a")
+#---
+x: int = "a"; print(x, __annotations__)
+#---
+import os.path.nope
+#---
+import json.nope
+#---
+if 1:
+  if 2:
+    print(1)
+   print(2)
+#---
+raise SystemExit("bye")
+#---
+raise KeyboardInterrupt
+#---
+print(open)
+print(__name__, __file__)
+#---
+x = "abc
+def"
+#---
+"\x1"
+#---
+"\u12"
+#---
+"\N{NOT A NAME}"
+#---
+b"é"

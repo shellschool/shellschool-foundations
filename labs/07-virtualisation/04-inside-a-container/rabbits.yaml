@@ -1,0 +1,21 @@
+- id: chroot
+  title: "The grandfather"
+  story: "The idea is older than most people who use it. In 1979, Unix version 7 got `chroot`, which shows a process only one part of the files. It was never meant as a prison: root can climb out. In 2000, FreeBSD added real jails, and Linux followed step by step."
+  clue: "Try the oldest tool of this kind: `sudo chroot /`."
+  when: "tried(/^(sudo +)?chroot\\b/)"
+  try: ["sudo chroot /"]
+  link: ["chroot", "https://en.wikipedia.org/wiki/Chroot"]
+- id: mclean
+  title: "58 boxes on an old tanker"
+  story: "In April 1956, the Ideal X left Newark with 58 metal boxes on deck. Loading loose cargo had cost 5.86 dollars per ton. With the boxes of Malcom McLean, a truck driver, it was about 16 cents. One size, any content: that is the idea that Docker borrowed."
+  clue: "Name a container after the first container ship: `ideal-x`."
+  when: "box(ideal-x)"
+  try: ["docker run --name ideal-x alpine:3.20 true"]
+  link: ["SS Ideal X", "https://en.wikipedia.org/wiki/SS_Ideal_X"]
+- id: processcontainers
+  title: "They had to change the name"
+  story: "Control groups were written at Google from 2006 on, and were first called process containers. The kernel developers found the word container too confusing, and renamed them in 2007. A few years later the whole world said container, and meant something else."
+  clue: "Look where the kernel keeps its groups: list the folder `/sys/fs/cgroup`."
+  when: "listed(/sys/fs/cgroup) || cwd(/sys/fs/cgroup)"
+  try: ["ls /sys/fs/cgroup"]
+  link: ["cgroups", "https://en.wikipedia.org/wiki/Cgroups"]

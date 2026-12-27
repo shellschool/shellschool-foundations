@@ -1,0 +1,46 @@
+schema_version: 1
+id: 06-images
+title: Images, tags and registries
+summary: Names, layers and fingerprints. Fetch the right version, publish an image of your own, and learn why latest is a trap.
+track: core
+difficulty: beginner
+estimated_minutes: 40
+tags: [docker, images, tags, registry, digest]
+objectives: [Read the full name of an image, Compare images by size and layers, Publish an image in a registry, Pin a version by its digest, Clean up unused images]
+standards: {nist: [SP 800-190], mitre_attack: [T1525, T1552.001], cis: [Control 2]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [containers]
+  world: {admin: true}
+  apps: [terminal, boxview, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "One image for all harbours", body: "From ops: the berth board is a small web page. Please pack it into an image and put it into our registry, registry.harbourline.lab. Your login there is learner, with your usual password shellschool.", icon: report}
+  files:
+    - {path: /home/learner/site/index.html, content: "<h1>Berth board</h1>\n<p>Aurora at berth 4, Nordlys at berth 2.</p>\n", age: 1}
+  docker:
+    images: ["alpine:3.12", "alpine:3.20"]
+    run: ["docker run -d --name old-proxy nginx:1.16"]
+    ago: 40
+checks:
+  - {id: pull, title: "Fetch the image `nginx` in the version `1.27-alpine`, without starting a container", type: simulated_state, condition: "image(nginx:1.27-alpine)"}
+  - {id: size, title: "Fetch `nginx:1.27` as well, and compare. What does `docker images` show as DISK USAGE for `nginx:1.27`?", type: answer_submitted, prompt: Size, accept: [257mb, 257 mb, "257"], verify: ["docker pull nginx:1.27", "docker images nginx:1.27 | tail -1 | awk '{print $3}'"]}
+  - {id: history, title: "Look at the history of `nginx:1.27-alpine`. Which version number does the line with `ENV` set?", type: answer_submitted, prompt: Version, accept: [1.27.2, nginx_version=1.27.2], verify: ["docker pull nginx:1.27-alpine", "docker history --no-trunc nginx:1.27-alpine | grep -o 'NGINX_VERSION=[0-9.]*' | cut -d= -f2"]}
+  - {id: latest, title: "Our registry has `berth-api` in the versions 1.4, 1.5 and 1.6. Which version do you get with `latest`?", detail: "Run `registry.harbourline.lab/berth-api:latest` with the command `berth-api --version`.", type: answer_submitted, prompt: Version, accept: ["1.4", berth-api 1.4], verify: "docker run --rm registry.harbourline.lab/berth-api:latest berth-api --version 2>/dev/null | grep -o '1.*'"}
+  - {id: digest, title: "Every image has a fingerprint. Which are the first six characters after `sha256:` in the digest of `nginx:1.27-alpine`?", type: answer_submitted, prompt: Six characters, accept: [a1f808, "sha256:a1f808", "/^(sha256:)?a1f808[0-9a-f]*$/"], verify: ["docker pull nginx:1.27-alpine", "docker inspect -f '{{index .RepoDigests 0}}' nginx:1.27-alpine | cut -d: -f2 | cut -c1-6"]}
+  - {id: commit, title: "Copy `~/site/index.html` into a running `nginx:1.27-alpine` container, and turn the container into the image `board:1.0`", type: simulated_state, condition: "image(board:1.0) && inimgLike(board:1.0, /usr/share/nginx/html/index.html, /Berth board/)"}
+  - {id: tag, title: "Give `board:1.0` a second name for our registry: `registry.harbourline.lab/board:1.0`", type: simulated_state, condition: "image(registry.harbourline.lab/board:1.0) && inimgLike(registry.harbourline.lab/board:1.0, /usr/share/nginx/html/index.html, /Berth board/)"}
+  - {id: push, title: "Log in to the registry, and upload the image", type: simulated_state, condition: "pushed(registry.harbourline.lab/board:1.0)"}
+  - {id: creds, title: "docker has warned you. Look into `~/.docker/config.json`. What do you get when you decode the value of `auth`?", type: answer_submitted, prompt: Decoded text, accept: ["learner:shellschool"], verify: ["docker login registry.harbourline.lab -u learner", "grep auth ~/.docker/config.json | tail -1 | cut -d'\"' -f4 | base64 -d"]}
+  - {id: logout, title: "Take the password away again: log out from the registry", type: simulated_state, condition: "pushed(registry.harbourline.lab/board:1.0) && has(/home/learner/.docker/config.json, /^(?![\\s\\S]*\"auth\":)/)"}
+  - {id: save, title: "The harbour office has no internet. Write `board:1.0` into the file `~/board.tar`", type: simulated_state, condition: "exists(/home/learner/board.tar) && saved == board:1.0 || exists(/home/learner/board.tar) && saved == registry.harbourline.lab/board:1.0"}
+  - {id: rmi, title: "Try to remove the image `nginx:1.16`. Which container is still using it?", type: answer_submitted, prompt: Name of the container, accept: [old-proxy], verify: "docker ps -a --filter ancestor=nginx:1.16 --format '{{.Names}}'"}
+  - {id: prune, title: "Remove `old-proxy`, and then the images `nginx:1.16` and `alpine:3.12`. They are years old", type: simulated_state, condition: "nobox(old-proxy) && noimage(nginx:1.16) && noimage(alpine:3.12)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does the tag `latest` mean?", options: ["The newest version that exists", "The name you get without a tag", "The image was updated today", "A version that still gets security updates"], correct: 1, explanation: "It is an ordinary name. Somebody has to move it by hand, and nobody guarantees that they do."}
+  - {id: q2, prompt: "You want to be sure to run exactly the image that you have tested. What do you use?", options: ["latest", "The version, for example 1.27", "The name of the maintainer", "The digest, name@sha256:..."], correct: 3, explanation: "A tag can point to another image tomorrow. The digest is computed from the content, so it always means the same bytes."}
+  - {id: q3, prompt: "Ten images are built on `alpine:3.20`. How often is Alpine stored on the disk?", options: ["Ten times", "Once", "Never, it is only a link", "Twice"], correct: 1, explanation: "Layers are shared. The same is true for downloading: a layer that is here already is not fetched again."}
+  - {id: q4, prompt: "Why is `docker commit` a bad way to make images for daily use?", options: ["It is much slower than `docker build`", "The image cannot be pushed to a registry", "Nobody can see or repeat how it was made", "It deletes the container that you work in"], correct: 2, explanation: "A Dockerfile is a recipe that you can read, check and repeat. That is the next lab."}
+  - {id: q5, prompt: "What protects the password in `~/.docker/config.json`?", options: ["Strong encryption with your login password", "Only the file permissions", "A hash, as in `/etc/shadow`", "The registry, which checks your address"], correct: 1, explanation: "Everybody who can read the file can decode it. Use a credential helper, a token with few rights, or log out."}

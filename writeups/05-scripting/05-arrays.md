@@ -105,7 +105,7 @@ Two arrays work together here: count the alerts per host, then look up the owner
 - Count the alerts per host first, with `sort inventory/alerts.txt | uniq -c` or a second associative array.
 - web01 has four alerts. Who owns it in `owners.txt`?
 
-**Answer:** `priya`
+**Answer:** `paige`
 
 ## Functions and reports
 

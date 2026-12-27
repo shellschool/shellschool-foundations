@@ -1,0 +1,7 @@
+id: 07-virtualisation
+number: 7
+title: Virtualisation and cloud
+tagline: Computers inside computers, containers, and machines that you rent by the hour.
+skills: [Virtual machines, Snapshots, Virtual networks, Containers, Images and Dockerfiles, Compose, Container security, Cloud servers, Storage, Access policies, Cloud mistakes]
+summary: Hardly any program runs alone on its own computer today. You build virtual machines and safe test labs, pack programs into containers, run them together, rent servers in a cloud, and learn to see and repair the mistakes that attackers look for.
+qc: [19, 18, 18, 14, 9, 9, 5]

@@ -1,0 +1,51 @@
+schema_version: 1
+id: 03-build-a-network
+title: Build a network
+summary: An empty office with one computer and a router on the wall. Add devices, connect cables, give out addresses, make a classic mistake on purpose, and go online.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [topology, switch, static ip, dhcp, spanning tree, design]
+objectives: [Connect devices to a switch, "Set addresses by hand and with DHCP", Recognise two devices with the same address, Explain what happens when switches form a loop]
+standards: {nist: [NICE K0001], cis: [Control 1, Control 12]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [netlab, terminal, files, guide]
+  open: [netlab]
+  banner: false
+  notify: {title: "The new yard office", body: "Paige: the container is empty except for one computer and the router. The plan is in your home folder, plan.txt. You may start!", icon: netlab}
+  files:
+    - {path: /home/learner/plan.txt, content: "Yard office, network plan\n=========================\nNetwork    10.20.6.0/24\nRouter     10.20.6.1    r1, already on the wall\npc1        10.20.6.21   your computer\npc2        10.20.6.22   for Martin\npc3        10.20.6.23   for the weighbridge\nprinter1   10.20.6.50\nAll others get an address from the router (DHCP), 10.20.6.100 and higher.\n", age: 1}
+  net:
+    me: pc1
+    title: The yard office
+    about: Add devices from the bar at the bottom. Click one, or drag it into the picture. Then connect them with Connections.
+    palette: [pc, laptop, server, printer, switch, hub]
+    devices:
+      pc1: {type: pc, at: [130, 150], info: Your computer}
+      r1: {type: router, at: [500, 120], locked: true, info: The router on the wall, ifs: {eth0: {ip: 10.20.6.1/24}, eth1: {ip: 203.0.113.6/30}}, gw: 203.0.113.5, nat: eth1, dhcpd: {pool: [10.20.6.100, 10.20.6.199], gw: 10.20.6.1, dns: 198.51.100.53, dev: eth0}, services: {dhcp: true}}
+      isp: {type: internet, at: [660, 120], label: internet, locked: true, ifs: {eth0: {ip: 203.0.113.5/30}}, hosts: {198.51.100.10: {name: www.example, ms: 24, services: {http: {body: "Hello from the other side of the sea.\n"}}}, 198.51.100.53: {name: dns.example, ms: 9, services: {dns: true}, zone: {www.example: 198.51.100.10}}}}
+    cables: [["r1:eth1", "isp:eth0", {cat: fibre, len: 900}]]
+    notes: [{at: [30, 30], w: 550, h: 420, text: Yard office, tone: 0}]
+checks:
+  - {id: switch, title: Add a switch to the empty office, type: simulated_state, condition: "devs(switch, 1)"}
+  - {id: plug, title: Connect `pc1` with the switch `sw1`, type: simulated_state, condition: "cable(pc1, sw1)"}
+  - {id: second, title: "Add a second computer, `pc2`, and connect it with the switch as well", type: simulated_state, condition: "dev(pc2) && cable(pc2, sw1)"}
+  - {id: addr1, title: "Give `pc1` its address from the plan, on the command line", detail: "`~/plan.txt`", type: simulated_state, condition: "addr(pc1, 10.20.6.21/24)"}
+  - {id: addr2, title: "Give `pc2` its address, in the panel of the Network Lab", type: simulated_state, condition: "addr(pc2, 10.20.6.22/24)"}
+  - {id: talk, title: "Can they talk? Ping `pc2` from `pc1`", type: simulated_state, condition: "pinged(pc1, 10.20.6.22)"}
+  - {id: clash, title: "Now a mistake, on purpose: add `pc3`, connect it, and give it the address of `pc2`", type: simulated_state, condition: "dev(pc3) && cable(pc3, sw1) && (conflict(pc2) || conflict(pc3))"}
+  - {id: fix, title: "Repair the mistake: `pc3` gets its own address from the plan", type: simulated_state, condition: "addr(pc3, 10.20.6.23/24) && noaddr(pc3, 10.20.6.22/24) && !conflict(pc2) && !conflict(pc3)"}
+  - {id: printer, title: "Add the printer with its address, and reach it from `pc1`", type: simulated_state, condition: "dev(printer1) && addr(printer1, 10.20.6.50/24) && pinged(pc1, printer1)"}
+  - {id: loop, title: "Add a second switch, and connect it with `sw1` by two cables. What does the switch do with one of them?", type: simulated_state, condition: "links(sw1, sw2, 2) && (blocked(sw1) || blocked(sw2))"}
+  - {id: router, title: "Connect the office with the router `r1`", type: simulated_state, condition: "reach(pc1, 10.20.6.1)"}
+  - {id: dhcp, title: "Add another computer with a cable, and let it ask for an address. Which one does the first computer get?", type: answer_submitted, prompt: Address, accept: [10.20.6.100, 10.20.6.100/24]}
+  - {id: online, title: "`pc1` still cannot leave the office. Tell it who the gateway is, then ping `198.51.100.10`", type: simulated_state, condition: "gw(pc1, 10.20.6.1) && pinged(pc1, 198.51.100.10)"}
+flags: []
+quiz:
+  - {id: q1, prompt: Two computers have the same IP address. What do people notice?, options: [Nothing at all, "The connection works sometimes, and then again not", The switch burns out, Both become twice as fast], correct: 1, explanation: "The neighbours cannot decide who the address belongs to. Packets go to one computer, then to the other. Such faults are hard to find if you do not know them."}
+  - {id: q2, prompt: Why does a switch block one of two cables to the same neighbour?, options: ["To save electricity at night", "Otherwise broadcasts run in a circle for ever", "A second cable to a neighbour needs a licence", "Two cables are always forbidden"], correct: 1, explanation: "The protocol for this is called spanning tree. If the first cable fails, the blocked one takes over."}
+  - {id: q3, prompt: Which device should always have a fixed address?, options: [The phone of a visitor, "A printer or a server", A laptop, None], correct: 1, explanation: "Others must be able to find it tomorrow, too. You set it by hand, or you reserve it in the DHCP server."}
+  - {id: q4, prompt: "What does DHCP give to a computer?", options: ["A name and a password for the internet", "A new MAC address, burnt into the card", "Address, mask, gateway and DNS server", "Only a name"], correct: 2, explanation: "Everything that it needs to work in the network, for a limited time that is called the lease."}
+  - {id: q5, prompt: "You typed `sudo ip addr add 10.20.6.21/24 dev eth0`. How long does it stay?", options: ["For ever, because it is written to the disk", "One hour", "Until the computer restarts", "Until you log out"], correct: 2, explanation: "`ip` changes the running system only. Lasting settings belong in the configuration, for example with NetworkManager or netplan."}

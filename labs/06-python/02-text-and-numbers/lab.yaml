@@ -1,0 +1,108 @@
+schema_version: 1
+id: 02-text-and-numbers
+title: Text and numbers
+summary: Every tool turns text into numbers and back. Cut banners and mail addresses apart, clean what people typed, calculate with it, and print a result that somebody can read.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [python, strings, numbers, slicing, f-strings, types]
+objectives: [Tell text from numbers and change one into the other, Cut parts out of a text, Clean text that people typed, Print results in a neat form]
+standards: {nist: [SP 800-181]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [python]
+  apps: [terminal, pyedit, files, guide]
+  open: [terminal, pyedit]
+  banner: false
+  files:
+    - path: /home/learner/samples.py
+      age: 2
+      content: |
+        # Some texts from our servers. Load them into the prompt with: python3 -i samples.py
+        token = "hl_live_7QxM2vRt9KpLw"
+        banner = "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.6"
+        messy = "   Mary.OAKLEY@Harbourline.LAB \n"
+    - path: /home/learner/containers.py
+      age: 9
+      content: |
+        # How many containers will be in the yard tonight?
+        here = 120
+        arriving = input("How many containers arrive today? ")
+        print("Tonight:", here + arriving)
+  python:
+    open: samples.py
+    tests:
+      yard:
+        file: containers.py
+        title: "Adds the containers that arrive to the 120 that are here"
+        solution: |
+          # How many containers will be in the yard tonight?
+          here = 120
+          arriving = int(input("How many containers arrive today? "))
+          print("Tonight:", here + arriving)
+        cases:
+          - {name: 30 arrive, stdin: "30\n", has: ["/Tonight:? *150\\b/"]}
+          - {name: none arrive, stdin: "0\n", has: ["/Tonight:? *120\\b/"], say: "With 0 new containers, the 120 old ones are still there."}
+      mask:
+        file: mask.py
+        title: "Shows only the first 4 characters of a secret, and its length"
+        solution: |
+          secret = input("Secret: ")
+          print(f"{secret[:4]}... ({len(secret)} characters)")
+        cases:
+          - {name: masks a token, stdin: "hl_live_7QxM2vRt9KpLw\n", has: ["hl_l...", "/\\b21\\b/"], not: ["hl_li"]}
+          - {name: masks another secret, stdin: "Quay-Lantern-42\n", has: ["Quay...", "/\\b15\\b/"], not: ["Quay-"], say: "The program has to work for every secret, not only for the one in samples.py."}
+      mail:
+        file: mail.py
+        title: "Takes a mail address apart into user and domain"
+        solution: |
+          address = input("Mail address: ").strip().lower()
+          user, domain = address.split("@")
+          print("User:", user)
+          print("Domain:", domain)
+        cases:
+          - {name: a clean address, stdin: "ops@harbourline.lab\n", has: ["/User: *ops$/m", "/Domain: *harbourline\\.lab$/m"]}
+          - {name: capitals and spaces, stdin: "  Mary.OAKLEY@Harbourline.LAB \n", has: ["/User: *mary\\.oakley$/", "/Domain: *harbourline\\.lab$/"], say: "People type spaces and capitals. Clean the address before you cut it."}
+      disk:
+        file: disk.py
+        title: "Says how full a disk is, with one digit after the point"
+        solution: |
+          used = float(input("Used GB: "))
+          total = float(input("Total GB: "))
+          print(f"Used: {used / total * 100:.1f} %")
+        cases:
+          - {name: 37.5 of 60 GB, stdin: "37.5\n60\n", has: ["/Used: *62\\.5 ?%/"]}
+          - {name: 2 of 3 GB, stdin: "2\n3\n", has: ["/Used: *66\\.7 ?%/"], say: "One digit after the point, not sixteen. An f-string can round for you."}
+      crack:
+        file: crack.py
+        title: "How long does it take to try all passwords of small letters?"
+        solution: |
+          length = int(input("Length: "))
+          passwords = 26 ** length
+          hours = passwords / 10_000_000_000 / 3600
+          print(f"{passwords:,} passwords")
+          print(f"{hours:.2f} hours")
+        cases:
+          - {name: 8 letters, stdin: "8\n", has: ["208,827,064,576", "/\\b0\\.01 hours/"]}
+          - {name: 11 letters, stdin: "11\n", has: ["3,670,344,486,987,776", "/\\b101\\.95 hours/"], say: "10,000,000,000 tries per second, and 3600 seconds in an hour."}
+checks:
+  - {id: kind, title: "What type does Python give to `\"443\"`, with the quotes? Ask with `type()`", type: answer_submitted, prompt: Type, accept: [str, "<class 'str'>", string], verify: "python3 -c 'print(type(\"443\").__name__)'"}
+  - {id: conv, title: "At the prompt, turn the text `\"443\"` into a number and add 1 to it", type: simulated_state, condition: "replLike(/\\bint\\(\\s*[\"']443[\"']\\s*\\)/) && replOutLike(/^444\\s*$/)"}
+  - {id: rest, title: "A log has 10000 lines. You cut it into files of 750 lines. How many lines are in the last, incomplete file?", type: answer_submitted, prompt: Lines, accept: ["250"], verify: "python3 -c 'print(10000 % 750)'"}
+  - {id: long, title: "Load `samples.py` with `python3 -i samples.py`. How many characters does `token` have?", type: answer_submitted, prompt: Characters, accept: ["21"], verify: "python3 -c 'from samples import *; print(len(token))'"}
+  - {id: cut, title: "Cut `OpenSSH_8.9p1` out of `banner`, at the same prompt", detail: "With a slice, with split(), or with both. Do not type the version yourself.", type: simulated_state, condition: "replOutLike(/^'?OpenSSH_8\\.9p1'?\\s*$/) && replLike(/banner/)"}
+  - {id: clean, title: "Make a clean address out of `messy`: no spaces around it, only small letters", type: simulated_state, condition: "replOutLike(/^'?mary\\.oakley@harbourline\\.lab'?\\n$/) && replLike(/messy/)"}
+  - {id: esc, title: "How many characters does Python count in `\"C:\\new\"`?", type: answer_submitted, prompt: Characters, accept: ["5", five], verify: "python3 -c 'print(len(\"C:\\new\"))'"}
+  - {id: yard, title: "`containers.py` stops with an error. Repair it", detail: "Run it and type 30. Then read the last line of the message.", type: simulated_state, condition: passes(yard)}
+  - {id: mask, title: "Write `mask.py`: it asks for a secret and prints its first 4 characters, three dots, and how long it is", detail: "For example: hl_l... (21 characters)", type: simulated_state, condition: passes(mask)}
+  - {id: mail, title: "Write `mail.py`: it asks for a mail address and prints two lines, `User: ...` and `Domain: ...`", detail: "Both in small letters, even when somebody types capitals and spaces.", type: simulated_state, condition: passes(mail)}
+  - {id: disk, title: "Write `disk.py`: it asks for the used GB, then for the total GB, and prints for example `Used: 62.5 %`", detail: "Always one digit after the point.", type: simulated_state, condition: passes(disk)}
+  - {id: crack, title: "Write `crack.py`: it asks for a length and prints how many passwords of small letters exist, and how many hours it takes to try them all", detail: "Count with 10,000,000,000 tries per second. Line 1: 208,827,064,576 passwords. Line 2: 0.01 hours.", type: simulated_state, condition: passes(crack)}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `\"22\" + \"1\"` give?", options: ["23", "\"221\"", An error], correct: 1, explanation: "Both are text, so `+` glues them together. To add, change them first: `int(\"22\") + int(\"1\")`."}
+  - {id: q2, prompt: "`host = \"files01\"`. What is `host[-2:]`?", options: ["\"01\"", "\"fi\"", "\"file\"", "\"s0\""], correct: 0, explanation: "A negative number counts from the end. `[-2:]` starts two from the end and takes the rest."}
+  - {id: q3, prompt: "After `name.upper()` the variable `name` still has small letters. Why?", options: ["The method upper() works with digits, but not with letters", "You have to save the file before the change is visible", "Python only changes text in quotes", "The method gives a new string, and nobody stored it"], correct: 3, explanation: "Write `name = name.upper()` when you want to keep the result."}
+  - {id: q4, prompt: "What is `7 // 2`?", options: ["3.5", "3", "1"], correct: 1, explanation: "`//` divides and throws the fraction away. `%` gives the rest, which is 1, and `/` gives 3.5."}
+  - {id: q5, prompt: "Which line prints `Port 22 is open`, when `port` is 22?", options: ["print(\"Port {port} is open\")", "print(f\"Port port is open\")", "print(f\"Port {port} is open\")"], correct: 2, explanation: "It needs both: the f before the quotes and the braces around the name."}

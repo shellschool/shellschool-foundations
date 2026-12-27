@@ -1,0 +1,21 @@
+- id: py-leakedkey
+  title: "One key, 57 million people"
+  story: "In 2016 attackers found a password-like key in a program of Uber, in a private folder on GitHub. It opened a store with the data of 57 million people. The company paid them 100,000 dollars and kept quiet for a year. Keys in programs do not stay secret, not even in private folders."
+  clue: "Where do secrets live instead? List all variables of your environment, in the shell or with `os.environ`."
+  when: "tried(/^\\s*(env|printenv)\\s*(\\||$)/) || replLike(/environ\\s*\\)?\\s*$/) || tried(/python3 -c .*environ\\)/)"
+  try: ["printenv"]
+  link: ["Uber paid hackers $100K to conceal the breach", "https://www.darkreading.com/cyberattacks-data-breaches/uber-paid-hackers-100k-to-conceal-2016-data-breach"]
+- id: py-urllib
+  title: "One, two, three, and none of them"
+  story: "Python had urllib, then urllib2, and later the package urllib3, which is not part of Python. In 2011 Kenneth Reitz was tired of it and wrote requests, HTTP for Humans. Today it is downloaded more than ten million times a day. And below its surface works: urllib3."
+  clue: "Ask for a page without requests, only with what Python has on board."
+  when: "replLike(/urlopen\\(|import urllib\\.request/) || tried(/urlopen\\(/)"
+  try: ["python3 -c 'from urllib.request import urlopen; print(urlopen(\"http://web01/\").status)'"]
+  link: ["requests on PyPI", "https://pypi.org/project/requests/"]
+- id: py-402
+  title: "The code that waits for its money"
+  story: "Status 404 is famous, and nobody knows its neighbour 402: Payment Required. The authors of HTTP expected that people would soon pay small sums for single pages, and kept a number free for it. The digital coins never came. After 30 years the standard still says: reserved for future use."
+  clue: "Ask Python for the name of number 402: `http.HTTPStatus(402)`, after `import http`."
+  when: "replLike(/\\b402\\b/) || tried(/\\b402\\b/)"
+  try: ["python3 -c 'import http; print(http.HTTPStatus(402).phrase)'"]
+  link: ["402 Payment Required", "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/402"]

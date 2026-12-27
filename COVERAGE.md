@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 5 modules, 62 labs, 729 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 10 modules, 143 labs, 1772 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Evidence |
-|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 14 | Module 20 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 19 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 93 | 92 | |
 
 ## 1. How computers work
 
@@ -103,6 +103,112 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 10. PowerShell logic, loops and objects | Compare and filter with the right operator and know when case matters. Decide with if and switch and repeat with every kind of loop. Count with hash tables and build objects in a loop. Sort group and measure objects. Save results as CSV and JSON that others can trust | T1059.001, NICE K0068, SP 800-53 AU-6 |
 | 11. Advanced functions and errors | Build an advanced function with typed and checked parameters. Take input from the pipeline with begin process and end. Return objects that other commands can sort and filter. Tell terminating from non-terminating errors and catch them on purpose. Run slow work as a background job | T1059.001, T1046, T1021.006, NICE K0068, SP 800-53 SI-11 |
 | 12. Case file: the morning audit | Turn a list of manual checks into one script that others can run. Collect findings as objects and export them. Keep a script running when one check fails and say so. Signal the result with an exit code and run it on a schedule | T1078.003, T1098, T1547.001, T1053.005, T1110, T1562.001, SP 800-137, SP 800-53 CA-7 |
+
+## 6. Python for security
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. Your first program | Use the interactive prompt. Write and run a program. Ask the user for something. Read an error message | SP 800-181 |
+| 2. Text and numbers | Tell text from numbers and change one into the other. Cut parts out of a text. Clean text that people typed. Print results in a neat form | SP 800-181 |
+| 3. Decisions and loops | Let a program choose with if and elif and else. Repeat with for and while. Leave a loop at the right moment. Find mistakes in conditions | SP 800-181, CWE-835, CWE-307 |
+| 4. Lists, dictionaries and sets | Keep many values in a list and sort them. Look things up in a dictionary. Count with a dictionary. Compare two states with sets | SP 800-181, CIS Control 1, CIS Control 4 |
+| 5. Functions | Write functions that take arguments and return a result. Use default values and named arguments. Understand which names a function can see. Make a file that is both a tool and a module | SP 800-181, SP 800-218 |
+| 6. Files and paths | Read and write text files. Walk through folders with pathlib. Deal with missing files and strange encodings. Find and close a path traversal hole | SP 800-181, CWE-22, A01:2021 |
+| 7. Errors and debugging | Read a traceback with several functions. Catch exactly the errors that you expect. Raise errors of your own. Use the debugger and the logging module | SP 800-181, SP 800-218, CWE-209, CWE-390 |
+| 8. Modules and environments | Find and use modules of the standard library. Make a package of your own. Work in a virtual environment. Install packages with fixed versions and check their names | T1195.001, SP 800-218, CWE-338, CWE-1357 |
+| 9. Regular expressions | Read and write patterns. Take parts out of a line with groups. Replace text safely. Avoid patterns that match too much or never finish | SP 800-92, CWE-1333, CWE-777 |
+| 10. JSON, CSV and logs | Read and write JSON. Read and write CSV without breaking it. Count events in structured logs. Calculate with times | T1070, SP 800-92, CWE-1236 |
+| 11. Bytes and hashes | Change between text and bytes and hex and Base64. Recognise files by their first bytes. Find changed files with checksums. Store passwords with salt and a slow function | T1036.008, T1027, T1110.002, SP 800-63B, FIPS 180-4, CWE-261, CWE-759, CWE-916 |
+| 12. Sockets: talk to a server | Connect to a TCP port and exchange bytes. Tell open and closed and silent ports apart. Keep a tool inside its scope. Ask many computers at the same time | T1046, SP 800-115 |
+| 13. Web requests | Send requests and read answers. Use an API with a token. Log in and keep a session. Handle everything that can go wrong on the way | SP 800-115, CWE-798, CWE-693, A05:2021, A07:2021 |
+| 14. Command-line tools | Read options and arguments with argparse. Work in pipes and with exit codes. Write output for people and for programs. Start other programs safely | T1059.004, SP 800-218, CWE-78, A03:2021 |
+| 15. Tests and safe code | Run and write unit tests. Write code against tests that exist already. Build a small class. Find and replace dangerous code | SP 800-218, CWE-95, CWE-617, CWE-502, A03:2021, A08:2021 |
+| 16. Case file: the night visitor | Check evidence before you use it. Follow an intruder through several logs. Read a hidden setting without running the file. Find regular connections in network data. Write a report that others can act on | T1110.001, T1078, T1105, T1027, T1071.001, T1041, SP 800-61r3, SP 800-86, SP 800-92 |
+
+## 7. Virtualisation and cloud
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. A computer inside a computer | Say what a hypervisor does and tell the two types apart. See a virtual machine from the host and from the guest. Build a machine and install a system. Share memory and disk between machines | SP 800-125, SP 800-125A Rev. 1, Control 1 |
+| 2. Snapshots and a safe test lab | Take a snapshot and return to it. Say why a snapshot is no backup. Close the bridges between guest and host. Watch what an unknown program does. Clone a machine and give the copy its own identity | T1497, T1546.004, T1486, SP 800-125, SP 800-83 Rev. 1 |
+| 3. Virtual cables | Tell the network modes apart. Open one port of a machine behind NAT. Build a network that only two machines share. Find two cards with the same address. Isolate a suspicious machine | T1046, T1021, SP 800-125B, Control 12 |
+| 4. What a container really is | Say how a container differs from a virtual machine. See the processes of a container from both sides. Build a namespace by hand. Limit memory and recognise what happens. Explain where the changes of a container go | SP 800-190, T1610 |
+| 5. The life of a container | Run a service in the background and reach it. Read the logs of a container. Explain exit codes. Choose a restart policy and limits. Clean up safely | SP 800-190, Control 4 |
+| 6. Images, tags and registries | Read the full name of an image. Compare images by size and layers. Publish an image in a registry. Pin a version by its digest. Clean up unused images | SP 800-190, T1525, T1552.001, Control 2 |
+| 7. Write a Dockerfile | Write a Dockerfile for a small web program. Order the steps so that the cache helps. Keep secrets and rubbish out of the image. Run the program as a normal user. Build in one stage and ship in another | SP 800-190, CWE-250, CWE-798, T1552.001 |
+| 8. Data that must stay | Keep the data of a database in a volume. Give a container files of the host. Give only the rights that are needed. Back up a volume | SP 800-190, SP 800-34 Rev. 1, Control 11 |
+| 9. Containers that talk | Say why names do not work on the default bridge. Make a network and join containers to it. Publish a port for one address only. Cut a network off from the outside. Debug from inside a network | SP 800-190, T1046, T1133, Control 12 |
+| 10. One file, many containers | Read and write a compose file. Let services find each other. Keep a password out of the file. Start things in the right order with a health check. Read the errors of compose and repair a file | SP 800-190, CWE-798, Control 4 |
+| 11. Audit the containers | Say why a container is a thin wall. Find privileged containers and dangerous mounts. Read the rights of a process from its capabilities. Scan an image for known holes and forgotten secrets. Start a container with as few rights as possible | SP 800-190, CWE-250, CWE-798, CWE-1104, T1611, T1552.001, Control 4, Control 7 |
+| 12. Somebody else's computer | Say what you rent in a cloud and what stays your own job. Find your way in a cloud console. Work with the command line of a provider. Tell regions and zones apart. Read what things cost | SP 800-145, SP 800-210, Control 1, Control 15 |
+| 13. A server in the cloud | Launch a server that sets itself up. Write firewall rules for the right people only. Log in with a key. Tell a closed door from a missing program. Say what is lost when a server is stopped or terminated | SP 800-210, T1133, T1552.005, Control 4, Control 12 |
+| 14. Buckets, users and policies | Use a bucket from the console and the command line. Share a file without making it public. Publish only what is meant for the public. Read and write a policy in JSON. Give people and servers as few rights as possible | SP 800-162, SP 800-210, CWE-732, CWE-284, T1530, T1078.004, Control 3, Control 6 |
+| 15. The account is not alone | Read the signs of a stolen access key. Follow a stranger through the audit log. Throw them out in the right order. Find and repair the usual mistakes in a cloud account. Set up alarms for the next time | SP 800-61, SP 800-210, T1078.004, T1098.001, T1136.003, T1496, T1530, T1562.008, CWE-798, CWE-732, Control 5, Control 6, Control 8 |
+| 16. Case file: the open door | Find a container that does not belong there. Save evidence before you clean up. Follow a stolen key into the cloud. Look at a strange program in an isolated machine. Repair the cause, and write a short report | SP 800-61, SP 800-190, T1610, T1611, T1552.001, T1078.004, T1530, Control 8, Control 17 |
+
+## 8. Networking fundamentals
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. What is a network? | Name the parts of a small network. Watch a packet travel from device to device. Tell a LAN from a WAN. Explain what a client and a server are | NICE K0001, Control 12 |
+| 2. Cables, Wi-Fi and hardware | Find a bad cable with a tester and from the command line. Choose the right cable for a distance and a speed. Read signal strength and channels of a Wi-Fi network. Name the boxes in a network cabinet | NICE K0050, Control 12 |
+| 3. Build a network | Connect devices to a switch. Set addresses by hand and with DHCP. Recognise two devices with the same address. Explain what happens when switches form a loop | NICE K0001, Control 1, Control 12 |
+| 4. MAC addresses and switches | Read a MAC address and find its maker. Explain how a switch learns. Use the command line of a switch. Protect unused and public ports | T1200, SP 800-53 AC-4, Control 12, Control 13 |
+| 5. Layers and packets | Name the layers and what each one does. Record traffic and read it in a packet analyser. Use display filters. Explain which addresses change on the way | T1040, SP 800-86, NICE K0221 |
+| 6. IPv4 addresses and binary | Convert numbers between decimal and binary. Read an IPv4 address as 32 bits. Tell private from public addresses. Recognise special addresses. Read the NAT table of a router | NICE K0221, Control 12 |
+| 7. Masks and CIDR | Read a prefix and write it as a mask. Decide if two addresses are in the same network. Find network address and broadcast. Recognise the faults that a wrong mask causes | NICE K0221, Control 12 |
+| 8. Subnetting in practice | Cut a network into equal and unequal parts. Find network and broadcast without a calculator. Plan networks of the right size. Bring a plan onto a router | SP 800-41r1, NICE K0221, Control 12 |
+| 9. ARP, from IP to MAC | Explain how ARP finds a MAC address. Read the ARP cache on Linux and Windows. Recognise ARP spoofing. Protect a network against it | T1557.002, SP 800-53 SC-7, Control 12, Control 13 |
+| 10. Routers and the way between networks | Read a routing table on Linux and on a router. Set up the interfaces of a router. Write static routes and a default route. Explain why the way back matters | SP 800-53 SC-7, NICE K0221, Control 12 |
+| 11. ICMP, ping and traceroute | Read ping and traceroute output on Linux and Windows. Explain types, codes and the TTL. Tell apart: no answer, unreachable and refused. Find and repair an MTU fault | T1018, T1095, SP 800-41, SP 800-53 SC-7, Control 12, Control 13 |
+| 12. IPv6 without fear | Read, shorten and classify IPv6 addresses. Explain how a computer gets its address by itself. Switch IPv6 on at a router, and test it. Find and stop a false router | T1557, SP 800-119, SP 800-53 SC-7, Control 12, Control 13 |
+| 13. VLANs, many networks on one switch | Explain why networks are separated. Create VLANs and assign ports. Connect switches with a trunk, and read a tag. Let a router connect VLANs | SP 800-53 SC-7, SP 800-53 AC-4, Control 12, Control 13 |
+| 14. Wi-Fi security | Compare WEP WPA2 WPA3 and open networks. Set up an access point securely. Separate guests from the office and from each other. Recognise a false access point | T1557.004, T1040, T1110.002, SP 800-153, SP 800-53 AC-18, Control 12 |
+| 15. Finding network faults | Search for a fault layer by layer. Read the exact error message. Find faults at ports VLANs masks gateways DNS and services. Tell your own fault from a fault of the provider | SP 800-61, NICE T0081, Control 12, Control 17 |
+| 16. Case file: the quiet box | Read a recording as evidence. Follow an unknown device from a MAC address to a socket. Stop it without destroying evidence. Write a short report | T1200, T1018, T1048.003, SP 800-61, SP 800-86, Control 1, Control 13, Control 17 |
+
+## 14. HTTP in depth
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. What happens when you open a page | Say what a browser does between Enter and the finished page. Read the list of requests and the waterfall. Find missing and heavy files. Tell the HTML of the server from the page in the browser | SP 800-44v2, RFC 9110 |
+| 2. URLs, piece by piece | Name every part of a URL. Encode and decode special characters. Resolve relative links like a browser. See who really owns an address | T1566.002, T1036, RFC 3986, CWE-172 |
+| 3. The request, letter by letter | Write a correct HTTP/1.1 request without a browser. Say what the request line and the headers do. Explain why one address can hold many sites. Understand how a server finds the end of a message | RFC 9112, RFC 9110, CWE-444 |
+| 4. Methods, the verbs of the web | Choose the right method for a job. Explain safe and idempotent. Create, change and delete data with curl. Say why a link must never delete anything | RFC 9110, RFC 5789, CWE-650 |
+| 5. Responses and status codes | Say what the five classes of status codes mean. Tell 401 from 403 and 404 from 410. Decide whether the client or the server has to act. Find the cause of a 500 in the log | RFC 9110, RFC 6585, CWE-209 |
+| 6. Headers, the small print | Read and write headers with curl. Ask for a language and a format. Explain why no header from a client can be trusted. Repair a proxy that passes a forged address on | RFC 9110, RFC 7239, CWE-348, CWE-290, CWE-497 |
+| 7. Bodies: forms, JSON and uploads | Send a form and JSON and a file with curl. Read a multipart body. Explain 413, 415 and 422. Find a wrong character set | RFC 9110, RFC 7578, RFC 8259, CWE-434, CWE-20 |
+| 8. Caching: copies that make trouble | Say how long a copy may live and why. Use ETag and 304. Explain the difference between a private and a shared cache. Repair a server that lets private pages be stored | RFC 9111, RFC 9110, CWE-524, CWE-525 |
+| 9. Redirects: please go over there | Follow a chain of redirects step by step. Choose between 301 302 303 307 and 308. Find the cause of a redirect loop. Close an open redirect | RFC 9110, CWE-601 |
+| 10. Big files: pieces and compression | Load a part of a file. Continue a broken download. Check a file with its checksum. Explain compression and chunked transfer | RFC 9110, RFC 9112, RFC 1952, CWE-409, CWE-354 |
+| 11. From HTTP/1.1 to HTTP/3 | Say what changed between the versions and what did not. Find out which version a connection uses. Explain queues and multiplexing and lost packets. Read a list of HTTP/2 frames | RFC 9112, RFC 9113, RFC 9114, RFC 9000, RFC 7301 |
+| 12. HTTPS, and who you are talking to | Read a certificate in the browser and with openssl. Tell five kinds of certificate errors apart. Make a computer trust an authority of its own company. Explain what HSTS protects | RFC 8446, RFC 6797, RFC 5280, SP 800-52r2, CWE-295, CWE-319 |
+| 13. Security headers | Say which attack each security header stops. Write a simple Content Security Policy. Set headers in nginx for every page and every status. Test the result | A02:2025, RFC 6797, CWE-1021, CWE-79, CWE-693, CWE-200 |
+| 14. curl, the web in one line | Sign in to an API with a token. Carry cookies from one command to the next. Print only the facts you need. Write a script that checks pages and says what is wrong | RFC 6750, RFC 9110, CWE-522, CWE-639 |
+| 15. The proxy that stops everything | Send the browser through an intercepting proxy. Hold and change a request. Repeat a request with other values. Explain why a server must check everything itself | A01:2025, A06:2025, CWE-602, CWE-472, CWE-639, SP 800-115 |
+| 16. Case file: the quiet robot | Read a web log with awk and sort. Unmask a robot that lies about its name. Find out what a visitor took, and what he guessed. Slow down guessing with nginx. Write a short report | T1110.004, T1595.003, SP 800-92, SP 800-61r3, CWE-639, CWE-307 |
+
+## 20. Cryptography
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. Encoding is not encryption | Explain the difference between encoding and encryption. Recognise the common encodings by their looks. Decode them in the terminal and with a chain of operations. Find secrets that are only encoded | T1027, T1132.001, T1140, CWE-261, CWE-312 |
+| 2. Two thousand years of secrets | Encrypt and break a Caesar cipher. Use letter frequencies to solve a substitution. Find the key of a Vigenère cipher. Explain the one-time pad and Kerckhoffs' principle | CWE-327, CWE-1240 |
+| 3. Good and bad randomness | Make random keys and tokens with the right tools. Measure entropy and see its limits. Predict a token that was made from the time. Calculate how strong a secret is | CWE-330, CWE-338, CWE-331, CWE-323, SP 800-90A, SP 800-90B, A02:2021 |
+| 4. Hashes: fingerprints of data | Explain what a hash function promises. Create and check lists of checksums. Verify a download. Explain collisions and why MD5 and SHA-1 are out of use | T1565.001, T1036, CWE-328, CWE-353, CWE-354, FIPS 180-4, FIPS 202 |
+| 5. How passwords are stored | Recognise password hashes by their looks. Explain what a salt and a cost do. Test the passwords of your own system with a word list. Store passwords with bcrypt and Argon2 | T1110.002, T1003.008, CWE-916, CWE-759, CWE-521, SP 800-63B, A02:2021, A07:2021 |
+| 6. Messages that nobody can change | Explain the difference between a hash and a MAC. Calculate and check an HMAC. Verify a webhook and a signed token. Notice a replayed message | T1565.002, T1557, CWE-345, CWE-294, CWE-347, CWE-208, FIPS 198-1, SP 800-107 |
+| 7. AES: one key for both sides | Encrypt and decrypt files with openssl. Explain blocks keys rounds and padding. Turn a password into a key safely. Keep passwords out of the command line | CWE-326, CWE-327, CWE-214, CWE-916, FIPS 197, SP 800-132 |
+| 8. Block modes, or the ship you can still see | Explain why ECB leaks patterns. Say what an IV is for. Show that encryption alone does not stop changes. Choose authenticated encryption | CWE-327, CWE-329, CWE-353, CWE-1204, SP 800-38A, SP 800-38D |
+| 9. RSA: a public key and a private one | Explain what the public and the private key do. Calculate a tiny RSA key by hand. Break a key that is too small. Encrypt files with a mix of RSA and AES | CWE-326, CWE-780, CWE-321, SP 800-56B, SP 800-57 |
+| 10. A shared secret, made in public | Explain how two sides agree on a secret in public. Calculate a small Diffie-Hellman exchange. Do a real exchange with X25519. Recognise and stop a man in the middle | T1557, CWE-300, CWE-322, CWE-326, SP 800-56A, SP 800-56C |
+| 11. Elliptic curves: small keys, same strength | Add and double points on a curve. Explain why going back is hard. Make keys on the usual curves. Say which curve is used for what | CWE-326, CWE-327, SP 800-186, FIPS 186-5 |
+| 12. Signatures: who said it? | Sign and verify a file with openssl. Explain the difference between a signature and a MAC. Verify a software release with gpg. Decide when to trust a public key | T1195.002, T1553.002, CWE-347, CWE-345, FIPS 186-5 |
+| 13. Certificates: who vouches for whom | Read the important fields of a certificate. Explain and check a chain of trust. Request and issue a certificate. Find revoked expired and wrong certificates | T1588.004, T1553.004, CWE-295, CWE-296, CWE-297, CWE-298, CWE-299, SP 1800-16, SP 800-57 |
+| 14. TLS: what the padlock means | Explain the steps of a TLS 1.3 handshake. Test a server with openssl and curl. Tell the common certificate errors apart. Configure TLS safely in nginx | T1557, T1040, CWE-319, CWE-295, CWE-326, CWE-757, SP 800-52, A02:2021, A05:2021 |
+| 15. Data at rest: files, disks and lost sticks | Explain what disk encryption protects against and what not. Create and use a LUKS disk. Add and remove passphrases. Encrypt a backup and remove the readable copy | T1005, T1025, T1052.001, CWE-311, CWE-312, CWE-226, SP 800-111, SP 800-38E, SP 800-88 |
+| 16. The mistakes that everybody makes | Find secrets in files and scripts. Break a stream that was used twice. Notice weak and shared keys. Repair the usual mistakes | T1552.001, T1552.004, T1600, CWE-798, CWE-323, CWE-327, CWE-295, CWE-326, CWE-916, CWE-1240, SP 800-57, A02:2021 |
+| 17. Case file: the false invoice | Combine hashes signatures and decryption in one investigation. Tell a valid signature from a trusted one. Find an account that was taken over. Close the case with a clear report | T1566.001, T1110.002, T1070.002, T1583.001, T1657, CWE-347, CWE-521, SP 800-61, SP 800-86 |
 
 ## Commands in the Linux terminal
 

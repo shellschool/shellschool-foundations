@@ -1,0 +1,52 @@
+schema_version: 1
+id: 07-dockerfile
+title: Write a Dockerfile
+summary: A recipe for an image. Write one, make it fast and small, keep secrets out of it, and read the errors when it fails.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [docker, dockerfile, build, layers, multi-stage]
+objectives: [Write a Dockerfile for a small web program, Order the steps so that the cache helps, Keep secrets and rubbish out of the image, Run the program as a normal user, Build in one stage and ship in another]
+standards: {nist: [SP 800-190], cwe: [CWE-250, CWE-798], mitre_attack: [T1552.001]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [containers]
+  world: {admin: true}
+  apps: [terminal, editor, boxview, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Works on my machine", body: "From Martin: the new board is in ~/board. It works on my laptop, promised. Could you make an image of it? Two older projects, ~/tide and ~/pilot, need help as well.", icon: report}
+  files:
+    - {path: /home/learner/board/app.py, content: "import os\nfrom flask import Flask\n\napp = Flask(__name__)\nHARBOUR = os.environ.get(\"HARBOUR\", \"Harbourline\")\n\n@app.route(\"/\")\ndef home():\n    return f\"Berth board of {HARBOUR}, version 1\\n\"\n\n@app.route(\"/health\")\ndef health():\n    return \"ok\\n\"\n\nif __name__ == \"__main__\":\n    app.run(host=\"0.0.0.0\", port=8000)\n"}
+    - {path: /home/learner/board/requirements.txt, content: "flask==3.0.3\n"}
+    - {path: /home/learner/board/.env, mode: "600", content: "# only for my laptop. Martin\nDB_PASSWORD=anchor-Rope-61\n"}
+    - {path: /home/learner/board/notes.txt, content: "colours: ask Lily\n"}
+    - {path: /home/learner/tide/Dockerfile, content: "FROM alpine:3.20\nRUN apk add --no-cache curl\nCOPPY tide.sh /usr/local/bin/tide.sh\nCMD [\"tide.sh\"]\n"}
+    - {path: /home/learner/tide/tide.sh, mode: "644", content: "#!/bin/sh\necho \"High water at 14:20\"\n"}
+    - {path: /home/learner/pilot/Dockerfile, content: "FROM golang:1.23-alpine\nWORKDIR /src\nCOPY . .\nRUN go build -o /pilot .\nCMD [\"/pilot\"]\n"}
+    - {path: /home/learner/pilot/go.mod, content: "module harbourline.lab/pilot\n\ngo 1.23\n"}
+    - {path: /home/learner/pilot/main.go, content: "package main\n\nimport (\n\t\"fmt\"\n\t\"net/http\"\n)\n\nconst version = \"1.4\"\n\nfunc main() {\n\thttp.HandleFunc(\"/\", func(w http.ResponseWriter, r *http.Request) {\n\t\tfmt.Fprintln(w, \"pilot\", version)\n\t})\n\thttp.ListenAndServe(\":8080\", nil)\n}\n"}
+  docker:
+    images: ["python:3.12-slim", "alpine:3.20", "golang:1.23-alpine"]
+    ago: 3
+checks:
+  - {id: write, title: "Write `~/board/Dockerfile`: start from `python:3.12-slim`, work in `/app`, copy everything, install `requirements.txt` with pip, and start `python app.py`", type: simulated_state, condition: "has(/home/learner/board/Dockerfile, /^FROM\\s+python:3\\.12-slim/m) && has(/home/learner/board/Dockerfile, /^WORKDIR\\s+\\/app/m) && has(/home/learner/board/Dockerfile, /^COPY\\s/m) && has(/home/learner/board/Dockerfile, /^RUN\\s.*pip.*install/m) && has(/home/learner/board/Dockerfile, /^CMD\\s.*python.*app\\.py/m)"}
+  - {id: build, title: "Build it, and call the image `board:1`", type: simulated_state, condition: "image(board:1) && imgLike(board:1, Config.Cmd, /app\\.py/)"}
+  - {id: run, title: "Start a container `board` from it on port 8000 of files01, and open the page with `curl`", type: simulated_state, condition: "running(board) && web ~ /^200 board \\/ /"}
+  - {id: secret, title: "Martin had a file `.env` in the folder. Look into your image: which password has everybody now who can pull it?", type: answer_submitted, prompt: Password, accept: [anchor-rope-61], verify: ["printf 'FROM python:3.12-slim\\nWORKDIR /app\\nCOPY . .\\n' > board/Dockerfile", "docker build -q -t t:1 board > /dev/null", "docker run --rm t:1 cat .env | grep DB_ | cut -d= -f2"]}
+  - {id: ignore, title: "Keep `.env` out of the image with a file `~/board/.dockerignore`, and build `board:2`", type: simulated_state, condition: "image(board:2) && notinimg(board:2, /app/.env) && has(/home/learner/board/.dockerignore, /\\.env/)"}
+  - {id: order, title: "Every small change installs flask again. Copy `requirements.txt` and install first, then copy the rest. Build `board:3`", type: simulated_state, condition: "image(board:3) && imgLike(board:3, History, /COPY[^\\n]*requirements\\.txt[^\\n]*\\n[\\s\\S]*pip3? install[\\s\\S]*COPY \\. /) && notinimg(board:3, /app/.env)"}
+  - {id: cached, title: "Change `version 1` to `version 2` in `app.py`, and build `board:4`. Which word stands in front of the step with pip now?", type: answer_submitted, prompt: One word, accept: [cached]}
+  - {id: user, title: "The program runs as root. Let it run as the user `nobody`, and note its port 8000 with `EXPOSE`. Build `board:5`", type: simulated_state, condition: "image(board:5) && imgLike(board:5, Config.User, /^(nobody|65534)/) && imgLike(board:5, Config.ExposedPorts, /8000/)"}
+  - {id: health, title: "Replace the container `board` by one from `board:5`. Who runs the program now? Check with `docker exec board id`", type: simulated_state, condition: "running(board) && exec == board && boxLike(board, Config.Image, /board:5/) && boxLike(board, Config.User, /nobody|65534/)"}
+  - {id: typo, title: "Now `~/tide`. Its Dockerfile has a mistake. Read the error, repair it, and build `tide:1`", type: simulated_state, condition: "image(tide:1)"}
+  - {id: exec, title: "`docker run --rm tide:1` still fails. Repair that as well, and build again, until it prints the tide", type: simulated_state, condition: "image(tide:1) && typed(/^(sudo )?docker (container )?run( +-\\S+)* +tide(:1)? *$/)"}
+  - {id: multi, title: "`~/pilot` is a program in Go. Its image contains the whole compiler. Build it in two stages, so that `pilot:2` is smaller than 25 MB", type: simulated_state, condition: "image(pilot:2) && imgmb(pilot:2, 25) && inimgLike(pilot:2, /pilot, /ELF/) || image(pilot:2) && imgmb(pilot:2, 25) && inimgLike(pilot:2, /usr/local/bin/pilot, /ELF/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "When does the command after `RUN` run, and when the one after `CMD`?", options: ["Both when the container starts", "RUN during the build, CMD at the start", "RUN at the start, CMD during the build", "Both during the build, one after the other"], correct: 1, explanation: "RUN changes the image and makes a layer. CMD is only noted, as the default command for later."}
+  - {id: q2, prompt: "Why do you copy `requirements.txt` before the rest of the program?", options: ["pip needs an empty folder to install into", "It makes the image safer against attacks", "So that the installed packages stay in the cache", "The order makes no difference, it is only a habit of many people"], correct: 2, explanation: "As soon as one step has changed, all later steps run again. What changes often belongs at the end."}
+  - {id: q3, prompt: "You copy a key into the image, use it, and delete it in the next step. Is it safe?", options: ["No, it is still in the earlier layer", "Yes, a deleted file is gone from the image", "Yes, if the repository of the image is private", "No, but only if somebody else built the image"], correct: 0, explanation: "Layers are only added. Use `RUN --mount=type=secret` for secrets that are needed during the build."}
+  - {id: q4, prompt: "What does `EXPOSE 8000` do?", options: ["It opens port 8000 for everybody", "It starts a web server on port 8000", "It closes all ports except 8000", "It only notes which port is used"], correct: 3, explanation: "It helps people and tools. Publishing still needs `-p`. `docker run -P` publishes all noted ports on random ports of the host."}
+  - {id: q5, prompt: "What is the use of a second `FROM` in a Dockerfile?", options: ["Two images are merged into a larger one", "A new stage of the build begins, on its own base", "The image is downloaded twice, to compare it", "The second image is used when the first one fails"], correct: 1, explanation: "The compiler stays behind in the first stage. The final image is smaller, and has fewer things that could be attacked."}

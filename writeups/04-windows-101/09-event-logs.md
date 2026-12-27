@@ -104,7 +104,7 @@ Who clears the Security log usually has something to hide. Windows writes the na
 - The number is 1102.
 - `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=1102} | Format-List`
 
-**Answer:** `marcus`
+**Answer:** `martin`
 
 ## Record more
 

@@ -1,0 +1,68 @@
+schema_version: 1
+id: 16-mistakes
+title: The mistakes that everybody makes
+summary: Review a program that uses strong cryptography and is wide open anyway. Break it in eight ways, and repair it.
+track: core
+difficulty: advanced
+estimated_minutes: 60
+tags: [code review, key management, nonce reuse, misuse, hardcoded secrets]
+objectives: [Find secrets in files and scripts, Break a stream that was used twice, Notice weak and shared keys, Repair the usual mistakes]
+standards: {mitre_attack: [T1552.001, T1552.004, T1600], cwe: [CWE-798, CWE-323, CWE-327, CWE-295, CWE-326, CWE-916, CWE-1240], nist: [SP 800-57], owasp: ["A02:2021"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [crypto]
+  start: /home/learner/review
+  apps: [terminal, galley, rsabench, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Mary", body: "Please review TideBox, our file exchange. Last year somebody wrote: we use AES-256, so everything is fine. I would like to know if that is true.", icon: galley}
+  crypto:
+    make:
+      - {key: "@ca.key", type: ec, curve: P-256, name: hl-ca}
+      - {cert: /home/learner/review/ca.crt, key: "@ca.key", subject: "/O=Harbourline Logistics/CN=Harbourline Internal CA", isca: true, from: -300, days: 3650, age: 300}
+      - {key: "@ldap.key", type: ec, curve: P-256, name: ldap}
+      - {cert: "@ldap.crt", key: "@ldap.key", subject: "/O=Harbourline Logistics/CN=ldap.harbourline.lab", ca: /home/learner/review/ca.crt, cakey: "@ca.key", san: "DNS:ldap.harbourline.lab", from: -30, days: 365}
+      - {tls: ldap.harbourline.lab, ip: 10.20.4.30, cert: "@ldap.crt", key: "@ldap.key", pages: {/users.json: "[\"lily\", \"martin\", \"paige\", \"zoe\"]\n"}}
+      - {key: "@k1", type: rsa, name: r1, pub: /home/learner/review/keys/backup.pub, age: 100}
+      - {key: "@k2", type: rsa, name: printer-small, bits: 512, pub: /home/learner/review/keys/printer.pub, age: 100}
+      - {key: "@k3", type: ec, curve: P-256, name: gate-ok, pub: /home/learner/review/keys/gate.pub, age: 100}
+      - {key: "@k4", type: rsa, name: r2, pub: /home/learner/review/keys/mail.pub, age: 100}
+      - {key: /home/learner/review/www/backup/site.key, type: ec, curve: P-256, name: leaked-site, mode: "644", age: 500}
+  files:
+    - {path: /home/learner/review/app.conf, content: "# TideBox, the file exchange of Harbourline\nlisten = 8443\ndb_user = tidebox\n# encrypted, so it is safe in here\ndb_password = S2VscC1BbmNob3ItMjAyNA==\npassword_hash = md5\nsession_minutes = 720\n", age: 20}
+    - {path: /home/learner/review/scripts/deploy.sh, content: "#!/bin/bash\n# Puts a new version of TideBox online\nAPI_KEY=\"tbx_live_9f2c71e04ab85d63\"\ncurl -s -H \"Authorization: Bearer $API_KEY\" https://deploy.harbourline.lab/start\n", age: 21, mode: "755"}
+    - {path: /home/learner/review/scripts/encrypt.sh, content: "#!/bin/bash\n# Locks a file for the archive: encrypt.sh FILE\nopenssl enc -aes-256-cbc -nosalt -pbkdf2 -in \"$1\" -out \"$1.enc\" -pass file:/etc/tidebox/archive.pass\n", age: 22, mode: "755"}
+    - {path: /home/learner/review/scripts/sync.sh, content: "#!/bin/bash\n# Fetches the list of users from our own server\n# -k because there was some certificate error, will fix later (2021)\ncurl -k -s -o users.json https://ldap.harbourline.lab/users.json\n", age: 23, mode: "755"}
+    - {path: /home/learner/review/scripts/clean.sh, content: "#!/bin/bash\n# Deletes old uploads. No secrets in here\nfind /srv/tidebox/uploads -mtime +30 -delete\n", age: 24, mode: "755"}
+    - {path: /home/learner/review/messages/README.txt, content: "Two messages of the chat, taken from the network. Both were encrypted in CTR mode\nwith the same key and the same nonce. The text of the first one is known, because\nit was also sent as a normal email. See a.txt.\n", age: 25}
+    - {path: /home/learner/review/messages/a.hex, content: "fe9f99f5f5198b70bfed17162bb7cec32dbe7c15e07e266b9fc9fe01bedfedb9499289b73cf76fbc0a62d11cda3bf6fe82988d40749f75c398669f53c622\n", age: 26}
+    - {path: /home/learner/review/messages/b.hex, content: "ef9183fda154876db5e159126df6f4cc2dfa2b04ee2a7939dcd0ba39dbf5d4f90ce698b434b679fe467a9f359b3de7bbc3858c0104976f849e29d31ec822\n", age: 27}
+    - {path: /home/learner/review/messages/a.txt, content: "Good morning. The weather is fine today, and the sea is calm.\n", age: 28}
+    - {path: /home/learner/review/own/README.txt, content: "TideCrypt (tm), our own encryption. The method is secret, so nobody can break it!\nEvery message begins with the word TIDE, so that we know it is ours.\n", age: 29}
+    - {path: /home/learner/review/own/message.hex, content: "0a171a1b647e2a363b7e3f2b3a372a312c2d7e3d31333b7e31307e0a362b2c2d3a3f27727e36373a3b7e2a363b7e3d3138383b3b7e333f3d3637303b\n", age: 30}
+    - {path: /home/learner/review/devices.txt, content: "Public keys of the door readers. The maker says: every device makes its own primes.\n\nreader-north  n = 1000036000099  e = 65537\nreader-south  n = 1000040000111  e = 65537\n", age: 31}
+    - {path: /home/learner/review/www/index.html, content: "<h1>TideBox</h1>\n<p>Upload your files</p>\n", age: 32}
+    - {path: /home/learner/review/www/style.css, content: "body { font-family: sans-serif }\n", age: 33}
+    - {path: /home/learner/review/www/backup/old-index.html, content: "<h1>TideBox 2021</h1>\n", age: 34}
+    - {path: /home/learner/review/report-2025.txt, content: "All crypto was checked in 2025.\nResult: we use AES-256, so everything is fine.\n", age: 35}
+checks:
+  - {id: conf, title: "`app.conf` says that the password of the database is encrypted. Is it? What is the password?", type: answer_submitted, prompt: Password, accept: [Kelp-Anchor-2024], verify: "awk '/^db_password/{print $3}' app.conf | base64 -d"}
+  - {id: hard, title: "Search the folder `scripts` for secrets. Which script has a key written into it?", type: answer_submitted, prompt: File, accept: [deploy.sh, deploy, scripts/deploy.sh], verify: "grep -rlE '(KEY|SECRET|TOKEN) *= *.[A-Za-z0-9_]{12,}' scripts | sed 's/.*\\///'"}
+  - {id: move, title: "Take that key out of the script. Put it into `~/.tidebox.key`, readable only for you, and let the script read it from there", type: simulated_state, condition: "has(/home/learner/.tidebox.key, /^\\S{12,}\\s*$/) && mode(/home/learner/.tidebox.key, 600) && !has(/home/learner/review/scripts/deploy.sh, /tbx_live_/) && has(/home/learner/review/scripts/deploy.sh, /\\.tidebox\\.key/)"}
+  - {id: stream, title: "Two chat messages in `messages` were encrypted with the same stream, and you know the first text. What is the new vault code in the second one?", type: answer_submitted, prompt: Code, accept: [7719-kelp, "7719"]}
+  - {id: own, title: "The team invented its own cipher, TideCrypt. `own` has a message and one careless sentence. On which day do the auditors come?", type: answer_submitted, prompt: Day, accept: [thursday, on thursday]}
+  - {id: salt, title: "`scripts/encrypt.sh` gives the same result for the same file every time. Repair it", type: simulated_state, condition: "!has(/home/learner/review/scripts/encrypt.sh, /^[^#\\n]*(-nosalt|-iv )/m) && has(/home/learner/review/scripts/encrypt.sh, /^[^#\\n]*openssl enc -(aes-256-(cbc|ctr)|chacha20)\\b[^\\n]*-pbkdf2/m)"}
+  - {id: small, title: "Check the public keys in `keys`. Which one is far too small?", type: answer_submitted, prompt: File, accept: [printer.pub, printer, keys/printer.pub], verify: "for f in keys/*.pub; do openssl pkey -pubin -in $f -noout -text | grep -q '(512 bit)' && echo $f | cut -d/ -f2; done"}
+  - {id: shared, title: "The two door readers in `devices.txt` had bad random numbers. Which prime do both keys share?", type: answer_submitted, prompt: Prime number, accept: ["1000003", "1,000,003"]}
+  - {id: insecure, title: "`scripts/sync.sh` fetches the users without checking the server. Repair it. Our own authority is `ca.crt`", type: simulated_state, condition: "!has(/home/learner/review/scripts/sync.sh, /^[^#\\n]*curl [^\\n]*(-\\w*k\\b|--insecure)/m) && has(/home/learner/review/scripts/sync.sh, /^[^#\\n]*curl [^\\n]*--cacert \\S*ca\\.crt/m) && https.ok == ldap.harbourline.lab"}
+  - {id: leak, title: "Somewhere under `www`, visible for the whole internet, lies a private key. Where?", type: answer_submitted, prompt: File, accept: [www/backup/site.key, backup/site.key, site.key, /home/learner/review/www/backup/site.key], verify: "grep -rl 'PRIVATE KEY' www"}
+  - {id: rotate, title: "Delete that key and make a new one, `private/site.key`, on P-256. Only you may read it", type: simulated_state, condition: "gone(/home/learner/review/www/backup/site.key) && key(/home/learner/review/private/site.key, ec, P-256) && mode(/home/learner/review/private/site.key, 600) && !leakedkey(/home/learner/review/private/site.key)"}
+  - {id: hash, title: "The last one is in `app.conf`: how are the passwords of the users stored? Choose a proper method", type: simulated_state, condition: "has(/home/learner/review/app.conf, /^password_hash *= *(argon2(id)?|bcrypt|scrypt|yescrypt) *$/mi)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A private key was on a public website for one hour. What do you do?", options: ["Delete the file, then everything is fine again", "Protect the same key with a long password", "Make a new key and call back the certificate", "Move the key into a folder with another name"], correct: 2, explanation: "You do not know who copied it. Robots search for such files day and night."}
+  - {id: q2, prompt: "Why is a stream that was used twice so dangerous?", options: ["XOR of both messages removes the key completely", "The key gets longer with every message", "The second message overwrites the beginning of the first one", "The program becomes slower each time"], correct: 0, explanation: "What remains is the two texts combined. If you know one, you have the other."}
+  - {id: q3, prompt: "A colleague wants to write his own encryption, because nobody will know how it works. What do you say?", options: ["Good idea, a secret method is the best protection", "Good, if the key has at least 256 bits", "Good, but only for small and unimportant files", "Take a well-known library that others have tested"], correct: 3, explanation: "Everybody can invent a cipher that he cannot break himself. This is called Schneier's law."}
+  - {id: q4, prompt: "Where does the key of a program belong?", options: ["Into the source code, where the program finds it", "Into a protected file or a vault, outside the code", "Into a comment, so that colleagues find it", "Into the name of the server or the folder"], correct: 1, explanation: "Code is copied, shared and kept forever in version control. A key in it is a key for everybody."}
+  - {id: q5, prompt: "What is the lesson of this review?", options: ["AES-256 was too weak for this program", "Cryptography cannot protect a real company", "Strong methods were used in a wrong way", "One review is enough for the next ten years"], correct: 2, explanation: "Attackers go around strong cryptography. So check keys, modes, random numbers and settings first."}

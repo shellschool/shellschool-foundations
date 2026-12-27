@@ -44,7 +44,7 @@ When something breaks, ask what changed. `-mtime -7` finds what changed in the l
 
 **Answer:** `night-job`
 
-### 5. Which file in `/srv/share` belongs to marcus?
+### 5. Which file in `/srv/share` belongs to martin?
 
 Every file has an owner. After somebody leaves, or an account is hacked, this shows you everything that account left behind.
 

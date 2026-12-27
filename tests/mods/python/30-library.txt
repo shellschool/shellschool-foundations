@@ -1,0 +1,119 @@
+#---
+class X(int):
+    def hi(self): return self + 1
+x = X(5); print(x + 1, x.hi(), x, type(x), isinstance(x, int), [x], {x: 1}[5])
+class S(str):
+    def shout(self): return self.upper() + "!"
+s = S("ab"); print(s.shout(), len(s), s == "ab", s + "c", f"{s:>5}", type(s + "c"))
+class D(dict):
+    def __missing__(self, k): return k * 2
+d = D(a=1); print(d["a"], d["zz"], d, len(d), dict(d)); d["q"] = 5; print(d, isinstance(d, dict))
+class L(list):
+    def sum(self): return sum(self)
+l = L([1, 2]); l.append(3); print(l.sum(), l, l[0], len(l), [*l], l + [1], type(l))
+class T(tuple):
+    def __new__(cls, a, b): return super().__new__(cls, (a, b))
+t = T(1, 2); print(t, t[0], len(t))
+class E(ValueError):
+    def __init__(self, code): super().__init__(f"code {code}"); self.code = code
+try: raise E(5)
+except ValueError as e: print(e, e.code, e.args)
+print(f"{'a'!r:>5}{3:>{2+3}}", f"{'x'}", f'{"a" "b"}', f"{ {'a': 1}['a'] }")
+#---
+import re, math, time, itertools
+print(re.findall(r"\d+", "a1b22c333"), re.search(r"(\w+)@(\w+)\.lab", "mail ops@harbour.lab now").groups())
+m = re.search(r"(?P<u>\w+)@(?P<h>\w+)", "x ops@files y"); print(m, m["u"], m.group("h"), m.group(1, 2), m.groupdict(), m.span(), m.start("h"), m.lastgroup)
+print(re.sub(r"(\d+)", r"<\1>", "a1b22"), re.sub("a", lambda m: m.group().upper(), "banana"), re.subn("a", "o", "banana", count=2), re.sub(r"(?P<x>b)", r"[\g<x>]", "abc"))
+print(re.split(r"[,;]\s*", "a, b;c,d"), re.split(r"(-)", "a-b-c"), re.split("x*", "axbc"), re.findall("x*", "axb"), re.findall(r"(a)(b)?", "abaa"))
+print(re.match("b", "abc"), re.match("a", "abc"), re.fullmatch(r"\d{3}", "123"), re.fullmatch(r"\d{3}", "1234"), re.compile("a.c", re.S | re.I), re.findall("^a", "a\na", re.M))
+print(re.findall(r"\b\w{3}\b", "the cat sat on"), re.findall(r"(?<=\$)\d+", "$5 6 $77"), re.findall(r"a(?!b)", "ab ac a"), re.findall(r"(\w)\1", "hello aabb"), re.findall(r"(?i)HeL", "hel HEL"), re.escape("a.b*c d"))
+print(re.findall(r"""(?x) \d+  # digits
+   \s [a-z]""", "12 a 3 b"), re.findall("a*?b", "aaab"), re.findall("(?:ab){2,3}", "abababab"), re.findall("[^a-c\\d]+", "abcxyz123!"), re.findall(".", "a\nb"), re.findall("(?s).", "a\nb"))
+for i in re.finditer(r"(\d+)\.(\d+)", "1.2 33.44"): print(i.span(), i.group(0), i[2])
+for p in ["(", ")", "[a", "*a", "a**", "a{2,1}", "(?P<n>a)(?P<n>b)", "(?P<1>a)", "\\", "(?z)", "[z-a]", "(?<=a*)b", "\\q", "(?P=x)", "\\1", "a(?i)b", "(?P<a", "(?", "x{,2}", "[]a]", "a|*"]:
+    try: print(p, re.compile(p))
+    except re.error as e: print(p, "->", e, e.pos)
+log = 'Nov 18 02:00:03 files01 sshd[40100]: Failed password for deploy from 198.51.100.201 port 50100 ssh2'
+print(re.search(r"^(\w{3}\s+\d+ [\d:]+) (\S+) (\w+)\[(\d+)\]: Failed password for (?:invalid user )?(\S+) from ([\d.]+) port (\d+)", log).groups())
+print(re.findall(rb"\w+", b"ab cd"), re.sub(rb"a", b"x", b"abc"))
+print(math.sqrt(2), math.pi, math.floor(-2.5), math.ceil(2.1), math.log2(8), math.log(100, 10), math.factorial(20), math.gcd(12, 18), math.isclose(0.1 + 0.2, 0.3), math.comb(5, 2), math.inf, math.hypot(3, 4), math.lcm(4, 6), math.prod([1, 2, 3]))
+from itertools import *
+print(list(islice(count(1, 2), 3)), list(chain("ab", [1])), list(product("ab", repeat=2)), list(combinations([1, 2, 3], 2)), list(permutations("abc", 2))[:3], [(k, list(g)) for k, g in groupby("aabbc")], list(accumulate([1, 2, 3])), list(zip_longest([1, 2], "a", fillvalue="-")), list(islice("abcdef", 1, None, 2)), list(takewhile(lambda x: x < 3, [1, 2, 3, 1])), list(pairwise("abc")), list(batched("abcde", 2)), list(starmap(pow, [(2, 3)])), list(repeat(1, 2)))
+import copy, operator, types, abc; print(operator.itemgetter(1)([5, 6]), operator.attrgetter("real")(5), types.SimpleNamespace(a=1), copy.deepcopy({"a": [1]}))
+#---
+import json, csv, io, sys, os, hashlib, base64, struct, random, string, copy, statistics, textwrap, collections, functools, enum, dataclasses, contextlib, shlex, heapq, bisect, hmac, binascii, zlib, pprint, html, uuid
+from collections import *
+print(json.dumps({"a": [1, 2.5, None, True], "é": "x\n"}), json.dumps({"b": 1, "a": 2}, sort_keys=True, indent=2), json.dumps([], indent=2), json.dumps("é", ensure_ascii=False), json.dumps({1: 2}, separators=(",", ":")))
+print(json.loads('{"a": [1, -2.5e3, null, true, "\\u00e9\\n"], "b": {}}'), json.loads("5"))
+for t in ["", "{", "{'a': 1}", "[1,]", "[1 2]", '{"a" 1}', '{"a": 1,}', '"abc', "nope", "[1] x", '{"a": "x\ny"}']:
+    try: json.loads(t)
+    except json.JSONDecodeError as e: print(repr(t), "->", e, e.pos)
+f = io.StringIO(); w = csv.writer(f); w.writerow(["a", "b,c", 'd"e', 5, None, 1.5]); w.writerows([[1, 2], ["x\ny", ""]]); print(repr(f.getvalue()))
+print(list(csv.reader(io.StringIO('a,"b,c","d""e"\n1,,3\n"x\ny",z\n'))), list(csv.DictReader(io.StringIO("id,n\n1,a\n2,b\n"))), list(csv.reader(["a;b", "c;d"], delimiter=";")))
+o = io.StringIO(); d = csv.DictWriter(o, fieldnames=["id", "n"], lineterminator="\n"); d.writeheader(); d.writerow({"id": 1, "n": "x"}); print(o.getvalue())
+for n in ["md5", "sha1", "sha224", "sha256", "sha384", "sha512", "sha3_256", "sha3_512", "blake2b", "blake2s"]: print(n, hashlib.new(n, b"harbour").hexdigest(), hashlib.new(n, b"x" * 300).hexdigest()[:20])
+print(hmac.new(b"k", b"msg", "sha256").hexdigest(), hashlib.pbkdf2_hmac("sha256", b"pw", b"salt", 1000).hex(), hashlib.pbkdf2_hmac("sha512", b"pw", b"salt", 10, 70).hex(), hmac.compare_digest("a", "a"), hashlib.sha256(b"a").digest_size, hashlib.shake_128(b"a").hexdigest(5))
+print(base64.b64encode(b"hello?>"), base64.b64decode("aGVsbG8="), base64.urlsafe_b64encode(b"\xff\xfe\xfd"), base64.b32encode(b"hi"), base64.b16encode(b"hi"), base64.b32decode("NBUQ===="), binascii.hexlify(b"ab"), binascii.unhexlify("6162"))
+for x in ["abc", "a", "ab=c", "????"]:
+    try: print(x, base64.b64decode(x))
+    except Exception as e: print(x, type(e), e)
+print(struct.pack(">HI", 1, 2), struct.unpack("<HI", b"\x01\x00\x02\x00\x00\x00"), struct.calcsize("!BBHHHBBH4s4s"), struct.pack("4sd", b"ab", 1.5), struct.unpack("!H", b"\x00\x50")[0])
+random.seed(42); print(random.randint(1, 100), random.random(), random.choice("abcdef"), random.sample(range(100), 5), random.uniform(1, 2), random.choices("ab", k=5), random.gauss(0, 1), random.getrandbits(40)); L = list(range(10)); random.shuffle(L); print(L); random.seed("text"); print(random.random(), random.randrange(0, 100, 7), random.choices([1, 2, 3], weights=[1, 5, 1], k=6)); r = random.Random(7); print(r.random(), r.normalvariate(0, 1))
+c = Counter("mississippi"); print(c, c.most_common(2), c["z"], c + Counter("m"), c - Counter("ss"), sorted(c.elements())[:3], c.total()); c.update("mm"); print(c["m"])
+dd = defaultdict(list); dd["a"].append(1); print(dd, dd["b"], dict(dd), len(dd)); P = namedtuple("P", "x y"); p = P(1, y=2); print(p, p.x, p[1], p._replace(x=5), p._asdict(), P._fields, p == (1, 2)); q = deque([1, 2, 3], maxlen=3); q.append(4); q.appendleft(0); print(q, q.popleft(), len(q), list(q)); od = OrderedDict(a=1, b=2); od.move_to_end("a"); print(od); cm = ChainMap({"a": 1}, {"b": 2}); print(cm["b"], cm)
+class Color(enum.Enum):
+    RED = 1; GREEN = "g"
+    def low(self): return self.name.lower()
+print(Color.RED, repr(Color.RED), Color("g"), Color["RED"].value, list(Color), Color.RED is Color.RED, Color.GREEN.low(), Color.RED == 1, {Color.RED: 5})
+class N(enum.IntEnum): A = enum.auto(); B = enum.auto()
+print(N.B, N.B + 1, repr(N.A), N(2), N.A < N.B)
+@dataclasses.dataclass(order=True)
+class H: name: str; ports: list = dataclasses.field(default_factory=list); up: bool = True
+h = H("a", [22]); print(h, h == H("a", [22]), dataclasses.asdict(h), h < H("b"), dataclasses.replace(h, up=False))
+for a in [(), (1, 2, 3, 4)]:
+    try: H(*a)
+    except TypeError as e: print(e)
+@functools.lru_cache(maxsize=None)
+def fib(n): return n if n < 2 else fib(n - 1) + fib(n - 2)
+print(fib(80), fib.cache_info(), functools.reduce(lambda a, b: a * b, [1, 2, 3, 4]), functools.partial(int, base=2)("101"), sorted(["b", "a"], key=functools.cmp_to_key(lambda a, b: (a > b) - (a < b))))
+@contextlib.contextmanager
+def tag(n): print("<" + n + ">"); yield n.upper(); print("</" + n + ">")
+with tag("b") as t: print(t)
+with contextlib.suppress(ZeroDivisionError): 1 / 0
+b = io.StringIO()
+with contextlib.redirect_stdout(b): print("hidden")
+print(repr(b.getvalue()), shlex.split("a 'b c' \"d e\" f\\ g"), shlex.quote("a b;c"), statistics.mean([1, 2, 3, 4]), statistics.median([3, 1, 2]), statistics.stdev([2, 4, 4, 5]), textwrap.fill("the quick brown fox jumps over the lazy dog", 20), textwrap.dedent("  a\n    b\n"), html.escape("<a href='x'>&"), html.unescape("&lt;&#39;&amp;"))
+heap = [5, 1, 4]; heapq.heapify(heap); heapq.heappush(heap, 0); print(heapq.heappop(heap), heap, heapq.nlargest(2, heap), bisect.bisect([1, 3, 5], 3)); pprint.pprint({"b": list(range(30)), "a": {"x": "y" * 40, "z": "w" * 30}}); print(zlib.crc32(b"abc"), zlib.decompress(zlib.compress(b"abc" * 10)), uuid.UUID("12345678123456781234567812345678"), uuid.uuid5(uuid.NAMESPACE_DNS, "example.com"), string.Template("$a \x24{b}").substitute(a=1, b=2), string.punctuation)
+#---
+import argparse, sys, datetime as dt, pathlib, logging, ipaddress, configparser, io, urllib.parse as up, os
+from pathlib import Path
+def t(p, a):
+    try: print(a, p.parse_args(a))
+    except SystemExit as e: print("exit", e.code)
+sys.stderr = sys.stdout
+p = argparse.ArgumentParser(prog="scan.py", description="Checks which ports of a host are open.", epilog="Only scan what you may scan.")
+p.add_argument("host", help="name or address of the host"); p.add_argument("-p", "--ports", default="22,80", help="list of ports (default: %(default)s)"); p.add_argument("-v", "--verbose", action="count", default=0); p.add_argument("--timeout", type=float, default=1.5, metavar="SECONDS", help="how long to wait for an answer, which can take a while on a slow network connection"); p.add_argument("--format", choices=["text", "json"], default="text"); p.add_argument("-q", action="store_true"); p.add_argument("extra", nargs="*")
+p.print_help(); print(p.format_usage())
+for a in [["web01"], ["web01", "-p", "443", "-vv", "a", "b"], ["-h"], [], ["x", "--timeout", "abc"], ["x", "--format", "xml"], ["x", "--nope"], ["x", "-p"], ["x", "--time=2"], ["x", "--tim", "3", "-qv"], ["x", "-p443"], ["--", "-x"], ["x", "--format"]]: t(p, a)
+p = argparse.ArgumentParser(prog="tool"); s = p.add_subparsers(dest="cmd", required=True, help="what to do"); a = s.add_parser("add", help="add a host"); a.add_argument("name"); b = s.add_parser("list", help="show all"); b.add_argument("--all", action="store_true"); p.print_help()
+for x in [["add", "h"], ["list", "--all"], [], ["zap"], ["add"]]: t(p, x)
+g = argparse.ArgumentParser(prog="m", formatter_class=argparse.ArgumentDefaultsHelpFormatter); m = g.add_mutually_exclusive_group(required=True); m.add_argument("--a", action="store_true", help="first"); m.add_argument("--b", type=int, default=3, help="second"); g.add_argument("--no-color", dest="color", action="store_false"); g.add_argument("n", type=int, nargs="+"); g.print_help(); t(g, ["--a", "--b", "2", "1"]); t(g, ["1"]); t(g, ["--b", "2", "1", "2"]); t(g, ["--a", "-5"])
+d = dt.datetime(2026, 11, 18, 9, 14, 6); print(d, repr(d), d + dt.timedelta(days=1, hours=2), d.isoformat(), d.strftime("%d/%b/%Y:%H:%M:%S %A %j %p %I %y %B %%"), d.date(), d.time(), d.weekday(), d.isocalendar(), d.timestamp(), dt.date(2026, 3, 1) - dt.date(2026, 2, 1), dt.datetime.strptime("Nov 18 02:00:03 2026", "%b %d %H:%M:%S %Y"), dt.datetime.fromisoformat("2026-11-18T01:02:03.5+02:00"), dt.timedelta(seconds=3725), dt.timedelta(days=-1, seconds=5), repr(dt.timedelta(1, 2, 3)), d.replace(tzinfo=dt.timezone.utc), repr(dt.timezone(dt.timedelta(hours=5, minutes=30))), d.replace(tzinfo=dt.timezone.utc).astimezone(dt.timezone(dt.timedelta(hours=5, minutes=30))), f"{d:%H:%M}", d < d + dt.timedelta(1), dt.timedelta(hours=1) / dt.timedelta(minutes=7), dt.date(2024, 2, 29).replace(day=1), dt.time(3, 4), dt.datetime.fromtimestamp(0, dt.timezone.utc), max(d, dt.datetime(2020, 1, 1)))
+for f in [lambda: dt.datetime.strptime("x", "%Y"), lambda: dt.datetime.strptime("2026-01-01 5", "%Y-%m-%d"), lambda: dt.date(2026, 2, 30), lambda: dt.date.fromisoformat("x"), lambda: d - d.replace(tzinfo=dt.timezone.utc), lambda: d + 1, lambda: dt.datetime(2026, 13, 1)]:
+    try: f()
+    except Exception as e: print(type(e).__name__, e)
+q = Path("/etc") / "ssh" / "sshd_config.bak"; print(q, q.name, q.stem, q.suffix, q.parent, q.parts, q.with_suffix(".txt"), repr(q), q.exists(), q.is_absolute(), Path("a/../b/./c"), Path("a") == Path("a/"), q.relative_to("/etc"), Path("x.tar.gz").suffixes, list(q.parents))
+Path("d1/d2").mkdir(parents=True, exist_ok=True); (Path("d1") / "f.txt").write_text("hi\nyou\n"); Path("d1/d2/g.txt").write_text("x"); print(Path("d1/f.txt").read_text().splitlines(), sorted(Path("d1").rglob("*.txt")), sorted(x.name for x in Path("d1").iterdir()), sorted(Path(".").glob("d1/*")), Path("d1/f.txt").stat().st_size, os.path.getsize("d1/f.txt"), sorted(os.listdir("d1")), [(r, sorted(a), f) for r, a, f in os.walk("d1")])
+import shutil; shutil.rmtree("d1"); print(os.path.exists("d1"), os.path.join("a", "/b", "c"), os.path.splitext("a.b/c"), os.path.normpath("a//b/../c"))
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s", stream=sys.stdout); logging.info("hi %s %d", "x", 5); logging.debug("no"); l = logging.getLogger("scan.tcp"); l.warning("w"); print(l, l.getEffectiveLevel(), logging.getLevelName(40))
+try: 1 / 0
+except ZeroDivisionError: l.exception("oops")
+n = ipaddress.ip_network("10.20.4.0/29"); print(n, n.num_addresses, list(n.hosts())[:2], n.netmask, n.broadcast_address, ipaddress.ip_address("10.20.4.5") in n, repr(n), n[1], ipaddress.ip_address("192.168.1.1").is_private, ipaddress.ip_address("8.8.8.8").is_global, ipaddress.ip_address("::1"), ipaddress.ip_address("2001:db8:0:0:1::5"), int(ipaddress.ip_address("0.0.1.0")), sorted(map(ipaddress.ip_address, ["10.0.0.10", "10.0.0.9"])), list(n.subnets(new_prefix=30)), ipaddress.ip_network("10.0.0.0/255.255.255.0"))
+for x in ["10.0.0.300", "abc", "10.0.0.5/24", "1.2.3"]:
+    for f in (ipaddress.ip_address, ipaddress.ip_network):
+        try: print(f(x))
+        except ValueError as e: print(e)
+try: ipaddress.IPv4Address("1.2.3.400")
+except ValueError as e: print(type(e), e)
+c = configparser.ConfigParser(); c.read_string("[DEFAULT]\ntimeout = 5\n[web]\nHost: web01\nport = 80\non = yes\n# c\n[db]\nport=5432\n"); print(c.sections(), c["web"]["host"], c.getint("web", "port"), c["web"].getboolean("on"), c["db"]["timeout"], c.get("db", "x", fallback="-"), dict(c["db"])); c["new"] = {"a": 1}; o = io.StringIO(); c.write(o); print(o.getvalue())
+u = up.urlparse("https://user:pw@web01.harbourline.lab:8443/a/b;x?q=1&r=a%20b&q=2#top"); print(u, u.hostname, u.port, u.username, up.parse_qs(u.query), up.urlencode({"a": "x y", "b": "é&"}), up.quote("a b/c?"), up.unquote("a%20b%C3%A9"), up.urljoin("http://a/b/c?d", "../e"), up.urljoin("http://a/b/c", "/x"), up.quote_plus("a b+c"), u.geturl())

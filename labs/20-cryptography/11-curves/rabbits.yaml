@@ -1,0 +1,21 @@
+- id: two-fifty-five
+  title: "Why 25519?"
+  story: "The curve got its name from its prime number: 2 to the power of 255, minus 19. Daniel J. Bernstein searched for a prime close to a power of two, because computers calculate faster with such numbers. He released the curve in 2005, and named it after the prime."
+  clue: "What is 2 to the power of 255, minus 19? The name of the curve comes from it. Try it in the shell, even if the number is too large."
+  when: "tried(/2 *\\*\\* *255|2\\^255/)"
+  try: ["echo 2^255-19"]
+  link: ["Curve25519", "https://en.wikipedia.org/wiki/Curve25519"]
+- id: back-door
+  title: "The generator with a back door"
+  story: "In 2006, a random number generator based on curves became a US standard. Nobody could explain where its two points came from. In 2007, two researchers showed: whoever chose them could predict all the numbers. It was withdrawn in 2014, after the papers of Edward Snowden."
+  clue: "Look in the long list of curves for the ones that were made in Germany, because some people did not trust the others. They are called brainpool."
+  when: "tried(/brainpool/i)"
+  try: ["openssl ecparam -list_curves | grep brainpool"]
+  link: ["Dual_EC_DRBG", "https://en.wikipedia.org/wiki/Dual_EC_DRBG"]
+- id: margin
+  title: "A note in the margin"
+  story: "In 1637, Pierre de Fermat wrote that he had a wonderful proof, but that the margin of his book was too small for it. It took 358 years. In 1995, Andrew Wiles published the proof, with more than 100 pages. He got there over elliptic curves."
+  clue: "How many years are there between 1637 and 1995? Let the shell calculate."
+  when: "tried(/1995 *- *1637/)"
+  try: ["echo $((1995-1637))"]
+  link: ["Fermat's Last Theorem", "https://en.wikipedia.org/wiki/Fermat%27s_Last_Theorem"]

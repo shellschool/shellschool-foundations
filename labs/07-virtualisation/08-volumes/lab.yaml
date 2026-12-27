@@ -1,0 +1,50 @@
+schema_version: 1
+id: 08-volumes
+title: Data that must stay
+summary: Containers come and go, data must not. Lose a database once on purpose, then use volumes and bind mounts, and make a backup.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [docker, volumes, bind mounts, postgres, backup]
+objectives: [Keep the data of a database in a volume, Give a container files of the host, Give only the rights that are needed, Back up a volume]
+standards: {nist: [SP 800-190, SP 800-34 Rev. 1], cis: [Control 11]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [containers]
+  world: {admin: true}
+  apps: [terminal, boxview, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Where did the ships go?", body: "From Lily: somebody updated the database container last month, and all ships were gone. Please find out how that can happen, and set it up so that it never happens again.", icon: report}
+  files:
+    - {path: /home/learner/ships.sql, content: "CREATE TABLE ships (id int, name text, berth int);\nINSERT INTO ships VALUES (1, 'Aurora', 4), (2, 'Nordlys', 2), (3, 'Fulmar', 1), (4, 'Skua', 3);\n"}
+    - {path: /home/learner/site/index.html, content: "<h1>Tide table</h1>\n<p>version 1</p>\n"}
+    - {path: /home/learner/reports, dir: true}
+  docker:
+    images: ["postgres:16-alpine", "nginx:1.27-alpine", "alpine:3.20"]
+    run:
+      - docker run -d --name db -e POSTGRES_PASSWORD=quay-88 postgres:16-alpine
+      - "docker exec db psql -U postgres -c 'create table ships (id int, name text, berth int)'"
+      - "docker exec db psql -U postgres -c \"insert into ships values (1, 'Aurora', 4), (2, 'Nordlys', 2), (3, 'Fulmar', 1)\""
+    ago: 5
+checks:
+  - {id: count, title: "The container `db` runs PostgreSQL. How many ships are in its table `ships`?", detail: "`docker exec db psql -U postgres -c \"select * from ships\"`", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "docker exec db psql -U postgres -tA -c 'select count(*) from ships'"}
+  - {id: lose, title: "Do what Lily's colleague did: remove `db`, start a new one with the same command, and ask again. What does PostgreSQL say about `ships`?", detail: "`docker run -d --name db -e POSTGRES_PASSWORD=quay-88 postgres:16-alpine`", type: answer_submitted, prompt: The error message, accept: ["relation \"ships\" does not exist", "error: relation \"ships\" does not exist", does not exist, "/relation .?ships.? does not exist/"]}
+  - {id: anon, title: "The old data is not gone yet. It lies in a volume without a name. How many volumes are there now?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: ["docker rm -f db", "docker run -d --name db -e POSTGRES_PASSWORD=quay-88 postgres:16-alpine", "docker volume ls -q | wc -l"]}
+  - {id: named, title: "Replace `db` once more. This time, its folder `/var/lib/postgresql/data` lies on a volume called `dbdata`", type: simulated_state, condition: "running(db) && boxLike(db, Mounts, /\"Name\":\"dbdata\"[^}]*\\/var\\/lib\\/postgresql\\/data/)"}
+  - {id: load, title: "Load the ships from `~/ships.sql` into the new database", type: simulated_state, condition: "involLike(dbdata, base/cluster.json, /Skua/)"}
+  - {id: survive, title: "Now the real test: remove `db`, and start it again with the same volume. The ships are still there", type: simulated_state, condition: "running(db) && saysLike(db, /Skipping initialization/) && involLike(dbdata, base/cluster.json, /Skua/) && typed(/select/i)"}
+  - {id: bind, title: "Start nginx as `site` on port 8080. It shows the folder `~/site` of files01, and may only read it", detail: "nginx looks for its pages in `/usr/share/nginx/html`.", type: simulated_state, condition: "running(site) && boxLike(site, HostConfig.Binds, /\\/home\\/learner\\/site:\\/usr\\/share\\/nginx\\/html\\/?:ro/) && boxLike(site, HostConfig.PortBindings, /8080/)"}
+  - {id: live, title: "Change `version 1` to `version 2` in `~/site/index.html`, and open the page. No new container is needed", type: simulated_state, condition: "has(/home/learner/site/index.html, /version 2/) && web ~ /^200 site .*version 2/s"}
+  - {id: readonly, title: "Try to create a file in that folder from inside: `docker exec site touch /usr/share/nginx/html/x`. Which error do you get?", type: answer_submitted, prompt: The message, accept: [read-only file system, "/read-only file system/"], verify: ["docker run -d --name site -v ~/site:/usr/share/nginx/html:ro nginx:1.27-alpine", "docker exec site touch /usr/share/nginx/html/x 2>&1 | grep -o 'Read-only.*'"]}
+  - {id: owner, title: "Let an `alpine:3.20` container write the date into `~/reports/today.txt`. The file must belong to you, not to root", type: simulated_state, condition: "owner(/home/learner/reports/today.txt, learner) && typed(/docker (container )?run\\b(?=.*\\s(-u|--user)[ =]?\\S)(?=.*reports).*sh -c/)"}
+  - {id: backup, title: "Pack the volume `dbdata` into the archive `~/dbdata.tgz`, with the help of a container", type: simulated_state, condition: "exists(/home/learner/dbdata.tgz) && volume(dbdata)"}
+  - {id: prune, title: "Clean up: remove the volumes without a name. `dbdata` has to stay", type: simulated_state, condition: "volume(dbdata) && volcount(1)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What happens to a named volume when you run `docker rm` on the container that uses it?", options: ["It is deleted, too", "It stays", "It becomes an image", "It is emptied"], correct: 1, explanation: "Named volumes live on their own. Even `docker rm -v` removes only the nameless ones."}
+  - {id: q2, prompt: "What is the difference between `-v data:/x` and `-v /data:/x`?", options: ["There is none, docker treats both alike", "The first one can only be read", "A volume, and a folder of the host", "A folder of the host, and a volume"], correct: 2, explanation: "A slash or a dot at the beginning means a folder of the host. This is a bind mount."}
+  - {id: q3, prompt: "Which mount gives a container the power over the whole host?", options: ["-v /var/run/docker.sock:/var/run/docker.sock", "-v data:/data", "-v ./site:/site:ro", "--tmpfs /tmp"], correct: 0, explanation: "Whoever can talk to the docker socket can start any container, also one that mounts the disk of the host. It is the same as being root."}
+  - {id: q4, prompt: "Why should you stop a database, or use its own tool, before you copy its volume?", options: ["The copy would be larger than the original", "Docker refuses to copy a volume in use", "The copy would get the same port", "Files may change during the copy"], correct: 3, explanation: "`pg_dump` asks the database for a consistent copy, and works while it is running."}
+  - {id: q5, prompt: "A container writes files into a bind mount, and they belong to root. What helps?", options: ["`chmod 777` on the folder, after every start", "`-u $(id -u):$(id -g)` at the start", "A named volume with the same path", "`--rm`, so that the files are removed at the end"], correct: 1, explanation: "Linux compares user numbers, and the kernel is shared. User 0 in the container is user 0 on the host."}
