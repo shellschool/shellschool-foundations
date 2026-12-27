@@ -1,0 +1,22 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+- id: l03-algol
+  title: "Why if ends with fi"
+  story: "Steve Bourne liked ALGOL 68, a language that closes if with fi and case with esac. His 1979 shell took the words over, and he even wrote its C source with macros that made C look like ALGOL. Two programmers who had to fix that code started the International Obfuscated C Code Contest in 1984."
+  clue: "Ask `rev` to read `esac` backwards."
+  when: "tried(/\\b(esac|fi)\\b.*\\|\\s*rev\\b|\\brev\\b.*<<<\\s*['\"]?(esac|fi)\\b/)"
+  try: ["rev <<< esac"]
+  link: ["How the contest began", "https://en.wikipedia.org/wiki/International_Obfuscated_C_Code_Contest"]
+- id: l03-make
+  title: "Newer than its source"
+  story: "Is this file newer than that one? That question is the heart of make, which Stuart Feldman wrote at Bell Labs in 1976 to rebuild only what changed. Its rule that commands start with a tab soon annoyed people, but Feldman kept it, because he already had about a dozen users."
+  clue: "Compare the age of two files with `-nt`."
+  when: "tried(/\\s-nt\\s/)"
+  try: ["[ /etc/hostname -nt /etc/passwd ] && echo newer"]
+  link: ["The story of make", "https://en.wikipedia.org/wiki/Make_(software)"]
+- id: l03-true
+  title: "The program that does nothing"
+  story: "true does nothing and exits with 0. On early Unix it was an empty shell script, since a script without commands succeeds. One AT&T version of that file held nothing but a copyright notice, a favourite joke among Unix people. Today bash has it built in, and there is still a /usr/bin/true."
+  clue: "Ask `type` and `which` what `true` really is."
+  when: "tried(/^(type|which|command -v)\\s+(-\\w+\\s+)*(true|false)\\b/)"
+  try: ["type true"]
+  link: ["true and false", "https://en.wikipedia.org/wiki/True_and_false_(commands)"]
