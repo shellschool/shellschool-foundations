@@ -32,6 +32,8 @@ Common endings of tags: `-alpine` is built on Alpine Linux and small, `-slim` is
 | `docker inspect IMAGE` | Everything as JSON |
 | `docker search redis` | Searches on Docker Hub |
 
+The practice registry of these labs has copies of alpine, busybox, debian, golang, hello-world, nginx, postgres, python, redis and ubuntu, in a few versions. The real Docker Hub has millions of images.
+
 `docker images` in Docker 29 shows two sizes. CONTENT SIZE is the packed download, DISK USAGE is packed and unpacked together. The letter U means that a container uses the image. Older versions show one SIZE and an own column for the tag.
 
 ## Layers

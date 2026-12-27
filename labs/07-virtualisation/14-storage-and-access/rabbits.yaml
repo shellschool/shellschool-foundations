@@ -11,11 +11,11 @@
   clue: "Try to upload something with `--pigeon`, or say hello to `winston`."
   when: "tried(/pigeon|winston/i)"
   try: ["echo hello winston"]
-  link: ["Pigeon versus broadband, The Register", "https://www.theregister.co.uk/2009/09/10/pigeon_v_broadband/"]
+  link: ["Pigeon versus broadband, The Register", "https://www.theregister.com/offbeat/2009/09/10/sa-pigeon-outpaces-broadband/983126"]
 - id: centcom
   title: "Not a very secret name"
   story: "In 2017, a researcher typed names into a browser and found three buckets of the American military, open to anybody with a free account. Inside were about 1.8 billion posts, collected from social networks. The names of the buckets? centcom-backup, centcom-archive and pacom-archive."
   clue: "Guess like a researcher: try to list a bucket whose name ends in `-backup`."
   when: "tried(/(sky|https):\\/\\/[\\w-]+-(backup|archive)/)"
   try: ["skerry storage ls sky://harbourline-backup"]
-  link: ["Pentagon buckets, UpGuard", "https://www.upguard.com/breaches/cloud-leak-centcom"]
+  link: ["Pentagon buckets, UpGuard", "https://www.upguard.com/labs/data-leaks/cloud-leak-centcom"]

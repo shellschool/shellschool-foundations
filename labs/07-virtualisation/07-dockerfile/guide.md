@@ -58,7 +58,7 @@ Now see what you have won. Change something in the code, build again, and watch 
 ? The word is **CACHED**. Only the last COPY ran again.
 ~ ans run: That is the instruction itself. What stands in front of the number of the step?
 ## user > Not as root
-Without another line, everything runs as root, also your program. It does not need that. Every base image has the user `nobody`, who may do almost nothing. `EXPOSE` is a note for people and tools about the port.
+Without another line, everything runs as root, also your program. It does not need that. Nearly every base image has the user `nobody`, who may do almost nothing. `EXPOSE` is a note for people and tools about the port.
 ? Both lines belong near the end, after the installation.
 ? `EXPOSE 8000` and `USER nobody`, before the CMD line.
 ? Add both lines, and `docker build -t board:5 ~/board`

@@ -2,7 +2,7 @@
   title: "The magic number of the cloud"
   story: "169.254.0.0/16 is for computers that find nobody who gives them an address. If your laptop has one, the network is broken. Amazon chose 169.254.169.254 from this range for its metadata service, and nearly all other providers copied it. It is easy to remember, and never leaves the building."
   clue: "Ask the magic address from your own computer, not from the server."
-  when: "tried(/169\\.254\\.169\\.254/) && cl-ssh != \"open-day ok\""
+  when: "imds == outside"
   try: ["curl -m 1 http://169.254.169.254/latest/"]
   link: ["Link-local address", "https://en.wikipedia.org/wiki/Link-local_address"]
 - id: cattle

@@ -16,7 +16,7 @@ Ask the container how it was started. You know the dangerous options from lab 11
 Programs write logs, also the ones of intruders. This container has printed each of its steps.
 ? `docker logs` and the name of the container.
 ? The last lines say what was found and sent. `/host` is the disk of files01.
-? It sent **/home/ops/.skerry/credentials**, the key of ops for the cloud.
+? It sent **/home/ops/.skerry/credentials**, a key for the cloud that lies in the home folder of ops.
 ~ ans /etc/hostname: It has only read this one, to know where it is. What was sent?
 ## save > Evidence first
 When a container is removed, its logs and settings are gone. Two minutes for evidence now save long discussions later. Write the time and your name into your notes as well.
@@ -31,7 +31,7 @@ When a container is removed, its logs and settings are gone. Two minutes for evi
 ~ if nobox(sys-cache) && !savedLike(/home/learner/evidence, /sent 1 file/): The container is gone, and its logs went with it. In a real case, that evidence would be lost. Here, Reset at the top right brings it back. Save first, then remove.
 ~ if box(sys-cache) && !isdir(/home/learner/evidence): The folder does not exist yet: `mkdir ~/evidence`.
 ## stop > Evidence first
-It was started with `--restart always`. If you only kill it, docker starts it again. Remove it.
+It was started with `--restart always`. If you only stop it, it comes back when docker or files01 restarts. Remove it.
 ? A running container is removed with force.
 ? `docker rm -f` and the name.
 ? `docker rm -f sys-cache`

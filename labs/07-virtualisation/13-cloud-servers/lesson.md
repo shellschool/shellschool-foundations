@@ -39,7 +39,7 @@ ssh -i ~/.ssh/pier.pem ubuntu@192.0.2.44
 SSH refuses a private key that others can read. The name of the user depends on the image: `ubuntu` for Ubuntu, `admin` for Debian. Password logins are switched off.
 
 ## Security groups
-A **security group** is a firewall around each server, outside of its system. The rules are only about who may come **in**. Answers to allowed questions go out by themselves.
+A **security group** is a firewall around each server, outside of its system. The rules of this lab are about who may come **in**. There are rules for the way out, too. By default they allow everything, and this lab leaves them alone. Answers to allowed questions go out by themselves.
 
 - There are only rules that **allow**. What no rule allows is dropped, without an answer.
 - A new group has no rules, so nothing gets in.
@@ -129,6 +129,6 @@ If an address must stay the same, **reserve** one (`allocate-address`), and asso
 14. `terminate-instances`, `release-address`
 
 ## Further reading
-- [cloud-init documentation](https://cloudinit.readthedocs.io/en/latest/)
-- [Server-Side Request Forgery, OWASP](https://owasp.org/www-community/attacks/Server_Side_Request_Forgery)
+- [cloud-init documentation](https://docs.cloud-init.io/en/latest/)
+- [Server-Side Request Forgery, OWASP](https://community.owasp.org/attacks/Server_Side_Request_Forgery)
 - [NIST SP 800-210, Access Control Guidance for Cloud Systems](https://csrc.nist.gov/pubs/sp/800/210/final)

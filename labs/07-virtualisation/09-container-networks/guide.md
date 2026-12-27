@@ -96,6 +96,6 @@ Some programs need no network at all, for example a converter for files from str
 ## host > Networks of docker
 The other extreme is `host`: no separation at all. The container sees all cards and ports of files01. nginx wants its usual port, and there is somebody already.
 ? Run the command, and read the last lines.
-? Look for "Address already in use".
+? Look for "bind() to 0.0.0.0:", and "failed".
 ? nginx could not use port **80**, because the nginx of files01 is there. With its own network, that would be no problem.
 ~ ans 8080: That is the API. nginx wants another port. Read the message.

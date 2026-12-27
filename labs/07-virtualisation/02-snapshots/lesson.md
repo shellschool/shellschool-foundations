@@ -63,7 +63,7 @@ A **template** is a machine that is never started, only cloned. You prepare one 
 A clone is a twin, and twins cause trouble. Each copy needs its own:
 - **Host name**: `sudo hostnamectl set-hostname NAME`
 - **MAC address**, the hardware address of the network card. The manager makes a new one, unless you ask it to keep the old one. Lab 3 shows what happens then
-- **SSH host keys**. Otherwise all copies prove to be the same server. On Ubuntu: delete `/etc/ssh/ssh_host_*`, then `sudo dpkg-reconfigure openssh-server`
+- **SSH host keys**. Otherwise all copies prove to be the same server. On Ubuntu: delete `/etc/ssh/ssh_host_*`, then `sudo dpkg-reconfigure openssh-server` (this program is not part of the simulation)
 - **Machine ID** in `/etc/machine-id`, which some services use to tell computers apart
 
 Real templates do these steps by themselves at the first start. The tool for that is often **cloud-init**.
@@ -118,4 +118,4 @@ A program can notice that it runs in a virtual machine, and then behave well. So
 - [Virtualization/Sandbox Evasion, MITRE ATT&CK T1497](https://attack.mitre.org/techniques/T1497/)
 - [NIST SP 800-83, Guide to Malware Incident Prevention and Handling](https://csrc.nist.gov/pubs/sp/800/83/r1/final)
 - [Snapshots in the manual of VirtualBox](https://www.virtualbox.org/manual/ch01.html#snapshots)
-- [cloud-init documentation](https://cloudinit.readthedocs.io/)
+- [cloud-init documentation](https://docs.cloud-init.io/en/latest/)

@@ -4,7 +4,7 @@
   clue: "Give a container the one name that Docker itself refuses to give."
   when: "box(boring_wozniak) || tried(/boring_wozniak/)"
   try: ["docker run --name boring_wozniak alpine:3.20 true"]
-  link: ["Read the source code", "https://github.com/moby/moby/blob/master/internal/namesgenerator/names-generator.go"]
+  link: ["Read the source code", "https://github.com/moby/moby/blob/v28.0.0/pkg/namesgenerator/names-generator.go"]
 - id: moby
   title: "The whale has a name"
   story: "Docker's whale is called Moby Dock. The logo came out of a design contest in 2013, where people voted for the whale with containers on its back. The open source project behind Docker is called Moby to this day."

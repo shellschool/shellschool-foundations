@@ -50,6 +50,7 @@ A **namespace** decides what a process can **see**. Linux has one kind for each 
 | ipc | Shared memory |
 | user | User numbers |
 | cgroup | Control groups |
+| time | The clocks since the start of the computer. Docker does not use this one |
 
 They are not a secret of Docker. Every process has them, and you find them as links in `/proc/PID/ns`.
 
@@ -110,7 +111,7 @@ The window **Container Map** draws containers, networks and layers.
 14. `docker rm -f web`, `docker run -d --name web nginx:1.27-alpine`
 
 ## Further reading
-- [What is a container? Docker documentation](https://docs.docker.com/get-started/docker-concepts/the-basics/what-is-a-container/)
+- [What is a container? Docker documentation](https://docs.docker.com/learn/content/what-is-a-container/)
 - [namespaces(7), Linux manual](https://man7.org/linux/man-pages/man7/namespaces.7.html)
 - [cgroups(7), Linux manual](https://man7.org/linux/man-pages/man7/cgroups.7.html)
 - [NIST SP 800-190, Application Container Security Guide](https://csrc.nist.gov/pubs/sp/800/190/final)

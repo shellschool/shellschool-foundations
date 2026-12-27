@@ -93,7 +93,7 @@ It stopped in the middle, without a message. The kernel has ended it, because th
 ~ ans 9: That is the number of the signal. The exit code is 128 more.
 ~ ans 0: 0 would be success. It never printed the word done.
 ## diff > Files: layers
-The image is read only. What a container writes goes into its own thin layer on top. docker can show you this layer.
+The image is read only. What a container writes goes into its own thin layer on top. docker can show you this layer. (A real nginx container also lists some files of its own there, such as `/run/nginx.pid`.)
 ? Two steps: run `touch` in the container, then ask docker for the difference.
 ? `docker exec web touch /tmp/note.txt`, and then a command with the name diff.
 ? `docker exec web touch /tmp/note.txt`, `docker diff web`. A means added, C means changed.
