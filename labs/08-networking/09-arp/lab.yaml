@@ -14,7 +14,7 @@ desktop:
   apps: [terminal, packets, netlab, sw1, guide, pc2]
   open: [terminal]
   banner: false
-  notify: {title: "Ticket 2418", body: "Priya: web pages open a little later than usual since this morning, only in our office. Before you look for the fault, make sure you know how ARP works when everything is fine.", icon: report}
+  notify: {title: "Ticket 2418", body: "Paige: web pages open a little later than usual since this morning, only in our office. Before you look for the fault, make sure you know how ARP works when everything is fine.", icon: report}
   files:
     - {path: /home/learner/inventory.txt, content: "Inventory of the office\nDevice   Address        MAC address         Port of sw1\nr1       10.20.4.1      00:1b:21:77:00:01   Gi0/8\npc1      10.20.4.21     00:1b:21:3a:4f:10   Gi0/1\npc2      10.20.4.22     00:1b:21:3a:4f:22   Gi0/2\nweb01    10.20.4.20     00:50:56:0a:14:20   Gi0/3\nguests   whatever       ?                   Gi0/6 (socket in the meeting room)\n", age: 30}
   net:
@@ -25,7 +25,7 @@ desktop:
     attacks: [{node: guest1, a: 10.20.4.21, b: 10.20.4.1, after: gateway}]
     devices:
       pc1: {type: pc, at: [110, 80], ip: 10.20.4.21/24, gw: 10.20.4.1, mac: "00:1b:21:3a:4f:10", info: Your computer, hosts: {web01: 10.20.4.20, pc2: 10.20.4.22, www.example: 198.51.100.10}}
-      pc2: {type: pc, at: [110, 220], os: windows, user: priya, ip: 10.20.4.22/24, gw: 10.20.4.1, mac: "00:1b:21:3a:4f:22", info: The computer of Priya, hosts: {web01: 10.20.4.20}}
+      pc2: {type: pc, at: [110, 220], os: windows, user: paige, ip: 10.20.4.22/24, gw: 10.20.4.1, mac: "00:1b:21:3a:4f:22", info: The computer of Paige, hosts: {web01: 10.20.4.20}}
       web01: {type: server, at: [290, 330], ip: 10.20.4.20/24, gw: 10.20.4.1, mac: "00:50:56:0a:14:20", info: The web server, services: {http: {body: "Harbourline intranet\n"}}}
       guest1: {type: laptop, at: [450, 330], ip: 10.20.4.66/24, info: Somebody in the meeting room, ifs: {eth0: {ip: 10.20.4.66/24, mac: "08:00:27:e4:77:5a"}}}
       sw1: {type: switch, at: [290, 150], bind: [[10.20.4.21, "00:1b:21:3a:4f:10", 1, 1], [10.20.4.22, "00:1b:21:3a:4f:22", 2, 1], [10.20.4.20, "00:50:56:0a:14:20", 3, 1]]}

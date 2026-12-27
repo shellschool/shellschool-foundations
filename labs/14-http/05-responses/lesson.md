@@ -107,7 +107,7 @@ The **error log** has the reasons. Take the time from the access log, and search
 ```
 curl -i https://desk.harbourline.lab/inbox                       headers and body
 curl -s -o /dev/null -w '%{http_code}\n' https://...             only the number
-curl -u mira:PASSWORD https://desk.harbourline.lab/inbox         sign in with Basic
+curl -u mary:PASSWORD https://desk.harbourline.lab/inbox         sign in with Basic
 curl -f https://...                                              fail (exit code 22) at 400 and above
 ```
 
@@ -120,14 +120,14 @@ Without `-f`, curl is content with every answer, also with a 500. A script must 
 2. Click `/old-rota` on the start page, and then the first line in the list. Read the response headers.
 3. Click `/print`, and look at the list.
 4. `curl -i https://desk.harbourline.lab/inbox`
-5. Click `/inbox` in the browser, or use `curl -u mira:Lantern-Quay-7`.
+5. Click `/inbox` in the browser, or use `curl -u mary:Lantern-Quay-7`.
 6. The same for `/wages`.
 7. `curl -i` for `/summer-party-2019` and for `/nothing-here`.
 8. `curl -i -d 'text=Buy coffee' https://desk.harbourline.lab/notes`
 9. `cat /var/log/nginx/desk.error.log`
 10. `curl -i https://desk.harbourline.lab/tides`
 11. `curl -I https://desk.harbourline.lab/stock`
-12. Repeat the request for `/lookup?name=Lena` six times.
+12. Repeat the request for `/lookup?name=Lily` six times.
 13. `awk '$9 ~ /^5/' /var/log/nginx/desk.access.log | wc -l`
 
 ## Further reading

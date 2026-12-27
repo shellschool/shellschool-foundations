@@ -25,15 +25,15 @@ Host: echo.harbourline.lab
 Content-Type: application/x-www-form-urlencoded
 Content-Length: 22
 
-name=Marcus&port=Leith
+name=Martin&port=Leith
 ```
 
 `=` stands between name and value, `&` between the fields. So these characters must be encoded if they are part of a value. A space becomes `+` or `%20`, and `&` becomes `%26`.
 
 ```
-curl -d 'name=Marcus&port=Leith' https://...              sent exactly as you write it
+curl -d 'name=Martin&port=Leith' https://...              sent exactly as you write it
 curl --data-urlencode 'text=rope & tape' https://...      curl encodes the value for you
-curl -d 'name=Marcus' -d 'port=Leith' https://...          several fields
+curl -d 'name=Martin' -d 'port=Leith' https://...          several fields
 ```
 
 With `-d`, curl sends POST and writes the form type. It does not look at your text. With `-d 'text=rope & tape'`, two fields arrive: `text` and ` tape`.
@@ -128,13 +128,13 @@ If the header names the wrong one, the bytes are right and the picture is wrong:
 curl shows the bytes as they are, and your terminal reads them as UTF-8. The browser believes the header. So the same page can look right in one and wrong in the other.
 
 ## Walkthrough
-1. `curl -d 'name=Marcus&port=Leith' https://echo.harbourline.lab/echo`
+1. `curl -d 'name=Martin&port=Leith' https://echo.harbourline.lab/echo`
 2. The same with `--data-urlencode 'text=rope & tape'`.
 3. `curl -G -d 'port=Leith' https://echo.harbourline.lab/search`
 4. `curl -i --json '{"item": "rope", "count": 3}' https://drop.harbourline.lab/orders`
 5. `curl -i -d 'item=rope&count=3' https://drop.harbourline.lab/orders`
 6. `curl -i -d '{"from": "Leith"}' https://api.harbourline.lab/v2/shipments`
-7. `curl -i -F sender=Marcus -F shipment=HL-4402 -F document=@Documents/damage.txt https://drop.harbourline.lab/upload`
+7. `curl -i -F sender=Martin -F shipment=HL-4402 -F document=@Documents/damage.txt https://drop.harbourline.lab/upload`
 8. `curl -F shipment=HL-4402 -F document=@Documents/damage.txt https://echo.harbourline.lab/raw`
 9. Fill in the form in Tidebrowser. Open the DevTools first.
 10. Number 7 with `;type=image/png` behind the file name, in quotes.

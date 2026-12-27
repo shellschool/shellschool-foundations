@@ -16,7 +16,7 @@ desktop:
   apps: [tide, terminal, bench, editor, files, guide]
   open: [tide, terminal]
   banner: false
-  notify: {title: "From Lena: wrong prices, and worse", body: "A customer sees £11.00 for the enamel mug. The price went down on Monday. Another one opened the shop through edge.harbourline.lab, our fast copy of the shop, and saw the account of a stranger. Marcus says he only made the shop faster. You are signed in on the web server, web01. The sudo password is shellschool.", icon: tide}
+  notify: {title: "From Lily: wrong prices, and worse", body: "A customer sees £11.00 for the enamel mug. The price went down on Monday. Another one opened the shop through edge.harbourline.lab, our fast copy of the shop, and saw the account of a stranger. Martin says he only made the shop faster. You are signed in on the web server, web01. The sudo password is shellschool.", icon: tide}
   web:
     sites:
       - use: shop
@@ -33,7 +33,7 @@ desktop:
               ssl_certificate /etc/ssl/certs/shop.pem;
               ssl_certificate_key /etc/ssl/private/shop.key;
 
-              # now everything is much faster! (marcus, Monday)
+              # now everything is much faster! (martin, Monday)
               expires 30d;
 
               location / {
@@ -55,8 +55,8 @@ checks:
   - {id: hard, title: "Get the page past the cache: reload **without cache**", detail: "In the menu with the three dots, or Ctrl+F5", type: simulated_state, condition: "tide.hard >= 1 && sentLike(/^browser GET \\S+\\/products\\/3 200/)"}
   - {id: etag, title: "Ask politely if a file has changed: send the `ETag` of `/static/app.css` back with `If-None-Match`, and get the answer **304**", type: simulated_state, condition: "handLike(/ \\/static\\/app\\.css [\\s\\S]*\\nif-none-match: ?\\S[\\s\\S]*=>\\nHTTP\\/\\S+ 304/i)"}
   - {id: edge, title: "Now the fast copy, `https://edge.harbourline.lab/products`. Ask twice with `curl -I`. Which header says that the second answer came from its cache?", type: answer_submitted, prompt: Header, accept: [x-cache, "x-cache: hit"], verify: "curl -sI https://edge.harbourline.lab/products >/dev/null; curl -sI https://edge.harbourline.lab/products | grep -i ' HIT' | cut -d: -f1"}
-  - {id: sign, title: "Be the customer: sign in at `https://edge.harbourline.lab/login` in Tidebrowser as `mira` with `Lantern-Quay-7`", type: simulated_state, condition: "sentLike(/^browser GET https:\\/\\/edge\\S+\\/account 200/)"}
-  - {id: leak, title: "Be the stranger: ask for `https://edge.harbourline.lab/account` with curl, without any cookie. Whose account do you see?", type: answer_submitted, prompt: Name, accept: [Mira Okafor, mira]}
+  - {id: sign, title: "Be the customer: sign in at `https://edge.harbourline.lab/login` in Tidebrowser as `mary` with `Lantern-Quay-7`", type: simulated_state, condition: "sentLike(/^browser GET https:\\/\\/edge\\S+\\/account 200/)"}
+  - {id: leak, title: "Be the stranger: ask for `https://edge.harbourline.lab/account` with curl, without any cookie. Whose account do you see?", type: answer_submitted, prompt: Name, accept: [Mary Oakley, mary]}
   - {id: fix, title: "Repair `/etc/nginx/sites-available/shop`: only `/static/` may be kept, and only for one hour. Then `/cart` must say `no-store` again", type: simulated_state, condition: "rawLike(/ \\/cart [\\s\\S]*=>[\\s\\S]*cache-control: no-store/i) && rawLike(/ \\/static\\/app\\.css [\\s\\S]*=>[\\s\\S]*cache-control: max-age=3600/i)", detail: "Reload nginx, and prove it with `curl -I` for `/cart` and for `/static/app.css`"}
   - {id: purge, title: "The stranger's copy still lies in the cache of `edge`. Delete it with the method `PURGE`", type: simulated_state, condition: "sentLike(/ PURGE https:\\/\\/edge\\S+\\/account 200/)", after: leak}
   - {id: safe, title: "Ask as a stranger once more. With which status does the edge send you away now?", type: answer_submitted, prompt: Number, accept: ["302", "302 Found"], verify: "curl -s -o /dev/null -w '%{http_code}' https://edge.harbourline.lab/account"}

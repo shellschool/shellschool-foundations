@@ -14,7 +14,7 @@ desktop:
   apps: [terminal, ports, netlab, packets, files, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Which door?", body: "Prism: my new page is on web01, says ops. But I open web01 and see only the old intranet. Is somebody hiding it from me?", icon: report}
+  notify: {title: "Which door?", body: "Paige: my new page is on web01, says ops. But I open web01 and see only the old intranet. Is somebody hiding it from me?", icon: report}
   files:
     - {path: /home/learner/doors.txt, content: "# Doors that we use at Harbourline. Please keep this list correct!\n# port  service      what for\n22      ssh          remote shell\n25      smtp         mail between servers\n53      domain       names\n80      http         web pages\n143     pop3         fetch mail\n443     https        web pages, encrypted\n3306    mysql        cargo database\n3389    rdp          remote desktop\n", age: 3}
   net:
@@ -25,14 +25,14 @@ desktop:
     ports: true
     devices:
       pc1: {type: pc, at: [120, 200], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {web01: 10.20.4.20, gate01: 10.20.4.30, www.example: 198.51.100.10}}
-      web01: {type: server, at: [420, 90], ip: 10.20.4.20/24, gw: 10.20.4.1, info: "The web server. Many programs, one address", services: {http: {body: "Harbourline intranet, since 2009\n"}, 8080: {http: true, body: "ShipSync test version. Hello Prism, this is your new page!\n", name: shipsync}, ssh: true, 5000: {banner: "BERTH DISPLAY v2\r\n", reply: "display: pier 4 is free\r\n", close: true, name: berthd}, 5000/udp: {reply: "position received\n", name: aisd}}}
+      web01: {type: server, at: [420, 90], ip: 10.20.4.20/24, gw: 10.20.4.1, info: "The web server. Many programs, one address", services: {http: {body: "Harbourline intranet, since 2009\n"}, 8080: {http: true, body: "ShipSync test version. Hello Paige, this is your new page!\n", name: shipsync}, ssh: true, 5000: {banner: "BERTH DISPLAY v2\r\n", reply: "display: pier 4 is free\r\n", close: true, name: berthd}, 5000/udp: {reply: "position received\n", name: aisd}}}
       gate01: {type: server, at: [420, 320], ip: 10.20.4.30/24, gw: 10.20.4.1, info: "The server for remote work. ops has moved its SSH port", services: {ssh: false, 2222: {banner: "SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.5\r\n", name: sshd}}}
       sw1: {type: switch, at: [270, 200]}
       r1: {type: router, at: [270, 60], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: eth1}
       isp: {type: internet, at: [120, 60], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, hosts: {198.51.100.10: {name: www.example, ms: 24, services: {http: {body: "Hello from the other side of the sea.\n"}}}}}
     cables: ["pc1 sw1", "web01 sw1", "gate01 sw1", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}]]
 checks:
-  - {id: two, title: "Prism is right: get the page at `http://web01/`, and then the one at `http://web01:8080/`", type: simulated_state, condition: "typed(/^curl .*web01\\/?( |$)/) && typed(/^curl .*web01:8080/)"}
+  - {id: two, title: "Paige is right: get the page at `http://web01/`, and then the one at `http://web01:8080/`", type: simulated_state, condition: "typed(/^curl .*web01\\/?( |$)/) && typed(/^curl .*web01:8080/)"}
   - {id: hidden, title: "In the first address you typed no port. Which one did `curl` use?", detail: "`curl -v` says it", type: answer_submitted, prompt: Port, accept: ["80", ":80", "port 80"], verify: "curl -v http://web01/ 2>&1 | awk -F'port ' '/Connected/{print $2}'"}
   - {id: list, title: "Linux keeps a list of the usual names in `/etc/services`. Which port has `imaps`, the encrypted way to read mail?", type: answer_submitted, prompt: Port, accept: ["993", "993/tcp"], verify: "getent services imaps | awk '{print $2}' | cut -d/ -f1"}
   - {id: name, title: "Now the other way round: which name has port `3389` in this list?", type: answer_submitted, prompt: Name, accept: [ms-wbt-server], verify: "getent services 3389 | awk '{print $1}'"}
@@ -44,7 +44,7 @@ checks:
   - {id: twins, title: "`web01` has a TCP port 5000 and a UDP port 5000. Send a line to both. What does the **UDP** one answer?", detail: "`echo hello | nc web01 5000`, and the same with `nc -u`", type: answer_submitted, prompt: Text, accept: ["position received"], verify: "echo hello | nc -u -w 1 web01 5000"}
   - {id: label, title: "A number is not a promise. Ask port 22 of `web01` for a web page with `curl`", type: simulated_state, condition: "tried(/^curl .*web01:22/)"}
   - {id: train, title: "Port Trainer: get 10 answers right in the kinds with service names", type: simulated_state, condition: "ports.num >= 5 && ports.name >= 5 || ports.num >= 10 || ports.name >= 10"}
-  - {id: fix, title: "One line in `~/doors.txt` is wrong. Correct the port number", type: simulated_state, condition: "has(~/doors.txt, /^110\\s+pop3/m) && !has(~/doors.txt, /^143\\s+pop3/m)"}
+  - {id: fix, title: "One line in `~/doors.txt` is wrong. Correct the port number", type: simulated_state, condition: "has(~/doors.txt, /110\\s+pop3/) && !has(~/doors.txt, /143\\s+pop3/)"}
 flags: []
 quiz:
   - {id: q1, prompt: "Two programs run on one server with one IP address. How does a packet find the right one?", options: ["By the port number in the TCP or UDP header", "By the MAC address", "The server gives every packet to all programs, and they sort it out", "By the time of day"], correct: 0, explanation: "IP brings the packet to the computer, the port brings it to the program."}

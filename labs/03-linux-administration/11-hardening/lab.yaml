@@ -15,7 +15,7 @@ desktop:
   apps: [terminal, logview, editor, files, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Ticket 2352: the auditor is not amused", body: "From Priya: the insurance company checks files01 on Friday. They use a tool called lynis, and want a score of at least 85. Today we would get 40.", icon: report}
+  notify: {title: "Ticket 2352: the auditor is not amused", body: "From Paige: the insurance company checks files01 on Friday. They use a tool called lynis, and want a score of at least 85. Today we would get 40.", icon: report}
   auditlog: true
   files:
     - {path: /home/learner/aquarium.txt, content: "To everybody: the new thermometer of the fish tank in the lobby needs the guest wifi.\nPlease do NOT plug it into the office network. Again.\n                                             (facility team)\n", age: 6}
@@ -45,9 +45,9 @@ desktop:
     - {ago: 9m, id: sshd, unit: ssh, pid: 51004, msg: "Failed password for root from 203.0.113.77 port 40130 ssh2"}
     - {ago: 8m, id: sshd, unit: ssh, pid: 51004, msg: "Failed password for invalid user admin from 203.0.113.77 port 40130 ssh2"}
     - {ago: 8m, id: sshd, unit: ssh, pid: 51007, msg: "Failed password for invalid user oracle from 203.0.113.77 port 40138 ssh2"}
-    - {ago: 6m, id: sshd, unit: ssh, pid: 51011, msg: "Failed password for priya from 10.20.4.31 port 60211 ssh2"}
-    - {ago: 6m, id: sshd, unit: ssh, pid: 51011, msg: "Failed password for priya from 10.20.4.31 port 60211 ssh2"}
-    - {ago: 5m, id: sshd, unit: ssh, pid: 51011, msg: "Failed password for priya from 10.20.4.31 port 60211 ssh2"}
+    - {ago: 6m, id: sshd, unit: ssh, pid: 51011, msg: "Failed password for paige from 10.20.4.31 port 60211 ssh2"}
+    - {ago: 6m, id: sshd, unit: ssh, pid: 51011, msg: "Failed password for paige from 10.20.4.31 port 60211 ssh2"}
+    - {ago: 5m, id: sshd, unit: ssh, pid: 51011, msg: "Failed password for paige from 10.20.4.31 port 60211 ssh2"}
 checks:
   - {id: score, title: "Run the tool of the auditor. How many points does the server have now?", type: answer_submitted, prompt: Hardening index, accept: ["40"], verify: "sudo lynis audit system | awk '/Hardening index/{print $4}'"}
   - {id: clear, title: "Which open port belongs to an old login service that sends passwords in clear text?", type: answer_submitted, prompt: Port, accept: ["23"], verify: "sudo ss -tlnp | awk '/telnetd/{print $4}' | cut -d: -f2"}
@@ -63,7 +63,7 @@ checks:
   - {id: audit, title: "Record every change of `/etc/shadow`, with the key `accounts`. Load the rule", detail: "`/etc/audit/rules.d/harbour.rules`", type: simulated_state, condition: "has(/etc/audit/rules.d/harbour.rules, /^\\s*-w \\/etc\\/shadow -p \\w*w\\w* -k accounts\\s*$/m) && audit(/etc/shadow)"}
   - {id: caught, title: "Try it: create a user called `probe`. Then search for the event in the audit log", type: simulated_state, condition: "account(probe) && ausearch == accounts"}
   - {id: f2b, title: "Block addresses after 3 wrong passwords: switch on the `sshd` jail of fail2ban", detail: "`/etc/fail2ban/jail.local`", type: simulated_state, condition: "has(/etc/fail2ban/jail.local, /\\[sshd\\][^\\[]*enabled\\s*=\\s*true/) && has(/etc/fail2ban/jail.local, /maxretry\\s*=\\s*3\\b/) && active(fail2ban) && enabled(fail2ban)"}
-  - {id: unban, title: "Two addresses are blocked at once. One of them is Priya, who only mistyped. Let her in again", type: simulated_state, condition: "unbanip == 10.20.4.31"}
+  - {id: unban, title: "Two addresses are blocked at once. One of them is Paige, who only mistyped. Let her in again", type: simulated_state, condition: "unbanip == 10.20.4.31"}
   - {id: final, title: "Run the audit again, and reach at least 85 points", type: simulated_state, condition: "lynis >= 85"}
 flags: []
 quiz:

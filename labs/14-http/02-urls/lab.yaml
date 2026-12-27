@@ -15,19 +15,19 @@ desktop:
   apps: [lens, tide, terminal, files, guide]
   open: [lens]
   banner: false
-  notify: {title: "From Priya: strange links", body: "Customers send us links that they got by e-mail. I collected them in links.txt in your home folder. Which ones are really ours? Please do not click, take them apart.", icon: report}
+  notify: {title: "From Paige: strange links", body: "Customers send us links that they got by e-mail. I collected them in links.txt in your home folder. Which ones are really ours? Please do not click, take them apart.", icon: report}
   web:
     sites: [shop, echo]
     lens: "https://shop.harbourline.lab/products/3?colour=blue&size=large#reviews"
   files:
-    - {path: /home/learner/links.txt, content: "Links from customers, collected by Priya\n----------------------------------------\n1  https://shop.harbourline.lab/search?q=crane+%26+gate+7&page=2\n2  https://shop.harbourline.lab@quay-offers.example/login\n3  https://shop.harbourline.lab.parcel-check.example/pay\n4  http://169083924/products\n5  https://h\u0430rbourline.lab/account\n6  https://shop.harbourline.lab/files/notes%2520for%2520Mira.txt\n7  https://shop.harbourline.lab/caf%C3%A9\n", age: 0}
+    - {path: /home/learner/links.txt, content: "Links from customers, collected by Paige\n----------------------------------------\n1  https://shop.harbourline.lab/search?q=crane+%26+gate+7&page=2\n2  https://shop.harbourline.lab@quay-offers.example/login\n3  https://shop.harbourline.lab.parcel-check.example/pay\n4  http://169083924/products\n5  https://h\u0430rbourline.lab/account\n6  https://shop.harbourline.lab/files/notes%2520for%2520Mary.txt\n7  https://shop.harbourline.lab/caf%C3%A9\n", age: 0}
 checks:
   - {id: frag, title: "The URL Lens shows an address in colours. Which part never leaves the browser?", detail: "Without the sign in front of it", type: answer_submitted, prompt: "The text of this part", accept: [reviews, "#reviews", fragment, "the fragment"]}
   - {id: port, title: "Type `http://echo.harbourline.lab/ip` into the lens. Which port does the browser use, although nobody wrote one?", type: answer_submitted, prompt: Port, accept: ["80"], verify: "curl -s -o /dev/null -w '%{remote_port}' http://echo.harbourline.lab/ip"}
   - {id: query, title: "Read `links.txt`. What did the customer search for in link 1?", detail: "The value of `q`, decoded", type: answer_submitted, prompt: Text, accept: ["crane & gate 7", "\"crane & gate 7\""]}
   - {id: enc, title: "Encode the text `50% off & more` so that it can be one value in a URL", detail: "URL Lens, tab `Encode`, `Percent (one value)`", type: simulated_state, condition: "lens.encoded == 50%25%20off%20%26%20more"}
   - {id: utf, title: "Link 7 ends with `caf%C3%A9`. Which letter do the two bytes C3 A9 stand for?", type: answer_submitted, prompt: Letter, accept: ["\u00e9", "caf\u00e9", "e acute", "e with an accent"]}
-  - {id: twice, title: "Link 6 does not work, because somebody encoded it twice. What is the real name of the file?", type: answer_submitted, prompt: "File name", accept: ["notes for Mira.txt"]}
+  - {id: twice, title: "Link 6 does not work, because somebody encoded it twice. What is the real name of the file?", type: answer_submitted, prompt: "File name", accept: ["notes for Mary.txt"]}
   - {id: rel, title: "The page `https://shop.harbourline.lab/products/rope/20m.html` contains the link `../mug.html`. Where does it lead?", type: answer_submitted, prompt: "Whole address", accept: ["https://shop.harbourline.lab/products/mug.html"]}
   - {id: at, title: "Link 2 looks like our shop. To which server does it really lead?", type: answer_submitted, prompt: "Host name", accept: [quay-offers.example, "https://quay-offers.example"]}
   - {id: owner, title: "Who owns the server in link 3?", detail: "Read the name from the right", type: answer_submitted, prompt: Domain, accept: [parcel-check.example]}

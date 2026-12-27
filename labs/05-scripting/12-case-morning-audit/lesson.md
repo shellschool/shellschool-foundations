@@ -8,14 +8,14 @@
 - How to compare today with yesterday, and run the whole thing every morning
 
 ## The call
-Priya Raman runs IT at Harbourline. Last month WS-12 was broken into, and you found it because Mira called. Every way back in was something a script could have seen: a new administrator, a Run key, a scheduled task, Defender told to look away. Priya wants one script, `C:\Scripts\Invoke-MorningAudit.ps1`, that looks at all of that every morning and tells her what needs attention before she has finished her coffee.
+Paige Riley runs IT at Harbourline. Last month WS-12 was broken into, and you found it because Mary called. Every way back in was something a script could have seen: a new administrator, a Run key, a scheduled task, Defender told to look away. Paige wants one script, `C:\Scripts\Invoke-MorningAudit.ps1`, that looks at all of that every morning and tells her what needs attention before she has finished her coffee.
 
 The file is already there, with her list of checks at the top in a comment. Open it with `notepad C:\Scripts\Invoke-MorningAudit.ps1`, or type the parts into the console with `Add-Content`.
 
 ## What the script checks
 | Check | Command | A finding is |
 |---|---|---|
-| Administrators | `Get-LocalGroupMember Administrators` | Anyone but Administrator and mira |
+| Administrators | `Get-LocalGroupMember Administrators` | Anyone but Administrator and mary |
 | Services | `Get-Service` | StartType Automatic, but not Running |
 | Run keys | `Get-Item HKLM:\...\Run`, `HKCU:\...\Run` | A program outside Program Files and Windows |
 | Scheduled tasks | `Get-ScheduledTask` | A task outside `\Microsoft\` with such a program |
@@ -44,7 +44,7 @@ Run a script by its path: `C:\Scripts\Invoke-MorningAudit.ps1`, or `.\Invoke-Mor
 
 ## Check 1: administrators
 ```
-$expected = 'WS-12\Administrator', 'WS-12\mira'
+$expected = 'WS-12\Administrator', 'WS-12\mary'
 foreach ($m in Get-LocalGroupMember Administrators) {
     if ($m.Name -notin $expected) { Add-Finding 'Admins' $m.Name 'Not on the list of expected administrators' }
 }
@@ -96,7 +96,7 @@ catch {
     if ($_.Exception.Message -notmatch 'No events were found') { Add-Finding 'Sign-ins' 'Security log' $_.Exception.Message }
 }
 ```
-Only administrators may read the Security log. Run as Mira, `Get-WinEvent` fails, and that failure is a finding of its own: the check **did not run**. Without `try`, Priya would see red text in a log nobody reads. With `catch` and nothing in it, she would see a false all clear.
+Only administrators may read the Security log. Run as Mary, `Get-WinEvent` fails, and that failure is a finding of its own: the check **did not run**. Without `try`, Paige would see red text in a log nobody reads. With `catch` and nothing in it, she would see a false all clear.
 
 `Get-WinEvent` also reports an error when nothing matches, "No events were found", and with `-ErrorAction Stop` it lands in `catch`. For this check that is good news, not a finding.
 
@@ -169,7 +169,7 @@ The script points; you still look. Open the Report window and answer from the fi
 2. Check 1: tmp_support
 3. Check 2: HLBackup, Harbourline Backup Agent
 4. Check 3: PrintHelper from Temp, Printer Status Check from C:\Users\Public
-5. Check 4 in `try` and `catch`; as Mira: "Could not read the Security log"
+5. Check 4 in `try` and `catch`; as Mary: "Could not read the Security log"
 6. In PowerShell (Admin): 18 failed sign-ins
 7. Check 5: signatures 9 days old
 8. `Export-Csv`, `exit 1`; `$LASTEXITCODE` is 1

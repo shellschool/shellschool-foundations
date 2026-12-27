@@ -23,7 +23,7 @@ export default function shop(o = {}) {
   if (o.broken) files['/img/ship.svg'] = { body: PIC.ship + `<!-- ${heavy(56000)} -->\n`, cache: 'public, max-age=86400', age: 90 };
   return {
     name: 'shop', stranger: o.stranger, hosts: ['shop.harbourline.lab', ...(o.names ?? [])], ip: '10.20.4.20', tls: { cn: 'shop.harbourline.lab', san: ['shop.harbourline.lab', 'www.harbourline.lab'], o: 'Harbourline Logistics', c: 'GB', ...(o.cert ?? {}) }, h3: o.h3, alpn: o.alpn, log: o.log, headers: o.headers, rtt: 16, files, cookie: 'quay_sid', maxBody: o.maxBody,
-    db: { products: structuredClone(PRODUCTS), orders: o.orders ? oldOrders(o.orders) : [], messages: [], users: { mira: { pass: 'Lantern-Quay-7', name: 'Mira Okafor', role: 'customer' }, priya: { pass: 'North-Depot-52', name: 'Priya Raman', role: 'staff' } }, today: { date: '2026-11-18', high_tide: '14:52', ships: 6 } },
+    db: { products: structuredClone(PRODUCTS), orders: o.orders ? oldOrders(o.orders) : [], messages: [], users: { mary: { pass: 'Lantern-Quay-7', name: 'Mary Oakley', role: 'customer' }, paige: { pass: 'North-Depot-52', name: 'Paige Riley', role: 'staff' } }, today: { date: '2026-11-18', high_tide: '14:52', ships: 6 } },
     ready: o.robotLog && ((net, site, m) => m.vfs.put(o.robotLog, { data: robotLog(), owner: 'www-data', group: 'adm', mode: 0o640, mtime: Date.UTC(2026, 10, 18) })),
     before(q, r) { if (o.https === 'redirect' && !q.ctx.tls) r.redirect(`https://shop.harbourline.lab${q.target}`, 301); },
     routes: [

@@ -7,7 +7,7 @@ The IP address leads to the computer, the port leads to the program on it. On we
 ! curl http://web01/
 ! curl http://web01:8080/
 ~ cmd /^curl .*web01 8080/: The port belongs directly to the name, with a colon: `http://web01:8080/`
-~ if typed(/^curl .*web01:8080/) && !typed(/^curl .*web01\/?( |$)/): That is the page of Prism. Now get the old one, too, without a port.
+~ if typed(/^curl .*web01:8080/) && !typed(/^curl .*web01\/?( |$)/): That is the page of Paige. Now get the old one, too, without a port.
 ## hidden > One address, many programs
 You wrote no port, but the packet had one. No TCP segment can exist without it. The program adds the usual number for the kind of address that you typed.
 ? `curl` has an option that makes it talk about what it does.

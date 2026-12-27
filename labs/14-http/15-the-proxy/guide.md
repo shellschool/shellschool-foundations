@@ -25,7 +25,7 @@ Close the gate. The next request stops in front of the server and waits for you.
 ## field > What the browser may not decide
 Now the booking. The form shows only your name, but the request contains more. There are three hidden fields. Two of them are your choice. One is something that the server should know by itself.
 ? Press `Book it` in Tidebrowser, and look at the last line in Sluice.
-? It says `to=bergen&kg=400&price=480&name=Mira`.
+? It says `to=bergen&kg=400&price=480&name=Mary`.
 ? The field **price** comes from the browser, so the visitor can write any price.
 ~ ans kg: You may choose the weight, and the server checks it. Which value is not your decision?
 ~ ans to: You may choose the port. Which value is not your decision?
@@ -60,7 +60,7 @@ Your booking has a number, and the next one has the next number. So it is easy t
 ? Send `GET /booking/498` in the Repeater, with the same `Host` and an empty line at the end. Or use curl.
 ? `curl https://quote.harbourline.lab/booking/498`
 ? The booking belongs to **Voss**. You should not be able to see it.
-~ ans Mira: That is your own. Ask for number 498.
+~ ans Mary: That is your own. Ask for number 498.
 ~ ans Lindgren: That is number 499. Ask for 498.
 ## curl > A place in the middle
 Sluice is not only for browsers. Any program that can use a proxy can go through it. So you can see what an app or a script really sends. The proxy speaks http with you, even if the target is https.
@@ -83,9 +83,9 @@ The program can calculate the price itself, but somebody has switched this off. 
 ## proof > Using the Repeater
 The request is still in the Repeater. Send the cheat again, exactly like before. Now the server compares the price with its own, and says no.
 ? Set the weight back to `400`, and the price to `1`.
-? Press `Send`. Or: `curl -i -d 'to=bergen&kg=400&price=1&name=Mira' https://quote.harbourline.lab/book`
+? Press `Send`. Or: `curl -i -d 'to=bergen&kg=400&price=1&name=Mary' https://quote.harbourline.lab/book`
 ? The answer must be 422: this price is not ours.
-! curl -i -d 'to=bergen&kg=400&price=1&name=Mira' https://quote.harbourline.lab/book
+! curl -i -d 'to=bergen&kg=400&price=1&name=Mary' https://quote.harbourline.lab/book
 ~ if sinceLike(fix, /\/book 200/): This one was accepted. Did you send the right price? Write `price=1`.
 ~ prog curl
 ## off > Reading https
