@@ -3,7 +3,11 @@
 ## Done
 - core: src/core/regex.js (POSIX + Perl patterns, DFA, limits), sed.js, awk.js, jq.js (loaded at first use), tz.js (time zones, date -d), commands-text.js rewritten (grep, sort, uniq, cut, tr, paste, comm, column, head, tail, cat, wc, nl, fold), commands-data.js (join, split, shuf, iconv, od, expand, numfmt, dos2unix, zgrep). All compared with the real tools
 - kit src/kits/text: csvkit programs, Regex Tester, JSON Explorer, Timeline Viewer, data.js with the files of the labs
-- labs: 01-unknown-data
+- labs: all 16, each with lesson, guide, 3 rabbit holes, quiz, by-hand steps
+- tests/mods/27-text.test.mjs: 795 known answers of the real tools, limits, changed lines (27-text.cases.json)
+
+## Next
+- play every lab at four sizes, all rabbit holes, look at the screenshots
 
 ## Plan: 16 labs
 01 unknown-data, 02 regex-first, 03 regex-groups, 04 grep, 05 count, 06 sed, 07 awk-fields, 08 awk-programs, 09 jq-first, 10 jq-shape, 11 csv, 12 time, 13 timeline, 14 big-files, 15 masking, 16 case
