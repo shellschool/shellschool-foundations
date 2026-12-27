@@ -1,0 +1,83 @@
+schema_version: 1
+id: 02-zones-and-rules
+title: Zones and rules
+summary: The installer has left one rule on the new firewall, and it allows everything to everybody. Divide the company into zones, write down who may talk to whom, and let the default forbid the rest.
+track: core
+difficulty: beginner
+estimated_minutes: 55
+tags: [zones, dmz, default deny, rule order, shadowed rules, clean-up rule, segmentation]
+objectives: [Divide a network into zones, Explain what a DMZ is good for, Write rules that allow only what is needed, Find shadowed rules, Read in the log what the default has forbidden]
+standards: {nist: [SP 800-41, SP 800-207], cis: [Control 4, Control 12, Control 13], mitre_attack: [M1030, M1037, T1021]}
+lesson: lesson.md
+desktop:
+  machine: net
+  kits: [fw]
+  apps: [seawall, terminal, netlab, web01, out1, guide]
+  open: [netlab, seawall]
+  term: terminal
+  banner: false
+  notify: {title: "The new firewall", body: "Lily: the installer has set up our new firewall, a Seawall. He said that everything works. Martin says that this is exactly the problem. The plan is in ~/plan.txt.", icon: seawall}
+  files:
+    - {path: /home/learner/plan.txt, content: "Who may talk to whom\n====================\ninside   office, 10.20.4.0/24          pc1 .21 (you, admin), pc2 .22 (Paige)\noutside  the internet\ndmz      servers for customers         web01 203.0.113.20, mail01 203.0.113.25\nservers  the databases, 10.20.9.0/24   db01 10.20.9.30\n\nname        from     to              what\n----------  -------  --------------  ----------------------------------------\noffice-out  inside   outside, dmz    web pages: tcp/80, tcp/443\nweb-in      outside  dmz, web01      tcp/80, tcp/443\nmail-in     outside  dmz, mail01     tcp/25\nweb-to-db   dmz      servers, db01   tcp/5432, only from web01\nadmin       inside   dmz, servers    tcp/22, only from pc1\n\nEverything else is forbidden.\n"}
+  net:
+    me: pc1
+    title: The company and its zones
+    about: Four networks meet at the firewall fw1. Open it with a double click, or use the window Seawall.
+    lock: true
+    ports: true
+    protocols: true
+    notes:
+      - {at: [20, 20], w: 210, h: 200, text: inside, tone: 0}
+      - {at: [20, 250], w: 210, h: 130, text: servers, tone: 2}
+      - {at: [420, 20], w: 300, h: 190, text: outside, tone: 3}
+      - {at: [420, 235], w: 300, h: 190, text: dmz, tone: 1}
+    devices:
+      pc1: {type: pc, at: [70, 70], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer. You are the admin, services: {ssh: true}, hosts: {web01: 203.0.113.20, mail01: 203.0.113.25, db01: 10.20.9.30, www.example: 198.51.100.10}}
+      pc2: {type: pc, at: [70, 170], ip: 10.20.4.22/24, gw: 10.20.4.1, info: The computer of Paige, hosts: {web01: 203.0.113.20, db01: 10.20.9.30}}
+      sw1: {type: switch, at: [185, 120]}
+      db01: {type: server, at: [90, 320], ip: 10.20.9.30/24, gw: 10.20.9.1, info: The database with all customers, services: {5432: {name: postgres}, ssh: true}}
+      fw1:
+        type: firewall
+        at: [330, 210]
+        info: The new firewall. Its window is called Seawall
+        ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}, eth2: {ip: 203.0.113.17/28}, eth3: {ip: 10.20.9.1/24}}
+        gw: 203.0.113.1
+        nat: eth1
+        seawall:
+          simple: true
+          nat: [10.20.4.0/24, 10.20.9.0/24]
+          zones: {inside: {ifs: [eth0]}, outside: {ifs: [eth1]}, dmz: {ifs: [eth2]}}
+          addresses: {pc1: 10.20.4.21, web01: 203.0.113.20, db01: 10.20.9.30, partner-net: 203.0.113.132/30, bad-laptop: 203.0.113.134}
+          services: {web: [tcp/80, tcp/443], ssh: tcp/22, postgres: tcp/5432}
+          rules:
+            - {name: temporary, action: allow, note: "Installer, 3 November: everything works now. To be removed"}
+            - {name: partner, from: [outside], src: [partner-net], to: [dmz], action: allow, note: "The partner looks after web01"}
+            - {name: block-bad, from: [outside], src: [bad-laptop], action: deny, note: "Infected laptop at the partner, forbidden since Monday"}
+      isp: {type: internet, at: [500, 110], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}, eth1: {ip: 203.0.113.129/30}, eth2: {ip: 203.0.113.133/30}}, routes: ["203.0.113.16/28 via 203.0.113.2"], hosts: {198.51.100.10: {name: www.example, ms: 24, services: {http: {body: "Hello from outside\n"}, https: {body: "Hello from outside\n"}}}}}
+      out1: {type: laptop, at: [660, 60], ip: 203.0.113.130/30, gw: 203.0.113.129, info: A customer somewhere on the internet, hosts: {web01: 203.0.113.20, mail01: 203.0.113.25}}
+      out2: {type: laptop, at: [660, 160], ip: 203.0.113.134/30, gw: 203.0.113.133, info: The infected laptop at the partner}
+      sw3: {type: switch, at: [470, 330]}
+      web01: {type: server, at: [640, 285], ip: 203.0.113.20/28, gw: 203.0.113.17, info: The web server for customers, services: {http: {body: "Harbourline timetable\n"}, https: {body: "Harbourline timetable\n"}, ssh: true}, hosts: {db01: 10.20.9.30, pc1: 10.20.4.21}, visits: {to: 10.20.4.21, port: 445, every: 25, burst: 1}}
+      mail01: {type: server, at: [640, 380], ip: 203.0.113.25/28, gw: 203.0.113.17, info: The mail server, services: {smtp: {banner: "220 mail01.harbourline.lab ESMTP\r\n"}, ssh: true}}
+    cables: ["pc1 sw1", "pc2 sw1", "sw1 fw1:eth0", "fw1:eth1 isp:eth0", "isp:eth1 out1", "isp:eth2 out2", "fw1:eth2 sw3", "web01 sw3", "mail01 sw3", "fw1:eth3 db01"]
+checks:
+  - {id: zone, title: "Open the window Seawall and look at `Network`. In which **zone** is the card `eth2`, where the web server and the mail server are?", type: answer_submitted, prompt: Name of the zone, accept: [dmz]}
+  - {id: servers, title: "The card `eth3` leads to the database, and has no zone yet. Make a zone `servers`, put `eth3` into it, and **commit**", type: simulated_state, condition: "seazone(eth3, servers) && committed(1)"}
+  - {id: office, title: "Write the first rule of the plan: `office-out`, from `inside` to `outside` and `dmz`, only `tcp/80` and `tcp/443`. Commit", detail: "`Policies`, `Security`, `Add`. The service object `web` contains both ports", type: simulated_state, condition: "searule(office-out, action=allow) && searule(office-out, from=inside)"}
+  - {id: shadow, title: "Press `Commit` once more and read the **warnings**. Which rule stands above yours and catches everything first?", type: answer_submitted, prompt: Name of the rule, accept: [temporary]}
+  - {id: remove, title: "Delete this rule, and commit. Now only what is written down is allowed", type: simulated_state, condition: "nosearule(temporary) && noreach(out1, pc1, 22) && noreach(out1, db01, 5432) && reach(pc2, 198.51.100.10, 443) && reach(pc2, web01, 80) && noreach(pc2, web01, 22)"}
+  - {id: webin, title: "The customers cannot see the web page any more. Add `web-in`: from `outside` to `web01` in the `dmz`, ports 80 and 443. Then test it on `out1` with `curl http://web01/`", type: simulated_state, condition: "reach(out1, web01, 80) && reach(out1, web01, 443) && noreach(out1, web01, 22) && noreach(out1, mail01, 22)"}
+  - {id: mail, title: "Mail must come in. Make an address object `mail01` (`203.0.113.25`), and use it in the rule `mail-in`: from `outside`, `tcp/25`", type: simulated_state, condition: "reach(out1, mail01, 25) && noreach(out1, web01, 25) && noreach(out1, mail01, 22) && searule(mail-in, dst=mail01)"}
+  - {id: db, title: "The web server needs the database. Add `web-to-db`: **only** `web01`, only to `db01`, only `tcp/5432`", type: simulated_state, condition: "reach(web01, db01, 5432) && noreach(mail01, db01, 5432) && noreach(web01, db01, 22) && noreach(out1, db01, 5432) && noreach(pc2, db01, 5432)"}
+  - {id: admin, title: "You look after the servers. Add `admin`: SSH from `pc1` to the zones `dmz` and `servers`. Paige must not get in", type: simulated_state, condition: "reach(pc1, web01, 22) && reach(pc1, db01, 22) && noreach(pc2, web01, 22) && noreach(pc2, db01, 22) && noreach(out1, web01, 22)"}
+  - {id: order, title: "`out2` is infected and should be blocked by the rule `block-bad`. But it still reaches every port of `web01`! Repair the **order**, and commit", type: simulated_state, condition: "noreach(out2, web01, 22) && noreach(out2, web01, 80) && noreach(out2, mail01, 25) && seatest(src=203.0.113.133 dst=203.0.113.20 port=22 app=ssh, allow) && reach(out1, web01, 80)"}
+  - {id: reject, title: "Paige waits a long time when she clicks something that is forbidden. Add a rule `no-inside` for the source zone `inside` with the action **Reject**, as the last one", type: simulated_state, condition: "says(pc2, db01, 5432, refused) && says(out1, db01, 5432, timeout) && reach(pc1, web01, 22) && reach(pc2, web01, 80)"}
+  - {id: cleanup, title: "What the default forbids is not written into the log. Add a last rule `deny-all`, which denies everything and **logs** it", type: simulated_state, condition: "searule(deny-all, action=deny log=1) && sealogLike(/deny deny-all/) && reach(out1, web01, 80) && reach(web01, db01, 5432)"}
+  - {id: intruder, title: "Now look into the `Monitor`. One of your own servers in the DMZ knocks at a computer of the office, again and again. Which **port** does it want?", type: answer_submitted, prompt: Port number, accept: ["445", "tcp/445", "445/tcp", smb]}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is a DMZ good for?", options: ["Public servers stand there, away from the inside", "It is the part of the network where no rules are needed", "It makes the internet line faster", "Only the firewall itself stands there"], correct: 0, explanation: "Strangers must reach the web server, so it may be broken into one day. In a zone of its own, the attacker stands in front of the next wall, not in the middle of the office."}
+  - {id: q2, prompt: "Default deny means:", options: ["The firewall denies everything on the first day", "What no rule allows is forbidden", "Every user must ask twice", "The last rule allows the rest"], correct: 1, explanation: "You write down what is needed. Everything that you did not think of is closed."}
+  - {id: q3, prompt: "Rule 2 allows a whole network. Rule 3 forbids one address in it. What happens to this address?", options: ["It is forbidden, because deny is stronger", "The firewall asks the administrator", "It is allowed, because rule 2 fits first", "Both rules are ignored"], correct: 2, explanation: "Rule 3 is shadowed. It never gets a packet. Exceptions must stand above the general rule."}
+  - {id: q4, prompt: "Which connection should you **not** allow?", options: ["From the web server to its database", "From the DMZ to all computers in the office", "From the admin's computer to the servers", "From outside to port 443 of the web server"], correct: 1, explanation: "The DMZ is the place where a break-in is most likely. Nothing should lead from there to the inside, except single, well-founded connections."}
+  - {id: q5, prompt: "Why does the last rule deny everything, although the default does the same?", options: ["Two denials are safer than one", "Without it, the firewall would allow the rest", "It makes the table look complete", "So that forbidden attempts are logged"], correct: 3, explanation: "It is called the clean-up rule. The defaults of most firewalls work silently, and what you do not see, you cannot investigate."}

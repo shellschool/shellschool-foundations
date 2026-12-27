@@ -1,0 +1,95 @@
+schema_version: 1
+id: 09-next-generation
+title: A next-generation firewall
+summary: Port 443 is open, so everything goes through port 443. Teach the firewall to look at applications and people instead of numbers, open the encrypted traffic where it is needed, and leave it closed where it is private.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [next-generation firewall, application control, users, TLS inspection, URL filtering, threat log]
+objectives: [Read the dashboard and the traffic log, Allow applications instead of ports, Write rules for people and groups, Decrypt TLS with exceptions for private pages, Use security profiles and read the threat log]
+standards: {nist: [SP 800-41, SP 800-207, SP 800-52], cis: [Control 9, Control 10, Control 13], mitre_attack: [M1020, M1021, M1031, M1037, T1048, T1071, T1571]}
+lesson: lesson.md
+desktop:
+  machine: net
+  kits: [fw]
+  apps: [seawall, terminal, netlab, guide]
+  open: [seawall]
+  term: terminal
+  banner: false
+  notify: {title: "More than ports", body: "Lily: a list of our customers has turned up on the internet. The firewall allows only web pages, says the installer. Mary wants to know how the list got out. The wishes are in ~/wishes.txt.", icon: seawall}
+  files:
+    - {path: /home/learner/wishes.txt, content: "Wishes for the firewall, collected by Lily\n==========================================\nEverybody   web pages, encrypted or not\nDispatch    ShipSync, the booking system in the cloud\nLily        fetches pictures of the agency from Tidebox. She never sends anything there\nAdmins      SSH to the servers in the dmz, from every desk\n\nMary Oakley, director:\n  We may look for malware in web traffic. The works council has agreed.\n  But nobody reads what our people do at their bank or with their doctor.\n"}
+  net:
+    me: pc1
+    title: Harbourline and the internet
+    about: The desks of the colleagues are at the switch sw1. Their sessions are in the log of the firewall.
+    lock: true
+    past: 90
+    notes:
+      - {at: [20, 20], w: 210, h: 200, text: inside, tone: 0}
+      - {at: [420, 20], w: 300, h: 130, text: outside, tone: 3}
+      - {at: [420, 220], w: 300, h: 130, text: dmz, tone: 1}
+    devices:
+      pc1: {type: pc, at: [70, 120], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {web01: 203.0.113.20, news.example: 198.51.100.10, home.example: 198.51.100.77}}
+      sw1: {type: switch, at: [185, 120]}
+      fw1:
+        type: firewall
+        at: [330, 180]
+        info: The firewall. Its window is called Seawall
+        ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}, eth2: {ip: 203.0.113.17/28}}
+        gw: 203.0.113.1
+        nat: eth1
+        seawall:
+          nat: [10.20.4.0/24]
+          logDefault: true
+          zones: {inside: {ifs: [eth0]}, outside: {ifs: [eth1]}, dmz: {ifs: [eth2]}}
+          addresses: {web01: 203.0.113.20, desk-martin: 10.20.4.28}
+          services: {web: [tcp/80, tcp/443, tcp/8443]}
+          users: {10.20.4.21: ops, 10.20.4.22: paige, 10.20.4.23: lily, 10.20.4.24: tyler, 10.20.4.25: owen, 10.20.4.26: jason, 10.20.4.27: mary, 10.20.4.28: martin}
+          groups: {admins: [ops, martin], dispatch: [paige, jason], office: [paige, lily, tyler, owen, jason, mary]}
+          hosts: {news.example: {cat: news}, shipsync.example: {cat: business, app: shipsync}, tidebox.example: {cat: file-storage, app: tidebox}, bank.example: {cat: finance}, clinic.example: {cat: health}, streamfin.example: {cat: media, app: streamfin}, free-fonts.example: {cat: newly-registered}}
+          profiles: {standard: {antivirus: false, block: [], files: []}}
+          rules:
+            - {name: office-dns, from: [inside], to: [outside], app: [dns], service: [application-default], action: allow, log: false}
+            - {name: office-web, from: [inside], to: [outside], service: [web], action: allow, note: "Web pages only, that is why only these ports are open"}
+            - {name: admin-ssh, from: [inside], src: [desk-martin], to: [dmz], app: [ssh], service: [application-default], action: allow, note: "Martin, from his desk"}
+      isp: {type: internet, at: [560, 90], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, routes: ["203.0.113.16/28 via 203.0.113.2"], hosts: {198.51.100.10: {name: news.example, ms: 24, services: {http: {body: "The news of the day\n"}, https: {body: "The news of the day\n"}}}, 198.51.100.77: {name: home.example, ms: 31, services: {443: {banner: "SSH-2.0-OpenSSH_9.6p1\r\n"}}}}}
+      web01: {type: server, at: [600, 285], ip: 203.0.113.20/28, gw: 203.0.113.17, info: The web server, services: {http: {body: "Harbourline timetable\n"}, ssh: true}}
+    cables: ["pc1 sw1", "sw1 fw1:eth0", "fw1:eth1 isp:eth0", "fw1:eth2 web01"]
+    people:
+      - {from: 10.20.4.22, dst: 198.51.100.40, host: shipsync.example, port: 8443, app: shipsync, cat: business, every: 14, bytes: 180000}
+      - {from: 10.20.4.22, dst: 198.51.100.10, host: news.example, port: 80, tls: false, app: web-browsing, cat: news, every: 45, bytes: 300000}
+      - {from: 10.20.4.23, dst: 198.51.100.30, host: tidebox.example, app: tidebox-download, cat: file-storage, file: agency-pictures.zip, every: 18, bytes: 2400000}
+      - {from: 10.20.4.23, dst: 198.51.100.10, host: news.example, app: web-browsing, cat: news, every: 30, bytes: 420000}
+      - {from: 10.20.4.24, dst: 198.51.100.50, host: streamfin.example, app: streamfin, cat: media, every: 35, bytes: 19000000}
+      - {from: 10.20.4.24, dst: 198.51.100.60, host: free-fonts.example, app: web-browsing, cat: newly-registered, file: summer-font.exe, threat: Paperclip.A, every: 16, bytes: 730000}
+      - {from: 10.20.4.25, dst: 198.51.100.30, host: tidebox.example, app: tidebox-upload, cat: file-storage, file: customers-2026.csv, every: 26, bytes: 58000000}
+      - {from: 10.20.4.25, dst: 198.51.100.10, host: news.example, app: web-browsing, cat: news, every: 40, bytes: 350000}
+      - {from: 10.20.4.26, dst: 198.51.100.77, host: home.example, tls: false, app: ssh, every: 28, bytes: 6100000}
+      - {from: 10.20.4.26, dst: 198.51.100.40, host: shipsync.example, port: 8443, app: shipsync, cat: business, every: 33, bytes: 150000}
+      - {from: 10.20.4.27, dst: 198.51.100.70, host: bank.example, app: web-browsing, cat: finance, every: 38, bytes: 90000}
+      - {from: 10.20.4.27, dst: 198.51.100.80, host: clinic.example, app: web-browsing, cat: health, every: 44, bytes: 120000}
+      - {from: 10.20.4.28, dst: 203.0.113.20, port: 22, tls: false, app: ssh, every: 50, bytes: 42000}
+      - {from: 10.20.4.66, dst: 198.51.100.200, tls: false, app: unknown-tcp, every: 20, bytes: 900}
+checks:
+  - {id: most, title: "Open the `Dashboard`. Which **application** moves the most data?", type: answer_submitted, prompt: Name of the application, accept: [tidebox]}
+  - {id: who, title: "Click this application. The log opens with a filter. **Who** sends tens of megabytes there, again and again?", type: answer_submitted, prompt: Name of the user, accept: [owen]}
+  - {id: port, title: "\"Port 443 is only for web pages.\" Really? Filter the traffic log with `( port.dst eq 443 ) and ( app eq ssh )`. Who is this?", type: answer_submitted, prompt: Name of the user, accept: [jason]}
+  - {id: machine, title: "Now `( app eq unknown-tcp )`. Something without a user talks to the internet every few seconds. From which **address**?", type: answer_submitted, prompt: IP address, accept: ["10.20.4.66"]}
+  - {id: apps, title: "Change the rule `office-web`: applications `web-browsing` and `ssl`, service `application-default`. Commit", type: simulated_state, condition: "seatest(src=10.20.4.22 dst=198.51.100.10 port=443 tls=1 app=web-browsing cat=news, allow) && seatest(src=10.20.4.22 dst=198.51.100.10 port=80 app=web-browsing cat=news, allow) && seatest(src=10.20.4.26 dst=198.51.100.77 port=443 app=ssh, deny) && seatest(src=10.20.4.66 dst=198.51.100.200 port=443 app=unknown-tcp, deny) && seatest(src=10.20.4.25 dst=198.51.100.30 port=443 tls=1 app=tidebox-upload cat=file-storage, deny)"}
+  - {id: missing, title: "The telephone rings: Paige cannot work. Filter for the user `paige` and everything that is not allowed. Which application does she need?", type: answer_submitted, prompt: Name of the application, accept: [shipsync]}
+  - {id: booking, title: "Add the rule `booking`: from `inside` to `outside`, only for the **group** `dispatch`, application `shipsync`, service `application-default`", type: simulated_state, condition: "seatest(src=10.20.4.22 dst=198.51.100.40 port=8443 tls=1 app=shipsync cat=business, allow) && seatest(src=10.20.4.26 dst=198.51.100.40 port=8443 tls=1 app=shipsync cat=business, allow) && seatest(src=10.20.4.24 dst=198.51.100.40 port=8443 tls=1 app=shipsync cat=business, deny)"}
+  - {id: agency, title: "Lily fetches pictures from Tidebox, but sends nothing. Add the rule `agency`: user `lily`, application `tidebox-download`", type: simulated_state, condition: "searule(agency, user=lily action=allow) && searule(agency, app=tidebox-download)"}
+  - {id: blind, title: "It does not work. Filter for `lily`, and open one of her denied sessions with a click. What of this session was **not visible** for the firewall?", type: answer_submitted, prompt: One word, accept: [content, the content, contents, payload, the payload, data, the data]}
+  - {id: decrypt, title: "The firewall must open the encryption. Add a rule in `Policies`, `Decryption`: source zone `inside`, action `Decrypt`. Commit, and Lily gets her pictures", type: simulated_state, condition: "seatest(src=10.20.4.23 dst=198.51.100.30 port=443 tls=1 app=tidebox-download cat=file-storage host=tidebox.example, allow) && seatest(src=10.20.4.23 dst=198.51.100.30 port=443 tls=1 app=tidebox-upload cat=file-storage host=tidebox.example, deny) && seatest(src=10.20.4.25 dst=198.51.100.30 port=443 tls=1 app=tidebox-download cat=file-storage host=tidebox.example, deny)"}
+  - {id: private, title: "Read again what Mary has written in `~/wishes.txt`. Do **not** decrypt the categories `finance` and `health`. Everything else stays open for the inspection", type: simulated_state, condition: "seatest(src=10.20.4.27 dst=198.51.100.70 port=443 tls=1 app=web-browsing cat=finance host=bank.example, closed) && seatest(src=10.20.4.27 dst=198.51.100.80 port=443 tls=1 app=web-browsing cat=health host=clinic.example, closed) && seatest(src=10.20.4.27 dst=198.51.100.10 port=443 tls=1 app=web-browsing cat=news host=news.example, opened) && seatest(src=10.20.4.23 dst=198.51.100.30 port=443 tls=1 app=tidebox-download cat=file-storage host=tidebox.example, opened)"}
+  - {id: profile, title: "Open `Objects`, `Profiles`. Let `standard` block files with **malware** and pages of the category **Phishing**. Then set this profile in the rules `office-web` and `agency`", type: simulated_state, condition: "seatest(src=10.20.4.24 dst=198.51.100.60 port=443 tls=1 app=web-browsing cat=newly-registered threat=X, virus) && seatest(src=10.20.4.24 dst=198.51.100.60 port=443 tls=1 app=web-browsing cat=phishing, url) && seatest(src=10.20.4.23 dst=198.51.100.30 port=443 tls=1 app=tidebox-download cat=file-storage threat=X, virus) && seatest(src=10.20.4.22 dst=198.51.100.10 port=443 tls=1 app=web-browsing cat=news, allow)"}
+  - {id: threat, title: "It does not take long. Look into `Monitor`, `Threat`: what is the **name** of the malware that was stopped?", type: answer_submitted, prompt: Name of the malware, accept: [paperclip.a, paperclip]}
+  - {id: admins, title: "Martin has a new desk, and his SSH rule was made for the old address. Change `admin-ssh`: the **group** `admins` from every desk, and nobody else", type: simulated_state, condition: "seatest(src=10.20.4.90 dst=203.0.113.20 port=22 app=ssh user=martin, allow) && seatest(src=10.20.4.21 dst=203.0.113.20 port=22 app=ssh user=ops, allow) && seatest(src=10.20.4.28 dst=203.0.113.20 port=22 app=ssh user=tyler, deny) && seatest(src=10.20.4.28 dst=203.0.113.20 port=22 app=ssh user=none, deny)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "How does a next-generation firewall know that a session is SSH, although it uses port 443?", options: ["The user has to say it when he signs in", "The port number is translated back to 22", "It reads the first data of the session", "It asks the server on the other side"], correct: 2, explanation: "The content gives the application away. An SSH server sends its version first, a web browser sends GET or a TLS hello."}
+  - {id: q2, prompt: "What does the service `application-default` mean?", options: ["Each application only on its usual port", "All applications on all ports, as long as they are known", "The default action of the firewall", "Only the applications that came with the firewall"], correct: 0, explanation: "SSH is allowed on 22 and nowhere else, web pages on 80 and 443. Applications on strange ports are a typical sign of a tunnel."}
+  - {id: q3, prompt: "Without decryption, what does the firewall see of a visit to an https page?", options: ["Nothing at all", "The whole page with its links, but not the passwords", "The text, but no pictures", "The server name and the amount of data"], correct: 3, explanation: "The name stands in the first message of TLS, in clear text. Address, port, time and amount are visible, too. The content is not."}
+  - {id: q4, prompt: "Why must the computers trust the certificate of the firewall for TLS inspection?", options: ["Because the firewall gets faster this way", "Because the firewall plays the real server", "Because otherwise the bank complains", "Because the certificates of real servers cannot be read"], correct: 1, explanation: "There are two encrypted connections: browser to firewall, and firewall to server. For the first one the firewall issues certificates itself. A computer that does not know it shows a warning."}
+  - {id: q5, prompt: "Which pages are normally **not** decrypted?", options: ["Bank and health pages, because they are private", "News, because everybody may read it", "New domains, because nobody knows them", "Cloud storage, because the files are large"], correct: 0, explanation: "In many countries, law and works councils demand it. New domains and cloud storage are exactly the places where the look inside is worth it."}

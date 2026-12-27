@@ -1,0 +1,91 @@
+schema_version: 1
+id: 13-forward-proxy
+title: Forward proxies
+summary: The office goes to the web through one door, and at this door somebody writes a list. Set up the access rules of a Squid proxy, ask for names, close a secret tunnel, and find a machine that calls home.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [proxy, squid, acl, connect, http_proxy, access.log, web filter, authentication]
+objectives: [Explain what a forward proxy sees with http and with https, Write access rules for Squid and test them, Ask for user names, Block categories without holes, Make sure that nobody goes around the proxy, Read access.log]
+standards: {nist: [SP 800-41, SP 800-44], cis: [Control 9, Control 13], mitre_attack: [T1071.001, T1090, T1572, T1048, M1021, M1031]}
+lesson: lesson.md
+desktop:
+  machine: net
+  kits: [fw]
+  apps: [terminal, proxy01, fw1, guest1, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "One door to the web", body: "Lily: from now on, the office uses the web through proxy01. Martin has installed it, and Jason has already changed something. The wishes are in ~/wishes.txt.", icon: squidp}
+  files:
+    - {path: /home/learner/wishes.txt, content: "The proxy of Harbourline\n========================\nproxy01     10.20.8.8, port 3128\n\n1. Only the office may use it: 10.20.4.0/24. Guests may not\n2. No Streamfin and no Chatterly during work (streamfin.example, chatterly.example)\n3. Streamfin is allowed at lunch: Monday to Friday, 12:00 to 13:00\n4. Tunnels only to port 443\n5. We want to see names in the log, not only addresses\n6. Nobody goes around the proxy\n"}
+  squidlogs:
+    - path: /home/learner/depot.log
+      lines:
+        - {src: 10.20.9.22, user: paige, to: "GET http://www.example/news/%N", n: 60, bytes: 42000, every: 420, start: "07:50"}
+        - {src: 10.20.9.23, user: lily, to: "CONNECT tidebox.example:443", n: 26, bytes: 2600000, every: 900, start: "08:30", ip: 198.51.100.30}
+        - {src: 10.20.9.24, user: tyler, to: "CONNECT www.streamfin.example:443", n: 48, bytes: 38000000, every: 240, start: "11:10", ip: 198.51.100.50}
+        - {src: 10.20.9.25, user: owen, to: "GET http://parts.example/list?p=%N", n: 44, bytes: 88000, every: 500, start: "08:05", ip: 198.51.100.33}
+        - {src: 10.20.9.26, user: jason, to: "CONNECT home.example:22", n: 4, bytes: 3400, every: 4000, start: "09:10", code: TCP_DENIED/403}
+        - {src: 10.20.9.27, user: mary, to: "CONNECT bank.example:443", n: 6, bytes: 74000, every: 3600, start: "09:00", ip: 198.51.100.70}
+        - {src: 10.20.9.41, to: "CONNECT status-sync.example:443", n: 280, bytes: 1184, every: 300, exact: true, start: "00:02", ip: 198.51.100.201}
+  net:
+    me: pc1
+    title: The way to the web
+    about: The proxy stands with the servers. fw1 connects the office, the guests, the servers and the internet.
+    lock: true
+    ports: true
+    protocols: true
+    notes:
+      - {at: [20, 20], w: 200, h: 130, text: office, tone: 0}
+      - {at: [20, 330], w: 200, h: 110, text: guests, tone: 3}
+      - {at: [240, 330], w: 330, h: 130, text: servers, tone: 2}
+    devices:
+      pc1: {type: pc, at: [70, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer in the office, hosts: {web01: 10.20.8.20, proxy01: 10.20.8.8, www.example: 198.51.100.10, bank.example: 198.51.100.70, streamfin.example: 198.51.100.50, www.streamfin.example: 198.51.100.50, chatterly.example: 198.51.100.60, notstreamfin.example: 198.51.100.51, home.example: 198.51.100.77}}
+      guest1: {type: laptop, at: [70, 390], ip: 10.20.30.15/24, gw: 10.20.30.1, info: A guest in the waiting room, hosts: {web01: 10.20.8.20, proxy01: 10.20.8.8, www.example: 198.51.100.10, bank.example: 198.51.100.70, streamfin.example: 198.51.100.50, www.streamfin.example: 198.51.100.50, chatterly.example: 198.51.100.60, notstreamfin.example: 198.51.100.51, home.example: 198.51.100.77}}
+      fw1:
+        type: firewall
+        os: linux
+        at: [330, 180]
+        info: The firewall. At the moment, it lets everybody out
+        ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}, eth2: {ip: 10.20.8.1/24}, eth3: {ip: 10.20.30.1/24}}
+        gw: 203.0.113.1
+        services: {ssh: {run: sshd}}
+        nf: {nft: "table ip filter {\n\tchain forward {\n\t\ttype filter hook forward priority filter; policy accept;\n\t\tct state established,related accept\n\t}\n}\ntable ip nat {\n\tchain postrouting {\n\t\ttype nat hook postrouting priority srcnat;\n\t\toifname \"eth1\" masquerade\n\t}\n}\n"}
+      sw2: {type: switch, at: [330, 370]}
+      proxy01:
+        type: server
+        at: [470, 410]
+        ip: 10.20.8.8/24
+        gw: 10.20.8.1
+        info: The web proxy, with Squid
+        hosts: {web01: 10.20.8.20, proxy01: 10.20.8.8, www.example: 198.51.100.10, bank.example: 198.51.100.70, streamfin.example: 198.51.100.50, www.streamfin.example: 198.51.100.50, chatterly.example: 198.51.100.60, notstreamfin.example: 198.51.100.51, home.example: 198.51.100.77}
+        run: {squid: {}}
+        linux:
+          files:
+            - {path: /etc/squid/squid.conf, owner: root, content: "# proxy01, the web proxy of Harbourline\n# Martin, 26 October: installed. Who may use it is not decided yet\n\nacl SSL_ports port 443\nacl Safe_ports port 80          # http\nacl Safe_ports port 443         # https\nacl Safe_ports port 22          # Jason, 2 November: for my tunnel\nacl Safe_ports port 1025-65535  # everything high\n\nhttp_access deny !Safe_ports\n# Jason, 2 November: breaks my tunnel, switched off\n#http_access deny CONNECT !SSL_ports\n\n# INSERT YOUR OWN RULES HERE\n\n\nhttp_access deny all\n\nhttp_port 3128\nvisible_hostname proxy01.harbourline.lab\ncoredump_dir /var/spool/squid\n"}
+            - {path: /etc/squid/users, owner: proxy, group: proxy, mode: "640", content: "paige:$apr1$iMXaYkZI$L..ja8TfDDv7F2l32alvw1\njason:$apr1$KvSyjii2$ocBT9f82I.rgmTfDBnFuk/\nlily:$apr1$U7hHrWVg$WYtVx9XwpSvmIdsc0wddf0\ntyler:$apr1$Va6jC30O$EnZZZWzFd9UV2K3Z1R3T80\n"}
+      web01: {type: server, at: [290, 430], ip: 10.20.8.20/24, gw: 10.20.8.1, info: The intranet, services: {http: {body: "Intranet of Harbourline. You come from %IP%\n"}}}
+      isp: {type: internet, at: [520, 180], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, hosts: {198.51.100.10: {name: www.example, ms: 24, services: {http: {body: "Hello from the web\n", paths: {"/": "Hello from the web\n", "/news": "The news of the day\n"}}, https: {body: "Hello from the web\n"}}}, 198.51.100.70: {name: bank.example, ms: 22, services: {https: {paths: {"/": "Bank\n", "/accounts/4711": "Account 4711\n"}}}}, 198.51.100.50: {name: streamfin.example, ms: 20, services: {http: {body: "Films\n"}, https: {body: "Films\n"}}}, 198.51.100.51: {name: notstreamfin.example, ms: 20, services: {http: {body: "A blog about fish\n"}}}, 198.51.100.60: {name: chatterly.example, ms: 20, services: {http: {body: "Chat\n"}, https: {body: "Chat\n"}}}, 198.51.100.77: {name: home.example, ms: 31, services: {ssh: true}}}}
+    cables: ["pc1 fw1:eth0", "guest1 fw1:eth3", "sw2 fw1:eth2", "proxy01 sw2", "web01 sw2", "fw1:eth1 isp:eth0"]
+checks:
+  - {id: try, title: "Ask the proxy for a page: `curl -x http://proxy01:3128 http://www.example/`. Does it want you?", type: simulated_state, condition: "squidlogLike(proxy01, /10\\.20\\.4\\.21 TCP_DENIED\\/403 .* GET http:\\/\\/www\\.example\\//)"}
+  - {id: code, title: "In the window `proxy01`, read the last line of `/var/log/squid/access.log`. Which **result** stands in the fourth column?", type: answer_submitted, prompt: Result and code, accept: ["tcp_denied/403", tcp_denied], verify: "[proxy01] sudo tail -n 1 /var/log/squid/access.log | awk '{print $4}'"}
+  - {id: office, title: "Open `/etc/squid/squid.conf`. Allow the network of the office, `10.20.4.0/24`, and nobody else. Load the file, and try again", type: simulated_state, condition: "squid(proxy01, src=10.20.4.21 url=http://www.example/, allow) && squid(proxy01, src=10.20.4.99 url=http://www.example/, allow) && squid(proxy01, src=10.20.30.15 url=http://www.example/, deny) && squidlogLike(proxy01, /10\\.20\\.4\\.21 TCP_MISS\\/200/)"}
+  - {id: face, title: "The intranet says who you are. Compare `curl http://web01/` with `curl -x http://proxy01:3128 http://web01/`. From which **address** do you come the second time?", type: answer_submitted, prompt: IP address, accept: [10.20.8.8], verify: "curl -s -x http://proxy01:3128 http://web01/ | awk '{print $NF}'"}
+  - {id: block, title: "Block Streamfin and Chatterly with **all** their subdomains. Write the domains into `/etc/squid/blocked.txt`. Other sites must not suffer, for example `notstreamfin.example`", type: simulated_state, condition: "squid(proxy01, src=10.20.4.21 url=http://streamfin.example/ user=paige at=09:00, deny) && squid(proxy01, src=10.20.4.21 url=http://www.streamfin.example/ user=paige at=09:00, deny) && squid(proxy01, src=10.20.4.21 url=connect:www.streamfin.example:443 user=paige at=09:00, deny) && squid(proxy01, src=10.20.4.21 url=http://chatterly.example/ user=paige, deny) && squid(proxy01, src=10.20.4.21 url=http://m.chatterly.example/ user=paige, deny) && squid(proxy01, src=10.20.4.21 url=http://notstreamfin.example/ user=paige, allow) && squid(proxy01, src=10.20.4.21 url=http://www.example/ user=paige, allow)"}
+  - {id: https, title: "Fetch `https://bank.example/accounts/4711` through the proxy, and look for it in the log. The path is not there! Which **method** has your curl used for the proxy?", type: answer_submitted, prompt: Method in capital letters, accept: [connect]}
+  - {id: tunnel, title: "Through CONNECT, everything can hide. Jason has opened a way to `home.example`, port 22. Allow tunnels only to port **443** again", type: simulated_state, condition: "squid(proxy01, src=10.20.4.21 url=connect:home.example:22 user=paige, deny) && squid(proxy01, src=10.20.4.21 url=connect:home.example:8022 user=paige, deny) && squid(proxy01, src=10.20.4.21 url=connect:bank.example:443 user=paige, allow) && squid(proxy01, src=10.20.4.21 url=http://www.example/ user=paige, allow)"}
+  - {id: names, title: "Give yourself the user `ops` in `/etc/squid/users` with `htpasswd`. Then let the proxy ask for a **name and password**", type: simulated_state, condition: "pwcheck(proxy01, /etc/squid/users, ops) && squid(proxy01, src=10.20.4.21 url=http://www.example/, auth) && squid(proxy01, src=10.20.4.21 url=http://www.example/ user=ops, allow) && squid(proxy01, src=10.20.30.15 url=http://www.example/ user=paige, deny) && squid(proxy01, src=10.20.4.21 url=connect:home.example:22 user=ops, deny)"}
+  - {id: named, title: "Fetch `http://www.example/` with your name, option `-U ops:PASSWORD`. In the log there is now a name instead of `-`", type: simulated_state, condition: "squidlogLike(proxy01, /TCP_MISS\\/200 .* ops HIER_DIRECT/)"}
+  - {id: lunch, title: "Streamfin is allowed at lunch: Monday to Friday, **12:00 to 13:00**. Chatterly stays blocked", type: simulated_state, condition: "squid(proxy01, src=10.20.4.24 url=http://streamfin.example/ user=tyler at=12:30, allow) && squid(proxy01, src=10.20.4.24 url=connect:www.streamfin.example:443 user=tyler at=12:30, allow) && squid(proxy01, src=10.20.4.24 url=http://streamfin.example/ user=tyler at=15:00, deny) && squid(proxy01, src=10.20.4.24 url=http://chatterly.example/ user=tyler at=12:30, deny) && squid(proxy01, src=10.20.30.15 url=http://streamfin.example/ user=tyler at=12:30, deny) && squid(proxy01, src=10.20.4.24 url=connect:home.example:22 user=tyler at=12:30, deny)"}
+  - {id: around, title: "Whoever leaves out `-x` goes around all of this. On `fw1`, stop web traffic (ports 80 and 443) to the internet from everybody except `proxy01`", type: simulated_state, condition: "noreach(pc1, 198.51.100.10, 80) && noreach(pc1, 198.51.100.10, 443) && noreach(guest1, 198.51.100.10, 80) && reach(proxy01, 198.51.100.10, 80) && reach(proxy01, 198.51.100.10, 443) && reach(pc1, web01, 80) && reach(pc1, proxy01, 3128)"}
+  - {id: env, title: "Nobody wants to type `-x` each time. Set `http_proxy` with your name and password, but reach `web01` **directly**. Test both: first `curl http://www.example/`, then `curl http://web01/`", type: simulated_state, condition: "curl-env == www.example && curl == web01/"}
+  - {id: most, title: "`~/depot.log` is yesterday's log of the proxy in the depot. Who has moved the most **data**?", type: answer_submitted, prompt: Name of the user, accept: [tyler], verify: "awk '{s[$8]+=$5} END {for (u in s) print s[u], u}' ~/depot.log | sort -n | tail -n 1 | awk '{print $2}'"}
+  - {id: beacon, title: "One machine in this log has no user, and calls the same server the whole day and night, always with the same number of bytes. Which **address** does it have?", type: answer_submitted, prompt: IP address, accept: [10.20.9.41], verify: "awk '$8 == \"-\" {print $3}' ~/depot.log | sort -u"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You open an https page through a proxy without TLS inspection. What stands in its log?", options: ["The whole address, with path and parameters", "The server, the port and the amount of data", "Nothing, because it is encrypted", "The page, but no passwords"], correct: 1, explanation: "The browser asks for a tunnel: CONNECT bank.example:443. After that, only encrypted bytes pass."}
+  - {id: q2, prompt: "In squid.conf, `http_access allow office` stands above `http_access deny blocked`. What happens?", options: ["The office reaches the blocked pages", "Squid sorts the lines by itself", "The pages are blocked, because deny is stronger", "Squid does not start"], correct: 0, explanation: "The first line that fits decides. For the office, that is always the allow. The deny must stand above it."}
+  - {id: q3, prompt: "Several access lists stand in **one** http_access line. When does the line fit?", options: ["When at least one of them fits", "When the last one fits", "When more than half of them fit", "When all of them fit"], correct: 3, explanation: "In one line, the lists are joined with AND. For OR, write several lines, or several values in one list."}
+  - {id: q4, prompt: "Which entry in a dstdomain list also blocks www.streamfin.example?", options: ["streamfin", "*streamfin*", ".streamfin.example", "https://streamfin.example/"], correct: 2, explanation: "The dot at the beginning means: this domain and everything below it. Without the dot, only the bare name is meant."}
+  - {id: q5, prompt: "Why does a proxy need help from the firewall?", options: ["Because otherwise people can go around it", "Because Squid cannot open connections itself", "Because the firewall knows the passwords", "Because proxies work only with NAT"], correct: 0, explanation: "A proxy only sees who asks it. If the direct way stays open, malware and clever colleagues take the direct way."}

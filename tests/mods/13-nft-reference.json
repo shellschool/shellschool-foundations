@@ -1,0 +1,2377 @@
+{
+"base": "flush ruleset\ntable inet filter {\n  set blocked { type ipv4_addr; flags interval; auto-merge; elements = { 203.0.113.0/24, 198.51.100.7, 192.0.2.10-192.0.2.20 }; }\n  set trap { type ipv4_addr; flags dynamic,timeout; timeout 10m; size 65535; }\n  set ports { type inet_service; elements = { ssh, 80, 443 }; comment \"web and ssh\"; }\n  set pairs { type ipv4_addr . inet_service; elements = { 10.20.4.21 . 22, 10.20.4.22 . 80 }; }\n  set six { type ipv6_addr; }\n  set macs { typeof ether saddr; elements = { 52:54:00:aa:bb:cc }; }\n  map fwdmap { type inet_service : ipv4_addr; elements = { 80 : 10.20.4.20, 443 : 10.20.4.21 }; }\n  counter hits { packets 5 bytes 500; }\n  ct helper ftpd { type \"ftp\" protocol tcp; }\n  limit slow { rate 10/minute; }\n  chain web { }\n  map verd { type ipv4_addr : verdict; elements = { 10.20.4.21 : accept, 10.20.4.22 : drop, 10.20.4.23 : jump web }; }\n  chain input { type filter hook input priority 0; policy drop; }\n  chain forward { type filter hook forward priority filter; policy drop; }\n  chain output { type filter hook output priority filter + 10; policy accept; }\n}\ntable ip nat {\n  chain pre { type nat hook prerouting priority dstnat; policy accept; }\n  chain post { type nat hook postrouting priority srcnat; policy accept; }\n}\n",
+"baselist": "table inet filter {\n\tcounter hits {\n\t\tpackets 5 bytes 500\n\t}\n\n\tct helper ftpd {\n\t\ttype \"ftp\" protocol tcp\n\t\tl3proto inet\n\t}\n\n\tlimit slow {\n\t\trate 10/minute\n\t}\n\n\tset blocked {\n\t\ttype ipv4_addr\n\t\tflags interval\n\t\tauto-merge\n\t\telements = { 192.0.2.10-192.0.2.20, 198.51.100.7,\n\t\t\t     203.0.113.0/24 }\n\t}\n\n\tset trap {\n\t\ttype ipv4_addr\n\t\tsize 65535\n\t\tflags dynamic,timeout\n\t\ttimeout 10m\n\t}\n\n\tset ports {\n\t\ttype inet_service\n\t\tcomment \"web and ssh\"\n\t\telements = { 22, 80, 443 }\n\t}\n\n\tset pairs {\n\t\ttype ipv4_addr . inet_service\n\t\telements = { 10.20.4.21 . 22,\n\t\t\t     10.20.4.22 . 80 }\n\t}\n\n\tset six {\n\t\ttype ipv6_addr\n\t}\n\n\tset macs {\n\t\ttypeof ether saddr\n\t\telements = { 52:54:00:aa:bb:cc }\n\t}\n\n\tmap fwdmap {\n\t\ttype inet_service : ipv4_addr\n\t\telements = { 80 : 10.20.4.20, 443 : 10.20.4.21 }\n\t}\n\n\tmap verd {\n\t\ttype ipv4_addr : verdict\n\t\telements = { 10.20.4.21 : accept, 10.20.4.22 : drop,\n\t\t\t     10.20.4.23 : jump web }\n\t}\n\n\tchain web {\n\t}\n\n\tchain input {\n\t\ttype filter hook input priority filter; policy drop;\n\t}\n\n\tchain forward {\n\t\ttype filter hook forward priority filter; policy drop;\n\t}\n\n\tchain output {\n\t\ttype filter hook output priority filter + 10; policy accept;\n\t}\n}\ntable ip nat {\n\tchain pre {\n\t\ttype nat hook prerouting priority dstnat; policy accept;\n\t}\n\n\tchain post {\n\t\ttype nat hook postrouting priority srcnat; policy accept;\n\t}\n}\n",
+"rules": [
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "iif lo accept",
+"err": "",
+"code": 0,
+"list": [
+"iif \"lo\" accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ct state { established, related } accept",
+"err": "",
+"code": 0,
+"list": [
+"ct state { established, related } accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ct state established,related accept",
+"err": "",
+"code": 0,
+"list": [
+"ct state established,related accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ct state invalid drop",
+"err": "",
+"code": 0,
+"list": [
+"ct state invalid drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ct state vmap { established : accept, related : accept, invalid : drop }",
+"err": "",
+"code": 0,
+"list": [
+"ct state vmap { invalid : drop, established : accept, related : accept }"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr @blocked drop",
+"err": "",
+"code": 0,
+"list": [
+"ip saddr @blocked drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr $lan tcp dport ssh accept",
+"err": "Error: unknown identifier 'lan'\nadd rule inet filter input ip saddr $lan tcp dport ssh accept\n                                     ^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr $admins tcp dport 22 counter accept",
+"err": "Error: unknown identifier 'admins'\nadd rule inet filter input ip saddr $admins tcp dport 22 counter accept\n                                     ^^^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport { 22, 80, 443 } ct state new accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport { 22, 80, 443 } ct state new accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport 8000-8100 accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport 8000-8100 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport != 22 drop",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport != 22 drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport >= 1024 accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport >= 1024 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "udp dport 53 accept",
+"err": "",
+"code": 0,
+"list": [
+"udp dport 53 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport @ports accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport @ports accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr . tcp dport @pairs accept",
+"err": "",
+"code": 0,
+"list": [
+"ip saddr . tcp dport @pairs accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr vmap @verd",
+"err": "",
+"code": 0,
+"list": [
+"ip saddr vmap @verd"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport vmap { 22 : jump web, 80 : accept, 443 : goto web }",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport vmap { 22 : jump web, 80 : accept, 443 : goto web }"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "icmp type echo-request limit rate 5/second accept",
+"err": "",
+"code": 0,
+"list": [
+"icmp type echo-request limit rate 5/second burst 5 packets accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "icmp type { echo-request, destination-unreachable, time-exceeded } accept",
+"err": "",
+"code": 0,
+"list": [
+"icmp type { destination-unreachable, echo-request, time-exceeded } accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "icmpv6 type { nd-neighbor-solicit, nd-neighbor-advert, nd-router-advert } accept",
+"err": "",
+"code": 0,
+"list": [
+"icmpv6 type { nd-router-advert, nd-neighbor-solicit, nd-neighbor-advert } accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip protocol icmp accept",
+"err": "",
+"code": 0,
+"list": [
+"ip protocol icmp accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "meta l4proto { tcp, udp } th dport 53 accept",
+"err": "",
+"code": 0,
+"list": [
+"meta l4proto { tcp, udp } th dport 53 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "meta l4proto icmpv6 accept",
+"err": "",
+"code": 0,
+"list": [
+"meta l4proto ipv6-icmp accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "iifname \"eth0\" log prefix \"in-drop: \" level info drop",
+"err": "",
+"code": 0,
+"list": [
+"iifname \"eth0\" log prefix \"in-drop: \" level info drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "iifname != \"eth0\" accept",
+"err": "",
+"code": 0,
+"list": [
+"iifname != \"eth0\" accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "iifname { \"eth0\", \"eth1\" } accept",
+"err": "",
+"code": 0,
+"list": [
+"iifname { \"eth0\", \"eth1\" } accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "iifname \"eth*\" accept",
+"err": "",
+"code": 0,
+"list": [
+"iifname \"eth*\" accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp flags syn accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp flags syn accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp flags & (fin|syn|rst|ack) == syn accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp flags syn / fin,syn,rst,ack accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp flags & (fin|syn) == (fin|syn) drop",
+"err": "",
+"code": 0,
+"list": [
+"tcp flags fin,syn / fin,syn drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp flags syn / syn,ack accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp flags syn / syn,ack accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp flags != syn / fin,syn,rst,ack drop",
+"err": "",
+"code": 0,
+"list": [
+"tcp flags != syn / fin,syn,rst,ack drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "limit rate 5/minute burst 10 packets log prefix \"x \"",
+"err": "",
+"code": 0,
+"list": [
+"limit rate 5/minute burst 10 packets log prefix \"x \""
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "limit rate over 10/second drop",
+"err": "",
+"code": 0,
+"list": [
+"limit rate over 10/second burst 5 packets drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "limit rate 10 mbytes/second accept",
+"err": "",
+"code": 0,
+"list": [
+"limit rate 10 mbytes/second accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "limit name \"slow\" accept",
+"err": "",
+"code": 0,
+"list": [
+"limit name \"slow\" accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "counter name hits",
+"err": "",
+"code": 0,
+"list": [
+"counter name \"hits\""
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "counter name \"hits\" drop",
+"err": "",
+"code": 0,
+"list": [
+"counter name \"hits\" drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr 10.20.4.10-10.20.4.20 accept",
+"err": "",
+"code": 0,
+"list": [
+"ip saddr 10.20.4.10-10.20.4.20 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr != 10.20.4.0/24 drop",
+"err": "",
+"code": 0,
+"list": [
+"ip saddr != 10.20.4.0/24 drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip daddr 10.20.4.20 tcp dport 443 accept",
+"err": "",
+"code": 0,
+"list": [
+"ip daddr 10.20.4.20 tcp dport 443 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip6 saddr fe80::/10 accept",
+"err": "",
+"code": 0,
+"list": [
+"ip6 saddr fe80::/10 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip6 saddr 2001:db8::1 accept",
+"err": "",
+"code": 0,
+"list": [
+"ip6 saddr 2001:db8::1 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ether saddr 52:54:00:aa:bb:cc accept",
+"err": "",
+"code": 0,
+"list": [
+"ether saddr 52:54:00:aa:bb:cc accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip ttl < 5 drop",
+"err": "",
+"code": 0,
+"list": [
+"ip ttl < 5 drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "meta length > 1000 accept",
+"err": "",
+"code": 0,
+"list": [
+"meta length > 1000 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "meta mark 1 accept",
+"err": "",
+"code": 0,
+"list": [
+"meta mark 0x00000001 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "meta mark set 0x10",
+"err": "",
+"code": 0,
+"list": [
+"meta mark set 0x00000010"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ct mark set 5",
+"err": "",
+"code": 0,
+"list": [
+"ct mark set 0x00000005"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ct mark 5 accept",
+"err": "",
+"code": 0,
+"list": [
+"ct mark 0x00000005 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "meta skuid 0 accept",
+"err": "",
+"code": 0,
+"list": [
+"meta skuid 0 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "meta pkttype broadcast drop",
+"err": "",
+"code": 0,
+"list": [
+"meta pkttype broadcast drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "meta nfproto ipv4 accept",
+"err": "",
+"code": 0,
+"list": [
+"meta nfproto ipv4 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "meta protocol ip accept",
+"err": "",
+"code": 0,
+"list": [
+"meta protocol ip accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "fib daddr type local accept",
+"err": "",
+"code": 0,
+"list": [
+"fib daddr type local accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "fib saddr . iif oif missing drop",
+"err": "",
+"code": 0,
+"list": [
+"fib saddr . iif oif missing drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ct status dnat accept",
+"err": "",
+"code": 0,
+"list": [
+"ct status dnat accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ct direction reply accept",
+"err": "",
+"code": 0,
+"list": [
+"ct direction reply accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport 22 ct state new add @trap { ip saddr limit rate over 3/minute } drop",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport 22 ct state new add @trap { ip saddr limit rate over 3/minute burst 5 packets } drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport 22 update @trap { ip saddr timeout 5m }",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport 22 update @trap { ip saddr timeout 5m }"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport 23 add @trap { ip saddr } drop",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport 23 add @trap { ip saddr } drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr @trap drop",
+"err": "",
+"code": 0,
+"list": [
+"ip saddr @trap drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport 80 ct count over 20 reject",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport 80 ct count over 20 reject"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport 25 reject with tcp reset",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport 25 reject with tcp reset"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "reject",
+"err": "",
+"code": 0,
+"list": [
+"reject"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "reject with icmp type port-unreachable",
+"err": "",
+"code": 0,
+"list": [
+"reject with icmp port-unreachable"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "reject with icmpx type admin-prohibited",
+"err": "",
+"code": 0,
+"list": [
+"reject with icmpx admin-prohibited"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "reject with icmp type host-prohibited",
+"err": "",
+"code": 0,
+"list": [
+"reject with icmp host-prohibited"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "reject with icmpv6 type admin-prohibited",
+"err": "",
+"code": 0,
+"list": [
+"reject with icmpv6 admin-prohibited"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip dscp ef accept",
+"err": "",
+"code": 0,
+"list": [
+"ip dscp ef accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport 80 queue num 1 bypass",
+"err": "Error: Could not process rule: No such file or directory\nadd rule inet filter input tcp dport 80 queue num 1 bypass\n                                        ^^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport 80 queue",
+"err": "Error: Could not process rule: No such file or directory\nadd rule inet filter input tcp dport 80 queue\n                                        ^^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "jump web",
+"err": "",
+"code": 0,
+"list": [
+"jump web"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "return",
+"err": "",
+"code": 0,
+"list": [
+"return"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "continue",
+"err": "",
+"code": 0,
+"list": [
+"continue"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "meta nftrace set 1",
+"err": "",
+"code": 0,
+"list": [
+"meta nftrace set 1"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp option maxseg size set 1400",
+"err": "",
+"code": 0,
+"list": [
+"tcp option maxseg size set 1400"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "counter",
+"err": "",
+"code": 0,
+"list": [
+"counter packets 0 bytes 0"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "counter packets 0 bytes 0 drop",
+"err": "",
+"code": 0,
+"list": [
+"counter packets 0 bytes 0 drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "log",
+"err": "",
+"code": 0,
+"list": [
+"log"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "log flags all",
+"err": "",
+"code": 0,
+"list": [
+"log flags all"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "log group 2",
+"err": "",
+"code": 0,
+"list": [
+"log group 2"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "notrack",
+"err": "",
+"code": 0,
+"list": [
+"notrack"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ct helper set \"ftpd\"",
+"err": "",
+"code": 0,
+"list": [
+"ct helper set \"ftpd\""
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "meta hour \"08:00\"-\"18:00\" accept",
+"err": "",
+"code": 0,
+"list": [
+"meta hour \"08:00\"-\"18:00\" accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "meta day { \"Monday\", \"Tuesday\" } accept",
+"err": "",
+"code": 0,
+"list": [
+"meta day { \"Monday\", \"Tuesday\" } accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport { 1-1023, 3306 } drop",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport { 1-1023, 3306 } drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp sport 443 tcp dport > 1023 accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp sport 443 tcp dport > 1023 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr { 10.20.4.0/24, 10.20.5.0/24 } accept",
+"err": "",
+"code": 0,
+"list": [
+"ip saddr { 10.20.4.0/23 } accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr { 10.20.4.21 } accept",
+"err": "",
+"code": 0,
+"list": [
+"ip saddr 10.20.4.21 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport 22 comment \"ssh only\"",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport 22 comment \"ssh only\""
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport 22 accept comment \"ssh\"",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport 22 accept comment \"ssh\""
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "quota over 10 mbytes drop",
+"err": "",
+"code": 0,
+"list": [
+"quota over 10 mbytes drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "vlan id 10 accept",
+"err": "",
+"code": 0,
+"list": [
+"vlan id 10 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "numgen inc mod 3 0 accept",
+"err": "",
+"code": 0,
+"list": [
+"numgen inc mod 3 0 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "icmp code 4 accept",
+"err": "",
+"code": 0,
+"list": [
+"icmp code frag-needed accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip version 4 accept",
+"err": "",
+"code": 0,
+"list": [
+"ip version 4 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "udp length 100 accept",
+"err": "",
+"code": 0,
+"list": [
+"udp length 100 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip id 5 accept",
+"err": "",
+"code": 0,
+"list": [
+"ip id 5 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ct original ip saddr 10.0.0.1 accept",
+"err": "",
+"code": 0,
+"list": [
+"ct original ip saddr 10.0.0.1 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ct expiration 30s accept",
+"err": "",
+"code": 0,
+"list": [
+"ct expiration 30s accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dprt 22 accept",
+"err": "Error: syntax error, unexpected string\nadd rule inet filter input tcp dprt 22 accept\n                               ^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport 22 acept",
+"err": "Error: syntax error, unexpected newline\nadd rule inet filter input tcp dport 22 acept\n                                             ^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport 70000 accept",
+"err": "Error: Service out of range\nadd rule inet filter input tcp dport 70000 accept\n                                     ^^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport foo accept",
+"err": "Error: Could not resolve service: Servname not supported for ai_socktype\nadd rule inet filter input tcp dport foo accept\n                                     ^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr 10.20.4.300 accept",
+"err": "Error: Could not resolve hostname: Name or service not known\nadd rule inet filter input ip saddr 10.20.4.300 accept\n                                    ^^^^^^^^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr 10.20.4.0/33 accept",
+"err": "Error: Prefix length 33 is invalid for type of 32 bits width\nadd rule inet filter input ip saddr 10.20.4.0/33 accept\n                                    ^^^^^^^^^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr @nope drop",
+"err": "Error: No such file or directory\nadd rule inet filter input ip saddr @nope drop\n                                    ^^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport @blocked drop",
+"err": "Error: datatype mismatch, expected internet network service, expression has type IPv4 address\nadd rule inet filter input tcp dport @blocked drop\n                           ~~~~~~~~~ ^^^^^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "jump nope",
+"err": "Error: Could not process rule: No such file or directory\nadd rule inet filter input jump nope\n                                ^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ct state foo accept",
+"err": "Error: Could not parse conntrack state\nadd rule inet filter input ct state foo accept\n                                    ^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr 10.20.4.21 tcp dport 22",
+"err": "",
+"code": 0,
+"list": [
+"ip saddr 10.20.4.21 tcp dport 22"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "accept drop",
+"err": "Error: Statement after terminal statement has no effect\nadd rule inet filter input accept drop\n                           ~~~~~~ ^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "accept accept",
+"err": "Error: Statement after terminal statement has no effect\nadd rule inet filter input accept accept\n                           ~~~~~~ ^^^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport 22 80 accept",
+"err": "Error: syntax error, unexpected accept\nadd rule inet filter input tcp dport 22 80 accept\n                                           ^^^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "iif eth9 accept",
+"err": "Error: Interface does not exist\nadd rule inet filter input iif eth9 accept\n                               ^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "iifname eth0 accept",
+"err": "",
+"code": 0,
+"list": [
+"iifname \"eth0\" accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "drop comment \"x y\"",
+"err": "",
+"code": 0,
+"list": [
+"drop comment \"x y\""
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport ssh,http accept",
+"err": "Error: Basetype of type internet network service is not bitmask\nadd rule inet filter input tcp dport ssh,http accept\n                                     ^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport {22,80} accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport { 22, 80 } accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport { 80, 22, 22 } accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport { 22, 80 } accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport { 8000-8100, 8050 } accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport { 8000-8100 } accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "udp dport domain accept",
+"err": "",
+"code": 0,
+"list": [
+"udp dport 53 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "log prefix",
+"err": "Error: syntax error, unexpected newline, expecting string or quoted string or string with a trailing asterisk\nadd rule inet filter input log prefix\n                                     ^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "log prefix hello",
+"err": "",
+"code": 0,
+"list": [
+"log prefix \"hello\""
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "limit rate 5 accept",
+"err": "Error: syntax error, unexpected accept, expecting / or string or bytes\nadd rule inet filter input limit rate 5 accept\n                                        ^^^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "limit rate 5/foo accept",
+"err": "Error: syntax error, unexpected string\nadd rule inet filter input limit rate 5/foo accept\n                                        ^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "masquerade",
+"err": "Error: Could not process rule: Operation not supported\nadd rule inet filter input masquerade\n^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "dnat to 10.20.4.20",
+"err": "Error: specify `dnat ip' or 'dnat ip6' in inet table to disambiguate\nadd rule inet filter input dnat to 10.20.4.20\n                           ^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "reject with foo",
+"err": "Error: syntax error, unexpected string, expecting icmp or icmpv6 or tcp or icmpx\nadd rule inet filter input reject with foo\n                                       ^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr 10.20.4.21-10.20.4.10 accept",
+"err": "Error: Range has zero or negative size\nadd rule inet filter input ip saddr 10.20.4.21-10.20.4.10 accept\n                                    ^^^^^^^^^^^^^^^^^^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip protocol tcp tcp dport 22 accept",
+"err": "",
+"code": 0,
+"list": [
+"ip protocol tcp tcp dport 22 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport 80 tcp sport 1024-65535 accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport 80 tcp sport 1024-65535 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr 0.0.0.0/0 accept",
+"err": "",
+"code": 0,
+"list": [
+"ip saddr 0.0.0.0/0 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr 10.20.4.9/24 accept",
+"err": "",
+"code": 0,
+"list": [
+"ip saddr 10.20.4.0/24 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ct state new,established accept",
+"err": "",
+"code": 0,
+"list": [
+"ct state established,new accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ct state != new accept",
+"err": "",
+"code": 0,
+"list": [
+"ct state != new accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ct state ! invalid accept",
+"err": "",
+"code": 0,
+"list": [
+"ct state ! invalid accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip6 nexthdr tcp accept",
+"err": "",
+"code": 0,
+"list": [
+"ip6 nexthdr tcp accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "icmp type echo-request accept",
+"err": "",
+"code": 0,
+"list": [
+"icmp type echo-request accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "icmp type 8 accept",
+"err": "",
+"code": 0,
+"list": [
+"icmp type echo-request accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "icmp type ping accept",
+"err": "Error: Could not parse ICMP type\nadd rule inet filter input icmp type ping accept\n                                     ^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport 0-1023 accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport 0-1023 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport 1024-65535 accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport 1024-65535 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport < 1024 accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport < 1024 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "meta mark 0x10 accept",
+"err": "",
+"code": 0,
+"list": [
+"meta mark 0x00000010 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "meta mark & 0xff == 0x10 accept",
+"err": "",
+"code": 0,
+"list": [
+"meta mark & 0x000000ff == 0x00000010 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "goto web",
+"err": "",
+"code": 0,
+"list": [
+"goto web"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "th dport 53 accept",
+"err": "",
+"code": 0,
+"list": [
+"th dport 53 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr {10.20.4.1,10.20.4.2} drop",
+"err": "",
+"code": 0,
+"list": [
+"ip saddr { 10.20.4.1, 10.20.4.2 } drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ct state { new } accept",
+"err": "",
+"code": 0,
+"list": [
+"ct state new accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr 10.20.4.21 ip daddr 10.20.4.20 tcp dport 22 counter log accept",
+"err": "",
+"code": 0,
+"list": [
+"ip saddr 10.20.4.21 ip daddr 10.20.4.20 tcp dport 22 counter packets 0 bytes 0 log accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr 10.20.4.21 return",
+"err": "",
+"code": 0,
+"list": [
+"ip saddr 10.20.4.21 return"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "log level foo",
+"err": "Error: invalid log level\nadd rule inet filter input log level foo\n                                     ^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "log prefix \"a\" level warn drop",
+"err": "",
+"code": 0,
+"list": [
+"log prefix \"a\" drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "oifname \"eth0\" accept",
+"err": "",
+"code": 0,
+"list": [
+"oifname \"eth0\" accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ct mark set meta mark",
+"err": "",
+"code": 0,
+"list": [
+"ct mark set meta mark"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "meta mark set ct mark",
+"err": "",
+"code": 0,
+"list": [
+"meta mark set ct mark"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "update @trap { ip saddr limit rate 3/minute burst 3 packets } accept",
+"err": "",
+"code": 0,
+"list": [
+"update @trap { ip saddr limit rate 3/minute burst 3 packets } accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "add @trap { ip saddr timeout 1h } drop",
+"err": "",
+"code": 0,
+"list": [
+"add @trap { ip saddr timeout 1h } drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport 22 meter m { ip saddr limit rate 3/minute } accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport 22 meter m size 65535 { ip saddr limit rate 3/minute burst 5 packets } accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip frag-off & 0x1fff != 0 drop",
+"err": "",
+"code": 0,
+"list": [
+"ip frag-off & 0x1fff != 0x0 drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport 22 counter name nope",
+"err": "Error: Could not process rule: No such file or directory\nadd rule inet filter input tcp dport 22 counter name nope\n                                                     ^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "policy drop",
+"err": "Error: syntax error, unexpected policy\nadd rule inet filter input policy drop\n                           ^^^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp accept",
+"err": "Error: syntax error, unexpected accept\nadd rule inet filter input tcp accept\n                               ^^^^^^\n",
+"code": 1,
+"list": []
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "ip saddr 10.20.4.21 accept;",
+"err": "",
+"code": 0,
+"list": [
+"ip saddr 10.20.4.21 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "icmpv6 type echo-request accept",
+"err": "",
+"code": 0,
+"list": [
+"icmpv6 type echo-request accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "icmp type destination-unreachable icmp code 4 accept",
+"err": "",
+"code": 0,
+"list": [
+"icmp type destination-unreachable icmp code frag-needed accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport ne 22 drop",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport != 22 drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport eq 22 accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport 22 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp dport ge 1024 accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport >= 1024 accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp flags & (syn | fin) == syn | fin drop",
+"err": "",
+"code": 0,
+"list": [
+"tcp flags fin,syn / fin,syn drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp flags & (fin | syn | rst | psh | ack | urg) == 0x0 drop",
+"err": "",
+"code": 0,
+"list": [
+"tcp flags ! fin,syn,rst,psh,ack,urg drop"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp flags { syn, ack } accept",
+"err": "",
+"code": 0,
+"list": [
+"tcp flags { syn, ack } accept"
+]
+},
+{
+"t": [
+"inet",
+"filter",
+"input"
+],
+"r": "tcp flags fin,psh,urg / fin,syn,rst,psh,ack,urg drop",
+"err": "",
+"code": 0,
+"list": [
+"tcp flags fin,psh,urg / fin,syn,rst,psh,ack,urg drop"
+]
+},
+{
+"t": [
+"ip",
+"nat",
+"pre"
+],
+"r": "iifname \"eth1\" tcp dport 8080 dnat to 10.20.4.20:80",
+"err": "",
+"code": 0,
+"list": [
+"iifname \"eth1\" tcp dport 8080 dnat to 10.20.4.20:80"
+]
+},
+{
+"t": [
+"ip",
+"nat",
+"pre"
+],
+"r": "tcp dport 443 dnat ip to 10.20.4.20",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport 443 dnat to 10.20.4.20"
+]
+},
+{
+"t": [
+"ip",
+"nat",
+"pre"
+],
+"r": "dnat to tcp dport map { 80 : 10.20.4.20, 443 : 10.20.4.21 }",
+"err": "",
+"code": 0,
+"list": [
+"dnat to tcp dport map { 80 : 10.20.4.20, 443 : 10.20.4.21 }"
+]
+},
+{
+"t": [
+"ip",
+"nat",
+"pre"
+],
+"r": "tcp dport 80 redirect to :3128",
+"err": "",
+"code": 0,
+"list": [
+"tcp dport 80 redirect to :3128"
+]
+},
+{
+"t": [
+"ip",
+"nat",
+"pre"
+],
+"r": "redirect",
+"err": "",
+"code": 0,
+"list": [
+"redirect"
+]
+},
+{
+"t": [
+"ip",
+"nat",
+"post"
+],
+"r": "oifname \"eth1\" masquerade",
+"err": "",
+"code": 0,
+"list": [
+"oifname \"eth1\" masquerade"
+]
+},
+{
+"t": [
+"ip",
+"nat",
+"post"
+],
+"r": "ip saddr 10.20.4.0/24 oifname \"eth1\" snat to 203.0.113.2",
+"err": "",
+"code": 0,
+"list": [
+"ip saddr 10.20.4.0/24 oifname \"eth1\" snat to 203.0.113.2"
+]
+},
+{
+"t": [
+"ip",
+"nat",
+"post"
+],
+"r": "masquerade random",
+"err": "",
+"code": 0,
+"list": [
+"masquerade random"
+]
+},
+{
+"t": [
+"ip",
+"nat",
+"post"
+],
+"r": "oif lo masquerade",
+"err": "",
+"code": 0,
+"list": [
+"oif \"lo\" masquerade"
+]
+},
+{
+"t": [
+"ip",
+"nat",
+"post"
+],
+"r": "snat to 203.0.113.2-203.0.113.5",
+"err": "",
+"code": 0,
+"list": [
+"snat to 203.0.113.2-203.0.113.5"
+]
+},
+{
+"t": [
+"ip",
+"nat",
+"post"
+],
+"r": "ip protocol tcp snat to 203.0.113.2:1024-2048",
+"err": "",
+"code": 0,
+"list": [
+"ip protocol tcp snat to 203.0.113.2:1024-2048"
+]
+},
+{
+"t": [
+"ip",
+"nat",
+"post"
+],
+"r": "masquerade fully-random",
+"err": "",
+"code": 0,
+"list": [
+"masquerade fully-random"
+]
+}
+],
+"files": [],
+"cmds": []
+}

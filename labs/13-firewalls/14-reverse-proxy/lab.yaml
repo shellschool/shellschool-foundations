@@ -1,0 +1,93 @@
+schema_version: 1
+id: 14-reverse-proxy
+title: Reverse proxies and load balancers
+summary: Customers see one address, but behind it work three servers, and one of them is ill. Build the front door of the company with HAProxy, share the work, keep liars and scanners out, and repair a server without anybody noticing.
+track: core
+difficulty: intermediate
+estimated_minutes: 70
+tags: [reverse proxy, load balancer, haproxy, health check, x-forwarded-for, tls termination, waf, rate limit]
+objectives: [Share requests among servers and take ill ones out, Pass on the address of the visitor without believing him, End TLS at the front door, Keep a visitor on one server, Block paths patterns and floods, Take a server out for maintenance]
+standards: {rfc: [RFC 7239, RFC 9110, RFC 6585], cwe: [CWE-348, CWE-770], nist: [SP 800-44, SP 800-41], mitre_attack: [T1190, T1595.002, T1499, M1050, M1037]}
+lesson: lesson.md
+desktop:
+  machine: net
+  kits: [fw]
+  apps: [terminal, lb01, out1, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "One door, three servers", body: "Martin: Moorings, our customer portal, is too slow. So I have two more servers, app2 and app3. Put them behind lb01. The configuration is in /etc/haproxy/haproxy.cfg, and it is rather short.", icon: balance}
+  files:
+    - {path: /home/learner/moorings.txt, content: "Moorings, the customer portal\n=============================\naddress     www.harbourline.example (203.0.113.20, this is lb01)\napp1        10.20.8.21 port 8000\napp2        10.20.8.22 port 8000\napp3        10.20.8.23 port 8000\n\n/           says which server answers, and who the visitor is\n/health     200 if everything is fine\n/login      begins a session. Each server remembers only its own\n/cart       needs a session\n/search?q=  searches\n/admin      only for the office, 10.20.0.0/16\n\nThe certificate is on lb01: /etc/haproxy/certs/www.pem\n"}
+  halogs:
+    - path: /home/learner/haproxy.log.1
+      lines:
+        - {src: 203.0.113.61, get: ["/", "/search?q=anchor", "/cart", "/search?q=rope"], n: 90, every: 300, start: "07:30", srv: [app1, app3]}
+        - {src: 198.51.100.140, get: ["/", "/cart"], n: 60, every: 420, start: "08:10", srv: [app3, app1]}
+        - {src: 192.0.2.77, get: ["/", "/search?q=credit+union"], n: 34, every: 600, start: "09:00", srv: app1}
+        - {src: 203.0.113.61, get: ["/old-price-list.pdf"], st: 404, n: 6, every: 3000, start: "10:00", srv: app1}
+        - {src: 192.0.2.201, get: ["/backup%N.zip", "/wp-login.php", "/.env", "/test%N", "/db%N.sql"], st: 404, n: 240, every: 1, start: "03:12", srv: [app1, app3]}
+        - {src: 198.51.100.9, get: ["/robots.txt", "/sitemap.xml"], st: 404, n: 20, every: 1800, start: "01:00", srv: app3}
+  net:
+    me: pc1
+    title: The front door
+    about: Customers reach only lb01. Behind it are the three servers of the portal.
+    lock: true
+    ports: true
+    protocols: true
+    notes:
+      - {at: [20, 20], w: 190, h: 130, text: office, tone: 0}
+      - {at: [250, 290], w: 180, h: 130, text: dmz, tone: 1}
+      - {at: [20, 200], w: 190, h: 260, text: servers, tone: 2}
+    devices:
+      pc1: {type: pc, at: [70, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer in the office, hosts: {www.harbourline.example: 203.0.113.20, lb01: 203.0.113.20}}
+      app1: {type: server, at: [70, 260], ip: 10.20.8.21/24, gw: 10.20.8.1, info: The first server of the portal, services: {8000: {run: moorapp}}}
+      app2: {type: server, at: [70, 340], ip: 10.20.8.22/24, gw: 10.20.8.1, info: A new server, services: {8000: {run: moorapp}}, app: {sick: true}}
+      app3: {type: server, at: [70, 420], ip: 10.20.8.23/24, gw: 10.20.8.1, info: A new server, services: {8000: {run: moorapp}}}
+      sw2: {type: switch, at: [190, 340]}
+      fw1:
+        type: firewall
+        at: [340, 180]
+        info: The firewall. From outside, only ports 80 and 443 of lb01 are open
+        ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}, eth2: {ip: 203.0.113.17/28}, eth3: {ip: 10.20.8.1/24}}
+        gw: 203.0.113.1
+        rules:
+          - {name: office, from: 10.20.4.0/24, action: allow}
+          - {name: lb-to-app, from: 203.0.113.20, to: 10.20.8.0/24, proto: tcp, port: 8000, action: allow}
+          - {name: web, to: 203.0.113.20, proto: tcp, port: 80, action: allow}
+          - {name: webs, to: 203.0.113.20, proto: tcp, port: 443, action: allow}
+      lb01:
+        type: server
+        at: [340, 360]
+        ip: 203.0.113.20/28
+        gw: 203.0.113.17
+        info: The front door. HAProxy runs here
+        run: {haproxy: {}}
+        linux:
+          files:
+            - {path: /etc/haproxy/haproxy.cfg, owner: root, content: "global\n    log /dev/log local0\n    user haproxy\n    group haproxy\n    daemon\n\ndefaults\n    log global\n    mode http\n    option httplog\n    timeout connect 3s\n    timeout client 30s\n    timeout server 30s\n\nfrontend web\n    bind :80\n    default_backend app\n\nbackend app\n    balance roundrobin\n    server app1 10.20.8.21:8000\n"}
+            - {path: /etc/haproxy/certs/www.pem, owner: root, mode: "600", content: "-----BEGIN CERTIFICATE-----\nMIIBszCCAVmgAwIBAgIUShellSchoolLabOnlyNotARealCertificate0wCgYI\nKoZIzj0EAwIwHzEdMBsGA1UEAwwUd3d3LmhhcmJvdXJsaW5lLmV4YW1wbGU=\n-----END CERTIFICATE-----\n-----BEGIN PRIVATE KEY-----\n(a key for this lab only. It opens nothing)\n-----END PRIVATE KEY-----\n"}
+      isp: {type: internet, at: [500, 180], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}, eth1: {ip: 203.0.113.129/30}}, routes: ["203.0.113.16/28 via 203.0.113.2"]}
+      out1: {type: laptop, at: [640, 180], ip: 203.0.113.130/30, gw: 203.0.113.129, info: A customer on the internet, hosts: {www.harbourline.example: 203.0.113.20}}
+    cables: ["pc1 fw1:eth0", "app1 sw2", "app2 sw2", "app3 sw2", "sw2 fw1:eth3", "lb01 fw1:eth2", "fw1:eth1 isp:eth0", "isp:eth1 out1"]
+checks:
+  - {id: share, title: "Add `app2` and `app3` to the backend `app` in `/etc/haproxy/haproxy.cfg` on `lb01`, check the file, and reload. Then ask several times: `curl http://www.harbourline.example/`", type: simulated_state, condition: "spread(out1, http://www.harbourline.example/, app1 app2 app3)"}
+  - {id: ill, title: "One of the servers answers only with errors. Look into `/var/log/haproxy.log` on `lb01`: behind which **server** name stands the code `500`?", type: answer_submitted, prompt: Name of the server, accept: [app2, app/app2], verify: "[lb01] sudo grep ' 500 ' /var/log/haproxy.log | awk '{print $7}' | sort -u"}
+  - {id: health, title: "Its port is open, so HAProxy believes in it. Let it ask for `/health` and use only servers that answer well. Customers must never see `app2` again", type: simulated_state, condition: "spread(out1, http://www.harbourline.example/, app1 app3)"}
+  - {id: down, title: "Ask the running program: `echo \"show stat\" | sudo socat stdio /run/haproxy/admin.sock | cut -d, -f1,2,18`. Which **status** does `app2` have?", type: answer_submitted, prompt: One word, accept: [down], verify: "[lb01] echo 'show stat' | sudo socat stdio /run/haproxy/admin.sock | awk -F, '$2 == \"app2\" {print $18}'"}
+  - {id: visitor, title: "The portal says `Visitor 203.0.113.20` to everybody. That is `lb01` itself! Pass on the address of the **real** visitor", type: simulated_state, condition: "web(out1, http://www.harbourline.example/, /Visitor 203\\.0\\.113\\.130/) && web(pc1, http://www.harbourline.example/, /Visitor 10\\.20\\.4\\.21/)"}
+  - {id: liar, title: "On `out1`, try `curl -H 'X-Forwarded-For: 10.20.4.21' http://www.harbourline.example/admin`. The portal believes it! Throw away this header when it comes from outside, before you write your own", type: simulated_state, condition: "noweb(out1, http://www.harbourline.example/admin, /Admin area/, X-Forwarded-For: 10.20.4.21) && web(out1, http://www.harbourline.example/, /Visitor 203\\.0\\.113\\.130\\s/, X-Forwarded-For: 10.20.4.21) && web(pc1, http://www.harbourline.example/admin, /Admin area/)"}
+  - {id: tls, title: "Open port 443 with the certificate `/etc/haproxy/certs/www.pem`, and send everybody who comes with http to https", type: simulated_state, condition: "web(out1, https://www.harbourline.example/, /200 OK.*Moorings, the customer portal/) && web(out1, http://www.harbourline.example/cart, /^HTTP\\S+ 30[1278].*location: https:/i)"}
+  - {id: clear, title: "Between `lb01` and the servers, the traffic is not encrypted. Prove it with `sudo timeout 8 tcpdump -n -A -i eth0 port 8000` on `lb01`, while a page is fetched. Which **protocol and version** stands behind `GET /`?", type: answer_submitted, prompt: "For example FTP/2.0", accept: [http/1.1, http 1.1, http1.1, http/1.1.]}
+  - {id: sticky, title: "Sign in with `/login?user=paige`, then open `/cart`: often it says `Please sign in`, because the other server does not know you. Let HAProxy keep each visitor on **one** server, with a cookie", type: simulated_state, condition: "sticky(out1, https://www.harbourline.example) && spread(out1, https://www.harbourline.example/, app1 app3)"}
+  - {id: admin, title: "Strangers should not even see `/admin`. Answer them with 403 on `lb01` already. The office still gets in", type: simulated_state, condition: "web(out1, https://www.harbourline.example/admin, /^HTTP\\S+ 403.*administrative rules/) && web(out1, https://www.harbourline.example/admin/users, /^HTTP\\S+ 403.*administrative rules/) && web(pc1, https://www.harbourline.example/admin, /Admin area/) && web(out1, https://www.harbourline.example/, /200 OK/)"}
+  - {id: waf, title: "Attackers send pieces of SQL in the search, such as `q=1 union select`. Deny requests whose query contains `union` followed by `select`, also in capital letters and with `%20`. But customers may search for `credit union`", type: simulated_state, condition: "web(out1, https://www.harbourline.example/search?q=1%20union%20select%202, /^HTTP\\S+ 403/) && web(out1, https://www.harbourline.example/search?q=1+UNION+SELECT+2, /^HTTP\\S+ 403/) && web(out1, https://www.harbourline.example/search?q=1%20uni%6Fn%20SeLect%202, /^HTTP\\S+ 403/) && web(out1, https://www.harbourline.example/search?q=credit%20union, /3 results/) && web(out1, https://www.harbourline.example/search?q=select+a+rope, /3 results/)"}
+  - {id: scanner, title: "`~/haproxy.log.1` is the log of yesterday. One visitor has asked for hundreds of pages that do not exist, within minutes. Which **address**?", type: answer_submitted, prompt: IP address, accept: [192.0.2.201], verify: "grep ' 404 ' ~/haproxy.log.1 | awk '{split($4, a, \":\"); print a[1]}' | sort | uniq -c | sort -n | tail -n 1 | awk '{print $2}'"}
+  - {id: rate, title: "Slow such visitors down: whoever sends more than **20** requests in 10 seconds gets the code **429**. Normal visitors must not notice anything", type: simulated_state, condition: "flood(out1, https://www.harbourline.example/, 429) && calm(out1, https://www.harbourline.example/, 10) && web(pc1, https://www.harbourline.example/, /200 OK/)"}
+  - {id: maintain, title: "Martin wants to update `app1`. Take it out through the admin socket, without changing the file. The portal stays online", type: simulated_state, condition: "hastate(lb01, app/app1, MAINT|DRAIN) && web(out1, https://www.harbourline.example/, /app3: Moorings/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the difference between a forward proxy and a reverse proxy?", options: ["A forward proxy speaks for the clients", "A reverse proxy sends each packet back to its sender", "A forward proxy is faster", "Only the reverse proxy can use TLS"], correct: 0, explanation: "With a forward proxy, the server does not know who really asks. With a reverse proxy, the client does not know who really answers."}
+  - {id: q2, prompt: "A server has its port open, but its database is gone. Which check finds this?", options: ["A ping to the server", "A test whether the port opens", "A page that uses the database", "A look at the load on the balancer"], correct: 2, explanation: "Ping and port only say that the computer and the program are alive. A good health page tests what the application needs for its work."}
+  - {id: q3, prompt: "When may an application believe the header X-Forwarded-For?", options: ["Always, because browsers set it by themselves", "Only when the request is encrypted", "Never, it is always wrong", "Only when its own proxy has written it"], correct: 3, explanation: "Everybody can send any header. The proxy at the front door must throw away the old one and write what it has seen itself."}
+  - {id: q4, prompt: "What does a WAF rule against `union select` give you?", options: ["The hole in the application is closed", "Time, until the application is repaired", "Protection against all attacks on databases", "Faster searches"], correct: 1, explanation: "A pattern stops the simple attempts. Somebody will find another spelling. The real solution is in the code: prepared statements."}
+  - {id: q5, prompt: "TLS ends on the load balancer. What does that mean for the way to the servers?", options: ["It is encrypted a second time by itself", "It is no longer needed", "It is clear text in this network", "It uses the certificate of the visitor"], correct: 2, explanation: "This is called TLS termination. In a trusted network it is common. In a cloud or for sensitive data, encrypt this part as well."}

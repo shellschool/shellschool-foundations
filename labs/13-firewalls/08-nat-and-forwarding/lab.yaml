@@ -1,0 +1,70 @@
+schema_version: 1
+id: 08-nat-and-forwarding
+title: NAT and port forwarding
+summary: The office cannot get out, and customers cannot get in. Translate addresses on a Linux firewall, open one door from outside, reach your own server by its public address, and let a neighbour show you why NAT protects nobody.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [nat, masquerade, snat, dnat, port forwarding, hairpin nat, conntrack]
+objectives: [Choose between MASQUERADE SNAT and DNAT, Say which rule sees which address and port, Forward a port and allow it in the filter, Reach a server inside by its public address, Prove that NAT is not a firewall]
+standards: {mitre_attack: [T1190, T1133, M1035], nist: [SP 800-41], cis: [Control 13]}
+lesson: lesson.md
+desktop:
+  machine: net
+  kits: [fw]
+  apps: [terminal, pc1, app01, nb1, out1, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "New line, new firewall", body: "Lily: the new internet line is connected to fw1, but nobody gets out. And customers should see our timetable from outside, on port 8080. By the way, there is another company on the same line, in the same building. The notes are in ~/line.txt.", icon: fwwall}
+  files:
+    - {path: /home/learner/line.txt, content: "Internet line of Harbourline\n============================\neth1 of fw1     203.0.113.2/29   first public address\n                203.0.113.3      second one, for the servers. Already set up on eth1\nrouter          203.0.113.1\nneighbour       203.0.113.5      another company on the same line (nb1)\n\nInside\noffice          10.20.4.0/24     eth0     pc1 .21\nservers         10.20.8.0/24     eth2     web01 .20 (timetable, port 80), app01 .40\n\nOutside, for tests\nout1            203.0.113.130    laptop of Paige at home\nwww.example     198.51.100.10    says from where you come\n\nWishes\n1. office and servers get out, servers with 203.0.113.3\n2. port 8080 from outside leads to web01, port 80\n3. port 2222 leads to SSH on web01, only for Paige at home\n4. all others: closed\n"}
+  world: {admin: true}
+  stopped: [harbour-sync, nginx]
+  net:
+    me: fw1
+    title: The new line
+    about: Everything between inside and outside passes fw1. Look at the packets before and after it.
+    lock: true
+    ports: true
+    protocols: true
+    devices:
+      pc1: {type: pc, at: [70, 80], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer in the office, hosts: {www.example: 198.51.100.10, web01: 10.20.8.20}}
+      web01: {type: server, at: [70, 250], ip: 10.20.8.20/24, gw: 10.20.8.1, info: The web server with the timetable, services: {http: {body: "Harbourline timetable. You come from %IP%\n"}, ssh: true}}
+      app01: {type: server, at: [70, 370], ip: 10.20.8.40/24, gw: 10.20.8.1, info: A server that reads the timetable, hosts: {www.example: 198.51.100.10, web01: 10.20.8.20}}
+      sw2: {type: switch, at: [200, 310]}
+      fw1:
+        type: firewall
+        os: linux
+        at: [340, 180]
+        ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: [203.0.113.2/29, 203.0.113.3/29]}, eth2: {ip: 10.20.8.1/24}}
+        gw: 203.0.113.1
+        hosts: {web01: 10.20.8.20, app01: 10.20.8.40, www.example: 198.51.100.10}
+        services: {ssh: {run: sshd}}
+        info: The new firewall. You sit at its console. It passes on everything
+        nf: {enabled: [netfilter-persistent.service]}
+      line: {type: switch, at: [470, 180], label: the line}
+      nb1: {type: server, at: [470, 340], ip: 203.0.113.5/29, gw: 203.0.113.1, info: The neighbour on the same line. For this lab he has given you access}
+      isp: {type: internet, at: [600, 180], label: internet, ifs: {eth0: {ip: 203.0.113.1/29}, eth1: {ip: 203.0.113.129/30}}, hosts: {198.51.100.10: {name: www.example, ms: 24, services: {http: {body: "You come from %IP%\n"}}}}}
+      out1: {type: laptop, at: [690, 60], ip: 203.0.113.130/30, gw: 203.0.113.129, info: Paige at home}
+    cables: ["pc1 fw1:eth0", "web01 sw2", "app01 sw2", "sw2 fw1:eth2", "fw1:eth1 line", "line nb1", ["line", "isp:eth0", {cat: fibre, len: 900}], "isp:eth1 out1"]
+checks:
+  - {id: lost, title: "On `pc1`, `curl -m 3 http://www.example/` gets no answer. Watch the packets where they leave `fw1`: `sudo timeout 20 tcpdump -n -i eth1 port 80`. Which **source address** do they carry?", type: answer_submitted, prompt: IP address, accept: [10.20.4.21]}
+  - {id: masq, title: "Translate everything from the office that leaves through `eth1` to the address of this card, with `MASQUERADE`", type: simulated_state, condition: "reach(pc1, 198.51.100.10, 80) && ctLike(fw1, /src=10\\.20\\.4\\.21 dst=198\\.51\\.100\\.10 .*dst=203\\.0\\.113\\.2 /)"}
+  - {id: half, title: "Look at the entry in the connection table. To which **address** will `www.example` send its answer?", detail: "The second half of the line", type: answer_submitted, prompt: IP address, accept: [203.0.113.2]}
+  - {id: neighbour, title: "Nobody has opened a door from outside. Now be the neighbour: on `nb1`, tell the computer that `10.20.8.0/24` is behind `203.0.113.2`, and fetch the page of `10.20.8.20`", type: simulated_state, condition: "ctLike(fw1, /src=203\\.0\\.113\\.5 dst=10\\.20\\.8\\.20 sport=\\d+ dport=80 src=10/)"}
+  - {id: filter, title: "Close this. FORWARD gets the policy `DROP`. Known connections are allowed, new ones only if they come in through `eth0` or `eth2`", type: simulated_state, condition: "policyis(fw1, FORWARD, DROP) && noreach(nb1, web01, 80) && noreach(nb1, web01, 22) && noreach(nb1, pc1) && reach(pc1, 198.51.100.10, 80) && reach(pc1, web01, 80)"}
+  - {id: dnat, title: "Now a door for customers: what arrives on `eth1` for port 8080 goes to `web01`, port 80. Write this rule for the **destination**, and try it on `out1` with `curl -m 3 http://203.0.113.2:8080/`", type: simulated_state, after: filter, condition: "hits(fw1, /-A PREROUTING .*--dport 8080 .*-j DNAT --to-destination 10\\.20\\.8\\.20:80/)"}
+  - {id: allow, title: "The address is translated, but the filter drops the packet. Allow it. Which port must stand in this rule?", type: simulated_state, condition: "reach(out1, 203.0.113.2, 8080) && noreach(nb1, web01, 22)"}
+  - {id: who, title: "Fetch the page on `out1` once more. From which **address** does the visitor come, as `web01` sees it?", type: answer_submitted, prompt: IP address, accept: [203.0.113.130], verify: "[out1] curl -s http://203.0.113.2:8080/ | awk '{print $NF}'"}
+  - {id: inside, title: "`pc1` should see the timetable at the same address, `http://203.0.113.2:8080/`. Change the rule, so that it asks for the destination **address** instead of the card", type: simulated_state, condition: "reach(pc1, 203.0.113.2, 8080) && reach(out1, 203.0.113.2, 8080) && noruleLike(fw1, /-A PREROUTING -i eth1 .*8080/)"}
+  - {id: hairpin, title: "`app01` stands in the same network as `web01`, and gets no page from `http://203.0.113.2:8080/`. Translate the **source**, too, when a server speaks to `web01` in this way", type: simulated_state, condition: "reach(app01, 203.0.113.2, 8080) && reach(pc1, 203.0.113.2, 8080) && reach(out1, 203.0.113.2, 8080)"}
+  - {id: admin, title: "Port 2222 leads to SSH on `web01` (port 22), but only for Paige at home, `203.0.113.130`", type: simulated_state, condition: "reach(out1, 203.0.113.2, 2222) && noreach(nb1, 203.0.113.2, 2222) && noreach(nb1, web01, 22)"}
+  - {id: snat, title: "The servers should go out with their own address, `203.0.113.3`. Use `SNAT`, and fetch `http://www.example/` on `app01`", type: simulated_state, condition: "ctLike(fw1, /src=10\\.20\\.8\\.40 dst=198\\.51\\.100\\.10 .*dst=203\\.0\\.113\\.3 /) && reach(app01, 198.51.100.10, 80) && reach(pc1, 198.51.100.10, 80)"}
+  - {id: save, title: "Save everything. It must all still work after a restart", type: simulated_state, condition: "exists(/etc/iptables/rules.v4) && afterboot(fw1, out1, 203.0.113.2, 8080) && afterboot(fw1, pc1, 198.51.100.10, 80) && noafterboot(fw1, nb1, web01, 22) && afterboot(fw1, app01, 198.51.100.10, 80)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You forward port 8080 to port 80 of a server. Which port must the rule in the chain FORWARD name?", options: ["8080, because the packet arrives there", "80, because it is translated by then", "Both, in one rule", "None, forwarded ports skip the filter"], correct: 1, explanation: "PREROUTING comes before FORWARD. When the filter sees the packet, address and port are already the new ones."}
+  - {id: q2, prompt: "What is the difference between MASQUERADE and SNAT?", options: ["SNAT works only for UDP, MASQUERADE only for TCP", "MASQUERADE hides the port as well", "MASQUERADE takes the address of the card", "There is none, both words mean the same"], correct: 2, explanation: "MASQUERADE is good for lines whose address changes. With a fixed address, SNAT is a little faster, and you can choose among several addresses."}
+  - {id: q3, prompt: "Behind NAT, without any forwarded port, nobody can reach your computers. Is that true?", options: ["No, a neighbour with a route can", "Yes, private addresses are always safe", "Yes, NAT drops everything that nobody asked for", "Only if the password of the router is strong"], correct: 0, explanation: "NAT translates, it does not judge. You have seen it: with one route, the neighbour was inside. The rules of the filter protect you, not the translation."}
+  - {id: q4, prompt: "A server in the same network as the client is reached through the firewall's public address. Why is the source translated, too?", options: ["To hide the address of the client from the internet provider", "Because the answer must also come back through the firewall", "To save public addresses", "Because port 80 is used twice"], correct: 1, explanation: "The client has asked 203.0.113.2. An answer from 10.20.8.20 belongs to nothing that it knows. With the source translated, the answer goes back through the firewall."}
+  - {id: q5, prompt: "The log of the web server shows the address of the firewall for all visitors. What has happened?", options: ["All visitors sit behind the same internet provider", "DNAT always does that", "The log file is damaged", "The source is translated as well"], correct: 3, explanation: "DNAT alone keeps the address of the visitor. A MASQUERADE rule without -o or -s hits the incoming connections, too. Then you cannot see any more who attacks you."}

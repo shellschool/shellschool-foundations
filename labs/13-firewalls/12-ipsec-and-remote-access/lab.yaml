@@ -1,0 +1,109 @@
+schema_version: 1
+id: 12-ipsec-and-remote-access
+title: IPsec and remote access
+summary: Office and depot want one common network, and the other side is ready. Only the configuration on your side has a mistake in almost every line. Find them one by one in the log, then look after the portal for people at home, where somebody has let a stranger in.
+track: core
+difficulty: advanced
+estimated_minutes: 70
+tags: [ipsec, ikev2, strongswan, swanctl, esp, site to site, remote access, mfa, number matching]
+objectives: [Explain the two phases of IPsec, Read the log of an IKE exchange and name the mistake, Build a tunnel between two sites, Exempt a tunnel from NAT, Secure a remote access portal with a second factor, Recognise stolen passwords and tired users]
+standards: {nist: [SP 800-77, SP 800-46, SP 800-63B], cis: [Control 6, Control 12], mitre_attack: [T1133, T1078, T1621, M1032, M1036]}
+lesson: lesson.md
+desktop:
+  machine: net
+  kits: [fw]
+  apps: [terminal, pc1, dep1, gatehouse, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "The tunnel to the depot", body: "Martin: Owen has finished his side of the tunnel. On our side, fw1, I have typed the configuration from his telephone call. It does not work, and I have no patience left. What we agreed is in ~/depot.txt.", icon: gatehouse}
+  world: {admin: true}
+  stopped: [harbour-sync, nginx]
+  files:
+    - {path: /home/learner/depot.txt, content: "The tunnel to the depot\n=======================\nAgreed with Owen on the telephone. His side is ready and tested. Do not change it.\n\n                 office (us)               depot (Owen)\naddress          203.0.113.2               203.0.113.130\nname (id)        office.harbourline.lab    depot.harbourline.lab\nnetwork          10.20.4.0/24              10.30.0.0/24\n\nIKE version 2\nphase 1 (IKE)    aes256-sha256-ecp256\nphase 2 (ESP)    aes256-sha256\nshared secret    Pier-7-Foghorn-0418        (zero, not the letter O)\n\nFrom the depot, only the web of files01 (10.20.4.20, port 80) is needed in our office.\n"}
+  gate:
+    policy: {mfa: optional, number: false, lock: 0}
+    users:
+      - {name: mary, full: Mary Oakley, group: management, method: number}
+      - {name: paige, full: Paige Riley, group: dispatch, method: push}
+      - {name: martin, full: Martin Olson, group: admins, method: key}
+      - {name: lily, full: Lily Bright, group: office, method: none}
+      - {name: tyler, full: Tyler, group: dispatch, method: push}
+      - {name: owen, full: Owen, group: depot, method: push}
+      - {name: jason, full: Jason, group: office, method: number}
+    sessions:
+      - {user: paige, ip: 203.0.113.61, place: Harbour town, device: laptop NB-04, since: "07:58"}
+      - {user: lily, ip: 203.0.113.77, place: Harbour town, device: laptop NB-09, since: "08:31"}
+      - {user: lily, ip: 192.0.2.44, place: another continent, device: unknown computer, since: "08:49"}
+      - {user: owen, ip: 203.0.113.130, place: Depot, device: tablet T-02, since: "06:40"}
+    log:
+      - {at: "06:39", user: owen, ip: 203.0.113.130, place: Depot, device: tablet T-02, result: sent}
+      - {at: "06:40", user: owen, ip: 203.0.113.130, place: Depot, device: tablet T-02, result: approved}
+      - {at: "07:57", user: paige, ip: 203.0.113.61, place: Harbour town, device: laptop NB-04, result: sent}
+      - {at: "07:58", user: paige, ip: 203.0.113.61, place: Harbour town, device: laptop NB-04, result: approved}
+      - {at: "08:20", user: jason, ip: 203.0.113.90, place: Harbour town, device: laptop NB-11, result: wrong, n: 2, every: 20}
+      - {at: "08:21", user: jason, ip: 203.0.113.90, place: Harbour town, device: laptop NB-11, result: approved}
+      - {at: "08:31", user: lily, ip: 203.0.113.77, place: Harbour town, device: laptop NB-09, result: ok}
+      - {at: "08:49", user: lily, ip: 192.0.2.44, place: another continent, device: unknown computer, result: ok}
+      - {at: "02:03", user: tyler, ip: 198.51.100.66, place: another country, device: unknown computer, result: denied, n: 17, every: 40}
+      - {at: "02:16", user: tyler, ip: 198.51.100.66, place: another country, device: unknown computer, result: approved}
+      - {at: "02:41", user: tyler, ip: 198.51.100.66, place: another country, device: unknown computer, result: blocked}
+      - {at: "05:10", user: mary, ip: 192.0.2.44, place: another continent, device: unknown computer, result: wrong, n: 6, every: 15}
+      - {at: "05:13", user: martin, ip: 192.0.2.44, place: another continent, device: unknown computer, result: wrong, n: 6, every: 15}
+  net:
+    me: fw1
+    title: Office and depot
+    about: Two sites, each behind its own firewall. The tunnel goes from fw1 to fw2.
+    lock: true
+    ports: true
+    protocols: true
+    notes:
+      - {at: [20, 20], w: 200, h: 290, text: office, tone: 0}
+      - {at: [600, 20], w: 170, h: 200, text: depot, tone: 1}
+    devices:
+      pc1: {type: pc, at: [70, 80], ip: 10.20.4.21/24, gw: 10.20.4.1, info: A computer in the office, services: {ssh: true}, hosts: {dep1: 10.30.0.5}}
+      files01: {type: server, at: [70, 240], ip: 10.20.4.20/24, gw: 10.20.4.1, info: The file server, services: {http: {body: "Files of the office. You come from %IP%\n"}, ssh: true}}
+      sw1: {type: switch, at: [180, 160]}
+      fw1:
+        type: firewall
+        os: linux
+        at: [300, 160]
+        info: The firewall of the office. You sit at its console
+        ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}
+        gw: 203.0.113.1
+        services: {ssh: {run: sshd}}
+        nf: {nft: "table inet filter {\n\tchain input {\n\t\ttype filter hook input priority filter; policy drop;\n\t\tct state established,related accept\n\t\tiifname \"lo\" accept\n\t\ticmp type echo-request accept\n\t\ttcp dport 22 accept\n\t\tudp dport { 500, 4500 } accept\n\t\tip protocol esp accept\n\t}\n\tchain forward {\n\t\ttype filter hook forward priority filter; policy accept;\n\t}\n}\ntable ip nat {\n\tchain postrouting {\n\t\ttype nat hook postrouting priority srcnat;\n\t\toifname \"eth1\" masquerade\n\t}\n}\n"}
+        ipsec: {conf: "connections {\n    depot {\n        version = 2\n        local_addrs = 203.0.113.2\n        remote_addrs = 203.0.113.131\n        proposals = aes128-sha1-modp1024\n        local {\n            auth = psk\n            id = office.harbourline.lab\n        }\n        remote {\n            auth = psk\n            id = depot.harbourline.lab\n        }\n        children {\n            net {\n                local_ts = 10.20.4.0/24\n                remote_ts = 10.3.0.0/24\n                esp_proposals = aes256-sha256\n                start_action = none\n            }\n        }\n    }\n}\n\nsecrets {\n    ike-depot {\n        id = depot.harbourline.lab\n        secret = \"Pier-7-Foghorn-O418\"\n    }\n}\n"}
+      isp: {type: internet, at: [430, 160], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}, eth1: {ip: 203.0.113.129/29}}}
+      fw2:
+        type: firewall
+        os: linux
+        at: [550, 160]
+        info: The firewall of the depot. Owen looks after it
+        ifs: {eth0: {ip: 10.30.0.1/24}, eth1: {ip: 203.0.113.130/29}}
+        gw: 203.0.113.129
+        nf: {nft: "table inet filter {\n\tchain input {\n\t\ttype filter hook input priority filter; policy drop;\n\t\tct state established,related accept\n\t\tiifname \"lo\" accept\n\t\ticmp type echo-request accept\n\t\ttcp dport 22 accept\n\t\tudp dport { 500, 4500 } accept\n\t\tip protocol esp accept\n\t}\n\tchain forward {\n\t\ttype filter hook forward priority filter; policy accept;\n\t}\n}\ntable ip nat {\n\tchain postrouting {\n\t\ttype nat hook postrouting priority srcnat;\n\t\tip daddr 10.20.4.0/24 accept\n\t\toifname \"eth1\" masquerade\n\t}\n}\n"}
+        ipsec: {conf: "connections {\n    depot {\n        version = 2\n        local_addrs = 203.0.113.130\n        remote_addrs = 203.0.113.2\n        proposals = aes256-sha256-ecp256\n        local {\n            auth = psk\n            id = depot.harbourline.lab\n        }\n        remote {\n            auth = psk\n            id = office.harbourline.lab\n        }\n        children {\n            net {\n                local_ts = 10.30.0.0/24\n                remote_ts = 10.20.4.0/24\n                esp_proposals = aes256-sha256\n                start_action = none\n            }\n        }\n    }\n}\n\nsecrets {\n    ike-depot {\n        id = office.harbourline.lab\n        secret = \"Pier-7-Foghorn-0418\"\n    }\n}\n"}
+      dep1: {type: pc, at: [690, 100], ip: 10.30.0.5/24, gw: 10.30.0.1, info: A computer in the depot, services: {ssh: true}, hosts: {files01: 10.20.4.20, pc1: 10.20.4.21}}
+    cables: ["pc1 sw1", "files01 sw1", "sw1 fw1:eth0", "fw1:eth1 isp:eth0", "isp:eth1 fw2:eth1", "fw2:eth0 dep1"]
+checks:
+  - {id: silence, title: "Try to build the tunnel: `sudo swanctl --initiate --child net --timeout 15`. It repeats its first message, because nobody answers. Compare the address with `~/depot.txt`, correct `/etc/swanctl/swanctl.conf`, load it, and try again", type: simulated_state, condition: "ikeLike(fw1, /received packet: from 203\\.0\\.113\\.130\\[500\\]/)"}
+  - {id: noprop, title: "Now there is an answer, but not a friendly one. Which **error** does the other side send?", type: answer_submitted, prompt: The word in capital letters, accept: [no_proposal_chosen, no_prop, no proposal chosen], verify: "sudo swanctl --initiate --child net --timeout 15 | grep -o 'NO_PROPOSAL_CHOSEN' | head -n 1"}
+  - {id: phase1, title: "Both sides must offer the same methods for phase 1. Correct the line `proposals`", type: simulated_state, condition: "ikeLike(fw1, /selected proposal: IKE:AES_CBC_256\\/HMAC_SHA2_256_128\\/PRF_HMAC_SHA2_256\\/ECP_256/)"}
+  - {id: secret, title: "The next one is `AUTHENTICATION_FAILED`. The names are right, so look closely at the **secret**. When it fits, phase 1 is complete", type: simulated_state, condition: "ikeup(fw1, depot)"}
+  - {id: phase2, title: "`IKE_SA depot established`, and still no tunnel. Which **error** is the last one now?", type: answer_submitted, prompt: The word in capital letters, accept: [ts_unacceptable, ts_unaccept], verify: "sudo swanctl --initiate --child net --timeout 15 | grep -o 'TS_UNACCEPTABLE'"}
+  - {id: nets, title: "TS are the traffic selectors: the networks behind the tunnel. Correct the wrong one. `sudo swanctl --list-sas` then shows `net` as `INSTALLED`", type: simulated_state, condition: "childup(fw1, net)"}
+  - {id: nat, title: "The tunnel stands, but `ping -c 3 dep1` on `pc1` gets no answer, and `--list-sas` counts 0 packets out. NAT has changed the source before IPsec looks at it! Make an **exception** for the depot in the chain `postrouting`", type: simulated_state, condition: "childup(fw1, net) && reach(pc1, dep1) && reach(dep1, files01, 80)"}
+  - {id: wire, title: "Run `sudo timeout 8 tcpdump -n -i eth1 host 203.0.113.130` on `fw1` while the ping is running on `pc1`. Which **protocol** do you see instead of ICMP?", type: answer_submitted, prompt: Three letters, accept: [esp, ip-proto-50, "50"]}
+  - {id: auto, title: "After a restart of `fw1`, somebody would have to build the tunnel by hand. Let it come up by itself as soon as there is traffic for it: `start_action`", type: simulated_state, condition: "ikeauto(fw1, net) && reach(pc1, dep1) && fileLike(fw1:/etc/swanctl/swanctl.conf, /start_action *= *(trap|start)/)"}
+  - {id: limit, title: "A tunnel is not a reason to trust. From `10.30.0.0/24`, only port 80 of `files01` may be reached in the office. The office may still go to the depot", type: simulated_state, condition: "reach(dep1, files01, 80) && noreach(dep1, files01, 22) && noreach(dep1, pc1, 22) && noreach(dep1, pc1) && reach(pc1, dep1, 22)"}
+  - {id: twice, title: "Now the people at home. Open `Gatehouse`, the portal. In the list of today, somebody is in two places at the same time. **Who**?", type: answer_submitted, prompt: Name of the user, accept: [lily, lily bright]}
+  - {id: throw, title: "Throw the stranger out: end this session, and let Lily choose a new password. Give her a **second factor** as well", type: simulated_state, condition: "gateuser(lily, reset=1) && !gatefrom(192.0.2.44) && !gateuser(lily, method=none)"}
+  - {id: tired, title: "Somebody has a second factor, and it did not help. In the night, he was asked on his phone again and again, until he gave in. **Who**?", type: answer_submitted, prompt: Name of the user, accept: [tyler]}
+  - {id: policy, title: "Change the policy: a second factor for **everybody**, with **number matching**, and accounts are locked after wrong attempts. Tyler needs a new password, too", type: simulated_state, condition: "gate(mfa=required number=1 lock=1) && gateuser(tyler, reset=1)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What happens in phase 1 of IPsec, and what in phase 2?", options: ["First the data are sent, then the passwords are compared", "First a safe channel, then the tunnel for the data", "First the tunnel, then the encryption", "Phase 1 is for IPv4 and phase 2 for IPv6"], correct: 1, explanation: "Phase 1 gives the IKE SA. Inside this channel, phase 2 agrees on networks and keys for the child SA. That is why you can have the first without the second."}
+  - {id: q2, prompt: "Phase 1 stands, phase 2 says TS_UNACCEPTABLE. What do you compare?", options: ["The shared secret", "The version of IKE on both sides", "The networks of both sides", "The clocks"], correct: 2, explanation: "TS are traffic selectors. The local network of one side must be the remote network of the other."}
+  - {id: q3, prompt: "The tunnel stands, the counter stays at 0 bytes out. What is a common reason?", options: ["NAT has changed the source first", "The shared secret is shorter than 20 characters", "The other side is switched off", "ESP needs port 80"], correct: 0, explanation: "After masquerading, the packet comes from 203.0.113.2, and that is not in the traffic selectors. It goes out without the tunnel. An exception in postrouting helps."}
+  - {id: q4, prompt: "Why is number matching better than a simple question on the phone?", options: ["It is faster", "It works without a phone", "The number takes the place of the password", "You cannot approve by habit"], correct: 3, explanation: "The attacker sees the number, not you. Without it, 17 questions in the night only need one tired moment."}
+  - {id: q5, prompt: "A password was stolen. You set a new one. What must you do as well?", options: ["End the sessions that are already open", "Change the name of the user in all systems", "Delete the log", "Nothing, the thief is out"], correct: 0, explanation: "A session lives on its own. Whoever is inside stays inside until it ends."}

@@ -1,0 +1,66 @@
+schema_version: 1
+id: 06-windows-firewall
+title: Windows Defender Firewall
+summary: Mary's laptop shows its doors to every network it visits. Switch its firewall on, find the hole that somebody left behind, open exactly one port for the colleagues, and read in the log who is knocking.
+track: core
+difficulty: beginner
+estimated_minutes: 55
+tags: [windows, defender firewall, powershell, profiles, netsh, pfirewall.log, remote desktop]
+objectives: [Explain the three profiles, Find risky rules with PowerShell, Write rules for ports, programs and addresses, Explain why a block rule always wins, Read the firewall log, Save all rules in a file]
+standards: {nist: [SP 800-41], cis: [Control 4, Control 13], mitre_attack: [M1037, M1035, T1021.001, T1021.002, T1562.004, T1046]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [fwwin]
+  term: psadmin
+  apps: [psadmin, firewall, peers, guide]
+  open: [firewall]
+  banner: false
+  notify: {title: "A laptop that travels", body: "Mary: I take this laptop to hotels and to the harbour café. Martin says that its firewall looks strange. And Paige needs the berth plan, which runs here on port 8080.", icon: firewall}
+  fwprofiles: {Public: false}
+  net:
+    cat: Public
+    conns:
+      - {lport: 8080, pid: 6120}
+      - {lport: 3389, pid: 1204}
+  procs:
+    - {pid: 6120, ppid: 3020, name: berthd.exe, path: 'C:\Program Files\BerthPlan\berthd.exe', cmd: '"C:\Program Files\BerthPlan\berthd.exe" --port 8080', rss: 21400, since: 3h}
+    - {pid: 6344, ppid: 3020, name: faxlink.exe, path: 'C:\Program Files\FaxLink\faxlink.exe', cmd: '"C:\Program Files\FaxLink\faxlink.exe"', rss: 9800, since: 3h}
+  files:
+    - {path: 'C:\Program Files\BerthPlan\berthd.exe', exe: 310}
+    - {path: 'C:\Program Files\FaxLink\faxlink.exe', exe: 120}
+    - {path: 'C:\Backup\readme.txt', content: "Copies of settings. One file per change, with the date in its name.\n"}
+  fwrules:
+    - {disp: Quick fix, dir: Inbound, act: Allow, proto: Any, lport: Any, desc: "printer did not work, will clean up later"}
+    - {disp: Hardening 2023, dir: Inbound, act: Block, proto: TCP, lport: "445"}
+    - {disp: FaxLink updates, dir: Outbound, act: Allow, proto: TCP, prog: 'C:\Program Files\FaxLink\faxlink.exe'}
+  fwlab:
+    set: {Remote Desktop - User Mode (TCP-In): {on: true}}
+    peers: {10.20.4.22: "Paige, WS-07", 10.20.4.5: "Martin, ADM-01", 10.20.30.15: "Guest Wi-Fi"}
+    noise:
+      - {from: 10.20.4.77, port: 3389, every: 3}
+      - {from: 10.20.4.31, port: 137, proto: UDP, every: 11}
+      - {from: 10.20.4.22, port: 8080, every: 13}
+      - {from: 10.20.4.23, port: 5353, proto: UDP, every: 17}
+    talk: [{prog: 'C:\Program Files\FaxLink\faxlink.exe', ip: 203.0.113.99, port: 443, every: 19, pid: 6344}]
+checks:
+  - {id: active, title: "`Get-NetConnectionProfile` shows the network and its category. Which **profile** counts at the moment?", type: answer_submitted, prompt: "Domain, Private or Public", accept: [public], verify: "(Get-NetConnectionProfile).NetworkCategory"}
+  - {id: enable, title: "`Get-NetFirewallProfile` shows that exactly this one is switched off. Switch the firewall **on**, for all three profiles", type: simulated_state, condition: "fwon()"}
+  - {id: trust, title: "The laptop is in the office now, and this network is trusted. Set its category to **Private**", type: simulated_state, condition: "fwcat(Private)"}
+  - {id: hole, title: "One enabled inbound rule allows everything: every program, every port, every address. What is its **DisplayName**?", type: answer_submitted, prompt: Name of the rule, accept: [quick fix], verify: "Get-NetFirewallPortFilter | Where-Object { $_.Protocol -eq 'Any' } | Get-NetFirewallRule | Where-Object { $_.Direction -eq 'Inbound' } | ForEach-Object { $_.DisplayName }"}
+  - {id: close, title: "Nobody remembers why. Remove this rule, or switch it off", type: simulated_state, condition: "fwon() && nofwin(10.20.4.22, 135) && nofwin(10.20.30.15, 135)"}
+  - {id: berth, title: "Paige needs the berth plan. Allow **TCP 8080** from the own network only. Then test it in the window `Other computers`: Paige gets in, the guest Wi-Fi does not", type: simulated_state, condition: "fwon() && fwin(10.20.4.22, 8080) && nofwin(10.20.30.15, 8080) && nofwin(10.20.4.22, 135)"}
+  - {id: rdp, title: "Remote Desktop listens to the whole world. Change the rule `Remote Desktop - User Mode (TCP-In)`, so that only Martin gets in, from `10.20.4.5`", type: simulated_state, condition: "fwon() && fwin(10.20.4.5, 3389) && nofwin(10.20.4.22, 3389) && nofwin(10.20.30.15, 3389)"}
+  - {id: loser, title: "Martin's backup needs port 445. There is an enabled rule that allows it, but he does not get in! Which **other rule** wins?", type: answer_submitted, prompt: Name of the rule, accept: [hardening 2023], verify: "(Get-NetFirewallRule -Action Block -Enabled True).DisplayName"}
+  - {id: smb, title: "Repair it: port 445 for `10.20.4.5`, and for nobody else", type: simulated_state, condition: "fwon() && fwin(10.20.4.5, 445) && nofwin(10.20.4.22, 445) && nofwin(10.20.30.15, 445)"}
+  - {id: fax, title: "An old program, `C:\\Program Files\\FaxLink\\faxlink.exe`, still talks to the internet. Block it **outbound**, the whole program", type: simulated_state, condition: "fwon() && nofwout(C:\\Program Files\\FaxLink\\faxlink.exe, 203.0.113.99, 443) && nofwout(C:\\Program Files\\FaxLink\\faxlink.exe, 198.51.100.10, 80) && fwout(C:\\Program Files\\Tidebrowser\\browser.exe, 198.51.100.10, 443)"}
+  - {id: log, title: "Let the active profile write **dropped** packets into the log", type: simulated_state, condition: "fwlog(Private)"}
+  - {id: scanner, title: "Wait some seconds, and read `C:\\Windows\\System32\\LogFiles\\Firewall\\pfirewall.log`. Which address knocks at port `3389`, again and again?", type: answer_submitted, prompt: IP address, accept: [10.20.4.77]}
+  - {id: backup, title: "The rules are good now. Save all of them in a file in `C:\\Backup`, with `netsh advfirewall export`", type: simulated_state, condition: "fw-export ~ /backup/i"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You sit in a café, and Windows asks what kind of network this is. What do you choose?", options: ["Private, because it is your private laptop", "Domain, because you work for a company", "Public, because strangers are there", "It does not matter, the rules are the same"], correct: 2, explanation: "The profile Public has the fewest open doors. Rules that are meant for the office do not count there."}
+  - {id: q2, prompt: "One rule allows port 445 for Martin, another one blocks port 445 for everybody. What happens when Martin tries?", options: ["He is blocked. Block wins, in any order", "He gets in, because his rule is more exact", "The rule that was written first decides", "Windows asks Mary"], correct: 0, explanation: "Unlike iptables or a Seawall, Windows has no order. All rules are looked at, and one matching block is enough."}
+  - {id: q3, prompt: "No rule fits. What does Windows do by default?", options: ["It blocks in both directions", "It allows in both directions", "It allows inbound and blocks everything outbound", "It blocks inbound and allows outbound"], correct: 3, explanation: "That is why you mostly write allow rules for inbound, and block rules for outbound."}
+  - {id: q4, prompt: "Why should you test a rule from another computer?", options: ["Because PowerShell is slow on the same computer", "Because your own packets skip the firewall", "Because the log is only written for strangers", "Because Test-NetConnection needs two network cards"], correct: 1, explanation: "A connection from a computer to itself never leaves it. It works even when the firewall blocks everybody else."}
+  - {id: q5, prompt: "What is good about a rule for a **program**, compared with a rule for a port?", options: ["The port is open only for this program", "It is faster than a rule for a port", "It also works when the firewall is off", "The program cannot be attacked any more from outside"], correct: 0, explanation: "If another program starts to listen on the same port, the rule does not help it. You can also combine program, port and address in one rule."}

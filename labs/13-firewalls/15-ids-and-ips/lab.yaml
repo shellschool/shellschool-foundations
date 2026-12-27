@@ -1,0 +1,105 @@
+schema_version: 1
+id: 15-ids-and-ips
+title: IDS and IPS
+summary: A firewall looks at addresses, an intrusion detection system looks at what is said. Read the alarms of Suricata, write your own rules, silence a false alarm without becoming blind, and in the end let the system block an attack by itself.
+track: core
+difficulty: advanced
+estimated_minutes: 75
+tags: [ids, ips, suricata, rules, alerts, false positive, threshold, eve.json, nfqueue]
+objectives: [Explain the difference between IDS and IPS, Read fast.log and eve.json, Write rules for web and dns traffic, Tune a noisy rule, Choose a good place for a sensor, Block attacks and decide what happens when the system fails]
+standards: {nist: [SP 800-94, SP 800-61], cis: [Control 13, Control 8], mitre_attack: [T1190, T1110, T1595, T1071.004, M1031]}
+lesson: lesson.md
+desktop:
+  machine: net
+  kits: [fw]
+  apps: [terminal, out1, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "The alarm never stops", body: "Paige: Suricata runs on fw1 since last week, and it writes an alarm every few seconds. I have stopped reading them. Is there something real between them? The notes are in ~/sensor.txt.", icon: idseye}
+  world: {admin: true}
+  stopped: [harbour-sync, nginx]
+  files:
+    - {path: /home/learner/sensor.txt, content: "Suricata on fw1\n===============\nconfiguration    /etc/suricata/suricata.yaml\nlistens on       eth1, the line to the internet\nbought rules     /var/lib/suricata/rules/suricata.rules     (do not change)\nown rules        /etc/suricata/rules/local.rules             sid from 1000000 on\nexceptions       /etc/suricata/threshold.config\nalarms           /var/log/suricata/fast.log and eve.json\n\nCards of fw1\neth0  10.20.4.1      office, 10.20.4.0/24. Goes out with NAT\neth1  203.0.113.2    internet\neth2  203.0.113.17   dmz: web01 203.0.113.20, the customer portal\n\nmon1  203.0.113.138  belongs to our provider. It pings web01 to see if it is alive. This is agreed\n"}
+  ids:
+    samples:
+      home: {http: "GET / HTTP/1.1\r\nHost: www.harbourline.example\r\nUser-Agent: Mozilla/5.0\r\n\r\n"}
+      search: {http: "GET /search?q=anchor HTTP/1.1\r\nHost: www.harbourline.example\r\nUser-Agent: Mozilla/5.0\r\n\r\n"}
+      badminton: {http: "GET /badminton HTTP/1.1\r\nHost: www.harbourline.example\r\nUser-Agent: Mozilla/5.0\r\n\r\n"}
+      admin: {http: "GET /admin HTTP/1.1\r\nHost: www.harbourline.example\r\nUser-Agent: Mozilla/5.0\r\n\r\n"}
+      admin2: {http: "GET /admin/users?id=3 HTTP/1.1\r\nHost: www.harbourline.example\r\nUser-Agent: Mozilla/5.0\r\n\r\n"}
+      upper: {http: "GET /ADMIN HTTP/1.1\r\nHost: www.harbourline.example\r\nUser-Agent: Mozilla/5.0\r\n\r\n"}
+      coded: {http: "GET /%61dmin HTTP/1.1\r\nHost: www.harbourline.example\r\nUser-Agent: Mozilla/5.0\r\n\r\n"}
+      login1: {http: "POST /login HTTP/1.1\r\nHost: www.harbourline.example\r\nUser-Agent: Mozilla/5.0\r\nContent-Length: 17\r\n\r\nuser=paige&pass=x"}
+      brute: {http: "POST /login HTTP/1.1\r\nHost: www.harbourline.example\r\nUser-Agent: Mozilla/5.0\r\nContent-Length: 17\r\n\r\nuser=paige&pass=x", n: 10, every: 2, status: 401}
+      few: {http: "POST /login HTTP/1.1\r\nHost: www.harbourline.example\r\nUser-Agent: Mozilla/5.0\r\nContent-Length: 17\r\n\r\nuser=paige&pass=x", n: 3, every: 5}
+      manyhome: {http: "GET / HTTP/1.1\r\nHost: www.harbourline.example\r\nUser-Agent: Mozilla/5.0\r\n\r\n", n: 10, every: 2}
+      monping: {src: 203.0.113.138, ping: true, n: 3}
+      otherping: {ping: true}
+      sync: {src: 10.20.4.37, dst: 198.51.100.53, dns: status-sync.example}
+      sync2: {src: 10.20.4.37, dst: 198.51.100.53, dns: a7f3.status-sync.example}
+      synclike: {src: 10.20.4.37, dst: 198.51.100.53, dns: status-sync.example.lab}
+      www: {src: 10.20.4.37, dst: 198.51.100.53, dns: www.example}
+      traverse: {http: "GET /view?file=../../etc/hostname HTTP/1.1\r\nHost: www.harbourline.example\r\nUser-Agent: Mozilla/5.0\r\n\r\n"}
+    ping: [{from: mon1, to: 203.0.113.20, every: 4}]
+    talk:
+      - {from: out1, url: "http://203.0.113.20/search?q=rope", every: 21, start: 3, host: www.harbourline.example}
+      - {from: bad1, url: "http://203.0.113.20/view?file=../../../etc/hostname", every: 33, start: 6, host: www.harbourline.example}
+    ask: [{from: pc2, at: 198.51.100.53, name: status-sync.example, every: 9, start: 2}]
+  net:
+    me: fw1
+    title: The sensor
+    about: Everything between the internet, the office and the web server passes fw1. Suricata listens there.
+    lock: true
+    ports: true
+    protocols: true
+    devices:
+      pc1: {type: pc, at: [70, 80], ip: 10.20.4.21/24, gw: 10.20.4.1, info: A computer in the office}
+      pc2: {type: pc, at: [70, 180], ip: 10.20.4.37/24, gw: 10.20.4.1, info: Another computer in the office}
+      sw1: {type: switch, at: [190, 130]}
+      web01: {type: server, at: [330, 350], ip: 203.0.113.20/28, gw: 203.0.113.17, info: The customer portal, services: {http: {run: moorapp}, ssh: true}}
+      fw1:
+        type: firewall
+        os: linux
+        at: [330, 170]
+        info: The firewall, with Suricata. You sit at its console
+        ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}, eth2: {ip: 203.0.113.17/28}}
+        gw: 203.0.113.1
+        services: {ssh: {run: sshd}}
+        nf: {nft: "table inet filter {\n\tchain forward {\n\t\ttype filter hook forward priority filter; policy drop;\n\t\tct state established,related accept\n\t\tiifname \"eth0\" accept\n\t\tip daddr 203.0.113.20 tcp dport { 22, 80 } accept\n\t\tip daddr 203.0.113.20 icmp type echo-request accept\n\t}\n}\ntable ip nat {\n\tchain postrouting {\n\t\ttype nat hook postrouting priority srcnat;\n\t\toifname \"eth1\" ip saddr 10.20.0.0/16 masquerade\n\t}\n}\n"}
+        ids: {ifs: [eth1], rules: "# Rules from the subscription of Harbourline. They are replaced every night, so do not write your own here\nalert icmp any any -> $HOME_NET any (msg:\"LAB ICMP ping to a server\"; itype:8; classtype:misc-activity; sid:9000010; rev:1;)\nalert http any any -> $HOME_NET any (msg:\"LAB WEB path traversal in the URL\"; flow:established,to_server; http.uri.raw; content:\"../\"; classtype:web-application-attack; sid:9000021; rev:3;)\nalert tcp any any -> $HOME_NET 22 (msg:\"LAB SCAN many SSH connections\"; flags:S; threshold:type both, track by_src, count 5, seconds 60; classtype:attempted-recon; sid:9000033; rev:2;)\n"}
+      isp: {type: internet, at: [480, 170], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}, eth1: {ip: 203.0.113.129/30}, eth2: {ip: 203.0.113.133/30}, eth3: {ip: 203.0.113.137/30}, eth4: {ip: 203.0.113.145/30}}, routes: ["203.0.113.16/28 via 203.0.113.2"], hosts: {198.51.100.53: {name: dns.example, ms: 14, services: {dns: {}}, zone: {status-sync.example: 198.51.100.201, www.example: 198.51.100.10}}}}
+      out1: {type: laptop, at: [640, 60], ip: 203.0.113.130/30, gw: 203.0.113.129, info: A customer, hosts: {www.harbourline.example: 203.0.113.20}}
+      bad1: {type: laptop, at: [640, 150], ip: 203.0.113.134/30, gw: 203.0.113.133, info: A stranger}
+      mon1: {type: server, at: [640, 240], ip: 203.0.113.138/30, gw: 203.0.113.137, info: The monitoring of the provider}
+      bad2: {type: laptop, at: [640, 330], ip: 203.0.113.146/30, gw: 203.0.113.145, info: Another stranger, power: false}
+    cables: ["pc1 sw1", "pc2 sw1", "sw1 fw1:eth0", "web01 fw1:eth2", "fw1:eth1 isp:eth0", "isp:eth1 out1", "isp:eth2 bad1", "isp:eth3 mon1", "isp:eth4 bad2"]
+    captures:
+      - path: /home/learner/night.pcap
+        on: "web01:eth0"
+        at: "2026-11-18T02:41:00Z"
+        off: [bad1]
+        owner: learner
+        devices: {fw1: {rules: [{action: allow}]}, bad2: {power: true}}
+        run: ["[mon1] ping -c 2 203.0.113.20", "[out1] curl http://203.0.113.20/", "[out1] curl -d user=lily&pass=a http://203.0.113.20/login", "wait 7", "[bad2] curl -d user=paige&pass=summer http://203.0.113.20/login", "wait 2", "[bad2] curl -d user=paige&pass=winter http://203.0.113.20/login", "wait 2", "[bad2] curl -d user=paige&pass=harbour http://203.0.113.20/login", "wait 1", "[bad2] curl -d user=paige&pass=anchor http://203.0.113.20/login", "wait 2", "[bad2] curl -d user=paige&pass=123456 http://203.0.113.20/login", "wait 1", "[bad2] curl -d user=paige&pass=qwerty http://203.0.113.20/login", "wait 2", "[bad2] curl -d user=paige&pass=letmein http://203.0.113.20/login", "wait 1", "[bad2] curl -d user=paige&pass=ship http://203.0.113.20/login", "wait 3", "[bad2] curl -d user=paige&pass=paige http://203.0.113.20/login", "wait 2", "[bad2] curl -d user=paige&pass=2026 http://203.0.113.20/login", "[out1] curl http://203.0.113.20/search?q=rope"]
+checks:
+  - {id: noise, title: "Look into `/var/log/suricata/fast.log`. The number in the middle of `[1:9000010:1]` is the **sid**, the number of the rule. Which sid appears most often?", type: answer_submitted, prompt: Number, accept: ["9000010", "1:9000010:1"], verify: "sudo grep -oP '\\[1:\\K[0-9]+' /var/log/suricata/fast.log | sort | uniq -c | sort -n | tail -n 1 | awk '{print $2}'"}
+  - {id: real, title: "Between the noise there are alarms with **Priority: 1**. From which address do they come?", type: answer_submitted, prompt: IP address, accept: [203.0.113.134], verify: "sudo grep 'Priority: 1' /var/log/suricata/fast.log | awk '{print $(NF-2)}' | cut -d: -f1 | sort -u"}
+  - {id: eve, title: "`fast.log` does not say what was asked. `eve.json` does. Which **file** did this stranger want, by the parameter `file=` in the URL?", type: answer_submitted, prompt: "Everything behind file=", accept: [../../../etc/hostname, /etc/hostname, etc/hostname], verify: "sudo cat /var/log/suricata/eve.json | jq -r 'select(.event_type==\"alert\" and .alert.severity==1) | .http.url' | sort -u | sed 's/.*file=//'"}
+  - {id: suppress, title: "The pings of `mon1` (`203.0.113.138`) are agreed. Silence rule 9000010 **only for this address**, in `/etc/suricata/threshold.config`, and restart Suricata", type: simulated_state, condition: "idson(fw1) && noidsees(fw1, monping, 9000010) && idsees(fw1, otherping, 9000010) && idsees(fw1, traverse, 9000021)"}
+  - {id: first, title: "Your first rule, in `/etc/suricata/rules/local.rules`: an alarm when somebody asks `web01` for a page that begins with `/admin`. Test with `sudo suricata -T`, then load the rules", type: simulated_state, condition: "idsees(fw1, admin) && idsees(fw1, admin2) && noidsees(fw1, home) && noidsees(fw1, search) && noidsees(fw1, badminton)"}
+  - {id: fire, title: "Does it work outside of the test, too? Be the visitor on `out1`: `curl http://www.harbourline.example/admin`. The alarm must stand in `fast.log`", type: simulated_state, condition: "idslogLike(fw1, /\\[1:(?!90000)\\d+:\\d+\\].*203\\.0\\.113\\.130:\\d+ -> 203\\.0\\.113\\.20:80/)"}
+  - {id: tricks, title: "Attackers write it differently: `/ADMIN` or `/%61dmin`. Your rule must see these as well", type: simulated_state, condition: "idsees(fw1, admin) && idsees(fw1, upper) && idsees(fw1, coded) && noidsees(fw1, home) && noidsees(fw1, badminton)"}
+  - {id: brute, title: "Somebody tries passwords at `/login`, with the method `POST`. One attempt is normal. Write a rule that gives **one alarm** when an address tries it 5 times within 60 seconds", type: simulated_state, condition: "idscount(fw1, brute, 1, 2) && noidsees(fw1, login1) && noidsees(fw1, few) && noidsees(fw1, manyhome) && idsees(fw1, admin)"}
+  - {id: night, title: "Would it have helped last night? Run your rules over the recording: `suricata -r ~/night.pcap -S /etc/suricata/rules/local.rules -l /tmp`. Which **address** does the alarm for `/login` name?", type: answer_submitted, prompt: IP address, accept: [203.0.113.146], verify: "suricata -r ~/night.pcap -S /etc/suricata/rules/local.rules -l /tmp > /dev/null; grep -v 203.0.113.138 /tmp/fast.log | awk '{print $(NF-2)}' | cut -d: -f1 | sort -u"}
+  - {id: dns, title: "A warning from another company: infected computers ask the name server for `status-sync.example`, also with something in front, like `a7f3.status-sync.example`. Write a rule for **DNS** questions", type: simulated_state, condition: "idsees(fw1, sync) && idsees(fw1, sync2) && noidsees(fw1, synclike) && noidsees(fw1, www) && idscount(fw1, brute, 1, 2)"}
+  - {id: place, title: "If your rule names `any` as the source, the alarm shows `203.0.113.2`: that is `fw1` itself, because of NAT. Let Suricata listen on **eth0** as well, in the part `af-packet` of `suricata.yaml`, and restart it", type: simulated_state, condition: "idsif(fw1, eth0) && idsif(fw1, eth1) && idsees(fw1, sync)"}
+  - {id: who, title: "Now the alarm names the computer. Which **address** in the office asks for `status-sync.example`?", type: answer_submitted, prompt: IP address, accept: [10.20.4.37], verify: "sleep 10; sudo grep -oE '10[.]20[.]4[.][0-9]+' /var/log/suricata/fast.log | sort -u"}
+  - {id: block, title: "From watching to blocking. Give the path traversal a rule with **drop**, let the service start Suricata with `-q 0` instead of `--af-packet`, restart it, and send forwarded web traffic for `web01` to **queue 0** with nft. The attack must get no answer, the portal must work", type: simulated_state, condition: "idsips(fw1) && nobody(out1, http://203.0.113.20/view?file=../../etc/hostname) && web(out1, http://203.0.113.20/, /Moorings/) && web(out1, http://203.0.113.20/search?q=rope, /3 results/)"}
+  - {id: open, title: "What if Suricata crashes? Try it: `sudo systemctl stop suricata`, and the portal is dead for everybody! Change the queue rule, so that packets pass when nobody listens (**bypass**). Then start Suricata again", type: simulated_state, condition: "fwLike(fw1, /queue .*bypass/) && noruleLike(fw1, /queue (to|num) \\d+\\s*$/m) && idsips(fw1) && nobody(out1, http://203.0.113.20/view?file=../../etc/hostname) && web(out1, http://203.0.113.20/, /Moorings/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the difference between an IDS and an IPS?", options: ["The IDS reads only encrypted traffic", "The IPS can stop packets, the IDS only reports", "The IPS watches the internet, the IDS only the office", "The IDS works without rules"], correct: 1, explanation: "Detection looks at a copy. Prevention holds the packet until it has decided. That is why an IPS can also break something."}
+  - {id: q2, prompt: "A rule gives 500 alarms a day, all of them harmless and from one known server. What is best?", options: ["Suppress the rule for this server only", "Delete the rule", "Ignore the alarms, somebody knows what they mean", "Switch off the sensor during the day"], correct: 0, explanation: "Everybody who sees 500 false alarms a day soon reads none. But without the rule, you would be blind for everybody else."}
+  - {id: q3, prompt: "Why is `http.uri` better than looking for `/admin` in the whole packet?", options: ["It is shorter to write", "It also works for https, without any decryption", "It looks at the path, already decoded", "It is the only way to find capital letters"], correct: 2, explanation: "In the whole packet, the word could also stand in a text or a cookie. And whoever writes /%61dmin would not be found."}
+  - {id: q4, prompt: "The sensor stands outside of a firewall with NAT. What is missing in the alarms about the office?", options: ["The time", "The port of the server", "The name and number of the rule", "The computer in the office"], correct: 3, explanation: "After NAT, all of them have the same address. For the question who it was, you need a sensor inside, or the log of the firewall."}
+  - {id: q5, prompt: "What can Suricata see of an https connection that it cannot decrypt?", options: ["Addresses, times and the server name", "The path of each page, but not the parameters", "Nothing at all", "Everything except passwords"], correct: 0, explanation: "Rules for http do not work there. But tls.sni, the certificate, and strange rhythms are still useful."}

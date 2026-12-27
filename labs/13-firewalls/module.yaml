@@ -1,0 +1,7 @@
+id: 13-firewalls
+number: 13
+title: Firewalls, VPNs and proxies
+tagline: Who may pass, who may not, and how you find out.
+skills: [Network devices, Zones and rules, iptables, nftables, ufw and firewalld, Windows Firewall, Connection tracking, NAT, Next-generation firewalls, WireGuard, IPsec, Proxies, Load balancers, IDS and IPS]
+summary: Between a company and the rest of the world stand a few devices that decide about every packet. You build their rules, read their logs, connect a depot through a tunnel, watch the web through a proxy, and write an alarm for an attack. At the end, one careless change has opened the whole company, and you find it.
+qc: [18, 18, 18, 13, 9, 9, 5]

@@ -1,0 +1,62 @@
+schema_version: 1
+id: 05-ufw-and-firewalld
+title: ufw and firewalld on real servers
+summary: Two servers far away, one with ufw and one with firewalld, and only SSH leads to them. Lock yourself out once on purpose, then learn to open, limit and close ports without fear.
+track: core
+difficulty: beginner
+estimated_minutes: 60
+tags: [ufw, firewalld, firewall-cmd, zones, ssh, runtime, permanent, rich rules]
+objectives: [Switch on a firewall over SSH without losing the connection, "Write, order and delete rules with ufw", Read the log of blocked packets, Put network cards into zones with firewalld, Tell running settings from permanent ones]
+standards: {cis: [Control 4], nist: [SP 800-41, SP 800-123], mitre_attack: [M1037, T1021.004]}
+lesson: lesson.md
+desktop:
+  machine: net
+  kits: [fw]
+  apps: [terminal, test01, web01, files01, guest1, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Three servers without a firewall", body: "Martin: test01, web01 and files01 stand in the data centre, 400 kilometres away. Please switch on their firewalls. You can only reach them over SSH, so be careful! On test01 you may break everything. The windows test01, web01 and files01 are the emergency consoles, use them if you are locked out.", icon: fwwall}
+  files:
+    - {path: /home/learner/servers.txt, content: "Servers in the data centre      user learner, password shellschool\n=========================\ntest01    10.20.8.50   Ubuntu, ufw         for experiments\nweb01     10.20.8.20   Ubuntu, ufw         web pages for everybody\nfiles01   10.20.8.30   firewalld           Samba for the office (eth0)\n          10.20.30.30  second card (eth1)  only a web page for the guests\n\nOffice   10.20.4.0/24     pc1 .21 (you), pc2 .22 (Paige)\nGuests   10.20.30.0/24    guest1 .15, guest2 .66\n"}
+  net:
+    me: pc1
+    title: Office and data centre
+    about: The way to the servers leads through r1. Every SSH session consists of packets, and a firewall can stop them.
+    lock: true
+    ports: true
+    protocols: true
+    devices:
+      pc1: {type: pc, at: [70, 80], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {test01: 10.20.8.50, web01: 10.20.8.20, files01: 10.20.8.30}}
+      pc2: {type: pc, at: [70, 180], ip: 10.20.4.22/24, gw: 10.20.4.1, info: The computer of Paige, hosts: {web01: 10.20.8.20, files01: 10.20.8.30}}
+      sw1: {type: switch, at: [190, 130]}
+      r1: {type: router, at: [310, 130], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 10.20.8.1/24}, eth2: {ip: 10.20.30.1/24}}, info: The router to the data centre}
+      sw2: {type: switch, at: [450, 130]}
+      test01: {type: server, at: [600, 60], ip: 10.20.8.50/24, gw: 10.20.8.1, info: A server for experiments, services: {ssh: {run: sshd}}, linux: {world: {admin: true}, stopped: [harbour-sync, nginx]}, nf: true}
+      web01: {type: server, at: [600, 170], ip: 10.20.8.20/24, gw: 10.20.8.1, info: The web server, services: {http: {body: "Harbourline timetable\n"}, https: {body: "Harbourline timetable\n"}, 8080: {name: test-page, body: "test page, do not use\n"}, ssh: {run: sshd}}, linux: {world: {admin: true}, stopped: [harbour-sync]}, nf: true}
+      files01: {type: server, at: [600, 290], ifs: {eth0: {ip: 10.20.8.30/24}, eth1: {ip: 10.20.30.30/24}}, gw: 10.20.8.1, info: "The file server. It has two network cards", services: {http: {body: "Files for guests\n"}, 445: {name: smbd}, 8080: {name: test-page, body: "test page\n"}, ssh: {run: sshd}}, linux: {world: {admin: true}, stopped: [harbour-sync]}, nf: {enabled: [], firewalld: {zones: {public: {interfaces: [eth0, eth1], services: [ssh, dhcpv6-client]}}}}}
+      sw3: {type: switch, at: [310, 330]}
+      guest1: {type: laptop, at: [70, 300], ip: 10.20.30.15/24, gw: 10.20.30.1, info: A visitor, hosts: {web01: 10.20.8.20}}
+      guest2: {type: laptop, at: [70, 400], ip: 10.20.30.66/24, gw: 10.20.30.1, info: Another visitor}
+      cam1: {type: camera, at: [190, 400], ip: 10.20.30.80/24, gw: 10.20.30.1, info: A camera that nobody has updated for years, visits: {to: 10.20.8.20, port: 23, every: 25, burst: 1}}
+    cables: ["pc1 sw1", "pc2 sw1", "sw1 r1:eth0", "r1:eth1 sw2", "test01 sw2", "web01 sw2", "files01:eth0 sw2", "r1:eth2 sw3", "guest1 sw3", "guest2 sw3", "cam1 sw3", "files01:eth1 sw3"]
+checks:
+  - {id: state, title: "Log in to `test01` and ask ufw how it is. Which word stands behind `Status:`?", detail: "`ssh test01`, then `sudo ufw status`. The password is always `shellschool`", type: answer_submitted, prompt: One word, accept: [inactive], verify: "[test01] sudo ufw status | awk '/Status/{print $2}'"}
+  - {id: lockout, title: "Now the classic mistake, on purpose: switch on ufw on `test01`, without any rule. **Keep this session open**, and try a second login: `ssh -o ConnectTimeout=5 test01` from `pc1` (or `exit` first, if you are brave)", type: simulated_state, condition: "ufwon(test01) && says(pc1, test01, 22, timeout) && ssh-failed"}
+  - {id: rescue, title: "Repair it: let SSH in again on `test01`. The firewall stays on", detail: "In the open session, or at the emergency console, the window `test01`", type: simulated_state, after: lockout, condition: "ufwon(test01) && reach(pc1, test01, 22)"}
+  - {id: right, title: "Now the right order on `web01`: first allow `OpenSSH`, then switch on the firewall", type: simulated_state, condition: "ufwon(web01) && reach(pc1, web01, 22) && noreach(pc1, web01, 8080)"}
+  - {id: web, title: "The web pages are gone! Open the ports 80 and 443 with the application profile `Nginx Full`", type: simulated_state, condition: "ufwon(web01) && reach(guest1, web01, 80) && reach(guest1, web01, 443) && noreach(guest1, web01, 8080)"}
+  - {id: office, title: "SSH should be open only for the office, `10.20.4.0/24`. Add the narrow rule first, then delete the wide one", type: simulated_state, condition: "ufwon(web01) && reach(pc1, web01, 22) && noreach(guest1, web01, 22) && reach(guest1, web01, 80)"}
+  - {id: first, title: "`10.20.30.66` misbehaves. Forbid everything from this address. Mind the order: the rule must stand at place 1", type: simulated_state, condition: "ufwon(web01) && noreach(guest2, web01, 80) && reach(guest1, web01, 80) && reach(pc1, web01, 22)"}
+  - {id: log, title: "Something in the guest network knocks at `web01` every few seconds. Read `/var/log/ufw.log` or the log of the kernel. At which **port**?", detail: "Look for `[UFW BLOCK]` and `DPT=`", type: answer_submitted, prompt: Port number, accept: ["23", telnet], verify: "[web01] sudo grep 'UFW BLOCK' /var/log/ufw.log | grep -o 'DPT=[0-9]*' | sort -u | cut -d= -f2"}
+  - {id: zone, title: "Now to `files01`. Here `firewalld` is at work. In which **zone** are its two network cards?", detail: "`sudo firewall-cmd --get-active-zones`", type: answer_submitted, prompt: Name of the zone, accept: [public], verify: "[files01] sudo firewall-cmd --get-active-zones | head -1 | cut -d' ' -f1"}
+  - {id: permanent, title: "Open the service `samba` in the zone `public`, so that it works now **and** after a restart", type: simulated_state, condition: "reach(pc1, files01, 445) && afterboot(files01, pc1, files01, 445)"}
+  - {id: dmz, title: "The guests reach Samba and SSH, too, on the second card. Put `eth1` into the zone `dmz`, take the service `ssh` out of this zone, and open `http` there. Permanently", type: simulated_state, condition: "zone(files01, eth1, dmz) && reach(guest1, 10.20.30.30, 80) && noreach(guest1, 10.20.30.30, 22) && noreach(guest1, 10.20.30.30, 445) && afterboot(files01, guest1, 10.20.30.30, 80) && noafterboot(files01, guest1, 10.20.30.30, 445) && reach(pc1, files01, 445)"}
+  - {id: rich, title: "In the zone `public`, only **your** computer (`10.20.4.21`) should get SSH. That needs a rich rule instead of the service `ssh`. Permanently", type: simulated_state, condition: "reach(pc1, files01, 22) && noreach(pc2, files01, 22) && afterboot(files01, pc1, files01, 22) && noafterboot(files01, pc2, files01, 22)"}
+  - {id: timer, title: "Paige wants to show something on port 8080, for five minutes. Open `8080/tcp` in the zone `public`, so that it closes **by itself**", type: simulated_state, condition: "reach(pc2, files01, 8080) && noafterboot(files01, pc2, files01, 8080) && typed(/firewall-cmd .*--timeout/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You are connected to a new server over SSH, and want to use ufw. What comes first?", options: ["`sudo ufw enable`", "`sudo ufw allow OpenSSH`", "`sudo ufw default deny incoming`", "`sudo reboot`"], correct: 1, explanation: "ufw denies everything that comes in as soon as it is on. Without a rule for SSH, no new login is possible."}
+  - {id: q2, prompt: "ufw is on, SSH is forbidden, and still your open session goes on. Why?", options: ["ufw does not know SSH", "The rules count only after a restart of the server", "Known connections are accepted first", "Root is never blocked"], correct: 2, explanation: "ufw has a rule for ESTABLISHED at the top, before your own ones. This is your rescue: never close the old session until a new login has worked."}
+  - {id: q3, prompt: "Rule 1 allows port 80 for everybody. You type `sudo ufw deny from 203.0.113.9`. What happens?", options: ["The address still sees the web page", "The address gets nothing any more", "ufw asks which rule is more important", "Rule 1 is deleted"], correct: 0, explanation: "The new rule stands at the end, and the first one that fits wins. Use `ufw insert 1 deny from ...`."}
+  - {id: q4, prompt: "You open a port with `firewall-cmd --add-port=8080/tcp`. After the next restart it is closed. Why?", options: ["Port 8080 is reserved, so the system closes it again", "firewalld opens a port only for one day", "The zone has been deleted in between", "The change was made without `--permanent`"], correct: 3, explanation: "This can be useful: try something, and `--reload` brings you back. If it is good, `--runtime-to-permanent` keeps it."}
+  - {id: q5, prompt: "What is a zone in firewalld?", options: ["The country of a sender", "A set of rules for certain cards or sources", "A folder with log files", "The time in which a rule counts"], correct: 1, explanation: "Each card belongs to one zone, and the zone says which services are open there. So the same server can be generous to the office and strict to guests."}

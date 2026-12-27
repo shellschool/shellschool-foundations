@@ -1,0 +1,495 @@
+## ufw status
+Status: inactive
+=> 0
+## ufw show added
+Added user rules (see 'ufw status' for running firewall):
+(None)
+=> 0
+## ufw allow ssh
+Rules updated
+=> 0
+## ufw allow ssh
+Skipping adding existing rule
+=> 0
+## ufw allow 80,443/tcp
+Rules updated
+=> 0
+## ufw allow 80,443
+ERROR: Must specify 'tcp' or 'udp' with multiple ports
+=> 1
+## ufw allow http
+Rules updated
+=> 0
+## ufw allow OpenSSH
+Rules updated
+=> 0
+## ufw deny 23
+Rules updated
+=> 0
+## ufw limit 22/tcp
+Rules updated
+=> 0
+## ufw allow from 10.20.4.0/24
+Rules updated
+=> 0
+## ufw allow from 10.20.4.21 to any port 22 proto tcp
+Rules updated
+=> 0
+## ufw allow in on eth0 to any port 53
+Rules updated
+=> 0
+## ufw reject out 25/tcp
+Rules updated
+=> 0
+## ufw deny out to 203.0.113.9
+Rules updated
+=> 0
+## ufw allow 6000:6007/tcp
+Rules updated
+=> 0
+## ufw allow 6000:6007
+ERROR: Must specify 'tcp' or 'udp' with multiple ports
+=> 1
+## ufw route allow in on eth0 out on eth1 from 10.20.4.0/24
+Rules updated
+=> 0
+## ufw route allow proto tcp from any to 10.20.4.20 port 80
+Rules updated
+=> 0
+## ufw allow 22/tcp comment admins
+Rules updated
+=> 0
+## ufw show added
+Added user rules (see 'ufw status' for running firewall):
+ufw allow 22/tcp comment 'admins'
+ufw allow 80,443/tcp
+ufw allow 80/tcp
+ufw allow OpenSSH
+ufw deny 23
+ufw allow from 10.20.4.0/24
+ufw allow from 10.20.4.21 to any port 22 proto tcp
+ufw allow in on eth0 to any port 53
+ufw reject out 25/tcp
+ufw deny out to 203.0.113.9
+ufw allow 6000:6007/tcp
+ufw route allow in on eth0 out on eth1 from 10.20.4.0/24
+ufw route allow to 10.20.4.20 port 80 proto tcp
+=> 0
+Firewall is active and enabled on system startup
+## ufw enable
+Firewall is active and enabled on system startup
+=> 0
+## ufw status
+Status: active
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW       Anywhere                   # admins
+80,443/tcp                 ALLOW       Anywhere                  
+80/tcp                     ALLOW       Anywhere                  
+OpenSSH                    ALLOW       Anywhere                  
+23                         DENY        Anywhere                  
+Anywhere                   ALLOW       10.20.4.0/24              
+22/tcp                     ALLOW       10.20.4.21                
+53 on eth0                 ALLOW       Anywhere                  
+6000:6007/tcp              ALLOW       Anywhere                  
+
+25/tcp                     REJECT OUT  Anywhere                  
+203.0.113.9                DENY OUT    Anywhere                  
+
+Anywhere on eth1           ALLOW FWD   10.20.4.0/24 on eth0      
+10.20.4.20 80/tcp          ALLOW FWD   Anywhere                  
+
+=> 0
+## ufw status numbered
+Status: active
+
+     To                         Action      From
+     --                         ------      ----
+[ 1] 22/tcp                     ALLOW IN    Anywhere                   # admins
+[ 2] 80,443/tcp                 ALLOW IN    Anywhere                  
+[ 3] 80/tcp                     ALLOW IN    Anywhere                  
+[ 4] OpenSSH                    ALLOW IN    Anywhere                  
+[ 5] 23                         DENY IN     Anywhere                  
+[ 6] Anywhere                   ALLOW IN    10.20.4.0/24              
+[ 7] 22/tcp                     ALLOW IN    10.20.4.21                
+[ 8] 53 on eth0                 ALLOW IN    Anywhere                  
+[ 9] 25/tcp                     REJECT OUT  Anywhere                   (out)
+[10] 203.0.113.9                DENY OUT    Anywhere                   (out)
+[11] 6000:6007/tcp              ALLOW IN    Anywhere                  
+[12] Anywhere on eth1           ALLOW FWD   10.20.4.0/24 on eth0      
+[13] 10.20.4.20 80/tcp          ALLOW FWD   Anywhere                  
+
+=> 0
+## ufw status verbose
+Status: active
+Logging: on (low)
+Default: deny (incoming), allow (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+22/tcp                     ALLOW IN    Anywhere                   # admins
+80,443/tcp                 ALLOW IN    Anywhere                  
+80/tcp                     ALLOW IN    Anywhere                  
+22/tcp (OpenSSH)           ALLOW IN    Anywhere                  
+23                         DENY IN     Anywhere                  
+Anywhere                   ALLOW IN    10.20.4.0/24              
+22/tcp                     ALLOW IN    10.20.4.21                
+53 on eth0                 ALLOW IN    Anywhere                  
+6000:6007/tcp              ALLOW IN    Anywhere                  
+
+25/tcp                     REJECT OUT  Anywhere                  
+203.0.113.9                DENY OUT    Anywhere                  
+
+Anywhere on eth1           ALLOW FWD   10.20.4.0/24 on eth0      
+10.20.4.20 80/tcp          ALLOW FWD   Anywhere                  
+
+=> 0
+## ufw delete 3
+Deleting:
+ allow 80/tcp
+Proceed with operation (y|n)? Aborted
+=> 0
+## ufw delete allow http
+Rule deleted
+=> 0
+## ufw delete allow 9999
+Could not delete non-existent rule
+=> 0
+## ufw insert 1 deny from 203.0.113.0/24
+Rule inserted
+=> 0
+## ufw insert 99 deny from 203.0.113.0/24
+ERROR: Invalid position '99'
+=> 1
+## ufw insert 0 deny from 1.1.1.1
+ERROR: Cannot insert rule at position '0'
+=> 1
+## ufw prepend deny from 1.2.3.4
+Rule inserted
+=> 0
+## ufw default deny outgoing
+Default outgoing policy changed to 'deny'
+(be sure to update your rules accordingly)
+=> 0
+## ufw default allow incoming
+Default incoming policy changed to 'allow'
+(be sure to update your rules accordingly)
+=> 0
+## ufw default foo
+ERROR: Invalid syntax
+
+Usage: ufw COMMAND
+
+Commands:
+ enable                          enables the firewall
+ disable                         disables the firewall
+ default ARG                     set default policy
+ logging LEVEL                   set logging to LEVEL
+ allow ARGS                      add allow rule
+ deny ARGS                       add deny rule
+ reject ARGS                     add reject rule
+ limit ARGS                      add limit rule
+ delete RULE|NUM                 delete RULE
+ insert NUM RULE                 insert RULE at NUM
+ prepend RULE                    prepend RULE
+ route RULE                      add route RULE
+ route delete RULE|NUM           delete route RULE
+ route insert NUM RULE           insert route RULE at NUM
+ reload                          reload firewall
+ reset                           reset firewall
+ status                          show firewall status
+ status numbered                 show firewall status as numbered list of RULES
+ status verbose                  show verbose firewall status
+ show ARG                        show firewall report
+ version                         display version information
+
+Application profile commands:
+ app list                        list application profiles
+ app info PROFILE                show information on PROFILE
+ app update PROFILE              update PROFILE
+ app default ARG                 set default application policy
+
+=> 1
+## ufw default reject incoming
+Default incoming policy changed to 'reject'
+(be sure to update your rules accordingly)
+=> 0
+## ufw default allow routed
+Default routed policy changed to 'allow'
+(be sure to update your rules accordingly)
+=> 0
+## ufw status verbose
+Status: active
+Logging: on (low)
+Default: reject (incoming), deny (outgoing), disabled (routed)
+New profiles: skip
+
+To                         Action      From
+--                         ------      ----
+Anywhere                   DENY IN     1.2.3.4                   
+Anywhere                   DENY IN     203.0.113.0/24            
+22/tcp                     ALLOW IN    Anywhere                   # admins
+80,443/tcp                 ALLOW IN    Anywhere                  
+22/tcp (OpenSSH)           ALLOW IN    Anywhere                  
+23                         DENY IN     Anywhere                  
+Anywhere                   ALLOW IN    10.20.4.0/24              
+22/tcp                     ALLOW IN    10.20.4.21                
+53 on eth0                 ALLOW IN    Anywhere                  
+6000:6007/tcp              ALLOW IN    Anywhere                  
+
+25/tcp                     REJECT OUT  Anywhere                  
+203.0.113.9                DENY OUT    Anywhere                  
+
+Anywhere on eth1           ALLOW FWD   10.20.4.0/24 on eth0      
+10.20.4.20 80/tcp          ALLOW FWD   Anywhere                  
+
+=> 0
+## ufw logging medium
+Logging enabled
+=> 0
+## ufw logging foo
+ERROR: Invalid syntax
+
+Usage: ufw COMMAND
+
+Commands:
+ enable                          enables the firewall
+ disable                         disables the firewall
+ default ARG                     set default policy
+ logging LEVEL                   set logging to LEVEL
+ allow ARGS                      add allow rule
+ deny ARGS                       add deny rule
+ reject ARGS                     add reject rule
+ limit ARGS                      add limit rule
+ delete RULE|NUM                 delete RULE
+ insert NUM RULE                 insert RULE at NUM
+ prepend RULE                    prepend RULE
+ route RULE                      add route RULE
+ route delete RULE|NUM           delete route RULE
+ route insert NUM RULE           insert route RULE at NUM
+ reload                          reload firewall
+ reset                           reset firewall
+ status                          show firewall status
+ status numbered                 show firewall status as numbered list of RULES
+ status verbose                  show verbose firewall status
+ show ARG                        show firewall report
+ version                         display version information
+
+Application profile commands:
+ app list                        list application profiles
+ app info PROFILE                show information on PROFILE
+ app update PROFILE              update PROFILE
+ app default ARG                 set default application policy
+
+=> 1
+## ufw app list
+Available applications:
+  Nginx Full
+  Nginx HTTP
+  Nginx HTTPS
+  OpenSSH
+  Samba
+  Squid
+=> 0
+## ufw app info OpenSSH
+Profile: OpenSSH
+Title: Secure shell server, an rshd replacement
+Description: OpenSSH is a free implementation of the Secure Shell protocol.
+
+Port:
+  22/tcp
+=> 0
+## ufw app info Foo
+ERROR: Could not find profile 'Foo'
+=> 1
+## ufw allow Foo
+ERROR: Could not find a profile matching 'Foo'
+=> 1
+## ufw allow 99999
+ERROR: Bad port
+=> 1
+## ufw allow foo/tcp
+ERROR: Bad port
+=> 1
+## ufw allow from 10.20.4.300
+ERROR: Bad source address
+=> 1
+## ufw allow 22/foo
+ERROR: Bad port
+=> 1
+## ufw foo
+ERROR: Invalid syntax
+
+Usage: ufw COMMAND
+
+Commands:
+ enable                          enables the firewall
+ disable                         disables the firewall
+ default ARG                     set default policy
+ logging LEVEL                   set logging to LEVEL
+ allow ARGS                      add allow rule
+ deny ARGS                       add deny rule
+ reject ARGS                     add reject rule
+ limit ARGS                      add limit rule
+ delete RULE|NUM                 delete RULE
+ insert NUM RULE                 insert RULE at NUM
+ prepend RULE                    prepend RULE
+ route RULE                      add route RULE
+ route delete RULE|NUM           delete route RULE
+ route insert NUM RULE           insert route RULE at NUM
+ reload                          reload firewall
+ reset                           reset firewall
+ status                          show firewall status
+ status numbered                 show firewall status as numbered list of RULES
+ status verbose                  show verbose firewall status
+ show ARG                        show firewall report
+ version                         display version information
+
+Application profile commands:
+ app list                        list application profiles
+ app info PROFILE                show information on PROFILE
+ app update PROFILE              update PROFILE
+ app default ARG                 set default application policy
+
+=> 1
+## ufw 
+ERROR: not enough args
+
+Usage: ufw COMMAND
+
+Commands:
+ enable                          enables the firewall
+ disable                         disables the firewall
+ default ARG                     set default policy
+ logging LEVEL                   set logging to LEVEL
+ allow ARGS                      add allow rule
+ deny ARGS                       add deny rule
+ reject ARGS                     add reject rule
+ limit ARGS                      add limit rule
+ delete RULE|NUM                 delete RULE
+ insert NUM RULE                 insert RULE at NUM
+ prepend RULE                    prepend RULE
+ route RULE                      add route RULE
+ route delete RULE|NUM           delete route RULE
+ route insert NUM RULE           insert route RULE at NUM
+ reload                          reload firewall
+ reset                           reset firewall
+ status                          show firewall status
+ status numbered                 show firewall status as numbered list of RULES
+ status verbose                  show verbose firewall status
+ show ARG                        show firewall report
+ version                         display version information
+
+Application profile commands:
+ app list                        list application profiles
+ app info PROFILE                show information on PROFILE
+ app update PROFILE              update PROFILE
+ app default ARG                 set default application policy
+
+=> 1
+## ufw version
+ufw 0.36.2
+Copyright 2008-2023 Canonical Ltd.
+=> 0
+## ufw reload
+Firewall reloaded
+=> 0
+## ufw show listening
+=> 0
+## ufw status
+Status: active
+
+To                         Action      From
+--                         ------      ----
+Anywhere                   DENY        1.2.3.4                   
+Anywhere                   DENY        203.0.113.0/24            
+22/tcp                     ALLOW       Anywhere                   # admins
+80,443/tcp                 ALLOW       Anywhere                  
+OpenSSH                    ALLOW       Anywhere                  
+23                         DENY        Anywhere                  
+Anywhere                   ALLOW       10.20.4.0/24              
+22/tcp                     ALLOW       10.20.4.21                
+53 on eth0                 ALLOW       Anywhere                  
+6000:6007/tcp              ALLOW       Anywhere                  
+
+25/tcp                     REJECT OUT  Anywhere                  
+203.0.113.9                DENY OUT    Anywhere                  
+
+Anywhere on eth1           ALLOW FWD   10.20.4.0/24 on eth0      
+10.20.4.20 80/tcp          ALLOW FWD   Anywhere                  
+
+=> 0
+## ufw disable
+Firewall stopped and disabled on system startup
+=> 0
+## ufw status
+Status: inactive
+=> 0
+## ufw --force reset
+Backing up 'user.rules' to '/etc/ufw/user.rules.20261227_220756'
+Backing up 'before.rules' to '/etc/ufw/before.rules.20261227_220756'
+Backing up 'after.rules' to '/etc/ufw/after.rules.20261227_220756'
+Backing up 'user6.rules' to '/etc/ufw/user6.rules.20261227_220756'
+Backing up 'before6.rules' to '/etc/ufw/before6.rules.20261227_220756'
+Backing up 'after6.rules' to '/etc/ufw/after6.rules.20261227_220756'
+
+=> 0
+## ufw --dry-run allow 22
+*filter
+:ufw-user-input - [0:0]
+:ufw-user-output - [0:0]
+:ufw-user-forward - [0:0]
+:ufw-before-logging-input - [0:0]
+:ufw-before-logging-output - [0:0]
+:ufw-before-logging-forward - [0:0]
+:ufw-user-logging-input - [0:0]
+:ufw-user-logging-output - [0:0]
+:ufw-user-logging-forward - [0:0]
+:ufw-after-logging-input - [0:0]
+:ufw-after-logging-output - [0:0]
+:ufw-after-logging-forward - [0:0]
+:ufw-logging-deny - [0:0]
+:ufw-logging-allow - [0:0]
+:ufw-user-limit - [0:0]
+:ufw-user-limit-accept - [0:0]
+### RULES ###
+
+### tuple ### allow any 22 0.0.0.0/0 any 0.0.0.0/0 in
+-A ufw-user-input -p tcp --dport 22 -j ACCEPT
+-A ufw-user-input -p udp --dport 22 -j ACCEPT
+
+### END RULES ###
+
+### LOGGING ###
+-A ufw-after-logging-input -j LOG --log-prefix "[UFW BLOCK] " -m limit --limit 3/min --limit-burst 10
+-A ufw-after-logging-output -j LOG --log-prefix "[UFW BLOCK] " -m limit --limit 3/min --limit-burst 10
+-A ufw-after-logging-forward -j LOG --log-prefix "[UFW ALLOW] " -m limit --limit 3/min --limit-burst 10
+-A ufw-logging-deny -m conntrack --ctstate INVALID -j LOG --log-prefix "[UFW AUDIT INVALID] " -m limit --limit 3/min --limit-burst 10
+-A ufw-logging-deny -j LOG --log-prefix "[UFW BLOCK] " -m limit --limit 3/min --limit-burst 10
+-A ufw-logging-allow -j LOG --log-prefix "[UFW ALLOW] " -m limit --limit 3/min --limit-burst 10
+-I ufw-before-logging-input -j LOG --log-prefix "[UFW AUDIT] " -m conntrack --ctstate NEW -m limit --limit 3/min --limit-burst 10
+-I ufw-before-logging-output -j LOG --log-prefix "[UFW AUDIT] " -m conntrack --ctstate NEW -m limit --limit 3/min --limit-burst 10
+-I ufw-before-logging-forward -j LOG --log-prefix "[UFW AUDIT] " -m conntrack --ctstate NEW -m limit --limit 3/min --limit-burst 10
+### END LOGGING ###
+
+### RATE LIMITING ###
+-A ufw-user-limit -m limit --limit 3/minute -j LOG --log-prefix "[UFW LIMIT BLOCK] "
+-A ufw-user-limit -j REJECT
+-A ufw-user-limit-accept -j ACCEPT
+### END RATE LIMITING ###
+COMMIT
+Rules updated
+=> 0
+## ufw allow log 22/tcp
+Rules updated
+=> 0
+## ufw allow log-all 23/tcp
+Rules updated
+=> 0
+## ufw show added
+Added user rules (see 'ufw status' for running firewall):
+ufw allow log 22/tcp
+ufw allow log-all 23/tcp
+=> 0

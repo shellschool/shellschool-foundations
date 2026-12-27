@@ -1,0 +1,87 @@
+schema_version: 1
+id: 10-firewall-logs
+title: Reading firewall logs
+summary: A day of dropped packets, more than 800 lines. Find the scan, the search for open file shares and the computer that calls home. Then solve three tickets of colleagues who say "the firewall blocks me", and one of them is wrong.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [logs, iptables, grep, awk, port scan, beacon, troubleshooting]
+objectives: [Read every field of a log line, "Count, sort and compare with a few commands", "Tell scans, sweeps and beacons from noise", Find out which device blocks a connection, Decide what is worth a line in the log]
+standards: {nist: [SP 800-92, SP 800-41], mitre_attack: [T1046, T1595.001, T1071, T1571], cis: [Control 8]}
+lesson: lesson.md
+desktop:
+  machine: net
+  kits: [fw]
+  apps: [terminal, pc2, app01, db01, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "What happened yesterday?", body: "Martin: here is the log of fw1 of the 17th, /var/log/fw1-2026-11-17.log. Please tell me what is only noise, and what I should worry about. Three colleagues also say that the firewall blocks them. Their tickets are in ~/tickets.txt.", icon: fwwall}
+  files:
+    - {path: /home/learner/tickets.txt, content: "Open tickets, 18 November\n=========================\n#412  Paige (pc2): I cannot print on printer1 in the server room (10.20.8.60, port 9100)\n#413  Lily: the new app01 cannot reach the partner, https://198.51.100.10. Everybody else can\n#414  Martin (pc1): no connection to the database on db01, port 5432. The rule on fw1 is there!\n\nNetworks\noffice   10.20.4.0/24    eth0\noutside  203.0.113.2     eth1\nservers  10.20.8.0/24    eth2\nguests   10.20.30.0/24   eth3\n"}
+  fwlogs:
+    - path: /var/log/fw1-2026-11-17.log
+      seed: 13
+      lines:
+        - {prefix: "fw1-in: ", in: eth1, from: [192.0.2.0/24, 198.51.100.0/25, 203.0.113.128/25], to: 203.0.113.2, ports: [23, 23, 23, 445, 22, 3389, 8080, 1433, 6379, 5900, 2323, 81], n: 290, spread: true}
+        - {prefix: "fw1-in: ", in: eth1, from: [192.0.2.0/24, 203.0.113.128/25], to: 203.0.113.2, ports: [5060, 161, 123, 1900, 53], proto: udp, n: 60, spread: true}
+        - {prefix: "fw1-in: ", in: eth1, from: 192.0.2.45, to: 203.0.113.2, ports: [1194], proto: udp, n: 1, start: "02:31:44"}
+        - {prefix: "fw1-in: ", in: eth1, from: 198.51.100.223, to: 203.0.113.2, ports: [22], n: 137, start: "04:10", every: 31, jitter: 9}
+        - {prefix: "fw1-in: ", in: eth1, from: 203.0.113.77, to: 203.0.113.2, ports: [21, 25, 53, 79, 81, 88, 110, 111, 113, 119, 135, 139, 143, 179, 199, 389, 427, 444, 445, 465, 513, 514, 515, 543, 548, 554, 587, 631, 646, 873, 990, 993, 995, 1025, 1720, 1723, 1755, 1900, 2000, 2049, 2121, 3000, 3306, 3389, 5000, 5060, 5432, 5631, 5800, 5900, 6000, 6646, 7070, 8000, 8009, 8081, 8443, 8888, 9100, 9999], step: true, n: 60, start: "13:42:08", every: 0.3}
+        - {prefix: "fw1-fwd: ", in: eth3, out: eth2, from: 10.20.30.66, to: [10.20.8.1, 10.20.8.2, 10.20.8.3, 10.20.8.4, 10.20.8.5, 10.20.8.6, 10.20.8.7, 10.20.8.8, 10.20.8.9, 10.20.8.10, 10.20.8.11, 10.20.8.12, 10.20.8.13, 10.20.8.14, 10.20.8.15, 10.20.8.16, 10.20.8.17, 10.20.8.18, 10.20.8.19, 10.20.8.20, 10.20.8.21, 10.20.8.22, 10.20.8.23, 10.20.8.24, 10.20.8.25, 10.20.8.26, 10.20.8.27, 10.20.8.28, 10.20.8.29, 10.20.8.30], ports: [445], each: true, start: "15:20:31", every: 1, ttl: 127}
+        - {prefix: "fw1-fwd: ", in: eth0, out: eth1, from: 10.20.4.57, to: 198.51.100.200, ports: [8443], n: 144, start: "00:03:12", every: 600, jitter: 4, ttl: 127}
+        - {prefix: "fw1-fwd: ", in: eth0, out: eth1, from: [10.20.4.21, 10.20.4.22, 10.20.4.31, 10.20.4.44], to: 198.51.100.10, ports: [443], n: 74, spread: true, flags: "ACK FIN", ttl: 63}
+        - {prefix: "fw1-fwd: ", in: eth0, out: eth2, from: 10.20.4.22, to: 10.20.8.60, ports: [9100], n: 9, start: "16:02:10", every: 14, ttl: 63}
+        - {prefix: "fw1-fwd: ", in: eth3, out: eth2, from: [10.20.30.15, 10.20.30.31, 10.20.30.40], to: [10.20.8.20, 10.20.8.60], ports: [22, 631, 5353], n: 21, spread: true, ttl: 63}
+  world: {admin: true}
+  stopped: [harbour-sync, nginx]
+  net:
+    me: fw1
+    title: fw1 today
+    about: The rules of fw1 are active. Try a connection, and then look into the log.
+    lock: true
+    ports: true
+    protocols: true
+    devices:
+      pc1: {type: pc, at: [70, 60], ip: 10.20.4.21/24, gw: 10.20.4.1, info: The computer of Martin}
+      pc2: {type: pc, at: [70, 160], ip: 10.20.4.22/24, gw: 10.20.4.1, info: The computer of Paige, hosts: {printer1: 10.20.8.60, web01: 10.20.8.20}}
+      pc7: {type: pc, at: [70, 260], ip: 10.20.4.57/24, gw: 10.20.4.1, info: A computer in the accounts department, visits: {to: 198.51.100.200, port: 8443, every: 60, burst: 1}}
+      sw1: {type: switch, at: [190, 150]}
+      fw1:
+        type: firewall
+        os: linux
+        at: [330, 200]
+        ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}, eth2: {ip: 10.20.8.1/24}, eth3: {ip: 10.20.30.1/24}}
+        gw: 203.0.113.1
+        hosts: {web01: 10.20.8.20, db01: 10.20.8.30, app01: 10.20.8.40, printer1: 10.20.8.60, pc1: 10.20.4.21}
+        services: {ssh: {run: sshd}}
+        info: The firewall. You sit at its console
+        nf:
+          rules: "*nat\n:PREROUTING ACCEPT [0:0]\n:INPUT ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n:POSTROUTING ACCEPT [0:0]\n-A POSTROUTING -o eth1 -j MASQUERADE\nCOMMIT\n*filter\n:INPUT ACCEPT [0:0]\n:FORWARD DROP [0:0]\n:OUTPUT ACCEPT [0:0]\n:LOGDROP - [0:0]\n-A FORWARD -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT\n-A FORWARD -m conntrack --ctstate INVALID -j DROP\n-A FORWARD -s 10.20.8.17/32 -m comment --comment \"old mail server, 2019\" -j DROP\n-A FORWARD -s 10.20.8.40/32 -m comment --comment \"old scanner, 2019\" -j DROP\n-A FORWARD -s 10.20.4.0/24 -d 10.20.8.0/24 -p tcp -m multiport --dports 22,80,443,5432 -j ACCEPT\n-A FORWARD -i eth0 -o eth1 -p tcp -m multiport --dports 80,443 -j ACCEPT\n-A FORWARD -i eth2 -o eth1 -p tcp -m multiport --dports 80,443 -j ACCEPT\n-A FORWARD -i eth3 -o eth1 -p tcp -m multiport --dports 80,443 -j ACCEPT\n-A FORWARD -j LOGDROP\n-A LOGDROP -m limit --limit 10/min --limit-burst 20 -j LOG --log-prefix \"fw1-fwd: \"\n-A LOGDROP -j DROP\nCOMMIT\n"
+      isp: {type: internet, at: [330, 370], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, hosts: {198.51.100.10: {name: partner.example, ms: 24, services: {http: {body: "partner\n"}, https: {body: "The partner says hello\n"}}}, 198.51.100.200: {name: c2.example, ms: 90, services: {8443: true}}}}
+      sw2: {type: switch, at: [470, 200]}
+      web01: {type: server, at: [620, 60], ip: 10.20.8.20/24, gw: 10.20.8.1, services: {http: {body: "Harbourline timetable\n"}, ssh: true}}
+      db01: {type: server, at: [620, 160], ip: 10.20.8.30/24, gw: 10.20.8.1, info: The database server. It has a firewall of its own, services: {5432: {name: postgres}, ssh: {run: sshd}}, linux: {world: {admin: true}, stopped: [harbour-sync, nginx]}, nf: {ufw: ["allow OpenSSH", "allow from 10.20.8.0/24 to any port 5432 proto tcp"]}}
+      app01: {type: server, at: [620, 260], ip: 10.20.8.40/24, gw: 10.20.8.1, info: The new application server, services: {ssh: true}, hosts: {partner.example: 198.51.100.10}}
+      printer1: {type: printer, at: [620, 360], ip: 10.20.8.60/24, gw: 10.20.8.1, info: The printer in the server room}
+      guest1: {type: laptop, at: [190, 330], ip: 10.20.30.15/24, gw: 10.20.30.1, info: A visitor}
+    cables: ["pc1 sw1", "pc2 sw1", "pc7 sw1", "sw1 fw1:eth0", "fw1:eth1 isp", "fw1:eth2 sw2", "web01 sw2", "db01 sw2", "app01 sw2", "printer1 sw2", "fw1:eth3 guest1"]
+checks:
+  - {id: one, title: "In the log of the 17th, look for the line of `02:31:44`. Which **port** did the stranger want, and with which protocol?", detail: "`/var/log/fw1-2026-11-17.log`. You need `sudo` to read it", type: answer_submitted, prompt: "For example 443/tcp", accept: ["1194/udp", "1194 udp", "udp/1194", "udp 1194", "1194"], verify: "sudo grep '02:31:44' /var/log/fw1-2026-11-17.log | grep -o 'DPT=[0-9]*' | cut -d= -f2"}
+  - {id: count, title: "How many packets from **outside** were dropped on this day? These lines have the prefix `fw1-in:`", type: answer_submitted, prompt: Number of lines, accept: ["548"], verify: "sudo grep -c 'fw1-in:' /var/log/fw1-2026-11-17.log"}
+  - {id: top, title: "Which **address** outside has knocked most often?", type: answer_submitted, prompt: IP address, accept: [198.51.100.223], verify: "sudo grep 'fw1-in:' /var/log/fw1-2026-11-17.log | grep -o 'SRC=[0-9.]*' | sort | uniq -c | sort -rn | head -1 | cut -d= -f2"}
+  - {id: scan, title: "Another one has tried **60 different ports** within 20 seconds. A port scan! Which address?", type: answer_submitted, prompt: IP address, accept: [203.0.113.77], verify: "sudo grep 'fw1-in:' /var/log/fw1-2026-11-17.log | sed 's/.*SRC=\\([0-9.]*\\).*DPT=\\([0-9]*\\).*/\\1 \\2/' | sort -u | cut -d' ' -f1 | uniq -c | sort -rn | head -1 | awk '{print $2}'"}
+  - {id: sweep, title: "In the guest network, `10.20.30.66` did the opposite: always the same port, but one server after the other. Which **port**?", type: answer_submitted, prompt: Port number, accept: ["445", smb], verify: "sudo grep 'SRC=10.20.30.66' /var/log/fw1-2026-11-17.log | grep -o 'DPT=[0-9]*' | sort -u | cut -d= -f2"}
+  - {id: beacon, title: "The most important one is quiet. A computer in the **office** tries to reach the same address outside, day and night, every ten minutes. Which computer is it?", detail: "Lines with `IN=eth0 OUT=eth1`, and the flag `SYN`", type: answer_submitted, prompt: IP address, accept: [10.20.4.57], verify: "sudo grep 'IN=eth0 OUT=eth1' /var/log/fw1-2026-11-17.log | grep ' SYN ' | grep -o 'SRC=[0-9.]*' | sort | uniq -c | sort -rn | head -1 | cut -d= -f2"}
+  - {id: isolate, title: "This computer is probably infected. Until somebody has looked at it, nothing from it may pass `fw1` any more, not even to the servers", type: simulated_state, condition: "noreach(pc7, web01, 80) && noreach(pc7, 198.51.100.10, 80) && reach(pc2, web01, 80) && reach(pc2, 198.51.100.10, 80)"}
+  - {id: print, title: "Ticket 412: Paige cannot print. Repeat it on `pc2` (`nc -zv -w 2 printer1 9100`), find the line in the log, and allow **exactly this** on `fw1`", type: simulated_state, condition: "reach(pc2, printer1, 9100) && noreach(guest1, printer1, 9100) && noreach(pc2, printer1, 23)"}
+  - {id: silent, title: "Ticket 413: `app01` cannot get out, and there is **no line** in the log. Repeat it on `app01` (`nc -zv -w 2 198.51.100.10 443`), and look at the counters of the chain FORWARD. What does the **comment** of the rule say that drops silently?", detail: "`sudo iptables -L FORWARD -n -v --line-numbers`", type: answer_submitted, prompt: The comment, accept: ["old scanner, 2019", "old scanner 2019", "old scanner"]}
+  - {id: old, title: "The address once belonged to another device. Nobody needs this rule any more. Remove it", type: simulated_state, condition: "reach(app01, 198.51.100.10, 443) && noruleLike(fw1, /-s 10\\.20\\.8\\.40\\/32 .*-j DROP/)"}
+  - {id: host, title: "Ticket 414: Martin cannot reach the database from `pc1`, but `fw1` lets him through. Find out who really blocks him, and repair it **there**, only for `10.20.4.21`", type: simulated_state, condition: "reach(pc1, db01, 5432) && noreach(pc2, db01, 5432)"}
+  - {id: evidence, title: "Dropped packets are only half of the story. Write every **new** connection to `db01`, port 5432, into the log of `fw1` as well, with the prefix `db-new: `, although it is allowed. Then test it with a connection from `pc1` or `pc2`", type: simulated_state, condition: "klogLike(fw1, /db-new: ?IN=eth0 OUT=eth2 .*DST=10\\.20\\.8\\.30 .*DPT=5432/) && fwLike(fw1, /-A FORWARD .*(--ctstate NEW|--state NEW|--tcp-flags FIN,SYN,RST,ACK SYN) .*-j LOG .*db-new/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "`IN=eth1 OUT= SRC=203.0.113.77 DST=203.0.113.2`. What does the empty OUT mean?", options: ["The packet was meant for the firewall", "The cable is not connected", "The packet has already left the company", "The log is damaged"], correct: 0, explanation: "The packet has met the chain INPUT. With an address behind OUT, it wanted to pass through, and met FORWARD."}
+  - {id: q2, prompt: "One source, one target, 60 different ports in 20 seconds. What is it?", options: ["A person who mistypes the password", "A slow download with many parts", "A port scan of one computer", "A beacon"], correct: 2, explanation: "Somebody wants to know what is open on this one computer. The other way round, one port on many computers, is a sweep: he looks for a certain service."}
+  - {id: q3, prompt: "Which of these lines deserves your attention first?", options: ["More than a thousand tries from the whole internet at port 23", "An office computer, dropped at one address every ten minutes", "A single ping from a neighbour", "Late packets with ACK and FIN"], correct: 1, explanation: "The internet knocks at every door, all day. But something inside that wants to get out, regularly and to a strange port, may be a malicious program that is already there."}
+  - {id: q4, prompt: "A colleague is blocked, but the log of the firewall shows nothing. What does that prove?", options: ["That the firewall has not dropped anything", "That he has typed a wrong address", "That the log is full", "Nothing, a rule can drop silently"], correct: 3, explanation: "Only rules with LOG write. Look at the counters, and use tcpdump on both cards: comes in, but does not go out, then it is this firewall."}
+  - {id: q5, prompt: "Why does a company also log some connections that are **allowed**?", options: ["To find out later who has reached a server, and when", "Because the disk would be empty otherwise", "Because allowed packets are more dangerous", "To make the firewall faster"], correct: 0, explanation: "After an incident, the successful connections are the interesting ones. Log the first packet of connections to important systems, not every packet."}

@@ -1,0 +1,276 @@
+## iptables -A INPUT -p tcp --dprt 22 -j ACCEPT
+iptables v1.8.10 (nf_tables): unknown option "--dprt"
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT --dport 22 -j ACCEPT
+iptables v1.8.10 (nf_tables): unknown option "--dport"
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -p tcp --dport 70000 -j ACCEPT
+iptables v1.8.10 (nf_tables): invalid port/service `70000' specified
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -p tcp --dport foo -j ACCEPT
+iptables v1.8.10 (nf_tables): invalid port/service `foo' specified
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -p tcp --dport 22 -j ACEPT
+iptables v1.8.10 (nf_tables): Chain 'ACEPT' does not exist
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -p tcp --dport 22 -j accept
+iptables v1.8.10 (nf_tables): Chain 'accept' does not exist
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPT -j ACCEPT
+iptables: No chain/target/match by that name.
+=> 1
+## iptables -A input -j ACCEPT
+iptables: No chain/target/match by that name.
+=> 1
+## iptables -P INPUT REJECT
+iptables: Bad policy name. Run `dmesg' for more information.
+=> 1
+## iptables -P FOO DROP
+iptables: Bad built-in chain name.
+=> 1
+## iptables -P INPUT DROP
+=> 0
+## iptables -P INPUT ACCEPT
+=> 0
+## iptables -D INPUT 1
+iptables: Index of deletion too big.
+=> 1
+## iptables -D INPUT -p tcp --dport 22 -j ACCEPT
+iptables: Bad rule (does a matching rule exist in that chain?).
+=> 1
+## iptables -C INPUT -p tcp --dport 22 -j ACCEPT
+iptables: Bad rule (does a matching rule exist in that chain?).
+=> 1
+## iptables -N web
+=> 0
+## iptables -N web
+iptables: Chain already exists.
+=> 1
+## iptables -N INPUT
+iptables: Chain already exists.
+=> 1
+## iptables -A INPUT -j web
+=> 0
+## iptables -X web
+iptables v1.8.10 (nf_tables):  CHAIN_DEL failed (Device or resource busy): chain web
+=> 4
+## iptables -X nope
+iptables: No chain/target/match by that name.
+=> 1
+## iptables -F nope
+iptables: No chain/target/match by that name.
+=> 1
+## iptables -L nope
+iptables: No chain/target/match by that name.
+=> 1
+## iptables -E web www
+=> 0
+## iptables -X www
+iptables v1.8.10 (nf_tables):  CHAIN_DEL failed (Device or resource busy): chain www
+=> 4
+## iptables -I INPUT 5 -j ACCEPT
+iptables: Index of insertion too big.
+=> 1
+## iptables -R INPUT 5 -j ACCEPT
+iptables: Index of replacement too big.
+=> 1
+## iptables -R INPUT 1 -j DROP
+=> 0
+## iptables -D INPUT 0
+iptables v1.8.10 (nf_tables): Invalid rule number `0'
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -s 10.20.4.300 -j ACCEPT
+iptables v1.8.10 (nf_tables): host/network `10.20.4.300' not found
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -s 10.20.4.0/33 -j ACCEPT
+iptables v1.8.10 (nf_tables): invalid mask `33' specified
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -s nohost.example -j ACCEPT
+iptables v1.8.10 (nf_tables): host/network `nohost.example' not found
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -p foo -j ACCEPT
+iptables v1.8.10 (nf_tables): unknown protocol "foo" specified
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -m foo -j ACCEPT
+iptables v1.8.10 (nf_tables): Couldn't load match `foo':No such file or directory
+
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -o eth0 -j ACCEPT
+iptables v1.8.10 (nf_tables): Can't use -o with INPUT
+
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A OUTPUT -i eth0 -j ACCEPT
+iptables v1.8.10 (nf_tables): Can't use -i with OUTPUT
+
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -m conntrack --ctstate FOO -j ACCEPT
+iptables v1.8.10 (nf_tables): Bad ctstate "FOO"
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -m conntrack -j ACCEPT
+iptables v1.8.10 (nf_tables): conntrack: At least one option is required
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -p icmp --icmp-type foo -j ACCEPT
+iptables v1.8.10 (nf_tables): Unknown ICMP type `foo'
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -j REJECT --reject-with foo
+iptables v1.8.10 (nf_tables): unknown reject type "foo"
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -p udp -j REJECT --reject-with tcp-reset
+iptables v1.8.10 (nf_tables):  RULE_APPEND failed (Invalid argument): rule in chain INPUT
+=> 4
+## iptables -A INPUT -j DNAT --to-destination 1.2.3.4
+iptables v1.8.10 (nf_tables):  RULE_APPEND failed (Invalid argument): rule in chain INPUT
+=> 4
+## iptables -A INPUT -j MASQUERADE
+iptables v1.8.10 (nf_tables):  RULE_APPEND failed (Invalid argument): rule in chain INPUT
+=> 4
+## iptables -t nat -A INPUT -j MASQUERADE
+iptables v1.8.10 (nf_tables):  RULE_APPEND failed (Invalid argument): rule in chain INPUT
+=> 4
+## iptables -t nat -A POSTROUTING -i eth0 -j MASQUERADE
+iptables v1.8.10 (nf_tables): Can't use -i with POSTROUTING
+
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -t nat -A PREROUTING -j DNAT --to-destination 10.20.4.20:80
+iptables v1.8.10 (nf_tables): Need TCP, UDP, SCTP or DCCP with port specification
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -t nat -A PREROUTING -j DNAT
+iptables v1.8.10 (nf_tables): DNAT: option "--to-destination" must be specified
+
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -t nat -A POSTROUTING -j DROP
+iptables v1.8.10 (nf_tables): 
+The "nat" table is not intended for filtering, the use of DROP is therefore inhibited.
+
+
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -t foo -L
+iptables v1.8.10 (nf_tables): table 'foo' does not exist
+Perhaps iptables or your kernel needs to be upgraded.
+=> 3
+## iptables -A INPUT -j LOG --log-prefix this is a very long prefix that is too long
+=> 0
+## iptables -A INPUT -m multiport --dports 80,443 -j ACCEPT
+iptables v1.8.10 (nf_tables): multiport needs `-p tcp', `-p udp', `-p udplite', `-p sctp' or `-p dccp'
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -p tcp -m multiport --dports 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16 -j ACCEPT
+iptables v1.8.10 (nf_tables): too many ports specified
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -m limit --limit 5/foo -j ACCEPT
+iptables v1.8.10 (nf_tables): bad rate "5/foo"'
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A
+iptables v1.8.10 (nf_tables): option "-A" requires an argument
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables 
+iptables v1.8.10 (nf_tables): no command specified
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -p tcp dport 22 -j ACCEPT
+Bad argument `dport'
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -L INPUT OUTPUT
+iptables v1.8.10 (nf_tables): Invalid rule number `OUTPUT'
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -Z
+=> 0
+## iptables -L -x -v -n INPUT
+Bad argument `INPUT'
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -V
+iptables v1.8.10 (nf_tables)
+=> 0
+## iptables -A INPUT -j
+iptables v1.8.10 (nf_tables): option "-j" requires an argument
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -p tcp -m tcp --tcp-flags SYN -j DROP
+iptables v1.8.10 (nf_tables): --tcp-flags requires two args.
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -p tcp --dport 22 --dport 23 -j ACCEPT
+iptables v1.8.10 (nf_tables): Only one `--destination-port' allowed
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -s 10.0.0.1 -s 10.0.0.2 -j ACCEPT
+iptables v1.8.10 (nf_tables): multiple -s flags not allowed
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -p tcp --dport 22,23 -j ACCEPT
+iptables v1.8.10 (nf_tables): invalid port/service `22,23' specified
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT ACCEPT
+Bad argument `ACCEPT'
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -L INPUT 1
+DROP       all  --  anywhere             anywhere            
+=> 0
+## iptables --list-rules INPUT
+-P INPUT ACCEPT
+-A INPUT -j DROP
+-A INPUT -j LOG --log-prefix "this is a very long prefix th"
+=> 0
+## iptables -S nope
+iptables: No chain/target/match by that name.
+=> 1
+## iptables -A INPUT -m iprange --src-range 10.0.0.9 -j DROP
+=> 0
+## iptables -A INPUT -m mac --mac-source foo -j DROP
+iptables v1.8.10 (nf_tables): Invalid MAC address specified.
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT --state NEW -j ACCEPT
+iptables v1.8.10 (nf_tables): unknown option "--state"
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -p tcp --syn --dport 22 -j ACCEPT -m comment
+iptables v1.8.10 (nf_tables): comment: option "--comment" must be specified
+
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A OUTPUT -m owner --uid-owner nobodyy -j DROP
+iptables v1.8.10 (nf_tables): owner: Bad value for "--uid-owner" option: "nobodyy"
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -j ACCEPT -j DROP
+iptables v1.8.10 (nf_tables): multiple -j flags not allowed
+Try `iptables -h' or 'iptables --help' for more information.
+=> 2
+## iptables -A INPUT -p tcp -j ACCEPT --dport 25
+=> 0
+## iptables -A INPUT -d 10.20.4.20 -p 6 --destination-port 443 --jump ACCEPT
+=> 0
+## iptables -D INPUT 99
+iptables: Index of deletion too big.
+=> 1

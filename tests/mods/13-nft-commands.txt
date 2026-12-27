@@ -1,0 +1,423 @@
+## nft add table inet filter
+=> 0
+## nft add table inet filter
+=> 0
+## nft add chain inet filter input { type filter hook input priority 0; policy drop; }
+=> 0
+## nft add chain inet filter input
+=> 0
+## nft add rule inet filter input tcp dport 22 accept
+=> 0
+## nft add rule inet filter inp accept
+Error: No such file or directory; did you mean chain ‘input’ in table inet ‘filter’?
+add rule inet filter inp accept
+                     ^^^
+=> 1
+## nft add rule inet filt input accept
+Error: No such file or directory; did you mean table ‘filter’ in family inet?
+add rule inet filt input accept
+              ^^^^
+=> 1
+## nft add rule filter input accept
+Error: No such file or directory; did you mean table ‘filter’ in family inet?
+add rule filter input accept
+         ^^^^^^
+=> 1
+## nft insert rule inet filter input iif lo accept
+=> 0
+## nft -a list chain inet filter input
+table inet filter {
+	chain input { # handle 2
+		type filter hook input priority filter; policy drop;
+		iif "lo" accept # handle 184
+		tcp flags fin,psh,urg / fin,syn,rst,psh,ack,urg drop # handle 182
+		tcp dport 22 accept # handle 183
+	}
+}
+=> 0
+## nft delete rule inet filter input handle 99
+Error: Could not process rule: No such file or directory
+delete rule inet filter input handle 99
+                                     ^^
+=> 1
+## nft delete rule inet filter input
+Error: syntax error, unexpected newline, expecting handle
+delete rule inet filter input
+                             ^
+=> 1
+## nft delete rule inet filter input tcp dport 22 accept
+Error: syntax error, unexpected tcp, expecting handle
+delete rule inet filter input tcp dport 22 accept
+                              ^^^
+=> 1
+## nft list chain inet filter nope
+Error: No such file or directory
+list chain inet filter nope
+                       ^^^^
+=> 1
+## nft list table nope
+Error: No such file or directory
+list table nope
+           ^^^^
+=> 1
+## nft list table inet nope
+Error: No such file or directory
+list table inet nope
+                ^^^^
+=> 1
+## nft list tables
+table inet filter
+table ip nat
+=> 0
+## nft list chains
+table inet filter {
+	chain web {
+	}
+	chain input {
+		type filter hook input priority filter; policy drop;
+	}
+	chain forward {
+		type filter hook forward priority filter; policy drop;
+	}
+	chain output {
+		type filter hook output priority filter + 10; policy accept;
+	}
+}
+table ip nat {
+	chain pre {
+		type nat hook prerouting priority dstnat; policy accept;
+	}
+	chain post {
+		type nat hook postrouting priority srcnat; policy accept;
+	}
+}
+=> 0
+## nft list ruleset ip
+table ip nat {
+	chain pre {
+		type nat hook prerouting priority dstnat; policy accept;
+		redirect
+	}
+
+	chain post {
+		type nat hook postrouting priority srcnat; policy accept;
+		masquerade fully-random
+	}
+}
+=> 0
+## nft -a list table inet filter
+table inet filter { # handle 10
+	counter hits { # handle 5
+		packets 5 bytes 500
+	}
+
+	ct helper ftpd { # handle 6
+		type "ftp" protocol tcp
+		l3proto inet
+	}
+
+	limit slow { # handle 7
+		rate 10/minute
+	}
+
+	set blocked { # handle 8
+		type ipv4_addr
+		flags interval
+		auto-merge
+		elements = { 192.0.2.10-192.0.2.20, 198.51.100.7,
+			     203.0.113.0/24 }
+	}
+
+	set trap { # handle 9
+		type ipv4_addr
+		size 65535
+		flags dynamic,timeout
+		timeout 10m
+	}
+
+	set ports { # handle 10
+		type inet_service
+		comment "web and ssh"
+		elements = { 22, 80, 443 }
+	}
+
+	set pairs { # handle 11
+		type ipv4_addr . inet_service
+		elements = { 10.20.4.21 . 22,
+			     10.20.4.22 . 80 }
+	}
+
+	set six { # handle 12
+		type ipv6_addr
+	}
+
+	set macs { # handle 13
+		typeof ether saddr
+		elements = { 52:54:00:aa:bb:cc }
+	}
+
+	map fwdmap { # handle 14
+		type inet_service : ipv4_addr
+		elements = { 80 : 10.20.4.20, 443 : 10.20.4.21 }
+	}
+
+	map verd { # handle 15
+		type ipv4_addr : verdict
+		elements = { 10.20.4.21 : accept, 10.20.4.22 : drop,
+			     10.20.4.23 : jump web }
+	}
+
+	chain web { # handle 1
+	}
+
+	chain input { # handle 2
+		type filter hook input priority filter; policy drop;
+		iif "lo" accept # handle 184
+		tcp flags fin,psh,urg / fin,syn,rst,psh,ack,urg drop # handle 182
+		tcp dport 22 accept # handle 183
+	}
+
+	chain forward { # handle 3
+		type filter hook forward priority filter; policy drop;
+	}
+
+	chain output { # handle 4
+		type filter hook output priority filter + 10; policy accept;
+	}
+}
+=> 0
+## nft add rule inet filter input position 3 tcp dport 80 accept
+Error: Could not process rule: No such file or directory
+add rule inet filter input position 3 tcp dport 80 accept
+                           ^^^^^^^^^^
+=> 1
+## nft add rule inet filter input index 0 tcp dport 81 accept
+=> 0
+## nft replace rule inet filter input handle 3 tcp dport 2222 accept
+Error: Could not process rule: No such file or directory
+replace rule inet filter input handle 3 tcp dport 2222 accept
+                                      ^
+=> 1
+## nft insert rule inet filter input index 1 counter
+=> 0
+## nft -a list chain inet filter input
+table inet filter {
+	chain input { # handle 2
+		type filter hook input priority filter; policy drop;
+		iif "lo" accept # handle 184
+		counter packets 0 bytes 0 # handle 186
+		tcp dport 81 accept # handle 185
+		tcp flags fin,psh,urg / fin,syn,rst,psh,ack,urg drop # handle 182
+		tcp dport 22 accept # handle 183
+	}
+}
+=> 0
+## nft add set inet filter s { type ipv4_addr; }
+=> 0
+## nft add element inet filter s { 1.1.1.1, 1.1.1.2 }
+=> 0
+## nft add element inet filter s { 1.1.1.1 }
+=> 0
+## nft create element inet filter s { 1.1.1.1 }
+Error: Could not process rule: File exists
+create element inet filter s { 1.1.1.1 }
+                               ^^^^^^^
+=> 1
+## nft delete element inet filter s { 9.9.9.9 }
+Error: Could not process rule: No such file or directory
+delete element inet filter s { 9.9.9.9 }
+                               ^^^^^^^
+=> 1
+## nft get element inet filter s { 1.1.1.1 }
+table inet filter {
+	set s {
+		type ipv4_addr
+		elements = { 1.1.1.1 }
+	}
+}
+=> 0
+## nft get element inet filter s { 1.1.1.9 }
+Error: Could not process rule: No such file or directory
+get element inet filter s { 1.1.1.9 }
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+=> 1
+## nft delete set inet filter s
+=> 0
+## nft add chain inet filter web
+=> 0
+## nft add rule inet filter input jump web
+=> 0
+## nft delete chain inet filter web
+Error: Could not process rule: Device or resource busy
+delete chain inet filter web
+                         ^^^
+=> 1
+## nft delete chain inet filter input
+=> 0
+## nft flush chain inet filter input
+Error: Could not process rule: No such file or directory
+flush chain inet filter input
+                        ^^^^^
+=> 1
+## nft delete chain inet filter web
+Error: Could not process rule: Device or resource busy
+delete chain inet filter web
+                         ^^^
+=> 1
+## nft create table inet filter
+Error: Could not process rule: File exists
+create table inet filter
+                  ^^^^^^
+=> 1
+## nft create chain inet filter input
+=> 0
+## nft delete table inet nope
+Error: Could not process rule: No such file or directory
+delete table inet nope
+                  ^^^^
+=> 1
+## nft destroy table inet nope
+=> 0
+## nft list sets
+table inet filter {
+	set blocked {
+		type ipv4_addr
+		flags interval
+		auto-merge
+		elements = { 192.0.2.10-192.0.2.20, 198.51.100.7,
+			     203.0.113.0/24 }
+	}
+	set trap {
+		type ipv4_addr
+		size 65535
+		flags dynamic,timeout
+		timeout 10m
+	}
+	set ports {
+		type inet_service
+		comment "web and ssh"
+		elements = { 22, 80, 443 }
+	}
+	set pairs {
+		type ipv4_addr . inet_service
+		elements = { 10.20.4.21 . 22,
+			     10.20.4.22 . 80 }
+	}
+	set six {
+		type ipv6_addr
+	}
+	set macs {
+		typeof ether saddr
+		elements = { 52:54:00:aa:bb:cc }
+	}
+}
+table ip nat {
+}
+=> 0
+## nft list hooks
+=> 0
+## nft foo
+Error: syntax error, unexpected newline, expecting string or last
+foo
+   ^
+=> 1
+## nft 
+nft: no command specified
+=> 1
+## nft add
+Error: syntax error, unexpected newline, expecting string or last
+add
+   ^
+=> 1
+## nft add rule
+Error: syntax error, unexpected newline, expecting string or last
+add rule
+        ^
+=> 1
+## nft list
+Error: syntax error, unexpected newline
+list
+    ^
+=> 1
+## nft flush ruleset
+=> 0
+## nft list ruleset
+=> 0
+## nft add chain inet x y { type filter hook input priority 0 ; }
+Error: No such file or directory
+add chain inet x y { type filter hook input priority 0 ; }
+               ^
+=> 1
+## nft add table t
+=> 0
+## nft add chain t c { type nat hook input priority 0; }
+=> 0
+## nft add chain t d { type nat hook forward priority 0; }
+Error: Chain of type "nat" is not supported, perhaps kernel support is missing?
+add chain t d { type nat hook forward priority 0; }
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+=> 1
+## nft add chain t e { type filter hook input; }
+Error: syntax error, unexpected semicolon, expecting priority
+add chain t e { type filter hook input; }
+                                      ^
+=> 1
+## nft add chain t f { type foo hook input priority 0; }
+Error: unknown chain type
+add chain t f { type foo hook input priority 0; }
+                     ^^^
+=> 1
+## nft add chain t g { type filter hook foo priority 0; }
+Error: unknown chain hook
+add chain t g { type filter hook foo priority 0; }
+                                 ^^^
+=> 1
+## nft add chain t h { type filter hook input priority foo; }
+Error: invalid priority expression value in this context.
+add chain t h { type filter hook input priority foo; }
+                                       ^^^^^^^^^^^^
+=> 1
+## nft add chain t i { type filter hook input priority 0; policy reject; }
+Error: syntax error, unexpected reject, expecting accept or drop or '$'
+add chain t i { type filter hook input priority 0; policy reject; }
+                                                          ^^^^^^
+=> 1
+## nft rename chain t c cc
+=> 0
+## nft list chains
+table ip t {
+	chain cc {
+		type nat hook input priority filter; policy accept;
+	}
+}
+=> 0
+## nft -v
+nftables v1.0.9 (Old Doc Yak #3)
+=> 0
+## nft -f /nope
+internal:0:0-0: Error: Could not open file "/nope": No such file or directory
+
+
+=> 1
+## nft -c add rule t cc accept
+=> 0
+## nft add chain t cc { policy drop; }
+=> 0
+## nft add rule t cc ip saddr 1.1.1.1 { accept }
+Error: syntax error, unexpected accept
+add rule t cc ip saddr 1.1.1.1 { accept }
+                                 ^^^^^^
+=> 1
+## nft -j list tables
+{"nftables": [{"metainfo": {"version": "1.0.9", "release_name": "Old Doc Yak #3", "json_schema_version": 1}}, {"table": {"family": "ip", "name": "t", "handle": 12}}]}
+=> 0
+## nft delete chain t cc
+=> 0
+## nft reset counters
+=> 0
+## nft list counters
+=> 0
+## nft -s list ruleset
+table ip t {
+}
+=> 0

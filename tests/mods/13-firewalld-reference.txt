@@ -1,0 +1,450 @@
+## firewall-cmd --state
+running
+=> 0
+## firewall-cmd --get-default-zone
+public
+=> 0
+## firewall-cmd --get-active-zones
+public (default)
+=> 0
+## firewall-cmd --list-all
+public (default, active)
+  target: default
+  ingress-priority: 0
+  egress-priority: 0
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: dhcpv6-client ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+=> 0
+## firewall-cmd --get-zones
+block dmz drop external home internal public trusted work
+=> 0
+## firewall-cmd --zone=public --change-interface=eth0
+success
+=> 0
+## firewall-cmd --zone=dmz --change-interface=eth1
+success
+=> 0
+## firewall-cmd --get-active-zones
+dmz
+  interfaces: eth1
+public (default)
+  interfaces: eth0
+=> 0
+## firewall-cmd --list-all
+public (default, active)
+  target: default
+  ingress-priority: 0
+  egress-priority: 0
+  icmp-block-inversion: no
+  interfaces: eth0
+  sources: 
+  services: dhcpv6-client ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+=> 0
+## firewall-cmd --add-service=http
+success
+=> 0
+## firewall-cmd --list-services
+dhcpv6-client http ssh
+=> 0
+## firewall-cmd --add-service=http
+Warning: ALREADY_ENABLED: 'http' already in 'public'
+success
+=> 0
+## firewall-cmd --permanent --list-services
+dhcpv6-client ssh
+=> 0
+## firewall-cmd --permanent --add-service=http
+success
+=> 0
+## firewall-cmd --permanent --add-service=https
+success
+=> 0
+## firewall-cmd --list-services
+dhcpv6-client http ssh
+=> 0
+## firewall-cmd --reload
+success
+=> 0
+## firewall-cmd --list-all
+public (default, active)
+  target: default
+  ingress-priority: 0
+  egress-priority: 0
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: dhcpv6-client http https ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+=> 0
+## firewall-cmd --add-port=8080/tcp
+success
+=> 0
+## firewall-cmd --add-port=8080
+Error: INVALID_PORT: bad port (most likely missing protocol), correct syntax is portid[-portid]/protocol
+=> 102
+## firewall-cmd --add-port=99999/tcp
+Error: INVALID_PORT: 99999
+=> 102
+## firewall-cmd --add-service=foo
+Error: INVALID_SERVICE: foo
+=> 101
+## firewall-cmd --zone=foo --list-all
+Error: INVALID_ZONE: foo
+=> 112
+## firewall-cmd --remove-service=foo
+Error: INVALID_SERVICE: foo
+=> 101
+## firewall-cmd --remove-service=ftp
+Warning: NOT_ENABLED: 'ftp' not in 'public'
+success
+=> 0
+## firewall-cmd --add-rich-rule=rule family="ipv4" source address="10.20.4.0/24" service name="ssh" accept
+success
+=> 0
+## firewall-cmd --list-rich-rules
+rule family="ipv4" source address="10.20.4.0/24" service name="ssh" accept
+=> 0
+## firewall-cmd --add-rich-rule=rule family=ipv4 source address=10.20.30.66 drop
+success
+=> 0
+## firewall-cmd --add-rich-rule=rule foo
+Error: INVALID_RULE: unknown element foo
+=> 122
+## firewall-cmd --add-source=10.20.4.0/24 --zone=trusted
+success
+=> 0
+## firewall-cmd --get-active-zones
+trusted
+  sources: 10.20.4.0/24
+public (default)
+=> 0
+## firewall-cmd --list-all-zones
+block
+  target: %%REJECT%%
+  ingress-priority: 0
+  egress-priority: 0
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: 
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+
+dmz
+  target: default
+  ingress-priority: 0
+  egress-priority: 0
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+
+drop
+  target: DROP
+  ingress-priority: 0
+  egress-priority: 0
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: 
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+
+external
+  target: default
+  ingress-priority: 0
+  egress-priority: 0
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: yes
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+
+home
+  target: default
+  ingress-priority: 0
+  egress-priority: 0
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: dhcpv6-client mdns samba-client ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+
+internal
+  target: default
+  ingress-priority: 0
+  egress-priority: 0
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: dhcpv6-client mdns samba-client ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+
+public (default, active)
+  target: default
+  ingress-priority: 0
+  egress-priority: 0
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: dhcpv6-client http https ssh
+  ports: 8080/tcp
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+	rule family="ipv4" source address="10.20.4.0/24" service name="ssh" accept
+	rule family="ipv4" source address="10.20.30.66" drop
+
+trusted (active)
+  target: ACCEPT
+  ingress-priority: 0
+  egress-priority: 0
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 10.20.4.0/24
+  services: 
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+
+work
+  target: default
+  ingress-priority: 0
+  egress-priority: 0
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: dhcpv6-client ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+
+=> 0
+## firewall-cmd --info-service=ssh
+ssh
+  ports: 22/tcp
+  protocols: 
+  source-ports: 
+  modules: 
+  destination: 
+  includes: 
+  helpers: 
+=> 0
+## firewall-cmd --get-services
+0-AD RH-Satellite-6 RH-Satellite-6-capsule afp alvr amanda-client amanda-k5-client amqp amqps anno-1602 anno-1800 apcupsd audit ausweisapp2 bacula bacula-client bareos-director bareos-filedaemon bareos-storage bb bgp bitcoin bitcoin-rpc bitcoin-testnet bitcoin-testnet-rpc bittorrent-lsd ceph ceph-exporter ceph-mon cfengine checkmk-agent civilization-iv civilization-v cockpit collectd condor-collector cratedb ctdb dds dds-multicast dds-unicast dhcp dhcpv6 dhcpv6-client distcc dns dns-over-quic dns-over-tls docker-registry docker-swarm dropbox-lansync elasticsearch etcd-client etcd-server factorio finger foreman foreman-proxy freeipa-4 freeipa-ldap freeipa-ldaps freeipa-replication freeipa-trust ftp galera ganglia-client ganglia-master git gpsd grafana gre high-availability http http3 https ident imap imaps ipfs ipp ipp-client ipsec irc ircs iscsi-target isns jenkins kadmin kdeconnect kerberos kibana klogin kpasswd kprop kshell kube-api kube-apiserver kube-control-plane kube-control-plane-secure kube-controller-manager kube-controller-manager-secure kube-nodeport-services kube-scheduler kube-scheduler-secure kube-worker kubelet kubelet-readonly kubelet-worker ldap ldaps libvirt libvirt-tls lightning-network llmnr llmnr-client llmnr-tcp llmnr-udp managesieve matrix mdns memcache minecraft minidlna mongodb mosh mountd mqtt mqtt-tls ms-wbt mssql murmur mysql nbd nebula need-for-speed-most-wanted netbios-ns netdata-dashboard nfs nfs3 nmea-0183 nrpe ntp nut opentelemetry openvpn ovirt-imageio ovirt-storageconsole ovirt-vmconsole plex pmcd pmproxy pmwebapi pmwebapis pop3 pop3s postgresql privoxy prometheus prometheus-node-exporter proxy-dhcp ps2link ps3netsrv ptp pulseaudio puppetmaster quassel radius rdp redis redis-sentinel rpc-bind rquotad rsh rsyncd rtsp salt-master samba samba-client samba-dc sane settlers-history-collection sip sips slp smtp smtp-submission smtps snmp snmptls snmptls-trap snmptrap spideroak-lansync spotify-sync squid ssdp ssh statsrv steam-streaming stellaris stronghold-crusader submission supertuxkart svdrp svn syncthing syncthing-gui syncthing-relay synergy syscomlan syslog syslog-tls telnet tentacle terraria tftp tile38 tinc tor-socks transmission-client upnp-client vdsm vnc-server vrrp warpinator wbem-http wbem-https wireguard ws-discovery ws-discovery-client ws-discovery-tcp ws-discovery-udp wsman wsmans xdmcp xmpp-bosh xmpp-client xmpp-local xmpp-server zabbix-agent zabbix-java-gateway zabbix-server zabbix-trapper zabbix-web-service zero-k zerotier
+=> 0
+## firewall-cmd --set-default-zone=internal
+success
+=> 0
+## firewall-cmd --get-default-zone
+internal
+=> 0
+## firewall-cmd --runtime-to-permanent
+Error: Did not receive a reply. Possible causes include: the remote application did not send a reply, the message bus security policy blocked the reply, the reply timeout expired, or the network connection was broken.
+=> 254
+## firewall-cmd --add-service=ftp --timeout=60
+success
+=> 0
+## firewall-cmd --query-service=ssh
+yes
+=> 0
+## firewall-cmd --query-service=telnet
+no
+=> 1
+## firewall-cmd --remove-service=ssh
+success
+=> 0
+## firewall-cmd --panic-on
+success
+=> 0
+## firewall-cmd --query-panic
+yes
+=> 0
+## firewall-cmd --panic-off
+success
+=> 0
+## firewall-cmd --foo
+usage: 'firewall-cmd --help' for usage information or see firewall-cmd(1) man page
+firewall-cmd: error: unrecognized arguments: --foo
+=> 2
+## firewall-cmd 
+State: running
+
+No options specified
+usage: 'firewall-cmd --help' for usage information or see firewall-cmd(1) man page
+=> 2
+## firewall-cmd --add-masquerade --zone=public
+success
+=> 0
+## firewall-cmd --add-forward-port=port=8080:proto=tcp:toport=80:toaddr=10.20.8.20 --zone=public
+success
+=> 0
+## firewall-cmd --zone=public --list-all
+public
+  target: default
+  ingress-priority: 0
+  egress-priority: 0
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: dhcpv6-client http https ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: yes
+  forward-ports: 
+	port=8080:proto=tcp:toport=80:toaddr=10.20.8.20
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+=> 0
+## firewall-cmd --get-zone-of-interface=eth0
+no zone
+=> 2
+## firewall-cmd --list-ports
+
+=> 0
+## firewall-cmd --permanent --remove-service=cockpit --zone=public
+Warning: NOT_ENABLED: cockpit
+success
+=> 0
+## firewall-cmd --permanent --zone=public --set-target=DROP
+success
+=> 0
+## firewall-cmd --complete-reload
+success
+=> 0
+## firewall-cmd --zone=public --list-all
+public
+  target: DROP
+  ingress-priority: 0
+  egress-priority: 0
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: dhcpv6-client http https ssh
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+=> 0
+## firewall-cmd --check-config
+success
+=> 0
+## firewall-cmd --version
+2.1.1
+=> 0
+## firewall-cmd --set-log-denied=all
+success
+=> 0
+## firewall-cmd --get-log-denied
+all
+=> 0
+## firewall-cmd --zone=public --add-icmp-block=echo-request
+success
+=> 0
+## firewall-cmd --new-zone=yard --permanent
+success
+=> 0
+## firewall-cmd --info-zone=drop
+drop
+  target: DROP
+  ingress-priority: 0
+  egress-priority: 0
+  icmp-block-inversion: no
+  interfaces: 
+  sources: 
+  services: 
+  ports: 
+  protocols: 
+  forward: yes
+  masquerade: no
+  forward-ports: 
+  source-ports: 
+  icmp-blocks: 
+  rich rules: 
+=> 0

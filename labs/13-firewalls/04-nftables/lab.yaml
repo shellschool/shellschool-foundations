@@ -1,0 +1,63 @@
+schema_version: 1
+id: 04-nftables
+title: "nftables: the successor"
+summary: The small firewall between office, guests and servers still runs on old iptables rules. Move it to nftables, with sets that grow while they work, a map that sorts the traffic, and one file that is loaded as a whole.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [nftables, nft, sets, maps, verdict map, timeout, migration, atomic load]
+objectives: ["Read the language of nft", Translate rules from iptables, Build tables and chains with a hook and a priority, Use sets and maps instead of long lists of rules, Check and load a file as one transaction]
+standards: {nist: [SP 800-41], cis: [Control 4, Control 13], mitre_attack: [M1037]}
+lesson: lesson.md
+desktop:
+  machine: net
+  kits: [fw]
+  apps: [terminal, pc1, pc2, guest1, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Time for nftables", body: "Martin: fw2 stands between the office, the guests and the servers. Its rules are ten years old and written for iptables. Please build it anew with nft, step by step. At night nobody is working, so nothing can go wrong.", icon: fwwall}
+  files:
+    - {path: /home/learner/plan.txt, content: "Firewall fw2\n============\neth0  10.20.4.1    office,  10.20.4.0/24     pc1 .21, pc2 .22\neth1  10.20.30.1   guests,  10.20.30.0/24    guest1 .15, guest2 .66\neth2  10.20.8.1    servers, 10.20.8.0/24     web01 .20, db01 .30\n\noffice -> servers   80 and 443\nadmins -> servers   22, and 5432 on db01\nguests -> servers   only 80 and 443\nall others          forbidden\n"}
+    - {path: /home/learner/martin.nft, content: "# my first try, Martin\nflush ruleset\n\ntable inet filter {\n\tset admins {\n\t\ttype ipv4_addr\n\t\telements = { 10.20.4.21 }\n\t}\n\n\tchain forward {\n\t\ttype filter hook forward priority filter; policy drop;\n\t\tct state established,related accept\n\t\tip saddr @admins tcp dport 22 accept\n\t\tiifname \"eth0\" tcp dport { 80, 443 } acept\n\t}\n}\n"}
+  world: {admin: true}
+  stopped: [harbour-sync, nginx]
+  net:
+    me: fw2
+    title: The small firewall fw2
+    about: Three networks meet at fw2. Everything between them goes through its chain forward.
+    lock: true
+    ports: true
+    protocols: true
+    devices:
+      pc1: {type: pc, at: [80, 70], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {web01: 10.20.8.20, db01: 10.20.8.30}}
+      pc2: {type: pc, at: [80, 170], ip: 10.20.4.22/24, gw: 10.20.4.1, info: The computer of Paige, hosts: {web01: 10.20.8.20, db01: 10.20.8.30}}
+      sw1: {type: switch, at: [210, 120]}
+      guest1: {type: laptop, at: [80, 280], ip: 10.20.30.15/24, gw: 10.20.30.1, info: A visitor, hosts: {web01: 10.20.8.20, db01: 10.20.8.30}}
+      guest2: {type: laptop, at: [80, 380], ip: 10.20.30.66/24, gw: 10.20.30.1, info: Another visitor}
+      sw3: {type: switch, at: [210, 330]}
+      fw2: {type: firewall, os: linux, at: [350, 220], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 10.20.30.1/24}, eth2: {ip: 10.20.8.1/24}}, hosts: {web01: 10.20.8.20, db01: 10.20.8.30}, services: {ssh: {run: sshd}}, info: The firewall. You sit at its console, nf: {rules: "*filter\n:INPUT ACCEPT [0:0]\n:FORWARD DROP [0:0]\n:OUTPUT ACCEPT [0:0]\n-A FORWARD -m state --state RELATED,ESTABLISHED -j ACCEPT\n-A FORWARD -s 10.20.4.0/24 -d 10.20.8.0/24 -p tcp -m multiport --dports 80,443 -j ACCEPT\n-A FORWARD -s 10.20.30.0/24 -d 10.20.8.0/24 -p tcp -m multiport --dports 80,443 -j ACCEPT\n-A FORWARD -s 10.20.4.21/32 -d 10.20.8.0/24 -p tcp -m tcp --dport 22 -j ACCEPT\n-A FORWARD -s 10.20.4.21/32 -d 10.20.8.30/32 -p tcp -m tcp --dport 5432 -j ACCEPT\n-A FORWARD -s 10.20.4.8/32 -d 10.20.8.30/32 -p tcp -m tcp --dport 5432 -j ACCEPT\n-A FORWARD -s 10.20.4.11/32 -d 10.20.8.30/32 -p tcp -m tcp --dport 5432 -j ACCEPT\nCOMMIT\n", enabled: []}}
+      sw2: {type: switch, at: [480, 220]}
+      web01: {type: server, at: [610, 130], ip: 10.20.8.20/24, gw: 10.20.8.1, info: The web server, services: {http: {body: "Harbourline timetable\n"}, https: {body: "Harbourline timetable\n"}, ssh: true}}
+      db01: {type: server, at: [610, 310], ip: 10.20.8.30/24, gw: 10.20.8.1, info: The database server, services: {5432: {name: postgres}, ssh: true}}
+    cables: ["pc1 sw1", "pc2 sw1", "sw1 fw2:eth0", "guest1 sw3", "guest2 sw3", "sw3 fw2:eth1", "fw2:eth2 sw2", "web01 sw2", "db01 sw2"]
+checks:
+  - {id: seen, title: "Look at the active rules with `nft`. A warning says who manages the table `ip filter`. Which program is it?", detail: "`sudo nft list ruleset`", type: answer_submitted, prompt: Name of the program, accept: [iptables-nft, iptables], verify: "sudo nft list ruleset | grep -o 'iptables-nft'"}
+  - {id: multi, title: "Let the computer translate: how does nft write `-m multiport --dports 80,443`?", detail: "`iptables-translate -A FORWARD -p tcp -m multiport --dports 80,443 -j ACCEPT`", type: answer_submitted, prompt: "The part from tcp to the closing brace", accept: ["tcp dport { 80, 443 }", "/^(ip protocol tcp )?tcp dport \\{ ?80, ?443 ?\\}$/i"], verify: "iptables-translate -A FORWARD -p tcp -m multiport --dports 80,443 -j ACCEPT | grep -o 'tcp dport { 80, 443 }'"}
+  - {id: flush, title: "Clear the table: remove the whole old ruleset", type: simulated_state, condition: "noruleLike(fw2, /-A FORWARD/) && noruleLike(fw2, /\\*filter/)"}
+  - {id: chain, title: "Make a new table `inet filter`, and in it a chain `forward` at the hook `forward`, with priority 0. For now, its policy stays `accept`", type: simulated_state, condition: "fwLike(fw2, /table inet filter \\{[\\s\\S]*chain forward \\{\\n\\s+type filter hook forward priority filter;/)"}
+  - {id: state, title: "The first rule: packets of `established` and `related` connections are accepted, `invalid` ones are dropped", detail: "One rule with a **verdict map** can do both", type: simulated_state, condition: "fwLike(fw2, /ct state (vmap \\{[^}]*established : accept, related : accept|established,related (counter .*)?accept|\\{ established, related \\} (counter .*)?accept)/) && fwLike(fw2, /ct state (vmap \\{ invalid : drop|invalid (counter .*)?drop)/)"}
+  - {id: office, after: state, title: "Computers behind `eth0` may reach the ports 80 and 443. Then set the policy to `drop`", detail: "Use `iifname` and a set in braces", type: simulated_state, condition: "policyis(fw2, forward, drop) && reach(pc2, web01, 80) && reach(pc2, web01, 443) && noreach(pc2, web01, 22) && noreach(guest1, web01, 22)"}
+  - {id: admins, title: "Make a **named set** `admins` of the type `ipv4_addr` with the address `10.20.4.21`. Only addresses in this set may use SSH, port 22", type: simulated_state, condition: "fwLike(fw2, /set admins \\{[^}]*type ipv4_addr/) && fwLike(fw2, /ip saddr @admins/) && reach(pc1, web01, 22) && noreach(pc2, web01, 22)"}
+  - {id: db, after: admins, title: "The admins may also reach the database: port 5432, but only on `db01` (`10.20.8.30`)", type: simulated_state, condition: "reach(pc1, db01, 5432) && noreach(pc2, db01, 5432) && noreach(guest1, db01, 5432)"}
+  - {id: element, title: "Paige (`10.20.4.22`) becomes an admin. Change only the set, not the rules", type: simulated_state, condition: "reach(pc2, db01, 5432) && reach(pc2, web01, 22) && reach(pc1, db01, 5432) && fwLike(fw2, /set admins \\{[^}]*elements = \\{[^}]*10\\.20\\.4\\.22/)"}
+  - {id: guests, title: "Make a chain `guests` without a hook, which accepts only the ports 80 and 443. Send everything from `eth1` there with `jump`", type: simulated_state, condition: "fwLike(fw2, /chain guests \\{\\n(?!\\s+type)[\\s\\S]*dport/) && fwLike(fw2, /(jump|goto) guests/) && reach(guest1, web01, 80) && reach(guest1, web01, 443) && noreach(guest1, web01, 22) && noreach(guest1, db01, 5432)"}
+  - {id: block, title: "`guest2` (`10.20.30.66`) causes trouble. Block it for **ten minutes only**: a set `blocked` with the flag `timeout`, and a rule for it that stands before all others", type: simulated_state, condition: "fwLike(fw2, /set blocked \\{[^}]*flags [\\w,]*timeout/) && noreach(guest2, web01, 80) && reach(guest1, web01, 80) && fwLike(fw2, /10\\.20\\.30\\.66 (timeout|expires)/)"}
+  - {id: broken, title: "Martin has tried it as well, in `~/martin.nft`. Check his file **without** loading it. In which line does nft find a mistake?", type: answer_submitted, prompt: Line number, accept: ["14"], verify: "sudo nft -c -f /home/learner/martin.nft 2>&1 | head -1 | cut -d: -f2"}
+  - {id: file, title: "Write your ruleset into `/etc/nftables.conf`, with `flush ruleset` at the beginning, and make sure that the service `nftables` loads it at every start. Prove it with a restart", type: simulated_state, condition: "rebooted(fw2) && policyis(fw2, forward, drop) && reach(pc1, db01, 5432) && noreach(guest1, web01, 22) && reach(guest1, web01, 80) && has(/etc/nftables.conf, /^\\s*flush ruleset/m)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does the family `inet` mean in `table inet filter`?", options: ["Only packets from the internet", "One set of rules for IPv4 and IPv6", "Only the network card with this name", "Rules that a provider has made"], correct: 1, explanation: "`ip` is IPv4 only, `ip6` is IPv6 only, `inet` sees both. So nobody forgets the IPv6 side."}
+  - {id: q2, prompt: "A chain has no line with `type filter hook ...`. When are its rules read?", options: ["For every packet, before all others", Never, "Only when another rule jumps there", "Only at the start of the computer"], correct: 2, explanation: "Without a hook it is a regular chain. It gets packets only from `jump` or `goto`."}
+  - {id: q3, prompt: "You load a file with 200 rules, and line 150 has a mistake. What is active afterwards?", options: ["The first 149 rules", "Everything except line 150", "No rules at all, the firewall is open", "The old rules, unchanged"], correct: 3, explanation: "A file is one transaction. Either everything in it counts, or nothing changes. There is no moment with half a firewall."}
+  - {id: q4, prompt: "Why is a named set better than 40 rules for 40 addresses?", options: ["It is easy to change, and quick to search", "It works without root rights", "It hides the addresses from other administrators", "Each address gets a name in DNS"], correct: 0, explanation: "The rule stays as it is, and elements come and go. The kernel finds an address in a set at once, instead of reading 40 rules one after the other."}
+  - {id: q5, prompt: "What happens if `/etc/nftables.conf` does not begin with `flush ruleset`?", options: ["The file cannot be loaded, nft reports an error", "Its rules are added to the old ones", "The service refuses to start", "All sets are empty"], correct: 1, explanation: "nft adds. After three reloads, you have each rule three times, and rules that you deleted from the file are still active."}

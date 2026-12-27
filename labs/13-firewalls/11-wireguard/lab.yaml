@@ -1,0 +1,82 @@
+schema_version: 1
+id: 11-wireguard
+title: VPN ideas and WireGuard
+summary: You sit in the harbour café with a laptop, and the files are in the office. Make a pair of keys, build a tunnel, find out why it stays silent, decide what goes through it, and lock out a stolen laptop.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [vpn, wireguard, wg-quick, public key, allowed ips, split tunnel, full tunnel, keepalive]
+objectives: [Explain what a VPN protects and what not, Make a pair of keys and exchange the public halves, Build a tunnel with wg-quick, Read wg show and find the usual mistakes, Choose between split tunnel and full tunnel, Limit what a VPN user may reach and take access away]
+standards: {nist: [SP 800-77, SP 800-46, SP 800-41], cis: [Control 12, Control 6], mitre_attack: [T1133, T1572, T1040, M1035, M1037]}
+lesson: lesson.md
+desktop:
+  machine: net
+  kits: [fw]
+  apps: [terminal, vpn01, files01, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "In the café", body: "Martin: you want to work from the café? Good. The VPN server is vpn01. The plan is in ~/tunnel.txt. Since yesterday nobody gets in any more, and I have not changed anything. Well, almost nothing.", icon: wgkey}
+  files:
+    - {path: /home/learner/tunnel.txt, content: "The tunnel of Harbourline\n=========================\nserver       vpn01, outside 203.0.113.2, UDP port 51820\ntunnel net   10.66.0.0/24\n             .1 vpn01    .2 you    .3 Paige    .4 Owen    .5 Tyler\noffice       10.20.4.0/24     files01 .20 (web, port 80)   db01 .30 (database, 5432)\n\nWho uses the tunnel may read files01 in the browser. Nothing else in the office.\nThe internet through the tunnel is allowed.\n"}
+    - {path: /home/learner/wg0.template, content: "[Interface]\nAddress = 10.66.0.2/24\nPrivateKey = MY-PRIVATE-KEY\n\n[Peer]\n# vpn01\nPublicKey = SERVER-PUBLIC-KEY\nEndpoint = 203.0.113.2:51820\nAllowedIPs = 10.66.0.1/32\n"}
+  net:
+    me: nb1
+    title: From the café to the office
+    about: Your laptop is behind the router of the café. The tunnel goes from nb1 to vpn01.
+    lock: true
+    ports: true
+    protocols: true
+    devices:
+      files01: {type: server, at: [60, 80], ip: 10.20.4.20/24, gw: 10.20.4.1, info: The file server of the office, services: {http: {body: "Files of the office. You come from %IP%\n"}, ssh: true}, hosts: {nb1: 10.66.0.2}}
+      db01: {type: server, at: [60, 250], ip: 10.20.4.30/24, gw: 10.20.4.1, info: The database, services: {5432: {name: postgres}, ssh: true}}
+      sw1: {type: switch, at: [170, 165]}
+      vpn01:
+        type: firewall
+        os: linux
+        at: [290, 165]
+        info: Firewall and VPN server of the office
+        ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}
+        gw: 203.0.113.1
+        hosts: {files01: 10.20.4.20, db01: 10.20.4.30, www.example: 198.51.100.10}
+        services: {ssh: {run: sshd}}
+        linux:
+          world: {admin: true}
+          stopped: [harbour-sync, nginx]
+          files:
+            - {path: /etc/nftables.conf, mode: "755", content: "#!/usr/sbin/nft -f\n\nflush ruleset\n\ntable inet filter {\n\tchain input {\n\t\ttype filter hook input priority filter; policy drop;\n\t\tct state established,related accept\n\t\tiifname \"lo\" accept\n\t\ticmp type echo-request accept\n\t\ttcp dport 22 accept\n\t\tudp dport 51821 accept comment \"tunnel\"\n\t}\n\tchain forward {\n\t\ttype filter hook forward priority filter; policy accept;\n\t}\n}\ntable ip nat {\n\tchain postrouting {\n\t\ttype nat hook postrouting priority srcnat;\n\t\toifname \"eth1\" masquerade\n\t}\n}\n"}
+        nf:
+          enabled: [nftables.service]
+          nft: "table inet filter {\n\tchain input {\n\t\ttype filter hook input priority filter; policy drop;\n\t\tct state established,related accept\n\t\tiifname \"lo\" accept\n\t\ticmp type echo-request accept\n\t\ttcp dport 22 accept\n\t\tudp dport 51821 accept comment \"tunnel\"\n\t}\n\tchain forward {\n\t\ttype filter hook forward priority filter; policy accept;\n\t}\n}\ntable ip nat {\n\tchain postrouting {\n\t\ttype nat hook postrouting priority srcnat;\n\t\toifname \"eth1\" masquerade\n\t}\n}\n"
+        wg:
+          up: [wg0]
+          conf:
+            wg0: "[Interface]\nAddress = 10.66.0.1/24\nListenPort = 51820\nPrivateKey = +O5abpFNsXIYsZe/QfINLDyNG4k4B0vf3VgT0xWsC0I=\n\n[Peer]\n# Tyler\nPublicKey = oJapM+VWBtA6KWL9ofbutbejWmh1s34VdA4QYdNoM0Y=\nAllowedIPs = 10.66.0.5/32\n\n[Peer]\n# Paige\nPublicKey = ghWS/4bxe64Wrw6rTUroNZgPi/PuUsfisCw4qGCxp2A=\nAllowedIPs = 10.66.0.3/32\n\n[Peer]\n# Owen\nPublicKey = mioTjAzPX7hO0iYmO3v3meI3JurnKfXxD6RfisjOZD4=\nAllowedIPs = 10.66.0.3/32\n"
+      isp: {type: internet, at: [430, 165], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}, eth1: {ip: 203.0.113.129/30}, eth2: {ip: 203.0.113.133/30}, eth3: {ip: 203.0.113.137/30}, eth4: {ip: 203.0.113.141/30}}, hosts: {198.51.100.10: {name: www.example, ms: 24, services: {http: {body: "You come from %IP%\n"}}}}}
+      cafe: {type: firewall, at: [560, 60], label: the café, info: The router of the harbour café. It hides everybody behind one address, ifs: {eth0: {ip: 192.168.50.1/24}, eth1: {ip: 203.0.113.130/30}}, gw: 203.0.113.129, nat: eth1, rules: [{name: guests, from: 192.168.50.0/24, action: allow}]}
+      nb1: {type: laptop, at: [700, 60], ip: 192.168.50.23/24, gw: 192.168.50.1, info: Your laptop, services: {ssh: true}, hosts: {vpn01: 203.0.113.2, www.example: 198.51.100.10, files01: 10.20.4.20, db01: 10.20.4.30}, linux: {world: {admin: true}, stopped: [harbour-sync, nginx]}}
+      nb2: {type: laptop, at: [700, 150], ip: 203.0.113.134/30, gw: 203.0.113.133, info: Paige at home, wg: {up: [wg0], conf: {wg0: "[Interface]\nAddress = 10.66.0.3/24\nPrivateKey = IEX3qUEFrADw+LseBvbsIW7nez6HzkveUU6SnR6V1l4=\n[Peer]\nPublicKey = 9BSL1/DA1h9S5Z/s+j9iAeGGUNmSk665JZIx6g4Eens=\nEndpoint = 203.0.113.2:51820\nAllowedIPs = 10.66.0.0/24, 10.20.4.0/24\nPersistentKeepalive = 25\n"}}}
+      nb3: {type: laptop, at: [700, 240], ip: 203.0.113.138/30, gw: 203.0.113.137, info: Owen in the truck, wg: {up: [wg0], conf: {wg0: "[Interface]\nAddress = 10.66.0.4/24\nPrivateKey = KOM1IAWcZMucrwdvY8+03jepPiWXUpgsJJNykePqfUc=\n[Peer]\nPublicKey = 9BSL1/DA1h9S5Z/s+j9iAeGGUNmSk665JZIx6g4Eens=\nEndpoint = 203.0.113.2:51820\nAllowedIPs = 10.66.0.0/24, 10.20.4.0/24\nPersistentKeepalive = 25\n"}}}
+      nb4: {type: laptop, at: [700, 330], ip: 203.0.113.142/30, gw: 203.0.113.141, info: "The laptop of Tyler. It was stolen on Monday, and somebody has switched it on", wg: {up: [wg0], conf: {wg0: "[Interface]\nAddress = 10.66.0.5/24\nPrivateKey = 6F9d6avk7iALLCQSPfn1Epc5p3i1oGrVk7T3ypOg3EY=\n[Peer]\nPublicKey = 9BSL1/DA1h9S5Z/s+j9iAeGGUNmSk665JZIx6g4Eens=\nEndpoint = 203.0.113.2:51820\nAllowedIPs = 10.66.0.0/24, 10.20.4.0/24\nPersistentKeepalive = 25\n"}}}
+    cables: ["files01 sw1", "db01 sw1", "sw1 vpn01:eth0", "vpn01:eth1 isp:eth0", "isp:eth1 cafe:eth1", "cafe:eth0 nb1", "isp:eth2 nb2", "isp:eth3 nb3", "isp:eth4 nb4"]
+checks:
+  - {id: keys, title: "Make your pair of keys: the private one in `~/private.key`, the public one in `~/public.key`. Nobody else may read the private one", type: simulated_state, condition: "keypair(/home/learner/private.key, /home/learner/public.key) && mode(/home/learner/private.key, 600)"}
+  - {id: server, title: "In the window `vpn01`: `sudo wg show`. What is the **public key** of the server?", type: answer_submitted, prompt: "44 characters, ending with =", accept: ["9BSL1/DA1h9S5Z/s+j9iAeGGUNmSk665JZIx6g4Eens="], verify: "[vpn01] sudo wg show wg0 public-key"}
+  - {id: conf, title: "Write `/etc/wireguard/wg0.conf` on your laptop. `~/wg0.template` shows the form, only the two keys are missing. Then start the tunnel with `wg-quick up wg0`", type: simulated_state, condition: "wgup(nb1, wg0) && wgLike(nb1, /PublicKey = 9BSL1.*Endpoint = 203\\.0\\.113\\.2:51820/s)"}
+  - {id: peer, title: "The server does not know you yet. Add your **public** key as a peer of `wg0` on `vpn01`, with the address `10.66.0.2/32`", type: simulated_state, condition: "wgpeer(vpn01, nb1) && wgLike(vpn01, /AllowedIPs = 10\\.66\\.0\\.2\\/32/)"}
+  - {id: port, title: "`ping 10.66.0.1` stays silent, and `sudo wg show` counts 0 bytes received. Look at the rules of `vpn01` with `sudo nft list ruleset`. Which **UDP port** is open for the tunnel?", type: answer_submitted, prompt: Port number, accept: ["51821", "51821/udp", "udp 51821"], verify: "[vpn01] sudo nft list ruleset | awk '/udp dport/ {print $3}'"}
+  - {id: open, title: "That is the wrong one. Open UDP port **51820**, and ping `10.66.0.1` until the handshake is there", type: simulated_state, condition: "wgshake(nb1, vpn01) && reach(nb1, 10.66.0.1)"}
+  - {id: office, title: "The office is still not reachable: `curl -m 5 http://files01/`. Send the network `10.20.4.0/24` through the tunnel, too, and restart the tunnel", type: simulated_state, condition: "egress(nb1, 10.20.4.20, wg0) && reach(nb1, 10.20.4.20, 80) && wgLike(nb1, /10\\.20\\.4\\.0\\/24/)"}
+  - {id: wire, title: "Capture the same request on both cards: `sudo timeout 5 tcpdump -n -A -i wg0` and `-i eth0`, while `curl http://files01/` runs. On which card can you **read** the request?", type: answer_submitted, prompt: Name of the card, accept: [wg0]}
+  - {id: limit, title: "The plan says: through the tunnel only the web of `files01`, nothing else in the office. Write this into the chain `forward` of `vpn01`. The internet stays allowed", type: simulated_state, condition: "reach(nb1, 10.20.4.20, 80) && noreach(nb1, 10.20.4.20, 22) && noreach(nb1, 10.20.4.30, 5432) && noreach(nb1, 10.20.4.30, 22) && reach(files01, 198.51.100.10, 80)"}
+  - {id: keep, title: "The office must be able to reach your laptop for updates, for example `files01` with SSH. But the café forgets you after half a minute of silence. Let your laptop send a sign of life every **25** seconds", type: simulated_state, condition: "wgLike(nb1, /PersistentKeepalive = \\d+/) && reach(files01, 10.66.0.2, 22) && noreach(nb1, 10.20.4.30, 5432)"}
+  - {id: twins, title: "Owen works, but Paige's tunnel is dead since he was added. Look at `/etc/wireguard/wg0.conf` on `vpn01`. Which **address** do both have?", type: answer_submitted, prompt: IP address, accept: ["10.66.0.3", "10.66.0.3/32"], verify: "[vpn01] sudo grep AllowedIPs /etc/wireguard/wg0.conf | sort | uniq -d | awk '{print $3}'"}
+  - {id: repair, title: "Give each of them the address from the plan. Both must reach `10.66.0.1`, and you, too", type: simulated_state, condition: "reach(nb2, 10.66.0.1) && reach(nb3, 10.66.0.1) && reach(nb1, 10.66.0.1)"}
+  - {id: full, title: "You do not trust the café. Send **everything** through the tunnel. `curl http://www.example/` must then show the address of the office", type: simulated_state, condition: "egress(nb1, 198.51.100.10, wg0) && reach(nb1, 198.51.100.10, 80) && reach(nb1, 10.20.4.20, 80) && noreach(nb1, 10.20.4.30, 5432)"}
+  - {id: stolen, title: "Tyler's laptop was stolen, and it is online! Throw its key out of the server. Then save tunnel **and** rules of `vpn01`, so that all of this survives a restart", type: simulated_state, condition: "noreach(nb4, 10.66.0.1) && noafterboot(vpn01, nb4, 10.66.0.1) && afterboot(vpn01, nb1, 10.66.0.1) && afterboot(vpn01, nb2, 10.66.0.1) && afterboot(vpn01, nb1, 10.20.4.20, 80) && noafterboot(vpn01, nb1, 10.20.4.30, 5432)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which key do you send to the administrator of the server?", options: ["The private one, so that he can check it", "Both, in an encrypted mail", "The public one, openly", "None, the server finds it by itself"], correct: 2, explanation: "The private key never leaves the computer on which it was made. The public one may be known to everybody."}
+  - {id: q2, prompt: "You ping through a new tunnel. Nothing comes back, not even an error. Why does WireGuard not say what is wrong?", options: ["It never answers an unknown key", "Its log is full", "UDP cannot carry error messages", "It waits for a password"], correct: 0, explanation: "A scanner cannot find out that there is a VPN server. The price: you must look on both sides yourself, with wg show and tcpdump."}
+  - {id: q3, prompt: "What does AllowedIPs = 10.20.4.0/24 mean on your laptop?", options: ["Only this network may use the Wi-Fi of the café", "The laptop gets an address from this network", "The server is found in this network", "Packets for this network go into the tunnel"], correct: 3, explanation: "It is a routing table and a filter in one. WireGuard calls it cryptokey routing."}
+  - {id: q4, prompt: "What is a **split tunnel**?", options: ["A tunnel that is shared by two people", "Only company traffic goes through it", "Two tunnels, one for each direction of the traffic", "A tunnel that has broken in the middle"], correct: 1, explanation: "The rest goes directly to the internet. That saves the line of the company, but the company does not see and protect this traffic."}
+  - {id: q5, prompt: "What does a VPN **not** protect against?", options: ["Malware on the laptop itself", "People who listen in the same Wi-Fi", "A curious provider of the line", "Somebody who changes packets on the way"], correct: 0, explanation: "The tunnel protects the way. An infected laptop brings its malware through the tunnel into the office. That is why the rules behind the tunnel matter."}

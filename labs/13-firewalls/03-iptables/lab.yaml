@@ -1,0 +1,71 @@
+schema_version: 1
+id: 03-iptables
+title: "iptables: rules by hand"
+summary: A new web server is open to everybody. Build its firewall rule by rule, forbid everything else, watch who still knocks, close the IPv6 side as well, and make sure that a restart does not forget it all.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [iptables, netfilter, chains, policy, reject, log, ip6tables, netfilter-persistent]
+objectives: [Explain tables, "Name the chains and the way of a packet", Write rules with matches and targets, Set a default policy without cutting yourself off, Log what is dropped, Save the rules]
+standards: {nist: [SP 800-41], cis: [Control 4, Control 13], mitre_attack: [M1037]}
+lesson: lesson.md
+desktop:
+  machine: net
+  kits: [fw]
+  apps: [terminal, pc1, guest1, guest2, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "web01 is naked", body: "Martin: the new web server is running, but nobody has given it a firewall. Please build one with iptables. Everybody may see the web pages, SSH is only for the office. You sit at the console of web01. pc1 is a computer in the office, guest1 one in the guest network.", icon: fwwall}
+  files:
+    - {path: /home/learner/plan.txt, content: "Firewall of web01 (10.20.8.20, 2001:db8:8::20)\n==============================================\nweb pages   80 and 443   everybody\nSSH         22           only the office, 10.20.4.0/24\nping                     everybody\nall others               forbidden, and written into the log\n\nNetworks\noffice   10.20.4.0/24\nguests   10.20.30.0/24\nservers  10.20.8.0/24\n"}
+  world: {admin: true}
+  stopped: [harbour-sync]
+  net:
+    me: web01
+    title: The servers, the office and the guests
+    about: r1 passes everything on. So web01 must defend itself.
+    lock: true
+    ports: true
+    protocols: true
+    v6: true
+    devices:
+      pc1: {type: pc, at: [80, 80], ip: 10.20.4.21/24, ip6: "2001:db8:4::21/64", gw: 10.20.4.1, gw6: "2001:db8:4::1", info: A computer in the office, hosts: {web01: 10.20.8.20}}
+      guest1: {type: laptop, at: [80, 200], ip: 10.20.30.15/24, ip6: "2001:db8:30::15/64", gw: 10.20.30.1, gw6: "2001:db8:30::1", info: The laptop of a visitor, hosts: {web01: 10.20.8.20}}
+      guest2: {type: laptop, at: [80, 320], ip: 10.20.30.66/24, gw: 10.20.30.1, info: Another laptop in the guest network, visits: {to: 10.20.8.20, port: 3389, every: 20, burst: 1}}
+      sw2: {type: switch, at: [220, 260]}
+      r1: {type: router, at: [360, 170], ifs: {eth0: {ip: 10.20.4.1/24, ip6: "2001:db8:4::1/64"}, eth1: {ip: 10.20.30.1/24, ip6: "2001:db8:30::1/64"}, eth2: {ip: 10.20.8.1/24, ip6: "2001:db8:8::1/64"}}, info: The router. It has no rules of its own}
+      web01:
+        type: server
+        at: [520, 170]
+        ip: 10.20.8.20/24
+        ip6: "2001:db8:8::20/64"
+        gw: 10.20.8.1
+        gw6: "2001:db8:8::1"
+        info: The new web server. You sit at its console
+        hosts: {pc1: 10.20.4.21, guest1: 10.20.30.15}
+        services: {http: {body: "Harbourline timetable\n"}, https: {body: "Harbourline timetable\n"}, ssh: {run: sshd}, 5432: {name: postgres}}
+        nf: {rules: "*filter\n:INPUT ACCEPT [0:0]\n:FORWARD ACCEPT [0:0]\n:OUTPUT ACCEPT [0:0]\n-A INPUT -s 10.20.30.0/24 -p tcp -m tcp --dport 5432 -m comment --comment \"test, Owen\" -j ACCEPT\nCOMMIT\n", enabled: [netfilter-persistent.service]}
+    cables: ["pc1 r1:eth0", "guest1 sw2", "guest2 sw2", "sw2 r1:eth1", "r1:eth2 web01"]
+checks:
+  - {id: look, title: "Look at the rules of `web01`. What happens at the moment with a packet for this computer that **no rule** fits?", detail: "`sudo iptables -L -n -v`. The answer stands in the first line of the chain INPUT", type: answer_submitted, prompt: One word in capital letters, accept: [accept], verify: "sudo iptables -S INPUT | head -1 | awk '{print $3}'"}
+  - {id: leftover, title: "Somebody has left a rule behind, a test. Which **port** does it open for the guests?", type: answer_submitted, prompt: Port number, accept: ["5432"], verify: "sudo iptables -S INPUT | grep -o 'dport [0-9]*' | cut -d' ' -f2"}
+  - {id: remove, title: Delete this rule, type: simulated_state, condition: "noruleLike(web01, /dport 5432/)"}
+  - {id: base, title: "The first two rules of every firewall: allow everything on the card `lo`, and all packets of connections that are **already known**", detail: "`-m conntrack --ctstate ESTABLISHED,RELATED`", type: simulated_state, condition: "fwLike(web01, /-A INPUT -i lo( -m comment --comment (\"[^\"]*\"|\\S+))? -j ACCEPT/) && fwLike(web01, /-A INPUT( -m comment --comment (\"[^\"]*\"|\\S+))? -m (conntrack --ctstate|state --state) RELATED,ESTABLISHED( .*)? -j ACCEPT/)"}
+  - {id: ssh, title: "Allow SSH (TCP port 22), but only from the office, `10.20.4.0/24`", type: simulated_state, condition: "strict(web01, INPUT, pc1, web01, 22) && nostrict(web01, INPUT, guest1, web01, 22)"}
+  - {id: web, title: "Allow the web pages for everybody: TCP ports 80 and 443", type: simulated_state, condition: "strict(web01, INPUT, guest1, web01, 80) && strict(web01, INPUT, guest1, web01, 443) && strict(web01, INPUT, pc1, web01, 80)"}
+  - {id: ping, title: "Allow `ping`: ICMP of the type `echo-request`", type: simulated_state, condition: "strict(web01, INPUT, guest1, web01)"}
+  - {id: policy, title: "Now the big step: everything else is forbidden. Set the policy of INPUT to `DROP`", type: simulated_state, condition: "policyis(web01, INPUT, DROP) && reach(pc1, web01, 22) && reach(guest1, web01, 80) && noreach(guest1, web01, 22)"}
+  - {id: reject, title: "Colleagues in the office should not have to wait. For TCP packets from `10.20.4.0/24` to all other ports, answer with a **TCP reset**, as the last rule", detail: "Test it on `pc1`: `nc -zv web01 23` must say at once that the connection was refused", type: simulated_state, condition: "says(pc1, web01, 23, refused) && says(guest1, web01, 23, timeout) && reach(pc1, web01, 22) && reach(pc1, web01, 443)"}
+  - {id: log, title: "Make a chain of your own with the name `LOGDROP`. Its first rule writes into the log, with the prefix `web01-drop: ` and at most 5 lines per minute, the second one drops. At the end of INPUT, everything goes there", type: simulated_state, condition: "fwLike(web01, /-A LOGDROP .*(--limit 5\\/min.*-j LOG|-j LOG.*--limit 5\\/min).*--log-prefix \"web01-drop:? ?\"/) && fwLike(web01, /-A LOGDROP.* -j DROP/) && klogLike(web01, /web01-drop/) && reach(guest1, web01, 80)"}
+  - {id: knock, title: "Wait a moment, and read the log of the kernel. `10.20.30.66` knocks again and again. At which **port**?", detail: "`sudo journalctl -k`, `sudo dmesg` or `/var/log/syslog`. Look for `DPT=`", type: answer_submitted, prompt: Port number, accept: ["3389", rdp]}
+  - {id: block, title: "This laptop gets nothing any more, not even the web page. Forbid everything from `10.20.30.66`. The other guests keep the web page", type: simulated_state, condition: "noreach(guest2, web01, 80) && noreach(guest2, web01) && reach(guest1, web01, 80)"}
+  - {id: six, title: "On `guest1`, try `nc -zv 2001:db8:8::20 22`. All your rules are for IPv4 only! Close the IPv6 side: policy `DROP`, and only `lo`, known connections, ICMPv6 and the ports 80 and 443 stay open", detail: "The same words as before, with `ip6tables`. The protocol is called `icmpv6`", type: simulated_state, condition: "noreach(guest1, 2001:db8:8::20, 22) && reach(guest1, 2001:db8:8::20, 80) && reach(guest1, 2001:db8:8::20, 443) && policyis(web01, INPUT, DROP, 6)"}
+  - {id: save, title: "Save the rules, restart `web01`, and see if they are still there", detail: "`sudo netfilter-persistent save`, then `sudo reboot`", type: simulated_state, condition: "rebooted(web01) && policyis(web01, INPUT, DROP) && reach(pc1, web01, 22) && noreach(guest1, web01, 22) && reach(guest1, web01, 80) && noreach(guest1, 2001:db8:8::20, 22)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A packet travels through web01's router to another computer. Which chain of the router decides?", options: [INPUT, FORWARD, OUTPUT, "All three, one after the other"], correct: 1, explanation: "INPUT is only for packets to the router itself, OUTPUT for packets that its own programs send. What only passes through meets FORWARD."}
+  - {id: q2, prompt: "Rule 1 drops everything from 10.20.30.0/24. Rule 2 allows port 80 for everybody. What does a guest get?", options: ["The web page, because rule 2 is more exact", "The web page, because the last rule wins", "Nothing, the first rule that fits decides", "An error message from the web server"], correct: 2, explanation: "The rules are read from top to bottom. As soon as one with ACCEPT, DROP or REJECT fits, the search is over."}
+  - {id: q3, prompt: "Why must the rule for ESTABLISHED stand in the chain INPUT of a server that also fetches updates?", options: ["Answers to its own requests come in there", "Otherwise the counters of the chain stay at zero", "iptables does not start without it", "It makes the updates smaller"], correct: 0, explanation: "The request goes out, but the answer is a packet that comes in. Without this rule, the policy DROP would throw it away."}
+  - {id: q4, prompt: "What does a port scanner see at a port with DROP?", options: ["A reset packet, at once", "The name of the firewall product", "Nothing, so it reports filtered", "An ICMP message with the rule number"], correct: 2, explanation: "DROP is silent. REJECT answers, so the other side knows at once that there is no way."}
+  - {id: q5, prompt: "You set `iptables -P INPUT DROP` over SSH, on a server without any rules. What happens?", options: ["Nothing, a policy counts only after a restart", "You lose the connection and cannot come back", "Only new connections are forbidden, yours goes on", "iptables asks you first"], correct: 1, explanation: "Without a rule for known connections, even the packets of your own session are dropped. First the rules, then the policy."}
+  - {id: q6, prompt: "`iptables -F` deletes all rules. The policy of INPUT was DROP. What is the result?", options: ["Everything is open again", "Nothing gets in any more", "The rules come back after a minute", "The old rules are only switched off"], correct: 1, explanation: "Flush deletes the rules, not the policy. With DROP and no rules, nothing gets in. Set the policy to ACCEPT first, if you want to start again."}

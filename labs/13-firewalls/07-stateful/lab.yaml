@@ -1,0 +1,75 @@
+schema_version: 1
+id: 07-stateful
+title: The memory of a firewall
+summary: A firewall that judges every packet alone has holes that you can walk through. Give it a memory, look into the table of known connections, end one of them, help FTP through, and see what happens when the table is full.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [conntrack, stateful, established, related, invalid, timeout, ftp helper, table full]
+objectives: [Show why rules without memory are not enough, Read an entry of the connection table, End a connection that is already known, Explain NEW ESTABLISHED RELATED and INVALID, "Set limits and timeouts, and recognise a full table"]
+standards: {mitre_attack: [T1205, T1498, M1037], nist: [SP 800-41], cis: [Control 13]}
+lesson: lesson.md
+desktop:
+  machine: net
+  kits: [fw]
+  apps: [terminal, pc1, web01, guest1, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Rules from another time", body: "Martin: whoever wrote the rules of fw1 did not know that a firewall can remember connections. There are extra rules for all the answers. I have a bad feeling about them. Please have a look.", icon: fwwall}
+  world: {admin: true}
+  stopped: [harbour-sync, nginx]
+  net:
+    me: fw1
+    title: fw1 between office, guests and servers
+    about: Watch the packets at fw1. The table of known connections is on its command line.
+    lock: true
+    ports: true
+    protocols: true
+    floods:
+      - {node: guest1, to: 10.20.8.20, port: 80, rate: 20, from: 10.20.30.0/24, after: idle}
+    devices:
+      pc1: {type: pc, at: [80, 70], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer in the office, services: {ssh: true}, hosts: {web01: 10.20.8.20, files01: 10.20.8.30}}
+      pc2: {type: pc, at: [80, 180], ip: 10.20.4.22/24, gw: 10.20.4.1, info: "The computer of Paige. It has a connection to web01 that stays open all day", visits: {to: 10.20.8.20, port: 5432, every: 900, burst: 1, hold: 80000}}
+      sw1: {type: switch, at: [210, 125]}
+      guest1: {type: laptop, at: [80, 320], ip: 10.20.30.15/24, gw: 10.20.30.1, info: A visitor, hosts: {web01: 10.20.8.20}}
+      fw1:
+        type: firewall
+        os: linux
+        at: [360, 200]
+        ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 10.20.30.1/24}, eth2: {ip: 10.20.8.1/24}}
+        hosts: {web01: 10.20.8.20, files01: 10.20.8.30, pc1: 10.20.4.21}
+        services: {ssh: {run: sshd}}
+        info: The firewall. You sit at its console
+        nf: {ct: {max: 300}, rules: "*filter\n:INPUT ACCEPT [0:0]\n:FORWARD DROP [0:0]\n:OUTPUT ACCEPT [0:0]\n-A FORWARD -s 10.20.4.0/24 -d 10.20.8.0/24 -p tcp -m multiport --dports 21,22,80,5432 -j ACCEPT\n-A FORWARD -s 10.20.8.0/24 -d 10.20.4.0/24 -p tcp -m multiport --sports 21,22,80,5432 -m comment --comment \"the answers\" -j ACCEPT\n-A FORWARD -s 10.20.30.0/24 -d 10.20.8.20/32 -p tcp -m tcp --dport 80 -j ACCEPT\n-A FORWARD -s 10.20.8.20/32 -d 10.20.30.0/24 -p tcp -m tcp --sport 80 -m comment --comment \"the answers\" -j ACCEPT\n-A FORWARD -s 10.20.4.0/24 -d 10.20.8.0/24 -p udp -m udp --dport 514 -j ACCEPT\nCOMMIT\n"}
+      sw2: {type: switch, at: [500, 200]}
+      web01: {type: server, at: [630, 110], ip: 10.20.8.20/24, gw: 10.20.8.1, info: The web server, hosts: {pc1: 10.20.4.21}, services: {http: {body: "Harbourline timetable\n"}, ssh: true, 5432: {name: postgres}, 514/udp: {name: rsyslogd}}}
+      files01:
+        type: server
+        at: [630, 290]
+        ip: 10.20.8.30/24
+        gw: 10.20.8.1
+        info: The old file server. It speaks FTP
+        run: [vsftpd]
+        linux: {files: [{path: /home/learner/berths.csv, content: "berth,ship,from\n4,Marlin,2026-11-18\n7,Gannet,2026-11-19\n"}]}
+    cables: ["pc1 sw1", "pc2 sw1", "sw1 fw1:eth0", "guest1 fw1:eth1", "fw1:eth2 sw2", "web01 sw2", "files01 sw2"]
+checks:
+  - {id: list, title: "Look into the table of known connections. Paige's computer (`10.20.4.22`) has a TCP connection open to `web01`. To which **port**?", detail: "`sudo conntrack -L`", type: answer_submitted, prompt: Port number, accept: ["5432", postgresql], verify: "sudo conntrack -L -s 10.20.4.22 2>/dev/null | grep -o 'dport=[0-9]*' | head -1 | cut -d= -f2"}
+  - {id: sneak, title: "Imagine that `web01` belongs to an attacker. The servers should never begin a connection to the office. On `web01`, get through to SSH on `pc1` (port 22) all the same", detail: "Read rule 2 of the chain FORWARD. `nc` can choose its source port with `-p`", type: simulated_state, condition: "ctLike(fw1, /ESTABLISHED|TIME_WAIT|CLOSE|FIN_WAIT|LAST_ACK/) && ctLike(fw1, /src=10\\.20\\.8\\.\\d+ dst=10\\.20\\.4\\.21 sport=\\d+ dport=22 src=/)"}
+  - {id: memory, title: "Close this hole. Replace the two rules for \"the answers\" by **one** rule that asks the memory of the firewall", type: simulated_state, condition: "says(web01, pc1, 22, timeout, 80) && says(web01, pc1, 22, timeout, 5432) && reach(pc1, web01, 80) && reach(guest1, web01, 80) && noruleLike(fw1, /sport/)"}
+  - {id: udp, title: "UDP has no connections, but the table has entries for it, too. On `pc1`: `echo test | nc -u -w 1 web01 514`. Which word stands in **brackets** in the new entry, because nobody has answered?", type: answer_submitted, prompt: One word, accept: [unreplied, "[unreplied]"], verify: "echo x | nc -u -w 1 10.20.8.20 514; sudo conntrack -L -p udp --dport 514 2>/dev/null | head -1 | grep -o 'UNREPLIED'"}
+  - {id: ban, title: "Paige's computer has a virus. Forbid **everything** from `10.20.4.22`. Then end the connection that it still has, by deleting its entry", type: simulated_state, condition: "noreach(pc2, web01, 80) && noreach(pc2, web01, 5432) && noctLike(fw1, /ESTABLISHED src=10\\.20\\.4\\.22/) && reach(pc1, web01, 80)"}
+  - {id: ack, title: "On `guest1`: `sudo nmap -Pn -sA -p 80 web01` sends an ACK out of nowhere. What does nmap say about the port: is it filtered or not?", type: answer_submitted, prompt: One word from the column STATE, accept: [unfiltered], verify: "[guest1] sudo nmap -Pn -sA -p 80 10.20.8.20 | awk '/^80/{print $2}'"}
+  - {id: invalid, title: "Such packets should die at the firewall. Switch off the setting `net.netfilter.nf_conntrack_tcp_loose`, and drop everything with the state `INVALID` before all other rules", type: simulated_state, condition: "ctval(fw1, loose, 0) && hits(fw1, /-A FORWARD .*INVALID.* -j DROP/) && reach(pc1, web01, 80)"}
+  - {id: ftp, title: "On `pc1`: `curl ftp://learner:shellschool@files01/berths.csv` hangs. The login works, but the file comes over a **second** connection. Give the firewall the helper `ftp` for port 21, and fetch the file", detail: "Table `raw`, chain PREROUTING, target `CT --helper ftp`", type: simulated_state, condition: "related(fw1) && fwLike(fw1, /-A PREROUTING .*--dport 21 -j CT --helper ftp/)"}
+  - {id: days, title: "How many **seconds** does the firewall keep an established TCP connection in which nobody says anything?", detail: "`sysctl net.netfilter.nf_conntrack_tcp_timeout_established`", type: answer_submitted, prompt: Number of seconds, accept: ["432000"], verify: "sysctl -n net.netfilter.nf_conntrack_tcp_timeout_established"}
+  - {id: idle, title: "Five days are much too long here. Set it to two hours (`7200`), now and also for the next start, in a file in `/etc/sysctl.d/`", type: simulated_state, condition: "ctval(fw1, tcp_established, 7200) && sysctlkept(fw1, net.netfilter.nf_conntrack_tcp_timeout_established, 7200)"}
+  - {id: full, title: "Suddenly the web page is gone, for everybody. Read the log of the kernel. **How many** entries may the table have?", detail: "`sudo journalctl -k | tail`, then look at `nf_conntrack_max`", type: answer_submitted, prompt: Number, accept: ["300"], verify: "sysctl -n net.netfilter.nf_conntrack_max"}
+  - {id: raise, title: "First help: allow `65536` entries, so that people can work again", type: simulated_state, condition: "ctval(fw1, max, 65536)"}
+  - {id: limit, title: "Now the cause: somebody in the guest network opens hundreds of connections. Allow the whole guest network (`/24`) at most **20** at the same time to port 80, and drop the rest", detail: "`-m connlimit --connlimit-above 20 --connlimit-mask 24`, before the rule that allows the guests", type: simulated_state, condition: "hits(fw1, /-A FORWARD .*--connlimit-above 20 --connlimit-mask 24 .*-j (DROP|REJECT)/) && reach(pc1, web01, 80)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A firewall without memory allows packets with the source port 80 into the office, for the answers of web servers. What can an attacker do?", options: ["Nothing, port 80 is reserved for web servers", "Reach any computer from port 80", "Only read the web pages of the office", "Change the rules of the firewall"], correct: 1, explanation: "The sender chooses his source port freely. A rule that trusts it is a hole. A stateful firewall asks whether somebody inside has begun the conversation."}
+  - {id: q2, prompt: "You add a rule that forbids an address. Its running session goes on. What is the most likely reason?", options: ["The address in the rule was typed wrongly", "The rule counts only after the next restart of the firewall", "Known connections are accepted above", "Sessions cannot be stopped at all"], correct: 2, explanation: "Packets of known connections are accepted by the rule for ESTABLISHED, long before your new one. Put the ban first, or delete the entry with conntrack -D."}
+  - {id: q3, prompt: "Which packet is RELATED?", options: ["The second packet of a TCP handshake", "A packet from a network that is directly connected", "An ICMP error about a connection that is known", "Every packet with the same port number"], correct: 2, explanation: "It is new, but it belongs to something known. Data connections of FTP are the other classic, if the helper is active."}
+  - {id: q4, prompt: "The table is full. What happens to people who are already connected?", options: ["Their connections go on", "All of them are cut off at once", "They become slower with each minute", "They get the space of the oldest entries"], correct: 0, explanation: "Their entries exist already. Only new connections are refused. This makes the fault so confusing: for some it works, for others not."}
+  - {id: q5, prompt: "Why do silent connections break after a while behind some firewalls?", options: ["TCP closes a silent connection after a minute", "The cable goes into sleep mode", "The server forgets the password", "The firewall has forgotten the entry"], correct: 3, explanation: "After that, the next packet belongs to nothing that is known. Programs can send a small sign of life now and then, for example ServerAliveInterval in SSH."}
