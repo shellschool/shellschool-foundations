@@ -1,0 +1,55 @@
+schema_version: 1
+id: 14-curl
+title: curl, the web in one line
+summary: Every morning Lena clicks through six pages to see if they work. Do it in one second. Tokens, cookies, patterns, exit codes and a small script that anybody can run.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [http, curl, api, bearer token, cookies, scripting, monitoring]
+objectives: [Sign in to an API with a token, Carry cookies from one command to the next, Print only the facts you need, Write a script that checks pages and says what is wrong]
+standards: {rfc: [RFC 6750, RFC 9110], cwe: [CWE-522, CWE-639]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web]
+  apps: [terminal, tide, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Lena: can the computer do it?", body: "Every morning I open six pages and look if they work. And Marcus wants numbers from the shipping API, but it asks for a token now. There is one in the file token.txt, he says it can only read. The addresses that I check are in addresses.txt.", icon: terminal}
+  files:
+    - {path: /home/learner/token.txt, mode: "600", age: 3, content: "Authorization: Bearer tide-read-8842\n"}
+    - {path: /home/learner/addresses.txt, age: 9, content: "https://shop.harbourline.lab/\nhttps://shop.harbourline.lab/products/3\nhttps://desk.harbourline.lab/rota\nhttps://desk.harbourline.lab/report\nhttps://echo.harbourline.lab/ip\nhttps://shop.harbourline.lab/products/13\n"}
+  web:
+    sites:
+      - {use: api, auth: true}
+      - shop
+      - echo
+      - desk
+      - name: new
+        host: shop-new.harbourline.lab
+        ip: 10.20.4.21
+        tls: {cn: shop.harbourline.lab, san: [shop.harbourline.lab]}
+        routes:
+          - {path: /, body: "<!doctype html>\n<title>Quayside 2, opens on Monday</title>\n<h1>Soon</h1>\n"}
+checks:
+  - {id: scheme, title: "Ask `https://api.harbourline.lab/v2/shipments` without a token. Which kind of sign-in does the header `WWW-Authenticate` want?", type: answer_submitted, prompt: Word, accept: [Bearer, "/^bearer/"], verify: "curl -sI https://api.harbourline.lab/v2/shipments | tr -d '\\r' | awk 'tolower($1)==\"www-authenticate:\"{print $2}'"}
+  - {id: me, title: "Send the token from `~/token.txt`, and ask `/v2/me` who you are. To whom does it belong?", type: answer_submitted, prompt: Name, accept: [marcus], verify: "curl -s -H @token.txt https://api.harbourline.lab/v2/me | grep user | cut -d'\"' -f4"}
+  - {id: sea, title: "How many shipments are `at sea`? Let the server filter: the field is `status`, and it belongs into the address", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "curl -s -H @token.txt -G --data-urlencode 'status=at sea' https://api.harbourline.lab/v2/shipments | grep -c '\"id\"'"}
+  - {id: pages, title: "Ask for only 3 shipments, with `limit=3`. A header tells you where the next page is. What is it called?", type: answer_submitted, prompt: Header, accept: [link, "/^link:/"], verify: "curl -sI -H @token.txt 'https://api.harbourline.lab/v2/shipments?limit=3' | grep 'rel=' | cut -d: -f1"}
+  - {id: write, title: "Marcus says the token can only read. Prove it: try to book something. Which status comes?", type: answer_submitted, prompt: Number, accept: ["403", "403 Forbidden"], verify: "curl -s -o /dev/null -w '%{http_code}' -H @token.txt --json '{\"from\": \"Leith\", \"to\": \"Hull\", \"kg\": 5}' https://api.harbourline.lab/v2/shipments"}
+  - {id: jar, title: "Sign in to the shop with curl: `POST` to `/login` with `user=mira` and `password=Lantern-Quay-7`. Keep the cookie in a file, and use it to read `/account`", type: simulated_state, condition: "sentLike(/^curl GET https:\\/\\/shop\\S+\\/account 200/)"}
+  - {id: facts, title: "Print only the status code of `https://desk.harbourline.lab/rota`, without the page", type: simulated_state, condition: "said(/curl .*(http_code|response_code)/, /^\\s*200\\s*$/)"}
+  - {id: exit, title: "By itself, curl is content with every answer. Make it **fail** at `https://desk.harbourline.lab/report`. Which exit code do you get?", type: answer_submitted, prompt: Number, accept: ["22"], verify: "curl -sf https://desk.harbourline.lab/report; echo $?"}
+  - {id: time, title: "Nobody answers at `http://10.20.4.99/`. Do not wait for ever: give up after 3 seconds. Which exit code is that?", type: answer_submitted, prompt: Number, accept: ["28"], verify: "curl -s -m 3 http://10.20.4.99/; echo $?"}
+  - {id: retry, title: "`https://desk.harbourline.lab/stock` says 503 and asks you to come back later. Let curl wait and try again by itself", type: simulated_state, condition: "typed(/curl .*--retry/) && sentLike(/^curl GET \\S+\\/stock 503/) && sentLike(/^curl GET \\S+\\/stock 200/)"}
+  - {id: pattern, title: "Ask for the products 1 to 15 of the shop with **one** command, and print the status of each. Which is the first number that does not exist?", type: answer_submitted, prompt: Number, accept: ["13"], verify: "curl -s -o /dev/null -w '%{http_code} %{url}\\n' 'https://shop.harbourline.lab/products/[1-15]' | grep 404 | head -1 | sed 's/.*products.//'"}
+  - {id: resolve, title: "The new shop stands ready at `10.20.4.21`, but DNS still points to the old one. Ask the new server for `https://shop.harbourline.lab/`. What is the title of its page?", type: answer_submitted, prompt: Title, accept: ["Quayside 2, opens on Monday", "Quayside 2"], verify: "curl -s --resolve shop.harbourline.lab:443:10.20.4.21 https://shop.harbourline.lab/ | sed -n 's/.*<title>\\(.*\\)<.title>.*/\\1/p'"}
+  - {id: copy, title: "Let the browser write a command for you: in the DevTools of Tidebrowser, right-click a request and choose `Copy as curl`", type: simulated_state, condition: "dev.curl"}
+  - {id: script, title: "Write `~/check.sh`: it reads `addresses.txt` and prints the status and the address of every page. Run it", detail: "Two of the pages are not well today", type: simulated_state, condition: "exists(/home/learner/check.sh) && said(/check\\.sh/, /500\\b.*desk\\.harbourline\\.lab\\/report|desk\\.harbourline\\.lab\\/report\\b.*500/) && said(/check\\.sh/, /404\\b.*products\\/13|products\\/13\\b.*404/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `curl -s -o /dev/null -w '%{http_code}'` print?", options: [The whole page, Nothing, "Only the number of the status", The headers], correct: 2, explanation: "`-s` hides the progress, `-o /dev/null` throws the page away, and `-w` prints what you ask for."}
+  - {id: q2, prompt: "Why is `curl -H 'Authorization: Bearer abc'` a risk on a computer with other users?", options: ["The token stands in the history, and others can see it in the list of processes", It is slower, curl sends it twice, Tokens may not contain letters], correct: 0, explanation: "Put it into a file that only you can read, and write `-H @file`. For names and passwords there is the file .netrc."}
+  - {id: q3, prompt: A script uses curl without -f to download a file. The server answers 500. What happens?, options: [curl deletes the script, "The error page is saved as if it were the file, and the exit code is 0", Nothing is saved, curl tries again], correct: 1, explanation: "For curl, a 500 is a perfectly good answer. With `-f` it fails with exit code 22, and saves nothing."}
+  - {id: q4, prompt: "The API shows shipment 4402, although it belongs to another customer. You only changed the number in the address. What did you find?", options: [Nothing special, A mistake in curl, A slow server, "A missing check: the server must ask if you may see this one"], correct: 3, explanation: "This is called IDOR, or broken access control. It is the first point in the OWASP Top 10. Report it, and do not collect the data of others."}
+  - {id: q5, prompt: "What does `--resolve shop.example:443:192.0.2.7` do?", options: ["It asks DNS twice", "For this one command, curl uses this address, and everything else stays the same, also the check of the certificate", It changes the DNS server, It switches off https], correct: 1, explanation: "This is how you test a new server before the world is sent to it. No file has to be changed."}

@@ -38,5 +38,6 @@ export default {
   '12-https/lock': async (u) => { await go(u, SHOP + '/'); await u.p.click(`${T} .td-lock`); }, '12-https/old': (u) => go(u, 'https://vault.harbourline.lab/'),
   '13-security-headers/leak': async (u) => { await go(u, SHOP + '/search?q=surprise+for+Lena'); await go(u, 'https://prizes.example/seen'); }, '13-security-headers/inject': async (u) => { await go(u, SHOP + '/search?q=<script>alert(1)</script>'); await u.p.locator(`${T} .td-dlg button`).last().click(); },
   '13-security-headers/csp': async (u, c, p) => { await u.app('terminal'); for (const x of c.answer.cmds) await typeIn(p, 'terminal', x); await go(u, SHOP + '/'); },
+  '14-curl/copy': async (u) => { await dev(u); await go(u, SHOP + '/'); await u.p.locator(`${T} .dv-r[data-u]`).first().click({ button: 'right' }); await menu(u, 'Copy as curl'); },
 };
 void [report, menu, lens, bench, inPage];
