@@ -1,0 +1,26 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml.
+
+- id: argonauts
+  title: "Jason, and the Argonauts"
+  story: "How do you say JSON? Its author Douglas Crockford does not care. But the official standard ECMA-404 does: since 2017 it says the name is pronounced like Jason in \"Jason and The Argonauts\", the hero with the golden fleece. A Greek legend in a computer standard."
+  clue: "The name of this format sounds like a Greek hero with a golden fleece. Search for him."
+  when: "tried(/\\bjason\\b|argonaut/i)"
+  try: ["grep -i jason cloud.json"]
+  link: ["The Argonauts", "https://en.wikipedia.org/wiki/Argonauts"]
+
+- id: idstr
+  title: "Too big to be exact"
+  story: "Above 9,007,199,254,740,992 many programs cannot count exactly any more, because they keep numbers with 53 binary digits. In 2010, the ids of tweets came close. So every tweet got its id twice in the JSON: once as a number and once as text, `id_str`."
+  clue: "Let jq calculate `9007199254740993 + 0`, without any file. Look at the last digit."
+  when: "tried(/9007199254740993/)"
+  try: ["jq -n '9007199254740993 + 0'"]
+  link: ["Why 53 digits", "https://en.wikipedia.org/wiki/Double-precision_floating-point_format"]
+
+- id: nocomment
+  title: "No comment"
+  story: "JSON once had comments. Crockford took them out, because people hid commands for their programs in them, and then the same file meant different things in different places. Since then, millions of people have written a key called \"_comment\"."
+  clue: "Give jq some JSON with a comment in it, one that begins with `//`."
+  when: "tried(/\\/\\/.*\\|\\s*jq/)"
+  try: ["echo '{\"a\": 1} // a comment' | jq ."]
+  link: ["Everything that JSON allows, on one page", "https://www.json.org/json-en.html"]

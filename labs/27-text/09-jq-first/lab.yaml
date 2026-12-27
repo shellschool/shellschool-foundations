@@ -1,0 +1,41 @@
+schema_version: 1
+id: 09-jq-first
+title: jq, read JSON
+summary: Cloud services and modern tools write JSON. Find your way through it, pick what you need, repair a broken file, and spot a service account that works at night.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [json, jq, cloud, logs]
+objectives: [Read objects and arrays, "Write a path to any value", Filter with select, Find the error in a broken file]
+standards: {mitre_attack: [T1078.004, T1136.003, T1087.004], nist: [SP 800-92]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [text]
+  data: [jq1]
+  json: inventory.json
+  apps: [terminal, jsontree, editor, files, guide]
+  open: [jsontree, terminal]
+  banner: false
+  notify: {title: "From: Priya", body: "~/inventory.json is the list of our servers, ~/cloud.json the audit log of our cloud account. Something in the log worries me. Learn to read JSON first, then look.", icon: report}
+checks:
+  - {id: pretty, title: "`inventory.json` is one endless line. Print it in a form that people can read", type: simulated_state, condition: "said(/\\bjq\\b/, /^\\{\\n {2}\"generated\"[\\s\\S]*\\n {2}\"servers\": \\[/)"}
+  - {id: path, title: "Open the **JSON Explorer**. Find the server `db01`, and click on its used disk space, `used_gb`", detail: "Above the tree, you see the path to the value.", type: simulated_state, condition: "jt-path == .servers[3].disk.used_gb"}
+  - {id: len, title: "How many servers does the list have? Let jq count them", type: answer_submitted, prompt: Number, accept: ["6", six], verify: "jq '.servers | length' inventory.json"}
+  - {id: names, title: "Write the names of all servers to `~/servers.txt`, one per line and without quotes", type: simulated_state, condition: "has(/home/learner/servers.txt, /^files01\\nweb01\\napp01\\ndb01\\nbackup01\\nkiosk-3\\n$/)"}
+  - {id: port, title: "Which server has port 5900 open? That is a remote control for the screen", type: answer_submitted, prompt: Server, accept: [kiosk-3], verify: "jq -r '.servers[] | select(.ports | index(5900)) | .name' inventory.json"}
+  - {id: tags, title: "How many servers have the tag `customer-data`?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "jq '[.servers[] | select(.tags | index(\"customer-data\"))] | length' inventory.json"}
+  - {id: hosts, title: "Write a list to `~/hosts.txt`: address, a space, name. One server per line", type: simulated_state, condition: "has(/home/learner/hosts.txt, /^10\\.20\\.4\\.17 files01\\n10\\.20\\.4\\.20 web01\\n10\\.20\\.4\\.25 app01\\n10\\.20\\.7\\.30 db01\\n10\\.20\\.4\\.60 backup01\\n10\\.20\\.4\\.112 kiosk-3\\n$/)"}
+  - {id: broken, title: "A program refuses to start because of `broken.json`. Let jq tell you why, and repair the file", type: simulated_state, condition: "json(/home/learner/broken.json) && has(/home/learner/broken.json, /\"ports\":\\s*\\[80, ?443\\]/) && has(/home/learner/broken.json, /\"owner\": ?\"ops\"/)"}
+  - {id: failed, title: "Now `cloud.json`, with one event per line. How many events failed, so that `ok` is false?", type: answer_submitted, prompt: Number, accept: ["20"], verify: "jq -c 'select(.ok == false)' cloud.json | wc -l"}
+  - {id: top, title: "Which action appears most often in the log?", type: answer_submitted, prompt: Action, accept: ["storage.ListObjects"], verify: "jq -r .action cloud.json | sort | uniq -c | sort -rn | head -1 | tr -s ' ' | cut -d' ' -f3"}
+  - {id: who, title: "The address from the other logs, 198.51.100.201, is here too. Which account did it use?", type: answer_submitted, prompt: Account, accept: [svc-deploy], verify: "jq -r 'select(.source_ip == \"198.51.100.201\") | .user.name' cloud.json | sort -u"}
+  - {id: made, title: "It created a new account with `iam.CreateUser`. What is its name?", type: answer_submitted, prompt: Name, accept: [support-tmp], verify: "jq -r 'select(.action == \"iam.CreateUser\") | .request.name' cloud.json"}
+  - {id: save, title: "Save all events from this address to `~/stranger.json`, still as JSON with one event per line", type: simulated_state, condition: "lines(/home/learner/stranger.json, 25) && json(/home/learner/stranger.json) && has(/home/learner/stranger.json, /^\\{\"id\"/) && !has(/home/learner/stranger.json, /\"10\\.20\\./)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What do square brackets mean in JSON?", options: ["An object, with names and values", "A comment that programs ignore", "A list of values in a fixed order", "A number"], correct: 2, explanation: "`[ ]` is an array, a list. `{ }` is an object: names, each with a value."}
+  - {id: q2, prompt: "What does `.servers[0].name` give you?", options: ["The name of the first server", "The names of all servers", "The number of servers with a name", "An error, because counting begins at 1"], correct: 0, explanation: "Arrays count from 0. `.servers[].name` without a number gives all names."}
+  - {id: q3, prompt: "The result has quotes around each name, and your script does not like that. What helps?", options: ["`jq -c`", "`jq -r`", "`jq -s`", "`jq . | tr a-z A-Z`"], correct: 1, explanation: "r stands for raw output. `-c` prints each result in one line, `-s` reads all input into one array."}
+  - {id: q4, prompt: "jq says: Expected another key-value pair at line 5. Where do you look first?", options: ["Only at line 1, where the object begins", "At the last line of the file", "At the rights of the file", "At line 5 and the end of the line before it"], correct: 3, explanation: "jq reports the place where it could not go on. The comma too many is often one line higher."}
+  - {id: q5, prompt: "Why is `grep 198.51.100.201 cloud.json` not always enough?", options: ["grep cannot open files that end with .json", "It finds the text in any field, not only as the source", "Addresses are written backwards in JSON", "JSON is encrypted"], correct: 1, explanation: "grep sees only text. jq knows that the address stands in `source_ip`, and not in a comment or as the target."}
