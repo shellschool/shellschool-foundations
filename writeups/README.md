@@ -63,3 +63,18 @@ The complete solution of every lab: each task, why it works, the commands and th
 12. [Harden this laptop](./04-windows-101/12-security.md)
 13. [The old Command Prompt](./04-windows-101/13-command-prompt.md)
 14. [Case file: break-in on WS-12](./04-windows-101/14-break-in.md)
+
+## 5. Bash and PowerShell scripting
+
+1. [Scripts that behave](./05-scripting/01-scripts-that-behave.md)
+2. [Variables, quotes and expansion](./05-scripting/02-variables-and-expansion.md)
+3. [Tests and decisions](./05-scripting/03-tests-and-decisions.md)
+4. [Loops and reading files](./05-scripting/04-loops-and-files.md)
+5. [Arrays and counting](./05-scripting/05-arrays.md)
+6. [Functions and libraries](./05-scripting/06-functions.md)
+7. [Options, errors and cleanup](./05-scripting/07-robust-scripts.md)
+8. [Case file: the brute-force report](./05-scripting/08-case-brute-force.md)
+9. [PowerShell scripts and parameters](./05-scripting/09-powershell-scripts.md)
+10. [PowerShell logic, loops and objects](./05-scripting/10-powershell-logic.md)
+11. [Advanced functions and errors](./05-scripting/11-advanced-functions.md)
+12. [Case file: the morning audit](./05-scripting/12-case-morning-audit.md)
