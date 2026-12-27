@@ -51,7 +51,7 @@ nc does not tell you if something is missing. A hash does: if one single byte wa
 ~ if tried(/^md5sum/): That is another kind of hash. Take `sha256sum`.
 # Mail by hand
 ## helo > Speaking a protocol by hand
-Behind every colourful mail program is this little conversation. Type it yourself, line by line, and read the answers. If a line is refused, just try it again.
+Behind every colourful mail program is this little conversation. Type it yourself, line by line, and read the answers. If a line is refused, try it again.
 ? `nc mail01 25`, then `EHLO pc1`, then `MAIL FROM:<you@harbourline.lab>`.
 ? Then `RCPT TO:<mary@harbourline.lab>` and `DATA`. Now write `Subject: plan`, an empty line, a sentence with the word berth, and a line with only a dot.
 ? In one go: `printf 'EHLO pc1\nMAIL FROM:<you@harbourline.lab>\nRCPT TO:<mary@harbourline.lab>\nDATA\nSubject: plan\n\nThe berth plan is ready.\n.\nQUIT\n' | nc -N mail01 25`

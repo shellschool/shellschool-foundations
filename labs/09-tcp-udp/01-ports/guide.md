@@ -76,10 +76,10 @@ Any program can use any port. Many administrators move SSH away from 22, so that
 ## twins > TCP and UDP count separately
 TCP and UDP are two houses, and each has its own door 5000. Here, a display for the pier uses one, and a receiver for ship positions uses the other. Knock at both.
 ? `nc` uses TCP. With the option `-u` it uses UDP.
-? `echo hello | nc web01 5000`, then `echo hello | nc -u web01 5000`
+? `echo hello | nc web01 5000`, then `echo hello | nc -u -w 1 web01 5000`
 ? With `-u`, the answer is **position received**
 ! echo hello | nc web01 5000
-! echo hello | nc -u web01 5000
+! echo hello | nc -u -w 1 web01 5000
 ~ ans /pier|display/i: That is the program on the TCP side. Send the line with `nc -u`.
 ~ if typed(/nc web01 5000/) && !typed(/nc -\w*u/): That was TCP. And now the other house: `nc -u`.
 ## label > A number is not a promise

@@ -78,20 +78,20 @@ A closed port does not bring a file back. Whoever is responsible has to know **w
 
 ## Walkthrough
 1. `cat files01.txt`, then Packet Viewer: File, Open, `/srv/captures/night.pcap`
-2. Filter `tcp.flags.syn == 1 && tcp.flags.ack == 0`: 198.51.100.23
-3. Filter `tcp.flags.syn == 1 && tcp.flags.ack == 1 && ip.dst == 198.51.100.23`: 443, 8081 and 22, so 3
-4. Not in the list: 8081
-5. Filter `tcp.port == 8081`: later, 198.51.100.24
-6. Filter `http.request`: GET /rates-2027.csv
-7. files01: `sudo ss -tlnp`: python3
-8. files01: `ps -o user,pid,start,cmd -p 2841`: tyler
-9. files01: `sudo ss -ulnp`: port 69
+2. Filter `tcp.flags.syn == 1 && tcp.flags.ack == 0`, and look at the sources
+3. Filter `tcp.flags.syn == 1 && tcp.flags.ack == 1 && ip.dst ==` the address of the scanner
+4. Compare the ports with `files01.txt`
+5. Filter `tcp.port ==` this port, and look for a later visitor
+6. Filter `http.request`
+7. files01: `sudo ss -tlnp`
+8. files01: `ps -o user,pid,start,cmd -p` and the PID
+9. files01: `sudo ss -ulnp`, and compare with the list again
 10. files01: `sudo ss -tanp > evidence.txt`
-11. files01: `sudo kill 2841`, `sudo ufw delete allow 8081/tcp`
-12. `nmap -p 22,443,8081 files01`: filtered
+11. files01: `sudo kill` and the PID, `sudo ufw status numbered`, `sudo ufw delete` and the number
+12. `nmap -p 22,443,8081 files01`
 13. Fill in the report
 
 ## Further reading
-- [NIST SP 800-61, Computer Security Incident Handling](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
+- [NIST SP 800-61 Rev. 3, Incident Response Recommendations](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
 - [MITRE ATT&CK T1595.001, Scanning IP Blocks](https://attack.mitre.org/techniques/T1595/001/)
 - [http.server, Python documentation: "not recommended for production"](https://docs.python.org/3/library/http.server.html)

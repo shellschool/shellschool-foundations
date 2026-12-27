@@ -39,7 +39,7 @@ checks:
   - {id: program, title: "Which program on `web01` runs the chat?", detail: "`sudo ss -tlnp`", type: answer_submitted, prompt: Name, accept: [chatd]}
   - {id: old, title: "The older command for the same is `netstat`. How does it write the state that `ss` calls ESTAB?", type: answer_submitted, prompt: State, accept: [ESTABLISHED]}
   - {id: udp, title: "Look at the UDP sockets of `web01`. They have no connection. Which state does `ss` show?", detail: "`ss -uln`", type: answer_submitted, prompt: State, accept: [UNCONN]}
-  - {id: leave, title: "End both chats with Ctrl+C", type: simulated_state, condition: "tried(/^nc .*7000/) && !conn(pc1, web01, 7000) && !conn(pc2, web01, 7000)"}
+  - {id: leave, title: "End both chats with Ctrl+C", type: simulated_state, after: count, condition: "tried(/^nc .*7000/) && !conn(pc1, web01, 7000) && !conn(pc2, web01, 7000)"}
   - {id: own, title: "You can choose the port on your side. Open the chat from port **40100**, and see how the server greets you", detail: "`nc -p 40100 web01 7000`", type: simulated_state, condition: "sent(tcp src port 40100 and host 10.20.4.21 and dst port 7000)"}
   - {id: nat, title: "`www.example` has a mirror on port 7000. It says as whom it sees you. Which **IP address** is that?", type: answer_submitted, prompt: IP address, accept: ["203.0.113.2"], verify: "nc www.example 7000 | grep -o '203[0-9.]*' | head -1"}
 flags: []

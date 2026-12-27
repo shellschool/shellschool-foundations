@@ -13,7 +13,6 @@ Your terminal is busy with the chat. So go to the server and look from the other
 ? `ss -tn`. Take the line with ESTAB, and the number behind "Local Address".
 ? Under Local Address stands `10.20.4.20:7000`, so the port is **7000**
 ! [web01] ss -tn
-~ ans 41: That is the port of the other side, your computer. Which one is on the side of web01?
 ~ cmd /^ss -\w*l/: With `-l` you see only sockets that wait. Leave out the l.
 ## peer > Reading ss
 "Peer" is the other end of the line. The server knows exactly to whom it is talking, and it could write that into its log.

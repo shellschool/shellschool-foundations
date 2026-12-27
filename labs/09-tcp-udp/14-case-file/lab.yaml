@@ -7,7 +7,7 @@ difficulty: advanced
 estimated_minutes: 60
 tags: [investigation, port scan, listening services, evidence, firewall, incident response]
 objectives: [Read a port scan and a theft in one recording, Follow a port to a program and to a person, "Save evidence, then close the door completely", Write a short report]
-standards: {mitre_attack: [T1595.001, T1046, T1530], nist: [SP 800-61, SP 800-86], cis: [Control 4, Control 13, Control 17]}
+standards: {mitre_attack: [T1595.001, T1046], nist: [SP 800-61, SP 800-86], cis: [Control 4, Control 13, Control 17]}
 lesson: lesson.md
 desktop:
   machine: net

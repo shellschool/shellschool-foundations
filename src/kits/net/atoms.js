@@ -31,6 +31,8 @@ export const atoms = {
   noudp: (m, t) => { const [a, b, p] = cut(t); return !!D(m, b)?.power && !N(m).udpAnswer(a, b, +p); }, udp: (m, t) => { const [a, b, p] = cut(t); return N(m).udpAnswer(a, b, +p); }, // udp(pc1, old1, 19): a datagram to this port gets an answer. Tried in a copy of the network
   ctlmin: (m, t) => { const [d, k, n] = cut(t); return +(D(m, d)?.tcp?.ctl[k]?.split(/\s+/).at(-1) ?? NaN) >= +n; }, // the last number of a kernel setting is at least n: ctlmin(pc1, net.ipv4.tcp_rmem, 4000000)
   gotfast: (m, t) => { const [d, n, s] = cut(t); return !!D(m, d)?.tcp?.rxlog?.some(([b, x]) => b >= +n && x <= +s); }, // gotfast(pc1, 3000000, 2): one connection brought so many bytes in at most 2 seconds
+  syndrops: (m, t) => (D(m, t)?.tcp?.n.synDrop ?? 0) > 0, // syndrops(web01): its kernel has thrown away SYNs because the queue was full. Never goes back
+  unitoff: (m, t) => { const [d, u] = cut(t); const y = D(m, d)?.machine?.()?.sys; return ['disabled', 'masked'].includes(y?.enabled(`${u}.service`)); }, // unitoff(old1, chargen): does not start with the computer any more
   cookies: (m, t) => (D(m, t)?.tcp?.n.cookIn ?? 0) > 0, // somebody got in with a SYN cookie
   lossless: (m, t) => { const [d, n] = cut(t); const T = D(m, d)?.tcp; return !!T && ((T.best?.good ?? 0) >= +n || T.list().some((c) => !c.retr && c.sent >= +n && c.una === c.nxt)); }, // lossless(yard01, 200000): it has sent so many bytes in one connection, and nothing twice
   ctl: (m, t) => { const [d, k, v] = cut(t); return D(m, d)?.tcp?.ctl[k] === v; }, // ctl(web01, net.ipv4.tcp_syncookies, 1)

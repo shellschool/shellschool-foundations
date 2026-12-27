@@ -64,7 +64,7 @@ You knock at a port. One of three things happens. If you can tell them apart, yo
 Refused is good news: network, address and routing are fine. Look at the service. Silence is worse, because it does not say who is to blame.
 
 ### Why silence takes so long
-If no answer comes, the client believes that the SYN was lost, and sends it again: after 1 second, then after 2 more, then 4, 8, 16. Each time it waits twice as long. Linux gives up after 6 repetitions, and that is more than two minutes. So a program that "hangs" before it says timed out is a sign of a firewall that drops, not of a slow server. Most tools can be told to be less patient: `nc -w 5`, `curl --connect-timeout 5`.
+If no answer comes, the client believes that the SYN was lost, and sends it again: after 1 second, then after 2 more, then 4, 8, 16. Each time it waits twice as long. Linux gives up after 6 repetitions, and that is more than two minutes. (This simulation is less patient and gives up after 12 seconds.) So a program that "hangs" before it says timed out is a sign of a firewall that drops, not of a slow server. Most tools can be told to be less patient: `nc -w 5`, `curl --connect-timeout 5`.
 
 ## What a handshake costs
 Light in glass needs time. From Europe to a server in Australia and back, about 250 to 300 ms. The handshake costs one such round trip, before anything useful happens. With encryption (TLS) comes at least one more. A page that opens many new connections feels slow, even on a fast line. That is why browsers keep connections open and use them again.

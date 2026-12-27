@@ -1,7 +1,7 @@
 schema_version: 1
 id: 08-speed
 title: How fast may I send?
-summary: A fast server must not drown a slow printer, and ten thousand downloads must not choke the internet. TCP has two brakes for that. Find out which one is slowing you down.
+summary: A fast server must not drown a slow logger, and ten thousand downloads must not choke the internet. TCP has two brakes for that. Find out which one is slowing you down.
 track: core
 difficulty: advanced
 estimated_minutes: 60

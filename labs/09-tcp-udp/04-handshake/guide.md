@@ -72,6 +72,7 @@ Servers have no windows, so there you read recordings with tcpdump. It writes th
 ? The first line is a SYN, `[S]`. The second line is the answer.
 ? The dot stands for ACK: **[S.]**
 ! tcpdump -n -r /srv/captures/morning.pcap tcp 2>/dev/null | head -3
+~ ans S: Write it exactly as tcpdump prints it, with the square brackets and everything inside.
 ~ ans [S]: That is the SYN of the client. Look at the next line.
 ~ ans [.]: That is an ACK alone. Look at the second line of the recording.
 ## closed > Three possible outcomes

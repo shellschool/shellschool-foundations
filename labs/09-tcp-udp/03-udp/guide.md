@@ -2,9 +2,9 @@
 ## send > Almost nothing, and that is the point
 With `-u`, nc puts your line into one datagram and sends it. No greeting before, no goodbye after. Record it, and click on the packet that leaves your computer.
 ? Open the Packet Viewer and double-click `eth0`. Then go to the terminal.
-? `echo "pier 4" | nc -u radio1 5000`
+? `echo "pier 4" | nc -u -w 1 radio1 5000`
 ? In the Packet Viewer, click the first line with UDP in the column Protocol. The line above it may be ARP.
-! echo "pier 4" | nc -u radio1 5000
+! echo "pier 4" | nc -u -w 1 radio1 5000
 ~ if frame.ARP && !frame.UDP: That is ARP, the search for the MAC address. The datagram is right below, with the protocol UDP.
 ~ if sent(udp dst port 5000) && !pk.live: The datagram is sent, but nobody recorded it. Double-click `eth0` in the Packet Viewer, then send it again.
 ~ cmd /nc radio1 5000/: That was TCP. For UDP, nc needs the option `-u`.

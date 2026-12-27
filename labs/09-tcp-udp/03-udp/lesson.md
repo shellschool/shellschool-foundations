@@ -70,6 +70,8 @@ With TCP, an open port says hello, and a closed one says no. UDP has no hello:
 | No program | ICMP Port Unreachable, from the target itself |
 | A firewall that drops | **Nothing** |
 
+With UDP, nc cannot know when the other side has finished. `-w 1` ends it after one second without an answer.
+
 So silence has two meanings. `nc -zvu` prints `succeeded!` whenever no error comes back, and that can be wrong. The port scanner nmap is more careful, and writes `open|filtered`: open, or a firewall, I cannot tell. If you can, look on the computer itself with `ss -uln`. And remember that a scan of many UDP ports is slow, because Linux sends these ICMP errors only at a limited rate.
 
 ## When UDP becomes a weapon
@@ -90,7 +92,7 @@ What helps:
 - A victim cannot stop it alone. The provider has to filter before the line is full.
 
 ## Walkthrough
-1. Packet Viewer, double-click `eth0`. Then `echo "pier 4" | nc -u radio1 5000`, and click the datagram
+1. Packet Viewer, double-click `eth0`. Then `echo "pier 4" | nc -u -w 1 radio1 5000`, and click the datagram
 2. Open User Datagram Protocol: Length
 3. Length minus data
 4. `echo "pier 4" | nc -N radio1 5000`, then Statistics > Conversations

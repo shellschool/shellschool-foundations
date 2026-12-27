@@ -66,7 +66,7 @@ The Packet Viewer compares all numbers and writes its opinion in square brackets
 | `[TCP Dup ACK 12#3]` | Third repetition of the Ack in packet 12 |
 | `[TCP Previous segment not captured]` | There is a gap in the numbers before this packet |
 
-These notes are conclusions, not fields of the packet. The filters for them are `tcp.analysis.retransmission`, `tcp.analysis.duplicate_ack`, or simply `tcp.analysis.flags` for everything that looks strange.
+These notes are conclusions, not fields of the packet. The filters for them are `tcp.analysis.retransmission`, `tcp.analysis.duplicate_ack`, or `tcp.analysis.flags` for everything that looks strange.
 
 For a whole connection, take **Statistics > TCP Stream Graphs**. In "Time Sequence", a healthy transfer is a clean rising line. Gaps, steps and points far below the line are repetitions.
 

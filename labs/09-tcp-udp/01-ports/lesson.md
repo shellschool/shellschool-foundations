@@ -89,8 +89,10 @@ In this lab you knock with `nc`. It is the simplest tool of all: it opens a conn
 $ nc -zv web01 80                 is TCP port 80 open? (-z: only test, -v: tell me)
 $ nc -zv gate01 2200-2230         one port after the other
 $ echo hello | nc web01 5000      send a line with TCP
-$ echo hello | nc -u web01 5000   the same with UDP
+$ echo hello | nc -u -w 1 web01 5000   with UDP. -w 1: wait one second
 ```
+
+Knock only at computers that are yours, or that you were asked to test. The lab about port scans explains why.
 
 ## A number is not a promise
 The number is a habit, not a law. Any program can listen on any port. SSH on port 2222 works well, if you tell your client: `ssh -p 2222`. A web server can live on 22. That matters for security in three ways:
@@ -111,7 +113,7 @@ When you talk to the wrong door, the messages look strange. `curl http://web01:2
 7. `sysctl net.ipv4.ip_local_port_range`
 8. Port Trainer, kind "Which range?"
 9. `nc -zv gate01 2200-2230`
-10. `echo hello | nc web01 5000`, then with `nc -u`
+10. `echo hello | nc web01 5000`, then with `nc -u -w 1`
 11. `curl http://web01:22/`
 12. Port Trainer, the kinds with service names
 13. `nano ~/doors.txt`: POP3 is 110, 143 is IMAP

@@ -44,7 +44,6 @@ You find a port that nobody can explain. Go step by step:
 $ sudo ss -tlnp                              which program, which PID?
 LISTEN 0 128 0.0.0.0:3000 0.0.0.0:* users:(("node",pid=3917,fd=21))
 $ ps -o user,pid,lstart,cmd -p 3917          who has started it, when, and how?
-$ systemctl status 3917                      does it belong to a service?
 ```
 
 There are two kinds:
@@ -57,7 +56,7 @@ If you know neither the program nor the person, do not kill it at once. It may b
 `sudo lsof -i :3000` gives the same answer in another form. `sudo ss -ulnp` does it for UDP.
 
 ## Change the address
-Every program has its own setting for this. Two examples:
+Every program has its own setting for this. Some examples:
 
 | Program | File | Setting |
 |---|---|---|
