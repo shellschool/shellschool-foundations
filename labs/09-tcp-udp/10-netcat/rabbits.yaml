@@ -1,0 +1,21 @@
+- id: hobbit
+  title: "Written by a Hobbit"
+  story: "On an October day in 1995, a person who called himself Hobbit, with a little star before and after the name, announced a small program on a mailing list: netcat. He wrote that such a thing should have existed for ten years. He was right. It has been copied and rewritten many times, and everybody still types nc."
+  clue: "nc can introduce itself. Ask it for help in the usual way."
+  when: "tried(/^nc (-h|--help)/) || man(nc)"
+  try: ["nc -h"]
+  link: ["The announcement, October 1995", "https://seclists.org/bugtraq/1995/Oct/28"]
+- id: whattime
+  title: "What time is it, please?"
+  story: "Port 13 has only one job: whoever connects gets the time as a line of text, and the connection is closed. The rule for it from 1983 is one page long. The American institute for standards still ran such servers decades later, next to the modern ones. So you could read an atomic clock with nc."
+  clue: "Ask web01 for the time on the port that was made for it. The list /etc/services calls it daytime."
+  when: "tried(/^(nc|telnet) (-\\S+ )*(-w ?\\d+ )?\\S+ 13\\b/)"
+  try: ["nc -zv web01 13"]
+  link: ["Daytime protocol", "https://en.wikipedia.org/wiki/Daytime_Protocol"]
+- id: gopherhole
+  title: "The internet that lost"
+  story: "In 1991 the University of Minnesota released Gopher: menus and texts, quick and tidy, on port 70. For a while it was larger than the web. Then the university asked for a licence fee, the web came for free with pictures, and the gopher went underground. A few hundred holes are still inhabited today, and you can read them with nc."
+  clue: "Which port belonged to the rival of the web? The name of the animal is in the list of services."
+  when: "typed(/^(getent services|grep) .*gopher/) || tried(/^nc .* 70$/)"
+  try: ["getent services gopher"]
+  link: ["Gopher", "https://en.wikipedia.org/wiki/Gopher_(protocol)"]

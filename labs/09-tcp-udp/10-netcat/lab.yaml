@@ -1,0 +1,53 @@
+schema_version: 1
+id: 10-netcat
+title: nc, the bare connection
+summary: No menus, no protocol, only a line between two programs. Read what servers say about themselves, chat, move a file, send a mail by hand, and test a firewall with a listener of your own.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [netcat, nc, banner, listener, smtp, firewall test]
+objectives: [Use nc as client and as listener, Read banners and judge what they give away, Speak a text protocol by hand, Test a firewall rule before the service exists, Recognise an unwanted listener]
+standards: {mitre_attack: [T1046, T1095, T1105], nist: [SP 800-115], cis: [Control 4, Control 13]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, pc2, web01, yard1, packets, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "A morning of small things", body: "Mary: could you help with five things? The mail server, a file from Paige, the new firewall rule for the yard, an old gate computer. And the monitoring says that web01 has a port open that is on nobody's list.", icon: report}
+  net:
+    me: pc1
+    title: Office, yard, and a firewall between them
+    about: Every task of this lab can be done with one program, nc.
+    lock: true
+    ports: true
+    devices:
+      pc1: {type: pc, at: [90, 80], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {pc2: 10.20.4.22, web01: 10.20.4.20, mail01: 10.20.4.25, gate01: 10.20.4.31, yard1: 10.20.7.50}}
+      pc2: {type: pc, at: [90, 200], ip: 10.20.4.22/24, gw: 10.20.4.1, info: The computer of Paige, hosts: {pc1: 10.20.4.21, web01: 10.20.4.20, mail01: 10.20.4.25}, linux: {files: [{path: /home/learner/berths.csv, content: "week;pier;ship\n47;4;Ardent Tern\n48;2;Kestrel\n49;4;Blue Heron\n50;1;Gannet\n", age: 1}]}}
+      web01: {type: server, at: [90, 320], ip: 10.20.4.20/24, gw: 10.20.4.1, info: "The web server", services: {http: {body: "Harbourline intranet\n"}, ssh: true, 4444: {name: nc}}, linux: {world: {admin: true}, procs: [{pid: 6120, user: www-data, cmd: "nc -lk 4444", name: nc, mem: 0.1, cpu: 0, listen: {port: 4444}}]}}
+      mail01: {type: server, at: [270, 390], ip: 10.20.4.25/24, gw: 10.20.4.1, info: "The mail server", services: {ssh: true, smtp: {banner: "220 mail01.harbourline.lab ESMTP Postfix (Ubuntu)\r\n", dialog: {"^EHLO +\\S": "250-mail01.harbourline.lab\r\n250-PIPELINING\r\n250-SIZE 10240000\r\n250-STARTTLS\r\n250 8BITMIME\r\n", "^HELO +\\S": "250 mail01.harbourline.lab\r\n", "^(EHLO|HELO)": "501 Syntax: EHLO hostname\r\n", "^MAIL FROM: *<\\S+@\\S+>": "250 2.1.0 Ok\r\n", "^RCPT TO: *<\\S+@harbourline\\.lab>": "250 2.1.5 Ok\r\n", "^RCPT TO: *<": "554 5.7.1 Relay access denied\r\n", "^(MAIL|RCPT)": "501 5.5.4 Syntax: MAIL FROM:<address> or RCPT TO:<address>\r\n", "^DATA$": "354 End data with <CR><LF>.<CR><LF>\r\n", "^\\.$": "250 2.0.0 Ok: queued as 7C1A52E0F4\r\n", "^NOOP": "250 2.0.0 Ok\r\n", "^RSET": "250 2.0.0 Ok\r\n", "^VRFY": "502 5.5.1 VRFY command is disabled\r\n", "^QUIT": "!221 2.0.0 Bye\r\n", "*": "502 5.5.2 Error: command not recognized\r\n"}}}}
+      gate01: {type: server, at: [400, 390], ip: 10.20.4.31/24, gw: 10.20.4.1, info: "An old computer at the gate", services: {ssh: {version: "OpenSSH_6.6.1p1 Ubuntu-2ubuntu2.13"}, telnet: {banner: "Ubuntu 14.04.6 LTS\r\ngate01 login: ", reply: "Password: ", name: telnetd}}}
+      sw1: {type: switch, at: [270, 200]}
+      fw1: {type: firewall, at: [440, 200], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 10.20.7.1/24}}, policy: deny, rules: [{name: ping, action: allow, from: any, to: any, proto: icmp}, {name: scanner, action: allow, from: 10.20.4.0/24, to: 10.20.7.50, proto: tcp, port: 8443}], info: "The firewall between office and yard. What no rule allows, it drops without a word"}
+      yard1: {type: server, at: [620, 200], ip: 10.20.7.50/24, gw: 10.20.7.1, info: "The new server in the yard. The scanner software is not installed yet", services: {ssh: true}}
+    cables: ["pc1 sw1", "pc2 sw1", "web01 sw1", "mail01 sw1", "gate01 sw1", "sw1:8 fw1:eth0", "fw1:eth1 yard1"]
+checks:
+  - {id: banner, title: "Connect to port 25 of `mail01` and only listen. Which mail software runs there?", type: answer_submitted, prompt: Name, accept: [Postfix, "ESMTP Postfix"], verify: "nc -w 1 mail01 25 < /dev/null | grep -o Postfix"}
+  - {id: oldest, title: "Read the SSH banners of `web01`, `mail01` and `gate01` (port 22). Which computer has a version that is many years old?", type: answer_submitted, prompt: Name, accept: [gate01, "10.20.4.31"], verify: "for h in web01 mail01 gate01; do echo $h $(nc -w 1 $h 22 < /dev/null); done | awk '/OpenSSH_6/{print $1}'"}
+  - {id: listen, title: "Now you wait for somebody. Let nc listen on port **5000** of your computer", type: simulated_state, condition: "listen(pc1, 5000)"}
+  - {id: chat, title: "Let Paige connect from `pc2`, and write a line there. It appears in your terminal. Write back, too", type: simulated_state, condition: "nc-heard.pc1 && nc-heard.pc2"}
+  - {id: file, title: "Paige has the file `berths.csv`. Move it to your computer through port **5001**, without SSH and without a web server", detail: "End the chat first with Ctrl+C", type: simulated_state, condition: "has(/home/learner/berths.csv, /Ardent Tern[\\s\\S]*Gannet/)"}
+  - {id: hash, title: "Is it really the same file? Compare `sha256sum berths.csv` on both computers. What are the first **four** characters?", type: answer_submitted, prompt: Four characters, accept: ["894c"], verify: "sha256sum berths.csv | cut -c1-4"}
+  - {id: helo, title: "Talk to the mail server in its own language: send a mail to `mary@harbourline.lab` with the word **berth** in it, only with nc", detail: "The five commands are in the lesson", type: simulated_state, condition: "mailLike(mail01, /RCPT TO: *<mary@[\\s\\S]*berth/i)"}
+  - {id: relay, title: "Try the same with a recipient outside, `anna@elsewhere.example`. Which **number** does the server put in front of its refusal?", type: answer_submitted, prompt: Three digits, accept: ["554"], verify: "printf 'EHLO pc1\\nMAIL FROM:<you@harbourline.lab>\\nRCPT TO:<anna@elsewhere.example>\\nQUIT\\n' | nc -N mail01 25 | awk '/^5/{print $1}'"}
+  - {id: passes, title: "Owen has opened **one** of the ports 8080, 8443 and 8888 to `yard1`, but no software is installed there yet. Which one gets through the firewall?", detail: "Compare the messages: `nc -zv -w 2 yard1 PORT`", type: answer_submitted, prompt: Port, accept: ["8443"], verify: "for p in 8080 8443 8888; do nc -zv -w 1 yard1 $p; done 2>&1 | grep refused | grep -o 'port [0-9]*' | cut -d' ' -f2"}
+  - {id: stand, title: "Prove it with a stand-in: let nc listen on this port on `yard1`, and connect to it from your computer", type: simulated_state, condition: "sent(src host 10.20.7.50 and tcp src port 8443 and tcp[tcpflags] = tcp-syn|tcp-ack)"}
+  - {id: strange, title: "The monitoring reports an unknown port on `web01`. Which **program** listens on port 4444 there?", detail: "`sudo ss -tlnp`. The password is `shellschool`", type: answer_submitted, prompt: Name, accept: [nc, netcat]}
+  - {id: end, title: "It runs under the account of the web server, so somebody has probably got in through the website. The traces are saved. End the program", type: simulated_state, condition: "nolisten(web01, 4444)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is a banner?", options: ["The first text that a service sends to everybody who connects", "Advertising in the browser", "The name of the network card", "A list of all users"], correct: 0, explanation: "It often contains the program and its version."}
+  - {id: q2, prompt: "A connection test through a firewall says Connection refused at once. What have you learned?", options: ["The firewall drops the packets", "The test is worthless without the real software on the other side", "The port is allowed, but no program is waiting behind it", "The server is switched off"], correct: 2, explanation: "The refusal comes from the server itself, so the packets went through. Silence would point to the firewall."}
+  - {id: q3, prompt: "You send a file with nc over the company network. Who can read it?", options: ["Only the receiver", "Everybody on the way", "Nobody, nc encrypts", "Only administrators with a certificate"], correct: 1, explanation: "nc sends the plain bytes. For anything confidential, use scp or another encrypted way."}
+  - {id: q4, prompt: "You find nc -l running on a web server, started by the account of the web server. What do you think first?", options: ["The web server needs it for its pages", "It is part of every Linux and always runs", "An update is running", "Somebody may have broken in and prepared a way back"], correct: 3, explanation: "The account of a web server has no reason to start such a listener. Save the traces, then act."}
+  - {id: q5, prompt: "Should you hide the version in a banner?", options: ["Yes, that makes updates unnecessary", "It cannot hurt, but it protects nobody. The update does", "No, it is forbidden by law", "Only on Fridays"], correct: 1, explanation: "Attackers often try everything anyway. An old version is a problem, with or without its name."}
