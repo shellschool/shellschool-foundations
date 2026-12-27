@@ -30,7 +30,7 @@ JavaScript can read cookies with `document.cookie`, and set them, too. That is u
 
 With `HttpOnly`, the browser hides the cookie from all scripts. It still sends it with each request. A script also cannot overwrite it.
 
-It is no cure for XSS. The script still runs, and can still press buttons in your name. But it cannot carry your session home and use it for days.
+Microsoft brought this word into Internet Explorer 6 in October 2002, and the other browsers followed. One of its fathers, Michael Howard, said at once that it is an insurance and not a cure. The script still runs, and can still press buttons in your name. But it cannot carry your session home and use it for days.
 
 ## SameSite: who started the request?
 A page can contain things from other places. A page of a stranger may contain a picture from your portal, or a form that is sent to your portal. By the old rules, your browser added your cookie each time. `SameSite` changes this.
@@ -48,7 +48,7 @@ A **site** is the part of the name that one owner has registered, together with 
 - **`Strict`** is the safest. But after a click on a link from outside, you seem to be signed out, until you click once more inside the site. Good for a bank or an admin page.
 - **`None`** switches the protection off. It is needed only if your page must work inside the pages of others, for example a chat window or a payment. It is valid only together with `Secure`.
 
-If nothing is written, Chrome and the browsers built on it use `Lax`. There is a small gap: a cookie that is younger than two minutes is sent with a foreign POST, so that old sign-in services do not break. Firefox and Safari do not treat it everywhere like this. So never rely on the default. Write it down.
+If nothing is written, Chrome and the browsers built on it use `Lax`. There is a small gap: a cookie that is younger than two minutes is sent with a foreign POST, so that old sign-in services do not break. Firefox and Safari have not made this their default. So never rely on it. Write it down.
 
 `SameSite` is one layer against **CSRF**, forged requests. A later lab is only about this.
 
@@ -113,4 +113,5 @@ Other frameworks have the same switches: `session.cookie_secure` in the `php.ini
 ## Further reading
 - [Session Management Cheat Sheet, OWASP](https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html)
 - [Set-Cookie, MDN](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie)
+- [HttpOnly in 2002, the announcement](https://news.microsoft.com/2002/10/23/no-cookies-for-you-internet-explorer-service-pack-helps-thwart-cross-site-script-attacks/)
 - [The session settings of Django](https://docs.djangoproject.com/en/stable/ref/settings/#sessions)
