@@ -1,4 +1,5 @@
 // Bytes, text and encodings. No DOM here: everything in this file also runs in Node.
+import { noteBin } from '../../core/vfs.js';
 export const enc = new TextEncoder(), dec = new TextDecoder(), strict = new TextDecoder('utf-8', { fatal: true });
 export const u8 = (x) => (x instanceof Uint8Array ? x : typeof x === 'string' ? enc.encode(x) : Uint8Array.from(x));
 export const utf = (s) => enc.encode(s), text = (b) => dec.decode(b);
@@ -27,7 +28,7 @@ export const colons = (b) => [...b].map((x) => HEX[x]).join(':');
 export function seeded(seed, sha) { let n = 0, pool = []; return (k) => { while (pool.length < k) pool.push(...sha(utf(`${seed}/${n++}`))); return Uint8Array.from(pool.splice(0, k)); }; }
 // ---------- text and bytes in the terminal ----------
 // The shell passes strings. A tool that prints bytes calls raw(bytes), which remembers the string. The next tool asks bytesOf(string) and gets the bytes back.
-const RAW = new Set(); const keep = (s) => { if (/^[\x00-\x7f]*$/.test(s)) return s; RAW.delete(s); RAW.add(s); if (RAW.size > 400) RAW.delete(RAW.values().next().value); return s; };
+const RAW = new Set(); const keep = (s) => { if (/^[\x00-\x7f]*$/.test(s)) return s; noteBin(s); RAW.delete(s); RAW.add(s); if (RAW.size > 400) RAW.delete(RAW.values().next().value); return s; };
 export const raw = (b) => keep(typeof b === 'string' ? b : latin(b)); export const isRaw = (s) => RAW.has(s);
 export const bytesOf = (s) => { s ??= ''; if (/^[\x00-\x7f]*$/.test(s)) return unlatin(s); if (RAW.has(s)) return unlatin(s); if (/[^\x00-\xff]/.test(s)) return enc.encode(s); return /[\x00-\x08\x0e-\x1f\x7f-\x9f]/.test(s) ? unlatin(s) : enc.encode(s); };
 export const strOf = (b) => { if (isText(b)) return strict.decode(b); return raw(b); }; // what a tool prints: text if it is text, bytes otherwise

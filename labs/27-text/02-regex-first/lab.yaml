@@ -1,0 +1,52 @@
+schema_version: 1
+id: 02-regex-first
+title: Regular expressions from zero
+summary: A pattern describes text instead of naming it. Build your first ten in a tester that shows every match while you type, then use them on the door log.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [regex, grep, linux]
+objectives: [Read and write simple patterns, "Use classes, anchors and quantifiers", "Escape characters that mean something", Search a log with grep -E]
+standards: {nist: [SP 800-92]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [text]
+  data: [door]
+  apps: [tester, terminal, files, guide]
+  open: [tester]
+  banner: false
+  notify: {title: "From: Paige", body: "You will need patterns every day here. Start with the ten exercises in the Regex Tester. Then help me with ~/door.log, please.", icon: report}
+  regexText: "2026-11-16 17:32:44 door=server-room badge=4431 result=DENIED\n2026-11-16 17:33:11 door=server-room badge=4431 result=GRANTED\n2026-11-16 17:41:02 door=gate-2 badge=7003 result=GRANTED\n"
+  regex:
+    - {id: word, title: "1. Plain text", goal: "Most characters stand for themselves. Find every line with the word `DENIED`.", yes: ["badge=4431 result=DENIED", "DENIED at gate-1"], no: ["badge=4431 result=GRANTED", "result=denied", "result=DENY"]}
+    - {id: dot, title: "2. Any character", goal: "The gates have different numbers. A `.` stands for any one character. Match `gate-` and one character behind it.", yes: ["door=gate-1", "door=gate-2", "door=gate-9 closed"], no: ["door=gate", "door=gate-", "gate 1"]}
+    - {id: set, title: "3. One of these", goal: "Only berths 1 to 4 belong to us. Use `[...]` to match `berth-` with a digit from 1 to 4.", yes: ["berth-1", "berth-3 busy", "berth-4"], no: ["berth-5", "berth-9", "berth-x", "berth-"]}
+    - {id: neg, title: "4. Anything but", goal: "A badge number should hold digits only. Find the lines that contain a character that is **not** a digit.", yes: ["44l7", "4417 ", "77-3", "x"], no: ["4417", "7003", "0"]}
+    - {id: esc, title: "5. A real dot", goal: "Find the address `10.20.4.17`, and nothing that only looks similar. Outside of `[ ]`, a dot means any character, so take away its power with `\\`.", yes: ["from 10.20.4.17 port 22", "10.20.4.17"], no: ["from 10.20.4317 port 22", "10-20-4-17", "10.20.44.17"]}
+    - {id: start, title: "6. At the start", goal: "Find lines that **begin** with `ERROR`.", yes: ["ERROR disk full", "ERROR"], no: ["no ERROR here", "2 ERRORS", " ERROR with a space in front"]}
+    - {id: end, title: "7. At the end", goal: "Find file names that **end** with `.exe`. Mind the dot.", yes: ["invoice.pdf.exe", "setup.exe"], no: ["setup.exe.txt", "about-exe", "myexe"]}
+    - {id: plus, title: "8. One or more", goal: "Match `badge=` and the whole number behind it. The numbers have different lengths, but at least one digit.", yes: [{t: "badge=4417", m: "badge=4417"}, {t: "badge=7 name=x", m: "badge=7"}, {t: "badge=100233", m: "badge=100233"}], no: ["badge=", "badge=none", "badge"]}
+    - {id: opt, title: "9. Maybe", goal: "Match `http://` and `https://` with one pattern. `?` makes the character before it optional.", yes: ["http://intranet", "see https://intranet"], no: ["ftp://intranet", "httpx://intranet", "http:/intranet"]}
+    - {id: box, title: "10. An exact number", goal: "A container number has four capital letters and then seven digits. Match the **whole** line, no more and no less.", yes: ["HLXU1002145", "MSKU0000001"], no: ["HLX1002145", "HLXU100214", "HLXU10021455", "hlxu1002145", "HLXU 1002145"]}
+checks:
+  - {id: word, title: "Exercise 1: plain text", detail: "The exercises are in the **Regex Tester**. Every line in the lists has to turn green.", type: simulated_state, condition: rx-word}
+  - {id: dot, title: "Exercise 2: any character", type: simulated_state, condition: rx-dot}
+  - {id: set, title: "Exercise 3: one of these", type: simulated_state, condition: rx-set}
+  - {id: neg, title: "Exercise 4: anything but", type: simulated_state, condition: rx-neg}
+  - {id: esc, title: "Exercise 5: a real dot", type: simulated_state, condition: rx-esc}
+  - {id: start, title: "Exercise 6: at the start", type: simulated_state, condition: rx-start}
+  - {id: end, title: "Exercise 7: at the end", type: simulated_state, condition: rx-end}
+  - {id: plus, title: "Exercise 8: one or more", type: simulated_state, condition: rx-plus}
+  - {id: opt, title: "Exercise 9: maybe", type: simulated_state, condition: rx-opt}
+  - {id: box, title: "Exercise 10: an exact number", type: simulated_state, condition: rx-box}
+  - {id: visit, title: "Now in the terminal. The badges of visitors begin with 7. How many lines of `~/door.log` belong to visitors?", detail: "`grep -cE 'pattern' door.log` counts the lines that match.", type: answer_submitted, prompt: Number of lines, accept: ["98"], verify: "grep -cE 'badge=7[0-9]+' ~/door.log"}
+  - {id: early, title: "How many events happened between 06:00 and 06:29, on any day?", type: answer_submitted, prompt: Number of lines, accept: ["22"], verify: "grep -cE ' 06:[0-2][0-9]:[0-9]{2} ' ~/door.log"}
+  - {id: who, title: "Somebody was refused at the server room several times on 16 November, in the minute 17:32. Which badge?", type: answer_submitted, prompt: Badge number, accept: ["4431", "badge=4431", badge 4431], verify: "grep -E '11-16 17:32:.*server-room.*DENIED$' ~/door.log | grep -oE 'badge=[0-9]+' | sort -u | cut -d= -f2"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `gate-.` match?", options: [Only the text gate-., "gate- and any one character", gate- at the end of a line, "gate- and any number of characters"], correct: 1, explanation: "A dot stands for exactly one character, whichever it is. It does not match if nothing stands there."}
+  - {id: q2, prompt: "`[^0-9]` means", options: ["A digit at the very start of the line", "A digit or nothing", "One character that is not a digit", "A line without any characters in it"], correct: 2, explanation: "Directly behind `[`, the `^` means not. Outside of the brackets it means the start of the line."}
+  - {id: q3, prompt: "Which pattern finds only lines that consist of digits from start to end?", options: ["`^[0-9]+$`", "`([0-9]+)`", "`[0-9]*[0-9]`", "`^[0-9][0-9]*`"], correct: 0, explanation: "Without `^` and `$`, one digit anywhere in the line is enough for a match."}
+  - {id: q4, prompt: "Why does `10.20.4.1` also find `10.20.4.17` and `10x20x4x1`?", options: ["grep rounds long numbers", "Digits have a special meaning in every pattern", "grep ignores upper and lower case in addresses", "The dots match any character, and the end is open"], correct: 3, explanation: "Write `\\.` for a real dot, and say what may stand behind the number. The next lab shows how."}
+  - {id: q5, prompt: "What is the difference between `*` and `+`?", options: ["None, they mean the same", "`*` also accepts zero times", "`+` is the faster one of the two", "`*` means any character, `+` means any digit"], correct: 1, explanation: "`badge=[0-9]*` matches an empty badge too. In file names on the command line, `*` has yet another meaning."}

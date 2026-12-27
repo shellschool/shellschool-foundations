@@ -11,7 +11,12 @@ FSErr.text = {
 };
 
 const enc = new TextEncoder();
+// Bytes travel through pipes as texts in which every character is one byte. The newest of them are remembered, so that a pipe or a file knows them again.
+const recent = []; export const noteBin = (s) => { if (s.length < 5e6 && /[\x80-\xff]/.test(s) && recent.at(-1) !== s) { recent.push(s); if (recent.length > 8) recent.shift(); } return s; };
+export const noteText = (s) => { if (recent.length && /[\x80-\xff]/.test(s)) for (let i = recent.length - 1; i >= 0; i--) if (recent[i].includes(s) || s.includes(recent[i])) recent.splice(i, 1); return s; }; // the same characters, but now they are a text
+export const isBin = (s) => /[\x80-\xff]/.test(s) && !/[^\x00-\xff]/.test(s) && (/\x00/.test(s) || recent.some((b) => b.includes(s)));
 export const byteLen = (n) => (n.bin ? n.data.length : enc.encode(n.data).length);
+export const stdinBytes = (s) => (isBin(s) ? Uint8Array.from(s, (c) => c.charCodeAt(0)) : enc.encode(s));
 export const toBytes = (n) => (n.bin ? Uint8Array.from(n.data, (c) => c.charCodeAt(0) & 255) : enc.encode(n.data));
 
 export function normalize(path, cwd = '/') {
@@ -86,6 +91,7 @@ export class VFS {
     const n = this.get(path, { who });
     if (n.t === 'd') throw new FSErr('EISDIR', path);
     if (!this.can(n, 'r', who)) throw new FSErr('EACCES', path);
+    if (!n.dyn) (n.bin ? noteBin : noteText)(n.data);
     return n.dyn ? n.dyn() : n.data;
   }
 
@@ -106,10 +112,10 @@ export class VFS {
       if (n.t === 'd') throw new FSErr('EISDIR', path);
       if (!this.can(n, 'w', who)) throw new FSErr('EACCES', path);
       if (!append) delete n.fake;
-      n.data = append ? n.data + data : data; n.bin = append ? n.bin || /\x00/.test(data) : bin || /\x00/.test(data); n.m = m ?? this.now(); delete n.dyn;
+      n.data = append ? n.data + data : data; n.bin = append ? n.bin || /\x00/.test(data) || isBin(data) : bin || /\x00/.test(data) || isBin(data); n.m = m ?? this.now(); delete n.dyn;
     } else {
       const { dir, name } = this.parentOf(path, who);
-      n = this.node('f', { data, bin: bin || /\x00/.test(data), mode: mode ?? (0o666 & ~this.umask), u: who?.name ?? 'root', g: (dir.mode & 0o2000) ? dir.g : (who?.group ?? 'root'), m });
+      n = this.node('f', { data, bin: bin || /\x00/.test(data) || isBin(data), mode: mode ?? (0o666 & ~this.umask), u: who?.name ?? 'root', g: (dir.mode & 0o2000) ? dir.g : (who?.group ?? 'root'), m });
       dir.c.set(name, n); dir.m = this.now();
     }
     this.changed('write', path);

@@ -1,0 +1,41 @@
+schema_version: 1
+id: 14-big-files
+title: Big files without waiting
+summary: A log with 40,000 lines is the small sister of one with 400 million. Learn habits that work for both, find a bad half hour, and measure what users really feel.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [linux, performance, logs, statistics]
+objectives: [Look into a huge file without opening it, Take a fair sample, "Split, pack and search in packed files", "Use averages and percentiles"]
+standards: {nist: [SP 800-92]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [text]
+  data: [big]
+  start: /home/learner/big
+  apps: [terminal, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From: ops", body: "The real log of the booking API has 40 GB, and my editor died when I opened it. Here is one day in ~/big/requests.log to practise. Users say it was slow in the evening. Was it?", icon: report}
+checks:
+  - {id: size, title: "Before you touch it: how big is `requests.log`, in a form for people?", detail: "For example `35K` or `1.2G`.", type: answer_submitted, prompt: Size, accept: ["2.0M", "2 MB", "2M", "2.0 MB"], verify: "ls -lh requests.log | tr -s ' ' | cut -d' ' -f5"}
+  - {id: peek, title: "Look at the first and the last line only. When does the log end?", type: answer_submitted, prompt: "Time, HH:MM:SS", accept: ["08:35:36"], verify: "tail -n 1 requests.log | cut -c12-19"}
+  - {id: sample, title: "Take a fair sample: 100 random lines, saved to `~/sample.txt`", type: simulated_state, condition: "lines(/home/learner/sample.txt, 100) && has(/home/learner/sample.txt, /^2026-11-1[78]T[\\d:]+Z \\d{3} c-\\d{4} /) && !sorted(/home/learner/sample.txt)"}
+  - {id: early, title: "Find the first line with the status 503, and let grep stop there. At what time was it?", type: answer_submitted, prompt: "Time, HH:MM:SS", accept: ["06:24:55"], verify: "grep -m 1 ' 503 ' requests.log | cut -c12-19"}
+  - {id: clients, title: "How many different clients (column 3) are in the log? Do it with one awk program, without sorting", type: answer_submitted, prompt: Number, accept: ["381"], verify: "awk '!s[$3]++ {n++} END {print n}' requests.log"}
+  - {id: loud, title: "Which client sends by far the most requests?", type: answer_submitted, prompt: Client, accept: [c-0417], verify: "awk '{c[$3]++} END {for (k in c) print c[k], k}' requests.log | sort -rn | head -1 | cut -d' ' -f2"}
+  - {id: split, title: "Cut the log into pieces of 10,000 lines each: `~/parts/part_00`, `part_01` and so on", type: simulated_state, condition: "lines(/home/learner/parts/part_00, 10000) && lines(/home/learner/parts/part_03, 10000) && gone(/home/learner/parts/part_04)"}
+  - {id: worst, title: "Count the server errors (status 500 to 599) in every piece. Which piece is the bad one?", type: answer_submitted, prompt: Name of the piece, accept: [part_02, "2", "02", /home/learner/parts/part_02], verify: "split -l 10000 -d requests.log /tmp/part_; grep -cE ' 5[0-9]{2} c-' /tmp/part_* | sort -t: -k2 -rn | head -1 | cut -d: -f1 | cut -d/ -f3"}
+  - {id: hour, title: "In which hour did most of these errors happen?", detail: "Two digits, for example `07`.", type: answer_submitted, prompt: Hour, accept: ["21"], verify: "awk '$2 >= 500 {c[substr($1, 12, 2)]++} END {for (h in c) print c[h], h}' requests.log | sort -rn | head -1 | cut -d' ' -f2"}
+  - {id: avg, title: "Column 6 is the time of each answer in milliseconds. Which path is the slowest on average?", type: answer_submitted, prompt: Path, accept: [/api/report, api/report, report], verify: "awk '{s[$5] += $6; n[$5]++} END {for (p in s) print s[p] / n[p], p}' requests.log | sort -rn | head -1 | cut -d' ' -f2"}
+  - {id: p95, title: "95 of 100 requests were answered within how many milliseconds?", detail: "Sort the 40,000 times. The value in line 38,000 is the answer.", type: answer_submitted, prompt: Milliseconds, accept: ["444"], verify: "awk '{print $6}' requests.log | sort -n | sed -n '38000p'"}
+  - {id: pack, title: "Pack the log with gzip, and keep the original", type: simulated_state, condition: "exists(/home/learner/big/requests.log.gz) && exists(/home/learner/big/requests.log)"}
+  - {id: zcount, title: "Count the lines with status 503 in the **packed** file", type: answer_submitted, prompt: Number, accept: ["459"], verify: "grep -c ' 503 ' requests.log"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why is `head -n 5` fast, even with a file of 40 GB?", options: ["It reads the start and then stops", "Linux keeps the first lines of every file in memory", "It sorts the file only once and remembers the result for later", "It looks at a copy"], correct: 0, explanation: "So do `grep -m 1` and `sed 5q`. Programs that need the end or everything have to read more."}
+  - {id: q2, prompt: "Which of these needs the most time and disk space with a huge file?", options: ["`grep -c`", "`wc -l`", "`sort`", "`tail -n 10`"], correct: 2, explanation: "sort has to see every line before it can print the first one, and writes temporary files to the disk. So filter first, sort last."}
+  - {id: q3, prompt: "The average answer takes 100 ms, but many users complain. What could explain that?", options: ["The users are wrong, because the average is exact", "The average was calculated with awk and not with sort", "100 ms is far too slow for a website", "A few answers are very slow, and an average hides them"], correct: 3, explanation: "Look at the 95th or 99th percentile. If one page needs 30 requests, nearly every user meets a slow one."}
+  - {id: q4, prompt: "`head -n 1000` is a bad sample of a log. Why?", options: ["1000 lines are too few for any kind of statement", "It shows only the first minutes, not the whole day", "head skips empty lines", "It changes the order"], correct: 1, explanation: "`shuf -n 1000` takes lines from everywhere. For the question how something began, the first lines are right, of course."}
+  - {id: q5, prompt: "In `sort log | uniq -c | grep admin`, what would you change for a big file?", options: ["Put grep first, so that sort gets fewer lines", "Use `cat log |` in front, to make it readable", "Nothing, the order has no influence on the time", "Replace the pipe by files on the disk, one after the other"], correct: 0, explanation: "Every line that you throw away early costs nothing later. The result is the same."}

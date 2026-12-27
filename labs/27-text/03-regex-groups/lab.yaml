@@ -1,0 +1,52 @@
+schema_version: 1
+id: 03-regex-groups
+title: Groups, choices and traps
+summary: Patterns for real data. Match addresses and times properly, take only the part that you need, and meet a pattern that never comes back.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [regex, grep, pcre, redos]
+objectives: [Use groups and alternatives, Match numbers in a range, "Avoid greedy matches", "Look ahead and behind with grep -P", Recognise patterns that can hang a program]
+standards: {cwe: [CWE-1333, CWE-185, CWE-777], nist: [SP 800-92]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [text]
+  data: [auth]
+  apps: [tester, terminal, files, guide]
+  open: [tester]
+  banner: false
+  notify: {title: "From: Paige", body: "Good patterns yesterday. The gateway log is harder: ~/auth.log. Ten more exercises first, then the real thing.", icon: report}
+  regexText: "Nov 18 02:14:02 gw01 sshd[41200]: Failed password for martin from 198.51.100.201 port 50100 ssh2\nNov 18 02:14:04 gw01 sshd[41201]: Failed password for invalid user admin from 203.0.113.77 port 50107 ssh2\n"
+  regex:
+    - {id: alt, title: "1. This or that", goal: "Find the lines with the level `ERROR` or `CRIT`. The sign `|` means or.", yes: ["09:14 ERROR disk full", "09:15 CRIT no power"], no: ["09:16 INFO all fine", "09:17 WARN 81 percent"]}
+    - {id: grp, title: "2. Brackets around the choice", goal: "Find lines that **begin** with `ERROR` or `WARN`. Without a group, `^` belongs only to the first word.", yes: ["ERROR disk full", "WARN 81 percent"], no: ["INFO no WARN today", "last ERROR was fixed"]}
+    - {id: ip, title: "3. Repeat a group", goal: "Match anything that is built like an IPv4 address: four numbers of 1 to 3 digits, with dots between them. Use a group and `{3}`.", yes: [{t: "from 203.0.113.77 port 22", m: 203.0.113.77}, {t: "10.20.4.17", m: 10.20.4.17}], no: ["version 24.04.1", "10.20.4", "1,000,000,000"]}
+    - {id: edge, title: "4. The edge of a word", goal: "Find the user `root`, but not words that only contain it. `\\b` is the edge of a word.", yes: ["for root from", "user=root"], no: ["for rootkit from", "/usr/sbin/chroot", "roots"]}
+    - {id: time, title: "5. Numbers in a range", goal: "Accept only times that exist, from `00:00` to `23:59`, and nothing else on the line. Think about the hour in two parts.", yes: ["00:00", "09:14", "19:59", "23:59"], no: ["24:00", "29:10", "9:14", "12:60", "12:345"]}
+    - {id: twice, title: "6. The same again", goal: "Find a word that stands twice in a row, like `the the`. `\\1` means: the same text as group 1.", yes: ["it is in the the log", "restart restart nginx"], no: ["the log of the server", "it is in the log"]}
+    - {id: lazy, title: "7. Not too much", goal: "Match only the first value with its quotes. `.*` takes as much as it can, so say which characters may stand between the quotes. Begin with `name=`.", yes: [{t: 'name="Lily Bright" door="gate-1"', m: 'name="Lily Bright"'}, {t: 'x name="Tom Hale" y="z"', m: 'name="Tom Hale"'}], no: ['door="gate-1"']}
+    - {id: keep, title: "8. Only the value", flavour: pcre, goal: "Match the user name, but **not** the text `user=` in front of it. In Perl patterns, `\\K` forgets everything before it.", yes: [{t: "ip=10.20.4.17 user=mary action=login", m: mary}, {t: "user=paige", m: paige}], no: ["ip=10.20.4.17", "superuser"]}
+    - {id: not, title: "9. Not followed by", flavour: pcre, goal: "Find failed passwords for accounts that exist. `(?!...)` means: this must not come next.", yes: ["Failed password for root from 203.0.113.77", "Failed password for martin from 198.51.100.201"], no: ["Failed password for invalid user admin from 203.0.113.77", "Accepted password for martin from 10.20.4.66"]}
+    - {id: bomb, title: "10. The pattern that never ends", flavour: pcre, goal: "Somebody wanted lines that hold only small `a`s, and wrote `^(a+)+$`. Type that first and watch the message. Then write a simpler pattern that finds the same.", yes: ["aaaa", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"], no: ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!", "aab", ""]}
+checks:
+  - {id: alt, title: "Exercise 1: this or that", detail: "In the **Regex Tester**.", type: simulated_state, condition: rx-alt}
+  - {id: grp, title: "Exercise 2: brackets around the choice", type: simulated_state, condition: rx-grp}
+  - {id: ip, title: "Exercise 3: repeat a group", type: simulated_state, condition: rx-ip}
+  - {id: edge, title: "Exercise 4: the edge of a word", type: simulated_state, condition: rx-edge}
+  - {id: time, title: "Exercise 5: numbers in a range", type: simulated_state, condition: rx-time}
+  - {id: twice, title: "Exercise 6: the same again", type: simulated_state, condition: rx-twice}
+  - {id: lazy, title: "Exercise 7: not too much", type: simulated_state, condition: rx-lazy}
+  - {id: keep, title: "Exercise 8: only the value", type: simulated_state, condition: rx-keep}
+  - {id: not, title: "Exercise 9: not followed by", type: simulated_state, condition: rx-not}
+  - {id: bomb, title: "Exercise 10: watch the pattern that never ends, then write a better one", type: simulated_state, condition: rx-stopped && rx-bomb}
+  - {id: real, title: "In the terminal: how many failed passwords in `~/auth.log` were for accounts that exist?", detail: "Lines of accounts that do not exist say `invalid user`. Two small greps or one with `-P`, as you like.", type: answer_submitted, prompt: Number of lines, accept: ["225"], verify: "grep -cP 'Failed password for (?!invalid)' ~/auth.log"}
+  - {id: in, title: "Everybody here logs in with a key. One person got in with a password. Print only the name", type: answer_submitted, prompt: Login name, accept: [martin], verify: "grep -oP 'Accepted password for \\K\\w+' ~/auth.log"}
+  - {id: net, title: "How many different addresses from the network 198.51.100.0/24 appear in the log?", detail: "`-o` prints only the match, `sort -u` removes repetitions.", type: answer_submitted, prompt: Number of addresses, accept: ["3"], verify: "grep -oE '198\\.51\\.100\\.[0-9]{1,3}' ~/auth.log | sort -u | wc -l"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `^ERROR|WARN` find?", options: ["Lines that begin with ERROR or with WARN", "Lines with ERROR at the start, or with WARN anywhere", "Lines with the exact text ERROR|WARN", "Lines that contain both words"], correct: 1, explanation: "`|` splits the whole pattern. Put the choice into a group: `^(ERROR|WARN)`."}
+  - {id: q2, prompt: "`([0-9]{1,3}\\.){3}[0-9]{1,3}` also accepts 999.999.999.999. Is that a problem?", options: ["For searching a log mostly not", "Yes, always", "No, never, because nobody can type such an address", "The pattern does not accept it, `{1,3}` stops at 255"], correct: 0, explanation: "A pattern describes the shape, not the meaning. For a real check, use a function of your language that knows addresses."}
+  - {id: q3, prompt: "You use `name=\".*\"` on `name=\"Tom\" door=\"gate-1\"`. What is matched?", options: ["`name=\"Tom\"`, because it stops at the first quote", "Nothing, because a quote needs a backslash", "Everything up to the last quote", "Only `Tom`, without the quotes"], correct: 2, explanation: "Quantifiers are greedy: they take as much as they can. `\"[^\"]*\"` stops at the next quote."}
+  - {id: q4, prompt: "A website checks inputs with `^(a+)+$` on the server. Why is that dangerous?", options: ["It lets every letter through, so the check is useless", "It stores each input, until the memory is full", "It does not see the difference between a and A", "One short input can block the processor"], correct: 3, explanation: "This attack is called ReDoS. Each additional character doubles the work. Avoid a repeated group with a repetition inside."}
+  - {id: q5, prompt: "`grep -E '\\d+'` finds no numbers. Why?", options: ["The numbers are too long", "`\\d` belongs to Perl patterns, so it needs `grep -P`", "`-E` leaves out all digits", "The plus sign needs a backslash"], correct: 1, explanation: "There are several dialects. `\\d`, look-around and `\\K` exist in `-P`, not in `-E`."}
