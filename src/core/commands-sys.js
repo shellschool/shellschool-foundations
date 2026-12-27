@@ -1,4 +1,4 @@
-// Processes, users, packages, archives, networking and editors. Plus a few rabbit holes.
+// Processes, users, packages, archives, networking and editors.
 import { cmds, C, lines, human, strftime, columns, PERF } from './commands.js';
 import { FSErr, basename, dirname, normalize, toBytes, modeStr } from './vfs.js';
 import { sudoRules, sudoMay, sudoList } from './commands-admin.js';
@@ -118,7 +118,7 @@ cmds.wget = async (c) => { const [o, r] = opts(c, 'O:qcP:', { quiet: 'q', 'outpu
 cmds.nano = async (c) => { const f = c.args.filter((a) => !/^[-+]/.test(a))[0]; if (!c.term?.nano) return 1; const p = f && c.abs(f); if (p && c.vfs.tryGet(p, { who: c.who })?.t === 'd') { c.err(`"${f}" is a directory\n`); return 1; } await c.term.nano(p, f, c); };
 cmds.vim = async (c) => { const f = c.args.filter((a) => !/^[-+]/.test(a))[0]; if (!c.term?.vim) return 1; await c.term.vim(f && c.abs(f), f, c); }; cmds.vi = cmds.vim;
 
-// ---------- rabbit holes ----------
+// ---------- small programs for fun that a Linux user may have installed ----------
 cmds.sl = async (c) => { c.sh.note('egg', 'sl'); await c.term.train?.(); };
 cmds.cowsay = (c) => { const m = (c.args.join(' ') || c.stdin?.trim() || 'Moo?').match(/.{1,38}(\s|$)|.{1,38}/g).map((x) => x.trim()); const w = Math.max(...m.map((x) => x.length)); c.out(` ${'_'.repeat(w + 2)}\n${m.map((x, i) => (m.length === 1 ? `< ${x.padEnd(w)} >` : `${i === 0 ? '/' : i === m.length - 1 ? '\\' : '|'} ${x.padEnd(w)} ${i === 0 ? '\\' : i === m.length - 1 ? '/' : '|'}`)).join('\n')}\n ${'-'.repeat(w + 2)}\n        \\   ^__^\n         \\  (oo)\\_______\n            (__)\\       )\\/\\\n                ||----w |\n                ||     ||\n`); c.sh.note('egg', 'cowsay'); };
 const F = ['There is no cloud. It is just someone else\'s computer.', 'To understand recursion, first understand recursion.', 'It is not DNS.\nThere is no way it is DNS.\nIt was DNS.', 'A backup you have never restored is a rumour.', 'The S in IoT stands for security.', 'Works on my machine. Ship the machine.', 'Passwords are like underwear: change them, do not share them, and keep them off your desk.', 'chmod 777 fixes everything, including your weekend plans.']; let fi = 0;

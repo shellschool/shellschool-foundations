@@ -1,8 +1,0 @@
-# Rabbit holes that work anywhere in this module.
-- id: db-codd
-  title: "Twelve rules, thirteen of them"
-  story: "In 1985 Edgar Codd was annoyed. Every vendor suddenly called its product relational. So he published twelve rules for a real relational database. He started counting at zero, so there are thirteen, and no product has ever kept all of them."
-  clue: "He invented all this in 1970. Greet him by his last name, in a text that you select."
-  when: "ranLike(/'[^']*\\bcodd\\b/i)"
-  try: ["psql harbour", "SELECT 'codd';"]
-  link: ["Codd's twelve rules", "https://en.wikipedia.org/wiki/Codd%27s_12_rules"]

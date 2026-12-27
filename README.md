@@ -19,7 +19,9 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 7 | Virtualisation and cloud | 16 | Ready |
 | 8 | Networking fundamentals | 16 | Ready |
 | 14 | HTTP in depth | 16 | Ready |
+| 18 | Databases and SQL | 16 | Ready |
 | 20 | Cryptography | 17 | Ready |
+| 26 | Git and GitHub | 15 | Ready |
 | 9 | TCP, UDP and ports | | In build |
 | 10 | DNS, DHCP, NAT and routing | | In build |
 | 11 | Common protocols | | In build |
@@ -28,14 +30,12 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 15 | Cookies, sessions and tokens | | In build |
 | 16 | HTML, JavaScript and DevTools | | In build |
 | 17 | Web architecture | | In build |
-| 18 | Databases and SQL | | In build |
 | 19 | Security concepts | | In build |
 | 21 | Authentication and access control | | In build |
 | 22 | OWASP Top 10 | | In build |
 | 23 | Vulnerability management | | In build |
 | 24 | Frameworks and careers | | In build |
 | 25 | Pentest methodology | | In build |
-| 26 | Git and GitHub | | In build |
 | 27 | Text and data wrangling | | In build |
 | 28 | Active Directory | | In build |
 | 29 | Secure SDLC and threat modelling | | In build |
@@ -50,7 +50,6 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 - **Hints** sit beside each task: two to four, from a gentle nudge to the exact steps. After the last one, "Show answer" gives the answer itself and can fill it in or type it. `npm run answers` runs every one of them.
 - **Lesson, mission, quiz**, in this order. A lab counts as 100% when the lesson is read, every task is done and every question is answered.
 - **Write-ups** for every lab are in [writeups](./writeups/README.md). Try the lab first.
-- **Rabbit holes**: 433 optional detours. Every lab keeps its own in `rabbits.yaml` (at least two, and the build refuses a repeated story, clue or link). Each module has one more `rabbits.yaml` for those that work anywhere in it.
 
 The Linux terminal supports 239 commands, with pipes, redirection, variables, scripts, jobs, nano, vim, ssh and more.
 
