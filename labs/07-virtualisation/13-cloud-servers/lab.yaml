@@ -1,0 +1,56 @@
+schema_version: 1
+id: 13-cloud-servers
+title: A server in the cloud
+summary: Rent a server, open exactly the doors it needs, log in, find out why another one does not answer, and leave nothing behind that costs money.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [cloud, compute, ssh, security-groups, subnets, metadata]
+objectives: [Launch a server that sets itself up, Write firewall rules for the right people only, Log in with a key, Tell a closed door from a missing program, Say what is lost when a server is stopped or terminated]
+standards: {nist: [SP 800-210], mitre_attack: [T1133, T1552.005], cis: [Control 4, Control 12]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [cloud]
+  apps: [terminal, console, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Open harbour day", body: "From Lena: on Saturday the harbour is open for everybody, and we need a small page for the visitors. Can you put it on a server at Skerry? The script for it is in ~/setup.sh. And our kiosk page is not reachable. Nobody knows why.", icon: report}
+  files:
+    - {path: /home/learner/setup.sh, content: "#!/bin/bash\n# runs once, as root, when the server starts for the first time\napt-get update\napt-get install -y nginx\necho '<h1>Open harbour day</h1><p>Saturday, 10:00 to 17:00, pier 4</p>' > /var/www/html/index.html\n"}
+  cloud:
+    users:
+      - {name: learner, policies: [ComputeFullAccess, BillingViewer], mfa: true, console: true, last: 0, keys: [{age: 12, used: 1}]}
+      - {name: ops, policies: [AdministratorAccess], mfa: true, console: true, last: 2}
+    nets:
+      - {name: harbour, cidr: 10.30.0.0/16, subnets: [{name: front, cidr: 10.30.1.0/24, public: true, zone: a}, {name: back, cidr: 10.30.2.0/24, zone: b}]}
+    keypairs: [ops]
+    sgs:
+      - {name: kiosk-sg, net: harbour, desc: Kiosk at the gate, in: ["22 0.0.0.0/0", "8080 0.0.0.0/0"]}
+      - {name: tide-db-sg, net: harbour, desc: Database of the tides, in: ["5432 kiosk-sg"]}
+    instances:
+      - {name: kiosk, type: s1.micro, sgs: [kiosk-sg], subnet: front, key: ops, web: "<h1>Welcome to Harbourline</h1>\n<p>Ferries: gate 2</p>\n", age: 90, encrypted: true}
+      - {name: tide-db, type: s1.medium, sgs: [tide-db-sg], subnet: back, key: ops, ports: [5432], age: 90, encrypted: true, disk: 40}
+    costs: {days: 48, base: {compute: 1.2, storage: 0.1, network: 0.24}}
+checks:
+  - {id: key, title: "Make a key pair `pier`, and save the private key as `~/.ssh/pier.pem`, readable only for you", type: simulated_state, condition: "has(/home/learner/.ssh/pier.pem, /BEGIN OPENSSH PRIVATE KEY/) && (mode(/home/learner/.ssh/pier.pem, 600) || mode(/home/learner/.ssh/pier.pem, 400))"}
+  - {id: ip, title: "The server should accept SSH only from your office. Which public address has the office? Ask `https://checkip.skerry.example`", type: answer_submitted, prompt: Address, accept: [203.0.113.20, 203.0.113.20/32], verify: "curl -s https://checkip.skerry.example"}
+  - {id: sg, title: "Make a security group `open-day`: SSH only from the address of the office, HTTP from everywhere", type: simulated_state, condition: "ruled(open-day, 22, 203.0.113.20/32) && ruled(open-day, 80, 0.0.0.0/0) && !ruled(open-day, 22, 0.0.0.0/0)"}
+  - {id: launch, title: "Launch a server `open-day`: Ubuntu 24.04, type `s1.micro`, with your key, your security group, and `setup.sh` as user data", type: simulated_state, condition: "serverLike(open-day, web, /Open harbour day/) && serveris(open-day, key, pier) && serversg(open-day, open-day) && serveris(open-day, type, s1.micro) && serveris(open-day, state, running)"}
+  - {id: visit, title: "Open the page of your server with `curl`", type: simulated_state, condition: "cl-web == \"open-day 80 ok\""}
+  - {id: ssh, title: "Log in with your key, as the user `ubuntu`", type: simulated_state, condition: "cl-ssh == \"open-day ok\""}
+  - {id: meta, title: "You are on the server. Ask the metadata service for `instance-type`. It wants a token first", detail: "When you are done, leave the server with `exit`.", type: simulated_state, condition: "imds == ok"}
+  - {id: why, title: "Now the kiosk. `curl` to its address waits, and then gives up. Another server that has no web program would say \"connection refused\" at once. What stops you here?", type: answer_submitted, prompt: "security group, web program or broken disk", accept: [security group, the security group, firewall, kiosk-sg, a security group, the firewall]}
+  - {id: kiosk, title: "Repair the group `kiosk-sg`: HTTP for everybody. And close the port that nobody uses", type: simulated_state, condition: "ruled(kiosk-sg, 80, 0.0.0.0/0) && unruled(kiosk-sg, 8080, 0.0.0.0/0)"}
+  - {id: world, title: "The same group lets the whole internet knock at SSH. Allow it only from the office", type: simulated_state, condition: "unruled(kiosk-sg, 22, 0.0.0.0/0) && worldclosed(kiosk, 22) && officeopen(kiosk, 22)"}
+  - {id: private, title: "`tide-db` has no public address, and that is right. In which subnet is it?", type: answer_submitted, prompt: Name, accept: [back], verify: "skerry network describe-subnets --query \"Subnets[?CidrBlock=='10.30.2.0/24'].Name\" --output text"}
+  - {id: protect, title: "Nobody should delete `tide-db` by mistake. Turn on its termination protection", type: simulated_state, condition: "serveris(tide-db, protect, true)"}
+  - {id: fixed, title: "The poster needs an address that stays, even when the server was stopped. Reserve one, and give it to `open-day`", type: simulated_state, condition: "addressof(open-day)"}
+  - {id: end, title: "It is Sunday. Terminate `open-day`, and give the address back, so that nothing costs money any more", type: simulated_state, condition: "noserver(open-day) && noaddress(idle)", after: fixed}
+flags: []
+quiz:
+  - {id: q1, prompt: "A connection to a cloud server hangs, and ends with a timeout. What is the most likely reason?", options: ["The program on the server crashed", "The password is wrong", "A firewall rule or a route is missing", "The browser is too old"], correct: 2, explanation: "A security group drops packets silently. If the packets arrive and no program listens, the server answers at once: connection refused."}
+  - {id: q2, prompt: "What happens to the disk of a server that you terminate?", options: ["It stays for 30 days", "It is usually deleted, too", "It moves to another server", "It is sent to you"], correct: 1, explanation: "Terminate means delete. The system disk goes with the server, unless you have changed that setting. Stop keeps the disk."}
+  - {id: q3, prompt: "Which source belongs into a rule for a database port?", options: ["The security group of the web servers", "0.0.0.0/0", "The address of the provider", "Your whole country"], correct: 0, explanation: "A group as the source means: only servers in that group. It still works when addresses change."}
+  - {id: q4, prompt: "Why is the address 169.254.169.254 interesting for attackers?", options: ["It is the address of the administrator", "It belongs to the bank of the provider", "It is a list of all passwords", "From inside a server, it can give out the keys of the server's role"], correct: 3, explanation: "If a web program can be tricked into opening addresses, it can fetch these keys. A required token makes this much harder."}
+  - {id: q5, prompt: "What makes a subnet public?", options: ["Its name", "A route for 0.0.0.0/0 to an internet gateway", "The number of servers in it", "A security group with port 80"], correct: 1, explanation: "Without such a route, nothing gets in from the internet, whatever the security groups say."}
