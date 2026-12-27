@@ -1,0 +1,83 @@
+schema_version: 1
+id: 16-case-file
+title: The second Lily
+summary: A letter arrives with the salaries of everybody. The sign-in says that Lily has read them, but Lily was at lunch. Put the log together, throw the stranger out completely, find the second victim, change the rules that let him in, and write the report.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [case file, incident response, password spraying, push fatigue, persistence, consent phishing, access control, report]
+objectives: [Rebuild an attack on accounts from a log, Tell a password that was found from an account that was taken, Remove everything that an attacker left in an account, Change the rules and prove that the same attack fails now]
+standards: {nist: [SP 800-61 Rev. 3, SP 800-63B-4], cwe: [CWE-307, CWE-1390], mitre_attack: [T1110.003, T1621, T1098.005, T1528, T1078]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: id01, ip: 10.20.4.70}
+  kits: [web, cookies, identity]
+  apps: [terminal, report, tide, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Ticket 2611: we know what you earn", body: "From Mary: this morning a letter came by email, with the September salaries of all of us. They want money, or they publish it. The program Locker says that Lily has opened the list, yesterday at one o'clock. But Lily was in the canteen with me! Please find out what happened. The folder evidence has the log of Locker. You are on id01, the server of Harbour ID, and the sudo password is shellschool.", icon: report}
+  files:
+    - {path: /home/learner/evidence/lily.txt, content: "Talk with Lily Bright, 18 November, 08:50\n\nI was in the canteen from half past twelve to a quarter past one.\nMy phone asked something about a sign-in, many times. I pressed No.\nThen it was Mary's birthday cake, and I just wanted it to stop.\nMy password? Autumn-Leaves-26. It has everything that they want: a capital, a number, a sign.\nNo, I have no app for codes. Only the question on the phone.\n"}
+    - {path: /home/learner/evidence/locker.log, content: "2026-11-17 08:40:12 user=mary ip=10.20.4.51 GET /api/payslips/4109 200\n2026-11-17 09:12:44 user=lily ip=10.20.4.58 GET /api/payslips/4104 200\n2026-11-17 11:30:05 user=tyler ip=10.20.4.81 GET /api/payslips/4113 200\n2026-11-17 12:58:20 user=lily ip=198.51.100.140 GET /api/me 200\n2026-11-17 12:58:31 user=lily ip=198.51.100.140 GET /api/payslips 200\n2026-11-17 13:01:02 user=lily ip=198.51.100.140 GET /api/staff 200\n2026-11-17 13:01:40 user=lily ip=198.51.100.140 PATCH /api/me 400\n2026-11-17 13:30:18 user=lily ip=10.20.4.58 GET /api/staff 200\n2026-11-17 14:05:09 user=jason ip=10.20.4.71 GET /api/payslips/4112 200\n2026-11-18 06:33:50 user=lily ip=203.0.113.77 GET /api/staff 200\n"}
+  web:
+    sites:
+      - use: idp
+        oldLog: case
+        settings: {PASSWORD_MIN_LENGTH: 8, PASSWORD_MUST_MIX: true, PASSWORD_BLOCKLIST: false, LIMIT_PER_ADDRESS: null, PUSH_NUMBER: false, PUSH_LIMIT: null, MFA_METHODS: [passkey, totp, push]}
+        show: [PASSWORD_MIN_LENGTH, PASSWORD_MUST_MIX, PASSWORD_BLOCKLIST, LIMIT_PER_ADDRESS, MFA, MFA_METHODS, PUSH_NUMBER, PUSH_LIMIT]
+        clients: {port-sync: {name: Port Sync, by: "a company that nobody knows", secret: ps-1, redirect: ["https://port-sync.example/callback"], scopes: [openid, profile, ships.read, offline_access]}}
+        users:
+          mary: {push: true}
+          paige: {push: true}
+          martin: {push: true}
+          jason: {push: true}
+          lily: {push: true, totp: MFZWIZTHNBVGW3DN, pass: Autumn-Leaves-26}
+          tyler: {totp: KRSXG5DTNFXGOIDB, pass: Autumn-Leaves-26}
+          owen: {totp: ONSWG4TFOQQHO2DF}
+        consents:
+          - {user: jason, client: port-sync, scope: openid profile ships.read offline_access, ago: 3953}
+          - {user: lily, client: port-sync, scope: openid profile ships.read offline_access, ago: 1222}
+          - {user: paige, client: crew-app, scope: openid profile email ships.read offline_access, ago: 40320}
+        sessions:
+          - {user: lily, ago: 1229, ip: 198.51.100.140, amr: [pwd, push], agent: "Mozilla/5.0 (X11; Linux x86_64) Tidebrowser/9.1"}
+          - {user: lily, ago: 163, ip: 203.0.113.77, amr: [pwd, otp], agent: "Mozilla/5.0 (X11; Linux x86_64) Tidebrowser/9.1"}
+          - {user: paige, ago: 62, ip: 10.20.4.52, amr: [pwd, push]}
+          - {user: jason, ago: 12, ip: 10.20.4.71, amr: [pwd, push]}
+    links: [["Harbour ID", "https://id.harbourline.lab/login"]]
+    start: https://id.harbourline.lab/login
+report:
+  title: Incident report, ticket 2611
+  intro: Mary reads this to the management at noon. Copy the values from the evidence, and do not guess.
+  fields:
+    - {label: "How did the attacker find the password of Lily?", options: [He tried a few passwords on many accounts, He tried many passwords on her account, He stole the password database, She told him on the phone], accept: [He tried a few passwords on many accounts], wrong: "Look at 11:02. How many accounts, and how often each?"}
+    - {label: "Why did the second proof not stop him?", options: [He calculated her code, Lily pressed Yes after many questions, The second proof was switched off, He had her phone], accept: [Lily pressed Yes after many questions], wrong: "Read the talk with Lily, and the lines push-answer."}
+    - {label: "Whose password did he also know, but could not use?", placeholder: Login name, accept: [tyler, tyler marsh], wrong: "Look for second-failed in the log."}
+    - {label: "When did he take over the account?", placeholder: "17 November, HH:MM", accept: ["/12[:.]44/"], wrong: "The first line event=login from an address outside."}
+    - {label: "What did he leave behind in her account?", options: [A new password, An app for codes and an application with access, A virus on her computer, Nothing], accept: [An app for codes and an application with access], wrong: "Two lines after his first sign-in, at 12:47 and 12:52."}
+    - {label: "Was there a hole in the program Locker?", options: ["Yes, it gave the list to everybody", "No, the role of Lily may read this list", "Yes, it did not ask for a sign-in", "Nobody can know this"], accept: ["No, the role of Lily may read this list"], wrong: "Lily opens the same list herself at 13:30. What is her job?"}
+    - {label: "Who was the second victim of the application?", placeholder: Login name, accept: [jason, jason cole], wrong: "sudo hidctl apps showed it, and the line consent of 15 November."}
+    - {label: "What does the company tell its staff?", options: ["Nothing, it would only make them nervous", "That Lily has made a mistake", "What was read, and to expect false mails that use it", "That all passwords must change every month"], accept: ["What was read, and to expect false mails that use it"], wrong: "Their salaries were stolen. What do they need to know, and what helps nobody?"}
+    - {label: "What helps most against the same attack?", options: [A longer lunch break, "Passkeys, because there is nothing to guess and nothing to confirm by mistake", A new password every month, A second question on the phone], accept: ["Passkeys, because there is nothing to guess and nothing to confirm by mistake"], wrong: "Which proof works only on the real page, and only with the person in front of it?"}
+  success: Case closed. The stranger is out, Jason and Tyler are safe, and the rules are better than before. The management pays nothing and tells everybody the truth. Well done.
+checks:
+  - {id: spray, title: "On 17 November at 11:02, somebody began to try passwords from the addresses `192.0.2.…`. How many different accounts did he try?", detail: "`/var/log/harbour-id/auth.log`", type: answer_submitted, prompt: A number, accept: ["12", twelve], verify: "grep 'ip=192.0.2' /var/log/harbour-id/auth.log | grep -o 'user=[a-z]*' | sort -u | wc -l"}
+  - {id: hit, title: "In the second round, two passwords were right. For Lily, a question went to her phone. For whom was the second proof a wall?", type: answer_submitted, prompt: Login name, accept: [tyler, tyler marsh], verify: "grep second-failed /var/log/harbour-id/auth.log | grep -o 'user=[a-z]*' | sort -u | cut -d= -f2"}
+  - {id: yes, title: "At lunch the questions begin again, from another address. At which time does the phone of Lily answer `yes`?", type: answer_submitted, prompt: "Hour and minute, like 09:15", accept: ["12:44", "/^12[:.]44/"], verify: "grep 'answer=yes' /var/log/harbour-id/auth.log | grep lily | cut -c12-16"}
+  - {id: back, title: "This morning at 06:30 he came back, and Lily's phone was silent. Which second proof did he use?", type: answer_submitted, prompt: "As in the log, behind pwd+", accept: ["otp", "pwd+otp", "/totp|code/"], verify: "grep '2026-11-18 06:30' /var/log/harbour-id/auth.log | grep -o 'method=[a-z+]*' | cut -d+ -f2"}
+  - {id: app, title: "An application was connected to her account, too. It keeps its access when she is away. What is its `client`?", type: answer_submitted, prompt: Name of the client, accept: [port-sync, port sync], verify: "grep 'event=consent user=lily' /var/log/harbour-id/auth.log | grep -o 'client=[a-z-]*' | cut -d= -f2"}
+  - {id: took, title: "Now the other side: `evidence/locker.log`. Which path gave him the salaries of everybody?", type: answer_submitted, prompt: "A path, it begins with /api", accept: ["/api/staff", "api/staff"], verify: "grep 'ip=203.0.113.77' evidence/locker.log | grep -o '/api/[a-z]*'"}
+  - {id: out, title: "Throw him out of Lily's account completely: all sessions, the password, the code app and the application", detail: "`sudo hidctl --help` shows what you need", type: simulated_state, condition: "nosession(lily) && user(lily, must == true) && user(lily, totp == false) && noconsent(lily, port-sync) && !user(lily, off == true)"}
+  - {id: saved, title: "The password of the other person was found as well. Cancel it. The second proof was good, so let it stay", type: simulated_state, condition: "user(tyler, must == true) && user(tyler, totp == true) && !user(tyler, off == true)"}
+  - {id: second, title: "The same application is connected to one more account, by a trick two days earlier. Find it, and take the access back. Paige's application is fine", type: simulated_state, condition: "noconsent(jason, port-sync) && noconsent(lily, port-sync) && !noconsent(paige, crew-app)"}
+  - {id: guard, title: "Now the rules. Allow at most 20 wrong sign-ins from one address, at least 15 characters for new passwords, and refuse passwords from known leaks", detail: "`/srv/harbour-id/settings.py`, then restart `harbour-id`", type: simulated_state, condition: "idset(LIMIT_PER_ADDRESS >= 3) && idset(LIMIT_PER_ADDRESS <= 20) && idset(PASSWORD_MIN_LENGTH >= 15) && idset(PASSWORD_BLOCKLIST == True)"}
+  - {id: quiet, title: "And the phone: it must ask for the number on the screen, and get at most 3 questions in an hour", type: simulated_state, condition: "idset(PUSH_NUMBER == True) && idset(PUSH_LIMIT <= 3) && idset(PUSH_LIMIT >= 1)"}
+  - {id: proof, title: "Prove it. Send 25 wrong sign-ins with `curl` to `https://id.harbourline.lab/api/login`, until the answer is 429", type: simulated_state, after: guard, condition: "sinceLogLike(guard, /event=login-failed .*why=address-limit/)"}
+  - {id: rep, title: "Write the incident report, and submit it without a mistake", type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "An intruder has added his own code app to an account. You change only the password. What happens?", options: ["He is out, because the app needs the old password", "His session and his app are still there", "The app deletes itself after a day", "The owner cannot sign in any more"], correct: 1, explanation: "Always look at everything that hangs on an account: sessions, second proofs, applications, recovery addresses."}
+  - {id: q2, prompt: "Why did nobody notice the first round of guessing?", options: ["The log was switched off at that time", "The attacker had changed the log afterwards", "It came from a known computer of the company", "One wrong password per account looks normal"], correct: 3, explanation: "Spraying hides between the typing mistakes of honest people. Count over all accounts and not for each one."}
+  - {id: q3, prompt: "Lily pressed Yes. What is the best reaction?", options: ["Thank her for telling, and repair the system", "Take her phone away", "Send a mail to all with her name", "Switch her account off for a month as a lesson"], correct: 0, explanation: "People who are punished stay silent next time. And a system that breaks through one tired tap was too weak."}
+  - {id: q4, prompt: "In which order do you work, when the intruder is still inside?", options: ["First the report, then the settings, then the account", "First delete the log, then start again", "Save the traces, throw him out, then close the way in", "Wait until he has finished, to learn everything"], correct: 2, explanation: "Without traces you cannot find the second victim. Without closing the way in, he is back tomorrow."}
+  - {id: q5, prompt: "`PASSWORD_MUST_MIX` was on, and `Autumn-Leaves-26` was allowed. What do you learn?", options: ["The rule needs one more sign and a second number", "Rules about signs do not stop common passwords", "Passwords with a season are forbidden by law", "The rule works only with 8 letters"], correct: 1, explanation: "A season, a year and a sign: every attacker has this in his list. Length and a list of known passwords help more."}

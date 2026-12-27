@@ -1,0 +1,67 @@
+schema_version: 1
+id: 10-openid-connect
+title: Sign in with somebody else
+summary: "The button `Sign in with ...` is everywhere. Behind it is OpenID Connect, a thin layer on top of OAuth. Read the discovery document and an ID token, become Paige with a token that was made for another application, and once more with a mail address that nobody has checked. Then close both ways."
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [openid connect, id token, jwks, discovery, nonce, state, audience, account linking]
+objectives: ["Say what OpenID Connect adds to OAuth", Read an ID token and find the key that signed it, "Check issuer, audience, end, nonce and state", Connect accounts by issuer and subject and not by the mail address]
+standards: {openid: [OpenID Connect Core 1.0, OpenID Connect Discovery 1.0], nist: [SP 800-63C-4], cwe: [CWE-287, CWE-345, CWE-352], owasp: ["A07:2025"], mitre_attack: [T1550.001]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: roster01, ip: 10.20.4.73}
+  kits: [web, cookies, identity]
+  apps: [tide, terminal, tokens, editor, guide]
+  open: [terminal, tide]
+  banner: false
+  notify: {title: "From Lily: who changed my shift?", body: "Paige has moved my shift in Roster. But Paige was on holiday, and she says that it was not her! Roster has two buttons now, one for Harbour ID and one for Kelpmail, a mail provider. Please look at how Roster decides who somebody is. You are on roster01. For tests: mary, Lantern-Quay-7. A token that was found in a log of Tidewatch is in lost-token.txt. The sudo password is shellschool.", icon: tide}
+  files:
+    - path: /home/learner/get-token.sh
+      mode: "755"
+      content: |
+        #!/bin/bash
+        # Goes through the authorization code flow with PKCE for the Crew App, as Mary. You did this by hand in the last lab.
+        ID=https://id.harbourline.lab; BACK=http://127.0.0.1:8765/callback
+        V=$(openssl rand -base64 32 | tr '+/' '-_' | tr -d '=')
+        C=$(printf '%s' "$V" | openssl dgst -sha256 -binary | base64 | tr '+/' '-_' | tr -d '=')
+        curl -s -c idp.txt -o /dev/null -d 'user=mary&password=Lantern-Quay-7' $ID/api/login
+        R=$(curl -s -b idp.txt -o /dev/null -w '%{redirect_url}' -d answer=allow -d response_type=code -d client_id=crew-app -d redirect_uri=$BACK -d 'scope=openid profile email ships.read' -d state=tide42 -d nonce=n-7731 -d "code_challenge=$C" -d code_challenge_method=S256 $ID/oauth/consent)
+        K=$(echo "$R" | grep -o 'code=[^&]*' | cut -d= -f2)
+        curl -s -d grant_type=authorization_code -d client_id=crew-app -d "code=$K" -d redirect_uri=$BACK -d "code_verifier=$V" $ID/oauth/token > tokens.json
+        jq -r .id_token tokens.json > id.txt
+        jq -r .access_token tokens.json > access.txt
+        echo "Saved: id.txt and access.txt"
+  web:
+    sites:
+      - use: idp
+        settings: {MFA: optional, MFA_METHODS: [totp]}
+        tokens: [{path: /home/learner/lost-token.txt, user: paige, client: tidewatch, life: 28800}]
+      - use: roster
+        settings: {OIDC_CHECK_AUDIENCE: false, OIDC_CHECK_STATE: false, ACCOUNT_KEY: email, KELPMAIL_ALLOWED: true}
+      - ships
+      - kelp
+    links: [["Roster, the shift plan", "https://roster.harbourline.lab/"], ["Harbour ID", "https://id.harbourline.lab/"]]
+    start: https://roster.harbourline.lab/
+checks:
+  - {id: disco, title: "Every OpenID provider has a public page that describes it: `/.well-known/openid-configuration`. Under which address does Harbour ID publish its keys?", type: answer_submitted, prompt: Address, accept: ["https://id.harbourline.lab/oauth/jwks", /oauth/jwks], verify: "curl -s https://id.harbourline.lab/.well-known/openid-configuration | jq -r .jwks_uri"}
+  - {id: enter, title: "Open Roster, and sign in with Harbour ID as mary", type: simulated_state, condition: "store(roster, in >= 1)"}
+  - {id: again, title: "In `DevTools`, `Network`, with `Keep log`, look at the request to `/oauth/authorize`. Which random parameter will come back **inside** the ID token?", type: answer_submitted, prompt: Parameter, accept: [nonce]}
+  - {id: sub, title: "Now a token of your own: `./get-token.sh`. Decode `id.txt` with `jwt decode`. Which `sub` does Mary have?", type: answer_submitted, prompt: sub, accept: [7f3a91c2], verify: ["./get-token.sh", "jwt decode --json \"$(cat id.txt)\" | jq -r .payload.sub"]}
+  - {id: kid, title: "The header of the token names the key that signed it. Compare it with the page from the first task. What is its `kid`?", type: answer_submitted, prompt: kid, accept: [hid-2026-1], verify: "curl -s https://id.harbourline.lab/oauth/jwks | jq -r '.keys[0].kid'"}
+  - {id: info, title: "With the **access** token, the Crew App may ask for more about Mary. Do it at `/oauth/userinfo`", type: simulated_state, condition: "handLike(/^GET \\/oauth\\/userinfo [\\s\\S]*=>\\nHTTP\\/\\S+ 200/)"}
+  - {id: foreign, title: "Roster has an address for its phone app: `POST /api/session` with an `id_token`. Send the token from `lost-token.txt`. Who are you now?", type: simulated_state, condition: "handLike(/^POST \\/api\\/session [\\s\\S]*=>\\n[\\s\\S]*\"signed_in\": \"paige\"/)"}
+  - {id: aud, title: "The token is real, but it was made for Tidewatch. Let Roster check the audience, and send the token again", detail: "`/srv/roster/settings.py`, then restart `roster`", type: simulated_state, condition: "setting(roster, OIDC_CHECK_AUDIENCE == True) && sinceRawLike(foreign, /^POST \\/api\\/session [\\s\\S]*wrong audience: tidewatch/)"}
+  - {id: access, title: "Some programs take an **access** token as a proof that somebody has signed in. Send `access.txt` to `/api/session`. For whom was it made?", type: simulated_state, condition: "handLike(/^POST \\/api\\/session [\\s\\S]*wrong audience: https:\\/\\/ships/)"}
+  - {id: kelp, title: "Now the other button. Sign out of Roster, choose `Sign in with Kelpmail`, and type an address that does not belong to you: `paige@harbourline.lab`", type: simulated_state, condition: "has(/var/log/roster/app.log, /event=oidc-login user=paige .*iss=https:\\/\\/login\\.kelpmail/)"}
+  - {id: key, title: "Kelpmail has never checked this address. Let Roster recognise people by issuer and `sub`, and not by the mail address. Then try the same trick again", detail: "`ACCOUNT_KEY`", type: simulated_state, condition: "setting(roster, ACCOUNT_KEY == sub) && has(/var/log/roster/app.log, /event=oidc-login user=kelp-\\w+ /)"}
+  - {id: state, title: "One check is still off: `OIDC_CHECK_STATE`. Switch it on. Then play the stranger, and open a way back that nobody has begun: `https://roster.harbourline.lab/callback?code=abc&state=xyz`", type: simulated_state, condition: "setting(roster, OIDC_CHECK_STATE == True) && rawLike(/^GET \\/callback\\?code=\\S+ [\\s\\S]*The state is wrong/)"}
+  - {id: out, title: "Sign in with Harbour ID again, then sign out of Roster, and press `Sign in with Harbour ID` once more. Nobody asks for a password! End the session at Harbour ID, too", type: simulated_state, condition: "sentLike(/POST https:\\/\\/roster\\S+\\/logout 303/) && sentLike(/browser\\S* POST https:\\/\\/id\\S+\\/logout 303/) && !jar(hid_sid)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does OpenID Connect add to OAuth 2?", options: ["A signed statement about who signed in", "A faster encryption of the connection", "A second password for each application", "A place to store the pictures of the users"], correct: 0, explanation: "OAuth says what a program may do. The ID token says who the person is, how and when she signed in, and for which client."}
+  - {id: q2, prompt: "An ID token has a good signature, but `aud` names another application. What does your program do?", options: ["Accept it, the signature is what counts", "Accept it, if the user is known", "Refuse it", "Ask the user whether it is right"], correct: 2, explanation: "Whoever runs the other application has many such tokens. They must not open your door."}
+  - {id: q3, prompt: "How does an application recognise the same person tomorrow?", options: ["By the email address", "By the name and the picture", "By the value of the nonce", "By iss and sub together"], correct: 3, explanation: "`sub` never changes and is never given to somebody else, inside one issuer. An address can do both. And some providers never check it."}
+  - {id: q4, prompt: "Why is an access token no proof of a sign-in?", options: ["It is too short to hold a name", "It is made for an API, and any program can pass it on", "It is not signed by anybody", "It is always valid for one minute only"], correct: 1, explanation: "It says what may be done at the API. It does not say that this person sits here now, in front of your page."}
+  - {id: q5, prompt: "What does the `state` protect against?", options: ["A server whose clock is wrong", "A user who forgets the password in the middle", "A way back that this browser never began", "A token that is too old"], correct: 2, explanation: "Without it, a stranger can put his own code into your browser. You then work in his account, and enter your data there."}

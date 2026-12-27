@@ -1,0 +1,58 @@
+schema_version: 1
+id: 02-passwords
+title: Passwords nobody has to remember
+summary: Mary has one good idea for a password and uses it everywhere. Move her into a password manager, find the dangerous entries, and replace the old password rules of the company, which forced everybody to choose badly.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [passwords, password manager, passphrases, password policy, breach check, k-anonymity]
+objectives: [Use a password manager with one strong master password, "Judge a password by the number of guesses, not by its look", Set password rules that follow NIST SP 800-63B-4, Ask a leak service without giving away the password]
+standards: {nist: [SP 800-63B-4], cwe: [CWE-521, CWE-1391], owasp: ["A07:2025"], mitre_attack: [T1110.004, T1555.005]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: id01, ip: 10.20.4.70}
+  kits: [web, cookies, identity]
+  apps: [vault, tide, terminal, editor, guide]
+  open: [terminal, tide, vault]
+  banner: false
+  notify: {title: "From Mary: I have a system", body: "I have two passwords, one for important things and one for the rest. And Harbour ID wants a new one every 90 days, so I count up at the end. Clever, or not? I have put all of them into this Strongroom for you. My name is mary, and Harbour ID still has Lantern-Quay-7. The sudo password of id01 is shellschool.", icon: vault}
+  identity:
+    vault:
+      items:
+        - {name: Harbour ID, url: "https://id.harbourline.lab", user: mary, pass: Lantern-Quay-7, age: 88}
+        - {name: Canteen, url: "https://canteen.harbourline.lab", user: mary, pass: Summer2026!, age: 140}
+        - {name: Rope shop, url: "https://ropes.example", user: mary@harbourline.lab, pass: Summer2026!, age: 151}
+        - {name: Football club, url: "https://club.example", user: mary, pass: football, age: 900}
+        - {name: Savings bank, url: "https://bank.example", user: "4471908", pass: "tR8%kVwq-3Zp_hN7", age: 60}
+  web:
+    sites:
+      - use: idp
+        settings: {PASSWORD_MIN_LENGTH: 8, PASSWORD_MUST_MIX: true, PASSWORD_MAX_AGE_DAYS: 90, PASSWORD_BLOCKLIST: false, MFA: optional, MFA_METHODS: [totp]}
+        show: [PASSWORD_MIN_LENGTH, PASSWORD_MUST_MIX, PASSWORD_MAX_AGE_DAYS, PASSWORD_BLOCKLIST]
+      - lookalike
+      - leaks
+    links: [["Harbour ID", "https://id.harbourline.lab/login"], ["Leak check", "https://leaks.example/"]]
+    start: https://id.harbourline.lab/login
+checks:
+  - {id: master, title: "Open **Strongroom**, and make a master password. Take five words that have nothing to do with each other", type: simulated_state, condition: vault.master}
+  - {id: twin, title: "Open the tab `Check`. The rope shop was broken into last week. Which other entry of Mary falls with it?", type: answer_submitted, prompt: Entry, accept: [canteen]}
+  - {id: bits, title: "Open the tab `Generator`: 20 random characters, with digits and signs. How many bits of strength does it show?", type: answer_submitted, prompt: Bits, accept: ["121", 121 bits]}
+  - {id: words, title: "Now choose `Words`. How many words do you need for 60 bits?", type: answer_submitted, prompt: Number, accept: ["6", six, 6 words]}
+  - {id: canteen, title: "Give the entry `Canteen` a password of its own, made by the generator, with 80 bits or more", type: simulated_state, condition: "vault(Canteen, bits >= 80) && vault(Canteen, kind == fine)"}
+  - {id: silly, title: "Now Harbour ID. Sign in there as mary, open `Security`, and try the new password `grey otter paints the shed`. The page refuses it. Read why", type: simulated_state, condition: "rawLike(/POST \\/security\\/password [\\s\\S]*new=grey(\\+|%20)otter[\\s\\S]*=>\\nHTTP\\/\\S+ 422/)"}
+  - {id: rules, title: "These rules are from another time. Set the ones of NIST: 15 characters or more, no rule about kinds of characters, no end after 90 days, and a list of leaked passwords", detail: "`/srv/harbour-id/settings.py`, then restart `harbour-id`", type: simulated_state, condition: "idset(PASSWORD_MIN_LENGTH == 15) && idset(PASSWORD_MUST_MIX == False) && idset(PASSWORD_MAX_AGE_DAYS == None) && idset(PASSWORD_BLOCKLIST == True)"}
+  - {id: list, title: "Test the list: try to change the password to `passwordpassword`", type: simulated_state, condition: "rawLike(/POST \\/security\\/password [\\s\\S]*new=passwordpassword[\\s\\S]*=>\\nHTTP\\/\\S+ 422[\\s\\S]*lists of the attackers/)"}
+  - {id: change, title: "And now give Mary a good password in Harbour ID: a passphrase, or one from the generator", type: simulated_state, after: rules, condition: "sinceRawLike(rules, /POST \\/security\\/password [\\s\\S]*=>\\nHTTP\\/\\S+ 200/) && !user(mary, pass == Lantern-Quay-7)"}
+  - {id: store, title: "Write the same password into the entry `Harbour ID` in Strongroom", type: simulated_state, after: change, condition: "vaultsame(Harbour ID, mary)"}
+  - {id: trap, title: "A mail from a stranger leads to `https://id-harbourline.example/login`. Open it, and press `Fill in Tidebrowser` in Strongroom", type: simulated_state, condition: "vault.refused == id-harbourline.example"}
+  - {id: real, title: "The same on the real page: sign out, open `https://id.harbourline.lab/login`, let Strongroom fill it in, and sign in", type: simulated_state, after: store, condition: "vault.filled == id.harbourline.lab && sinceRawLike(store, /POST \\/login [\\s\\S]*=>\\nHTTP\\/\\S+ 303/)"}
+  - {id: leak, title: "Tyler wants to use `lighthouse`. Ask `leaks.example` how often it was seen, but send only the first five digits of its SHA-1", type: answer_submitted, prompt: Number, accept: ["105233", "105,233"], verify: "h=$(printf lighthouse | sha1sum | cut -c1-40 | tr a-f A-F); curl -s https://leaks.example/range/${h:0:5} | grep ${h:5} | cut -d: -f2"}
+  - {id: clean, title: "Clean up the rest: the check of Strongroom must find nothing any more", type: simulated_state, condition: vaultfine()}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which password is the best one for a website?", options: ["Tr0ub4dor&3, because it has letters, digits and signs", "The name of your street with the year", "20 characters by chance, from a manager", "Your best password, the one that you use for the bank"], correct: 2, explanation: "Chance is what counts. People choose patterns, and attackers know the patterns. And no password may be used twice."}
+  - {id: q2, prompt: "What did the rule `a new password every 90 days` lead to?", options: ["Stronger passwords every time", "Fewer calls for the service desk", "Small steps like Harbour1, Harbour2", "Passwords that nobody writes down"], correct: 2, explanation: "Whoever knows the old password guesses the new one. NIST says today: change it when there is a sign that it is known to others, and not by the calendar."}
+  - {id: q3, prompt: "Why is it so dangerous to use one password for two websites?", options: ["The weaker one of them decides about both", "Browsers can store it only once", "The websites notice it and lock you out", "The password becomes shorter with each use"], correct: 0, explanation: "When one site is robbed, attackers try the pairs of name and password everywhere else. You will see such an attack in the next lab."}
+  - {id: q4, prompt: "A password manager does not offer your password on a page that looks right. What do you do?", options: ["Copy the password by hand, the program has a fault", "Turn the program off and on again", "Look closely at the address of the page", "Choose an easier password for this page"], correct: 2, explanation: "The program compares the address, letter by letter. Your eyes compare the picture. This is one of the best protections against false pages."}
+  - {id: q5, prompt: "You send only the first five digits of a SHA-1 to a leak service. What does the service learn?", options: ["Your password, after a short calculation", "The length of your password", "Your name and your address", "That it is one of many possible ones"], correct: 3, explanation: "Hundreds of leaked passwords share these five digits. The service sends the ends of all of them, and you compare at home. This idea is called k-anonymity."}

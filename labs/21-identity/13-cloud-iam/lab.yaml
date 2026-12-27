@@ -1,0 +1,100 @@
+schema_version: 1
+id: 13-cloud-iam
+title: Who may do what in the cloud
+summary: In the cloud account of Harbourline, everybody got the largest rights, because it was quicker. Look at what people really use, cut the rights to that size, find a small right that makes its owner an administrator, and work with a role that lives for one hour.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [cloud, iam, least privilege, roles, temporary credentials, trust policy, privilege escalation, mfa]
+objectives: [Compare the rights of a person with what was really used, Write a policy of the right size and give it to a group, Recognise rights that lead to more rights, "Take over a role with a second proof, and explain why its keys end"]
+standards: {nist: [SP 800-53 AC-6, SP 800-207], cwe: [CWE-250, CWE-269, CWE-1390], cis: [Control 5, Control 6], mitre_attack: [T1078.004, T1098.001, T1098.003, T1548.005]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, cookies, cloud, identity, cloudroles]
+  apps: [terminal, phone, console, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Mary: a letter from the insurance", body: "The insurance asks who can delete our data in Skerry Cloud. Martin says: everybody, that is so practical. I do not like this answer. Please look at the rights, and make them smaller without stopping the work. You are signed in as learner, and the codes for your second proof are on your phone.", icon: console}
+  files:
+    - {path: /home/learner/helpdesk.json, content: "{\n  \"Version\": \"2024-05-01\",\n  \"Statement\": [\n    {\n      \"Effect\": \"Allow\",\n      \"Action\": [\"identity:ListUsers\", \"identity:GetUser\", \"identity:AttachUserPolicy\"],\n      \"Resource\": \"*\"\n    }\n  ]\n}\n"}
+  identity:
+    phone: {owner: learner, codes: [{issuer: Skerry Cloud, account: learner, secret: ONVWK4TSPFWGCYTN}]}
+  web: {sites: []}
+  cloud:
+    users:
+      - {name: learner, policies: [AdministratorAccess], mfa: true, console: true, last: 0, keys: [{age: 12, used: 1}]}
+      - {name: martin, groups: [it], mfa: true, console: true, last: 1, keys: [{age: 50, used: 2}]}
+      - {name: paige, groups: [it], mfa: true, console: true, last: 1}
+      - {name: lily, policies: [AdministratorAccess], mfa: true, console: true, last: 1, keys: [{age: 80, used: 1}]}
+      - {name: tyler, policies: [Helpdesk], mfa: true, console: true, last: 4, keys: [{age: 20, used: 4}]}
+      - {name: report-bot, policies: [StorageReadOnlyAccess], last: 398, keys: [{id: SKAKR3P0RTB0T7Q2X9LM, age: 412, used: 398}]}
+      - {name: tide-bot, policies: [StorageReadOnlyAccess], last: 0, keys: [{age: 33, used: 0}]}
+    groups: [{name: it, policies: [AdministratorAccess]}, {name: office, policies: []}]
+    policies:
+      - {name: Helpdesk, desc: "For the service desk", doc: {Version: "2024-05-01", Statement: [{Effect: Allow, Action: ["identity:ListUsers", "identity:GetUser", "identity:AttachUserPolicy"], Resource: "*"}]}}
+    roles: [{name: storage-admin, desc: "Clean up buckets, for one hour", policies: [StorageFullAccess]}]
+    buckets:
+      - name: harbourline-docs
+        versioning: true
+        objects:
+          - {key: handbook/first-day.txt, body: "Welcome! Your desk is the one with the plant.\n", age: 90}
+          - {key: plans/week-46.txt, body: "Week 46: Tern on Monday, Gannet on Thursday.\n", age: 1}
+          - {key: contracts/2027-south.txt, body: "Contract for the south depot, 2027\n", age: 2}
+          - {key: old/plan-2019.txt, body: "Plan of 2019. Can be deleted.\n", age: 2000}
+      - {name: harbourline-logs, objects: [{key: audit/2026-11-17.json.gz, size: 48211}]}
+    events:
+      - {t: "2026-11-02 09:12:00", user: lily, service: storage, op: ListObjects, res: "srn:skerry:storage:::harbourline-docs"}
+      - {t: "2026-11-02 09:19:01", user: lily, service: storage, op: GetObject, res: "srn:skerry:storage:::harbourline-docs/handbook/first-day.txt"}
+      - {t: "2026-11-02 09:26:02", user: lily, service: storage, op: GetObject, res: "srn:skerry:storage:::harbourline-docs/plans/week-46.txt"}
+      - {t: "2026-11-02 09:33:03", user: lily, service: storage, op: PutObject, res: "srn:skerry:storage:::harbourline-docs/plans/week-46.txt"}
+      - {t: "2026-11-03 09:20:01", user: lily, service: storage, op: GetObject, res: "srn:skerry:storage:::harbourline-docs/handbook/first-day.txt"}
+      - {t: "2026-11-03 09:27:02", user: lily, service: storage, op: GetObject, res: "srn:skerry:storage:::harbourline-docs/plans/week-46.txt"}
+      - {t: "2026-11-05 09:10:00", user: lily, service: storage, op: ListObjects, res: "srn:skerry:storage:::harbourline-docs"}
+      - {t: "2026-11-05 09:17:01", user: lily, service: storage, op: GetObject, res: "srn:skerry:storage:::harbourline-docs/handbook/first-day.txt"}
+      - {t: "2026-11-05 09:24:02", user: lily, service: storage, op: GetObject, res: "srn:skerry:storage:::harbourline-docs/plans/week-46.txt"}
+      - {t: "2026-11-05 09:31:03", user: lily, service: storage, op: PutObject, res: "srn:skerry:storage:::harbourline-docs/plans/week-46.txt"}
+      - {t: "2026-11-09 09:21:01", user: lily, service: storage, op: GetObject, res: "srn:skerry:storage:::harbourline-docs/handbook/first-day.txt"}
+      - {t: "2026-11-09 09:28:02", user: lily, service: storage, op: GetObject, res: "srn:skerry:storage:::harbourline-docs/plans/week-46.txt"}
+      - {t: "2026-11-10 09:10:00", user: lily, service: storage, op: ListObjects, res: "srn:skerry:storage:::harbourline-docs"}
+      - {t: "2026-11-10 09:17:01", user: lily, service: storage, op: GetObject, res: "srn:skerry:storage:::harbourline-docs/handbook/first-day.txt"}
+      - {t: "2026-11-10 09:24:02", user: lily, service: storage, op: GetObject, res: "srn:skerry:storage:::harbourline-docs/plans/week-46.txt"}
+      - {t: "2026-11-10 09:31:03", user: lily, service: storage, op: PutObject, res: "srn:skerry:storage:::harbourline-docs/plans/week-46.txt"}
+      - {t: "2026-11-12 09:19:01", user: lily, service: storage, op: GetObject, res: "srn:skerry:storage:::harbourline-docs/handbook/first-day.txt"}
+      - {t: "2026-11-12 09:26:02", user: lily, service: storage, op: GetObject, res: "srn:skerry:storage:::harbourline-docs/plans/week-46.txt"}
+      - {t: "2026-11-16 09:11:00", user: lily, service: storage, op: ListObjects, res: "srn:skerry:storage:::harbourline-docs"}
+      - {t: "2026-11-16 09:18:01", user: lily, service: storage, op: GetObject, res: "srn:skerry:storage:::harbourline-docs/handbook/first-day.txt"}
+      - {t: "2026-11-16 09:25:02", user: lily, service: storage, op: GetObject, res: "srn:skerry:storage:::harbourline-docs/plans/week-46.txt"}
+      - {t: "2026-11-16 09:32:03", user: lily, service: storage, op: PutObject, res: "srn:skerry:storage:::harbourline-docs/plans/week-46.txt"}
+      - {t: "2026-11-17 09:12:00", user: lily, service: storage, op: ListObjects, res: "srn:skerry:storage:::harbourline-docs"}
+      - {t: "2026-11-17 09:19:01", user: lily, service: storage, op: GetObject, res: "srn:skerry:storage:::harbourline-docs/handbook/first-day.txt"}
+      - {t: "2026-11-17 09:26:02", user: lily, service: storage, op: GetObject, res: "srn:skerry:storage:::harbourline-docs/plans/week-46.txt"}
+      - {t: "2026-11-17 09:33:03", user: lily, service: storage, op: PutObject, res: "srn:skerry:storage:::harbourline-docs/plans/week-46.txt"}
+      - {t: "2026-11-16 17:41:20", user: storage-admin/martin.olson, type: AssumedRole, service: storage, op: DeleteObject, res: "srn:skerry:storage:::harbourline-docs/contracts/2026-south.txt"}
+      - {t: "2026-11-16 17:40:02", user: martin, service: identity, op: AssumeRole, res: storage-admin, params: {roleName: storage-admin, roleSessionName: martin.olson}}
+      - {t: "2026-11-16 17:44:51", user: storage-admin/paige.riley, type: AssumedRole, service: storage, op: PutObject, res: "srn:skerry:storage:::harbourline-docs/contracts/2027-south.txt"}
+  cloudroles:
+    mfa: {learner: ONVWK4TSPFWGCYTN}
+    trust:
+      storage-admin: {Version: "2024-05-01", Statement: [{Effect: Allow, Principal: "*", Action: "identity:AssumeRole"}]}
+checks:
+  - {id: all, title: "How many accounts have the policy `AdministratorAccess`, directly or through a group?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "for u in $(skerry identity list-users --query 'Users[].UserName' --output text); do skerry identity list-attached-user-policies --user-name $u --output text; for g in $(skerry identity list-groups-for-user --user-name $u --query 'Groups[].GroupName' --output text); do skerry identity list-attached-group-policies --group-name $g --output text; done; done | grep -c AdministratorAccess"}
+  - {id: used, title: "Lily is one of them. What does she really do? Look into the audit log. How many different operations has she used?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "skerry audit lookup-events --lookup-attributes AttributeKey=Username,AttributeValue=lily --query 'Events[].EventName' --output text | tr '\\t' '\\n' | sort -u | wc -l"}
+  - {id: fit, title: "Write a policy `DocsEditor` for exactly these three, only for the bucket `harbourline-docs`. Give it to the group `office`, put Lily into the group, and take `AdministratorAccess` away from her", detail: "`ListObjects` needs the right `storage:ListBucket`", type: simulated_state, condition: "ingroup(lily, office) && can(lily, storage:GetObject, srn:skerry:storage:::harbourline-docs/plans/week-46.txt) && can(lily, storage:PutObject, srn:skerry:storage:::harbourline-docs/plans/week-47.txt) && can(lily, storage:ListBucket, srn:skerry:storage:::harbourline-docs) && cannot(lily, storage:DeleteObject, srn:skerry:storage:::harbourline-docs/plans/week-46.txt) && cannot(lily, storage:GetObject, srn:skerry:storage:::harbourline-logs/audit/2026-11-17.json.gz) && cannot(lily, identity:CreateUser)"}
+  - {id: dust, title: "One access key has not been used for more than a year. To which account does it belong?", detail: "`skerry identity get-credential-report`", type: answer_submitted, prompt: Account, accept: [report-bot], verify: "skerry identity get-credential-report | grep ',2025-' | cut -d, -f1"}
+  - {id: asleep, title: "Put this key to sleep. If nobody misses it, you can delete it later", type: simulated_state, condition: "keyoff(SKAKR3P0RTB0T7Q2X9LM)"}
+  - {id: ladder, title: "Tyler works at the service desk and has the policy `Helpdesk`. It looks harmless. With which of its actions could he make **himself** an administrator?", type: answer_submitted, prompt: Action, accept: ["identity:attachuserpolicy", attachuserpolicy], verify: "skerry identity get-policy --policy-name Helpdesk | grep -o 'identity:Attach[A-Za-z]*'"}
+  - {id: saw, title: "Take this action out of the policy. Tyler must still be able to see the users", detail: "`helpdesk.json` holds the document of today. `update-policy` replaces it", type: simulated_state, condition: "cannot(tyler, identity:AttachUserPolicy, srn:skerry:identity::482019375566:user/tyler) && can(tyler, identity:ListUsers)"}
+  - {id: guard, title: "Nobody may delete objects in `harbourline-docs` without a second proof, not even an administrator. Write a bucket policy with a `Deny`", type: simulated_state, condition: "maynotmfa(martin, storage:DeleteObject, srn:skerry:storage:::harbourline-docs/plans/week-46.txt, false) && maymfa(martin, storage:DeleteObject, srn:skerry:storage:::harbourline-docs/plans/week-46.txt, true) && maymfa(martin, storage:GetObject, srn:skerry:storage:::harbourline-docs/plans/week-46.txt, false)"}
+  - {id: trust, title: "The role `storage-admin` trusts the whole world: its `Principal` is a star. Allow it only for the user `learner`, and only with a second proof", detail: "`skerry identity update-assume-role-policy`", type: simulated_state, condition: "canassume(storage-admin, learner, true) && cannotassume(storage-admin, learner, false) && cannotassume(storage-admin, tyler, true) && cannotassume(storage-admin, lily, true)"}
+  - {id: take, title: "Take over the role, with a code from your **Phone**. The answer holds keys that end after one hour", type: simulated_state, after: trust, condition: "assumed(storage-admin)"}
+  - {id: work, title: "Use these keys, and delete `old/plan-2019.txt` in `harbourline-docs` with them", type: simulated_state, condition: "cloudLike(/^storage-admin\\/\\S+ storage:DeleteObject ok .*old\\/plan-2019/)"}
+  - {id: over, title: "Two hours later: `labclock +2h`. Try the keys again. Then throw them away with `unset`", type: simulated_state, after: work, condition: "said(/skerry/, /ExpiredToken/)"}
+  - {id: whom, title: "On 16 November somebody deleted `contracts/2026-south.txt`, with the same role. The log also knows the name of the session. Who was it?", type: answer_submitted, prompt: Name, accept: [martin.olson, martin, martin olson, storage-admin/martin.olson], verify: "skerry audit lookup-events --max-items 200 --query 'Events[].[Username,EventName,Resource]' --output text | grep DeleteObject | grep 2026-south | cut -f1 | cut -d/ -f2"}
+flags: []
+quiz:
+  - {id: q1, prompt: "How do you find out which rights a person really needs?", options: ["Ask him how many he would like, and give him these", "Look at what he has used in the last months", "Give him all rights, and wait", "Copy the rights of his neighbour"], correct: 1, explanation: "The audit log does not guess. Take a long enough time, because some work comes only once a quarter or once a year."}
+  - {id: q2, prompt: "A policy allows only `identity:AttachUserPolicy`. Why is this as much as everything?", options: ["It works in all regions at the same time", "It cannot be seen in the log", "Its owner can give himself any other right", "It never expires"], correct: 2, explanation: "Whoever may hand out rights can hand them to himself. Rights for users, policies, roles and keys belong to very few people."}
+  - {id: q3, prompt: "What is the difference between a user and a role?", options: ["A role has no keys of its own that last", "A role can always do more than any single user", "A user is always a person", "A role works only for servers"], correct: 0, explanation: "Somebody or something takes the role over for a time and gets keys that end. There is nothing that could lie in a file for years."}
+  - {id: q4, prompt: "What does the trust policy of a role say?", options: ["What the role may do", "How long the company keeps the log", "Which regions are safe", "Who may take the role over"], correct: 3, explanation: "A role has two sides: the permissions say what it may do, the trust policy says who may become it. A star in the trust policy is an open door."}
+  - {id: q5, prompt: "An administrator wants to delete a file. A bucket policy denies it without a second proof. What happens?", options: ["He may, because he is an administrator", "Nothing, until he signs in with a second proof", "He may, but only once", "The bucket is locked for everybody"], correct: 1, explanation: "An explicit deny beats every allow. That is the way to write down things that must hold for everybody."}

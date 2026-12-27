@@ -1,0 +1,51 @@
+schema_version: 1
+id: 06-passkeys
+title: A key that knows its door
+summary: "A passkey answers only to the page that it was made for. Make one, watch the challenge and the signature travel, try to use it on a false page, send an old answer again, and lose a laptop without losing the account."
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [passkeys, webauthn, fido2, security keys, phishing-resistant, public key, challenge]
+objectives: [Create a passkey and sign in with it, "Read challenge, origin and signature in the messages of WebAuthn", Explain why a false page and an old answer get nothing, Plan for a lost device]
+standards: {nist: [SP 800-63B-4], w3c: [Web Authentication Level 3], cwe: [CWE-294, CWE-308], owasp: ["A07:2025"], mitre_attack: [T1557, T1550.004]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: id01, ip: 10.20.4.70}
+  kits: [web, cookies, identity]
+  apps: [tide, phone, terminal, vault, guide]
+  open: [terminal, tide]
+  banner: false
+  notify: {title: "From Paige: no more codes?", body: "The page in the middle got past every method that we have. Somebody told me that passkeys are different. I do not believe in magic, so please show me why. Test with mary, Lantern-Quay-7. The false page id-harbourline.example is still online. The sudo password of id01 is shellschool.", icon: tide}
+  identity:
+    vault: {master: tide-table-2026-mary}
+  web:
+    sites:
+      - use: idp
+        settings: {MFA: optional, MFA_METHODS: [passkey, totp, push], PASSKEY_USER_VERIFICATION: discouraged}
+        show: [MFA, MFA_METHODS, PASSKEY_RP_ID, PASSKEY_USER_VERIFICATION]
+        users: {mary: {push: true}}
+      - lookalike
+    links: [["Harbour ID", "https://id.harbourline.lab/login"]]
+    start: https://id.harbourline.lab/login
+checks:
+  - {id: make, title: "Sign in as mary with a question to her phone, open `Security`, and create a passkey `On this computer`", type: simulated_state, condition: "user(mary, keys >= 1)"}
+  - {id: use, title: "Sign out. Then sign in without name and without password: `Sign in with a passkey`", type: simulated_state, condition: "proof(mary, hwk)"}
+  - {id: fresh, title: "Look at it in `DevTools`, `Network`: the answer to `/passkey/options`. Tick `Keep log`, sign out and in twice, and compare. Which field has a new value every time?", type: answer_submitted, prompt: Name of the field, accept: [challenge]}
+  - {id: origin, title: "Now the request `/passkey/login`, tab `Payload`. The browser has written the text in `clientDataJSON` itself. Decode it. Which `origin` stands there?", type: answer_submitted, prompt: Origin, accept: ["https://id.harbourline.lab", id.harbourline.lab]}
+  - {id: stored, title: "What does the server keep? `sudo hidctl keys mary` shows it. How many bits has this public key?", detail: "`openssl pkey -pubin -noout -text` reads it", type: answer_submitted, prompt: Bits, accept: ["256", 256 bit, 256 bits]}
+  - {id: trap, title: "Open the false page, `https://id-harbourline.example/login`, and press `Sign in with a passkey` there", type: simulated_state, condition: "passkey.security == id.harbourline.lab"}
+  - {id: own, title: "The stranger gets clever and asks for a passkey for his own address. Do it for him in the `Console` of the false page", detail: "`navigator.credentials.get({ publicKey: { challenge: new Uint8Array(16) } })`", type: simulated_state, condition: "passkey.none == id-harbourline.example"}
+  - {id: replay, title: "Another idea: the stranger has recorded an answer of Mary, and sends the same one again. Try it: in `Network`, right-click `/passkey/login`, and type it as curl", type: simulated_state, condition: "handLike(/^POST \\/passkey\\/login [\\s\\S]*=>\\nHTTP\\/\\S+ 401[\\s\\S]*challenge is unknown/)"}
+  - {id: spare, title: "One key is no plan. Create a second passkey for Mary, this time `On a security key`", type: simulated_state, condition: "user(mary, keys >= 2)"}
+  - {id: lost, title: "The laptop is stolen. Remove its passkey, `This computer`, on the page `Security`. Then try to sign in with it", type: simulated_state, condition: "user(mary, keys == 1) && logLike(/event=passkey-refused .*not known here/)"}
+  - {id: touch, title: "A thief could also steal the security key. The settings do not ask for a fingerprint or a PIN. Change that: verification must be `required`", detail: "`PASSKEY_USER_VERIFICATION` in `/srv/harbour-id/settings.py`", type: simulated_state, condition: "idset(PASSKEY_USER_VERIFICATION == required)"}
+  - {id: only, title: "Now the last step: only passkeys count as a second proof, no codes and no pushes", type: simulated_state, condition: "idset(MFA_METHODS ~ passkey) && !idset(MFA_METHODS ~ totp) && !idset(MFA_METHODS ~ push)"}
+  - {id: end, title: "Test it with the page in the middle: type the name and the password of Mary into the false page. How far does the stranger get this time?", type: simulated_state, after: only, condition: "store(lookalike, log ~ Stopped)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A thief copies the whole database of a website with passkeys. What can he do with the keys in it?", options: ["Sign in as everybody", "Calculate the private keys in some days", "Nothing useful, they are public keys", "Use them on other websites"], correct: 2, explanation: "The server stores only the half that checks signatures. The other half never leaves the device."}
+  - {id: q2, prompt: "Who makes sure that a passkey is not used on a false page?", options: ["The person, by reading the address with care", "The server, by looking at the name of the user", "The phone company", "The browser, by comparing the address"], correct: 3, explanation: "The browser tells the device the real address, and it is part of what gets signed. The person cannot be tricked, because nobody asks him."}
+  - {id: q3, prompt: "What is the challenge good for?", options: ["An old answer cannot be used again", "The user has to solve a small puzzle", "It hides the name of the user from others", "It makes the password longer"], correct: 0, explanation: "A new random value for every sign-in. The signature is made over it, so a recorded answer fits only once."}
+  - {id: q4, prompt: "Where does your fingerprint go when you use a passkey?", options: ["To the website, as a second proof", "It stays on your device", "To the maker of the browser", "Into the public key"], correct: 1, explanation: "It only opens the key on the device. The website learns that somebody was verified, and nothing about your finger."}
+  - {id: q5, prompt: "What is the difference between a passkey in a phone and one on a security key?", options: ["The one in the phone is only a password with a picture", "The security key also works on false pages", "Many phones copy theirs to your other devices", "Only the phone can sign a challenge"], correct: 2, explanation: "Synced passkeys survive the loss of a phone, and they are as safe as the account that syncs them. A security key keeps its key inside for ever, so you need a second one."}

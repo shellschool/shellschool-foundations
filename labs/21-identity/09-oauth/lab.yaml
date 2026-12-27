@@ -1,0 +1,51 @@
+schema_version: 1
+id: 09-oauth
+title: Lend a key, not your password
+summary: A partner wants to read the positions of our ships, in the name of Mary. Give it a small key with a time limit instead of her password. Then walk through OAuth 2 by hand, step by step, calculate PKCE, and stop somebody who has stolen the code.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [oauth, pkce, authorization code, scopes, consent, access token, redirect uri, client credentials]
+objectives: [Explain the four parts of OAuth and what each of them knows, "Read a consent page, and refuse what is not needed", Go through the authorization code flow with PKCE by hand, "Explain why the code, the redirect address and the scopes are limited"]
+standards: {ietf: [RFC 6749, RFC 7636, RFC 9700, RFC 6750], cwe: [CWE-601, CWE-863, CWE-294], owasp: ["A01:2025", "A07:2025"], mitre_attack: [T1528, T1550.001]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: id01, ip: 10.20.4.70}
+  kits: [web, cookies, identity]
+  apps: [tide, terminal, tokens, editor, guide]
+  open: [terminal, tide]
+  banner: false
+  notify: {title: "From Mary: they want my password!", body: "Tidewatch sends you a message when a ship is late. Very useful. In the old version I had to give them my password for Harbour ID. Now they say that it works without. Please check this before I press anything. My account for the test: mary, Lantern-Quay-7. You are on id01, and the sudo password is shellschool.", icon: tide}
+  files:
+    - {path: /home/learner/night-report.txt, content: "Program: Night Report. It counts the ships at two in the morning. Nobody sits there.\nclient_id:     night-report\nclient_secret: nr-91be6d204f\nscope:         ships.read\n"}
+  web:
+    sites:
+      - use: idp
+        settings: {MFA: optional, MFA_METHODS: [totp], OAUTH_REQUIRE_PKCE: false, OAUTH_EXACT_REDIRECT: false}
+        show: [OAUTH_REQUIRE_PKCE, OAUTH_EXACT_REDIRECT, OAUTH_CODE_SECONDS]
+      - ships
+      - {use: tidewatch, scope: "openid ships.read ships.write offline_access"}
+    links: [["Tidewatch, a partner", "https://tidewatch.example/"], ["Harbour ID", "https://id.harbourline.lab/"]]
+    start: https://tidewatch.example/
+checks:
+  - {id: wish, title: "Press `Connect with Harbour ID`, and sign in as mary. Harbour ID lists what Tidewatch wants. Which **scope** does it not need for messages about late ships?", type: answer_submitted, prompt: Scope, accept: [ships.write]}
+  - {id: "no", title: "So press `No`. Tidewatch gets an answer all the same. Which word does it get as the `error`?", type: answer_submitted, prompt: Error, accept: [access_denied]}
+  - {id: pkce, title: "Now build it yourself. The standard has an example for PKCE. Its verifier is `dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk`. Calculate the challenge", detail: "The command is in the lesson", type: answer_submitted, prompt: code_challenge, accept: [E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM], verify: "printf '%s' dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk | openssl dgst -sha256 -binary | base64 | tr '+/' '-_' | tr -d '='"}
+  - {id: code, title: "You are the program `crew-app` now. Make a verifier `V` and a challenge `C`, send Mary to `/oauth/authorize`, and let her allow it. The browser comes back with a `code`", type: simulated_state, condition: "logLike(/event=code-given user=mary client=crew-app/)"}
+  - {id: thief, title: "Somebody has read the address, and has the code. Be this thief: exchange the code at `/oauth/token` **without** a `code_verifier`", type: simulated_state, condition: "handLike(/^POST \\/oauth\\/token [\\s\\S]*client_id=crew-app[\\s\\S]*=>\\nHTTP\\/\\S+ 400[\\s\\S]*code_verifier is missing/)"}
+  - {id: token, title: "Now the real program. Send the code together with the verifier, and get the tokens. Be quick, the code lives for 60 seconds", type: simulated_state, condition: "logLike(/event=token-given user=mary client=crew-app/)"}
+  - {id: ships, title: "Use the access token: ask `https://ships.harbourline.lab/ships` with it", type: simulated_state, condition: "sentLike(/^curl GET https:\\/\\/ships\\.harbourline\\.lab\\/ships 200/)"}
+  - {id: limit, title: "Try more than Mary has allowed: set the `state` of the ship `tern` with a POST to `/ships/tern`. Which error comes back?", type: answer_submitted, prompt: Error, accept: [insufficient_scope]}
+  - {id: twice, title: "Exchange the same code a second time. Then ask for the ships again with your token. What has happened to it?", type: simulated_state, condition: "handLike(/^POST \\/oauth\\/token [\\s\\S]*=>\\nHTTP\\/\\S+ 400[\\s\\S]*code was used already/) && handLike(/^GET \\/ships [\\s\\S]*=>\\nHTTP\\/\\S+ 401[\\s\\S]*access was ended/i)"}
+  - {id: loose, title: "The server is too friendly with addresses. Ask for a code for `tidewatch`, but with the `redirect_uri` `https://old.tidewatch.example/guestbook`, and allow it. Look at where the code ends", type: simulated_state, condition: "logLike(/event=code-given .*to=https:\\/\\/old\\.tidewatch/)"}
+  - {id: exact, title: "Repair it: only registered addresses, and PKCE for everybody. Then try the guestbook again", detail: "`OAUTH_EXACT_REDIRECT` and `OAUTH_REQUIRE_PKCE`", type: simulated_state, condition: "idset(OAUTH_EXACT_REDIRECT == True) && idset(OAUTH_REQUIRE_PKCE == True) && logLike(/event=authorize-refused client=tidewatch/)"}
+  - {id: back, title: "Mary has allowed Tidewatch in the last step but one. Take it back: `https://id.harbourline.lab/apps`", type: simulated_state, after: loose, condition: "noconsent(mary, tidewatch) && logLike(/event=consent-removed user=mary client=tidewatch/)"}
+  - {id: night, title: "The last one has no person at all. Get a token for the program in `night-report.txt`, with `client_credentials`, and ask for the ships", type: simulated_state, condition: "logLike(/event=token-given user=- client=night-report/) && sinceLike(token, /curl GET https:\\/\\/ships\\.harbourline\\.lab\\/ships 200/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does Tidewatch learn about the password of Mary?", options: ["A hash of it", "Nothing at all", "The first and the last letter", "It gets the password, but encrypted"], correct: 1, explanation: "She types it only at Harbour ID. Tidewatch gets a token, with a few rights and an end."}
+  - {id: q2, prompt: "What does PKCE protect against?", options: ["A stolen code is worthless without the verifier", "A user who has chosen a weak password", "An API that is not reachable", "Too many scopes on the consent page"], correct: 0, explanation: "The one who begins must also be the one who ends. The secret for that was made by the program itself, and it has never been in the address."}
+  - {id: q3, prompt: "Why does the server compare the redirect address letter by letter?", options: ["Because browsers cannot read long addresses", "So that the page looks tidy", "Otherwise the code could be sent to a stranger", "Because the standard allows only one application"], correct: 2, explanation: "One forgotten page of the company that shows or passes on addresses is enough. RFC 9700 demands an exact comparison."}
+  - {id: q4, prompt: "An API answers `insufficient_scope`. What does this mean?", options: ["The token is false", "The token has expired", "The user must sign in again with a password", "The token is real, but not good for this"], correct: 3, explanation: "This is the 403 of tokens. Signing in again does not help. The person would have to allow more."}
+  - {id: q5, prompt: "A page asks you: `Mail Helper wants to read and send all your mails, also when you are away`. What do you do?", options: ["Allow it, because no password was asked", "Think about who that is, and refuse if in doubt", "Allow it and change the password afterwards", "Close the page, and the access is given anyway"], correct: 1, explanation: "Attackers use real consent pages for false programs. A new password does not end such an access. Only the page `Applications` does."}

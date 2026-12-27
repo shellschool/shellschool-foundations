@@ -1,0 +1,94 @@
+schema_version: 1
+id: 11-access-models
+title: Who decides who may?
+summary: "Four schools of access control on one server. The owner decides, the system decides, the job decides, or the facts of the moment decide. Give one person one file, find the salaries that everybody can read, and meet a guard that does not listen even to root."
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [access control, dac, mac, rbac, abac, acl, selinux, groups, labels]
+objectives: ["Tell DAC, MAC, RBAC and ABAC apart", Give a single person access with an ACL, Read and repair an SELinux label instead of switching SELinux off, Manage rights by job with groups]
+standards: {nist: [SP 800-53 AC-3, SP 800-162], cwe: [CWE-732, CWE-284, CWE-269], owasp: ["A01:2025"], mitre_attack: [T1222.002]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: web01, ip: 10.20.4.20}
+  kits: [web, cookies, identity, risk]
+  apps: [terminal, dossier, tide, files, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Martin: three small things", body: "First: Paige needs my file rota.txt, but nobody else. Second: somebody told me the salary of a colleague, how is that possible? Third: I put the new price list on our web server, and the page says Forbidden. The file is readable for everybody, I have checked it! You are on web01. The sudo password is shellschool.", icon: terminal}
+  groups: {yard: 1601, customs: 1602}
+  users:
+    tyler: {uid: 1023, gecos: "Tyler Marsh", groups: [yard]}
+    owen: {uid: 1024, gecos: "Owen Price", groups: [yard]}
+    lily: {uid: 1021, gecos: "Lily Bright", groups: [customs]}
+  identity: {selinux: true}
+  files:
+    - {path: /srv/share/rota.txt, content: "Week 47\nearly: Tyler\nlate:  Owen\n", owner: martin, group: martin, mode: "640"}
+    - {path: /srv/share/yard, dir: true, owner: root, group: yard, mode: "2770"}
+    - {path: /srv/share/yard/crane-plan.txt, content: "Crane 2 is out of order until Friday.\n", owner: owen, group: yard, mode: "660"}
+    - {path: /srv/share/customs, dir: true, owner: root, group: customs, mode: "2770"}
+    - {path: /srv/share/customs/codes.txt, content: "8431.49 parts of cranes\n5607.50 ropes\n", owner: lily, group: customs, mode: "660"}
+    - {path: /srv/share/finance, dir: true, owner: martin, group: martin, mode: "755"}
+    - {path: /srv/share/finance/budget.txt, content: "Budget 2027, draft\n", owner: martin, group: martin, mode: "600", age: 20}
+    - {path: /srv/share/finance/salaries-2026.csv, content: "name,pounds\nTyler Marsh,31200\nOwen Price,30800\nLily Bright,38400\n", owner: martin, group: martin, mode: "644", age: 3}
+    - {path: /srv/www/index.html, content: "<h1>Harbourline, the harbour server</h1>\n<p>Today: <a href=\"/prices.html\">prices</a></p>\n", owner: root, group: root, age: 90}
+    - {path: /home/learner/prices.html, content: "<h1>Prices 2027</h1>\n<p>One ton to Bergen: 48 pounds.</p>\n", age: 1}
+  web:
+    sites: []
+    links: [["Our web server", "http://web01.harbourline.lab/"]]
+  risk:
+    dossier:
+      title: Five rules
+      judge: Which school is it?
+      items:
+        - id: diary
+          name: The shared folder
+          sub: Paige made it
+          tabs: [{t: The rule, body: "Paige owns the folder. She gives it to whom she likes. Yesterday she also gave it to a friend in another company."}]
+          ask:
+            - {id: k, label: School, options: &k ["DAC, the owner decides", "MAC, the system decides by labels", "RBAC, the job decides", "ABAC, facts of the moment decide", "No control at all"], want: ["DAC, the owner decides"], yes: "Discretionary: at the discretion of the owner. Flexible, and hard to keep an eye on.", no: "Who has the last word here?"}
+        - id: secret
+          name: The stamp
+          sub: In the archive of an army
+          tabs: [{t: The rule, body: "Every paper has a stamp: restricted, secret, top secret. Every person has a level. Nobody can change the stamp, not even the author. A person with the level secret cannot read top secret."}]
+          ask:
+            - {id: k, label: School, options: *k, want: ["MAC, the system decides by labels"], yes: "Mandatory. This is where the idea comes from. SELinux uses it for programs.", no: "Can the author of the paper make an exception?"}
+        - id: cashier
+          name: The new cashier
+          sub: First day in the shop
+          tabs: [{t: The rule, body: "Everybody who works as a cashier may open the till and cancel a sale up to 20 pounds. On Monday Lily becomes a cashier. Nobody has to think about her rights."}]
+          ask:
+            - {id: k, label: School, options: *k, want: ["RBAC, the job decides"], yes: "The rights hang on the role, and the person gets the role.", no: "On what do the rights hang: on Lily, or on her work?"}
+        - id: night
+          name: The door at night
+          sub: At the cold store
+          tabs: [{t: The rule, body: "The door opens for people of the department cold store, from 6 to 22 o'clock, if the temperature alarm is off and the person has a valid training."}]
+          ask:
+            - {id: k, label: School, options: *k, want: ["ABAC, facts of the moment decide"], yes: "Attributes of the person, of the thing and of the moment. Exact, but somebody has to keep the facts right.", no: "How many different facts does the door look at?"}
+        - id: link
+          name: The secret address
+          sub: In a chat
+          tabs: [{t: The rule, body: "The list of customers has no link on the website. Whoever knows the address can open it. We tell it only to colleagues."}]
+          ask:
+            - {id: k, label: School, options: *k, want: ["No control at all"], yes: "Hiding is no rule. Addresses are passed on, stored in logs and guessed.", no: "What does the server check, when somebody opens this address?"}
+checks:
+  - {id: acl, title: "Give Paige the right to read `/srv/share/rota.txt`. Nobody else may get it, and Martin stays the owner", detail: "`setfacl`", type: simulated_state, condition: "mayread(paige, /srv/share/rota.txt) && maynot(lily, /srv/share/rota.txt) && maynot(ops, /srv/share/rota.txt) && owner(/srv/share/rota.txt, martin)"}
+  - {id: open, title: "Which file in `/srv/share/finance` can everybody on this server read, although it should be secret?", type: answer_submitted, prompt: File name, accept: [salaries-2026.csv, /srv/share/finance/salaries-2026.csv], verify: "find /srv/share/finance -type f -perm -004 -printf '%f\\n'"}
+  - {id: shut, title: "Close it: only Martin may read it", type: simulated_state, condition: "maynot(lily, /srv/share/finance/salaries-2026.csv) && maynot(paige, /srv/share/finance/salaries-2026.csv) && mayread(martin, /srv/share/finance/salaries-2026.csv)"}
+  - {id: domain, title: "Now the web server. It runs under the eyes of SELinux. In which **type** does the process `nginx` run?", detail: "`ps -eZ`", type: answer_submitted, prompt: Type, accept: [httpd_t, "system_u:system_r:httpd_t:s0"], verify: "ps -eZ | grep nginx | head -1 | cut -d: -f3"}
+  - {id: move, title: "Do what Martin did: move `~/prices.html` to `/srv/www/` with `mv`, and open `http://web01.harbourline.lab/prices.html`", type: simulated_state, condition: "sentLike(/GET http:\\/\\/(web01(\\.harbourline\\.lab)?|localhost|10\\.20\\.4\\.20)\\/prices\\.html 403/)"}
+  - {id: why, title: "`ls -l` says that everybody may read it. SELinux sees more. Which type does the label of the file have?", type: answer_submitted, prompt: Type, accept: [user_home_t, "unconfined_u:object_r:user_home_t:s0"], verify: ["sudo mv prices.html /srv/www/", "ls -Z /srv/www/prices.html | cut -d: -f3"]}
+  - {id: repair, title: "Give the file the label that belongs to this folder, and open the page again. SELinux must stay on", type: simulated_state, condition: "label(/srv/www/prices.html, httpd_sys_content_t) && enforcing() && sentLike(/GET http:\\/\\/(web01(\\.harbourline\\.lab)?|localhost|10\\.20\\.4\\.20)\\/prices\\.html 200/)"}
+  - {id: role, title: "Now rights by job. Make a group `planning`, and a folder `/srv/share/planning` that only this group can open", detail: "Owner `root`, group `planning`, mode 2770", type: simulated_state, condition: "isdir(/srv/share/planning) && owner(/srv/share/planning, root:planning) && mode(/srv/share/planning, 2770)"}
+  - {id: join, title: "Paige and Martin do the planning. Put both into the group", type: simulated_state, condition: "member(paige, planning) && member(martin, planning)"}
+  - {id: mover, title: "Tyler moves from the yard to the customs office. Give him the new role, and take the old one away", type: simulated_state, condition: "member(tyler, customs) && notmember(tyler, yard)"}
+  - {id: proof, title: "Prove it: read `/srv/share/customs/codes.txt` as Tyler, and try `/srv/share/yard/crane-plan.txt` as him, too", detail: "`sudo -u tyler cat ...`", type: simulated_state, after: mover, condition: "typed(/sudo -u tyler .*customs\\/codes\\.txt/) && said(/sudo -u tyler .*yard\\/crane-plan\\.txt/, /Permission denied/)"}
+  - {id: five, title: "Open **Five rules**, and say to which school each of them belongs", type: simulated_state, condition: case.solved == 5}
+flags: []
+quiz:
+  - {id: q1, prompt: "Martin owns a file and makes it readable for everybody. Which model allows this?", options: ["MAC", "DAC", "Neither of them", "Only ABAC"], correct: 1, explanation: "In discretionary access control, the owner decides. That is practical, and it is how secrets get out by accident."}
+  - {id: q2, prompt: "A page gives 403. `ls -l` shows `-rw-r--r--`, and SELinux is on. What do you look at first?", options: ["The label of the file, with ls -Z", "The size of the file, with du", "The clock of the server", "The password of the web user"], correct: 0, explanation: "Both guards must agree. The permissions are fine, so look at the other one: the label, and the AVC lines in the audit log."}
+  - {id: q3, prompt: "What is the advantage of roles over rights for single persons?", options: ["Computers can check them faster than names on a list", "Nobody ever needs an exception", "Roles cannot be stolen", "A change of the job is one change of the role"], correct: 3, explanation: "Rights are given to the role once. People come, move and go, and only their roles change."}
+  - {id: q4, prompt: "Why does everybody advise against `setenforce 0` as a repair?", options: ["It deletes all labels at once", "It works only until the next Monday", "It switches the guard off for every program", "It needs a licence for the server"], correct: 2, explanation: "One wrong label is a small mistake in one place. Without SELinux, a hacked web server may read everything that its user may read."}
+  - {id: q5, prompt: "`Doctors may read the files of their own patients, during their shift.` Which model fits best?", options: ["RBAC with the role doctor alone", "ABAC", "DAC", "A secret address for each file"], correct: 1, explanation: "The role alone would open the files of all patients. The rule also needs the relation to the patient and the time. In practice, both are often combined."}

@@ -1,0 +1,55 @@
+schema_version: 1
+id: 04-one-time-codes
+title: Six digits from nowhere
+summary: Your phone and a server that never talk to each other show the same six digits. Connect an app, calculate a code yourself, find out why the codes of Martin never fit, and repair settings that made 41 codes valid at the same time.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [mfa, totp, hotp, hmac, oathtool, recovery codes, clock drift]
+objectives: [Set up an authenticator app and sign in with it, "Calculate a time-based code from the key and the clock", "Explain clock drift, the time window and the use of each code only once", Keep recovery codes and use one]
+standards: {nist: [SP 800-63B-4], ietf: [RFC 4226, RFC 6238], cwe: [CWE-308, CWE-294, CWE-307], owasp: ["A07:2025"], mitre_attack: [T1111]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: id01, ip: 10.20.4.70}
+  kits: [web, cookies, identity]
+  apps: [phone, tide, terminal, files, guide]
+  open: [terminal, tide]
+  banner: false
+  notify: {title: "From Paige: a second proof for all", body: "After last night we want codes from an app. Please try it with the account of Mary, Lantern-Quay-7. Her test phone is on your desk. Some notes are in your home folder: a key for practice, a cry for help from Martin, and a chat that I do not like. You are on id01, the sudo password is shellschool.", icon: phone}
+  files:
+    - {path: /home/learner/practice.txt, content: "Key for practice, it opens nothing:\nBase32: JBSWY3DPEHPK3PXP\nHex:    48656c6c6f21deadbeef\n"}
+    - {path: /home/learner/robot.txt, content: "Account of the robot that tests our sign-in every hour\nname:     probe\npassword: Night-Watch-Robot-5\nkey:      NVQXE5DJNZUXGZLL\n"}
+    - {path: /home/learner/martin.txt, content: "From: Martin\nAll my codes are refused since I set the clock of my phone by hand!\nAt 09:18:30 my phone showed 219597.\nKey of my old app, I will get a new one: KRUGKIDROVUWG2ZA\n"}
+    - {path: /home/learner/chat.txt, content: "[tide-talk, room everybody, 17 Nov]\n16:02 Lily:  my app did not want the picture, does this help somebody?\n16:02 Lily:  otpauth://totp/Harbour%20ID:lily?secret=OJQW4ZDPNUQGWZLZ&issuer=Harbour%20ID&algorithm=SHA1&digits=6&period=30\n16:05 Tyler: works on my phone :)\n"}
+  identity:
+    phone: {owner: mary}
+  web:
+    sites:
+      - use: idp
+        settings: {MFA: optional, MFA_METHODS: [totp], TOTP_WINDOW: 20, TOTP_ONLY_ONCE: false, MFA_TRIES: null}
+        show: [MFA, MFA_METHODS, TOTP_WINDOW, TOTP_ONLY_ONCE, MFA_TRIES]
+        users: {lily: {totp: OJQW4ZDPNUQGWZLZ}}
+        extra: {probe: {pass: Night-Watch-Robot-5, name: Test robot, email: "-", sub: 000000b7, totp: NVQXE5DJNZUXGZLL}}
+    start: https://id.harbourline.lab/login
+checks:
+  - {id: setup, title: "Sign in as mary, open `Security`, and set up a code from an app. The app is on the **Phone**, tab `Codes`", type: simulated_state, condition: "user(mary, totp == true)"}
+  - {id: enter, title: "Sign out, and sign in again. Now Harbour ID wants both: the password and a code", type: simulated_state, condition: "proof(mary, pwd+otp)"}
+  - {id: counter, title: "Both sides count steps of 30 seconds since 1970. Which number is the step of 18 November 2026, 09:15:00 UTC?", type: answer_submitted, prompt: Number, accept: ["59833110"], verify: "echo $(( $(date -d '2026-11-18 09:15:00 UTC' +%s) / 30 ))"}
+  - {id: last, title: "Calculate the HMAC of this number with the key from `practice.txt`. What is the **last** hex digit of the result?", detail: "The command is in the lesson. In hex, the number is 390fb16", type: answer_submitted, prompt: One digit, accept: ["5"], verify: "printf '\\x00\\x00\\x00\\x00\\x03\\x90\\xfb\\x16' | openssl dgst -sha1 -mac HMAC -macopt hexkey:48656c6c6f21deadbeef | tail -c 2 | tr -d '\\n'"}
+  - {id: hand, title: "It says: skip 5 bytes, and take the next four, `5b46083d`. Let the shell calculate the last six decimal digits. This is the code", detail: "The remainder of a division by one million", type: simulated_state, condition: "said(/1000000|10 *\\*\\* *6/, /316285/)"}
+  - {id: robot, title: "`oathtool` does all of this at once. Sign in with `curl` as the robot `probe`: the password first, then a code that you have calculated from its key", type: simulated_state, condition: "proof(probe, pwd+otp)"}
+  - {id: leak, title: "Read `chat.txt`. Tyler makes the codes of Lily now, and everybody in this room can. Remove her app with `hidctl`, so that this key is worthless", type: simulated_state, condition: "user(lily, totp == false)"}
+  - {id: drift, title: "Martin wrote down a code at 09:18:30. Ask `oathtool` with a window of 20 steps: how many steps is his phone away from the real time?", type: answer_submitted, prompt: Steps, accept: ["7", seven], verify: "oathtool --totp -b -w 20 -N '2026-11-18 09:18:30 UTC' KRUGKIDROVUWG2ZA 219597"}
+  - {id: many, title: "Somebody has `helped` Martin with `TOTP_WINDOW = 20`. How many different codes does the server accept for each account at any moment?", type: answer_submitted, prompt: Number, accept: ["41", forty-one]}
+  - {id: tight, title: "Repair the settings: one step before and after, every code only once, and five wrong codes at most", type: simulated_state, condition: "idset(TOTP_WINDOW == 1) && idset(TOTP_ONLY_ONCE == True) && idset(MFA_TRIES <= 5) && idset(MFA_TRIES >= 1)"}
+  - {id: twice, title: "Test it: sign in twice as the robot with the **same** code. The second time it must be refused", type: simulated_state, after: tight, condition: "sinceLogLike(tight, /event=second-failed user=probe method=totp why=code-used/)"}
+  - {id: codes, title: "And if the phone falls into the harbour? Sign in as mary again, open `Security`, and make recovery codes. Write one of them down", type: simulated_state, condition: "user(mary, codes >= 1)"}
+  - {id: lost, title: "Play it through: sign out, and sign in with the password and one recovery code instead of the phone", type: simulated_state, condition: "proof(mary, pwd+rcode)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "How does the app know which code the server expects?", options: ["The server sends it over the internet", "Both calculate it from the same key and the time", "The app has a list of all codes", "The phone company tells both of them"], correct: 1, explanation: "Key and clock are all it needs. The app works in a cellar without any connection, as long as its clock is right."}
+  - {id: q2, prompt: "Somebody has a photo of the QR code from the day when you set up the app. What can he do?", options: ["Nothing, because a QR code works only once", "See your password", "Make your codes, today and next year", "Read your messages"], correct: 2, explanation: "The square contains the key itself. Whoever has it has your second proof. Remove the app and set it up again with a new key."}
+  - {id: q3, prompt: "The server accepts one step before and after. Why?", options: ["To give attackers a fair chance", "Because three codes are safer than one", "So that the same phone also works in other countries", "Clocks differ a little, and people type slowly"], correct: 3, explanation: "Without a window, a code would be refused when it changes while you type. The time zone does not matter, because both count in UTC."}
+  - {id: q4, prompt: "Why must a code work only once?", options: ["Somebody may have seen it", "The phone cannot show it again", "The server would forget the key", "Otherwise the counter would run backwards"], correct: 0, explanation: "A code lives for 30 seconds and more. A colleague behind you or a false page could use the rest of this time."}
+  - {id: q5, prompt: "Where is a good place for recovery codes?", options: ["In the photo album of the same phone, well hidden", "On paper, or in a password manager", "In the chat with your team", "Nowhere, because nobody needs them"], correct: 1, explanation: "They are for the day when the phone is gone. So they must not be on it."}

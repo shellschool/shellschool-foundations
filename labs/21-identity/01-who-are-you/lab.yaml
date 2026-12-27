@@ -1,0 +1,89 @@
+schema_version: 1
+id: 01-who-are-you
+title: Who are you, and may you do that?
+summary: A price list is gone, and the log knows the account, but not the person. Take a sign-in apart into its steps, meet two different refusals, and find out why a shared account protects nobody.
+track: core
+difficulty: beginner
+estimated_minutes: 40
+tags: [identification, authentication, authorisation, accounting, factors, service accounts]
+objectives: ["Tell identification, authentication, authorisation and accounting apart", "Explain the difference between 401 and 403", Name the three kinds of proof, Recognise shared accounts and service accounts in a log]
+standards: {nist: [SP 800-63-4, SP 800-63B-4], cwe: [CWE-287, CWE-862, CWE-1391], owasp: ["A01:2025", "A07:2025"], mitre_attack: [T1078]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: id01, ip: 10.20.4.70}
+  kits: [web, cookies, identity, risk]
+  apps: [tide, terminal, dossier, files, guide]
+  open: [terminal, tide]
+  banner: false
+  notify: {title: "From Mary: who was it?", body: "Our price list was deleted yesterday afternoon. The log says that the account office did it. Four of us use this account! Please find out how our sign-in works, and what we must change. For your tests take my account: mary, Lantern-Quay-7. You are on id01, the server of Harbour ID.", icon: tide}
+  web:
+    sites:
+      - use: idp
+        oldLog: who
+        settings: {MFA: optional, MFA_METHODS: [totp]}
+        show: [LOGIN_SAME_ANSWER, LIMIT_PER_ADDRESS, MFA]
+        extra: {office: {pass: Everybody-Knows-1, name: Office, email: office@harbourline.lab, sub: 00000009}, svc-backup: {pass: 9c1f7be2a0d44e53, name: Backup service, email: "-", sub: 000000a1}}
+    start: https://id.harbourline.lab/login
+  risk:
+    dossier:
+      title: Six proofs
+      judge: Which kind of proof is it?
+      items:
+        - id: pw
+          name: The password
+          sub: Twelve letters
+          tabs: [{t: What happens, body: "You type twelve letters that nobody else should know. If you tell them to a friend, he can do the same."}]
+          ask:
+            - {id: k, label: Kind, options: &k [Something you know, Something you have, Something you are, Not a proof], want: [Something you know], yes: "It is only in your head. So it can be told, guessed and tricked out of you.", no: "Can you tell it to somebody on the telephone?"}
+        - id: key
+          name: The security key
+          sub: On the key ring
+          tabs: [{t: What happens, body: "You put a small USB stick into the computer and touch it. A secret inside it signs a message. The secret cannot be copied out of it."}]
+          ask:
+            - {id: k, label: Kind, options: *k, want: [Something you have], yes: "Whoever wants to be you must first take the thing from you.", no: "What must a thief steal, to use it?"}
+        - id: finger
+          name: The finger
+          sub: At the door of the cold store
+          tabs: [{t: What happens, body: "A sensor compares the lines of your finger with a picture that was made when you started here."}]
+          ask:
+            - {id: k, label: Kind, options: *k, want: [Something you are], yes: "Biometrics. Practical, but you cannot change your finger after a leak.", no: "Can you forget it at home?"}
+        - id: name
+          name: The staff number
+          sub: Printed on every payslip
+          tabs: [{t: What happens, body: "On the telephone, somebody says: I am staff number 4417, please give me a new password."}]
+          ask:
+            - {id: k, label: Kind, options: *k, want: [Not a proof], yes: "It only says who somebody claims to be. A number, a name and an email address identify, but they prove nothing.", no: "Who else can read this number?"}
+        - id: app
+          name: The app with six digits
+          sub: On the phone
+          tabs: [{t: What happens, body: "An app shows a new code every 30 seconds. It calculates the code from a secret that is stored on this phone."}]
+          ask:
+            - {id: k, label: Kind, options: *k, want: [Something you have], yes: "You type digits, but you do not know them. The phone does. The code proves that you have the phone.", no: "Do you know the next code without the phone?"}
+        - id: pin
+          name: The PIN of the bank card
+          sub: Four digits
+          tabs: [{t: What happens, body: "You put your card into the machine. Then it asks for four digits. Look only at the four digits."}]
+          ask:
+            - {id: k, label: Kind, options: *k, want: [Something you know], yes: "Card and PIN together are two different kinds: something you have, and something you know. That is two-factor authentication.", no: "Look at the digits alone, not at the card."}
+checks:
+  - {id: claim, title: "Everybody can say a name. Sign in as `mary` with the password `I-am-Mary`, and see what the claim alone is worth", type: simulated_state, condition: "sentLike(/POST https:\\/\\/id\\.harbourline\\.lab\\/(api\\/)?login 401/)"}
+  - {id: prove, title: "Now prove it: sign in as `mary` with her real password, `Lantern-Quay-7`", type: simulated_state, condition: "proof(mary, pwd)"}
+  - {id: fixed, title: "Names change: people marry, and addresses are given to somebody new. Which **fixed number** does Harbour ID keep for Mary?", type: answer_submitted, prompt: Fixed number, accept: [7f3a91c2]}
+  - {id: may, title: "Mary is signed in. Open `https://id.harbourline.lab/admin` as her, and read the refusal", type: simulated_state, condition: "sentLike(/GET https:\\/\\/id\\.harbourline\\.lab\\/admin 403/)"}
+  - {id: nobody, title: "Now somebody who has not proved anything. Ask for `https://id.harbourline.lab/me` with `curl`, without a cookie. Which status code comes back?", type: answer_submitted, prompt: Status code, accept: ["401", "401 unauthorized"], verify: "curl -s -o /dev/null -w '%{http_code}' https://id.harbourline.lab/me"}
+  - {id: role, title: "Sign in with `curl` at `/api/login`, keep the cookie, and ask for `/me` again. What is the `role` of Mary?", type: answer_submitted, prompt: Role, accept: [staff], verify: "curl -s -c j -o /dev/null -d 'user=mary&password=Lantern-Quay-7' https://id.harbourline.lab/api/login; curl -s -b j https://id.harbourline.lab/me | jq -r .role"}
+  - {id: who, title: "The log keeps account of everything: `/var/log/harbour-id/auth.log`. Who was refused at `/admin` **yesterday**, on 17 November?", type: answer_submitted, prompt: Name, accept: [jason], verify: "grep '2026-11-17.*forbidden' /var/log/harbour-id/auth.log | grep -o 'user=[a-z]*' | cut -d= -f2"}
+  - {id: list, title: "Now the price list. From which address did the account `office` delete it?", type: answer_submitted, prompt: IP address, accept: [10.20.4.9], verify: "grep price-list-deleted /var/log/harbour-id/auth.log | grep -o '10[0-9.]*$'"}
+  - {id: shared, title: "From how many different addresses did `office` sign in on that day?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "grep 'event=login user=office' /var/log/harbour-id/auth.log | grep -o 'ip=.*' | sort -u | wc -l"}
+  - {id: machine, title: "One account in this log does not belong to a person at all. Which one?", type: answer_submitted, prompt: Account, accept: [svc-backup], verify: "grep 'agent=backup-agent' /var/log/harbour-id/auth.log | grep -o 'user=[a-z-]*' | cut -d= -f2"}
+  - {id: uid, title: "Linux works in the same way. The name `paige` is only for people. Which number does the system use for her?", type: answer_submitted, prompt: Number, accept: ["1002", uid=1002], verify: "id -u paige"}
+  - {id: nologin, title: "The web server runs as `www-data`. Nobody must ever sign in with this account. Which program stands in the place of its shell?", type: answer_submitted, prompt: Path, accept: [/usr/sbin/nologin, nologin], verify: "getent passwd www-data | cut -d: -f7"}
+  - {id: six, title: "Open **Six proofs**, and say for each of them what kind of proof it is", type: simulated_state, condition: case.solved == 6}
+flags: []
+quiz:
+  - {id: q1, prompt: "You type your name into a sign-in page. What is this step called?", options: [Identification, Authentication, Authorisation, Accounting], correct: 0, explanation: "You say who you claim to be. The proof comes afterwards, with the password or another method."}
+  - {id: q2, prompt: "A server answers **403**. What does it want to say?", options: ["I do not know who you are, please sign in first", "I know you, but you may not do this", "This page has never existed on this server", "You were too fast, please wait some minutes"], correct: 1, explanation: "401 asks for a proof. 403 is the answer after the proof, when the rights are missing. Signing in again does not help."}
+  - {id: q3, prompt: "Which pair is real two-factor authentication?", options: ["Password and PIN", "Fingerprint and face", "Two different passwords for the same account", "Password and security key"], correct: 3, explanation: "The two proofs must be of different kinds. A password and a PIN are both something you know, and one trick can steal both."}
+  - {id: q4, prompt: "Four people share the account `office`. What is lost first?", options: ["The speed of the sign-in", "Knowing who did something", "The encryption of the connection", "The name of the account in the log"], correct: 1, explanation: "The log still works, but it can only say `office`. Nobody can be asked, and nobody can prove that it was somebody else."}
+  - {id: q5, prompt: "Why does a system keep a fixed number for each person, and not only the name or the email address?", options: ["Numbers are easier to remember for people", "The law forbids names in databases", "Names change, and may be given to others", "A number is a better password"], correct: 2, explanation: "A new colleague can get the email address of an old one. If rights hang on the address, he inherits them."}

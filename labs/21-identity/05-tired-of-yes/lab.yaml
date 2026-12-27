@@ -1,0 +1,93 @@
+schema_version: 1
+id: 05-tired-of-yes
+title: Tired of saying yes
+summary: Jason has a second proof, and still a stranger is in his account. His phone asked fourteen times in one night. Follow the log, feel the attack on a test phone, and see which second proofs hold and which ones only look strong.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [mfa fatigue, push bombing, number matching, sim swap, phishing, adversary in the middle]
+objectives: [Recognise push fatigue and a SIM swap in a log, Switch on number matching and a limit for questions, "Explain why codes and pushes can be passed on by a false page", Compare second proofs by the attacks that they stop]
+standards: {nist: [SP 800-63B-4], cwe: [CWE-308, CWE-307], owasp: ["A07:2025"], mitre_attack: [T1621, T1557, T1451, T1111, T1098.005]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: id01, ip: 10.20.4.70}
+  kits: [web, cookies, identity, risk]
+  apps: [phone, tide, terminal, dossier, guide]
+  open: [terminal, tide]
+  banner: false
+  notify: {title: "From Jason: sorry", body: "My phone rang all night with this question, Is this you? I pressed No, again and again. At two o'clock I was so tired that I pressed Yes, and it was quiet. Was that wrong? Please look into /var/log/harbour-id/auth.log. For tests, use the account of Mary and her test phone: mary, Lantern-Quay-7. The sudo password is shellschool.", icon: phone}
+  files:
+    - {path: /home/learner/lily.txt, content: "Call from Lily, 17 November, 15:10\n\nShe says: at ten past two my phone lost its network. No calls, no messages, nothing.\nIn the shop of the phone company they said: but you were here at two o'clock, and got\na new SIM card! It was not me. Now I am at home and I still have no network.\n"}
+  identity:
+    phone: {owner: mary}
+  web:
+    sites:
+      - use: idp
+        oldLog: tired
+        settings: {MFA: optional, MFA_METHODS: [totp, push, sms], PUSH_NUMBER: false, PUSH_LIMIT: null}
+        show: [MFA, MFA_METHODS, PUSH_NUMBER, PUSH_LIMIT]
+        users: {mary: {push: true}, jason: {push: true, totp: MFZWIZTHNBVGW3DN}, lily: {sms: true}, paige: {push: true}}
+        sessions:
+          - {user: jason, ago: 435, ip: 203.0.113.140, amr: [pwd, push], agent: "Mozilla/5.0 (X11; Linux x86_64) Tidebrowser/9.1"}
+          - {user: lily, ago: 1123, ip: 192.0.2.61, amr: [pwd, sms]}
+          - {user: paige, ago: 62, ip: 10.20.4.52, amr: [pwd, push]}
+      - lookalike
+    links: [["Harbour ID", "https://id.harbourline.lab/login"]]
+    start: https://id.harbourline.lab/login
+  risk:
+    dossier:
+      title: Five second proofs
+      judge: How does an attacker get past it?
+      items:
+        - id: push
+          name: A question with Yes and No
+          sub: Without a number
+          tabs: [{t: How it works, body: "The phone asks: is this you? One tap, and the sign-in goes on. The phone does not say which sign-in it means."}]
+          ask:
+            - {id: k, label: The easiest attack, options: &k ["Ask until the person gives up", "Take over the phone number", "Pass it on through a false page", "Read the file in which it is stored", "None of these"], want: ["Ask until the person gives up"], yes: "Push fatigue. The number on the screen and a limit stop it.", no: "What happened to Jason?"}
+        - id: sms
+          name: A code by SMS
+          sub: To the number in the account
+          tabs: [{t: How it works, body: "The code goes to a telephone number. Who gets it is decided by the phone company, in every shop and in every call centre."}]
+          ask:
+            - {id: k, label: The easiest attack, options: *k, want: ["Take over the phone number"], yes: "The SIM swap. The message goes to the new card, and the victim only notices that the network is gone.", no: "What happened to Lily?"}
+        - id: app
+          name: A code from an app
+          sub: Six digits, 30 seconds
+          tabs: [{t: How it works, body: "The app calculates the code on the phone. No number, no network. The person reads it and types it into a page."}]
+          ask:
+            - {id: k, label: The easiest attack, options: *k, want: ["Pass it on through a false page"], yes: "Nobody can steal it from the network, but the person types it wherever the page asks for it.", no: "Into which page does the person type the digits?"}
+        - id: robot
+          name: The code of the robot
+          sub: Key and password in one file
+          tabs: [{t: How it works, body: "A program signs in every hour. The password and the key for the codes stand in the same file, robot.txt."}]
+          ask:
+            - {id: k, label: The easiest attack, options: *k, want: ["Read the file in which it is stored"], yes: "Two proofs in one place are one proof.", no: "What must a thief steal here?"}
+        - id: key
+          name: A security key
+          sub: Signs only for the address that it knows
+          tabs: [{t: How it works, body: "The browser tells the key the real address of the page. The key signs only for the address for which it was made. The person cannot make a mistake here."}]
+          ask:
+            - {id: k, label: The easiest attack, options: *k, want: ["None of these"], yes: "That is why it is called phishing-resistant. The next lab is about it.", no: "What does the key do on the page id-harbourline.example?"}
+checks:
+  - {id: rings, title: "How often did the phone of Jason ask him in the night of 18 November?", type: answer_submitted, prompt: Number, accept: ["14", fourteen], verify: "grep '2026-11-18.*push-sent user=jason' /var/log/harbour-id/auth.log | wc -l"}
+  - {id: yes, title: "At what time did he give up and say yes?", type: answer_submitted, prompt: "Time, hh:mm", accept: ["01:58", "/^0?1[:.]58(:38)?( am)?$/"], verify: "grep 'user=jason answer=yes' /var/log/harbour-id/auth.log | cut -c12-16"}
+  - {id: stay, title: "Five minutes later, the stranger did something so that he can come back without Jason. Which **method** did he add?", type: answer_submitted, prompt: Method, accept: [totp, app, "code from an app"], verify: "grep 'method-added user=jason' /var/log/harbour-id/auth.log | grep -o 'method=[a-z]*' | cut -d= -f2"}
+  - {id: clean, title: "Clean the account of Jason: end the session, remove the app of the stranger, and cancel the password, because the stranger knows it", type: simulated_state, condition: "nosession(jason) && user(jason, totp == false) && user(jason, must == true)"}
+  - {id: feel, title: "Now see it from both sides. Sign in as mary, and choose `Send a question to my phone`. On the **Phone**, tab `Sign-ins`, say **No**", type: simulated_state, condition: "logLike(/event=push-answer user=mary answer=no/)"}
+  - {id: number, title: "Repair it: the phone must ask for the number on the screen, and nobody gets more than 3 questions in an hour", detail: "`/srv/harbour-id/settings.py`, then restart `harbour-id`", type: simulated_state, condition: "idset(PUSH_NUMBER == True) && idset(PUSH_LIMIT >= 1) && idset(PUSH_LIMIT <= 5)"}
+  - {id: match, title: "Sign in as mary again with a question to the phone. This time, choose the number that the page shows", type: simulated_state, after: number, condition: "proof(mary, pwd+push)"}
+  - {id: flood, title: "Be the stranger once more, and ask again and again, until Harbour ID refuses to send another question", detail: "In the browser with `Try again`, or with a loop and `curl`", type: simulated_state, after: number, condition: "sinceLogLike(number, /event=push-limit user=mary/)"}
+  - {id: sim, title: "The next case: read `lily.txt`. Then find the sign-in with a code by SMS in the log. From which address did it come?", type: answer_submitted, prompt: IP address, accept: [192.0.2.61], verify: "grep 'method=pwd+sms' /var/log/harbour-id/auth.log | grep -o 'ip=.*' | cut -d= -f2"}
+  - {id: nosms, title: "Throw this stranger out, too. Then take `sms` away from the methods of Harbour ID, for everybody", type: simulated_state, condition: "nosession(lily) && !idset(MFA_METHODS ~ sms) && idset(MFA_METHODS ~ totp)"}
+  - {id: relay, title: "The hardest one. Mary gets a mail and opens `https://id-harbourline.example/login`. Be Mary in a hurry: sign in there, and answer the question on the phone with yes and the right number", type: simulated_state, condition: "in(mary, 203.0.113.66)"}
+  - {id: panel, title: "Look at the other side: `https://id-harbourline.example/panel`. Then end only the session of the stranger, and leave the real one of Mary open", detail: "`hidctl end` also takes an address", type: simulated_state, condition: "nosession(mary, 203.0.113.66) && in(mary, 10.20.4.70) && sentLike(/GET https:\\/\\/id-harbourline\\.example\\/panel 200/)"}
+  - {id: five, title: "Open **Five second proofs**, and choose for each of them the easiest attack", type: simulated_state, condition: case.solved == 5}
+flags: []
+quiz:
+  - {id: q1, prompt: "Your phone asks at midnight: is this you? You are in bed. What is the most important thing to know?", options: ["The app has a fault and must be installed again", "Somebody knows your password", "The question is only an advertisement", "Your phone was stolen"], correct: 1, explanation: "The question comes only after the right password. Say no, change the password, and tell the security team."}
+  - {id: q2, prompt: "Why does a number on the screen help against push fatigue?", options: ["The phone rings more quietly", "The stranger cannot see the phone", "The victim does not see the number", "Numbers are harder to hack than words"], correct: 2, explanation: "The number stands on the screen of the stranger. A tired person in bed cannot tap yes, because the app asks for a number that he does not know."}
+  - {id: q3, prompt: "What does an attacker need for a SIM swap?", options: ["The phone of the victim in his hand", "The fingerprint of the victim", "A person at the phone company who believes him", "The six digits of the last message"], correct: 2, explanation: "He says that he has lost his phone and wants a new card. The security of your account then depends on somebody in a shop."}
+  - {id: q4, prompt: "Mary typed the right number from the page into her phone. Why did the stranger get in?", options: ["The page was his, and it showed his number", "The number was too short for this purpose", "Her phone was not up to date that day", "The limit for questions was too high"], correct: 0, explanation: "The false page passes everything on, in both directions. Codes and numbers do not know on which page they are used."}
+  - {id: q5, prompt: "Which sentence about codes by SMS is right?", options: ["They are worse than no second proof at all", "They stop every attack on a password", "They are as strong as a security key", "They stop simple attacks, but there are better methods"], correct: 3, explanation: "Against stuffing and spraying they help a lot. But for important accounts, take an app or better a passkey."}

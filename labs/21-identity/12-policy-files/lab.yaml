@@ -1,0 +1,57 @@
+schema_version: 1
+id: 12-policy-files
+title: Rules in a file
+summary: In the archive of Harbourline, a text file decides who may read, change and approve. One forgotten line for a test allows everything. Clean it up, write rules for jobs, departments, amounts and office hours, and test each of them before anybody uses it.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [policy as code, cedar, rbac, abac, default deny, separation of duties, testing]
+objectives: [Read and write rules in a policy language, "Use default deny, and a forbid that beats every permit", Combine roles with attributes of person and thing, Test a decision and read why it was made]
+standards: {nist: [SP 800-162, SP 800-53 AC-3, SP 800-53 AC-5], cwe: [CWE-863, CWE-862, CWE-636], owasp: ["A01:2025", "A10:2025"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: papers01, ip: 10.20.4.77}
+  kits: [web, cookies, identity]
+  apps: [terminal, editor, files, tide, guide]
+  open: [terminal]
+  banner: false
+  start: /srv/papers
+  notify: {title: "From Paige: who can delete wages?", body: "Our archive has a new way to manage rights: rules in a file, policies.cedar, in the language Cedar. I like it, because I can read it. But yesterday a trainee opened the wages! Please put the rules in order. You are on papers01, in the folder /srv/papers, and the files belong to you. The passwords of the test users are in ~/people.txt.", icon: editor}
+  files:
+    - {path: /home/learner/people.txt, content: "Test users of the archive, with permission of all of them\nlily   Tide-Table-88    clerk, customs\nmary   Lantern-Quay-7   clerk, office\njason  Old-Anchor-09    clerk, finance\ntyler  Gangway-Blue-6   trainee, customs\nmartin Crane-Rust-31    manager, yard\npaige  North-Depot-52   admin, it\n"}
+    - {path: /srv/papers/draft.cedar, content: "// Draft by Owen: clerks may read the papers of their own department\npermit(\n  principal in Role::\"clerk\",\n  action == Action::\"read\",\n  resource\n)\nwhen { principal.dept = resource.dept };\n"}
+    - {path: /srv/papers/morning.json, content: "{ \"hour\": 9, \"ip\": \"10.20.4.51\" }\n"}
+    - {path: /srv/papers/night.json, content: "{ \"hour\": 23, \"ip\": \"203.0.113.9\" }\n"}
+  web:
+    sites:
+      - use: papers
+        policies: "// Everybody may read what lies in the public folder.\npermit(principal, action == Action::\"read\", resource in Folder::\"public\");\n\n// only for the test on Tuesday\npermit(principal, action, resource);\n"
+        seen:
+          - {t: "2026-11-17T09:02:11Z", user: mary, action: read, doc: invoice-88, decision: allow, by: [policy1]}
+          - {t: "2026-11-17T10:40:02Z", user: lily, action: edit, doc: offer-17, decision: allow, by: [policy1]}
+          - {t: "2026-11-17T13:12:57Z", user: tyler, action: read, doc: wages-nov, decision: allow, by: [policy1]}
+          - {t: "2026-11-17T13:13:30Z", user: tyler, action: read, doc: tide-plan, decision: allow, by: [policy0, policy1]}
+          - {t: "2026-11-17T15:20:44Z", user: jason, action: read, doc: wages-nov, decision: allow, by: [policy1]}
+    links: [["Papers, the archive", "https://papers.harbourline.lab/"]]
+checks:
+  - {id: log, title: "Every decision is written down in `/var/log/papers/decisions.log`. Who opened `wages-nov` yesterday, although he is a trainee?", type: answer_submitted, prompt: Name, accept: [tyler], verify: "jq -r 'select(.resource == \"wages-nov\") | .principal' /var/log/papers/decisions.log | head -1"}
+  - {id: ask, title: "Ask the rules without the archive: may `tyler` do the action `delete` on `wages-nov`? And with `-v`: which policy decided it?", type: answer_submitted, prompt: Name of the policy, accept: [policy1], verify: "cedar authorize -v --policies policies.cedar --entities entities.json --principal 'User::\"tyler\"' --action 'Action::\"delete\"' --resource 'Doc::\"wages-nov\"' | grep policy | tail -1 | tr -d ' '"}
+  - {id: default, title: "Take the rule for the test out of `policies.cedar`. After that, Tyler may only read the tide plan", type: simulated_state, condition: "policy(/srv/papers/policies.cedar, tyler, delete, wages-nov, deny) && policy(/srv/papers/policies.cedar, tyler, read, wages-nov, deny) && policy(/srv/papers/policies.cedar, tyler, read, tide-plan, allow)"}
+  - {id: draft, title: "Owen has written a rule in `draft.cedar`, but it has a mistake. Let `cedar check-parse` find it. In which line is it?", type: answer_submitted, prompt: Line, accept: ["7", line 7], verify: "cedar check-parse --policies draft.cedar | grep -o '\\[7:' | tr -d '[:'"}
+  - {id: dept, title: "Repair the mistake, and add the rule to `policies.cedar`: a clerk may read the papers of his own department", type: simulated_state, condition: "policy(/srv/papers/policies.cedar, lily, read, offer-17, allow) && policy(/srv/papers/policies.cedar, mary, read, invoice-88, allow) && policy(/srv/papers/policies.cedar, lily, read, invoice-88, deny) && policy(/srv/papers/policies.cedar, tyler, read, offer-17, deny)"}
+  - {id: real, title: "Now the real archive. Read `offer-17` as lily with `curl`, and then `invoice-88`. One must work, the other one must be refused", detail: "`https://papers.harbourline.lab/papers/offer-17`, passwords in `~/people.txt`", type: simulated_state, after: dept, condition: "sentLike(/GET https:\\/\\/papers\\S+offer-17 200/) && sentLike(/GET https:\\/\\/papers\\S+invoice-88 403/)"}
+  - {id: edit, title: "Write a rule: the **owner** of a paper may `edit` it, as long as its `status` is `draft`", type: simulated_state, condition: "policy(/srv/papers/policies.cedar, lily, edit, offer-17, allow) && policy(/srv/papers/policies.cedar, lily, edit, offer-18, deny) && policy(/srv/papers/policies.cedar, mary, edit, offer-17, deny) && policy(/srv/papers/policies.cedar, martin, edit, offer-21, allow)"}
+  - {id: approve, title: "Managers may `approve` papers with an `amount` of 5000 or less, but never their own", type: simulated_state, condition: "policy(/srv/papers/policies.cedar, martin, approve, offer-17, allow) && policy(/srv/papers/policies.cedar, martin, approve, invoice-88, deny) && policy(/srv/papers/policies.cedar, martin, approve, offer-21, deny) && policy(/srv/papers/policies.cedar, lily, approve, offer-17, deny)"}
+  - {id: admin, title: "People with the role `admin` may `read` and `delete` everything. For now, everything", type: simulated_state, condition: "policy(/srv/papers/policies.cedar, paige, delete, offer-17, allow, {\"hour\": 9, \"ip\": \"10.20.4.51\"}) && policy(/srv/papers/policies.cedar, paige, edit, offer-17, deny) && policy(/srv/papers/policies.cedar, mary, delete, invoice-88, deny)"}
+  - {id: secret, title: "Everything, except secrets: nobody outside the department `finance` may do anything with a paper that is `secret`, not even an admin", type: simulated_state, condition: "policy(/srv/papers/policies.cedar, paige, read, wages-nov, deny) && policy(/srv/papers/policies.cedar, paige, delete, wages-nov, deny, {\"hour\": 9, \"ip\": \"10.20.4.51\"}) && policy(/srv/papers/policies.cedar, jason, read, wages-nov, allow) && policy(/srv/papers/policies.cedar, paige, read, invoice-88, allow)"}
+  - {id: hours, title: "Deleting is only possible between 8 and 18 o'clock. Forbid it for all other hours, with `context.hour`, and test it with `morning.json` and `night.json`", type: simulated_state, condition: "policy(/srv/papers/policies.cedar, paige, delete, offer-17, allow, {\"hour\": 9, \"ip\": \"10.20.4.51\"}) && policy(/srv/papers/policies.cedar, paige, delete, offer-17, deny, {\"hour\": 23, \"ip\": \"203.0.113.9\"}) && policy(/srv/papers/policies.cedar, paige, delete, offer-17, deny, {\"hour\": 18}) && policy(/srv/papers/policies.cedar, paige, read, offer-17, allow, {\"hour\": 23})"}
+  - {id: missing, title: "What happens when nobody tells the rules what time it is? Ask without `--context`. The answer must be DENY", type: simulated_state, condition: "policy(/srv/papers/policies.cedar, paige, delete, offer-17, deny) && policy(/srv/papers/policies.cedar, paige, delete, offer-17, allow, {\"hour\": 9}) && tried(/^cedar authorize(?!.*(--context|-c )).*paige.*delete/)"}
+  - {id: grow, title: "Good news: Tyler becomes a clerk. Change this in `entities.json`. No rule has to be touched", type: simulated_state, condition: "policy(/srv/papers/policies.cedar, tyler, read, offer-17, allow) && policy(/srv/papers/policies.cedar, tyler, read, invoice-88, deny) && has(/srv/papers/entities.json, /\"tyler\"[^\\n]*\"clerk\"/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "No rule says anything about a request. What does a good system answer?", options: ["Yes, because nobody has forbidden it", "It asks the administrator by mail", "No", "It takes the answer to the last request"], correct: 2, explanation: "Default deny. A forgotten rule then leads to a question from a colleague, and not to a hole."}
+  - {id: q2, prompt: "Five rules permit something, and one forbids it. What counts in Cedar?", options: ["The forbid", "The majority", "The rule that stands first in the file", "The rule that stands last in the file"], correct: 0, explanation: "The order does not matter. One forbid beats every permit. So you can write down the things that must never happen, whatever others add later."}
+  - {id: q3, prompt: "What is the best argument for rules in a file, compared with `if` in the program?", options: ["Files are smaller than programs", "Everybody can read, test and compare them", "The program needs no sign-in any more", "Rules in files are never wrong"], correct: 1, explanation: "They stand in one place, in Git, with a history and a second pair of eyes. In a program, the same rules are spread over a hundred functions."}
+  - {id: q4, prompt: "`unless { resource.owner == principal }` stands in the rule for approving. What is it for?", options: ["The owner cannot see his own paper", "It makes the decision faster", "The owner must approve first", "Nobody can approve his own paper"], correct: 3, explanation: "Separation of duties, which you know from Security concepts. Four eyes for money, written in one line."}
+  - {id: q5, prompt: "A `forbid` rule cannot be evaluated, because a value is missing. What does Cedar do with it?", options: ["It leaves the rule out", "It refuses the request in any case", "It takes the value of yesterday", "It stops the whole program"], correct: 0, explanation: "A rule with an error does not count. For a permit that is safe, for a forbid it is not. So write it in such a way that a missing value forbids: with `has`."}

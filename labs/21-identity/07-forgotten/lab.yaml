@@ -1,0 +1,82 @@
+schema_version: 1
+id: 07-forgotten
+title: The side door
+summary: The front door has good locks now, so the stranger takes the side door, "Forgotten your password?". Find out how he became Tyler, calculate a link that you never received, and rebuild the way back into an account so that only its owner can use it.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [account recovery, password reset, reset token, security questions, host header, service desk, social engineering]
+objectives: [Find the weaknesses of a password reset and close them, "Name the properties of a good reset link: random, short, once", Explain why security questions are no proof, Handle a call at the service desk safely]
+standards: {nist: [SP 800-63B-4], cwe: [CWE-640, CWE-330, CWE-204, CWE-613], owasp: ["A07:2025", "A06:2025"], mitre_attack: [T1078, T1566.004]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: id01, ip: 10.20.4.70}
+  kits: [web, cookies, identity, risk]
+  apps: [tide, terminal, dossier, editor, files, guide]
+  open: [terminal, tide]
+  banner: false
+  notify: {title: "From Tyler: my password is wrong", body: "Since yesterday evening my password does not work, and I did not change it! Paige says that somebody was in my account. How, if my password is 25 characters long? Please look at the log and at our page Forgotten your password. You may test with the account of Mary: mary, Lantern-Quay-7. Her mailbox is open for you at mail.harbourline.lab. The sudo password is shellschool.", icon: tide}
+  files:
+    - {path: /home/learner/newsletter.txt, content: "HARBOURLINE NEWS, the paper for our customers, October 2026\n\nPeople of the harbour: Tyler Marsh\n\n  How long have you been here?  Six years.\n  Your favourite food?          The fish pie of the canteen.\n  Your first ship?              The Aurora. I was seasick for a week!\n  Your motto?                   Tie it twice.\n"}
+  web:
+    sites:
+      - use: idp
+        oldLog: recovery
+        settings: {MFA: optional, MFA_METHODS: [totp], RESET_TOKEN: time, RESET_SECONDS: 604800, RESET_ONLY_ONCE: false, RESET_SAME_ANSWER: false, RESET_LINK_HOST: null, RESET_BY_QUESTION: true, RESET_ENDS_SESSIONS: false, RESET_TELLS_OWNER: false}
+        show: [RESET_BY_QUESTION, RESET_TOKEN, RESET_SECONDS, RESET_ONLY_ONCE, RESET_LINK_HOST, RESET_SAME_ANSWER, RESET_ENDS_SESSIONS, RESET_TELLS_OWNER]
+        users: {tyler: {ship: Aurora, pass: stolen-by-a-stranger-1}, mary: {ship: Nordlys}}
+        sessions: [{user: tyler, ago: 846, ip: 198.51.100.66}]
+      - post
+    links: [["Harbour ID", "https://id.harbourline.lab/reset"], ["Mailbox of Mary", "https://mail.harbourline.lab/"]]
+    start: https://id.harbourline.lab/reset
+  risk:
+    dossier:
+      title: Calls at the service desk
+      judge: What do you do?
+      items:
+        - id: owen
+          name: "10:02, a man in a hurry"
+          sub: He says that he is Owen Price
+          tabs: [{t: The call, body: "I am in front of the ship, my phone is broken, and the captain is waiting! My staff number is 4417, my boss is Martin. Please send me a new password to this private address, quickly."}]
+          ask:
+            - {id: k, label: Your answer, options: &k ["Help him at once", "Call back the number from our own staff list", "Refuse, and tell the security team", "Send a link to the address in the account"], want: ["Call back the number from our own staff list"], yes: "Hurry is a reason to be slow. If it is really Owen, he will answer his telephone. If he cannot, his boss confirms him in person.", no: "Name, number and boss stand in the internet. How do you find out who it is, without being unfriendly?"}
+        - id: grace
+          name: "11:30, a friendly woman"
+          sub: She says that she is Grace Holt
+          tabs: [{t: The call, body: "I have simply forgotten it after my holiday, how silly. No, it is not urgent. I can read my mails, they are open on my phone."}]
+          ask:
+            - {id: k, label: Your answer, options: *k, want: ["Send a link to the address in the account"], yes: "The normal way. Only the owner of the mailbox gets the link, whoever has called.", no: "She has her mailbox. Which way needs no trust at all?"}
+        - id: help
+          name: "13:15, a colleague from IT"
+          sub: He says that he is from the head office
+          tabs: [{t: The call, body: "We move the server tonight. I need the six digits from the phones of Paige and Martin, one after the other. They know about it. I stay on the line."}]
+          ask:
+            - {id: k, label: Your answer, options: *k, want: ["Refuse, and tell the security team"], yes: "Nobody ever needs the codes of other people. Not IT, not the boss, not the bank. If he tries it with you, he tries it with others, too.", no: "Is there any honest reason to ask for the code of somebody else?"}
+        - id: paige
+          name: "15:40, an administrator"
+          sub: She says that she is Paige Riley
+          tabs: [{t: The call, body: "My security key is at home, and my number is a new one, because I have changed the phone company. Please switch my second proof off for today. You know my voice!"}]
+          ask:
+            - {id: k, label: Your answer, options: *k, want: ["Refuse, and tell the security team"], yes: "An administrator, a new number, and the second proof off: this is exactly how real attacks began. The real Paige can come to your desk, and will be glad that you were strict.", no: "The more an account can do, the stricter the way back must be. And voices can be copied by computers today."}
+checks:
+  - {id: how, title: "How did the stranger get a new password for Tyler on 17 November? Look at `by=` in the line `password-reset`", type: answer_submitted, prompt: One word, accept: [question, a question], verify: "grep 'password-reset user=tyler' /var/log/harbour-id/auth.log | grep -o 'by=[a-z]*' | cut -d= -f2"}
+  - {id: ship, title: "He needed four tries for the name of the first ship. Then he had it. Where does he know it from? Find the name", type: answer_submitted, prompt: Name of the ship, accept: [aurora, the aurora], verify: "grep 'first ship' newsletter.txt | grep -o 'Aurora'"}
+  - {id: off, title: "Throw him out and cancel the password of Tyler. Then switch off the way with the question for everybody", detail: "`RESET_BY_QUESTION` in `/srv/harbour-id/settings.py`", type: simulated_state, condition: "nosession(tyler) && user(tyler, must == true) && idset(RESET_BY_QUESTION == False)"}
+  - {id: link, title: "Now there is a link by email. Try it as Mary: `Forgotten your password?`, then her mailbox, then a new password", type: simulated_state, after: off, condition: "logLike(/event=password-reset user=mary by=link/)"}
+  - {id: token, title: "Look at the link again. The `token` is a number with ten digits. What does it count?", type: answer_submitted, prompt: What is it?, accept: ["seconds", "/second|time|epoch|unix|1970|clock/"]}
+  - {id: forge, title: "Then nobody needs the mailbox. Ask for a link for Mary with `curl`, calculate the token yourself, and open `/reset/new` with it", detail: "`date +%s` gives the seconds of now", type: simulated_state, condition: "handLike(/^GET \\/reset\\/new\\?token=\\d{10} [\\s\\S]*=>\\nHTTP\\/\\S+ 200[\\s\\S]*A new password for mary/)"}
+  - {id: strong, title: "Make good links: a random token, valid for 15 minutes, and only for one use", type: simulated_state, condition: "idset(RESET_TOKEN == random) && idset(RESET_SECONDS <= 900) && idset(RESET_SECONDS >= 60) && idset(RESET_ONLY_ONCE == True)"}
+  - {id: once, title: "Test it: use a new link for Mary to set a password. Then open the same link a second time", type: simulated_state, after: strong, condition: "sinceRawLike(strong, /^POST \\/reset\\/new [\\s\\S]*=>\\nHTTP\\/\\S+ 303/) && sinceRawLike(strong, /^(GET|POST) \\/reset\\/new[\\s\\S]*=>\\nHTTP\\/\\S+ 410/)"}
+  - {id: host, title: "There is one more trick. Ask for a link for `mary`, and send the header `X-Forwarded-Host: win-a-boat.example` with it. Then read the mail that she gets", type: simulated_state, condition: "logLike(/event=reset-asked user=mary host=win-a-boat\\.example/) && sentLike(/GET https:\\/\\/mail\\.harbourline\\.lab\\/(read|api)/)"}
+  - {id: fixed, title: "The name in the link must come from the settings, not from the request: `id.harbourline.lab`. Repair it, and send the same trick again", type: simulated_state, after: host, condition: "idset(RESET_LINK_HOST == id.harbourline.lab) && sinceRawLike(host, /win-a-boat/) && sinceLogLike(host, /event=reset-asked user=mary host=id\\.harbourline\\.lab/)"}
+  - {id: hush, title: "This page also tells strangers who has an account. Close it, and test it with the name `nobody`", type: simulated_state, condition: "idset(RESET_SAME_ANSWER == True) && rawLike(/^POST \\/reset [\\s\\S]*user=nobody[\\s\\S]*=>\\nHTTP\\/\\S+ 200[\\s\\S]*If this account exists/)"}
+  - {id: after, title: "And what happens after the change? All old sessions must end, and the owner must get a message. Set both, and change the password of Mary once more, to see it", type: simulated_state, condition: "idset(RESET_ENDS_SESSIONS == True) && idset(RESET_TELLS_OWNER == True) && logLike(/event=sessions-ended user=mary/)"}
+  - {id: desk, title: "The last side door is a telephone. Open **Calls at the service desk**, and decide about all four", type: simulated_state, condition: case.solved == 4}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is wrong with the question `What was the name of your first pet?`", options: ["Many people have never had a pet", "Friends, posts and leaks know the answer", "The answer is too long to store", "It is only wrong if the pet had two names"], correct: 1, explanation: "It is a second password that you have told half the world, and that you cannot change. NIST does not allow such questions any more."}
+  - {id: q2, prompt: "Why must a reset link end after a short time?", options: ["Because mail servers delete old mails", "So that people do not forget it", "Old mails lie around in many places", "Because the token gets longer every day"], correct: 2, explanation: "Mailboxes are copied, forwarded and broken into. A link from last year must not open anything."}
+  - {id: q3, prompt: "Which token is a good one?", options: ["The time of the request, down to the second", "The email address, written backwards", "The number of the account and the date", "32 random bytes from the system"], correct: 3, explanation: "Everything that can be calculated will be calculated. Chance cannot."}
+  - {id: q4, prompt: "Somebody has stolen the session of Mary. She sets a new password. When does it help?", options: ["Always, at once", "If the change also ends her old sessions", "Only if the new password is longer", "Never, sessions cannot be ended"], correct: 1, explanation: "The session does not ask for the password again. The server must throw all sessions away when the password changes."}
+  - {id: q5, prompt: "Which account needs the strictest way back?", options: ["That of the administrator", "That of the newest colleague", "That of the person who calls most often", "All need the same, everything else is unfair"], correct: 0, explanation: "The way back is as strong as the whole account. A second proof is worth little, if a friendly call can switch it off."}

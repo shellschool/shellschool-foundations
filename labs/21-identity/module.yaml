@@ -1,0 +1,7 @@
+id: 21-identity
+number: 21
+title: Authentication and access control
+tagline: Prove who you are, and reach only what is yours.
+skills: [Password managers, Password guessing and rate limits, One-time codes, Push and SMS attacks, Passkeys and WebAuthn, Account recovery, SAML, OAuth 2 and PKCE, OpenID Connect, SELinux, RBAC and ABAC, Policy as code, Cloud IAM, Joiners and leavers, Broken access control]
+summary: Every system asks two questions. Who are you, and what may you do? You run the sign-in service of a company, attack its weak settings with permission, and repair them. You calculate one-time codes, use passkeys, follow single sign-on message by message, and write access rules that hold.
+qc: [19, 18, 18, 14, 9, 9, 5]

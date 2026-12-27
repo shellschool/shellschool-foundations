@@ -1,0 +1,52 @@
+schema_version: 1
+id: 03-guessing
+title: Three ways to guess
+summary: One day, three attacks on the same sign-in page. The first is loud and fails. The two quiet ones got in. Tell them apart in the log, throw the intruders out, and set limits that stop attackers without locking out your own people.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [brute force, credential stuffing, password spraying, rate limiting, account lockout, user enumeration, logs]
+objectives: ["Recognise brute force, credential stuffing and password spraying in a log", Close the leak that tells who has an account, Set a limit for each address and test it, Explain how a lockout can be turned against your own people]
+standards: {nist: [SP 800-63B-4], cwe: [CWE-307, CWE-204, CWE-645], owasp: ["A07:2025"], mitre_attack: [T1110.001, T1110.003, T1110.004, T1078]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: id01, ip: 10.20.4.70}
+  kits: [web, cookies, identity]
+  apps: [terminal, tide, editor, files, guide]
+  open: [tide, terminal]
+  banner: false
+  notify: {title: "From Paige: 354 wrong passwords", body: "Harbour ID had a busy night. I see hundreds of wrong passwords for my own account, but I am still in. Is everything fine then? Please look at the log, /var/log/harbour-id/auth.log. You may test with the account mary, Lantern-Quay-7, and with nobody else's. The sudo password is shellschool.", icon: terminal}
+  web:
+    sites:
+      - use: idp
+        oldLog: guessing
+        settings: {LOGIN_SAME_ANSWER: false, LIMIT_PER_ADDRESS: null, LOCK_AFTER: null, TRUST_KNOWN_DEVICES: false, MFA: optional, MFA_METHODS: [totp]}
+        show: [LOGIN_SAME_ANSWER, LIMIT_PER_ADDRESS, LOCK_AFTER, LOCK_SECONDS, TRUST_KNOWN_DEVICES]
+        sessions:
+          - {user: tyler, ago: 1784, ip: 203.0.113.88, agent: python-requests/2.32.3}
+          - {user: owen, ago: 625, ip: 192.0.2.22}
+          - {user: mary, ago: 70, ip: 10.20.4.51}
+          - {user: paige, ago: 62, ip: 10.20.4.52}
+    start: https://id.harbourline.lab/login
+checks:
+  - {id: count, title: "Count first: for every address, how often did a sign-in fail? Which address is the loudest?", type: answer_submitted, prompt: IP address, accept: [198.51.100.23], verify: "grep login-failed /var/log/harbour-id/auth.log | grep -o 'ip=.*' | sort | uniq -c | sort -rn | head -1 | cut -d= -f2"}
+  - {id: loud, title: "Look at the lines of this address. How many different accounts did it try?", type: answer_submitted, prompt: Number, accept: ["1", one], verify: "grep 198.51.100.23 /var/log/harbour-id/auth.log | grep -o 'user=[^ ]*' | sort -u | wc -l"}
+  - {id: list, title: "Now the second one, `203.0.113.88`. How many different names did it try?", type: answer_submitted, prompt: Number, accept: ["118"], verify: "grep 203.0.113.88 /var/log/harbour-id/auth.log | grep -o 'user=[^ ]*' | sort -u | wc -l"}
+  - {id: hit, title: "Each name only once, and most of them do not even exist here. But one of the pairs worked. Whose?", type: answer_submitted, prompt: Name, accept: [tyler], verify: "grep 203.0.113.88 /var/log/harbour-id/auth.log | grep 'event=login ' | grep -o 'user=[^ ]*' | cut -d= -f2"}
+  - {id: slow, title: "The third attack began at 22:00 and hid well: every few minutes another account, each time from another address. On which account did it work?", type: answer_submitted, prompt: Name, accept: [owen], verify: "grep '2026-11-17 22' /var/log/harbour-id/auth.log | grep 'event=login ' | grep -o 'user=[^ ]*' | cut -d= -f2"}
+  - {id: out, title: "Both strangers are still inside. End the sessions of `tyler` and `owen`, and cancel both passwords", detail: "`sudo hidctl --help`", type: simulated_state, condition: "nosession(tyler) && nosession(owen) && user(tyler, must == true) && user(owen, must == true)"}
+  - {id: tells, title: "How did the attackers know who has an account? Ask yourself: send a wrong password for `mary`, and one for `nobody`. Compare the answers", type: simulated_state, condition: "rawLike(/login [\\s\\S]*user=mary[\\s\\S]*=>\\n[\\s\\S]*The password is wrong/i) && rawLike(/login [\\s\\S]*user=nobody[\\s\\S]*=>\\n[\\s\\S]*There is no account/i)"}
+  - {id: same, title: "Close this leak in the settings, and test it: both answers must be the same", detail: "`/srv/harbour-id/settings.py`, then restart `harbour-id`", type: simulated_state, condition: "idset(LOGIN_SAME_ANSWER == True) && sinceRawLike(tells, /login [\\s\\S]*user=nobody[\\s\\S]*=>\\n[\\s\\S]*name or the password is wrong/i)"}
+  - {id: limit, title: "Now the speed. Allow 10 wrong tries for each address in ten minutes, and test it with a loop against the account `mary`, until the server answers 429", type: simulated_state, condition: "idset(LIMIT_PER_ADDRESS >= 5) && idset(LIMIT_PER_ADDRESS <= 10) && sinceLike(same, /login 429/)"}
+  - {id: lock, title: "Paige wants more: lock an account after 3 wrong passwords. Set `LOCK_AFTER = 3`. Then be a stranger who wants to annoy Mary: `labclock +10m`, and three wrong passwords for her", type: simulated_state, condition: "idset(LOCK_AFTER == 3) && sinceLogLike(limit, /event=locked user=mary/)"}
+  - {id: victim, title: "Now Mary comes to work and types her correct password. What is the status code?", type: answer_submitted, prompt: Status code, accept: ["423", "423 locked"], verify: ["sudo sed -i 's/^LOCK_AFTER.*/LOCK_AFTER = 3/' /srv/harbour-id/settings.py; sudo systemctl restart harbour-id", "for i in 1 2 3; do curl -s -o /dev/null -d \"user=mary&password=wrong$i\" https://id.harbourline.lab/api/login; done; curl -s -o /dev/null -w '%{http_code}' -d 'user=mary&password=Lantern-Quay-7' https://id.harbourline.lab/api/login"]}
+  - {id: free, title: "A lock that everybody can close is a weapon. Switch it off again, and let Mary in with her correct password", type: simulated_state, after: victim, condition: "idset(LOCK_AFTER == None) && sinceRawLike(victim, /login [\\s\\S]*user=mary&password=Lantern-Quay-7[\\s\\S]*=>\\nHTTP\\/\\S+ (200|303)/)"}
+  - {id: leaked, title: "Paige asks whether more people are on that list of pairs. How many names of the attack from `203.0.113.88` belong to accounts that exist here?", detail: "Look at the reason: `why=`", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "grep 203.0.113.88 /var/log/harbour-id/auth.log | grep -vc unknown-user"}
+flags: []
+quiz:
+  - {id: q1, prompt: "120 different names, most of them unknown here, each with a password of its own, all within two minutes. What is it?", options: ["Brute force", "Credential stuffing", "Password spraying", "A forgetful colleague"], correct: 1, explanation: "Somebody tries a list of pairs that was stolen somewhere else. Each name has its own password, so one try for each name is enough."}
+  - {id: q2, prompt: "Which attack does a lock after five wrong passwords hardly ever notice?", options: ["Password spraying", "Brute force on one account", "A person who has forgotten the password", "A script with a list for one name"], correct: 0, explanation: "Spraying tries one common password on many accounts, and then waits. No account ever gets five wrong ones in a row."}
+  - {id: q3, prompt: "Why should the page not say `There is no account with this name`?", options: ["It is impolite to new customers", "It makes the page slower for everybody", "The attacker learns which names are worth trying", "The law demands the same text on all pages"], correct: 2, explanation: "This is called user enumeration. The page for new accounts and the one for forgotten passwords can have the same leak."}
+  - {id: q4, prompt: "What is the danger of locking an account after three wrong passwords?", options: ["The password is stored in the log", "Strangers can lock out your people on purpose", "The attacker gets a new password by email", "Nobody can be locked out by accident"], correct: 1, explanation: "Three wrong tries for each name, and the whole company stands before a closed door. A limit for the address hits the attacker instead."}
+  - {id: q5, prompt: "What helps against all three attacks at the same time?", options: ["A second proof at the sign-in", "A longer time until the password expires", "A page with another colour", "A log with more details"], correct: 0, explanation: "Then a guessed or stolen password alone opens nothing. The next lab is about it. A list of leaked passwords and a limit are good neighbours."}

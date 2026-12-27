@@ -1,0 +1,69 @@
+schema_version: 1
+id: 08-saml
+title: One sign-in for everything
+summary: Nobody can sign in to Cargo Desk since yesterday afternoon, because Harbour ID has a new signing key. Follow a sign-in with SAML message by message, bring the new certificate over, and find out what each of the checks is good for by switching it off.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [single sign-on, saml, federation, xml signature, certificate, assertion, audience]
+objectives: ["Explain single sign-on, identity provider and service provider", Read a SAML request and a SAML response, Replace a signing certificate after a key change, "Show why signature, audience, time and one-time use must be checked"]
+standards: {nist: [SP 800-63C-4], oasis: [SAML 2.0], cwe: [CWE-347, CWE-294, CWE-345], owasp: ["A07:2025", "A08:2025"], mitre_attack: [T1606.002]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: cargo01, ip: 10.20.4.74}
+  kits: [web, cookies, identity]
+  apps: [tide, saml, terminal, editor, files, guide]
+  open: [terminal, tide]
+  banner: false
+  notify: {title: "From Martin: nobody gets in", body: "Cargo Desk is closed for all of us since yesterday afternoon! Paige says that Harbour ID got a new signing key yesterday at half past four, whatever that means. I have found a setting that switches the check off, and I would do it, but I want to ask you first. You are on cargo01, the server of Cargo Desk. For tests: mary, Lantern-Quay-7. The sudo password is shellschool.", icon: tide}
+  files:
+    - path: /home/learner/get-answer.sh
+      mode: "755"
+      content: |
+        #!/bin/bash
+        # Signs in at Harbour ID as Mary, and stores the answer for Cargo Desk in answer.xml.
+        # It is not sent to Cargo Desk. With "canteen" behind the name, the answer is for the canteen.
+        curl -s -c idp.txt -o /dev/null -d 'user=mary&password=Lantern-Quay-7' https://id.harbourline.lab/api/login
+        if [ "$1" = canteen ]; then
+          url='https://id.harbourline.lab/saml/start?to=https://canteen.harbourline.lab/saml'
+        else
+          url=$(curl -s -o /dev/null -w '%{redirect_url}' https://cargo.harbourline.lab/)
+        fi
+        curl -s -b idp.txt "$url" | grep -o 'name="SAMLResponse" value="[^"]*"' | cut -d'"' -f4 | base64 -d > answer.xml
+        echo "Saved: answer.xml, $(wc -c < answer.xml) bytes"
+    - path: /home/learner/send.sh
+      mode: "755"
+      content: |
+        #!/bin/bash
+        # Sends a file with an answer to Cargo Desk, and asks who we are there.
+        curl -s -c cargo.txt --data-urlencode "SAMLResponse=$(base64 -w0 "$1")" https://cargo.harbourline.lab/saml/acs | grep -o 'SAML error[^<]*'
+        curl -s -b cargo.txt https://cargo.harbourline.lab/me
+  web:
+    sites:
+      - {use: idp, settings: {MFA: optional, MFA_METHODS: [totp]}}
+      - use: cargo
+        old: true
+        settings: {SAML_CHECK_AUDIENCE: false, SAML_ONLY_ASKED: false, SAML_ONLY_ONCE: false}
+    links: [["Cargo Desk", "https://cargo.harbourline.lab/"], ["Harbour ID", "https://id.harbourline.lab/"]]
+    start: tide:start
+checks:
+  - {id: closed, title: "Open Cargo Desk, `https://cargo.harbourline.lab/`. It sends you to Harbour ID. Sign in there as mary, and read the error at the end", type: simulated_state, condition: "rawLike(/^POST \\/saml\\/acs [\\s\\S]*=>\\nHTTP\\/\\S+ 403[\\s\\S]*not made with the key of our certificate/)"}
+  - {id: request, title: "Open **SAML Tracer**. The first message is the `AuthnRequest`, the question of Cargo Desk. Which name stands in `Issuer`?", type: answer_submitted, prompt: Issuer, accept: ["https://cargo.harbourline.lab/saml"]}
+  - {id: person, title: "The second message is the `Response`, the answer. With which `NameID` does Harbour ID name the person?", type: answer_submitted, prompt: NameID, accept: [mary@harbourline.lab], verify: ["./get-answer.sh", "xmllint --xpath 'string(//*[local-name()=\"NameID\"])' answer.xml"]}
+  - {id: old, title: "The answer is signed. Cargo Desk checks the signature with the certificate in `/srv/cargo/idp.pem`. At what time did this certificate end?", type: answer_submitted, prompt: End, accept: ["/^(notafter=)?nov 17 16:30(:00)? 2026( gmt)?$/", "16:30", "16:30:00", "17 nov 16:30"], verify: "openssl x509 -in /srv/cargo/idp.pem -noout -enddate"}
+  - {id: repair, title: "The new certificate stands in the metadata: `https://id.harbourline.lab/saml/metadata`. Put it into `/srv/cargo/idp.pem`, restart `cargo`, and sign in", type: simulated_state, condition: "store(cargo, in >= 1) && setting(cargo, SAML_CHECK_SIGNATURE == True)"}
+  - {id: forge, title: "Now test the lock. `./get-answer.sh` fetches a fresh answer. Change the role `staff` into `admin` in `answer.xml`, and send it with `./send.sh answer.xml`", type: simulated_state, condition: "handLike(/^POST \\/saml\\/acs [\\s\\S]*=>\\nHTTP\\/\\S+ 403[\\s\\S]*changed after the signature/)"}
+  - {id: trust, title: "What would the idea of Martin have done? Set `SAML_CHECK_SIGNATURE = False`, restart, and send the changed answer again", type: simulated_state, condition: "handLike(/^GET \\/me [\\s\\S]*=>\\n[\\s\\S]*\"role\": \"admin\"/)"}
+  - {id: back, title: "Switch the check on again. The changed answer must be refused", type: simulated_state, after: trust, condition: "setting(cargo, SAML_CHECK_SIGNATURE == True) && sinceRawLike(trust, /^POST \\/saml\\/acs [\\s\\S]*=>\\nHTTP\\/\\S+ 403/)"}
+  - {id: other, title: "A real signature is not enough. `./get-answer.sh canteen` fetches an answer that Harbour ID made for the canteen. Send it to Cargo Desk, and see what happens", type: simulated_state, condition: "has(/var/log/cargo/app.log, /event=saml-login .*audience=https:\\/\\/canteen/)"}
+  - {id: strict, title: "Switch on the three missing checks: is it for us, did we ask for it, was it used before?", detail: "`SAML_CHECK_AUDIENCE`, `SAML_ONLY_ASKED`, `SAML_ONLY_ONCE`", type: simulated_state, condition: "setting(cargo, SAML_CHECK_AUDIENCE == True) && setting(cargo, SAML_ONLY_ASKED == True) && setting(cargo, SAML_ONLY_ONCE == True)"}
+  - {id: twice, title: "Fetch a fresh answer for Cargo Desk and send it twice. The second time it must fail", type: simulated_state, after: strict, condition: "sinceRawLike(strict, /^POST \\/saml\\/acs [\\s\\S]*=>\\nHTTP\\/\\S+ 303/) && sinceRawLike(strict, /^POST \\/saml\\/acs [\\s\\S]*=>\\nHTTP\\/\\S+ 403[\\s\\S]*used already/)"}
+  - {id: late, title: "Fetch one more, but wait before you send it: `labclock +10m`", type: simulated_state, after: strict, condition: "handLike(/^POST \\/saml\\/acs [\\s\\S]*=>\\nHTTP\\/\\S+ 403[\\s\\S]*too old/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Mary signs in to Cargo Desk with SAML. Who sees her password?", options: ["Only Harbour ID", "Only Cargo Desk", "Both of them", "Everybody who reads the assertion"], correct: 0, explanation: "This is the main advantage. Applications get a signed statement about the person, and never a password that they could lose."}
+  - {id: q2, prompt: "How does Cargo Desk know that the answer really comes from Harbour ID?", options: ["It comes through the browser of Mary", "By the signature and the certificate", "The answer is encrypted with her password", "It asks Harbour ID by telephone"], correct: 1, explanation: "The answer travels through the browser, so the user could change it. Only the signature shows that nobody did."}
+  - {id: q3, prompt: "Harbour ID gets a new signing key. What must happen before?", options: ["All users need new passwords", "The browsers must be updated", "Nothing, SAML does this by itself after one day", "All applications need the new certificate"], correct: 3, explanation: "Good services show both certificates in their metadata for some weeks. Then every application can take the new one before the old one ends."}
+  - {id: q4, prompt: "Why must an application check the `Audience`?", options: ["To know the language of the user", "An answer for another application is signed, too", "To count how many people are signed in", "Because the signature does not cover the time"], correct: 1, explanation: "Without this check, everybody who runs one application could use the answers that he gets there to sign in to all the others."}
+  - {id: q5, prompt: "What is the dark side of single sign-on?", options: ["People have to remember more passwords", "Applications can no longer have their own rights", "One stolen sign-in opens many doors", "It works only inside the office"], correct: 2, explanation: "So the one door must be the best one: with a passkey, limits, a good log, and a way to end all sessions."}

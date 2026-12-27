@@ -1,0 +1,80 @@
+schema_version: 1
+id: 15-broken-access
+title: Number 4101 is not yours
+summary: Everybody signs in correctly, and still a stranger reads the pay of the whole company. The checks after the sign-in are missing. Find five holes in a small Python program, use each of them once, see their trace in the log, and close them where they belong, on the server.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [broken access control, IDOR, mass assignment, hidden button, python, flask, api, log analysis]
+objectives: [Find an object that is served without a check of its owner, Recognise a rule that exists only in the page or in the request, "Write access checks on the server, and test that they refuse and allow", Read an attack on access control in a log]
+standards: {nist: [SP 800-53 AC-3], cwe: [CWE-639, CWE-862, CWE-863, CWE-915, CWE-602], owasp: ["A01:2025", "API1:2023", "API3:2023", "API5:2023", "API9:2023"], mitre_attack: [T1190, T1213]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: locker01, ip: 10.20.4.78}
+  kits: [web, cookies, identity, risk]
+  apps: [tide, terminal, editor, dossier, files, guide]
+  open: [terminal, tide]
+  banner: false
+  notify: {title: "From Lily, pay office: who reads our payslips?", body: "Owen says that somebody signed in with his name last night. He had typed his password into a false page. Bad, but why did the log of Locker show so many payslips after that? Owen has only two! You may test with the account of Mary: mary, Lantern-Quay-7. The program is /srv/locker/app.py. The sudo password is shellschool.", icon: tide}
+  web:
+    sites: [{use: locker, oldLog: true}]
+    links: [["Locker, my papers", "https://locker.harbourline.lab/"]]
+    start: https://locker.harbourline.lab/
+  risk:
+    dossier:
+      title: Code of five other programs
+      judge: What is wrong?
+      items:
+        - id: ship
+          name: "Change a ship"
+          sub: "PUT /ships/12"
+          tabs: [{t: Code, body: "ship = ships[number]. ship.update(request.json). save(). A ship has the fields name, berth, owner and paid."}]
+          ask:
+            - {id: k, label: The hole, options: &k ["The owner of the object is not checked", "The function is open for every role", "The rule believes the request", "The visitor may set every field", "An old version was forgotten"], want: ["The visitor may set every field"], yes: "With paid = true, the harbour fee is gone. List the fields that may change.", no: "Read what update does. Which fields could I send?"}
+        - id: invoice
+          name: "Load an invoice"
+          sub: "GET /invoices/2026-0117.pdf"
+          tabs: [{t: Code, body: "if not signed_in: abort(401). return send_file(folder + number). The customers of all companies use this address."}]
+          ask:
+            - {id: k, label: The hole, options: *k, want: ["The owner of the object is not checked"], yes: "Signed in is not enough. The next number is the invoice of another customer.", no: "What happens with invoice 2026-0118?"}
+        - id: delete
+          name: "Delete a user"
+          sub: "POST /admin/users/7/delete"
+          tabs: [{t: Code, body: "if not signed_in: abort(401). delete(user). In the menu, the link to /admin is shown only to administrators."}]
+          ask:
+            - {id: k, label: The hole, options: *k, want: ["The function is open for every role"], yes: "The menu is hidden, the address is not. The function itself must ask for the role.", no: "Who can send this request? Does the code ask for a role?"}
+        - id: price
+          name: "The staff discount"
+          sub: "POST /order"
+          tabs: [{t: Code, body: "if request.form.get('is_staff') == 'yes': price = price * 0.5. The form sends is_staff in a hidden field."}]
+          ask:
+            - {id: k, label: The hole, options: *k, want: ["The rule believes the request"], yes: "Hidden fields can be changed by everybody. The server knows from the session who is staff.", no: "Who fills in the field is_staff?"}
+        - id: beta
+          name: "Two addresses for one thing"
+          sub: "GET /v3/customers and GET /v1/customers"
+          tabs: [{t: Code, body: "Version 3 checks the owner, and was tested. Version 1 is still running for a phone app of 2021. Nobody has looked at it for years."}]
+          ask:
+            - {id: k, label: The hole, options: *k, want: ["An old version was forgotten"], yes: "The attacker takes the oldest door. Switch it off, or give it the same checks.", no: "Version 3 is fine. Who looks after the other one?"}
+checks:
+  - {id: mine, title: "Sign in to Locker as Mary: `mary`, `Lantern-Quay-7`. Open her payslip for September. How many pounds does she get?", type: answer_submitted, prompt: A number, accept: ["2780", "/2[,.]?780/"], verify: ["curl -s -c /tmp/j -d 'user=mary&password=Lantern-Quay-7' https://locker.harbourline.lab/login", "curl -s -b /tmp/j https://locker.harbourline.lab/api/payslips/4102 | jq .amount"]}
+  - {id: other, title: "Mary has the number 4102. In the address bar, open `https://locker.harbourline.lab/api/payslips/4101`. Whose payslip is it?", type: answer_submitted, prompt: Login name, accept: [paige, paige riley], verify: ["curl -s -c /tmp/j -d 'user=mary&password=Lantern-Quay-7' https://locker.harbourline.lab/login", "curl -s -b /tmp/j https://locker.harbourline.lab/api/payslips/4101 | jq -r .owner"]}
+  - {id: count, title: "The stranger did the same last night from `198.51.100.23`, with one number after the other. How many payslips did he get? Count the lines with a number and the status 200", detail: "`/var/log/locker/access.log`", type: answer_submitted, prompt: A number, accept: ["14"], verify: "grep 'ip=198.51.100.23 GET /api/payslips/.* 200' /var/log/locker/access.log | wc -l"}
+  - {id: owner, title: "Close it in `/srv/locker/app.py`, in `one_payslip`: only the owner may read a payslip, and the role `pay`. Everybody else gets 404. Then restart `locker`", type: simulated_state, condition: "locker(own, others, pay, anon)"}
+  - {id: loop, title: "Now be the attacker once more. As Mary, ask for all numbers from 4101 to 4114 with `curl`. Only her own two may answer with 200", type: simulated_state, after: owner, condition: "sinceRawLike(owner, /^GET \\/api\\/payslips\\/4101 [\\s\\S]*=>\\nHTTP\\/\\S+ 40[34]/) && sinceRawLike(owner, /^GET \\/api\\/payslips\\/4102 [\\s\\S]*=>\\nHTTP\\/\\S+ 200/) && sinceRawLike(owner, /^GET \\/api\\/payslips\\/4114 [\\s\\S]*=>\\nHTTP\\/\\S+ 40[34]/)"}
+  - {id: hidden, title: "The page has a button that Mary cannot see. Find its address in the script `/locker.js`, and open this address as Mary", type: simulated_state, condition: "rawLike(/^GET \\/api\\/staff [\\s\\S]*=>\\nHTTP\\/\\S+ 200/)"}
+  - {id: staff, title: "Hiding is not forbidding. Let the program refuse this list for everybody who has not the role `pay`", type: simulated_state, condition: "locker(nostaff, staff, own)"}
+  - {id: boss, title: "Mary has asked for a holiday, number 31. Only her boss may approve it. Read the function `approve`, and approve it yourself, as Mary", type: simulated_state, condition: "rawLike(/^POST \\/api\\/holidays\\/31\\/approve [\\s\\S]*=>\\nHTTP\\/\\S+ 200/)"}
+  - {id: approve, title: "The rule was there, but it asked the wrong person. Repair it: the role must come from the server. Martin must still be able to approve", type: simulated_state, condition: "locker(noapprove, approve, own)"}
+  - {id: mass, title: "Mary may change her phone number with `PATCH /api/me`. What else does this function take? Give Mary the role `boss`", type: simulated_state, condition: "rawLike(/^PATCH \\/api\\/me [\\s\\S]*=>\\nHTTP\\/\\S+ 200[\\s\\S]*\"role\": \"boss\"/)"}
+  - {id: fields, title: "Let people change only `phone` and `address`. And take the stolen role away again: `data.json` still has it", type: simulated_state, after: mass, condition: "locker(norole, change, own) && lockeruser(mary, role == staff) && lockeruser(martin, role == boss)"}
+  - {id: old, title: "Look at the last two lines of the stranger in the log. They use another address. Which path is it, without the part after the question mark?", type: answer_submitted, prompt: "A path, it begins with /api", accept: ["/api/old/payslips", "api/old/payslips", "https://locker.harbourline.lab/api/old/payslips"], verify: "grep 198.51.100.23 /var/log/locker/access.log | tail -1 | grep -o '/api[^? ]*'"}
+  - {id: remove, title: "Nobody uses the phone app of 2023 any more. Remove this function. All your other repairs must still work", type: simulated_state, condition: "locker(noold, own, others, pay, nostaff, staff, noapprove, approve, norole, change, anon)"}
+  - {id: five, title: "You know the five holes now. Find them in the code of others: open **Code of five other programs**", type: simulated_state, condition: case.solved == 5}
+flags: []
+quiz:
+  - {id: q1, prompt: "Where must an access check stand?", options: ["In the page, so that the button is not shown", "On the server, in every function that answers", "In the address, as a long number", "In the sign-in, because it knows the password"], correct: 1, explanation: "Everything in the browser belongs to the visitor. He can read it, change it and leave it out."}
+  - {id: q2, prompt: "Payslips now have long random numbers, such as `9f2c...`. Is the check of the owner still needed?", options: ["No, nobody can guess such a number", "Only for payslips of the boss", "Yes, numbers leak in links, logs and mails", "Only if the numbers are shorter than 32 letters"], correct: 2, explanation: "A random number is a good second layer. It is not a rule about who may read."}
+  - {id: q3, prompt: "Which test finds a missing owner check?", options: ["Sign in as one person, ask for the thing of another", "Try the sign-in with a wrong password", "Scan the server for all of its open ports", "Open the page without being signed in at all"], correct: 0, explanation: "With two normal accounts you find most of these holes. Scanners do not know who should own what, so they miss them."}
+  - {id: q4, prompt: "What do you see in the log when somebody walks through the numbers?", options: ["Many wrong passwords from one address", "One very long line with strange letters", "A gap, because the server had no time to write", "One account, many numbers, second after second"], correct: 3, explanation: "Everything looks normal in one line. Only the pattern of many lines tells the story."}
+  - {id: q5, prompt: "Why does the repaired program answer 404, and not 403, for the payslip of somebody else?", options: ["404 is faster", "It does not tell that this number exists", "Browsers do not understand 403", "The law asks for 404 with personal data"], correct: 1, explanation: "403 is also correct. 404 keeps one more small secret: whether there is something at this number."}
