@@ -2,12 +2,12 @@
 import { typeIn, report } from '../auto.mjs'; import { joinDomain } from '../../src/kits/ad/cmdlets.js';
 const both = (web, sim) => Object.assign(web, { sim });
 const A = (id) => `.app-${id}`; const nap = (u, ms = 130) => u.sleep(ms);
-export const tree = async (u, app, ...L) => { await u.app(app); for (const t of L) { const n = u.p.locator(`${A(app)} .ad-tree .w-n`, { has: u.p.locator(`xpath=./span[last()][normalize-space(.)="${t}" or starts-with(normalize-space(.),"${t}  (")]`) }).last(); await n.scrollIntoViewIfNeeded(); await n.click(); if ((await n.getAttribute('aria-expanded')) === 'false') await n.locator('button.w-tw').click(); await nap(u); } };
+export const tree = async (u, app, ...L) => { await u.app(app); for (const t of L) { const n = u.p.locator(`${A(app)} .ad-tree .w-n`, { has: u.p.locator(`xpath=./span[last()][normalize-space(.)="${t}" or starts-with(normalize-space(.),"${t}  (")]`) }).last(); await n.click(); if ((await n.getAttribute('aria-expanded')) === 'false') await n.locator('button.w-tw').click(); await nap(u); } };
 export const rowOf = (u, app, t) => u.p.locator(`${A(app)} .w-t .w-r`, { hasText: t }).first();
 export const menu = async (u, ...L) => { for (const t of L) { await u.p.locator('.ctx button', { has: u.p.locator(`xpath=.//span[normalize-space(text())="${t}"]`) }).first().click(); await nap(u); } };
-export const rc = async (u, app, t, ...L) => { const r = rowOf(u, app, t); await r.scrollIntoViewIfNeeded(); await r.click({ button: 'right' }); await nap(u); await menu(u, ...L); };
-export const rcTree = async (u, app, t, ...L) => { const n = u.p.locator(`${A(app)} .ad-tree .w-n`, { has: u.p.locator(`xpath=./span[last()][normalize-space(.)="${t}" or starts-with(normalize-space(.),"${t}  (")]`) }).last(); await n.scrollIntoViewIfNeeded(); await n.click({ button: 'right' }); await nap(u); await menu(u, ...L); };
-export const dbl = async (u, app, t) => { const r = rowOf(u, app, t); await r.scrollIntoViewIfNeeded(); await r.dblclick(); await nap(u); };
+export const rc = async (u, app, t, ...L) => { const r = rowOf(u, app, t); await r.click({ button: 'right' }); await nap(u); await menu(u, ...L); };
+export const rcTree = async (u, app, t, ...L) => { const n = u.p.locator(`${A(app)} .ad-tree .w-n`, { has: u.p.locator(`xpath=./span[last()][normalize-space(.)="${t}" or starts-with(normalize-space(.),"${t}  (")]`) }).last(); await n.click({ button: 'right' }); await nap(u); await menu(u, ...L); };
+export const dbl = async (u, app, t) => { const r = rowOf(u, app, t); await r.dblclick(); await nap(u); };
 export const fill = async (u, app, F) => { for (const [k, v] of Object.entries(F)) { const i = u.p.locator(`${A(app)} .w-dlg [aria-label="${k}"]`).last(); if (await i.evaluate((x) => x.tagName === 'SELECT')) await i.selectOption({ label: v }); else await i.fill(v); } };
 export const tick = async (u, app, t, on = true) => { await u.p.locator(`${A(app)} .w-dlg .ad-ck`, { hasText: t }).last().locator('input').setChecked(on); };
 export const ok = async (u, app) => { await u.p.locator(`${A(app)} .w-dlg .w-df .pri`).last().click(); await nap(u, 180); };

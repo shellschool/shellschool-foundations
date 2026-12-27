@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 21 modules, 298 labs, 3735 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 22 modules, 316 labs, 3963 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 23 | Module 25 | Module 26 | Module 27 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 91 | 92 | 91 | 92 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 23 | Module 25 | Module 26 | Module 27 | Module 28 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 19 | 19 | 19 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 91 | 92 | 91 | 92 | 90 | |
 
 ## 1. How computers work
 
@@ -419,6 +419,29 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 14. Big files without waiting | Look into a huge file without opening it. Take a fair sample. Split, pack and search in packed files. Use averages and percentiles | SP 800-92 |
 | 15. Clean before you share | Find personal data and secrets in a log. Mask values and keep the log useful. Replace names consistently. Notice when anonymous data are not anonymous | SP 800-122, SP 800-188, CWE-532, CWE-598, CWE-359 |
 | 16. Case file: the empty gift cards | Choose the right tool for each kind of file. Find an attack that hides behind many addresses. Join logs and orders and calculate the damage. Share evidence without the data of customers. Write a short report from numbers that you can prove | T1110, T1090, SP 800-61r3, SP 800-86, CWE-799, CWE-307 |
+
+## 28. Active Directory
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. Why a company needs a directory | Explain what a directory service is. Compare a workgroup with a domain. Find an object and read its attributes. Change an account once for the whole company | SP 800-53 AC-2, T1078 |
+| 2. Domain controllers and replication | Name the parts and services of a domain controller. Find the domain controller that a computer uses. Explain the five operations master roles. Check health and replication | SP 800-53 CP-10, T1018, T1003.003 |
+| 3. Names, trees, forests and trusts | Read and write distinguished names. Tell domain tree and forest apart. Explain direction and transitivity of a trust. Remove or limit a trust | SP 800-53 AC-20, T1482 |
+| 4. Bring a computer into the domain | Prepare a computer for a domain join. Join and check it. Explain the computer account and the secure channel. Repair a broken trust relationship | SP 800-53 IA-3, T1136.002 |
+| 5. User accounts | Create and change user accounts. Reset passwords and unlock accounts. Treat leavers correctly. Create accounts from a list | SP 800-53 AC-2, T1136.002, T1098 |
+| 6. Groups, scopes and AGDLP | Choose scope and type of a group. Build access with the AGDLP pattern. Explain why a new sign-in is needed. Find nested members of powerful groups | SP 800-53 AC-3, SP 800-53 AC-6, T1069.002, T1098.007 |
+| 7. Organisational units and delegation | Plan and build OUs. Tell an OU from a container and from a group. Delegate one task to one group. Find delegated rights that are too wide | SP 800-53 AC-6, T1098, T1222.001 |
+| 8. DNS and sites in a domain | Read SRV records of a domain. Create and delete records. Make dynamic updates safe. Connect subnets with sites | SP 800-81r2, T1018, T1557.001 |
+| 9. Group Policy | Create edit and link a Group Policy object. Set the password rules of a domain. Refresh and check policies on a client. Explain computer and user settings | SP 800-63B, SP 800-53 CM-6, T1484.001 |
+| 10. Which policy wins? | Predict which policy wins. Use link order enforced and block inheritance. Find out why a policy is filtered. Link settings to the right objects | SP 800-53 CM-6, T1484.001 |
+| 11. Signing in with Kerberos and NTLM | Explain a Kerberos sign-in step by step. Read tickets with klist. Tell when Windows uses NTLM. Find both in the Security log | SP 800-63B, T1558, T1550.003, T1110 |
+| 12. File shares and permissions | Read share and NTFS permissions. Work out the effective access over the network. Build a share with groups. Find shares that are too open | SP 800-53 AC-3, SP 800-53 AC-6, T1135, T1039 |
+| 13. Service accounts and gMSA | Find out which account a service uses. Judge the risks of service accounts. Create and install a group managed service account. Move a service to it | SP 800-53 IA-5, SP 800-53 AC-6, T1078.002, T1558.003, CWE-250 |
+| 14. Reports and bulk changes with PowerShell | Write filters for the directory. Export reports. Change many objects safely. Restore a deleted object | SP 800-53 AC-2, SP 800-53 CP-10, T1087.002 |
+| 15. Entra ID and the hybrid company | Compare Active Directory with Entra ID. Follow an account through the sync. Read sign-in logs. Write two basic Conditional Access policies | SP 800-63B, SP 800-207, T1078.004, T1556.009 |
+| 16. How attackers look at a domain | Name the usual weak spots of a domain. Find them with ordinary read access. Recognise the traces in the Security log. Close each of them | SP 800-53 SI-4, SP 800-53 RA-5, T1087.002, T1110.003, T1558.003, T1558.004, T1003.006, T1552.006, CWE-256, CWE-521 |
+| 17. Protect the domain | Explain the tier model. Protect administration accounts. Switch on Windows LAPS and read a password. Audit changes in the directory | SP 800-53 AC-6, SP 800-53 IA-5, SP 800-53 AU-12, SP 800-207, T1078.002, T1003.001, T1550.002 |
+| 18. Case file: the night of the 17th | Rebuild an attack on a domain from the log and the directory. Find every backdoor. Respond in the right order. Write a report | SP 800-61r3, T1110.003, T1558.003, T1136.002, T1098.007, T1484.001, T1003.006 |
 
 ## Commands in the Linux terminal
 
