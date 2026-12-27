@@ -1,0 +1,156 @@
+schema_version: 1
+id: 04-lists-and-dictionaries
+title: "Lists, dictionaries and sets"
+summary: Security data comes in heaps. Keep it in lists, look it up in dictionaries, compare it with sets, and count who failed to log in most often.
+track: core
+difficulty: beginner
+estimated_minutes: 55
+tags: [python, list, dict, set, tuple, comprehension]
+objectives: [Keep many values in a list and sort them, Look things up in a dictionary, Count with a dictionary, Compare two states with sets]
+standards: {nist: [SP 800-181], cis: [CIS Control 1, CIS Control 4]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [python]
+  apps: [terminal, pyedit, files, guide]
+  open: [terminal, pyedit]
+  banner: false
+  files:
+    - path: /home/learner/inventory.py
+      age: 1
+      content: |
+        # Data of the Harbourline network, Wednesday morning. Programs get it with: from inventory import ...
+
+        # ports that a scan found open on web01, and the ports that may be open
+        open_ports = [443, 22, 8080, 80, 3389, 22, 443, 5432]
+        allowed = [22, 80, 443]
+
+        # addresses in today's web log
+        visitors = [
+            "10.20.4.31", "203.0.113.45", "10.20.4.66", "198.51.100.23", "10.20.4.31",
+            "203.0.113.45", "203.0.113.45", "192.0.2.10", "10.20.4.31", "198.51.100.7",
+            "10.20.4.52", "203.0.113.45", "192.0.2.10", "10.20.4.66", "203.0.113.200",
+            "198.51.100.23", "203.0.113.45", "10.20.4.31", "192.0.2.10", "203.0.113.45",
+        ]
+
+        # one address for every failed login of last night
+        failed = [
+            "203.0.113.45", "198.51.100.23", "203.0.113.45", "192.0.2.10", "198.51.100.23",
+            "203.0.113.45", "198.51.100.23", "198.51.100.23", "10.20.4.66", "198.51.100.23",
+            "203.0.113.45", "192.0.2.10", "198.51.100.23", "192.0.2.10",
+        ]
+
+        # who looks after which server
+        owners = {"files01": "ops", "web01": "marcus", "api": "priya", "backup01": "ops"}
+
+        # the computers that answered yesterday and today
+        yesterday = {"files01", "web01", "api", "backup01", "printer", "laptop7"}
+        today = {"files01", "web01", "api", "backup01", "printer", "kiosk-9"}
+
+        # days since the last update
+        servers = [
+            {"name": "files01", "owner": "ops", "days": 16},
+            {"name": "web01", "owner": "marcus", "days": 96},
+            {"name": "api", "owner": "priya", "days": 19},
+            {"name": "backup01", "owner": "ops", "days": 162},
+            {"name": "printer", "owner": "lena", "days": 41},
+        ]
+    - path: /home/learner/services.py
+      age: 4
+      content: |
+        # Says which service usually listens on a port
+        names = {22: "ssh", 80: "http", 443: "https", 3306: "mysql"}
+
+        ports = input("Ports: ").split()
+        for port in ports:
+            print(port, names[int(port)])
+  python:
+    open: inventory.py
+    tests:
+      extra:
+        file: extra.py
+        title: "Lists the open ports that are not allowed"
+        solution: |
+          from inventory import open_ports, allowed
+
+          for port in sorted(open_ports):
+              if port not in allowed:
+                  print(port)
+        cases:
+          - {name: the data of today, has: ["/^3389\\s*\\n5432\\s*\\n8080\\s*$/"], want: "3389, 5432 and 8080, one in each line"}
+          - {name: another server, files: {inventory.py: "open_ports = [8443, 25, 22, 21]\nallowed = [22, 443, 25]\n"}, has: ["/^21\\s*\\n8443\\s*$/"], want: "21 and 8443", say: "The lab tries your program with other data. It must take both lists from inventory.py."}
+      tally:
+        file: tally.py
+        title: "Counts failed logins for every address, most first"
+        solution: |
+          from inventory import failed
+
+          counts = {}
+          for address in failed:
+              counts[address] = counts.get(address, 0) + 1
+
+          for address in sorted(counts, key=counts.get, reverse=True):
+              print(address, counts[address])
+        cases:
+          - {name: last night, has: ["/^198\\.51\\.100\\.23[ :,]+6\\s*\\n203\\.0\\.113\\.45[ :,]+4\\s*\\n192\\.0\\.2\\.10[ :,]+3\\s*\\n10\\.20\\.4\\.66[ :,]+1\\s*$/"], want: "198.51.100.23 6\n203.0.113.45 4\n192.0.2.10 3\n10.20.4.66 1"}
+          - {name: another night, files: {inventory.py: "failed = ['192.0.2.7', '192.0.2.8', '192.0.2.8']\n"}, has: ["/^192\\.0\\.2\\.8[ :,]+2\\s*\\n192\\.0\\.2\\.7[ :,]+1\\s*$/"], want: "192.0.2.8 2\n192.0.2.7 1", say: "Other addresses, and the bigger number comes last in the data."}
+      services:
+        file: services.py
+        title: "Names the service of a port, or says unknown"
+        solution: |
+          # Says which service usually listens on a port
+          names = {22: "ssh", 80: "http", 443: "https", 3306: "mysql"}
+
+          ports = input("Ports: ").split()
+          for port in ports:
+              print(port, names.get(int(port), "unknown"))
+        cases:
+          - {name: known ports, stdin: "22 443\n", has: ["/22 ssh\\s*\\n443 https/"], want: "22 ssh\n443 https"}
+          - {name: one unknown port, stdin: "22 9100 80\n", has: ["/22 ssh\\s*\\n9100 unknown\\s*\\n80 http/"], want: "22 ssh\n9100 unknown\n80 http", say: "One unknown port must not stop the whole list."}
+      drift:
+        file: drift.py
+        title: "Says which computers are new and which are gone"
+        solution: |
+          from inventory import yesterday, today
+
+          for name in sorted(today - yesterday):
+              print("New:", name)
+          for name in sorted(yesterday - today):
+              print("Gone:", name)
+        cases:
+          - {name: today, has: ["/New: *kiosk-9/", "/Gone: *laptop7/"], not: [files01]}
+          - {name: two new ones, files: {inventory.py: "yesterday = {'a1', 'b2'}\ntoday = {'a1', 'b2', 'z9', 'c3'}\n"}, has: ["/New: *c3\\s*\\nNew: *z9/"], not: ["Gone: *a1", "b2"], want: "New: c3\nNew: z9", say: "In the order of the alphabet. A set has no order of its own, so sort it."}
+          - {name: nothing changed, files: {inventory.py: "yesterday = {'a1'}\ntoday = {'a1'}\n"}, not: [a1], code: 0, prints: false}
+      patch:
+        file: patch.py
+        title: "Lists servers without updates for more than 30 days, the oldest first"
+        solution: |
+          from inventory import servers
+
+          late = [s for s in servers if s["days"] > 30]
+          late.sort(key=lambda s: s["days"], reverse=True)
+          for s in late:
+              print(f"{s['name']} ({s['owner']}): {s['days']} days")
+        cases:
+          - {name: today, has: ["/^backup01 \\(ops\\): 162 days\\s*\\nweb01 \\(marcus\\): 96 days\\s*\\nprinter \\(lena\\): 41 days\\s*$/"], want: "backup01 (ops): 162 days\nweb01 (marcus): 96 days\nprinter (lena): 41 days"}
+          - {name: exactly 30 days, files: {inventory.py: "servers = [{'name': 'x1', 'owner': 'mira', 'days': 30}, {'name': 'x2', 'owner': 'lena', 'days': 31}]\n"}, has: ["/^x2 \\(lena\\): 31 days\\s*$/"], want: "x2 (lena): 31 days", say: "More than 30 means that 30 is still fine."}
+checks:
+  - {id: srt, title: "Load `inventory.py` into the prompt with `python3 -i inventory.py`. Show `open_ports` sorted, the biggest first", type: simulated_state, condition: "replOutLike(/^\\[8080, 5432, 3389, 443, 443, 80, 22, 22\\]\\s*$/)"}
+  - {id: uniq, title: "How many different addresses are in `visitors`?", type: answer_submitted, prompt: Addresses, accept: ["8", eight], verify: "python3 -c 'from inventory import *; print(len(set(visitors)))'"}
+  - {id: comp, title: "Make a list of all entries in `visitors` that begin with `10.`, with one line at the prompt", type: simulated_state, condition: "replOutLike(/^\\['10\\.20\\.4\\.31', '10\\.20\\.4\\.66', '10\\.20\\.4\\.31', '10\\.20\\.4\\.31', '10\\.20\\.4\\.52', '10\\.20\\.4\\.66', '10\\.20\\.4\\.31'\\]\\s*$/)"}
+  - {id: alias, title: "Type `a = [22, 80]`, then `b = a`, then `b.append(443)`. How many entries does `a` have now?", type: answer_submitted, prompt: Entries, accept: ["3", three], verify: "python3 -c 'a = [22, 80]; b = a; b.append(443); print(len(a))'"}
+  - {id: extra, title: "Write `extra.py`: it prints every port of `open_ports` that is not in `allowed`, one per line, the smallest first", type: simulated_state, condition: passes(extra)}
+  - {id: owner, title: "Who looks after `web01`? Ask the dictionary `owners`", type: answer_submitted, prompt: Owner, accept: [marcus], verify: "python3 -c 'from inventory import *; print(owners[\"web01\"])'"}
+  - {id: safe, title: "Ask `owners` for `printer`, so that you get `'nobody'` and not an error", type: simulated_state, condition: "replLike(/owners\\.get\\(/) && replOutLike(/^'?nobody'?\\s*$/)"}
+  - {id: services, title: "`services.py` stops at a port that it does not know. Let it print `unknown` instead and go on", detail: "Try it with: 22 9100 80", type: simulated_state, condition: passes(services)}
+  - {id: tally, title: "Write `tally.py`: it counts how often each address is in `failed` and prints `address count`, the highest count first", type: simulated_state, condition: passes(tally)}
+  - {id: news, title: "Which computer is in `today` but not in `yesterday`?", type: answer_submitted, prompt: Computer, accept: ["kiosk-9"], verify: "python3 -c 'from inventory import *; print((today - yesterday).pop())'"}
+  - {id: drift, title: "Write `drift.py`: it prints `New: name` for every new computer and `Gone: name` for every missing one, both sorted", type: simulated_state, condition: passes(drift)}
+  - {id: patch, title: "Write `patch.py`: it lists the servers whose last update is more than 30 days ago, the oldest first", detail: "One line each, like this: backup01 (ops): 162 days", type: simulated_state, condition: passes(patch)}
+flags: []
+quiz:
+  - {id: q1, prompt: "`d = {}` and `s = set()`: why not `s = {}`?", options: ["`{}` is an empty dictionary", "Sets cannot be empty", "Both are the same", "`{}` is a list"], correct: 0, explanation: "Braces with pairs make a dictionary, braces with single values a set. Empty braces are a dictionary, for historical reasons."}
+  - {id: q2, prompt: "What does `owners[\"printer\"]` do when there is no printer in the dictionary?", options: ["It gives None", "It adds printer", "It stops with a KeyError"], correct: 2, explanation: "Square brackets insist. `owners.get(\"printer\")` gives None instead, or the second value that you name."}
+  - {id: q3, prompt: "You want to know which ports were opened since yesterday. What fits best?", options: ["Two loops that compare every pair", "Two sets and a minus sign", "A sorted list"], correct: 1, explanation: "`today - yesterday` gives what is only in today. That is what sets are made for, and it is fast."}
+  - {id: q4, prompt: "What is the difference between `sorted(ports)` and `ports.sort()`?", options: ["The first sorts numbers, the second text", "There is none", "The first is slower", "The first gives a new list, the second changes the list and gives None"], correct: 3, explanation: "That is why `ports = ports.sort()` loses your data: the result of the method is None."}
+  - {id: q5, prompt: "`a = [1]`, `b = a`, `b.append(2)`. What is `a`?", options: ["[1]", "[1, 2]", "[2]"], correct: 1, explanation: "Both names mean the same list. For a second list, write `b = a.copy()`."}
