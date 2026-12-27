@@ -129,4 +129,4 @@ Access points are set up in the Network Lab: click the device, and look at the s
 - [NIST SP 800-153, Guidelines for Securing Wireless Local Area Networks](https://csrc.nist.gov/pubs/sp/800/153/final)
 - [Wi-Fi Alliance: Security](https://www.wi-fi.org/discover-wi-fi/security)
 - [RFC 8110, Opportunistic Wireless Encryption](https://www.rfc-editor.org/rfc/rfc8110)
-- [nmcli(1) manual page](https://man7.org/linux/man-pages/man1/nmcli.1.html)
+- [nmcli reference manual](https://networkmanager.dev/docs/api/latest/nmcli.html)

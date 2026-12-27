@@ -11,7 +11,7 @@
   when: "tried(/^curl .*https:\\/\\/www\\.example/)"
   try: ["curl https://www.example/"]
   link: ["Firesheep", "https://en.wikipedia.org/wiki/Firesheep"]
-- id: everest
+- id: jungle
   title: "RFC 826"
   story: "David Plummer described ARP in 1982 on ten pages. In the introduction he writes that the world is a jungle in general, and the networking game contributes many animals. Forty years later, nearly every device in every office still uses it."
   clue: "Somebody should look up the manual of the old command, arp."
