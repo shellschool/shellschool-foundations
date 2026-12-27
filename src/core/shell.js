@@ -502,7 +502,7 @@ export class Shell {
   async capture(src) {
     let out = ''; const saved = { cwd: this.cwd, vars: { ...this.vars } };
     const T = parse(src), ln = this.lineNo; if (ln > 1) shift(T, ln - 1);
-    await this.exec(T, { in: null, out: (s) => (out += s), err: this.errTop ?? (() => {}), tty: false, sub: true });
+    this.csCode = await this.exec(T, { in: null, out: (s) => (out += s), err: this.errTop ?? (() => {}), tty: false, sub: true });
     this.cwd = saved.cwd; this.vars = saved.vars; if (ln) this.lineNo = ln;
     return out.replace(/\n+$/, '');
   }
@@ -744,9 +744,9 @@ export class Shell {
       while (ws.length && this.aliases[ws[0].raw] !== undefined && !seen.has(ws[0].raw)) { const a = ws[0].raw; seen.add(a); const t = lex(this.aliases[a]); if (t.some((x) => x.t === 'op')) { const tail = ws.slice(1).map((w) => w.raw).join(' '); this.note('alias-used', a); return this.exec(parse(this.aliases[a] + ' ' + tail), { ...io, noalias: true }); } ws = [...t, ...ws.slice(1)]; if (a !== 'ls' && a !== 'grep') this.note('alias-used', a); }
     }
     for (const w of ws) { if (w.arrDecl) { if (!DECL.has(words[0])) throw new SyntaxErr("syntax error near unexpected token `('"); words.push(await this.stashArr(w.arrDecl)); continue; } if (words.length && DECL.has(words[0]) && /^[A-Za-z_]\w*(\[[^\]]*\])?\+?=/.test(w.raw)) { words.push(...await this.expandItems(w.items, { split: false })); continue; } words.push(...await this.expandItems(w.items)); }
-    const assigns = [], now = !words.length, before = []; for (const a of node.assigns) { if (!now) before.push([a.name, this.vars[a.name], this.exported.has(a.name)]); const v = a.arr ? await this.arrVals(a.arr) : (await this.expandItems(a.items, { split: false }))[0]; assigns.push([a, v]); await this.assign(a, v); }
+    const assigns = [], now = !words.length, before = []; if (now) this.csCode = 0; for (const a of node.assigns) { if (!now) before.push([a.name, this.vars[a.name], this.exported.has(a.name)]); const v = a.arr ? await this.arrVals(a.arr) : (await this.expandItems(a.items, { split: false }))[0]; assigns.push([a, v]); await this.assign(a, v); }
     if (this.flags?.x) { const q = (w) => (w === '' || /[\s'"$*?;|&<>()#~]/.test(w) ? `'${w.replace(/'/g, "'\\''")}'` : w); io.err(`\x1b[2m+ ${[...assigns.map(([a, v]) => `${a.name}${a.add ? '+' : ''}=${Array.isArray(v) ? '(' + v.map((x) => (Array.isArray(x) ? `[${x[0]}]=${q(x[1])}` : q(x))).join(' ') + ')' : q(v ?? '')}`), ...words.map((w) => (w.startsWith('\0ARR') ? this.stash.get(w).name + '=(...)' : q(w)))].join(' ')}\x1b[0m\n`); }
-    if (!words.length) { if (assigns.length) this.note('assign', assigns[0][0].name); return this.withRedirs(node, io, async () => 0); }
+    if (!words.length) { if (assigns.length) this.note('assign', assigns[0][0].name); const cs = this.csCode ?? 0; return this.withRedirs(node, io, async () => cs); } // x=$(command) has the exit code of the command
     const saved = before; for (const [a] of assigns) this.exported.add(a.name);
     if (!this.inTrap) this.vars.BASH_COMMAND = words.join(' ');
     try { return await this.withRedirs(node, io, (o) => this.invoke(words, o)); }
