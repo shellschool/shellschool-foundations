@@ -1,0 +1,47 @@
+schema_version: 1
+id: 07-aes
+title: "AES: one key for both sides"
+summary: Lock files with a password, look inside the most used cipher in the world, and see one changed bit spread over a whole block.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [aes, symmetric encryption, openssl, pbkdf2, block cipher]
+objectives: [Encrypt and decrypt files with openssl, Explain blocks keys rounds and padding, Turn a password into a key safely, Keep passwords out of the command line]
+standards: {cwe: [CWE-326, CWE-327, CWE-214, CWE-916], nist: [FIPS 197, SP 800-132]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [crypto]
+  start: /home/learner/aes
+  apps: [terminal, aesview, files, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Mira", body: "The offer for the new pier is confidential. Send it to nobody as plain text, please. The old one is still in your folder, locked with Lantern-Pier-9.", icon: aesview}
+  crypto:
+    make:
+      - {enc: /home/learner/aes/old-offer.enc, text: "Offer 2025 for the south pier\nPrice: 412,000\nValid until 31 March\n", pass: "Lantern-Pier-9", age: 300}
+      - {bin: /home/learner/aes/cargo.bin, rand: 100, age: 4}
+      - {bin: /home/learner/aes/block.bin, hex: "3243f6a8885a308d313198a2e0370734", age: 4}
+  files:
+    - {path: /home/learner/aes/offer.txt, content: "Offer 2027 for the north pier\nPrice: 538,000\nValid until 28 February\nPlease do not talk about it before the meeting.\n", age: 0}
+checks:
+  - {id: enc, title: "Encrypt `offer.txt` with AES-256 in CBC mode and a password of your choice. Call the result `offer.enc`", detail: "Use `-pbkdf2`, so that the password is turned into a key in a good way.", type: simulated_state, condition: "made(/home/learner/aes/offer.enc, cipher, aes-256-cbc) && made(/home/learner/aes/offer.enc, plain, /home/learner/aes/offer.txt) && made(/home/learner/aes/offer.enc, iter, 10000)"}
+  - {id: salted, title: "Look at the first bytes of `offer.enc`. Which word does openssl write at the start?", type: answer_submitted, prompt: Word, accept: [salted__, salted, salted_], verify: "head -c 8 old-offer.enc"}
+  - {id: dec, title: "Open `old-offer.enc`. The password is in Mira's message. What was the price?", type: answer_submitted, prompt: Price, accept: ["412,000", "412000", "412.000", "412 000"], verify: "openssl enc -d -aes-256-cbc -pbkdf2 -in old-offer.enc -pass pass:Lantern-Pier-9 | awk '/Price/{print $2}'"}
+  - {id: wrong, title: "Try to open it with a wrong password, and read the error", type: simulated_state, condition: "said(/openssl (enc )?.*-d\\b/, /bad decrypt/)"}
+  - {id: twice, title: "Encrypt `offer.txt` once more with the same password, as `offer2.enc`. Check that the two files are different", type: simulated_state, condition: "made(/home/learner/aes/offer2.enc, plain, /home/learner/aes/offer.txt) && differs(/home/learner/aes/offer.enc, /home/learner/aes/offer2.enc) && tried(/^(cmp|diff|sha\\d+sum|md5sum|b2sum|xxd|ls|head|hexdump|od) .*offer/)"}
+  - {id: size, title: "`cargo.bin` has 100 bytes. Encrypt it in the same way. How many bytes does the result have?", type: answer_submitted, prompt: Number of bytes, accept: ["128"], verify: "openssl enc -aes-256-cbc -pbkdf2 -in cargo.bin -pass pass:x | wc -c"}
+  - {id: sbox, title: "AES Viewer, tab **S-box**: which byte replaces the byte `53`?", type: answer_submitted, prompt: Byte in hex, accept: [ed, "0xed"]}
+  - {id: spread, title: "Tab **Rounds**: compare with one changed bit. After which round do all 16 bytes differ for the first time?", type: answer_submitted, prompt: Round, accept: ["2", round 2, two]}
+  - {id: rounds, title: "Take a random key with 256 bits. How many rounds does AES do now?", type: answer_submitted, prompt: Rounds, accept: ["14", fourteen]}
+  - {id: raw, title: "`block.bin` is the block from the viewer. Encrypt it with openssl and the key `2b7e151628aed2a6abf7158809cf4f3c`. First 8 hex digits?", detail: "One block, no password, no padding: `-aes-128-ecb`, `-K`, `-nopad`.", type: answer_submitted, prompt: First 8 hex digits, accept: ["3925841d", "3925841d02dc09fbdc118597196a0b32"], verify: "openssl enc -aes-128-ecb -K 2b7e151628aed2a6abf7158809cf4f3c -nopad -in block.bin | xxd -p | cut -c1-8"}
+  - {id: iter, title: "Make guessing slower: encrypt `offer.txt` as `strong.enc` with 600000 iterations", type: simulated_state, condition: "made(/home/learner/aes/strong.enc, iter, 600000) && made(/home/learner/aes/strong.enc, plain, /home/learner/aes/offer.txt)"}
+  - {id: pass, title: "Put a random password into `secret.pass`, readable only for you, and encrypt `offer.txt` as `auto.enc` with that file", type: simulated_state, condition: "mode(/home/learner/aes/secret.pass, 600) && has(/home/learner/aes/secret.pass, /^\\S{16,}/) && made(/home/learner/aes/auto.enc, plain, /home/learner/aes/offer.txt) && typed(/openssl .*-pass(in)? file:\\S*secret\\.pass/)"}
+  - {id: gone, title: "Prove that you can open `auto.enc` again, and then delete the readable `offer.txt`", type: simulated_state, condition: "typed(/openssl (enc )?.*-d\\b.*auto\\.enc|openssl (enc )?.*auto\\.enc.*-d\\b/) && gone(/home/learner/aes/offer.txt)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does symmetric encryption mean?", options: ["Both sides use the same key", "The file keeps its size", "It works in both directions of the network", "Two keys that fit together"], correct: 0, explanation: "One key locks and unlocks. The hard question is how the other side gets it. Labs 9 and 10 answer that."}
+  - {id: q2, prompt: "How large is a block of AES-256?", options: ["256 bits", "16 bytes, as in every AES", "32 bytes", "As large as the file"], correct: 1, explanation: "The number in the name is the size of the key. The block always has 128 bits."}
+  - {id: q3, prompt: "What does PBKDF2 do?", options: ["It compresses the file", "It makes the file unreadable for backups", "It checks for changes", "It turns a password into a key, slowly on purpose"], correct: 3, explanation: "A password is not a key. Thousands of repeats make every guess expensive."}
+  - {id: q4, prompt: "What is wrong with `openssl enc ... -pass pass:Secret` in a script?", options: ["It is slower", "It makes a weaker key", "The password is in the script, in the history and in the list of processes", "Nothing"], correct: 2, explanation: "Everybody who can run `ps` can see the arguments of a program. Use `-pass file:` or `-pass env:`."}
+  - {id: q5, prompt: "openssl says `bad decrypt`. What do you know?", options: ["The file is certainly empty", "Wrong password, wrong settings or a damaged file", "The password was right", "The key was too long"], correct: 1, explanation: "It only sees that the padding at the end makes no sense. About once in 256 tries, a wrong password even gives rubbish without any error."}

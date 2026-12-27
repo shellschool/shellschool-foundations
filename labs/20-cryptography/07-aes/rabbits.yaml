@@ -1,0 +1,21 @@
+- id: rijndael
+  title: "How do you say Rijndael?"
+  story: "Before it became AES, the cipher was called Rijndael, after its inventors Rijmen and Daemen. Nobody outside Belgium could say it. On their website they offered help: if you are Dutch, it is easy. If not, Reign Dahl, Rain Doll and Rhine Dahl are fine."
+  clue: "What was the name of AES before it won? Say it in the terminal."
+  when: "tried(/rijndael/i)"
+  try: ["echo Rijndael"]
+  link: ["Rijndael and the competition", "https://en.wikipedia.org/wiki/Advanced_Encryption_Standard_process"]
+- id: stick-figures
+  title: "AES as a play with stick figures"
+  story: "In 2009, a developer could not find an explanation of AES that he liked. So he drew one, with stick figures, in four acts. There is a contest, a hero, a secret handshake, and a part where he warns you that mathematics is coming."
+  clue: "Look up the very last byte of the S-box, `ff`."
+  when: "aes.sbox == ff"
+  try: ["@__lab.state.set('aes.sbox', 'ff')"]
+  link: ["A stick figure guide to AES", "https://www.moserware.com/2009/09/stick-figure-guide-to-advanced.html"]
+- id: yellow
+  title: "Exactly sixteen bytes"
+  story: "YELLOW SUBMARINE has 16 characters, just as many as a block of AES. So it became the favourite key of a famous set of crypto puzzles on the internet. Thousands of people have learned to break bad encryption with a song by the Beatles in their head."
+  clue: "Which song title of the Beatles, with its space, has exactly 16 bytes? Count them in the terminal."
+  when: "tried(/yellow submarine/i)"
+  try: ["echo -n 'YELLOW SUBMARINE' | wc -c"]
+  link: ["The cryptopals challenges", "https://cryptopals.com/"]
