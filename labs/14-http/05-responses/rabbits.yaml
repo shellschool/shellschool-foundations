@@ -1,0 +1,25 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+
+- id: http451
+  title: "The temperature at which pages burn"
+  story: "Status 451 means: a court or a government forbids me to show you this. The number comes from Fahrenheit 451, the novel by Ray Bradbury about a world in which books are burned. It became an official standard in 2015, as RFC 7725."
+  clue: "Ask the staff desk for a page with the number of Ray Bradbury's most famous novel: `/451`."
+  when: "sentLike(/desk\\.harbourline\\.lab\\/451 /)"
+  try: ["curl -i https://desk.harbourline.lab/451"]
+  link: ["RFC 7725", "https://www.rfc-editor.org/rfc/rfc7725"]
+
+- id: room404
+  title: "There was no room 404"
+  story: "A famous story says that the first web server stood in room 404 at CERN, and that people came back with the words: room 404, file not found. Nice, and invented. The people who were there say that the number has no secret. The mistake simply got the next free number."
+  clue: "Look for the room: ask the staff desk for `/room-404`."
+  when: "sentLike(/\\/room-?404/)"
+  try: ["curl https://desk.harbourline.lab/room-404"]
+  link: ["Room 404, CERN", "https://wiki.cern.ch/index.php/Room_404"]
+
+- id: httpcat
+  title: "One cat for every number"
+  story: "In December 2011 the developer Tomomi Imura made a joke: one cat photo for every status code. 404 hides, and 429 is far too many cats in one place. Within a few days half the internet had seen it. Many developers know the codes only because of the cats."
+  clue: "What does a cat say to 200? Ask the staff desk for `/cat`."
+  when: "sentLike(/\\/(cat|cats|kitten|meow)(\\?\\S*)? /)"
+  try: ["curl https://desk.harbourline.lab/cat"]
+  link: ["HTTP cats", "https://http.cat/"]
