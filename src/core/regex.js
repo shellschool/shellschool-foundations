@@ -10,6 +10,7 @@ const esc1 = { n: 10, t: 9, r: 13, f: 12, v: 11, a: 7, e: 27 };
 
 // flavour: bre (grep, sed), ere (grep -E, sed -E, awk), pcre (grep -P, jq). tool: grep, sed or awk, for the small differences
 export function parseRe(src, { flavour = 'ere', tool = 'grep', dotnl = tool !== 'grep' } = {}) {
+  if (tool === 'sed' || tool === 'awk') src = src.replace(/(?:\\x[89a-f][0-9a-f])+/gi, (x) => { try { return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(Uint8Array.from(x.match(/[0-9a-f]{2}/gi), (y) => parseInt(y, 16))); } catch { return x; } }); // bytes of one UTF-8 character
   const bre = flavour === 'bre', P = flavour === 'pcre'; let i = 0, groups = 0, depth = 0, icase = false; const names = {}, warn = new Set(), closed = new Set();
   const cp = () => src.codePointAt(i); const ch = () => String.fromCodePoint(src.codePointAt(i)); const N = (t, a, x) => ({ t, a, b: i, ...x }); const bad = (m) => { throw new ReError(m); };
   const isOp = (x) => (bre ? src[i] === '\\' && src[i + 1] === x : src[i] === x);

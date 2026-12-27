@@ -1,0 +1,10 @@
+# Rabbit holes that work anywhere in this module.
+# "when" uses the same conditions as lab.yaml.
+
+- id: eighty
+  title: "Why eighty"
+  story: "In 1928, IBM made a punched card with 80 columns. The first screens copied it, so that one card was one line. Terminals still open 80 characters wide, programmers still argue about longer lines, and `fold` cuts at 80 by default. All because of a piece of cardboard."
+  clue: "Break a long line at the width of an old terminal, with `fold`."
+  when: "typed(/\\bfold\\b/)"
+  try: ["echo 'one long line about nothing at all' | fold"]
+  link: ["The IBM card with 80 columns", "https://en.wikipedia.org/wiki/Punched_card"]

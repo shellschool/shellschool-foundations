@@ -1,5 +1,5 @@
 // A bash-like interpreter: lexer, parser, expansion, pipelines, redirection, control flow and jobs.
-import { FSErr, normalize, basename } from './vfs.js';
+import { FSErr, normalize, basename, isBin, stdinBytes } from './vfs.js';
 
 export class Incomplete extends Error {}
 export class SyntaxErr extends Error {}
@@ -570,7 +570,7 @@ export class Shell {
     const ast = parse(src);
     if (!ast.items.length) return this.code;
     const job = this.newJob(src.trim());
-    const io = { in: null, out: (s) => this.term.write(s), err: (s) => this.term.write(s), tty: true, job };
+    const io = { in: null, out: (s) => this.term.write(isBin(s) ? new TextDecoder().decode(stdinBytes(s)).replace(/\0/g, '') : s), err: (s) => this.term.write(s), tty: true, job };
     this.errTop = io.err;
     job.start(async () => { try { return await this.exec(ast, io); } catch (e) { return this.trap(e, io); } });
     return this.foreground(job);
