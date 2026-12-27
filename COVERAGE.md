@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 14 modules, 204 labs, 2529 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 15 modules, 218 labs, 2708 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 14 | Module 18 | Module 20 | Module 26 | Module 27 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 19 | 18 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 93 | 90 | 92 | 91 | 92 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 14 | Module 15 | Module 18 | Module 20 | Module 26 | Module 27 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 19 | 19 | 18 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 93 | 92 | 90 | 92 | 91 | 92 | |
 
 ## 1. How computers work
 
@@ -206,6 +206,25 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 14. curl, the web in one line | Sign in to an API with a token. Carry cookies from one command to the next. Print only the facts you need. Write a script that checks pages and says what is wrong | RFC 6750, RFC 9110, CWE-522, CWE-639 |
 | 15. The proxy that stops everything | Send the browser through an intercepting proxy. Hold and change a request. Repeat a request with other values. Explain why a server must check everything itself | A01:2025, A06:2025, CWE-602, CWE-472, CWE-639, SP 800-115 |
 | 16. Case file: the quiet robot | Read a web log with awk and sort. Unmask a robot that lies about its name. Find out what a visitor took, and what he guessed. Slow down guessing with nginx. Write a short report | T1110.004, T1595.003, SP 800-92, SP 800-61r3, CWE-639, CWE-307 |
+
+## 15. Cookies, sessions and tokens
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. The web forgets you | Say why HTTP is stateless. Follow a cookie from the server to the browser and back. Keep, read, change and delete cookies with curl and DevTools. Say what a server may believe and what not | RFC 9110, RFC 6265, CWE-565, CWE-472, A06:2025 |
+| 2. Set-Cookie: where and how long | Set the end of a cookie with Max-Age and Expires. Choose the pages and the hosts that get a cookie. Read in the DevTools why a cookie was refused. Delete a cookie from the server | RFC 6265, draft-ietf-httpbis-rfc6265bis |
+| 3. Secure, HttpOnly and SameSite | Say what each protective attribute prevents. Choose between Strict Lax and None. Use the prefixes __Host- and __Secure-. Change the settings of a service and prove the effect | RFC 6265, draft-ietf-httpbis-rfc6265bis, CWE-614, CWE-1004, CWE-1275, A02:2025 |
+| 4. Third-party cookies and tracking | Tell first and third party apart. Explain how an advertising company follows a browser. Block third-party cookies and see what else breaks. Say what a partitioned cookie is. Name ways of tracking without cookies | RFC 6265, draft-ietf-httpbis-rfc6265bis, CWE-359 |
+| 5. Sessions on the server | Explain what a session is and where its data lies. Say what makes a good session id. Find somebody in the log who guesses ids. End sessions on the server | CWE-330, CWE-331, CWE-340, CWE-384, A07:2025, SP 800-63B, T1539 |
+| 6. Sign in, sign out, stolen | Explain session theft and session fixation. Renew the id at the sign-in, and delete the session at the sign-out. Set an idle limit and an absolute limit. Find and end a foreign session | CWE-384, CWE-613, CWE-598, A07:2025, SP 800-63B, T1539, T1550.004 |
+| 7. CSRF: a click for somebody else | Explain why a forged request works. Find a forged request in DevTools and in the log. Say what SameSite stops, and what it does not. Protect a form with a token and with fetch metadata | CWE-352, CWE-650, A01:2025, RFC 9110 |
+| 8. Web storage and cookies | Tell localStorage sessionStorage and cookies apart. Say why a token does not belong into localStorage. Show that the server must check rights itself. Clean up at the sign-out | CWE-922, CWE-602, CWE-829, A01:2025, A06:2025, T1539 |
+| 9. Tokens and JWT | Say what a bearer token is and how it is sent. Take a JWT apart into header, claims and signature. Read the standard claims. Explain what a signature proves and what it does not hide | RFC 7519, RFC 7515, RFC 6750, CWE-345, A07:2025 |
+| 10. Four mistakes with JWT | Name the most common mistakes in the check of a JWT. Test a service of your own for them. Set algorithm secret expiry and audience correctly. Find misuse in the logs | RFC 8725, RFC 7519, CWE-347, CWE-327, CWE-613, CWE-598, CWE-521, A07:2025, A04:2025, T1606 |
+| 11. Access and refresh tokens | Explain why there are two kinds of tokens. Get a new access token with a refresh token. Set up rotation and the detection of reuse. Say what a sign-out can and cannot do with JWT | RFC 9700, RFC 7009, RFC 6749, CWE-613, CWE-294, A07:2025, T1550.001 |
+| 12. The same-origin policy | Say what an origin is and compare two addresses. Say what a page may send and embed and what it may not read. Tell origin and site apart. Explain why curl does not care about the rule | RFC 6454, CWE-346, A01:2025 |
+| 13. CORS: doors in the wall | Read a CORS error and find the missing header. Tell a simple request from one with a preflight. Allow single origins with and without cookies. Recognise the dangerous settings | CWE-942, CWE-346, A02:2025, A01:2025 |
+| 14. Case file: the borrowed session | Follow a stolen session through a log. Find out how the session got outside. Stop the misuse and repair the settings. Write a short report | T1539, T1550.004, SP 800-61r3, SP 800-92, CWE-613, CWE-1275, A07:2025 |
 
 ## 18. Databases and SQL
 

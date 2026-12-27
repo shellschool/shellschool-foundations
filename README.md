@@ -20,6 +20,7 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 8 | Networking fundamentals | 16 | Ready |
 | 9 | TCP, UDP and ports | 14 | Ready |
 | 14 | HTTP in depth | 16 | Ready |
+| 15 | Cookies, sessions and tokens | 14 | Ready |
 | 18 | Databases and SQL | 16 | Ready |
 | 20 | Cryptography | 17 | Ready |
 | 26 | Git and GitHub | 15 | Ready |
@@ -28,7 +29,6 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 11 | Common protocols | | In build |
 | 12 | Packet analysis | | In build |
 | 13 | Firewalls, VPNs and proxies | | In build |
-| 15 | Cookies, sessions and tokens | | In build |
 | 16 | HTML, JavaScript and DevTools | | In build |
 | 17 | Web architecture | | In build |
 | 19 | Security concepts | | In build |

@@ -172,6 +172,23 @@ The complete solution of every lab: each task, why it works, the commands and th
 15. [The proxy that stops everything](./14-http/15-the-proxy.md)
 16. [Case file: the quiet robot](./14-http/16-the-quiet-robot.md)
 
+## 15. Cookies, sessions and tokens
+
+1. [The web forgets you](./15-cookies/01-the-web-forgets.md)
+2. [Set-Cookie: where and how long](./15-cookies/02-set-cookie.md)
+3. [Secure, HttpOnly and SameSite](./15-cookies/03-cookie-protection.md)
+4. [Third-party cookies and tracking](./15-cookies/04-third-party-cookies.md)
+5. [Sessions on the server](./15-cookies/05-server-sessions.md)
+6. [Sign in, sign out, stolen](./15-cookies/06-login-and-logout.md)
+7. [CSRF: a click for somebody else](./15-cookies/07-csrf.md)
+8. [Web storage and cookies](./15-cookies/08-web-storage.md)
+9. [Tokens and JWT](./15-cookies/09-tokens.md)
+10. [Four mistakes with JWT](./15-cookies/10-jwt-mistakes.md)
+11. [Access and refresh tokens](./15-cookies/11-refresh-tokens.md)
+12. [The same-origin policy](./15-cookies/12-same-origin.md)
+13. [CORS: doors in the wall](./15-cookies/13-cors.md)
+14. [Case file: the borrowed session](./15-cookies/14-the-borrowed-session.md)
+
 ## 18. Databases and SQL
 
 1. [Tables, rows and columns](./18-databases/01-tables.md)
