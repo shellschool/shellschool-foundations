@@ -1,0 +1,65 @@
+schema_version: 1
+id: 08-rewriting
+title: Rewriting your commits
+summary: Turn a messy branch into a clear story before others read it, copy single commits, and force-push without hurting anybody.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [git, rebase, squash, cherry-pick, force-with-lease]
+objectives: [Rebase a branch and solve a conflict on the way, Squash and reorder and reword and drop commits, Copy a repair to another branch, Know when rewriting is forbidden, Force-push safely]
+standards: {nist: [SP 800-218], cwe: [CWE-540]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [git]
+  world: {host: dev01, ip: 10.20.4.31}
+  start: /home/learner/berth-board
+  apps: [terminal, gitgraph, boatyard, editor, files, guide]
+  open: [gitgraph, terminal]
+  banner: false
+  notify: {title: "From: Paige Riley", body: "I would love to review your branch weather, but it has commits called wip, oops and typo. Can you make a clean story of it first? Three commits would be perfect.", icon: boatyard}
+  git:
+    ssh: true
+    hub:
+      at: /harbourline/berth-board
+      repos:
+        - name: harbourline/berth-board
+          desc: Which ship lies at which berth of Harbourline
+          steps:
+            - {c: "Add the berth list", by: mary, days: 60, f: {berths.csv: "berth,ship,since\n1,Albatross,2026-09-01\n2,Sandpiper,2026-10-19\n3,free,\n", README.md: "# Berth board\n\nWhich ship lies at which berth of Harbourline.\n", board.conf: "title=\"Berth board\"\nrefresh=30\n"}}
+            - {t: v1.0, msg: "In use at the harbour office", by: mary}
+            - {b: release/1.0, by: mary}
+            - {sw: main}
+            - {b: weather, by: learner}
+            - {c: "Add a script for the weather", by: learner, days: 6, f: {weather.sh: "#!/usr/bin/env bash\n# Prints the weather below the board\necho \"wind: $(cat wind.txt)\"\n", wind.txt: "4 SW\n"}}
+            - {c: "wip", by: learner, days: 5.9, a: {weather.sh: "echo \"waves: $(cat waves.txt)\"\n"}, f: {waves.txt: "0.5 m\n"}}
+            - {c: "oops, forgot the unit", by: learner, days: 5.8, f: {wind.txt: "4 Bft SW\n"}}
+            - {c: "Show the weather in the settings", by: learner, days: 5.7, r: {board.conf: ["refresh=30", "refresh=30\nweather=on"]}}
+            - {c: "debug output, remove later", by: learner, days: 5.6, f: {debug.txt: "x=1\ny=2\n"}}
+            - {c: "Descirbe the weather in the readme", by: learner, days: 5.5, a: {README.md: "\nThe weather comes from the station on the pier.\n"}}
+            - {sw: main, by: mary}
+            - {c: "Move Kestrel to berth 3", by: mary, days: 3, r: {berths.csv: ["3,free,", "3,Kestrel,2026-11-13"]}}
+            - {c: "Escape ship names in the output\n\nA ship with a semicolon in its name could run commands.", by: paige, days: 2, f: {escape.sh: "# makes a name safe for the shell\nsafe() { printf '%q' \"$1\"; }\n"}}
+            - {c: "Refresh every 20 seconds", by: lily, days: 1.5, r: {board.conf: ["refresh=30", "refresh=20"]}}
+    repos:
+      - {path: /home/learner/berth-board, clone: "hub:harbourline/berth-board", url: "git@boatyard.example:harbourline/berth-board.git", steps: [{b: weather, at: origin/weather, by: learner}], config: {branch.weather.remote: origin, branch.weather.merge: refs/heads/weather}}
+checks:
+  - {id: count, title: "How many commits does the branch `weather` have that `main` does not?", type: answer_submitted, prompt: Number, accept: ["6", six], verify: "git log --oneline main..weather | wc -l"}
+  - {id: safe, title: "Before you rewrite anything: mark the state of `weather` with a second branch, `weather-backup`", type: simulated_state, condition: "branch(/home/learner/berth-board, weather-backup) && anymsgLike(/home/learner/berth-board, weather-backup, /^wip\\n/)"}
+  - {id: base, title: "Put the branch on top of the newest `main`, with a rebase. It stops with a conflict in `board.conf`: keep the 20 seconds and the weather", type: simulated_state, condition: "contains(/home/learner/berth-board, weather, main) && linear(/home/learner/berth-board, weather) && notbusy(/home/learner/berth-board) && fileLike(/home/learner/berth-board, weather, board.conf, /refresh=20\\nweather=on/) && !fileLike(/home/learner/berth-board, weather, board.conf, /<<<<|====|>>>>/)"}
+  - {id: hash, title: "The first commit of the branch is still called Add a script for the weather. Does it have the same hash as before the rebase?", type: answer_submitted, prompt: yes or no, accept: ["no", "/^no\\b/"]}
+  - {id: drop, title: "Start an interactive rebase onto `main`, and drop the commit with the debug output", type: simulated_state, condition: "contains(/home/learner/berth-board, weather, main) && nointree(/home/learner/berth-board, weather, debug.txt) && !anymsgLike(/home/learner/berth-board, weather, /^debug output/) && notbusy(/home/learner/berth-board)"}
+  - {id: squash, title: "Melt wip and oops into the commit Add a script for the weather, so that their messages disappear", type: simulated_state, condition: "contains(/home/learner/berth-board, weather, main) && intree(/home/learner/berth-board, weather, waves.txt) && fileLike(/home/learner/berth-board, weather, wind.txt, /Bft/) && !anymsgLike(/home/learner/berth-board, weather, /(^|\\n)(wip|oops)/) && notbusy(/home/learner/berth-board)"}
+  - {id: word, title: "Correct the typo in the message Descirbe the weather in the readme", type: simulated_state, condition: "contains(/home/learner/berth-board, weather, main) && msgLike(/home/learner/berth-board, weather, /^Describe the weather/) && !anymsgLike(/home/learner/berth-board, weather, /Descirbe/) && notbusy(/home/learner/berth-board)"}
+  - {id: fix, title: "You find one more mistake: `wind.txt` must say `5 Bft SW`. Make it a fixup commit for the first commit of the branch, and let autosquash put it there", type: simulated_state, condition: "contains(/home/learner/berth-board, weather, main) && fileLike(/home/learner/berth-board, weather, wind.txt, /^5 Bft SW/) && ahead(/home/learner/berth-board, main, weather, 3) && !anymsgLike(/home/learner/berth-board, weather, /^fixup!/) && notbusy(/home/learner/berth-board)"}
+  - {id: force, title: "The server still has the old commits. Push your new version, with the option that protects the work of others", type: simulated_state, condition: "typed(/^git push\\b.*--force-with-lease/) && same(/home/learner/berth-board, weather, origin/weather) && ahead(hub:harbourline/berth-board, main, weather, 3)"}
+  - {id: pick, title: "The office still uses `release/1.0`. Copy only the commit Escape ship names in the output to that branch", type: simulated_state, condition: "branch(/home/learner/berth-board, release/1.0) && intree(/home/learner/berth-board, release/1.0, escape.sh) && !fileLike(/home/learner/berth-board, release/1.0, berths.csv, /Kestrel/)"}
+  - {id: rel, title: "Push `release/1.0`. A normal push is enough. Why does it work without force? Which word does Git use for a branch that only moved forward?", detail: "Two words with a dash.", type: answer_submitted, prompt: Two words, accept: [fast-forward, fast forward]}
+  - {id: bye, title: "Everything is safe on the server. Delete `weather-backup`", type: simulated_state, condition: "nobranch(/home/learner/berth-board, weather-backup) && ahead(/home/learner/berth-board, main, weather, 3) && intree(hub:harbourline/berth-board, release/1.0, escape.sh)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does a rebase do with your commits?", options: ["It moves them to another branch, with the same hashes", "It makes new commits on another base", "It joins them into one merge commit", "It deletes them for ever"], correct: 1, explanation: "The parent is part of a commit, so every hash changes. The old commits stay in the reflog for a while."}
+  - {id: q2, prompt: "On which branch must you never rewrite commits?", options: ["Your own, before the first push", "Your own, which nobody else uses", "`main`, which the whole team builds on", A backup branch], correct: 2, explanation: "Everybody who has the old commits would get double commits and strange conflicts. The golden rule: do not rewrite what others already use."}
+  - {id: q3, prompt: "Why `--force-with-lease` and not `--force`?", options: ["It is faster, because it sends only the commits that are new", "It refuses if the server has commits you have not seen", "It asks for your password first", "It works without a network"], correct: 1, explanation: "Somebody may have added a commit to your branch in the meantime. With `--force`, it would silently disappear."}
+  - {id: q4, prompt: "In an interactive rebase, what is the difference between squash and fixup?", options: ["squash needs a merge commit, fixup works on a straight line", "squash keeps both messages, fixup only the first", "There is none", "fixup is only for bugs"], correct: 1, explanation: "Both melt the change into the commit above. For wip and typo, fixup is what you want."}
+  - {id: q5, prompt: "You pushed a password an hour ago. You remove the commit with a rebase and force-push. What else must happen?", options: ["Nothing, because nobody can find the old commit any more", "Change the password, the old commit may be copied", "Restart the server, so that it forgets the commit", "Delete your own copy"], correct: 1, explanation: "On hosting sites, old commits stay reachable by their hash for a long time. Bots find new secrets within minutes."}

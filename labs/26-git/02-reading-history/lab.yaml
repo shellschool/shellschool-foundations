@@ -1,0 +1,61 @@
+schema_version: 1
+id: 02-reading-history
+title: Reading history
+summary: Ask a repository who changed what, when and why, and find one line in years of work.
+track: core
+difficulty: beginner
+estimated_minutes: 40
+tags: [git, log, show, blame, history]
+objectives: [Read git log in several forms, Look at old versions of a file, Filter by person, time, file and text, Find who wrote a line and why]
+standards: {nist: [SP 800-218], mitre_attack: [T1213.003]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [git]
+  world: {host: dev01, ip: 10.20.4.31}
+  start: /home/learner/berth-board
+  apps: [terminal, gitgraph, files, guide]
+  open: [gitgraph, terminal]
+  banner: false
+  notify: {title: "From: Paige Riley", body: "Welcome to the berth board! Three of us have worked on it. Please have a look around in the history before you change anything. It answers most questions.", icon: report}
+  git:
+    repos:
+      - path: /home/learner/berth-board
+        days: 1
+        steps:
+          - {c: "Add the berth list", by: mary, days: 70, f: {berths.csv: "berth,ship,since\n1,Albatross,2026-09-01\n2,Gannet,2026-09-04\n3,free,\n4,free,\n", README.md: "# Berth board\n\nWhich ship lies at which berth of Harbourline.\n"}}
+          - {c: "Add a script that prints the board", by: paige, days: 66, f: {show.sh: {mode: "100755", data: "#!/usr/bin/env bash\n# Prints the berth board as a table\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\n. ./settings.ini\ncolumn -t -s, berths.csv\n"}, settings.ini: "title=\"Berth board\"\nrefresh=60\n"}}
+          - {c: "Describe the script in the readme", by: paige, days: 65, a: {README.md: "\nPrint the board with `./show.sh`.\n"}}
+          - {c: "Add berths 5 and 6", by: martin, days: 58, a: {berths.csv: "5,Petrel,2026-09-20\n6,free,\n"}}
+          - {t: v1.0, msg: "First version for the harbour office", by: mary}
+          - {c: "Add the phone number of the harbour office", by: martin, days: 49, a: {README.md: "\nQuestions: harbour office, +44 20 7946 0917\n"}}
+          - {c: "Refresh every 30 seconds\n\nThe night shift complained that ships appear too late.\nHalf a minute is still easy for the server.", by: lily, days: 40, r: {settings.ini: ["refresh=60", "refresh=30"]}}
+          - {c: "Rename settings.ini to board.conf", by: paige, days: 37, mv: {settings.ini: board.conf}, r: {show.sh: ["settings.ini", "board.conf"]}}
+          - {c: "Move Gannet to berth 6", by: mary, days: 30, r: {berths.csv: [["2,Gannet,2026-09-04", "2,Sandpiper,2026-10-19"], ["6,free,", "6,Gannet,2026-10-19"]]}}
+          - {c: "Remove the phone number, it is on the intranet", by: mary, days: 24, r: {README.md: ["\nQuestions: harbour office, +44 20 7946 0917\n", ""]}}
+          - {c: "Show the time below the board", by: martin, days: 15, a: {show.sh: "echo \"As of $(date '+%F %T')\"\n"}}
+          - {t: v2.0, msg: "The version with the time", by: mary}
+          - {c: "Add a timeout for the display in the hall", by: paige, days: 6, a: {board.conf: "timeout=5\n"}}
+          - {c: "Move Kestrel to berth 3", by: learner, days: 5, r: {berths.csv: ["3,free,", "3,Kestrel,2026-11-13"]}}
+          - {c: "Raise the timeout to 30\n\nThe display in the hall has a slow network. With 5 seconds\nit went black several times a day.", by: lily, days: 3, r: {board.conf: ["timeout=5", "timeout=30"]}}
+          - {c: "Add berth 7", by: mary, days: 1.2, a: {berths.csv: "7,Cormorant,2026-11-17\n"}}
+checks:
+  - {id: count, title: "How many commits does this repository have?", type: answer_submitted, prompt: Number, accept: ["14"], verify: "git rev-list --count HEAD"}
+  - {id: last, title: "Who made the newest commit?", type: answer_submitted, prompt: Name, accept: [Mary Oakley, Mary], verify: "git log -1 --format=%an"}
+  - {id: show, title: "Look into the commit Rename settings.ini to board.conf. Which other file was changed in it?", type: answer_submitted, prompt: File name, accept: [show.sh], verify: "git log --grep=Rename --format= --name-only | grep sh"}
+  - {id: old, title: "Which ship was at berth 2 in version `v1.0`?", type: answer_submitted, prompt: Ship, accept: [Gannet], verify: "git show v1.0:berths.csv | grep ^2 | cut -d, -f2"}
+  - {id: who, title: "How many commits are from Paige Riley?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "git log --author=Paige --oneline | wc -l"}
+  - {id: why, title: "Why does the board refresh every 30 seconds? Find the commit message. Who complained?", type: answer_submitted, prompt: Who, accept: ["the night shift", "night shift", nightshift], verify: "git log --grep='Refresh every' | grep -o 'night shift'"}
+  - {id: since, title: "How many commits were made after 10 November 2026?", detail: "Count from the end of that day.", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "git log --oneline --since='2026-11-10 23:59' | wc -l"}
+  - {id: name, title: "`board.conf` had another name before. Follow its history. In how many commits was this file touched, with both names?", type: answer_submitted, prompt: Number, accept: ["5", five], verify: "git log --follow --oneline board.conf | wc -l"}
+  - {id: tags, title: "Compare `v1.0` with `v2.0`. How many files are different?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "git diff --shortstat v1.0 v2.0 | cut -d' ' -f2"}
+  - {id: phone, title: "A phone number stood in the readme for a while. Search all commits for `7946`. What was the full number?", type: answer_submitted, prompt: Phone number, accept: ["+44 20 7946 0917", "/^(\\+44|0044) ?20 ?7946 ?0917$/"], verify: "git log -p -S 7946 | grep -o '+44.*' | sort -u"}
+  - {id: blame, title: "Who wrote the line `timeout=30` in `board.conf`?", type: answer_submitted, prompt: Name, accept: [Lily Bright, Lily], verify: "git blame board.conf --line-porcelain | grep -B12 timeout=30 | grep '^author ' | cut -d' ' -f2-"}
+  - {id: alias, title: "Make the short command `git lg`, for a log with one line per commit, the graph and all branches. Then use it", type: simulated_state, condition: "gitconfLike(global, alias.lg, /^!?(git )?log(?=.*--graph)(?=.*--oneline)(?=.*--all)/) && typed(/^git lg/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: What does `git log -p` add to the log?, options: [The parents of each commit, "The changed lines of each commit", Only pull requests, The passwords], correct: 1, explanation: "`-p` stands for patch. It prints the difference below each commit. `--stat` prints only a summary per file."}
+  - {id: q2, prompt: "`git log -S token` finds commits ...", options: ["that have the word `token` somewhere in the message", "that were made by a user called `token`", "that add or remove the word `token` in a file", "that are signed with the key `token`"], correct: 2, explanation: "So it finds the commit that brought the word in, and the one that took it out. For words in messages, use `--grep`."}
+  - {id: q3, prompt: "A password was removed from a file two years ago. Who can still read it?", options: ["Nobody, not even the author of the commit", "Only the author, on the first computer", "Only administrators", "Everybody who can read the repository"], correct: 3, explanation: "Old versions stay in the history. `git log -p -S password` shows them in seconds. Attackers do the same."}
+  - {id: q4, prompt: "`git blame` shows the name of a colleague next to a strange line. What do you know now?", options: ["Who changed this line last, and in which commit", "Who is guilty of the bug that you are looking for", "Who had the idea", "Who reviewed the change and approved it"], correct: 0, explanation: "Perhaps they only moved it or fixed the spaces. Read the commit, then ask kindly."}
+  - {id: q5, prompt: What does `HEAD~2` mean?, options: [The second branch, Version 2.0, "Two commits before the current one", The second line of the file], correct: 2, explanation: "You can use it wherever Git expects a commit: `git show HEAD~2`, `git diff HEAD~2`."}

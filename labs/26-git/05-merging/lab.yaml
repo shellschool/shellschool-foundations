@@ -1,0 +1,66 @@
+schema_version: 1
+id: 05-merging
+title: Merge conflicts
+summary: Two people changed the same line. Read the markers, decide, test the result, and learn why a merge without a conflict can still be wrong.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [git, merge, conflict, testing]
+objectives: [Read and solve a conflict, Stop a merge, Choose one side for a whole file, Find a mistake that Git cannot see, Undo a merge]
+standards: {nist: [SP 800-218], cwe: [CWE-1127]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [git]
+  world: {host: dev01, ip: 10.20.4.31}
+  start: /home/learner/berth-board
+  apps: [terminal, gitgraph, editor, files, guide]
+  open: [gitgraph, terminal]
+  banner: false
+  notify: {title: "From: Mary Oakley", body: "Four colleagues have finished their branches at the same time, and I am in a meeting. Can you bring them all into main? Something about berth 4 will collide. Paige is right about the time, you are right about the ship.", icon: report}
+  git:
+    repos:
+      - path: /home/learner/berth-board
+        steps:
+          - {c: "Add the berth list", by: mary, days: 40, f: {berths.csv: "berth,ship,time\n1,Albatross,06:00\n2,Sandpiper,07:30\n3,Kestrel,08:00\n4,free,\n5,Petrel,09:15\n6,Gannet,10:00\n", README.md: "# Berth board\n\nWhich ship lies at which berth of Harbourline.\n", contact.txt: "Harbour office: room 12\n", logo.png: {b64: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==}}}
+          - {c: "Add a library and a script that counts free berths", by: paige, days: 38, f: {lib.sh: "# functions for the berth board\ncount_free() { grep -c ',free,' \"$1\" || true; }\n", free.sh: {mode: "100755", data: "#!/usr/bin/env bash\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\n. ./lib.sh\necho \"free berths: $(count_free berths.csv)\"\n"}, test.sh: {mode: "100755", data: "#!/usr/bin/env bash\n# runs every script once and stops at the first error\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\nfor s in free.sh report.sh; do\n  if [ -f \"$s\" ]; then bash \"$s\" > /dev/null || { echo \"FAIL $s\"; exit 1; }; echo \"ok   $s\"; fi\ndone\nif grep -rqE '^(<<<<<<<|=======|>>>>>>>)' berths.csv README.md; then echo \"FAIL conflict markers\"; exit 1; fi\necho \"all good\"\n"}}}
+          - {b: paige/times, by: paige}
+          - {c: "Berth 4 is taken from 14:45", by: paige, days: 6, r: {berths.csv: ["4,free,", "4,Heron,14:45"]}}
+          - {sw: main, by: mary}
+          - {b: lily/logo, by: lily}
+          - {c: "Use the new logo", by: lily, days: 5.8, f: {logo.png: {b64: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==}}}
+          - {sw: main, by: mary}
+          - {b: martin/tidy, by: martin}
+          - {c: "Remove contact.txt, it is on the intranet", by: martin, days: 5.5, f: {contact.txt: null}}
+          - {sw: main, by: mary}
+          - {b: ops/rename, by: ops}
+          - {c: "Rename count_free to free_berths", by: ops, days: 5, r: {lib.sh: ["count_free", "free_berths"], free.sh: ["count_free", "free_berths"]}}
+          - {sw: main, by: mary}
+          - {c: "Try a smaller logo", by: martin, days: 4.6, f: {logo.png: {b64: iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==}}}
+          - {c: "The office has moved to room 14", by: mary, days: 4.4, r: {contact.txt: ["room 12", "room 14"]}}
+          - {c: "Add a report about free berths", by: paige, days: 4.2, f: {report.sh: {mode: "100755", data: "#!/usr/bin/env bash\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\n. ./lib.sh\nn=$(count_free berths.csv)\necho \"$(date +%F): $n free\"\n"}}}
+          - {c: "Move Cormorant to berth 4", by: learner, days: 4, r: {berths.csv: ["4,free,", "4,Cormorant,14:00"]}}
+          - {b: lily/words, by: lily}
+          - {c: "wip", by: lily, days: 3.5, a: {README.md: "\nThe bord is updated every hour.\n"}}
+          - {c: "typo", by: lily, days: 3.4, r: {README.md: ["bord", "board"]}}
+          - {c: "another one", by: lily, days: 3.3, r: {README.md: ["every hour", "every half hour"]}}
+          - {sw: main, by: mary}
+checks:
+  - {id: hit, title: "Merge the branch `paige/times` into `main`. It stops with a conflict", type: simulated_state, condition: "merging(/home/learner/berth-board)"}
+  - {id: which, title: "Which file is in conflict?", type: answer_submitted, prompt: File name, accept: [berths.csv], verify: "git merge paige/times > /dev/null; git diff --name-only --diff-filter=U"}
+  - {id: abort, title: "You want to think first. Stop the merge, so that everything is as before", type: simulated_state, condition: "typed(/^git (merge --abort|reset --(merge|hard))/) && notbusy(/home/learner/berth-board) && cleantree(/home/learner/berth-board)"}
+  - {id: style, title: "Ask Git to show the common old version in conflicts too: set `merge.conflictStyle` to `zdiff3` or `diff3`, for all your repositories", type: simulated_state, condition: "gitconfLike(global, merge.conflictstyle, /^z?diff3$/)"}
+  - {id: solve, title: "Merge `paige/times` again. Berth 4 gets your ship `Cormorant` and the time of Paige, `14:45`. Finish the merge", type: simulated_state, condition: "contains(/home/learner/berth-board, main, paige/times) && fileLike(/home/learner/berth-board, main, berths.csv, /^4,Cormorant,14:45$/m) && !fileLike(/home/learner/berth-board, main, berths.csv, /^(<<<<<<<|=======|>>>>>>>|\\|\\|\\|)/m) && !fileLike(/home/learner/berth-board, main, berths.csv, /Heron/) && notbusy(/home/learner/berth-board)"}
+  - {id: logo, title: "Merge `lily/logo`. A picture cannot be mixed line by line. Take the version of Lily as a whole", type: simulated_state, condition: "contains(/home/learner/berth-board, main, lily/logo) && notbusy(/home/learner/berth-board) && samefile(/home/learner/berth-board, main, lily/logo, logo.png)"}
+  - {id: gone, title: "Merge `martin/tidy`. He deleted `contact.txt`, and Mary changed it. Mary says: the intranet has it, so it can go", type: simulated_state, condition: "contains(/home/learner/berth-board, main, martin/tidy) && notbusy(/home/learner/berth-board) && nointree(/home/learner/berth-board, main, contact.txt)"}
+  - {id: silent, title: "Merge `ops/rename`. Git finds no conflict. Run `./test.sh` anyway. Which script fails?", type: answer_submitted, prompt: File name, accept: [report.sh], verify: "git merge -q --no-edit ops/rename; ./test.sh 2>/dev/null | grep FAIL | cut -d' ' -f2"}
+  - {id: fix, title: "Repair that script, run the test until it says all good, and commit", type: simulated_state, condition: "contains(/home/learner/berth-board, main, ops/rename) && fileLike(/home/learner/berth-board, main, report.sh, /free_berths|grep/) && !fileLike(/home/learner/berth-board, main, report.sh, /count_free/) && said(/test\\.sh/, /all good/) && cleantree(/home/learner/berth-board)"}
+  - {id: squash, title: "The branch `lily/words` has three tiny commits called wip and typo. Bring its result into `main` as one single commit", type: simulated_state, condition: "fileLike(/home/learner/berth-board, main, README.md, /The board is updated every half hour/) && !anymsgLike(/home/learner/berth-board, main, /^(wip|typo|another one)\\n/) && cleantree(/home/learner/berth-board)"}
+  - {id: undo, title: "Lily calls: the old logo was better. Undo the merge of `lily/logo` with a new commit", type: simulated_state, condition: "anymsgLike(/home/learner/berth-board, main, /^Revert \"Merge branch 'lily\\/logo'/) && !samefile(/home/learner/berth-board, main, lily/logo, logo.png)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Between `<<<<<<< HEAD` and `=======`, what do you see?", options: ["The version of the branch where you stand", The version of the branch that you merge, The correct version, The oldest version], correct: 0, explanation: "Below `=======` comes the other side, up to `>>>>>>>` with the name of the branch. With diff3 there is a middle part that starts with `|||||||`: the version before both changes."}
+  - {id: q2, prompt: "Git merged two branches without a conflict. Is the result correct?", options: ["Yes, because Git has checked that both changes work", "Not always. Git compares lines, not meaning", "Yes, if the merge was a fast-forward", "Only if both authors are the same person"], correct: 1, explanation: "One side renames a function, the other side adds a new call of the old name. Different lines, no conflict, broken program."}
+  - {id: q3, prompt: "During a merge, what does `git checkout --theirs file` give you?", options: ["The version of the branch where you stand", The common old version, "The version of the branch that is being merged", An empty file], correct: 2, explanation: "Ours is where you stand, theirs is what comes in. In a rebase, the two words are the other way round, because Git stands on the other branch then."}
+  - {id: q4, prompt: How do you tell Git that a conflict is solved?, options: ["`git solve file`, after you have removed the markers", "Delete the file and commit", "`git add file`, after the markers are gone", "Nothing, Git notices it by itself"], correct: 2, explanation: "Git does not check whether markers are left. `git diff --check` does, and a test like the one in this lab does too."}
+  - {id: q5, prompt: "In a conflict in a login check, one side is stricter than the other. You are not sure which is right. What do you do?", options: ["Take the newer one, because it knows about the older one", "`git merge --abort`, and ask both authors", "Take the shorter one, it has fewer mistakes", "Take your own"], correct: 1, explanation: "Security checks have been lost in hurried merges more than once. Asking costs five minutes."}

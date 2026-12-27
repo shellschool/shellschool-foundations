@@ -1,0 +1,7 @@
+id: 26-git
+number: 26
+title: Git and GitHub
+tagline: Keep every version, work together without overwriting each other, and keep secrets out.
+skills: [Commits, History, Undo, Branches, Merge conflicts, Remotes, Pull requests, Rebase, Bisect, Git internals, Signed releases, Workflows, Secret scanning, Repository security]
+summary: Almost every program, script and configuration file in the world lives in Git. You learn it from the first commit to a full investigation, on a simulated computer and on Boatyard, a code hosting site that works like the well-known ones. The security side is in every lab, because attackers read repositories too.
+qc: [19, 18, 18, 13, 9, 9, 5]

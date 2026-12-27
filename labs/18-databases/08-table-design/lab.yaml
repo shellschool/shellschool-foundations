@@ -1,0 +1,54 @@
+schema_version: 1
+id: 08-table-design
+title: Designing tables and keys
+summary: Turn a messy visitor list into clean tables. Choose types, set keys, and write rules that no program and no tired person can break.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [sql, create-table, constraints, foreign-key, normalisation]
+objectives: [Split one messy table into several clean ones, Choose the right data types, Protect data with constraints, Connect tables with foreign keys, Change a table later]
+standards: {nist: [SP 800-53 SI-10], cwe: [CWE-20]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sql]
+  world: {host: db01, ip: 10.20.4.30}
+  apps: [terminal, tablewright, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Our visitor list is a mess", body: "Mary: the auditors ask who was in the building on 9 November. The list is one big sheet, typed by five people. It is in harbour as visits_raw. Please build something proper.", icon: report}
+  sql:
+    db: harbour
+    sets: [core, staff]
+    run: |
+      CREATE TABLE visits_raw (visitor text, company text, came text, badge text, host text);
+      INSERT INTO visits_raw VALUES
+        ('Kyle Woods', 'Hansa Glass', '2026-11-02 09:10', '12', 'Tyler'),
+        ('Kyle Woods', 'hansa glass', '2026-11-09 08:55', '12', 'Tyler'),
+        ('Anna Shaw', 'Fire Inspection', '2026-11-09 10:00', '7', 'Paige'),
+        ('Phil Brewer', 'Delft Tiles', '2026-11-09 13:30', '7', 'Iris'),
+        ('Kyle Woods', ' HANSA GLASS', '2026-11-12 09:05', '21', 'Iris'),
+        ('Molly Hart', 'Skagen Clocks', '2026-11-12 11:20', '3', 'Simon'),
+        ('Phil Brewer', 'Delft Tiles ', '2026-11-16 14:00', '7', 'Iris'),
+        ('Ruth Adams', 'Hansa Glass', '2026-11-17 09:00', '12', 'Tyler');
+checks:
+  - {id: raw, title: "Open `harbour`. Show every different spelling of `company` in the table `visits_raw`, each one once", type: simulated_state, condition: "result(SELECT DISTINCT company FROM visits_raw)"}
+  - {id: comp, title: "Make a table `companies`: an `id` that counts by itself and is the primary key, and a `name` that must be there and is unique", type: simulated_state, condition: "sql(SELECT (SELECT count(*) FROM information_schema.table_constraints WHERE table_name = 'companies' AND constraint_type = 'PRIMARY KEY') = 1 AND (SELECT count(*) FROM information_schema.table_constraints WHERE table_name = 'companies' AND constraint_type = 'UNIQUE') >= 1 AND (SELECT is_nullable = 'NO' FROM information_schema.columns WHERE table_name = 'companies' AND column_name = 'name') AND (SELECT is_identity = 'YES' OR column_default LIKE 'nextval%' FROM information_schema.columns WHERE table_name = 'companies' AND column_name = 'id'))"}
+  - {id: fill, title: "Fill `companies` from the raw list, each company once and cleanly written. There are 4", type: simulated_state, condition: "sql(SELECT count(*) = 4 AND bool_and(name IN ('Hansa Glass', 'Fire Inspection', 'Delft Tiles', 'Skagen Clocks')) FROM companies)"}
+  - {id: vis, title: "Make a table `visitors`: `id` as before, `full_name` that must be there, and `company_id` that points to `companies`", type: simulated_state, condition: "sql(SELECT (SELECT count(*) FROM information_schema.table_constraints WHERE table_name = 'visitors' AND constraint_type = 'PRIMARY KEY') = 1 AND (SELECT count(*) FROM information_schema.constraint_column_usage u JOIN information_schema.table_constraints t ON t.constraint_name = u.constraint_name WHERE t.table_name = 'visitors' AND t.constraint_type = 'FOREIGN KEY' AND u.table_name = 'companies') = 1 AND (SELECT is_nullable = 'NO' FROM information_schema.columns WHERE table_name = 'visitors' AND column_name = 'full_name'))"}
+  - {id: people, title: "Add the 5 visitors, each one once, with the number of the right company", type: simulated_state, condition: "sql(SELECT count(*) = 5 AND count(DISTINCT v.full_name) = 5 AND count(*) FILTER (WHERE v.full_name = 'Phil Brewer' AND c.name = 'Delft Tiles') = 1 AND count(*) FILTER (WHERE c.name = 'Hansa Glass') = 2 FROM visitors v JOIN companies c ON c.id = v.company_id)"}
+  - {id: visits, title: "Make a table `visits`: `id`, a required `visitor_id` whose visits go away with the visitor, a required `came_at` with the present moment as default, `left_at`, and a whole number `badge`", type: simulated_state, condition: "sql(SELECT (SELECT delete_rule = 'CASCADE' FROM information_schema.referential_constraints r JOIN information_schema.table_constraints t ON t.constraint_name = r.constraint_name WHERE t.table_name = 'visits' LIMIT 1) AND (SELECT is_nullable = 'NO' AND column_default IS NOT NULL AND data_type LIKE 'timestamp%' FROM information_schema.columns WHERE table_name = 'visits' AND column_name = 'came_at') AND (SELECT is_nullable = 'NO' FROM information_schema.columns WHERE table_name = 'visits' AND column_name = 'visitor_id') AND (SELECT data_type LIKE 'timestamp%' FROM information_schema.columns WHERE table_name = 'visits' AND column_name = 'left_at') AND (SELECT data_type IN ('integer', 'smallint') FROM information_schema.columns WHERE table_name = 'visits' AND column_name = 'badge'))"}
+  - {id: chk, title: "There are badges from 1 to 40. Add a rule to `visits` that allows no other number", type: simulated_state, condition: "sql(SELECT count(*) >= 1 FROM information_schema.check_constraints c JOIN information_schema.constraint_column_usage u ON u.constraint_name = c.constraint_name WHERE u.table_name = 'visits' AND u.column_name = 'badge' AND c.check_clause LIKE '%40%')"}
+  - {id: test, title: "Test the rule: try to add a visit with the badge 99, and let the server refuse it", type: simulated_state, condition: "failedLike(/visits[^]*violates check constraint/i)"}
+  - {id: ghost, title: "Try to add a visit for the visitor 999. What is the name of the rule that stops you?", type: answer_submitted, prompt: Name of the constraint, accept: [visits_visitor_id_fkey]}
+  - {id: load, title: "Bring the 8 visits over from `visits_raw`, with real times and numbers", type: simulated_state, condition: "sql(SELECT count(*) = 8 AND count(DISTINCT visitor_id) = 5 AND min(came_at)::date = '2026-11-02' AND sum(badge) = 81 FROM visits)"}
+  - {id: alt, title: "The auditors want more: add a column `signed_rules` to `visitors`, a yes or no that is never empty and starts with no", type: simulated_state, condition: "sql(SELECT data_type = 'boolean' AND is_nullable = 'NO' AND column_default = 'false' FROM information_schema.columns WHERE table_name = 'visitors' AND column_name = 'signed_rules')"}
+  - {id: audit, title: "Answer the auditors: show `full_name`, company and `came_at` of everybody who came on 9 November 2026", type: simulated_state, condition: "result(SELECT v.full_name, c.name, x.came_at FROM visits x JOIN visitors v ON v.id = x.visitor_id JOIN companies c ON c.id = v.company_id WHERE x.came_at::date = '2026-11-09')"}
+  - {id: casc, title: "Kyle Woods asks you to delete his data. Remove him from `visitors`. How many visits are left?", type: answer_submitted, prompt: Number, accept: ["5", five]}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why is the name of the company not written into every visit?", options: ["It would take the people at the reception too long to type", "The same fact would be stored many times and drift apart", "PostgreSQL does not allow the same text in several rows"], correct: 1, explanation: "Write each fact once and point to it. This is the main idea of normalisation."}
+  - {id: q2, prompt: "Which type do you take for amounts of money?", options: ["`real` or `double precision`", "`text`", "`numeric(10,2)`"], correct: 2, explanation: "Floating point numbers are only nearly right: 0.1 + 0.2 gives 0.30000000000000004. `numeric` calculates exactly."}
+  - {id: q3, prompt: "The web form already checks the badge number. Why a CHECK in the table as well?", options: ["It is not needed, as long as the form is never changed", "Imports, scripts and psql do not go through the form", "The form becomes faster, because the server does its work"], correct: 1, explanation: "The database is the last line of defence, and the only one that nobody can walk around."}
+  - {id: q4, prompt: "What does `ON DELETE CASCADE` do?", options: ["It forbids deleting a row that others point to", "It deletes the rows that point to it as well", "It sets the column in the other rows to NULL", "It makes a copy of the rows before they are deleted"], correct: 1, explanation: "Useful for parts that make no sense alone, and dangerous for things that you must keep, such as invoices. Without it, the server refuses."}
+  - {id: q5, prompt: "Which value makes a good primary key for people?", options: ["The full name, because everybody has one", "The email address, because it is unique", "A number without a meaning"], correct: 2, explanation: "Names repeat, and names and addresses change. A number without a meaning never has to."}

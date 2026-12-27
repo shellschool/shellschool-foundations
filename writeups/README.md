@@ -98,6 +98,25 @@ The complete solution of every lab: each task, why it works, the commands and th
 15. [Tests and safe code](./06-python/15-tests-and-safe-code.md)
 16. [Case file: the night visitor](./06-python/16-case-night-visitor.md)
 
+## 7. Virtualisation and cloud
+
+1. [A computer inside a computer](./07-virtualisation/01-virtual-machines.md)
+2. [Snapshots and a safe test lab](./07-virtualisation/02-snapshots.md)
+3. [Virtual cables](./07-virtualisation/03-vm-networks.md)
+4. [What a container really is](./07-virtualisation/04-inside-a-container.md)
+5. [The life of a container](./07-virtualisation/05-running-containers.md)
+6. [Images, tags and registries](./07-virtualisation/06-images.md)
+7. [Write a Dockerfile](./07-virtualisation/07-dockerfile.md)
+8. [Data that must stay](./07-virtualisation/08-volumes.md)
+9. [Containers that talk](./07-virtualisation/09-container-networks.md)
+10. [One file, many containers](./07-virtualisation/10-compose.md)
+11. [Audit the containers](./07-virtualisation/11-container-security.md)
+12. [Somebody else's computer](./07-virtualisation/12-cloud-basics.md)
+13. [A server in the cloud](./07-virtualisation/13-cloud-servers.md)
+14. [Buckets, users and policies](./07-virtualisation/14-storage-and-access.md)
+15. [The account is not alone](./07-virtualisation/15-cloud-mistakes.md)
+16. [Case file: the open door](./07-virtualisation/16-case-file.md)
+
 ## 8. Networking fundamentals
 
 1. [What is a network?](./08-networking/01-what-is-a-network.md)
@@ -135,3 +154,60 @@ The complete solution of every lab: each task, why it works, the commands and th
 14. [curl, the web in one line](./14-http/14-curl.md)
 15. [The proxy that stops everything](./14-http/15-the-proxy.md)
 16. [Case file: the quiet robot](./14-http/16-the-quiet-robot.md)
+
+## 18. Databases and SQL
+
+1. [Tables, rows and columns](./18-databases/01-tables.md)
+2. [Filtering rows](./18-databases/02-filtering.md)
+3. [Sorting and shaping results](./18-databases/03-sorting.md)
+4. [Joining tables](./18-databases/04-joins.md)
+5. [Counting, sums and groups](./18-databases/05-aggregates.md)
+6. [Questions inside questions](./18-databases/06-subqueries.md)
+7. [Changing data safely](./18-databases/07-changing-data.md)
+8. [Designing tables and keys](./18-databases/08-table-design.md)
+9. [Transactions and locks](./18-databases/09-transactions.md)
+10. [Indexes and query plans](./18-databases/10-indexes.md)
+11. [Roles and least privilege](./18-databases/11-roles.md)
+12. [Backups and restore](./18-databases/12-backups.md)
+13. [Logs and auditing](./18-databases/13-logs.md)
+14. [SQL injection and its cure](./18-databases/14-injection.md)
+15. [Databases without tables](./18-databases/15-nosql.md)
+16. [Case file: the discount nobody gave](./18-databases/16-case-discount.md)
+
+## 20. Cryptography
+
+1. [Encoding is not encryption](./20-cryptography/01-encoding.md)
+2. [Two thousand years of secrets](./20-cryptography/02-classical.md)
+3. [Good and bad randomness](./20-cryptography/03-randomness.md)
+4. [Hashes: fingerprints of data](./20-cryptography/04-hashing.md)
+5. [How passwords are stored](./20-cryptography/05-passwords.md)
+6. [Messages that nobody can change](./20-cryptography/06-mac.md)
+7. [AES: one key for both sides](./20-cryptography/07-aes.md)
+8. [Block modes, or the ship you can still see](./20-cryptography/08-modes.md)
+9. [RSA: a public key and a private one](./20-cryptography/09-rsa.md)
+10. [A shared secret, made in public](./20-cryptography/10-key-exchange.md)
+11. [Elliptic curves: small keys, same strength](./20-cryptography/11-curves.md)
+12. [Signatures: who said it?](./20-cryptography/12-signatures.md)
+13. [Certificates: who vouches for whom](./20-cryptography/13-certificates.md)
+14. [TLS: what the padlock means](./20-cryptography/14-tls.md)
+15. [Data at rest: files, disks and lost sticks](./20-cryptography/15-at-rest.md)
+16. [The mistakes that everybody makes](./20-cryptography/16-mistakes.md)
+17. [Case file: the false invoice](./20-cryptography/17-case-file.md)
+
+## 26. Git and GitHub
+
+1. [Your first commits](./26-git/01-first-commits.md)
+2. [Reading history](./26-git/02-reading-history.md)
+3. [Undo almost anything](./26-git/03-undo.md)
+4. [Branches](./26-git/04-branches.md)
+5. [Merge conflicts](./26-git/05-merging.md)
+6. [Remotes, push and pull](./26-git/06-remotes.md)
+7. [Pull requests and reviews](./26-git/07-pull-requests.md)
+8. [Rewriting your commits](./26-git/08-rewriting.md)
+9. [Detective work](./26-git/09-detective.md)
+10. [Inside .git](./26-git/10-inside-git.md)
+11. [Releases and signatures](./26-git/11-releases.md)
+12. [Hooks and workflows](./26-git/12-automation.md)
+13. [Secrets in the history](./26-git/13-secrets.md)
+14. [Protect a repository](./26-git/14-protect.md)
+15. [Case file: the night shift](./26-git/15-case-file.md)

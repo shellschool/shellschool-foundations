@@ -1,0 +1,95 @@
+schema_version: 1
+id: 16-case-discount
+title: "Case file: the discount nobody gave"
+summary: Three invoices became smaller overnight, and a customer appeared that nobody knows. Follow the numbers from the table to the log and to the hole in the web page, repair the data, and close the case.
+track: core
+difficulty: advanced
+estimated_minutes: 60
+tags: [sql, incident-response, injection, least-privilege]
+objectives: [Find changed data by comparing tables, Connect a database log with a web server log, Repair data without destroying correct changes, Take away the rights that made it possible, Write a short report]
+standards: {mitre_attack: [T1190, T1565.001], nist: [SP 800-61r3, SP 800-53 AC-6], cwe: [CWE-89, CWE-250], owasp: ["A03:2021", "A01:2021"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sql]
+  world: {host: db01, ip: 10.20.4.30, admin: true}
+  apps: [terminal, tablewright, files, report, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Some money is missing", body: "Lily: Tulip Express has paid nothing for weeks, and today their open invoices are smaller than the prices that we agreed. I did not change them. Please find out what happened. Sudo works on db01, the password is shellschool.", icon: report}
+  files:
+    - path: /var/log/web/access.log
+      owner: root
+      mode: "644"
+      content: |
+        10.20.4.52 - - [16/Nov/2026:16:02:11 +0000] "GET /track?ref=HB-26-0143 HTTP/1.1" 200 2114 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+        192.0.2.18 - - [16/Nov/2026:18:20:45 +0000] "GET /track?ref=HB-26-0136 HTTP/1.1" 200 2108 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7)"
+        198.51.100.9 - - [16/Nov/2026:21:07:30 +0000] "GET /wp-login.php HTTP/1.1" 404 162 "-" "python-requests/2.31.0"
+        203.0.113.142 - - [16/Nov/2026:23:38:02 +0000] "GET /track?ref=HB-26-0147 HTTP/1.1" 200 2110 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:132.0)"
+        203.0.113.142 - - [16/Nov/2026:23:38:40 +0000] "GET /track?ref=%27 HTTP/1.1" 500 580 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:132.0)"
+        203.0.113.142 - - [16/Nov/2026:23:41:19 +0000] "GET /track?ref=%27%20OR%201%3D1%20-- HTTP/1.1" 200 88412 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:132.0)"
+        192.0.2.77 - - [16/Nov/2026:23:44:03 +0000] "GET /track?ref=HB-26-0129 HTTP/1.1" 200 2097 "-" "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)"
+        203.0.113.142 - - [16/Nov/2026:23:47:12 +0000] "GET /track?ref=%27%3B%20UPDATE%20invoices%20SET%20amount%20%3D%20round(amount%20*%200.6%2C%202)%20WHERE%20paid_on%20IS%20NULL%20AND%20shipment_id%20IN%20(SELECT%20id%20FROM%20shipments%20WHERE%20customer_id%20%3D%2016)%3B%20-- HTTP/1.1" 200 1804 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:132.0)"
+        203.0.113.142 - - [16/Nov/2026:23:52:40 +0000] "GET /track?ref=%27%3B%20INSERT%20INTO%20customers%20(name%2C%20city%2C%20country%2C%20email%2C%20since%2C%20credit_limit)%20VALUES%20(%27Nordlicht%20Handel%27%2C%20%27Hamburg%27%2C%20%27Germany%27%2C%20%27pay%40nordlicht.example%27%2C%20%272024-05-06%27%2C%2080000)%3B%20-- HTTP/1.1" 200 1804 "-" "Mozilla/5.0 (X11; Linux x86_64; rv:132.0)"
+        10.20.4.61 - - [17/Nov/2026:08:01:22 +0000] "GET /track?ref=HB-26-0145 HTTP/1.1" 200 2120 "-" "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"
+        192.0.2.18 - - [17/Nov/2026:09:14:50 +0000] "GET /track?ref=HB-26-0136 HTTP/1.1" 200 2108 "-" "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_7)"
+  sql:
+    db: harbour
+    sets: [core, staff, invoices]
+    roles: ["CREATE ROLE webreport LOGIN PASSWORD 'Mole-End-12'", "CREATE ROLE lily LOGIN PASSWORD 'Ledger-Lamp-5'"]
+    run: |
+      CREATE TABLE change_log (id integer PRIMARY KEY, changed_at timestamptz NOT NULL, who text NOT NULL, invoice_id integer NOT NULL REFERENCES invoices(id), old_amount numeric(10,2) NOT NULL, new_amount numeric(10,2) NOT NULL, reason text);
+      UPDATE invoices SET amount = 1009.74 WHERE id = 133;
+      UPDATE invoices SET amount = round(amount * 0.6, 2) WHERE id IN (129, 130, 140);
+      INSERT INTO change_log VALUES
+        (1, '2026-05-06 09:40:12+00', 'lily', 58, 113.32, 131.23, 'typing mistake'),
+        (2, '2026-10-29 10:12:51+00', 'lily', 133, 1121.93, 1009.74, 'damaged goods, 10 percent, agreed'),
+        (3, '2026-11-16 23:47:12+00', 'webreport', 129, 1408.41, 845.05, NULL),
+        (4, '2026-11-16 23:47:12+00', 'webreport', 130, 2208.94, 1325.36, NULL),
+        (5, '2026-11-16 23:47:12+00', 'webreport', 140, 2502.75, 1501.65, NULL);
+      INSERT INTO customers (name, city, country, email, since, credit_limit) VALUES ('Nordlicht Handel', 'Hamburg', 'Germany', 'pay@nordlicht.example', '2024-05-06', 80000);
+    admin: "GRANT ALL ON ALL TABLES IN SCHEMA public TO webreport; GRANT SELECT, UPDATE ON invoices TO lily"
+    conf: {log_statement: "mod"}
+    log: |
+      2026-11-16 08:00:03.114 UTC [28110] lily@harbour LOG:  statement: UPDATE invoices SET paid_on = '2026-11-15' WHERE id = 134;
+      2026-11-16 11:21:40.902 UTC [28342] learner@harbour ERROR:  relation "invoice" does not exist at character 15
+      2026-11-16 11:21:40.902 UTC [28342] learner@harbour STATEMENT:  SELECT * FROM invoice;
+      2026-11-16 14:30:17.480 UTC [28391] learner@harbour LOG:  statement: INSERT INTO shipments (ref, customer_id, origin, destination, cargo, weight_kg, price, status, booked_on) VALUES ('HB-26-0149', 2, 'NLRTM', 'NOOSL', 'timber', 1580, 388.43, 'booked', '2026-11-16');
+      2026-11-16 23:38:40.207 UTC [29977] webreport@harbour ERROR:  unterminated quoted string at or near "'''" at character 47
+      2026-11-16 23:38:40.207 UTC [29977] webreport@harbour STATEMENT:  SELECT ref, status FROM shipments WHERE ref = '''
+      2026-11-16 23:47:12.031 UTC [29981] webreport@harbour LOG:  statement: SELECT ref, status FROM shipments WHERE ref = ''; UPDATE invoices SET amount = round(amount * 0.6, 2) WHERE paid_on IS NULL AND shipment_id IN (SELECT id FROM shipments WHERE customer_id = 16); --'
+      2026-11-16 23:52:40.550 UTC [29984] webreport@harbour LOG:  statement: SELECT ref, status FROM shipments WHERE ref = ''; INSERT INTO customers (name, city, country, email, since, credit_limit) VALUES ('Nordlicht Handel', 'Hamburg', 'Germany', 'pay@nordlicht.example', '2024-05-06', 80000); --'
+      2026-11-17 09:31:05.733 UTC [30012] learner@harbour LOG:  statement: INSERT INTO shipments (ref, customer_id, origin, destination, cargo, weight_kg, price, status, booked_on) VALUES ('HB-26-0150', 7, 'GBLON', 'ESBCN', 'steel', 11600, 1985.19, 'booked', '2026-11-17');
+report:
+  title: Changed invoices, 16 November
+  intro: "For Lily and Mary. Short answers. Take them from the tables and from the two logs."
+  fields:
+    - {label: How many invoices did the attacker change?, placeholder: Number, accept: ["3", three], wrong: "Four differ from the agreed price, but one of them has a good reason in the change log."}
+    - {label: How much money would we have lost?, placeholder: Amount, accept: ["2448.04", "2,448.04", "2448,04"], wrong: "Add up old_amount minus new_amount in change_log, only for the attacker."}
+    - {label: Which database role was used?, placeholder: Role, accept: [webreport], wrong: "The change log has a column who."}
+    - {label: At what time were the invoices changed?, placeholder: "HH:MM", accept: ["/^23:47(:12)?( utc)?$/"], wrong: "The change log and the server log agree on the time."}
+    - {label: From which address did the request come?, placeholder: Address, accept: [203.0.113.142], wrong: "The database sees only the web server. Look for the same second in /var/log/web/access.log."}
+    - {label: How did they get in?, options: [They guessed a password, SQL injection in the tracking page, A stolen backup file, An angry colleague], accept: [SQL injection in the tracking page], wrong: "Look at the statement in the server log. What stands in front of the UPDATE?"}
+    - {label: Why could a tracking page change invoices at all?, options: [Its role had rights on every table, The table had no primary key, PostgreSQL was too old, The log was switched off], accept: [Its role had rights on every table], wrong: "Think of what \\dp showed for webreport."}
+    - {label: What is still to do?, options: [Nothing, Repair the code of the page with parameters, Delete the logs, Drop the table invoices], accept: [Repair the code of the page with parameters], wrong: "The rights limit the damage. The hole itself is in the code."}
+  success: "Lily checks the three invoices against her folder and nods. \"Every cent is back. And the ten percent for Harbour Books are still there. Thank you for not touching those.\""
+checks:
+  - {id: diff, title: "Every invoice should have the `price` of its shipment. Show `id`, `amount` and `price` where the two differ", type: simulated_state, condition: "result(SELECT i.id, i.amount, s.price FROM invoices i JOIN shipments s ON s.id = i.shipment_id WHERE i.id IN (129, 130, 133, 140))"}
+  - {id: ok, title: "One of the four differences is all right. Which invoice? The table `change_log` knows why", type: answer_submitted, prompt: Id of the invoice, accept: ["133"], verify: "psql -At harbour -c \"SELECT invoice_id FROM change_log WHERE who = 'lily' AND changed_at > '2026-10-01'\""}
+  - {id: who, title: "Which role changed the other three?", type: answer_submitted, prompt: Role, accept: [webreport], verify: "psql -At harbour -c 'SELECT DISTINCT who FROM change_log WHERE reason IS NULL'"}
+  - {id: sum, title: "How much smaller are these three together?", type: answer_submitted, prompt: Amount, accept: ["2448.04", "2,448.04", "2448,04"], verify: "psql -At harbour -c \"SELECT sum(old_amount - new_amount) FROM change_log WHERE who = 'webreport'\""}
+  - {id: page, title: "Find the statement in the server log. The program wanted to run a harmless `SELECT`. On which table?", type: answer_submitted, prompt: Table, accept: [shipments], verify: "grep 'UPDATE invoices SET amount' /var/log/postgresql/postgresql-16-main.log | grep -o 'status FROM [a-z]*' | cut -d' ' -f3"}
+  - {id: addr, title: "The web server wrote `/var/log/web/access.log`. From which address came the request at that second?", type: answer_submitted, prompt: Address, accept: [203.0.113.142], verify: "grep '23:47:12' /var/log/web/access.log | cut -d' ' -f1"}
+  - {id: ghost, title: "Five minutes later, they added a customer. What is the name?", type: answer_submitted, prompt: Name, accept: [Nordlicht Handel], verify: "psql -At harbour -c 'SELECT name FROM customers ORDER BY id DESC LIMIT 1'"}
+  - {id: rights, title: "The tracking page only has to read `shipments`. Give the role `webreport` exactly this right, and take away all others", type: simulated_state, condition: "sql(SELECT has_table_privilege('webreport', 'shipments', 'SELECT') AND NOT has_table_privilege('webreport', 'shipments', 'INSERT,UPDATE,DELETE,TRUNCATE') AND (SELECT count(*) = 0 FROM information_schema.role_table_grants WHERE grantee = 'webreport' AND NOT (table_name = 'shipments' AND privilege_type = 'SELECT')))"}
+  - {id: test, title: "Test it: become `webreport`, and try to change an invoice. The server must refuse", type: simulated_state, condition: "failedLike(/update[^]*invoices[^]*permission denied for table invoices/i)"}
+  - {id: repair, title: "Give the three invoices their right `amount` back. The invoice with the agreed discount stays as it is", type: simulated_state, condition: "sql(SELECT count(*) = 1 AND min(i.id) = 133 AND min(i.amount) = 1009.74 FROM invoices i JOIN shipments s ON s.id = i.shipment_id WHERE i.amount <> s.price)"}
+  - {id: freeze, title: "The false customer is evidence. Do not delete it: set its credit limit to 0 and switch it off", type: simulated_state, condition: "sql(SELECT count(*) = 1 AND bool_and(credit_limit = 0 AND NOT active) FROM customers WHERE name = 'Nordlicht Handel') && sql(SELECT count(*) = 17 FROM customers WHERE active)"}
+  - {id: copy, title: "Save the repaired database as `case.dump` in the custom format. Only you may read the file", type: simulated_state, condition: "has(/home/learner/case.dump, /^PGDMP/) && mode(/home/learner/case.dump, 600)"}
+  - {id: rep, title: "Open the **report** and answer its questions", type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why did you compare the invoices with the shipments first?", options: ["Because the logs of that day were empty or had been deleted", "Because a second source shows what was changed", "Because a join is always faster than a search in the log"], correct: 1, explanation: "Data that exists in two places can be checked against each other. The attacker changed one and forgot the other."}
+  - {id: q2, prompt: "Why was it wrong to set every differing invoice back to the price of its shipment?", options: ["One of the differences was an agreed discount", "Prices must never be changed after the booking", "The statement would have taken far too long"], correct: 0, explanation: "A repair can do damage as well. Know the reason of each change before you undo it."}
+  - {id: q3, prompt: "The database log shows the address of the web server only. How do you find the visitor?", options: ["With the time, in the log of the web server", "With a traceroute from the database to the web server", "It is not possible, because the address is lost"], correct: 0, explanation: "Clocks that agree are worth a lot in an investigation. Therefore all servers take their time from one source."}
+  - {id: q4, prompt: "Which single measure would have prevented the change, although the page had a hole?", options: ["A longer password for the role of the page", "A role for the page that may only read", "A backup of the database every hour"], correct: 1, explanation: "The password was never guessed, and a backup helps only afterwards. With few rights, the injected UPDATE would have failed."}

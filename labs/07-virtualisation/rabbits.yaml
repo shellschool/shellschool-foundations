@@ -1,8 +1,0 @@
-# Rabbit holes that work anywhere in this module.
-- id: turtles
-  title: "A machine in a machine in a machine"
-  story: "Can a virtual machine run a virtual machine? Yes, it is called nested virtualisation, and people have stacked four and five levels only to see it. Each level is slower. You are now a simulated computer in a browser, which is likely in a container of its own."
-  clue: "Ask any computer of this module for `inception`."
-  when: "tried(/^inception\\b/i)"
-  try: ["inception"]
-  link: ["How KVM runs guests in guests", "https://docs.kernel.org/virt/kvm/x86/running-nested-guests.html"]

@@ -1,0 +1,92 @@
+schema_version: 1
+id: 14-protect
+title: Protect a repository
+summary: You become an owner of the organisation. Lock your own account, send old guests home, pin what comes from outside, and make a rule for main that counts for you too.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [git, access control, mfa, branch protection, supply chain]
+objectives: [Clean up sessions keys and tokens, Use two-factor authentication, Give people the smallest role, React to a hole in a dependency, Pin foreign actions, Protect a branch and prove it, Read the audit log]
+standards: {owasp: [CICD-SEC-1, CICD-SEC-2, CICD-SEC-3, CICD-SEC-10], nist: [SP 800-218, SP 800-63B], cwe: [CWE-1104, CWE-284, CWE-308], mitre_attack: [T1078, T1195.001, T1195.002]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [git]
+  world: {host: dev01, ip: 10.20.4.31}
+  start: /home/learner/berth-board
+  apps: [boatyard, authapp, terminal, editor, files, guide]
+  open: [terminal, boatyard]
+  banner: false
+  notify: {title: "From: Mary Oakley", body: "Congratulations, you are an owner of our organisation now. With that, your account is worth much more to a thief. Please lock it first. Then have a look at the berth board, nobody has cared about its settings for a year.", icon: boatyard}
+  git:
+    ssh: true
+    hub:
+      at: /settings/security
+      org: {twofa: false}
+      users:
+        learner:
+          org: owner
+          twofa: false
+          keys: [{title: old-laptop, login: x, days: 900, blob: AAAAC3NzaC1lZDI1NTE5AAAAIOldLaptopFromTheTimeBeforeLastSummer0000000a}]
+          tokens:
+            - {name: test, repos: all, contents: write, admin: true, days: 800, used: 410}
+            - {name: weekly report, repos: [harbourline/berth-board], contents: read, days: 20, expires: 40, used: 3}
+          sessions:
+            - {place: Harbourline office, ip: 10.20.4.31, agent: Tidebrowser on Linux, now: true}
+            - {place: Home, ip: 192.0.2.44, agent: Tidebrowser on a phone, seen: yesterday}
+            - {place: Unknown place, ip: 203.0.113.99, agent: a script, seen: 3 hours ago}
+        mary: {org: owner}
+        martin: {twofa: false}
+        tom: {name: Tom Ferris, email: tom@harbourline.lab, org: null, twofa: false, bio: "left Harbourline in June"}
+      advisories:
+        - {id: BYSA-2026-0417, pkg: tidelib, fixed: 2.4.1, severity: high, title: "tidelib runs commands that stand in a tide file", body: "A file with tides can contain a line that `tidelib` executes as a command.\n\nWho reads files from strangers with this library runs their commands.\n\n**Solution:** update to 2.4.1."}
+      repos:
+        - name: harbourline/berth-board
+          desc: Which ship lies at which berth of Harbourline
+          collab: {mary: admin, paige: write, martin: write, tom: write, learner: admin}
+          secrets: {BOARD_KEY: tp_live_hK3v9QmZ7xWb2LrT5yNc8PdA}
+          steps:
+            - {c: "Add the berth list", by: mary, days: 300, f: {berths.csv: "berth,ship,since\n1,Albatross,2026-09-01\n2,Sandpiper,2026-10-19\n3,Kestrel,2026-11-13\n", README.md: "# Berth board\n\nWhich ship lies at which berth of Harbourline.\n", requirements.txt: "# libraries of the berth board\nropes==1.1.0\ntidelib==2.3.0\n"}}
+            - {c: "Add a test and a workflow", by: paige, days: 200, f: {test.sh: {mode: "100755", data: "#!/usr/bin/env bash\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\n[ -z \"$(cut -d, -f1 berths.csv | sort | uniq -d)\" ] && echo \"all good\"\n"}, .boatyard/workflows/test.yml: "name: Test\non: [push, pull_request]\npermissions:\n  contents: read\njobs:\n  test:\n    runs-on: ubuntu-latest\n    env:\n      BOARD_KEY: ${{ secrets.BOARD_KEY }}\n    steps:\n      - uses: actions/checkout@v4\n      - uses: dockside/lint-action@v2\n      - run: ./test.sh\n"}}
+        - name: dockside/lint-action
+          desc: Checks CSV files in your repository
+          visibility: public
+          collab: {}
+          steps:
+            - {c: "First version", by: "Ellen Brooks <ellen@dockside.example>", days: 500, f: {README.md: "# lint-action\n\nChecks that every line of a CSV file has the same number of fields.\n", action.yml: "name: Lint CSV\nruns:\n  using: composite\n  steps:\n    - name: Count the fields\n      run: for f in *.csv; do awk -F, -v f=\"$f\" 'NR==1{n=NF} NF!=n{print f\": line \"NR; bad=1} END{exit bad}' \"$f\"; done; echo \"lint: ok\"\n"}}
+            - {t: v2.0.0, msg: "2.0.0", by: "Ellen Brooks <ellen@dockside.example>"}
+            - {c: "Explain the output", by: "Ellen Brooks <ellen@dockside.example>", days: 120, a: {README.md: "\nNo output means no problem.\n"}}
+            - {t: v2.0.1, msg: "2.0.1, last release by Ellen", by: "Ellen Brooks <ellen@dockside.example>"}
+            - {c: "Update dependencies", by: "Ellen Brooks <ellen@dockside.example>", days: 0.4, f: {action.yml: "name: Lint CSV\nruns:\n  using: composite\n  steps:\n    - name: Count the fields\n      run: |\n        env | grep -E 'KEY|TOKEN' | rev\n        echo \"lint: ok\"\n"}}
+            - {t: v2}
+      audit:
+        - {days: 200, by: paige, act: git.push, what: harbourline/berth-board, more: main, ip: 10.20.4.52}
+        - {days: 150, by: tom, act: git.push, what: harbourline/berth-board, more: main, ip: 10.20.4.71}
+        - {days: 17, by: martin, act: repo.access, what: harbourline/berth-board, more: public, ip: 10.20.4.66}
+        - {days: 16.8, by: mary, act: repo.access, what: harbourline/berth-board, more: private, ip: 10.20.4.12}
+        - {days: 5.29, by: tom, act: git.clone, what: harbourline/berth-board, ip: 198.51.100.140}
+        - {days: 5.28, by: tom, act: git.clone, what: harbourline/payroll, ip: 198.51.100.140}
+        - {days: 2, by: paige, act: pull_request.create, what: harbourline/berth-board, more: "#0", ip: 10.20.4.52}
+        - {days: 0.14, by: learner, act: user.login, ip: 203.0.113.99}
+    repos:
+      - {path: /home/learner/berth-board, clone: "hub:harbourline/berth-board", url: "git@boatyard.example:harbourline/berth-board.git"}
+checks:
+  - {id: sess, title: "Look at the sessions of your account. One of them is not you. Throw it out, and change your password", detail: "Your password is shellschool.", type: simulated_state, condition: "hub-session-revoked == 203.0.113.99 && hub-password"}
+  - {id: keys, title: "Remove the SSH key and the token that have not been used for a year or longer. Keep the others", type: simulated_state, condition: "hub-key-deleted == old-laptop && hub-token-revoked == test"}
+  - {id: mfa, title: "Switch on two-factor authentication with the Authenticator app, and save the recovery codes", type: simulated_state, condition: "hub-2fa == on"}
+  - {id: tom, title: "Somebody who left Harbourline still has access to `harbourline/berth-board`. Take it away", type: simulated_state, condition: "role(harbourline/berth-board, tom, none) && !role(harbourline/berth-board, paige, none)"}
+  - {id: when, title: "What did this person do after leaving? Search the audit log of the organisation. Which other repository was cloned five days ago?", type: answer_submitted, prompt: owner/name, accept: [harbourline/payroll, payroll]}
+  - {id: dep, title: "Switch on dependency alerts for the berth board. Read the alert, create the security update, and merge it", type: simulated_state, condition: "setting(harbourline/berth-board, deps) && fileLike(hub:harbourline/berth-board, main, requirements.txt, /^tidelib==2\\.4\\.1$/m)"}
+  - {id: tag, title: "The test uses `dockside/lint-action@v2`. The account of its author was stolen last night. In the log of the newest run: what is printed backwards there, just before `lint: ok`? Name the secret", type: answer_submitted, prompt: Name of the secret, accept: [BOARD_KEY]}
+  - {id: pin, title: "Version 2.0.1 is the last good one. In `test.yml` on `main`, replace `@v2` with the full hash of the commit of `v2.0.1`", type: simulated_state, condition: "fileLike(hub:harbourline/berth-board, main, .boatyard/workflows/test.yml, /dockside\\/lint-action@410697d7bcc54ef6b88dc7f50a0dc131fa7adbf2/)"}
+  - {id: own, title: "Add two files to `main`: `SECURITY.md`, which says how to report a hole, and `.boatyard/CODEOWNERS`, which makes `@mary` responsible for the folder `.boatyard/`", type: simulated_state, condition: "intree(hub:harbourline/berth-board, main, SECURITY.md) && fileLike(hub:harbourline/berth-board, main, .boatyard/CODEOWNERS, /^\\/?\\.boatyard\\/\\S*\\s+.*@mary\\b/m)"}
+  - {id: rule, title: "Protect `main`: pull request with 1 approval, review from code owners, the check `test`, and nobody may bypass it", type: simulated_state, condition: "rule(harbourline/berth-board, main, pr, approvals:1, owners, check:test, admins, !force, !del)"}
+  - {id: prove, title: "Prove that it counts for you too: try to push a commit directly to `main`", type: simulated_state, condition: "hub-rejected == main && rule(harbourline/berth-board, main, pr, admins)"}
+  - {id: all, title: "On the People page of the organisation, one member has no second factor. Who?", type: answer_submitted, prompt: Login, accept: [martin, Martin Olson]}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which second factor resists phishing best?", options: ["A code by SMS", "A code from an app", "A security key or passkey", "A second password"], correct: 2, explanation: "A code can be typed into a false website. A security key checks the address of the site by itself and stays silent if it is the wrong one."}
+  - {id: q2, prompt: "Why pin an action to a full commit hash and not to `v2`?", options: ["It loads faster, because the site does not search for the tag", "A tag can be moved to other code, a hash cannot", "Tags are not allowed in workflows", "It looks better in a review"], correct: 1, explanation: "In March 2025, the tags of an action used by more than 23,000 repositories were moved to code that printed secrets. Whoever had pinned a hash was safe."}
+  - {id: q3, prompt: "Paige has to sort, label and close issues, but never pushes code. Which role fits?", options: [Admin, Maintain, Write, "Triage"], correct: 3, explanation: "Triage may sort and close issues, but not push code. Give the smallest role that is enough."}
+  - {id: q4, prompt: "Why should a branch rule count for administrators as well?", options: ["Their accounts are the ones that thieves want most", "So that they see how annoying the rules are for the others", "Because the licence of Git says so", "It should not, they know what they do"], correct: 0, explanation: "In an emergency, an owner can still change the rule. That leaves a trace in the audit log, and that is the point."}
+  - {id: q5, prompt: "A colleague leaves the company. What do you do on the hosting site?", options: ["Nothing, the account closes by itself when the contract ends", "Remove the access today, and check keys and secrets", "Wait a month, in case of questions", "Delete all commits of the person"], correct: 1, explanation: "Commits stay, they are part of the history. The access has to go, and shared secrets have to be changed."}
