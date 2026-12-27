@@ -1,0 +1,34 @@
+// Kit "cookies": sites, a command and a window for cookies, sessions and tokens. Use it together with the kit "web": "kits: [web, cookies]".
+//
+// Sites for "web: { sites: [...] }" (each file in sites/ describes its options at the top):
+//   ferry     visits, language, a price in a cookie, a sealed cookie          bakery   sends any Set-Cookie line that the learner writes
+//   bridge    the staff portal: sign-in, sessions as files, CSRF, devices. With "world: {admin: true, host: bridge01, ip: 10.20.4.60}" its settings stand in /srv/bridge/settings.py, and the unit is bridge.service
+// Every site with settings takes { settings: {NAME: value}, show: [NAMES in the file] }.
+//
+// Commands: jwt decode | encode (like jwt-cli), labclock +20m (moves the clock of the lab). Window: tokens = Token Lens.
+//
+// Conditions:
+//   cook(name)  cook(name, field == value)   a cookie of the browser. Fields: value domain path life (seconds from its birth, or "session") secure httpOnly sameSite hostOnly part. Operators == != ~ <= >=
+//   refusedLike(/re/)      the browser refused a cookie: "Set-Cookie line => reason"         heldLike(/re/)   it did not send one: "METHOD url name => reason"
+//   gotcookie(address, name)   a request to an address that begins so carried this cookie    nocookie(...)    one came without it
+//   sincegot(task, address, name)  sincenot(task, address, name)      the same, but only requests after this task was done
+//   sinceRawLike(task, /re/)   like rawLike of the kit web, but only after this task         sincehand...     see code
+//   setting(site, NAME == value)   what the running service uses (after a restart)           sess(site, field == n)   sessions on the server: all, weak (numbers), or the name of a user
+import { SITES } from '../web/sites/index.js'; import { CSS } from '../web/sites/look.js'; import { shown } from '../web/http.js'; import { py } from './settings.js'; import { jwt, labclock, man } from './commands.js'; import tokens from './apps/tokens.js'; import css from './css.js';
+import ferry from './sites/ferry.js'; import bakery from './sites/bakery.js'; import bridge from './sites/bridge.js';
+const styled = (f) => (o, net) => { const d = f(o, net); for (const x of [d].flat()) x.files = { '/style.css': { body: CSS, cache: 'public, max-age=3600' }, ...x.files }; return d; };
+Object.assign(SITES, Object.fromEntries(Object.entries({ ferry, bakery, bridge }).map(([k, f]) => [k, styled(f)])));
+export const apps = { tokens }, commands = { jwt, labclock }; export { css, man };
+export function setup() {}
+const re = (t) => { const i = t.lastIndexOf('/'); return new RegExp(t.slice(1, i), t.slice(i + 1)); }; const cmp = (v, op, w) => { switch (op) { case '==': return String(v) === w; case '!=': return String(v) !== w; case '~': return String(v).includes(w); case '<=': return +v <= +w; case '>=': return +v >= +w; case '<': return +v < +w; default: return +v > +w; } };
+const EX = /^\s*(\w+)\s*(==|!=|<=|>=|<|>|~)\s*(.*?)\s*$/; const has = (e, name) => new RegExp(`\\ncookie:[^\\n]*[ ;]${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}=`, 'i').test(shown(e.sent)); const hit = (m, p, f) => !!m.web?.log.some((e) => e.url.startsWith(p) && !(e.via ?? '').startsWith('before') && f(e));
+const three = (t) => t.split(/,\s*/).map((x) => x.trim()); const from = (st, k) => st?.done?.[k] ?? Infinity;
+export const atoms = {
+  cook: (m, t) => { const i = t.indexOf(','); const n = (i < 0 ? t : t.slice(0, i)).trim(), x = i < 0 ? null : EX.exec(t.slice(i + 1)); return !!m.web?.agent.jar.list.some((c) => { if (c.name !== n) return false; if (!x) return true; const v = x[1] === 'life' ? (c.expires === null ? 'session' : Math.round((c.expires - c.created) / 1000)) : x[1] === 'sameSite' ? c.sameSite ?? 'none given' : c[x[1]]; return cmp(v, x[2], x[3]); }); },
+  refusedLike: (m, t) => { const r = re(t); return !!m.web?.agent.log.some((x) => x.setCookies?.some((c) => !c.ok && r.test(`${c.line} => ${c.why}`))); }, heldLike: (m, t) => { const r = re(t); return !!m.web?.agent.log.some((x) => x.held?.some((c) => r.test(`${x.method} ${x.url} ${c.name} => ${c.why}`))); },
+  gotcookie: (m, t) => { const [p, n] = three(t); return hit(m, p, (e) => has(e, n)); }, nocookie: (m, t) => { const [p, n] = three(t); return hit(m, p, (e) => !has(e, n)); },
+  sincegot: (m, t, st) => { const [k, p, n] = three(t); return hit(m, p, (e) => e.real >= from(st, k) && has(e, n)); }, sincenot: (m, t, st) => { const [k, p, n] = three(t); return hit(m, p, (e) => e.real >= from(st, k) && !has(e, n)); },
+  sinceRawLike: (m, t, st) => { const i = t.indexOf(','); const r = re(t.slice(i + 1).trim()), a = from(st, t.slice(0, i).trim()); return !!m.web?.log.some((e) => e.real >= a && r.test(shown(e.sent) + '\n=>\n' + shown(e.got.slice(0, 4000)))); },
+  setting: (m, t) => { const i = t.indexOf(','); const s = m.web?.site(t.slice(0, i).trim()), x = EX.exec(t.slice(i + 1)); if (!s?.set || !x || (s.up && !s.up())) return false; const v = s.set[x[1]]; return cmp(typeof v === 'string' ? v : py(v ?? null), x[2], x[3].replace(/^"|"$/g, '')); },
+  sess: (m, t) => { const i = t.indexOf(','); const s = m.web?.site(t.slice(0, i).trim()), x = EX.exec(t.slice(i + 1)); if (!s?.store || !x) return false; const A = s.store.all(); return cmp(x[1] === 'all' ? A.length : x[1] === 'weak' ? A.filter((y) => y.id.length < 16).length : A.filter((y) => y.user === x[1]).length, x[2], x[3]); },
+};
