@@ -1,0 +1,63 @@
+schema_version: 1
+id: 03-undo
+title: Undo almost anything
+summary: Take back a wrong change, a wrong commit and a wrong undo, and know which commands can really destroy work.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [git, restore, reset, revert, reflog, stash]
+objectives: [Choose the right command for each kind of undo, Correct the newest commit, Undo a published commit safely, Find lost commits in the reflog, Put unfinished work aside]
+standards: {nist: [SP 800-218], cwe: [CWE-212]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [git]
+  world: {host: dev01, ip: 10.20.4.31}
+  start: /home/learner/berth-board
+  apps: [terminal, gitgraph, editor, files, guide]
+  open: [gitgraph, terminal]
+  banner: false
+  notify: {title: "From: you, last Friday", body: "Sorry. I was tired. The berth list looks strange, a private note is staged, and the last commit has a typo. The other two folders are not better. Please clean up before Mira looks.", icon: report}
+  git:
+    show: /home/learner/berth-board
+    repos:
+      - path: /home/learner/berth-board
+        steps:
+          - {c: "Add the berth list", by: mira, days: 60, f: {berths.csv: "berth,ship,since\n1,Albatross,2026-09-01\n2,Sandpiper,2026-10-19\n3,Kestrel,2026-11-13\n4,free,\n", board.conf: "title=\"Berth board\"\nrefresh=30\ntimeout=30\n"}}
+          - {c: "Add the tide table for November", by: priya, days: 20, f: {tides.csv: "date,high,low\n2026-11-16,04:12,10:31\n2026-11-17,05:02,11:19\n2026-11-18,05:58,12:14\n2026-11-19,07:01,13:20\n"}}
+          - {c: "Set the timeout to 3 seconds", by: marcus, days: 9, r: {board.conf: ["timeout=30", "timeout=3"]}}
+          - {c: "Remove files that nobody needs", by: marcus, days: 8, f: {tides.csv: null}}
+          - {c: "Add a script that prints the board", by: priya, days: 6, f: {show.sh: {mode: "100755", data: "#!/usr/bin/env bash\ncolumn -t -s, berths.csv\n"}, .gitignore: "*.log\n"}}
+          - {c: "Fix brth 4", by: learner, days: 4.7, r: {berths.csv: ["4,free,", "4,Cormorant,2026-11-13"]}}
+        stage: {private-notes.txt: "Ask Mira about the raise.\nDoor code of the office: 4471\n"}
+        work: {berths.csv: "berth,ship,since\n1,Albatross,2026-09-01\nasdfasdf\n4,,,,,\n", copy1.tmp: "x\n", copy2.tmp: "x\n", try/out.tmp: "x\n", debug.log: "2026-11-13 17:59 tired\n"}
+      - path: /home/learner/crane-plan
+        steps:
+          - {c: "Add the crane list", by: priya, days: 30, f: {cranes.csv: "crane,berth\nA,1\nB,3\n", shifts.txt: "early: Marcus\nlate: Lena\n"}}
+          - {c: "Update", by: learner, days: 4.6, r: {cranes.csv: ["B,3", "B,4"], shifts.txt: ["late: Lena", "late: Priya"]}}
+      - path: /home/learner/tide-table
+        steps:
+          - {c: "Print the tide table", by: learner, days: 12, f: {tides.sh: "#!/usr/bin/env bash\ncolumn -t -s, tides.csv\n", tides.csv: "date,high,low\n2026-11-18,05:58,12:14\n"}}
+          - {c: "Try the times in red", by: learner, days: 4.55, a: {tides.sh: "# red\n"}}
+          - {c: "Calculate the depth at the gate", by: learner, days: 4.52, f: {depth.sh: "#!/usr/bin/env bash\n# depth at the harbour gate in metres\necho $(( $1 + 4 ))\n"}}
+          - {c: "Try bigger numbers", by: learner, days: 4.5, a: {tides.sh: "# bigger\n"}}
+checks:
+  - {id: file, title: "`berths.csv` was damaged on Friday, and the damage is not committed. Bring back the committed version", type: simulated_state, condition: "has(/home/learner/berth-board/berths.csv, /^3,Kestrel/m) && !changed(/home/learner/berth-board, berths.csv)"}
+  - {id: unst, title: "`private-notes.txt` is staged. Take it out of the staging area, but keep the file on the disk", type: simulated_state, condition: "exists(/home/learner/berth-board/private-notes.txt) && untracked(/home/learner/berth-board, private-notes.txt)"}
+  - {id: amend, title: "The newest commit says Fix brth 4. Correct the message, without an extra commit", type: simulated_state, condition: "msgLike(/home/learner/berth-board, HEAD, /berth 4/i) && onlyfiles(/home/learner/berth-board, HEAD, berths.csv) && msgLike(/home/learner/berth-board, HEAD~1, /prints the board/)"}
+  - {id: find, title: "The tide table `tides.csv` is missing. In which commit was it deleted? Give the short hash", detail: "`git log -- tides.csv` also works for files that are gone.", type: answer_submitted, prompt: Hash, accept: ["2573b52"], verify: "git log -1 --format=%h -- tides.csv"}
+  - {id: bring, title: "Bring `tides.csv` back from the commit before that, and commit it", type: simulated_state, condition: "fileLike(/home/learner/berth-board, HEAD, tides.csv, /2026-11-19,07:01/)"}
+  - {id: revert, title: "Everybody already has the commit Set the timeout to 3 seconds, and it was a mistake. Undo it with a new commit", type: simulated_state, condition: "fileLike(/home/learner/berth-board, HEAD, board.conf, /timeout=30/) && anymsgLike(/home/learner/berth-board, HEAD, /^Revert \"Set the timeout/) && anymsgLike(/home/learner/berth-board, HEAD, /^Set the timeout/)"}
+  - {id: clean, title: "Delete the `.tmp` files and the folder `try` with Git. Look first, and keep `private-notes.txt`", type: simulated_state, condition: "gone(/home/learner/berth-board/copy1.tmp) && gone(/home/learner/berth-board/copy2.tmp) && gone(/home/learner/berth-board/try/out.tmp) && exists(/home/learner/berth-board/private-notes.txt) && typed(/^git clean .*-\\w*n/)"}
+  - {id: soft, title: "In `~/crane-plan`, the commit Update mixes two things. Take it back, keep the changes, and make two commits: one for the cranes, one for the shifts", type: simulated_state, condition: "commits(/home/learner/crane-plan, 3) && onlyfiles(/home/learner/crane-plan, HEAD, shifts.txt) && onlyfiles(/home/learner/crane-plan, HEAD~1, cranes.csv) || commits(/home/learner/crane-plan, 3) && onlyfiles(/home/learner/crane-plan, HEAD, cranes.csv) && onlyfiles(/home/learner/crane-plan, HEAD~1, shifts.txt)"}
+  - {id: hard, title: "In `~/tide-table`, throw away the newest three commits completely", type: simulated_state, condition: "commits(/home/learner/tide-table, 1) && cleantree(/home/learner/tide-table)"}
+  - {id: oops, title: "Oh no. One of them was `depth.sh`, and Mira needs it. Find the lost commit, and bring that file back into a commit on `main`", type: simulated_state, condition: "intree(/home/learner/tide-table, main, depth.sh) && reflogLike(/home/learner/tide-table, /^reset: moving/)"}
+  - {id: stash, title: "Add a line to `~/berth-board/berths.csv`. Before you finish, something urgent comes in: put the change aside, so that the working tree is clean", type: simulated_state, condition: "stashes(/home/learner/berth-board, 1) && cleantree(/home/learner/berth-board)"}
+  - {id: pop, title: "The urgent thing is done. Bring your change back", type: simulated_state, condition: "git-stash == pop && stashes(/home/learner/berth-board, 0) && changed(/home/learner/berth-board, berths.csv) || git-stash == apply && changed(/home/learner/berth-board, berths.csv)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A wrong commit is already pushed, and others have it. What do you use?", options: ["`git reset --hard`", "`git revert`", "`git commit --amend`", "Delete the repository"], correct: 1, explanation: "`git revert` adds a new commit with the opposite change. The history of the others stays valid. The other commands rewrite history that is no longer only yours."}
+  - {id: q2, prompt: "Which of these can destroy work that Git cannot bring back?", options: ["`git revert HEAD`", "`git reset --soft HEAD~1`", "`git restore file` on a change that was never committed or staged", "`git stash`"], correct: 2, explanation: "Git can only give back what it has seen. Changes that were never staged or committed are gone after `git restore`, `git reset --hard` and `git clean -f`."}
+  - {id: q3, prompt: What does the reflog contain?, options: ["All positions that HEAD and your branches had on this computer", All commits of the team, "The login names of users", The deleted files as a list], correct: 0, explanation: "It is local and private to this copy. Entries expire: 90 days for normal ones, 30 days for commits that nothing else reaches."}
+  - {id: q4, prompt: "After `git reset --soft HEAD~1`, where are the changes of the old commit?", options: [Gone, "In the folder, not staged", "Staged, ready for a new commit", In the stash], correct: 2, explanation: "Soft moves only the branch. Mixed, the standard, also empties the staging area. Hard also overwrites the files."}
+  - {id: q5, prompt: "You committed a password five minutes ago and undid it with `git revert`. Is it safe now?", options: ["Yes, the revert deleted it", "Yes, if nobody pulled", "No. The first commit still contains it", Only after a reboot], correct: 2, explanation: "Revert adds, it does not remove. The password must be changed. If the commit is not pushed yet, `git commit --amend` or `git reset` takes it out of the branch, and the old object disappears later."}
