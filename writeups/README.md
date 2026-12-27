@@ -456,3 +456,22 @@ The complete solution of every lab: each task, why it works, the commands and th
 12. [Four eyes, and what done means](./29-threat-modelling/12-code-review.md)
 13. [After the release: answer, repair, learn](./29-threat-modelling/13-operate-and-learn.md)
 14. [Case file: open on Saturday?](./29-threat-modelling/14-saturday.md)
+
+## 30. Security operations
+
+1. [The room where somebody watches](./30-security-operations/01-the-watch.md)
+2. [Which logs do we have?](./30-security-operations/02-which-logs.md)
+3. [The way of a log line](./30-security-operations/03-collecting.md)
+4. [Ask the logs a question](./30-security-operations/04-search.md)
+5. [Count, add, compare](./30-security-operations/05-statistics.md)
+6. [What does normal look like?](./30-security-operations/06-normal.md)
+7. [Eight alerts before coffee](./30-security-operations/07-triage.md)
+8. [Karen reports a mail](./30-security-operations/08-phishing-report.md)
+9. [The loud one and the quiet one](./30-security-operations/09-password-attack.md)
+10. [Who started whom?](./30-security-operations/10-suspicious-program.md)
+11. [Footprints on the website](./30-security-operations/11-web-attack.md)
+12. [Write it down for the machine](./30-security-operations/12-detection-rules.md)
+13. [Let the machine do the boring part](./30-security-operations/13-playbooks.md)
+14. [What others have seen](./30-security-operations/14-indicators.md)
+15. [Five minutes to eight](./30-security-operations/15-handover.md)
+16. [Case file: one night shift](./30-security-operations/16-night-shift.md)

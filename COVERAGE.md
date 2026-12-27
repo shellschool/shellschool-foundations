@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 26 modules, 377 labs, 4736 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 27 modules, 393 labs, 4937 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 11 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 21 | Module 23 | Module 24 | Module 25 | Module 26 | Module 27 | Module 28 | Module 29 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 91 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 92 | 91 | 91 | 92 | 91 | 92 | 90 | 91 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 11 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 21 | Module 23 | Module 24 | Module 25 | Module 26 | Module 27 | Module 28 | Module 29 | Module 30 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | 13 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 91 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 92 | 91 | 91 | 92 | 91 | 92 | 90 | 91 | 90 | |
 
 ## 1. How computers work
 
@@ -523,6 +523,27 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 12. Four eyes, and what done means | Review a change for security, with a short list of questions. Write comments that lead to a better change. Write a test that proves that a stranger is refused, and see it fail first. Agree on a definition of done, and on owners for dangerous files | SP 800-218, CWE-862, CWE-636, CWE-532, Code Review Guide |
 | 13. After the release: answer, repair, learn | Write a SECURITY.md that a finder can use. Find out since which version a hole exists. Look for the same mistake in other places. Write an own rule that finds this mistake for ever. Choose numbers that change something | SP 800-218, ISO/IEC 29147, ISO/IEC 30111, CWE-639, CWE-636 |
 | 14. Case file: open on Saturday? | Go through the whole way from the design to the release. Decide what must be repaired today, what gets an owner and what is accepted. Prove each repair. Give a clear answer to the people who must decide | SP 800-218, SP 800-154, CWE-862, CWE-798, CWE-89, CWE-489, CWE-1395, A01:2021, A04:2021 |
+
+## 30. Security operations
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. The room where somebody watches | Say what a security operations centre does and what it does not do. Name the roles and the tools. Follow one alert from the list to the verdict. Know what an analyst may look at, and what not | SP 800-61r3, CSF 2.0 DE.CM, CSF 2.0 DE.AE, Control 8, Control 13 |
+| 2. Which logs do we have? | Say which log answers which question. Find a source that has stopped sending. Tell "nothing happened" from "nobody looked". Choose new sources by the questions they answer | SP 800-92, CSF 2.0 DE.CM, Control 8, T1562.001, T1070, Logging Cheat Sheet |
+| 3. The way of a log line | Read the priority number of a syslog line. Send the logs of a Linux server to a SIEM. Turn a plain line into fields. Find and repair a wrong time zone | RFC 5424, RFC 3164, RFC 5425, SP 800-92, Control 8.2, Control 8.4, Control 8.9 |
+| 4. Ask the logs a question | Choose the right time range before anything else. Search with fields instead of words. Combine conditions with AND, OR, NOT and brackets. Save a search and use it in the terminal | SP 800-92, CSF 2.0 DE.AE, Control 8.11 |
+| 5. Count, add, compare | Count and add up by a field. Calculate new fields and filter the result. Draw a count over time. Enrich a table with a list of your own | SP 800-92, CSF 2.0 DE.AE, Control 8.11 |
+| 6. What does normal look like? | Describe the daily and weekly rhythm of a network. Notice what is missing and not only what is new. Set a limit with average and deviation. Build a dashboard that answers questions | SP 800-94, CSF 2.0 DE.CM, CSF 2.0 DE.AE-02, Control 8.11, Control 13 |
+| 7. Eight alerts before coffee | Decide in which order to work. Tell true from benign and false positives with facts. Correct the severity of an alert. Join several alerts into one case and hand it over | SP 800-61r3, CSF 2.0 DE.AE, CSF 2.0 RS.MA, T1621, T1078, T1190, Control 17 |
+| 8. Karen reports a mail | Take a reported mail apart without touching it. Find everybody who is affected: received, clicked, typed. Follow a stolen account. Contain and warn in the right order | SP 800-61r3, SP 800-177r1, T1566.002, T1078, T1534, Control 9, Control 14, Control 17 |
+| 9. The loud one and the quiet one | Recognise brute force and password spraying in the logs. Read the reasons of failed sign-ins. Find the one attempt that worked. Follow the stolen account and stop it | T1110.001, T1110.003, T1078, T1021, SP 800-63B-4, CSF 2.0 DE.AE, Control 5, Control 6, Control 8.12 |
+| 10. Who started whom? | Read a process tree. Decode a hidden command without running it. Find persistence, connections and other infected computers. Isolate, save evidence and clean in the right order | T1204.002, T1059.001, T1027, T1053.005, T1071.001, T1087.002, SP 800-61r3, SP 800-83r1, Control 10, Control 13.7 |
+| 11. Footprints on the website | Read the phases of a web attack in an access log. Judge by status and size whether an attack worked. Decode what stands in a web address. Follow the attacker to a second address | T1595.003, T1190, T1083, T1110, A05:2025 Injection, A01:2025 Broken Access Control, A09:2025 Security Logging and Alerting Failures, CWE-89, CWE-22, Control 8, Control 16 |
+| 12. Write it down for the machine | Read and repair a Sigma rule. Write a rule with selection, filter and condition. Test it against old data and remove the noise. Count over time with a correlation | T1059.001, T1204.002, T1110.003, T1036, CSF 2.0 DE.AE, SP 800-94, Control 8.11, Control 13 |
+| 13. Let the machine do the boring part | Say what a playbook is and what belongs in it. Build an automatic playbook with conditions. Test it against old alerts for benefit and harm. Decide which steps need a person | SP 800-61r3, CSF 2.0 RS.MA, CSF 2.0 RS.MI, Control 17, T1078, T1110 |
+| 14. What others have seen | Read a report and take the indicators out. Search the past for new indicators. Judge the quality of an indicator. Share your own findings safely | SP 800-150, CSF 2.0 ID.RA-02, T1071.001, T1583.001, Control 13, Control 17, ISO/IEC 27002:2022 5.7 |
+| 15. Five minutes to eight | Write a handover that needs no telephone call. Calculate MTTD and MTTR, and know their traps. Find the cause of alert fatigue. Choose numbers that lead to a decision | SP 800-61r3, SP 800-55v1, CSF 2.0 RS.MA, CSF 2.0 ID.IM, Control 17 |
+| 16. Case file: one night shift | Run a whole shift alone. Follow a story backwards, from the last trace to the first. Contain an attack, and live with the side effects. Hand over and report | T1566.001, T1059.001, T1053.005, T1555.004, T1078.002, T1490, T1071.001, SP 800-61r3, CSF 2.0 DE.AE, CSF 2.0 RS.MI, Control 5.5, Control 11, Control 17 |
 
 ## Commands in the Linux terminal
 
