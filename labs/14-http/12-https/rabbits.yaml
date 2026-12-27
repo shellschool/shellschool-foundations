@@ -1,0 +1,25 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+
+- id: hostmaster
+  title: "I am the hostmaster now"
+  story: "In January 2015 a man in Finland noticed that the address hostmaster@live.fi was still free. He took it, and got a real certificate for a domain of Microsoft with it. He told the authorities the next day, and wrote to Microsoft, too. In March they blocked his account. His phone and his Xbox stopped as well."
+  clue: "A certificate says which name was checked, not which person. Ask openssl only for the `-subject` of any certificate."
+  when: "tried(/openssl x509 .*-subject/)"
+  try: ["openssl x509 -in ~/Downloads/harbourline-ca.crt -noout -subject"]
+  link: ["He tried to report it", "https://www.networkworld.com/article/936918/it-manager-gets-certificate-for-microsoft-domain-tries-to-report-it-but-gets-in-trouble.html"]
+
+- id: armagaddon
+  title: "The evening all extensions died"
+  story: "In the night to 4 May 2019, Firefox began to switch off almost all extensions of its users, worldwide. One certificate had expired, the one that proves that an extension is genuine. The repair had to reach millions of browsers over a weekend. The bug was named armagadd-on 2.0."
+  clue: "Go to a page with an expired certificate anyway, in Tidebrowser. The way is hidden behind `Details`."
+  when: "tide.risk == archive.harbourline.lab"
+  try: ["@js (async () => { __lab.desk.open('tide', { url: 'https://archive.harbourline.lab/' }); await new Promise((r) => setTimeout(r, 1500)); [...document.querySelectorAll('.app-tide .td-err .btn')].find((b) => b.textContent === 'Details').click(); document.querySelector('.app-tide .td-risk').click(); })()"]
+  link: ["The technical report", "https://hacks.mozilla.org/2019/05/technical-details-on-the-recent-firefox-add-on-outage/"]
+
+- id: equifax
+  title: "The guard who had fallen asleep"
+  story: "Equifax had a device that looked into encrypted traffic for attacks. Its certificate had expired 19 months before, so it saw nothing, and nobody noticed. In July 2017 the certificate was renewed. The alarm came at once: thieves had been inside for 76 days, with data of 148 million people."
+  clue: "How long is the shop's certificate good? Let openssl warn you in time, with `-checkend`."
+  when: "tried(/openssl x509 .*-checkend/)"
+  try: ["echo | openssl s_client -connect archive.harbourline.lab:443 2>/dev/null | openssl x509 -noout -checkend 86400"]
+  link: ["The report of the US House, 2018", "https://oversight.house.gov/wp-content/uploads/2018/12/Equifax-Report.pdf"]

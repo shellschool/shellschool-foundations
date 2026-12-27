@@ -39,7 +39,7 @@ Every value has a type. Switches are usually numbers: 0 is off, 1 is on. The cla
 
 ### 4. Windows hides the ending of file names. Switch that off: set `HideFileExt` to 0
 
-A file called `invoice.pdf.exe` looks like `invoice.pdf` when Windows hides the endings. That trick has worked since the year 2000. So switch the hiding off. This key belongs to Mira, and she may change it.
+A file called `invoice.pdf.exe` looks like `invoice.pdf` when Windows hides the endings. That trick has worked since the year 2000. So switch the hiding off. This key belongs to Mary, and she may change it.
 
 ```
 Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced HideFileExt 0
@@ -73,7 +73,7 @@ Every program that was installed properly leaves a key under **Uninstall**, with
 
 **Answer:** `2.3.0`
 
-### 8. Which value in Mira's `Run` key starts a program from a hidden folder?
+### 8. Which value in Mary's `Run` key starts a program from a hidden folder?
 
 Programs in a **Run** key start when the person signs in. Two of them are here. The mail program lives in `C:\Program Files`, where it belongs. And the other one?
 
@@ -90,7 +90,7 @@ Delete only the value, not the key. If you removed the key Run, the mail program
 Remove-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run TideSync
 ```
 
-### 10. Open the **Registry Editor**. What did Mira type last into the box Run (Windows+R)?
+### 10. Open the **Registry Editor**. What did Mary type last into the box Run (Windows+R)?
 
 Windows remembers what people type after Windows+R. Every entry has a letter, and **MRUList** gives the order, the newest first. This helps to answer: what did the person do before it happened?
 
@@ -115,7 +115,7 @@ With **Remote Desktop**, somebody can work on this computer from another one. It
 There is no undo in the registry. A **.reg file** is a backup of a key as plain text. Make one before every change that you are not sure about.
 
 ```
-reg export HKCU\Software\Harbourline C:\Users\mira\harbourline.reg
+reg export HKCU\Software\Harbourline C:\Users\mary\harbourline.reg
 ```
 
 ### 13. Delete the key, then bring it back from the file
@@ -124,5 +124,5 @@ Only a backup that you have tested is a backup. So delete the key and bring it b
 
 ```
 Remove-Item HKCU:\Software\Harbourline
-reg import C:\Users\mira\harbourline.reg
+reg import C:\Users\mary\harbourline.reg
 ```

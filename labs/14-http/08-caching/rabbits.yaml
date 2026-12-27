@@ -1,0 +1,25 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+
+- id: steamxmas
+  title: "Merry Christmas, stranger"
+  story: "On Christmas Day 2015 the shop of Steam was under attack. To help, a new rule for caching was switched on, and it was wrong. For 90 minutes people saw the pages of others: names, addresses, what they had bought. About 34,000 users were affected. Nobody had to break in."
+  clue: "Look at the edge on that day: ask it for the address `/christmas`."
+  when: "sentLike(/edge\\.harbourline\\.lab\\/christmas/)"
+  try: ["curl -I https://edge.harbourline.lab/christmas"]
+  link: ["The report of Valve", "https://store.steampowered.com/news/19852"]
+
+- id: born1981
+  title: "Born to be stale"
+  story: "Millions of PHP sites say that their pages expired on Thu, 19 Nov 1981 at 08:52. Any date in the past would do. But this one is a birthday: Sascha Schumann wrote that part of PHP, and he put himself into it. The web was not even invented on that day."
+  clue: "Ask for something that changed after a birthday: send `If-Modified-Since: Thu, 19 Nov 1981 08:52:00 GMT`."
+  when: "rawLike(/19 Nov 1981/)"
+  try: ["curl -I -H 'If-Modified-Since: Thu, 19 Nov 1981 08:52:00 GMT' https://shop.harbourline.lab/static/app.css"]
+  link: ["Easter eggs in PHP", "https://php.watch/articles/php-easter-eggs"]
+
+- id: immutable
+  title: "The question with one answer"
+  story: "In 2014 Facebook looked at its servers. For 60 percent of all requests for fixed files, the answer was 304: nothing has changed. These files could never change, but browsers asked at every reload. Firefox got a new word for that, immutable. Chrome simply stopped asking."
+  clue: "Make a server say it, or say it yourself: send a request with `Cache-Control: immutable`."
+  when: "rawLike(/cache-control: ?[^\\n]*immutable/i)"
+  try: ["curl -I -H 'Cache-Control: immutable' https://shop.harbourline.lab/static/app.js"]
+  link: ["This browser tweak saved 60% of requests", "https://engineering.fb.com/2017/01/26/web/this-browser-tweak-saved-60-of-requests-to-facebook/"]

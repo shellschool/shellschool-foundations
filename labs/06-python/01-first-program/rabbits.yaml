@@ -1,0 +1,21 @@
+- id: py-snake
+  title: "Not named after a snake"
+  story: "Guido van Rossum started Python around Christmas 1989, to keep himself busy. He was reading scripts of the comedy group Monty Python and wanted a short, odd name. The snake came later. That is why old examples say spam and eggs."
+  clue: "Let `print` say what is on the menu in the most famous sketch about tinned meat."
+  when: "replLike(/spam/i) || pyLike(hello.py, /spam/i) || tried(/\\bspam\\b/i)"
+  try: ["python3 -c 'print(\"spam \" * 4)'"]
+  link: ["Why is it called Python?", "https://docs.python.org/3/faq/general.html#why-is-it-called-python"]
+- id: py-xkcd
+  title: "Flying is a standard feature"
+  story: "In 2007 a web comic showed a man floating in the sky: Python was so easy that he typed import antigravity. The people behind Python liked it, and since 2008 this line really exists. In the real one it opens the comic in your browser."
+  clue: "Import the module that switches off gravity."
+  when: "tried(/import antigravity/) || replLike(/^import antigravity/)"
+  try: ["python3 -c 'import antigravity'"]
+  link: ["The comic", "https://xkcd.com/353/"]
+- id: py-hello
+  title: "The oldest first program"
+  story: "Almost everybody begins with the same two words. They are from a book about the language C by Brian Kernighan and Dennis Ritchie, 1978, and from notes a few years older. Kernighan said he had seen a cartoon of a chick that came out of its egg and said Hello, World."
+  clue: "Python has a hidden module that says it for you. Its name has two underscores on each side of hello. Start it with `python3 -m`."
+  when: "tried(/-m *__hello__/)"
+  try: ["python3 -m __hello__"]
+  link: ["Hello, World!", "https://en.wikipedia.org/wiki/%22Hello,_World!%22_program"]

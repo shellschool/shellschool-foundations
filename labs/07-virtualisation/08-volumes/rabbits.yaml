@@ -1,0 +1,21 @@
+- id: everest
+  title: "Look Ma, no backup"
+  story: "In 2009, the bookmark site Ma.gnolia lost its database and its backup in one night. The backup was only a copy of the running files, so the damage had been copied, too. The site with all bookmarks of its members never came back in its old form."
+  clue: "Delete the volume `dbdata` without mercy, or at least try: `docker volume rm dbdata`."
+  when: "tried(/docker volume (rm|remove) .*dbdata/)"
+  try: ["docker volume rm dbdata"]
+  link: ["Ma.gnolia", "https://en.wikipedia.org/wiki/Gnolia"]
+- id: elephant
+  title: "An elephant never forgets"
+  story: "The PostgreSQL elephant is called Slonik, which is Russian for little elephant. He was chosen because elephants never forget. The project itself remembers well: its first code is from 1986, when it was the successor of a database named Ingres. Post-Ingres, Postgres."
+  clue: "Ask the database for its version: `select version()`, or start `psql` with `--version`."
+  when: "tried(/select version|psql.*(--version|-V\\b)/i)"
+  try: ["docker exec db psql -U postgres -c 'select version()'"]
+  link: ["History of PostgreSQL", "https://www.postgresql.org/docs/current/history.html"]
+- id: ramdisk
+  title: "Gone when the light goes out"
+  story: "With `--tmpfs`, a folder lies only in memory. Some VPN companies run whole servers this way, on purpose: no disk, nothing to seize. In 2017, police in Turkey took a server of a VPN provider in a murder case, and found no logs on it."
+  clue: "Give a container a folder that lies only in memory."
+  when: "typed(/docker (container )?(run|create) .*(--tmpfs|type=tmpfs)/)"
+  try: ["docker run --rm --tmpfs /tmp alpine:3.20 true"]
+  link: ["tmpfs mounts", "https://docs.docker.com/engine/storage/tmpfs/"]

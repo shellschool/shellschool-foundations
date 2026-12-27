@@ -1,0 +1,21 @@
+- id: sevenofnine
+  title: "Seven spokes"
+  story: "When one computer is not enough, companies let Kubernetes look after their containers. At Google, it began as Project Seven of Nine, after a character of Star Trek who had left the Borg. Borg was the name of the older system inside Google. That is why the wheel in the logo has seven spokes."
+  clue: "Ask this computer for the big brother of docker: `kubectl`, or its long name."
+  when: "tried(/kubectl|kubernetes|k8s/i)"
+  try: ["kubectl get pods"]
+  link: ["The Kubernetes origin story, Google", "https://cloud.google.com/blog/products/containers-kubernetes/from-google-to-the-world-the-kubernetes-origin-story"]
+- id: antirez
+  title: "The demo that ran away"
+  story: "Redis was written in 2009 by Salvatore Sanfilippo from Sicily, because his web statistics were too slow. For years, many servers had it open on the internet without a password. Attackers did not even need a trick: they could ask it to write a file for them."
+  clue: "Talk to the cache directly: use `redis-cli` in the container `cache`."
+  when: "tried(/redis-cli/)"
+  try: ["docker exec cache redis-cli ping"]
+  link: ["Redis", "https://en.wikipedia.org/wiki/Redis"]
+- id: blackpearl
+  title: "Knock, knock"
+  story: "Postgres has port 5432, Redis has 6379. Ask your phone keypad about the second one: the author chose the keys for MERZ, after Alessia Merz, a showgirl on Italian television. Among his friends, merz had become a word for clever nonsense."
+  clue: "Look up the port of the cache: ask `docker port`, `grep` or `ss` for `6379`."
+  when: "tried(/6379/)"
+  try: ["docker ps | grep 6379"]
+  link: ["Salvatore Sanfilippo", "https://en.wikipedia.org/wiki/Salvatore_Sanfilippo"]

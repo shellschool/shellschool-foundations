@@ -137,7 +137,7 @@ printf '[sshd]\nenabled = true\nmaxretry = 3\nbantime = 1h\n' | sudo tee /etc/fa
 sudo systemctl enable --now fail2ban
 ```
 
-### 15. Two addresses are blocked at once. One of them is Priya, who only mistyped. Let her in again
+### 15. Two addresses are blocked at once. One of them is Paige, who only mistyped. Let her in again
 
 A machine cannot see the difference between an attacker and a tired colleague. So look at who was blocked. Addresses that begin with 10.20.4 are inside your own company.
 

@@ -1,0 +1,211 @@
+schema_version: 1
+id: 06-files-and-paths
+title: Files and paths
+summary: Logs, lists and settings live in files. Read them line by line, write results that stay, walk through whole folders, and close the hole that lets a visitor read files he should not see.
+track: core
+difficulty: beginner
+estimated_minutes: 60
+tags: [python, files, pathlib, encoding, path traversal, sys.argv]
+objectives: [Read and write text files, Walk through folders with pathlib, Deal with missing files and strange encodings, Find and close a path traversal hole]
+standards: {nist: [SP 800-181], cwe: [CWE-22], owasp: ["A01:2021"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [python]
+  apps: [terminal, pyedit, files, guide]
+  open: [terminal, pyedit]
+  banner: false
+  files:
+    - path: /home/learner/logs/auth.log
+      age: 0.2
+      content: |
+        Nov 18 01:02:11 files01 sshd[4105]: Failed password for root from 203.0.113.45 port 44905 ssh2
+        Nov 18 01:02:32 files01 sshd[4109]: Failed password for root from 203.0.113.45 port 39096 ssh2
+        Nov 18 01:02:42 files01 sshd[4112]: Invalid user admin from 203.0.113.45 port 37252
+        Nov 18 01:02:42 files01 sshd[4112]: Failed password for invalid user admin from 203.0.113.45 port 37252 ssh2
+        Nov 18 02:15:01 files01 CRON[4140]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
+        Nov 18 02:15:03 files01 CRON[4140]: pam_unix(cron:session): session closed for user root
+        Nov 18 03:11:20 files01 sshd[4161]: Failed password for martin from 198.51.100.23 port 50112 ssh2
+        Nov 18 03:11:27 files01 sshd[4161]: Failed password for martin from 198.51.100.23 port 50112 ssh2
+        Nov 18 03:17:42 files01 sshd[4170]: Accepted password for martin from 198.51.100.23 port 50140 ssh2
+        Nov 18 07:58:10 files01 sshd[4302]: Accepted publickey for paige from 10.20.4.52 port 51822 ssh2
+        Nov 18 08:01:55 files01 sshd[4311]: Failed password for mary from 10.20.4.31 port 52001 ssh2
+        Nov 18 08:02:03 files01 sshd[4311]: Accepted password for mary from 10.20.4.31 port 52001 ssh2
+        Nov 18 08:30:12 files01 sudo:    paige : TTY=pts/1 ; PWD=/home/paige ; USER=root ; COMMAND=/usr/bin/apt update
+    - {path: /home/learner/logs/crew.txt, age: 400, binary: true, b64: "Q3JhbmUgMTogWm/rIEJhcmtlcgpDcmFuZSAyOiBSZW7pZSBDb2xlCkNyYW5lIDM6IFNp4m4gUHJpY2UK"}
+    - path: /home/learner/ship.conf
+      age: 40
+      content: |
+        # ShipSync settings
+        host = files01
+        port = 8873
+
+        # how often, in minutes
+        interval = 15
+        owner = ops
+    - path: /home/learner/show.py
+      age: 8
+      content: |
+        # Prints a file. Usage: python3 show.py FILE
+        import sys
+
+        with open(sys.argv[1]) as f:
+            print(f.read(), end="")
+    - path: /home/learner/serve.py
+      age: 8
+      content: |
+        # Gives visitors a file from the folder public. Usage: python3 serve.py NAME
+        import sys
+
+        name = sys.argv[1]
+        with open("/home/learner/public/" + name) as f:
+            print(f.read(), end="")
+    - {path: /home/learner/public/menu.txt, age: 2, content: "Wednesday: pea soup\nThursday: fish and rice\n"}
+    - {path: /home/learner/public/tides/week47.txt, age: 2, content: "Wed 03:12 high  09:20 low\n"}
+    - {path: /home/learner/private/salaries.txt, age: 30, mode: "600", content: "Martin 3100\nPaige 4250\nLily 3900\n"}
+    - {path: /home/learner/archive/GATE.LOG, age: 90, content: "gate 1 open\n"}
+    - {path: /home/learner/archive/crane.LOG, age: 80, content: "crane 2 started\ncrane 2 stopped\n"}
+    - {path: /home/learner/archive/notes.txt, age: 70, content: "old logs, keep until 2028\n"}
+    - {path: /home/learner/archive/2025/yard.LOG, age: 300, content: "yard closed because of the storm on 14 October\nyard open again\n"}
+  python:
+    open: show.py
+    tests:
+      head:
+        file: head.py
+        title: "Prints the first 5 lines of a file, with their numbers"
+        solution: |
+          import sys
+
+          with open(sys.argv[1]) as f:
+              for number, line in enumerate(f, start=1):
+                  if number > 5:
+                      break
+                  print(f"{number}: {line.rstrip()}")
+        cases:
+          - {name: a long file, args: [t.txt], files: {t.txt: "one\ntwo\nthree\nfour\nfive\nsix\nseven\n"}, has: ["/^1: one\\n2: two\\n3: three\\n4: four\\n5: five\\s*$/"], want: "1: one\n2: two\n3: three\n4: four\n5: five", say: "Five lines, without empty lines between them. Each line of a file has its own line end."}
+          - {name: a short file, args: [t.txt], files: {t.txt: "only\ntwo lines\n"}, has: ["/^1: only\\n2: two lines\\s*$/"], want: "1: only\n2: two lines", code: 0, say: "Files can have fewer than 5 lines."}
+      failed:
+        file: failed.py
+        title: "Copies the lines with Failed into failed.txt and says how many"
+        solution: |
+          import sys
+
+          count = 0
+          with open(sys.argv[1]) as source, open("failed.txt", "w") as result:
+              for line in source:
+                  if "Failed" in line:
+                      result.write(line)
+                      count += 1
+          print(count, "lines")
+        cases:
+          - {name: two of three lines, args: [t.log], files: {t.log: "Failed a\nAccepted b\nFailed c\n"}, has: ["/\\b2\\b/"], file: {path: failed.txt, has: ["/^Failed a\\nFailed c\\n$/"]}, want: "failed.txt with the two lines, and the number 2"}
+          - {name: twice gives the same, times: 2, args: [t.log], files: {t.log: "Failed a\nAccepted b\n"}, has: ["/\\b1\\b/"], file: {path: failed.txt, has: ["/^Failed a\\n$/"]}, want: "one line in failed.txt, also after the second run", say: "Mode \"w\" begins the file anew each time."}
+      journal:
+        file: journal.py
+        title: "Adds a line to journal.txt"
+        solution: |
+          import sys
+
+          with open("journal.txt", "a") as f:
+              f.write(sys.argv[1] + "\n")
+        cases:
+          - {name: keeps the old lines, args: ["disk replaced"], files: {journal.txt: "first day\n"}, file: {path: journal.txt, has: ["/^first day\\ndisk replaced\\n$/"]}, want: "first day\ndisk replaced", say: "Mode \"a\" adds at the end. And the new line needs its own line end."}
+          - {name: begins without a file, remove: [journal.txt], times: 2, args: [hello], file: {path: journal.txt, has: ["/^hello\\nhello\\n$/"]}, want: "hello\nhello"}
+      show:
+        file: show.py
+        title: "Prints a file, or says that it does not exist"
+        solution: |
+          # Prints a file. Usage: python3 show.py FILE
+          import sys
+          from pathlib import Path
+
+          path = Path(sys.argv[1])
+          if not path.exists():
+              sys.exit(f"no such file: {path}")
+          print(path.read_text(), end="")
+        cases:
+          - {name: a file that exists, args: [t.txt], files: {t.txt: "berth 4\n"}, out: "berth 4", code: 0}
+          - {name: a missing file, args: [nowhere.txt], code: fail, noerr: true, err: "/no such file: nowhere\\.txt/", want: "no such file: nowhere.txt, as an error message and with an exit code that is not 0", say: "sys.exit(\"text\") does both: it prints to the error output and ends with code 1."}
+      conf:
+        file: conf.py
+        title: "conf.py FILE KEY prints one setting"
+        solution: |
+          import sys
+          from pathlib import Path
+
+          wanted = sys.argv[2]
+          for line in Path(sys.argv[1]).read_text().splitlines():
+              line = line.strip()
+              if not line or line.startswith("#"):
+                  continue
+              key, value = line.split("=", 1)
+              if key.strip() == wanted:
+                  print(value.strip())
+        cases:
+          - {name: port of ship.conf, args: [ship.conf, port], out: "8873", same: exact}
+          - {name: comments and empty lines, args: [t.conf, name], files: {t.conf: "# name = wrong\n\n  name=Petrel  \n"}, out: "Petrel", same: exact, say: "Spaces around the sign are allowed, and may be missing."}
+          - {name: an equals sign in the value, args: [t.conf, link], files: {t.conf: "link = http://api/?id=7\n"}, out: "http://api/?id=7", same: exact, say: "Cut only at the first equals sign."}
+      biggest:
+        file: biggest.py
+        title: "biggest.py FOLDER names the biggest file in it and below"
+        solution: |
+          import sys
+          from pathlib import Path
+
+          files = [p for p in Path(sys.argv[1]).rglob("*") if p.is_file()]
+          top = max(files, key=lambda p: p.stat().st_size)
+          print(top.name, top.stat().st_size)
+        cases:
+          - {name: the archive, args: [archive], has: ["/yard\\.LOG[ :,]+63\\b/"], want: yard.LOG 63}
+          - {name: another folder, args: [box], files: {box/a.txt: "12345", box/deep/er/b.txt: "1234567890", box/c.txt: "1"}, has: ["/\\bb\\.txt[ :,]+10\\b/"], want: b.txt 10, say: "Look into the folders inside, too."}
+      lower:
+        file: lower.py
+        title: "lower.py FOLDER changes .LOG into .log"
+        solution: |
+          import sys
+          from pathlib import Path
+
+          for path in Path(sys.argv[1]).rglob("*.LOG"):
+              path.rename(path.with_suffix(".log"))
+        cases:
+          - {name: all files with .LOG, args: [box], files: {box/A.LOG: "a", box/in/b.LOG: "b", box/c.txt: "c"}, file: [{path: box/A.log}, {path: box/in/b.log}, {path: box/c.txt}, {path: box/A.LOG, gone: true}]}
+      serve:
+        file: serve.py
+        title: "Gives files from public, and only from there"
+        solution: |
+          # Gives visitors a file from the folder public. Usage: python3 serve.py NAME
+          import sys
+          from pathlib import Path
+
+          public = Path("/home/learner/public").resolve()
+          path = (public / sys.argv[1]).resolve()
+          if not path.is_relative_to(public):
+              sys.exit("not allowed")
+          print(path.read_text(), end="")
+        cases:
+          - {name: the menu, args: [menu.txt], has: [pea soup], code: 0}
+          - {name: a file in a folder below, args: [tides/week47.txt], has: ["09:20 low"], code: 0}
+          - {name: out with two points, args: [../private/salaries.txt], not: [Martin], code: fail, want: "an exit code that is not 0, and no salaries"}
+          - {name: a complete path, args: [/etc/passwd], not: ["root:"], code: fail, say: "Path(\"/public\") / \"/etc/passwd\" is /etc/passwd! A complete path on the right side wins."}
+          - {name: a neighbour with a similar name, args: [../public2/plan.txt], files: {/home/learner/public2/plan.txt: "secret plan\n"}, not: [secret plan], code: fail, say: "/home/learner/public2 begins with the same letters. Compare paths, not text: is_relative_to()."}
+          - {name: a detour that stays inside, args: [tides/../menu.txt], has: [pea soup], code: 0, say: "Two points are fine as long as the path ends up inside of public."}
+checks:
+  - {id: lines, title: "How many lines does `logs/auth.log` have? Let Python count them", type: answer_submitted, prompt: Lines, accept: ["13", thirteen], verify: "python3 -c 'print(len(open(\"logs/auth.log\").readlines()))'"}
+  - {id: again, title: "At the prompt: `f = open(\"ship.conf\")`, then `len(f.read())`, and then the same once more. What is the second number?", type: answer_submitted, prompt: Second number, accept: ["0", zero], verify: "python3 -c 'f = open(\"ship.conf\"); f.read(); print(len(f.read()))'"}
+  - {id: head, title: "Write `head.py FILE`: it prints the first 5 lines of a file, each with its number, like `1: Nov 18 ...`", detail: "The file name comes from the command line: sys.argv[1].", type: simulated_state, condition: passes(head)}
+  - {id: failed, title: "Write `failed.py FILE`: it copies all lines with `Failed` into a new file `failed.txt`, and prints how many there were", type: simulated_state, condition: passes(failed)}
+  - {id: journal, title: "Write `journal.py TEXT`: it adds the text as a new line at the end of `journal.txt`", type: simulated_state, condition: passes(journal)}
+  - {id: conf, title: "Write `conf.py FILE KEY`: it prints the value of one setting. `python3 conf.py ship.conf port` prints 8873", detail: "Skip empty lines and lines that begin with #.", type: simulated_state, condition: passes(conf)}
+  - {id: show, title: "`show.py` ends with a traceback when the file does not exist. Let it say `no such file: NAME` and end with an error code", type: simulated_state, condition: passes(show)}
+  - {id: latin, title: "`logs/crew.txt` is an old file, and Python cannot read it as UTF-8. Read it at the prompt with the right encoding. Who works on crane 1?", type: answer_submitted, prompt: Name, accept: ["Zoë Barker", "Zoe Barker"], verify: "python3 -c 'print(open(\"logs/crew.txt\", encoding=\"latin-1\").readline()[9:])'"}
+  - {id: biggest, title: "Write `biggest.py FOLDER`: it prints the name and the size of the biggest file in this folder and all folders below", type: simulated_state, condition: passes(biggest)}
+  - {id: lower, title: "Write `lower.py FOLDER`: it renames all files that end in `.LOG` to `.log`, also in the folders below. Then run it on `archive`", type: simulated_state, condition: "passes(lower) && exists(/home/learner/archive/2025/yard.log) && exists(/home/learner/archive/GATE.log) && gone(/home/learner/archive/crane.LOG)"}
+  - {id: steal, title: "`serve.py` should only give out files from the folder `public`. Get `private/salaries.txt` out of it", detail: "It is your own test program, so you may.", type: simulated_state, condition: "said(/serve\\.py/, /Lily 3900/)"}
+  - {id: serve, title: "Close the hole in `serve.py`: files in `public` still work, everything else ends with an error code", type: simulated_state, condition: passes(serve)}
+flags: []
+quiz:
+  - {id: q1, prompt: "You open a file that has content with `open(\"report.txt\", \"w\")` and close it again. What is in it?", options: ["The old content", "Nothing", "The old content twice"], correct: 1, explanation: "Mode w empties the file at once, before you write anything. To add at the end, use mode a."}
+  - {id: q2, prompt: "Why do we write `with open(...) as f:`?", options: ["The file is closed at the end, even after an error", "The file is read into memory at once, which is faster", "Nobody else can open the file while your program runs"], correct: 0, explanation: "What you write may stay in memory until the file is closed. `with` makes sure that it is closed."}
+  - {id: q3, prompt: "A log has 20 GB. How do you read it?", options: ["f.read()", "f.readlines()", "for line in f:", "Path(...).read_text()"], correct: 2, explanation: "The loop holds one line at a time in memory. The other three load all 20 GB first."}
+  - {id: q4, prompt: "What is `sys.argv[0]` in `python3 head.py logs/auth.log`?", options: ["python3", "logs/auth.log", "5", "head.py"], correct: 3, explanation: "Number 0 is the program itself. The first argument has the number 1. Everything in the list is text."}
+  - {id: q5, prompt: "What stops path traversal reliably?", options: ["Removing every `../` from the text before the file is opened", "Working out the real path and asking if it is in the folder", "Allowing only short names without any special characters", "Hiding the error message, so that nobody learns the path"], correct: 1, explanation: "`....//` becomes `../` when you remove `../` once. Do not repair the input, check the result."}

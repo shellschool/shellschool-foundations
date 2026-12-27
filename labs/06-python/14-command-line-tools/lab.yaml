@@ -1,0 +1,372 @@
+schema_version: 1
+id: 14-command-line-tools
+title: Command-line tools
+summary: Turn a script into a tool that others like to use. Options with help, pipes, exit codes, JSON for other programs, and commands of its own, without the hole that lets a guest run anything he likes.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [python, argparse, cli, exit codes, pipes, subprocess, command injection]
+objectives: [Read options and arguments with argparse, Work in pipes and with exit codes, Write output for people and for programs, Start other programs safely]
+standards: {mitre_attack: [T1059.004], nist: [SP 800-218], cwe: [CWE-78], owasp: ["A03:2021"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [python]
+  apps: [terminal, pyedit, files, guide]
+  open: [terminal, pyedit]
+  banner: false
+  files:
+    - {path: /home/learner/logs/auth.log, age: 0.2, content: "Nov 18 01:00:00 files01 sshd[4100]: Failed password for root from 203.0.113.45 port 40000 ssh2\nNov 18 01:03:17 files01 sshd[4101]: Failed password for root from 203.0.113.45 port 40037 ssh2\nNov 18 01:06:34 files01 sshd[4102]: Failed password for root from 203.0.113.45 port 40074 ssh2\nNov 18 01:09:51 files01 sshd[4103]: Failed password for root from 203.0.113.45 port 40111 ssh2\nNov 18 01:12:08 files01 sshd[4104]: Failed password for root from 203.0.113.45 port 40148 ssh2\nNov 18 01:15:25 files01 sshd[4105]: Failed password for root from 203.0.113.45 port 40185 ssh2\nNov 18 01:18:42 files01 sshd[4106]: Failed password for root from 203.0.113.45 port 40222 ssh2\nNov 18 02:00:07 files01 sshd[4107]: Failed password for martin from 198.51.100.23 port 40001 ssh2\nNov 18 02:03:24 files01 sshd[4108]: Failed password for martin from 198.51.100.23 port 40038 ssh2\nNov 18 02:06:41 files01 sshd[4109]: Failed password for martin from 198.51.100.23 port 40075 ssh2\nNov 18 02:09:58 files01 sshd[4110]: Failed password for martin from 198.51.100.23 port 40112 ssh2\nNov 18 02:12:15 files01 sshd[4111]: Failed password for martin from 198.51.100.23 port 40149 ssh2\nNov 18 02:40:00 files01 sshd[4112]: Accepted password for martin from 198.51.100.23 port 50140 ssh2\nNov 18 03:00:14 files01 sshd[4113]: Failed password for mary from 10.20.4.31 port 40002 ssh2\nNov 18 03:03:31 files01 sshd[4114]: Failed password for mary from 10.20.4.31 port 40039 ssh2\nNov 18 04:00:21 files01 sshd[4115]: Failed password for invalid user admin from 192.0.2.10 port 40003 ssh2\n"}
+    - path: /home/learner/tides.py
+      age: 20
+      content: |
+        #!/usr/bin/env python3
+        """Show the high tides of the next days. A training version with made-up numbers."""
+        import argparse
+
+        parser = argparse.ArgumentParser(description=__doc__)
+        parser.add_argument("harbour", help="name of the harbour, for example north")
+        parser.add_argument("-d", "--days", type=int, default=3, metavar="N", help="how many days (default: %(default)s)")
+        parser.add_argument("--unit", choices=["m", "ft"], default="m", help="metres or feet (default: %(default)s)")
+        parser.add_argument("--night", action="store_true", help="only tides between 22:00 and 06:00")
+        args = parser.parse_args()
+
+        start = sum(args.harbour.encode()) % 720
+        for day in range(args.days):
+            for n in range(2):
+                minute = (start + day * 50 + n * 745) % 1440
+                hour = minute // 60
+                if args.night and 6 <= hour < 22:
+                    continue
+                height = 3.1 + (day * 7 + n * 3) % 10 / 10
+                if args.unit == "ft":
+                    height *= 3.2808
+                print(f"day {day + 1}  {hour:02d}:{minute % 60:02d}  {height:.1f} {args.unit}")
+    - path: /home/learner/look.py
+      age: 20
+      content: |
+        # Shows log lines with a word. Usage: python3 look.py WORD
+        import os
+        import sys
+
+        os.system("grep " + sys.argv[1] + " logs/auth.log")
+  python:
+    open: tides.py
+    tests:
+      file:
+        file: hunt.py
+        title: "Step 1: hunt.py FILE counts failed passwords"
+        solution: |
+          import argparse
+          import re
+
+
+          def main():
+              parser = argparse.ArgumentParser()
+              parser.add_argument("file")
+              args = parser.parse_args()
+
+              count = 0
+              with open(args.file) as f:
+                  for line in f:
+                      if re.search("Failed password", line):
+                          count += 1
+              print(count)
+
+
+          if __name__ == "__main__":
+              main()
+        cases:
+          - {name: counts, args: [t.log], files: {t.log: "x Failed password for a from 192.0.2.1 port 1\nx Accepted password for a from 192.0.2.1 port 1\nx Failed password for b from 192.0.2.2 port 1\n"}, has: ["/^2\\s*$/"], want: "2"}
+          - {name: without a file, code: 2, err: "/usage: hunt\\.py[\\s\\S]*required/", want: "a line with usage, and the exit code 2", say: "argparse does this for you."}
+      threshold:
+        file: hunt.py
+        title: "Step 2: -t N shows addresses with at least N failures"
+        solution: |
+          #!/usr/bin/env python3
+          import argparse
+          import re
+          from collections import Counter
+
+
+          def main():
+              parser = argparse.ArgumentParser()
+              parser.add_argument("file")
+              parser.add_argument("-t", "--threshold", type=int, default=5, metavar="N")
+              args = parser.parse_args()
+
+              with open(args.file) as f:
+                  lines = f.readlines()
+
+              counts = Counter()
+              for line in lines:
+                  hit = re.search(r"Failed password for .* from (\S+)", line)
+                  if hit:
+                      counts[hit[1]] += 1
+              found = [(ip, n) for ip, n in counts.most_common() if n >= args.threshold]
+              for ip, n in found:
+                  print(ip, n)
+
+
+          if __name__ == "__main__":
+              main()
+        cases:
+          - {name: five by default, args: [logs/auth.log], has: ["/^203\\.0\\.113\\.45[ :,]+7\\s*\\n198\\.51\\.100\\.23[ :,]+5\\s*$/"], want: "203.0.113.45 7\n198.51.100.23 5"}
+          - {name: with -t 2, args: [-t, "2", logs/auth.log], has: ["/10\\.20\\.4\\.31[ :,]+2\\s*$/"], not: [192.0.2.10], want: "three addresses, the last one is 10.20.4.31 2"}
+          - {name: the long name behind the file, args: [logs/auth.log, --threshold=6], has: ["/^203\\.0\\.113\\.45[ :,]+7\\s*$/"], want: 203.0.113.45 7}
+          - {name: a word in place of the number, args: [-t, many, logs/auth.log], code: 2, err: "/invalid int value/", want: "an error from argparse, exit code 2", say: "type=int checks it for you."}
+      help:
+        file: hunt.py
+        title: "Step 3: -h explains the tool"
+        solution: |
+          #!/usr/bin/env python3
+          """Find addresses that fail to log in again and again."""
+          import argparse
+          import re
+          from collections import Counter
+
+
+          def main():
+              parser = argparse.ArgumentParser(description=__doc__)
+              parser.add_argument("file", help="the auth log to read")
+              parser.add_argument("-t", "--threshold", type=int, default=5, metavar="N",
+                                  help="report from N failures on (default: %(default)s)")
+              args = parser.parse_args()
+
+              with open(args.file) as f:
+                  lines = f.readlines()
+
+              counts = Counter()
+              for line in lines:
+                  hit = re.search(r"Failed password for .* from (\S+)", line)
+                  if hit:
+                      counts[hit[1]] += 1
+              found = [(ip, n) for ip, n in counts.most_common() if n >= args.threshold]
+              for ip, n in found:
+                  print(ip, n)
+
+
+          if __name__ == "__main__":
+              main()
+        cases:
+          - {name: a sentence about the tool, args: [-h], has: ["/^usage: hunt\\.py[\\s\\S]*?\\n\\n\\S[^\\n]{14,}\\n[\\s\\S]*positional/"], want: "a sentence between the line with usage and the list of arguments", say: "ArgumentParser(description=...) prints it."}
+          - {name: a text for the file, args: [-h], has: ["/^  file\\s+\\S.{5,}/m"], want: "a short explanation next to file"}
+          - {name: a text for the threshold, args: [-h], has: ["/--threshold[^\\n]*?(\\n {10,}| {2,})\\S.{5,}/"], want: "a short explanation next to --threshold"}
+      stdin:
+        file: hunt.py
+        title: "Step 4: works in a pipe"
+        solution: |
+          #!/usr/bin/env python3
+          """Find addresses that fail to log in again and again."""
+          import argparse
+          import re
+          import sys
+          from collections import Counter
+
+
+          def main():
+              parser = argparse.ArgumentParser(description=__doc__)
+              parser.add_argument("file", nargs="?", default="-", help="the auth log to read, or - for standard input")
+              parser.add_argument("-t", "--threshold", type=int, default=5, metavar="N",
+                                  help="report from N failures on (default: %(default)s)")
+              args = parser.parse_args()
+
+              if args.file == "-":
+                  lines = sys.stdin.readlines()
+              else:
+                  with open(args.file) as f:
+                      lines = f.readlines()
+
+              counts = Counter()
+              for line in lines:
+                  hit = re.search(r"Failed password for .* from (\S+)", line)
+                  if hit:
+                      counts[hit[1]] += 1
+              found = [(ip, n) for ip, n in counts.most_common() if n >= args.threshold]
+              for ip, n in found:
+                  print(ip, n)
+
+
+          if __name__ == "__main__":
+              main()
+        cases:
+          - {name: without a file, stdin: "x Failed password for a from 192.0.2.1 port 1\n", args: [-t, "1"], has: ["/^192\\.0\\.2\\.1[ :,]+1\\s*$/"], want: 192.0.2.1 1}
+          - {name: with a single dash, stdin: "x Failed password for a from 192.0.2.1 port 1\n", args: [-t, "1", "-"], has: ["/^192\\.0\\.2\\.1[ :,]+1\\s*$/"], want: 192.0.2.1 1, say: "On Linux, - as a file name means standard input."}
+          - {name: a file still works, args: [logs/auth.log], stdin: "", has: ["/^203\\.0\\.113\\.45[ :,]+7/"]}
+      codes:
+        file: hunt.py
+        title: "Step 5: tells other programs what happened"
+        solution: |
+          #!/usr/bin/env python3
+          """Find addresses that fail to log in again and again."""
+          import argparse
+          import re
+          import sys
+          from collections import Counter
+
+
+          def main():
+              parser = argparse.ArgumentParser(description=__doc__)
+              parser.add_argument("file", nargs="?", default="-", help="the auth log to read, or - for standard input")
+              parser.add_argument("-t", "--threshold", type=int, default=5, metavar="N",
+                                  help="report from N failures on (default: %(default)s)")
+              args = parser.parse_args()
+
+              try:
+                  if args.file == "-":
+                      lines = sys.stdin.readlines()
+                  else:
+                      with open(args.file) as f:
+                          lines = f.readlines()
+              except OSError as error:
+                  print(f"{args.file}: {error.strerror}", file=sys.stderr)
+                  return 2
+
+              counts = Counter()
+              for line in lines:
+                  hit = re.search(r"Failed password for .* from (\S+)", line)
+                  if hit:
+                      counts[hit[1]] += 1
+              found = [(ip, n) for ip, n in counts.most_common() if n >= args.threshold]
+              for ip, n in found:
+                  print(ip, n)
+              return 1 if found else 0
+
+
+          if __name__ == "__main__":
+              sys.exit(main())
+        cases:
+          - {name: something found, args: [logs/auth.log], has: [203.0.113.45], code: 1, want: "the list, and exit code 1"}
+          - {name: nothing found, args: [-t, "50", logs/auth.log], code: 0}
+          - {name: a missing file, args: [nowhere.log], code: 2, noerr: true, err: "/nowhere\\.log/", want: "one sentence with the name of the file on the error output, and exit code 2", say: "A traceback ends with code 1, and that would mean: found something."}
+      json:
+        file: hunt.py
+        title: "Step 6: --json for programs, -v for people"
+        solution: |
+          #!/usr/bin/env python3
+          """Find addresses that fail to log in again and again."""
+          import argparse
+          import json
+          import re
+          import sys
+          from collections import Counter
+
+
+          def main():
+              parser = argparse.ArgumentParser(description=__doc__)
+              parser.add_argument("file", nargs="?", default="-", help="the auth log to read, or - for standard input")
+              parser.add_argument("-t", "--threshold", type=int, default=5, metavar="N",
+                                  help="report from N failures on (default: %(default)s)")
+              parser.add_argument("--json", action="store_true", help="print JSON for other programs")
+              parser.add_argument("-v", "--verbose", action="store_true", help="say what happens")
+              args = parser.parse_args()
+
+              try:
+                  if args.file == "-":
+                      lines = sys.stdin.readlines()
+                  else:
+                      with open(args.file) as f:
+                          lines = f.readlines()
+              except OSError as error:
+                  print(f"{args.file}: {error.strerror}", file=sys.stderr)
+                  return 2
+              if args.verbose:
+                  print(f"read {len(lines)} lines", file=sys.stderr)
+
+              counts = Counter()
+              for line in lines:
+                  hit = re.search(r"Failed password for .* from (\S+)", line)
+                  if hit:
+                      counts[hit[1]] += 1
+              found = [(ip, n) for ip, n in counts.most_common() if n >= args.threshold]
+              if args.json:
+                  print(json.dumps([{"address": ip, "failures": n} for ip, n in found]))
+              else:
+                  for ip, n in found:
+                      print(ip, n)
+              return 1 if found else 0
+
+
+          if __name__ == "__main__":
+              sys.exit(main())
+        cases:
+          - {name: JSON, args: [--json, logs/auth.log], has: ["/^\\s*\\[\\s*\\{\\s*\"address\": \"203\\.0\\.113\\.45\",\\s*\"failures\": 7\\s*\\},\\s*\\{\\s*\"address\": \"198\\.51\\.100\\.23\",\\s*\"failures\": 5\\s*\\}\\s*\\]\\s*$/"], want: "[{\"address\": \"203.0.113.45\", \"failures\": 7}, {\"address\": \"198.51.100.23\", \"failures\": 5}]"}
+          - {name: JSON when nothing is found, args: [--json, -t, "50", logs/auth.log], has: ["/^\\s*\\[\\s*\\]\\s*$/"], want: "[]", say: "The other program expects JSON every time."}
+          - {name: messages do not disturb, args: [--json, -v, logs/auth.log], has: ["/^\\s*\\[/"], not: [read], err: "/\\d+ lines/", want: "JSON on the normal output, and a message like \"read 16 lines\" on the error output", say: "print(..., file=sys.stderr) keeps the data clean."}
+          - {name: without --json, args: [logs/auth.log], has: ["/^203\\.0\\.113\\.45[ :,]+7/"], not: ["{"]}
+      hosts:
+        file: hosts.py
+        title: "hosts.py add NAME ADDRESS, hosts.py list"
+        solution: |
+          import argparse
+          import json
+          from pathlib import Path
+
+          STORE = Path("hosts.json")
+
+
+          def load():
+              return json.loads(STORE.read_text()) if STORE.exists() else {}
+
+
+          def main():
+              parser = argparse.ArgumentParser(description="Keep a small list of computers.")
+              commands = parser.add_subparsers(dest="command", required=True)
+              add = commands.add_parser("add", help="add a computer")
+              add.add_argument("name")
+              add.add_argument("address")
+              commands.add_parser("list", help="show all computers")
+              args = parser.parse_args()
+
+              hosts = load()
+              if args.command == "add":
+                  hosts[args.name] = args.address
+                  STORE.write_text(json.dumps(hosts, indent=2))
+              else:
+                  for name in sorted(hosts):
+                      print(name, hosts[name])
+
+
+          if __name__ == "__main__":
+              main()
+        cases:
+          - {name: list, args: [list], files: {hosts.json: "{\"web01\": \"10.20.4.20\", \"api\": \"10.20.4.25\"}"}, has: ["/^api 10\\.20\\.4\\.25\\s*\\nweb01 10\\.20\\.4\\.20\\s*$/"], want: "api 10.20.4.25\nweb01 10.20.4.20"}
+          - {name: add keeps the others, args: [add, web02, 10.20.4.21], files: {hosts.json: "{\"web01\": \"10.20.4.20\"}"}, file: {path: hosts.json, has: ["/\"web01\": ?\"10\\.20\\.4\\.20\"/", "/\"web02\": ?\"10\\.20\\.4\\.21\"/"]}, want: "both computers in hosts.json"}
+          - {name: add without a file, args: [add, web02, 10.20.4.21], remove: [hosts.json], file: {path: hosts.json, has: ["/\"web02\": ?\"10\\.20\\.4\\.21\"/"]}, say: "The first time, there is no hosts.json yet."}
+          - {name: no command, code: 2, err: "/usage/", want: "the usage and exit code 2", say: "add_subparsers(dest=\"command\", required=True)"}
+      look:
+        file: look.py
+        title: "look.py searches a word and runs nothing else"
+        solution: |
+          # Shows log lines with a word. Usage: python3 look.py WORD
+          import subprocess
+          import sys
+
+          result = subprocess.run(["grep", "-e", sys.argv[1], "logs/auth.log"])
+          sys.exit(result.returncode)
+        cases:
+          - {name: a normal word, args: [martin], has: [198.51.100.23], not: [203.0.113.45]}
+          - {name: two words, args: ["Accepted password"], has: ["Accepted password for martin"], not: [Failed], say: "In a list, a text with a space stays one argument."}
+          - {name: a second command, args: ["root logs/auth.log; echo OWNED #"], not: [OWNED], want: "no line with OWNED", say: "The semicolon must be a normal character of the search."}
+          - {name: a quote in the word, args: ["x' logs/auth.log; echo OWNED; echo '"], not: [OWNED], want: "no line with OWNED", say: "Quotes around the word do not help. The word may have a quote itself."}
+          - {name: another trick, args: ["$(echo root)"], not: [203.0.113.45], want: "nothing, because no line has these characters", say: "Do not give the text to a shell at all."}
+checks:
+  - {id: tides, title: "Ask `tides.py` for its help. How many days does it show when you do not say it?", type: answer_submitted, prompt: Days, accept: ["3", three], verify: "python3 tides.py -h | grep -o 'days (default: [0-9]*' | grep -o '[0-9]*'"}
+  - {id: file, title: "Start your own tool, `hunt.py`. Step 1: with `argparse` it takes a `file` and prints how many lines have `Failed password`", type: simulated_state, condition: passes(file)}
+  - {id: threshold, title: "Step 2: `hunt.py` prints address and number of failures, the highest first, but only from `-t N` or `--threshold N` failures on. Without it, N is 5", type: simulated_state, condition: passes(threshold)}
+  - {id: help, title: "Step 3: give the tool a description, and both arguments a help text", type: simulated_state, condition: passes(help)}
+  - {id: stdin, title: "Step 4: without a file, or with `-`, it reads from the pipe", detail: "Try: grep files01 logs/auth.log | python3 hunt.py", type: simulated_state, condition: passes(stdin)}
+  - {id: codes, title: "Step 5: exit code 1 when it found something, 0 when not, and 2 when the file cannot be read", type: simulated_state, condition: passes(codes)}
+  - {id: json, title: "Step 6: `--json` prints a list of objects with `address` and `failures`. `-v` says on the error output how many lines it read", type: simulated_state, condition: passes(json)}
+  - {id: bin, title: "Make it a command: put it into the folder `~/bin` as `hunt`, make it executable, add the folder to `PATH`, and run `hunt logs/auth.log`", type: simulated_state, condition: "said(/^hunt\\s+(.*\\s)?\\S*auth\\.log/, /203\\.0\\.113\\.45/)"}
+  - {id: hosts, title: "Write `hosts.py` with two commands: `add NAME ADDRESS` stores a computer in `hosts.json`, and `list` prints them all, sorted by name", type: simulated_state, condition: passes(hosts)}
+  - {id: inject, title: "`look.py` gives a word to `grep`. Find a word that makes it run the command `id` as well", detail: "It is your own test program, so you may.", type: simulated_state, condition: "said(/look\\.py/, /uid=\\d+/)"}
+  - {id: look, title: "Close the hole in `look.py`. It should still find words", type: simulated_state, condition: passes(look)}
+  - {id: abbrev, title: "Which exit code does `python3 hunt.py --colour logs/auth.log` have? This option does not exist", type: answer_submitted, prompt: Exit code, accept: ["2"], verify: "python3 tides.py --colour north 2>/dev/null; echo $?"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why do error messages belong on the error output?", options: ["They are shown in red there, so people see them at once", "The data stays clean for the next program in the pipe", "The error output is faster than the normal output"], correct: 1, explanation: "In `hunt --json | jq`, only the normal output goes into the pipe. Messages still reach the person."}
+  - {id: q2, prompt: "What does `action=\"store_true\"` mean?", options: ["The option is a switch: True when it is given", "The value is stored in a file for the next start", "The option is required"], correct: 0, explanation: "`-v` needs no value behind it. Without the switch, `args.verbose` is False."}
+  - {id: q3, prompt: "Which line is safe when `name` comes from outside?", options: ["os.system(\"ping \" + name)", "subprocess.run(f\"ping {name}\", shell=True)", "os.popen(\"ping \" + name)", "subprocess.run([\"ping\", \"-c\", \"1\", name])"], correct: 3, explanation: "A list goes to the program directly. There is no shell that could understand `;` or `$( )`."}
+  - {id: q4, prompt: "A tool ends with code 1 for \"found something\". What must it do when the file is missing?", options: ["End with 1 too, because it is a problem as well", "End with 0, because nothing was found in the file", "End with a third code, for example 2"], correct: 2, explanation: "Otherwise a script would raise an alarm because of a typing mistake. `grep` uses the same three codes."}
+  - {id: q5, prompt: "Where does `argparse` get the text for `-h`?", options: ["From a file help.txt in the same folder", "From description= and help= in the program", "From the online documentation of Python"], correct: 1, explanation: "You write it once, next to each option, and so it stays right when you change the tool."}

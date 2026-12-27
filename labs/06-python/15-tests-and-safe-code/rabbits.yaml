@@ -1,0 +1,21 @@
+- id: py-dieselgate
+  title: "The car that knew it was being tested"
+  story: "In 2015 it came out that millions of Volkswagen cars had software that recognised a test: the front wheels turn, the steering wheel does not. Only then was the exhaust clean. Tests check what a thing does while it is tested. The rest is trust, or a second kind of test."
+  clue: "Show the test method that knows everything: run the tests with `-v`, for verbose."
+  when: "tried(/python3 .*unittest.*\\s-v\\b|python3 test_\\w+\\.py.*\\s-v\\b/)"
+  try: ["python3 -m unittest test_shiptools -v"]
+  link: ["Volkswagen emissions scandal", "https://en.wikipedia.org/wiki/Volkswagen_emissions_scandal"]
+- id: py-fuzzstorm
+  title: "A thunderstorm invented fuzzing"
+  story: "One night in 1988, Professor Barton Miller was connected to his university by telephone. A storm put random signs into the line, and program after program crashed. He was surprised that normal Unix tools could not stand it, gave the problem to his students, and called it fuzz."
+  clue: "Change the storm: let `random` make a different row of texts, with another seed in `fuzz.py`."
+  when: "pyLike(fuzz.py, /seed\\((?!4\\))/) || (pyran(fuzz.py) && !pyLike(fuzz.py, /seed\\(/))"
+  try: ["sed -i 's/seed(4)/seed(1988)/' fuzz.py", "python3 fuzz.py"]
+  link: ["The origin of the word fuzz", "https://pages.cs.wisc.edu/~bart/fuzz/Foreword1.html"]
+- id: py-kentbeck
+  title: "Tests that were written on a plane"
+  story: "In 1997 Kent Beck and Erich Gamma sat in a plane from Zurich to Atlanta. To pass the time, they wrote a tool for tests in Java: JUnit. Half the world copied it. That is why Python's own unittest still has names like assertEqual and setUp, with a capital in the middle."
+  clue: "Which methods does a test case have? Ask Python for its `dir()`."
+  when: "tried(/dir\\(\\s*(unittest\\.)?TestCase/) || replLike(/dir\\(\\s*(unittest\\.)?(TestCase)?/)"
+  try: ["python3 -c 'import unittest; print([n for n in dir(unittest.TestCase) if n.startswith(\"assert\")][:8])'"]
+  link: ["Xunit, by Martin Fowler", "https://martinfowler.com/bliki/Xunit.html"]

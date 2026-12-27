@@ -79,6 +79,44 @@ The complete solution of every lab: each task, why it works, the commands and th
 11. [Advanced functions and errors](./05-scripting/11-advanced-functions.md)
 12. [Case file: the morning audit](./05-scripting/12-case-morning-audit.md)
 
+## 6. Python for security
+
+1. [Your first program](./06-python/01-first-program.md)
+2. [Text and numbers](./06-python/02-text-and-numbers.md)
+3. [Decisions and loops](./06-python/03-decisions-and-loops.md)
+4. [Lists, dictionaries and sets](./06-python/04-lists-and-dictionaries.md)
+5. [Functions](./06-python/05-functions.md)
+6. [Files and paths](./06-python/06-files-and-paths.md)
+7. [Errors and debugging](./06-python/07-errors-and-debugging.md)
+8. [Modules and environments](./06-python/08-modules-and-environments.md)
+9. [Regular expressions](./06-python/09-regular-expressions.md)
+10. [JSON, CSV and logs](./06-python/10-json-csv-and-logs.md)
+11. [Bytes and hashes](./06-python/11-bytes-and-hashes.md)
+12. [Sockets: talk to a server](./06-python/12-sockets.md)
+13. [Web requests](./06-python/13-web-requests.md)
+14. [Command-line tools](./06-python/14-command-line-tools.md)
+15. [Tests and safe code](./06-python/15-tests-and-safe-code.md)
+16. [Case file: the night visitor](./06-python/16-case-night-visitor.md)
+
+## 7. Virtualisation and cloud
+
+1. [A computer inside a computer](./07-virtualisation/01-virtual-machines.md)
+2. [Snapshots and a safe test lab](./07-virtualisation/02-snapshots.md)
+3. [Virtual cables](./07-virtualisation/03-vm-networks.md)
+4. [What a container really is](./07-virtualisation/04-inside-a-container.md)
+5. [The life of a container](./07-virtualisation/05-running-containers.md)
+6. [Images, tags and registries](./07-virtualisation/06-images.md)
+7. [Write a Dockerfile](./07-virtualisation/07-dockerfile.md)
+8. [Data that must stay](./07-virtualisation/08-volumes.md)
+9. [Containers that talk](./07-virtualisation/09-container-networks.md)
+10. [One file, many containers](./07-virtualisation/10-compose.md)
+11. [Audit the containers](./07-virtualisation/11-container-security.md)
+12. [Somebody else's computer](./07-virtualisation/12-cloud-basics.md)
+13. [A server in the cloud](./07-virtualisation/13-cloud-servers.md)
+14. [Buckets, users and policies](./07-virtualisation/14-storage-and-access.md)
+15. [The account is not alone](./07-virtualisation/15-cloud-mistakes.md)
+16. [Case file: the open door](./07-virtualisation/16-case-file.md)
+
 ## 8. Networking fundamentals
 
 1. [What is a network?](./08-networking/01-what-is-a-network.md)
@@ -97,3 +135,22 @@ The complete solution of every lab: each task, why it works, the commands and th
 14. [Wi-Fi security](./08-networking/14-wifi-security.md)
 15. [Finding network faults](./08-networking/15-troubleshooting.md)
 16. [Case file: the quiet box](./08-networking/16-case-file.md)
+
+## 14. HTTP in depth
+
+1. [What happens when you open a page](./14-http/01-opening-a-page.md)
+2. [URLs, piece by piece](./14-http/02-urls.md)
+3. [The request, letter by letter](./14-http/03-the-request.md)
+4. [Methods, the verbs of the web](./14-http/04-methods.md)
+5. [Responses and status codes](./14-http/05-responses.md)
+6. [Headers, the small print](./14-http/06-headers.md)
+7. [Bodies: forms, JSON and uploads](./14-http/07-bodies.md)
+8. [Caching: copies that make trouble](./14-http/08-caching.md)
+9. [Redirects: please go over there](./14-http/09-redirects.md)
+10. [Big files: pieces and compression](./14-http/10-transfer.md)
+11. [From HTTP/1.1 to HTTP/3](./14-http/11-versions.md)
+12. [HTTPS, and who you are talking to](./14-http/12-https.md)
+13. [Security headers](./14-http/13-security-headers.md)
+14. [curl, the web in one line](./14-http/14-curl.md)
+15. [The proxy that stops everything](./14-http/15-the-proxy.md)
+16. [Case file: the quiet robot](./14-http/16-the-quiet-robot.md)

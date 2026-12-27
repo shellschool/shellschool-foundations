@@ -1,0 +1,182 @@
+schema_version: 1
+id: 16-case-night-visitor
+title: "Case file: the night visitor"
+summary: Something on the web server calls a stranger every ten minutes. You have four files of evidence and Python. Find out who came in, how, what he left behind and what he took, with tools that work in the next case too.
+track: core
+difficulty: advanced
+estimated_minutes: 75
+tags: [python, incident response, logs, beaconing, decoding, capstone]
+objectives: [Check evidence before you use it, Follow an intruder through several logs, Read a hidden setting without running the file, Find regular connections in network data, Write a report that others can act on]
+standards: {mitre_attack: [T1110.001, T1078, T1105, T1027, T1071.001, T1041], nist: [SP 800-61r3, SP 800-86, SP 800-92]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [python]
+  apps: [terminal, pyedit, report, files, guide]
+  open: [terminal, pyedit]
+  banner: false
+  notify: {title: "Ticket 2318: strange connections", body: "From Paige: web01 talks to an address that nobody knows. The evidence is in the folder case. Start with ticket-2318.txt.", icon: report}
+  files:
+    - path: /home/learner/ticket-2318.txt
+      age: 0.05
+      content: |
+        Ticket 2318                                      18 November 2026, 09:05
+        From: Paige, operations
+
+        Our firewall counts connections from web01 to an address that is not ours.
+        They began last night. I have copied everything into the folder case:
+
+          auth.log      logins on web01
+          web.jsonl     requests to the website, one JSON object per line
+          flows.csv     who sent how much to whom, from the firewall
+          updater.py    a file in the upload folder that nobody knows
+          manifest.txt  the SHA-256 of all four, taken at 08:58
+
+        Please find out:
+          1. Who came in, when, and with which account?
+          2. What did he do on the website?
+          3. What is updater.py? Do not run it, and do not connect to anything in it.
+          4. Which connections are not normal, and how much left the house?
+
+        Put addresses, account and hash into case/iocs.json, so that I can block
+        and search for them. Then fill in the report. We write all times in UTC.
+    - {path: /home/learner/case/auth.log, age: 0.05, mode: "444", content: "Nov 18 00:41:31 web01 sshd[5100]: Failed password for root from 203.0.113.45 port 48375 ssh2\nNov 18 00:42:09 web01 sshd[5101]: Failed password for root from 203.0.113.45 port 42336 ssh2\nNov 18 00:42:43 web01 sshd[5102]: Failed password for invalid user admin from 203.0.113.45 port 40426 ssh2\nNov 18 00:43:19 web01 sshd[5103]: Failed password for invalid user test from 203.0.113.45 port 33191 ssh2\nNov 18 00:43:53 web01 sshd[5104]: Failed password for root from 203.0.113.45 port 54551 ssh2\nNov 18 00:44:17 web01 sshd[5105]: Failed password for invalid user oracle from 203.0.113.45 port 40794 ssh2\nNov 18 00:44:39 web01 sshd[5106]: Failed password for root from 203.0.113.45 port 33331 ssh2\nNov 18 00:45:05 web01 sshd[5107]: Failed password for invalid user ubuntu from 203.0.113.45 port 42897 ssh2\nNov 18 00:45:34 web01 sshd[5108]: Failed password for root from 203.0.113.45 port 54846 ssh2\nNov 18 00:45:51 web01 sshd[5109]: Failed password for invalid user git from 203.0.113.45 port 57360 ssh2\nNov 18 00:46:18 web01 sshd[5110]: Failed password for root from 203.0.113.45 port 33726 ssh2\nNov 18 00:46:40 web01 sshd[5111]: Failed password for invalid user pi from 203.0.113.45 port 52752 ssh2\nNov 18 02:11:20 web01 sshd[5200]: Failed password for martin from 198.51.100.23 port 33667 ssh2\nNov 18 02:11:36 web01 sshd[5201]: Failed password for martin from 198.51.100.23 port 59464 ssh2\nNov 18 02:12:07 web01 sshd[5202]: Failed password for martin from 198.51.100.23 port 54869 ssh2\nNov 18 02:12:39 web01 sshd[5203]: Failed password for martin from 198.51.100.23 port 33896 ssh2\nNov 18 02:13:05 web01 sshd[5204]: Failed password for martin from 198.51.100.23 port 47968 ssh2\nNov 18 02:13:36 web01 sshd[5205]: Failed password for martin from 198.51.100.23 port 53537 ssh2\nNov 18 02:14:10 web01 sshd[5206]: Failed password for martin from 198.51.100.23 port 42706 ssh2\nNov 18 02:14:29 web01 sshd[5207]: Failed password for martin from 198.51.100.23 port 58645 ssh2\nNov 18 02:14:50 web01 sshd[5208]: Failed password for martin from 198.51.100.23 port 44854 ssh2\nNov 18 02:16:40 web01 sshd[5210]: Accepted password for martin from 198.51.100.23 port 50912 ssh2\nNov 18 07:52:09 web01 sshd[5300]: Failed password for mary from 10.20.4.31 port 52010 ssh2\nNov 18 07:52:18 web01 sshd[5300]: Failed password for mary from 10.20.4.31 port 52010 ssh2\nNov 18 07:52:29 web01 sshd[5300]: Accepted password for mary from 10.20.4.31 port 52010 ssh2\nNov 18 08:20:03 web01 sshd[5311]: Accepted publickey for paige from 10.20.4.52 port 51822 ssh2\n"}
+    - {path: /home/learner/case/web.jsonl, age: 0.05, mode: "444", content: "{\"time\": \"2026-11-18T00:12:04Z\", \"ip\": \"192.0.2.10\", \"method\": \"GET\", \"path\": \"/\", \"status\": 200, \"bytes\": 365}\n{\"time\": \"2026-11-18T00:50:31Z\", \"ip\": \"203.0.113.45\", \"method\": \"GET\", \"path\": \"/wp-login.php\", \"status\": 404, \"bytes\": 153}\n{\"time\": \"2026-11-18T00:50:33Z\", \"ip\": \"203.0.113.45\", \"method\": \"GET\", \"path\": \"/admin\", \"status\": 403, \"bytes\": 162}\n{\"time\": \"2026-11-18T01:33:12Z\", \"ip\": \"192.0.2.88\", \"method\": \"GET\", \"path\": \"/schedule\", \"status\": 200, \"bytes\": 212}\n{\"time\": \"2026-11-18T02:18:02Z\", \"ip\": \"198.51.100.23\", \"method\": \"GET\", \"path\": \"/admin\", \"status\": 200, \"bytes\": 1204}\n{\"time\": \"2026-11-18T02:18:09Z\", \"ip\": \"198.51.100.23\", \"method\": \"GET\", \"path\": \"/admin/files\", \"status\": 200, \"bytes\": 2210}\n{\"time\": \"2026-11-18T02:19:05Z\", \"ip\": \"198.51.100.23\", \"method\": \"POST\", \"path\": \"/admin/files\", \"status\": 201, \"bytes\": 64}\n{\"time\": \"2026-11-18T02:19:31Z\", \"ip\": \"198.51.100.23\", \"method\": \"GET\", \"path\": \"/uploads/updater.py\", \"status\": 200, \"bytes\": 611}\n{\"time\": \"2026-11-18T02:24:50Z\", \"ip\": \"198.51.100.23\", \"method\": \"GET\", \"path\": \"/admin/logout\", \"status\": 302, \"bytes\": 0}\n{\"time\": \"2026-11-18T03:05:45Z\", \"ip\": \"192.0.2.10\", \"method\": \"GET\", \"path\": \"/\", \"status\": 200, \"bytes\": 365}\n{\"time\": \"2026-11-18T04:44:01Z\", \"ip\": \"192.0.2.31\", \"method\": \"GET\", \"path\": \"/contact\", \"status\": 200, \"bytes\": 190}\n{\"time\": \"2026-11-18T06:02:17Z\", \"ip\": \"192.0.2.88\", \"method\": \"GET\", \"path\": \"/schedule\", \"status\": 200, \"bytes\": 212}\n{\"time\": \"2026-11-18T07:58:40Z\", \"ip\": \"10.20.4.31\", \"method\": \"GET\", \"path\": \"/admin\", \"status\": 200, \"bytes\": 1204}\n{\"time\": \"2026-11-18T07:59:30Z\", \"ip\": \"10.20.4.31\", \"method\": \"POST\", \"path\": \"/admin/ships\", \"status\": 200, \"bytes\": 88}\n{\"time\": \"2026-11-18T08:03:09Z\", \"ip\": \"10.20.4.31\", \"method\": \"GET\", \"path\": \"/admin/ships\", \"status\": 200, \"bytes\": 3310}\n{\"time\": \"2026-11-18T08:21:55Z\", \"ip\": \"192.0.2.10\", \"method\": \"GET\", \"path\": \"/robots.txt\", \"status\": 200, \"bytes\": 66}\n"}
+    - {path: /home/learner/case/flows.csv, age: 0.05, mode: "444", content: "time,source,target,port,bytes\n2026-11-18 00:05:00,10.20.4.17,10.20.4.60,873,45315\n2026-11-18 00:17:16,10.20.4.31,198.51.100.9,443,48769\n2026-11-18 00:17:31,10.20.4.20,192.0.2.53,53,72\n2026-11-18 00:20:00,10.20.4.17,10.20.4.60,873,29216\n2026-11-18 00:33:38,10.20.4.20,192.0.2.53,53,76\n2026-11-18 00:35:00,10.20.4.17,10.20.4.60,873,33298\n2026-11-18 00:35:17,10.20.4.20,192.0.2.53,53,68\n2026-11-18 00:50:01,10.20.4.17,10.20.4.60,873,64899\n2026-11-18 01:05:01,10.20.4.17,10.20.4.60,873,19057\n2026-11-18 01:20:01,10.20.4.17,10.20.4.60,873,74877\n2026-11-18 01:25:26,10.20.4.20,192.0.2.53,53,81\n2026-11-18 01:35:01,10.20.4.17,10.20.4.60,873,74391\n2026-11-18 01:38:38,10.20.4.20,192.0.2.53,53,63\n2026-11-18 01:46:29,10.20.4.31,192.0.2.80,443,23480\n2026-11-18 01:50:01,10.20.4.17,10.20.4.60,873,19116\n2026-11-18 01:56:10,10.20.4.52,192.0.2.80,443,12833\n2026-11-18 02:05:00,10.20.4.17,10.20.4.60,873,17975\n2026-11-18 02:06:02,10.20.4.20,192.0.2.53,53,70\n2026-11-18 02:06:33,10.20.4.20,192.0.2.53,53,66\n2026-11-18 02:06:46,10.20.4.20,192.0.2.53,53,66\n2026-11-18 02:20:00,10.20.4.17,10.20.4.60,873,70044\n2026-11-18 02:30:07,10.20.4.20,203.0.113.77,8443,316\n2026-11-18 02:35:01,10.20.4.17,10.20.4.60,873,79908\n2026-11-18 02:40:05,10.20.4.20,203.0.113.77,8443,312\n2026-11-18 02:41:36,10.20.4.31,192.0.2.80,443,3394\n2026-11-18 02:50:01,10.20.4.17,10.20.4.60,873,27538\n2026-11-18 02:50:08,10.20.4.20,203.0.113.77,8443,317\n2026-11-18 03:00:09,10.20.4.20,203.0.113.77,8443,331\n2026-11-18 03:05:00,10.20.4.17,10.20.4.60,873,28901\n2026-11-18 03:07:51,10.20.4.20,192.0.2.53,53,77\n2026-11-18 03:10:06,10.20.4.20,203.0.113.77,8443,326\n2026-11-18 03:20:01,10.20.4.17,10.20.4.60,873,28187\n2026-11-18 03:20:07,10.20.4.20,203.0.113.77,8443,327\n2026-11-18 03:30:05,10.20.4.20,203.0.113.77,8443,308\n2026-11-18 03:35:01,10.20.4.17,10.20.4.60,873,29188\n2026-11-18 03:38:38,10.20.4.20,192.0.2.53,53,62\n2026-11-18 03:40:05,10.20.4.20,203.0.113.77,8443,340\n2026-11-18 03:40:49,10.20.4.20,192.0.2.53,53,79\n2026-11-18 03:44:45,10.20.4.20,192.0.2.53,53,69\n2026-11-18 03:50:01,10.20.4.17,10.20.4.60,873,70884\n2026-11-18 03:50:05,10.20.4.20,203.0.113.77,8443,323\n2026-11-18 04:00:07,10.20.4.20,203.0.113.77,8443,305\n2026-11-18 04:05:00,10.20.4.17,10.20.4.60,873,66389\n2026-11-18 04:10:08,10.20.4.20,203.0.113.77,8443,299\n2026-11-18 04:13:00,10.20.4.20,192.0.2.53,53,66\n2026-11-18 04:16:37,10.20.4.31,192.0.2.80,443,13327\n2026-11-18 04:20:00,10.20.4.17,10.20.4.60,873,30499\n2026-11-18 04:20:07,10.20.4.20,203.0.113.77,8443,309\n2026-11-18 04:27:46,10.20.4.52,192.0.2.80,443,47704\n2026-11-18 04:30:07,10.20.4.20,203.0.113.77,8443,319\n2026-11-18 04:35:00,10.20.4.17,10.20.4.60,873,66906\n2026-11-18 04:40:02,10.20.4.52,192.0.2.80,443,41217\n2026-11-18 04:40:08,10.20.4.20,203.0.113.77,8443,294\n2026-11-18 04:50:01,10.20.4.17,10.20.4.60,873,79714\n2026-11-18 04:50:06,10.20.4.20,203.0.113.77,8443,334\n2026-11-18 04:57:28,10.20.4.20,192.0.2.53,53,82\n2026-11-18 05:00:08,10.20.4.20,203.0.113.77,8443,48120334\n2026-11-18 05:05:00,10.20.4.17,10.20.4.60,873,65844\n2026-11-18 05:10:05,10.20.4.20,203.0.113.77,8443,47998120\n2026-11-18 05:20:00,10.20.4.17,10.20.4.60,873,61489\n2026-11-18 05:20:08,10.20.4.20,203.0.113.77,8443,21040066\n2026-11-18 05:30:08,10.20.4.20,203.0.113.77,8443,334\n2026-11-18 05:35:01,10.20.4.17,10.20.4.60,873,36825\n2026-11-18 05:39:33,10.20.4.31,198.51.100.9,443,38945\n2026-11-18 05:40:05,10.20.4.20,203.0.113.77,8443,319\n2026-11-18 05:45:18,10.20.4.20,192.0.2.53,53,66\n2026-11-18 05:46:21,10.20.4.20,192.0.2.53,53,61\n2026-11-18 05:49:38,10.20.4.20,192.0.2.53,53,60\n2026-11-18 05:50:01,10.20.4.17,10.20.4.60,873,41355\n2026-11-18 05:50:09,10.20.4.20,203.0.113.77,8443,295\n2026-11-18 06:00:08,10.20.4.20,203.0.113.77,8443,331\n2026-11-18 06:05:01,10.20.4.17,10.20.4.60,873,16878\n2026-11-18 06:10:05,10.20.4.20,203.0.113.77,8443,299\n2026-11-18 06:20:01,10.20.4.17,10.20.4.60,873,53932\n2026-11-18 06:20:06,10.20.4.20,203.0.113.77,8443,315\n2026-11-18 06:30:07,10.20.4.20,203.0.113.77,8443,292\n2026-11-18 06:33:16,10.20.4.20,192.0.2.53,53,71\n2026-11-18 06:35:01,10.20.4.17,10.20.4.60,873,30221\n2026-11-18 06:37:19,10.20.4.20,192.0.2.53,53,60\n2026-11-18 06:40:09,10.20.4.20,203.0.113.77,8443,292\n2026-11-18 06:42:31,10.20.4.20,192.0.2.53,53,84\n2026-11-18 06:50:00,10.20.4.17,10.20.4.60,873,53972\n2026-11-18 06:50:08,10.20.4.20,203.0.113.77,8443,328\n2026-11-18 07:00:07,10.20.4.20,203.0.113.77,8443,320\n2026-11-18 07:05:01,10.20.4.17,10.20.4.60,873,45663\n2026-11-18 07:10:09,10.20.4.20,203.0.113.77,8443,332\n2026-11-18 07:20:01,10.20.4.17,10.20.4.60,873,41413\n2026-11-18 07:20:05,10.20.4.20,203.0.113.77,8443,304\n2026-11-18 07:25:21,10.20.4.20,192.0.2.53,53,75\n2026-11-18 07:30:07,10.20.4.20,203.0.113.77,8443,296\n2026-11-18 07:35:01,10.20.4.17,10.20.4.60,873,79856\n2026-11-18 07:40:05,10.20.4.20,203.0.113.77,8443,324\n2026-11-18 07:50:00,10.20.4.17,10.20.4.60,873,78266\n2026-11-18 07:50:05,10.20.4.20,203.0.113.77,8443,305\n2026-11-18 08:00:05,10.20.4.20,203.0.113.77,8443,315\n2026-11-18 08:05:00,10.20.4.17,10.20.4.60,873,28067\n2026-11-18 08:10:05,10.20.4.20,203.0.113.77,8443,297\n2026-11-18 08:17:48,10.20.4.20,192.0.2.53,53,80\n2026-11-18 08:20:01,10.20.4.17,10.20.4.60,873,21617\n2026-11-18 08:20:05,10.20.4.20,203.0.113.77,8443,338\n2026-11-18 08:30:08,10.20.4.20,203.0.113.77,8443,299\n2026-11-18 08:35:01,10.20.4.17,10.20.4.60,873,24551\n2026-11-18 08:35:24,10.20.4.31,198.51.100.9,443,6064\n2026-11-18 08:40:07,10.20.4.20,203.0.113.77,8443,305\n2026-11-18 08:50:06,10.20.4.20,203.0.113.77,8443,327\n"}
+    - {path: /home/learner/case/updater.py, age: 0.05, mode: "444", content: "# updater.py, found in /var/www/uploads on web01 at 08:55\n# Training sample: it looks like a backdoor, but it has no working part\nimport base64\n\nKEY = 0x2A\nBLOB = \"UQhZT1hcT1gIEAoIGBoZBBoEGxsZBB0dCAYKCFpFWF4IEAoSHh4ZBgoIT1xPWFMIEAocGhoGCgheS0FPCBAKCAVZWFwFWUJDWlkFSV9ZXkVHT1hZBE5ICFc=\"\n\n\ndef main():\n    raise SystemExit(\"This sample does nothing.\")\n\n\nif __name__ == \"__main__\":\n    main()\n"}
+    - {path: /home/learner/case/manifest.txt, age: 0.05, mode: "444", content: "7ed34a0b046e484da3a364660ca84d70a929b70b90fa7172baf087f4dfb11ea7  auth.log\n6264b1220167ff36b53ee6d8f05eac3afa85c842607b8f7ee63746a05ac0dca3  flows.csv\nbed62a8e4ade74202a9d85c5abf35922aade85e4332afd7529dabcb8183974d8  updater.py\n85ccee10a981a712510adc9ad85e8852e0dfa113c12bff3ea14d50e0e907775d  web.jsonl\n"}
+  python:
+    open: ticket-2318.txt
+    tests:
+      intruder:
+        file: intruder.py
+        title: "Finds logins that worked after many failures"
+        solution: |
+          """Find logins that worked after many failures from the same address."""
+          import argparse
+          import re
+          import sys
+          from collections import Counter
+
+          LINE = re.compile(r"(\d\d:\d\d:\d\d) .*(Failed|Accepted) \w+ for (?:invalid user )?(\S+) from (\S+)")
+
+
+          def main():
+              parser = argparse.ArgumentParser(description=__doc__)
+              parser.add_argument("log", help="the auth log")
+              parser.add_argument("-t", "--threshold", type=int, default=5, help="failures before the login (default: %(default)s)")
+              args = parser.parse_args()
+
+              failures = Counter()
+              found = 0
+              with open(args.log) as f:
+                  for line in f:
+                      hit = LINE.search(line)
+                      if not hit:
+                          continue
+                      time, result, user, address = hit.groups()
+                      if result == "Failed":
+                          failures[address] += 1
+                      elif failures[address] >= args.threshold:
+                          print(time, address, user)
+                          found += 1
+              return 1 if found else 0
+
+
+          if __name__ == "__main__":
+              sys.exit(main())
+        cases:
+          - {name: the evidence, args: [case/auth.log], has: ["/^02:16:40 198\\.51\\.100\\.23 martin\\s*$/"], code: 1, want: "02:16:40 198.51.100.23 martin, and exit code 1", say: "Mary had two typing mistakes this morning. That is below the threshold."}
+          - {name: another threshold, args: [-t, "2", case/auth.log], has: ["/198\\.51\\.100\\.23 martin\\s*\\n07:52:\\d\\d 10\\.20\\.4\\.31 mary\\s*$/"], want: "martin and mary"}
+          - {name: a login before the failures, args: [t.log], files: {t.log: "Nov 18 01:00:00 x sshd[1]: Accepted password for ann from 192.0.2.5 port 1 ssh2\nNov 18 01:00:01 x sshd[1]: Failed password for ann from 192.0.2.5 port 1 ssh2\nNov 18 01:00:02 x sshd[1]: Failed password for ann from 192.0.2.5 port 1 ssh2\nNov 18 01:00:03 x sshd[1]: Failed password for ann from 192.0.2.5 port 1 ssh2\nNov 18 01:00:04 x sshd[1]: Failed password for ann from 192.0.2.5 port 1 ssh2\nNov 18 01:00:05 x sshd[1]: Failed password for ann from 192.0.2.5 port 1 ssh2\n"}, not: [ann], code: 0, prints: false, say: "Only failures before the login count. The order of the lines is the order of time."}
+      visits:
+        file: visits.py
+        title: "visits.py FILE ADDRESS shows what somebody did on the website"
+        solution: |
+          import json
+          import sys
+
+          with open(sys.argv[1]) as f:
+              for line in f:
+                  entry = json.loads(line)
+                  if entry["ip"] == sys.argv[2]:
+                      print(entry["time"][11:19], entry["method"], entry["path"], entry["status"])
+        cases:
+          - {name: the intruder, args: [case/web.jsonl, 198.51.100.23], has: ["/^02:18:02 GET \\/admin 200\\s*\\n02:18:09 GET \\/admin\\/files 200\\s*\\n02:19:05 POST \\/admin\\/files 201\\s*\\n02:19:31 GET \\/uploads\\/updater\\.py 200\\s*\\n02:24:50 GET \\/admin\\/logout 302\\s*$/"], want: "five lines, from 02:18:02 GET /admin 200 to 02:24:50 GET /admin/logout 302"}
+          - {name: an address that looks similar, args: [t.jsonl, 192.0.2.1], files: {t.jsonl: "{\"time\": \"2026-01-02T03:04:05Z\", \"ip\": \"192.0.2.1\", \"method\": \"GET\", \"path\": \"/a\", \"status\": 200}\n{\"time\": \"2026-01-02T03:04:06Z\", \"ip\": \"192.0.2.10\", \"method\": \"GET\", \"path\": \"/b\", \"status\": 200}\n"}, has: ["/^03:04:05 GET \\/a 200\\s*$/"], want: "03:04:05 GET /a 200", say: "192.0.2.10 is somebody else. Compare the value of ip, not a piece of the line."}
+      unhide:
+        file: unhide.py
+        title: "unhide.py FILE reads the hidden setting without running the file"
+        solution: |
+          import base64
+          import re
+          import sys
+
+          with open(sys.argv[1]) as f:
+              text = f.read()
+
+          key = int(re.search(r"^KEY = (\w+)", text, re.MULTILINE)[1], 0)
+          blob = re.search(r'^BLOB = "([^"]+)"', text, re.MULTILINE)[1]
+          data = bytes(byte ^ key for byte in base64.b64decode(blob))
+          print(data.decode())
+        cases:
+          - {name: updater.py, args: [case/updater.py], has: ["\"server\": \"203.0.113.77\"", "customers.db"], want: "the text with server, port, every and take"}
+          - {name: another file, args: [t.py], files: {t.py: "KEY = 7\nBLOB = \"fCV0YnVxYnUlPSclNj41KTcpNSk+PiUrJyV3aHVzJT0nMzM0eg==\"\n"}, has: ["\"server\": \"192.0.2.99\""], say: "Read KEY and BLOB from the file, do not copy them into your program. The key may be written as 7 or as 0x07: int(text, 0) understands both."}
+          - {name: a trap in the file, args: [t.py], files: {t.py: "print('I was started')\nKEY = 0xC8\nBLOB = \"oK2kpKfoqq26vKDo/A==\"\n"}, has: [hello berth 4], not: [I was started], say: "Never import or run a file that you do not trust. Read it as text."}
+      rhythm:
+        file: rhythm.py
+        title: "rhythm.py FILE finds connections like a clock"
+        solution: |
+          import csv
+          import sys
+          from datetime import datetime
+
+          times = {}
+          with open(sys.argv[1], newline="") as f:
+              for row in csv.DictReader(f):
+                  pair = row["source"], row["target"]
+                  times.setdefault(pair, []).append(datetime.fromisoformat(row["time"]))
+
+          for (source, target), when in sorted(times.items()):
+              gaps = [(b - a).total_seconds() for a, b in zip(when, when[1:])]
+              if len(when) >= 5 and max(gaps) - min(gaps) <= 10:
+                  print(source, target, round(sum(gaps) / len(gaps)))
+        cases:
+          - {name: the evidence, args: [case/flows.csv], has: ["/^10\\.20\\.4\\.17 10\\.20\\.4\\.60 900\\s*\\n10\\.20\\.4\\.20 203\\.0\\.113\\.77 600\\s*$/"], want: "10.20.4.17 10.20.4.60 900\n10.20.4.20 203.0.113.77 600"}
+          - {name: regular and irregular, args: [t.csv], files: {t.csv: "time,source,target,port,bytes\n2026-11-18 00:00:00,10.0.0.1,192.0.2.1,443,10\n2026-11-18 00:00:05,10.0.0.2,192.0.2.1,443,10\n2026-11-18 00:00:07,10.0.0.3,192.0.2.1,443,10\n2026-11-18 00:00:37,10.0.0.3,192.0.2.1,443,10\n2026-11-18 00:00:50,10.0.0.2,192.0.2.1,443,10\n2026-11-18 00:01:00,10.0.0.1,192.0.2.1,443,10\n2026-11-18 00:01:07,10.0.0.3,192.0.2.1,443,10\n2026-11-18 00:02:00,10.0.0.1,192.0.2.1,443,10\n2026-11-18 00:03:00,10.0.0.1,192.0.2.1,443,10\n2026-11-18 00:04:00,10.0.0.1,192.0.2.1,443,10\n2026-11-18 00:05:00,10.0.0.1,192.0.2.1,443,10\n2026-11-18 00:05:00,10.0.0.2,192.0.2.1,443,10\n2026-11-18 00:05:10,10.0.0.2,192.0.2.1,443,10\n2026-11-18 00:15:00,10.0.0.2,192.0.2.1,443,10\n2026-11-18 00:33:20,10.0.0.2,192.0.2.1,443,10\n"}, has: ["/^10\\.0\\.0\\.1 192\\.0\\.2\\.1 60\\s*$/"], want: "10.0.0.1 192.0.2.1 60", say: "10.0.0.2 has no rhythm, and 10.0.0.3 has only three connections. Both would be false alarms."}
+          - {name: over midnight, args: [t.csv], files: {t.csv: "time,source,target,port,bytes\n2026-11-18 23:50:00,10.0.0.9,198.51.100.1,443,10\n2026-11-18 23:55:02,10.0.0.9,198.51.100.1,443,10\n2026-11-19 00:00:00,10.0.0.9,198.51.100.1,443,10\n2026-11-19 00:05:02,10.0.0.9,198.51.100.1,443,10\n2026-11-19 00:10:00,10.0.0.9,198.51.100.1,443,10\n2026-11-19 00:15:02,10.0.0.9,198.51.100.1,443,10\n2026-11-19 00:20:00,10.0.0.9,198.51.100.1,443,10\n"}, has: ["/^10\\.0\\.0\\.9 198\\.51\\.100\\.1 30\\d\\s*$/"], want: "10.0.0.9 198.51.100.1 300", say: "Use complete times with their date, then midnight is no problem."}
+report:
+  title: Incident report, ticket 2318
+  intro: Answer from the evidence in the folder case. All times are in UTC.
+  fields:
+    - {label: Address of the intruder, accept: ["198.51.100.23"], wrong: "Your intruder.py prints it: the login that worked after nine failures."}
+    - {label: Account that was used, accept: [martin], wrong: "The last word in the line of intruder.py."}
+    - {label: Time of the login, help: "Hours, minutes and seconds.", accept: ["02:16:40", "/^(2026-11-18[ T]|nov 18 )?0?2:16(:40)?( ?utc|z)?$/"], wrong: "The first word in the line of intruder.py."}
+    - {label: "203.0.113.45 failed even more often. What about it?", options: ["Guessing that never worked: block it, but it is not our intruder", "It is the same person with a second computer", "It got in as root", "It belongs to Harbourline"], accept: ["Guessing that never worked: block it, but it is not our intruder"], wrong: "Is there a line with Accepted for this address?"}
+    - {label: "How did updater.py get onto the server?", options: ["Uploaded on the admin page at 02:19:05", "Mary uploaded it at 07:59:30", "By mail", "It came with an update of Ubuntu"], accept: ["Uploaded on the admin page at 02:19:05"], wrong: "Look at the POST requests in the output of visits.py."}
+    - {label: The hidden server, accept: ["203.0.113.77", "203.0.113.77:8443"], wrong: "unhide.py shows it behind server."}
+    - {label: "What did it want to take?", options: ["/srv/ships/customers.db", "/etc/passwd", "The web log", "Nothing"], accept: [/srv/ships/customers.db], wrong: "Read the word take in the hidden setting."}
+    - {label: "10.20.4.17 connects to 10.20.4.60 every 15 minutes. What is it?", options: ["The normal copy to our own backup server", "A second backdoor", "The intruder", "A broken clock"], accept: ["The normal copy to our own backup server"], wrong: "Both addresses are in 10.20.4.0/24, and port 873 is rsync."}
+    - {label: "How much went to the hidden server, in million bytes?", help: "A whole number is enough.", accept: ["117", "117169847", "/^117([.,]\\d+)? ?(mb|million)?$/"], wrong: "Add the column bytes of all rows with this target, and divide by a million."}
+    - {label: The next steps, options: ["Take web01 off the network, lock martin, block both addresses, tell the data protection officer", "Delete updater.py and carry on", "Connect to the hidden server and look around", "Restart web01"], accept: ["Take web01 off the network, lock martin, block both addresses, tell the data protection officer"], wrong: "Customer data has left the house. Stop it first, keep the evidence, and tell those who must know."}
+  success: You followed one person through four files, and every sentence of your report stands on evidence. Your four tools are ready for the next case.
+  flag: "SHELLSCHOOL{python_found_the_rhythm}"
+checks:
+  - {id: ev, title: "Read `ticket-2318.txt`. Then check the evidence in `case` against `manifest.txt`", detail: "With sha256sum -c, or with a few lines of Python like your verify.py.", type: simulated_state, condition: "read(/home/learner/ticket-2318.txt) && printed(/web\\.jsonl: OK/)"}
+  - {id: fails, title: "How many failed passwords are in `case/auth.log`?", type: answer_submitted, prompt: Lines, accept: ["23"], verify: "python3 -c 'print(open(\"case/auth.log\").read().count(\"Failed password\"))'"}
+  - {id: intruder, title: "Write `intruder.py LOG [-t N]`: it prints time, address and account of every login that came after at least N failures from the same address. N is 5 without the option", detail: "Exit code 1 when it finds something, 0 when not.", type: simulated_state, condition: passes(intruder)}
+  - {id: visits, title: "Write `visits.py FILE ADDRESS`: it prints what an address did on the website, like `02:18:02 GET /admin 200`", type: simulated_state, condition: passes(visits)}
+  - {id: upload, title: "At what time did the intruder send a file to the website?", type: answer_submitted, prompt: Time, accept: ["02:19:05", "2:19:05", "02:19"], verify: "python3 -c 'import json; print([e[\"time\"][11:19] for e in map(json.loads, open(\"case/web.jsonl\")) if e[\"ip\"] == \"198.51.100.23\" and e[\"method\"] == \"POST\"][0])'"}
+  - {id: unhide, title: "`updater.py` hides its setting in `BLOB`: Base64, and below it XOR with `KEY`. Write `unhide.py FILE`: it reads both from the file and prints the setting, without running the file", type: simulated_state, condition: passes(unhide)}
+  - {id: server, title: "To which address does `updater.py` want to connect?", type: answer_submitted, prompt: Address, accept: ["203.0.113.77", "203.0.113.77:8443"], verify: "python3 -c 'import base64, re, json; t = open(\"case/updater.py\").read(); print(json.loads(bytes(b ^ 0x2A for b in base64.b64decode(re.search(r\"BLOB = .([^\\\"]+)\", t)[1])))[\"server\"])'"}
+  - {id: rhythm, title: "Write `rhythm.py FILE`: it finds pairs of source and target that connect like a clock, and prints both and the seconds between two connections, sorted", detail: "Like a clock means: at least 5 connections, and the longest and the shortest pause differ by 10 seconds at most.", type: simulated_state, condition: passes(rhythm)}
+  - {id: bytes, title: "How many bytes went to the hidden server altogether?", type: answer_submitted, prompt: Bytes, accept: ["117169847", "117,169,847"], verify: "awk -F, '$3 == \"203.0.113.77\" {s += $5} END {printf \"%d\", s}' case/flows.csv"}
+  - {id: iocs, title: "Write `case/iocs.json` for Paige, with the keys `addresses` (a list of both hostile addresses), `account`, and `sha256` of `updater.py`. Check it with `python3 -m json.tool`", type: simulated_state, condition: "said(/json\\.tool\\s+\\S*iocs\\.json/, /bed62a8e4ade74202a9d85c5abf35922aade85e4332afd7529dabcb8183974d8/) && has(/home/learner/case/iocs.json, /\"addresses\": *\\[[^\\]]*198\\.51\\.100\\.23/) && has(/home/learner/case/iocs.json, /\"addresses\": *\\[[^\\]]*203\\.0\\.113\\.77/) && has(/home/learner/case/iocs.json, /\"account\": *\"martin\"/)"}
+  - {id: rep, title: "Submit the incident report", type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why do you compare the hashes before you begin?", options: ["To make the files smaller", "To find out which of the files has a virus in it", "To know that nobody has changed the evidence"], correct: 2, explanation: "If somebody doubts your report later, the hashes show that nobody has changed a file, not even you by accident."}
+  - {id: q2, prompt: "What is beaconing?", options: ["A program that reports home at regular times", "A server that sends the same page to everybody", "Many failed logins from one address in a row"], correct: 0, explanation: "Regular small connections look harmless one by one. The rhythm gives them away."}
+  - {id: q3, prompt: "Why must you not import a suspicious file to read its variables?", options: ["An import is too slow", "An import runs the file from the top to the bottom", "An import works only for modules that pip has installed", "An import gives you copies, and they would be empty"], correct: 1, explanation: "Read it as text. For a deeper look you need a separate computer without a network."}
+  - {id: q4, prompt: "Your tool finds two regular connections, and one of them is your own backup. What follows from this?", options: ["The tool is wrong", "Both must be blocked at once, and the questions come later", "A tool finds candidates, and you decide what they are"], correct: 2, explanation: "Good tools give reasons to look. A list of known connections makes the next report shorter."}
+  - {id: q5, prompt: "Why do you not connect to the hidden server to see what is there?", options: ["The owner would notice, and it is not your computer", "The port is too high for a program without root rights", "Python cannot open connections to unknown addresses"], correct: 0, explanation: "You have no permission, and you would warn him. Give the address to those who block it and to the police."}

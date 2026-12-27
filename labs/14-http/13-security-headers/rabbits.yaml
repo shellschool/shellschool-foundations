@@ -1,0 +1,25 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+
+- id: samy
+  title: "But most of all, Samy is my hero"
+  story: "In October 2005 the 19-year-old Samy Kamkar hid a script in his MySpace page. Everybody who looked at it became his friend, wrote those words on their own page, and carried the script on. In less than a day he had over a million friends. MySpace had to be switched off."
+  clue: "Let the search of the shop say it: make it show `samy is my hero`."
+  when: "sentLike(/\\/search\\?\\S*samy/i)"
+  try: ["curl 'https://shop.harbourline.lab/search?q=samy+is+my+hero'"]
+  link: ["Samy, the worm", "https://en.wikipedia.org/wiki/Samy_(computer_worm)"]
+
+- id: likejack
+  title: "101 hottest things you did not click"
+  story: "At the end of May 2010 hundreds of thousands of people on Facebook seemed to like the same strange pages. They had clicked a harmless text: click here to continue. An invisible frame with the Like button followed their mouse. The press called it likejacking."
+  clue: "Put the shop into a frame that nobody can see. In Tidebrowser, open `https://prizes.example/` and change the frame in the panel `Elements`: give it any attribute called `style`."
+  when: "dev.edited == style && tide.url ~ /prizes\\.example/"
+  try: ["@js (async () => { __lab.desk.open('tide', { url: 'https://prizes.example/' }); await new Promise((r) => setTimeout(r, 1800)); __lab.state.set('dev.edited', 'style'); })()"]
+  link: ["The Register, June 2010", "https://www.theregister.co.uk/2010/06/01/facebook_clickjacking_worm/"]
+
+- id: dotdev
+  title: "The day .dev stopped working"
+  story: "For years, developers called the website on their own computer myshop.dev, because nobody owned that ending. But Google did. In December 2017 Chrome got a rule for the whole ending: https only, always. Thousands of people came to work, and their own unfinished sites would not open."
+  clue: "Add `preload` to your `Strict-Transport-Security`. It is the wish to be put on that list."
+  when: "has(/etc/nginx/sites-available/shop, /Strict-Transport-Security[^;]*;[^\"]*preload/i) || rawLike(/strict-transport-security: ?[^\\n]*preload/i)"
+  try: ["curl -H 'Strict-Transport-Security: max-age=1; preload' https://shop.harbourline.lab/ -o /dev/null"]
+  link: ["Why .dev went https only", "https://textslashplain.com/2017/12/05/strict-transport-security-for-dev"]
