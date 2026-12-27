@@ -106,7 +106,7 @@ Read the file `CONTRIBUTING.md` first. It says what the project wants. For small
 For the owners, a pull request from a fork is code from a stranger. Checks for it run without the secrets of the project. Lab 12 shows why.
 
 ## In the simulation
-Priya answers within a second or two, day and night. Real colleagues need longer. The site has a command line tool on GitHub and GitLab as well (`gh` and `glab`), which you will not find here.
+Paige answers within a second or two, day and night. Real colleagues need longer. The site has a command line tool on GitHub and GitLab as well (`gh` and `glab`), which you will not find here.
 
 ## Walkthrough
 1. Read the issue.
@@ -114,7 +114,7 @@ Priya answers within a second or two, day and night. Real colleagues need longer
 3. Open the pull request with `Fixes #3`.
 4. Read the failed check.
 5. Repair and push again.
-6. Take the suggestion of Priya.
+6. Take the suggestion of Paige.
 7. Squash, merge, delete the branch.
 8. Clean up at home.
 9. Get pull request 5 as a branch.

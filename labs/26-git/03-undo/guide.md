@@ -29,15 +29,15 @@ The commit is only on your computer, so you may replace it. Amend makes a new co
 A deleted file still has a history. `git log` with the path shows all commits that touched it. The newest of them is the one that deleted it.
 ? `git log --oneline` with the path. Two dashes in front of the path tell Git that you mean a file.
 ? `git log --oneline -- tides.csv`. The first line is the deletion.
-? The newest line is Remove files that nobody needs, with the hash **2573b52**.
+? The newest line is Remove files that nobody needs, with the hash **395639c**.
 ! git log --oneline -- tides.csv
 ~ cmd /^git log --oneline tides.csv/: Git is unsure whether that is a branch or a file, because the file is gone. Put two dashes in front: `git log --oneline -- tides.csv`.
 ## bring > Files and staging area
 In the commit that deleted the file, the file is not there any more. You need the version one step before. A `~` after the hash means exactly that: its parent.
 ? `git restore` has an option `--source`, which takes a commit.
 ? The source is the hash of the last task with a `~` behind it.
-? `git restore --source=2573b52~ tides.csv`, then `git add tides.csv` and `git commit -m "Bring back the tide table"`.
-! git restore --source=2573b52~ tides.csv
+? `git restore --source=395639c~ tides.csv`, then `git add tides.csv` and `git commit -m "Bring back the tide table"`.
+! git restore --source=395639c~ tides.csv
 ! git add tides.csv
 ! git commit -m "Bring back the tide table"
 ~ if exists(/home/learner/berth-board/tides.csv) && nointree(/home/learner/berth-board, HEAD, tides.csv): The file is back in your folder. Add it and commit it.
@@ -65,12 +65,12 @@ The timeout of 3 seconds makes the display go black. The commit is on every comp
 Update says nothing, and it mixes cranes with shifts. If one of them turns out wrong, you could not undo it alone. A reset takes the commit apart, and nothing is lost.
 ? Go to `~/crane-plan`. Move the branch one commit back, but keep the changes.
 ? `git reset HEAD~1` leaves both files changed and not staged. Then `git add` one file and commit, then the other.
-? `cd ~/crane-plan`, `git reset HEAD~1`, `git add cranes.csv`, `git commit -m "Move crane B to berth 4"`, then `git commit -am "Give the late shift to Priya"`.
+? `cd ~/crane-plan`, `git reset HEAD~1`, `git add cranes.csv`, `git commit -m "Move crane B to berth 4"`, then `git commit -am "Give the late shift to Paige"`.
 ! cd ~/crane-plan
 ! git reset HEAD~1
 ! git add cranes.csv
 ! git commit -m "Move crane B to berth 4"
-! git commit -am "Give the late shift to Priya"
+! git commit -am "Give the late shift to Paige"
 ~ if commits(/home/learner/crane-plan, 1) && cleantree(/home/learner/crane-plan): The changes are gone, that was `--hard`. Bring them back with `git reset --hard HEAD@{1}`, and use `git reset HEAD~1`.
 ~ if commits(/home/learner/crane-plan, 1): Good, the commit is open again. Now add and commit one file, then the other.
 ~ if commits(/home/learner/crane-plan, 2): Only one commit so far with something in it? If both files are in it, go back once more: `git reset HEAD~1`. After it, add only one file at a time. After `--soft`, take one out with `git restore --staged shifts.txt`.

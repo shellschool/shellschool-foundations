@@ -2,7 +2,7 @@
 ## read > The way of a change
 An issue is a note about a problem, with a number and a place for questions. Read it to the end before you start. Often the answer to what should happen is already there.
 ? The browser is open at issue 3 already.
-? Read what Lena expects, below the bold words.
+? Read what Lily expects, below the bold words.
 ? She writes that **Cormorant** is right.
 ~ ans free: That is the wrong line. Which ship arrived yesterday?
 ## branch > The way of a change
@@ -45,19 +45,19 @@ You repair it on the same branch. The pull request notices the new commit by its
 ~ if pull(harbourline/berth-board, mine, closed): The pull request is closed. Reopen it, at the bottom of the page.
 ## answer > The review
 A good reviewer does not only look at what you changed, but also at what is missing: a test, so that the mistake cannot come back. Her comment contains the finished line. You can take it with one click.
-? Open your pull request on Boatyard. The comment of Priya stands in the conversation, below the code line.
+? Open your pull request on Boatyard. The comment of Paige stands in the conversation, below the code line.
 ? Below her suggestion is the button Commit suggestion. Or change the line in `test.sh` yourself, commit and push.
-? Open `boatyard.example/harbourline/berth-board/pull/6`. Scroll to the comment of Priya. Click Commit suggestion.
+? Open `boatyard.example/harbourline/berth-board/pull/6`. Scroll to the comment of Paige. Click Commit suggestion.
 ~ if pull(harbourline/berth-board, mine, settled) && hub-resolved: Resolving hides the comment, but the change is not made. Click Unresolve conversation, then Commit suggestion.
 ~ if pull(harbourline/berth-board, mine, red): The check is red again. Read its log first.
 ## merge > Three ways to merge
 Your branch has three small commits for one topic. Squash makes one good commit out of them. The rule for `main` has waited for two things: a green check and one approval.
 ? At the end of the conversation is the merge box. Next to the green button is a menu for the method.
 ? Choose Squash and merge in the menu Method, then click the green button. After that, a button Delete branch appears.
-? Wait until Priya has approved. Open the menu Method and choose Squash and merge. Click Squash and merge. Click Delete branch.
+? Wait until Paige has approved. Open the menu Method and choose Squash and merge. Click Squash and merge. Click Delete branch.
 ~ if pull(harbourline/berth-board, mine, merged, squash): Merged. Now click Delete branch in the same box.
 ~ if pull(harbourline/berth-board, mine, merged) && !pull(harbourline/berth-board, mine, squash): It is merged, but not as one commit. For the practice, use Reset at the top of the lab, or remember it for the next time.
-~ if !pull(harbourline/berth-board, mine, approved): Priya has not approved yet. If the check is green and her suggestion is in, ask her again with the round arrow next to her name.
+~ if !pull(harbourline/berth-board, mine, approved): Paige has not approved yet. If the check is green and her suggestion is in, ask her again with the round arrow next to her name.
 ## home > Three ways to merge
 The server is clean, but your computer still has the old branch. Git does not know that it was merged, because the squash made a different commit. That is why the small `-d` refuses.
 ? `git switch main`, then get the news from the server.
@@ -77,7 +77,7 @@ Reading is good, trying is better. The server keeps the newest commit of every p
 ! git fetch origin pull/5/head:pr-5
 ~ if git-fetch && !branch(/home/learner/berth-board, pr-5): The commits are here, but without a name. Put a colon and `pr-5` at the end: `git fetch origin pull/5/head:pr-5`.
 ## review > What to look for
-The pull request looks harmless and was tested. But after this script has run, every account on the server can change or delete the backups. Somebody who breaks in would thank Marcus. Say what is wrong, and what would be better.
+The pull request looks harmless and was tested. But after this script has run, every account on the server can change or delete the backups. Somebody who breaks in would thank Martin. Say what is wrong, and what would be better.
 ? Look at `git diff main...pr-5`, or at the tab Files changed of pull request 5. What do the three digits after `chmod` allow?
 ? On Files changed, click the blue number of the line with `chmod 777`. Write why it is dangerous, and Start a review.
 ? Open `boatyard.example/harbourline/berth-board/pull/5/files`. Click the blue line number of the line `chmod 777`. Write a comment, for example that 700 is enough, and click Start a review. Open Review changes, choose Request changes, and click Submit review.

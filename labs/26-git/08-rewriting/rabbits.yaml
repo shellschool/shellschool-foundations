@@ -17,5 +17,5 @@
   story: "A commit has room for one author. When two people work at one keyboard, they add a line at the end of the message: Co-authored-by, with name and address. It is only text, not a function of Git. But all big hosting sites read it and show both faces."
   clue: "Add a second author to a commit, with the usual line at the end of the message."
   when: "typed(/^git commit .*Co-authored-by/i)"
-  try: ["git commit --allow-empty -m 'Test' -m 'Co-authored-by: Mira Okafor <mira@harbourline.lab>'"]
+  try: ["git commit --allow-empty -m 'Test' -m 'Co-authored-by: Mary Oakley <mary@harbourline.lab>'"]
   link: ["Creating a commit with multiple authors", "https://docs.github.com/en/pull-requests/committing-changes-to-your-project/creating-and-editing-commits/creating-a-commit-with-multiple-authors"]

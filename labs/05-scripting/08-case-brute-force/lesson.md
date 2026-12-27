@@ -1,7 +1,7 @@
 # Case file: the brute-force report
 
 ## The situation
-Every time the monitoring raises an SSH alert, somebody in the SOC opens `auth.log` and greps by hand. It is slow, and at three in the morning it goes wrong. Priya wants a script that the morning shift can run every day, and that cron can run too. Ticket 2311 lists what it must do.
+Every time the monitoring raises an SSH alert, somebody in the SOC opens `auth.log` and greps by hand. It is slow, and at three in the morning it goes wrong. Paige wants a script that the morning shift can run every day, and that cron can run too. Ticket 2311 lists what it must do.
 
 This is the final lab of the bash part of the module. It uses options, checks, functions, arrays, regular expressions, exit codes and ShellCheck together.
 
@@ -22,8 +22,8 @@ Guessing passwords by trying many is called **brute force** (MITRE ATT&CK T1110.
 | `Failed password for root from 203.0.113.45 port 44905 ssh2` | A wrong password for an account that exists |
 | `Invalid user admin from 203.0.113.45 port 37252` | The account does not exist. A Failed line follows |
 | `Failed password for invalid user admin from ...` | The wrong password for that account |
-| `Accepted password for marcus from 198.51.100.23 port 44015 ssh2` | A login that worked, with a password |
-| `Accepted publickey for priya from 10.20.4.52 ...` | A login that worked, with a key |
+| `Accepted password for martin from 198.51.100.23 port 44015 ssh2` | A login that worked, with a password |
+| `Accepted publickey for paige from 10.20.4.52 ...` | A login that worked, with a key |
 | `Connection closed by authenticating user root ... [preauth]` | Gave up before logging in |
 
 Count only the `Failed password` lines, or every invalid user is counted twice. The time is the first 15 characters: `${line:0:15}` gives `Nov 18 03:17:42`.
@@ -130,8 +130,8 @@ Answer from the CSV and the summary, and say how you know. In this case, the rep
 2. `grep -c 'Failed password' /var/log/auth.log` gives 40.
 3. Write `~/scripts/bf-report.sh` with `set -euo pipefail`, `usage`, `log`, `die`, a getopts loop for `:t:o:`, and checks for the number and the log file. `-x` shows the usage, `-t many` complains.
 4. Add `declare -A fails` and the loop with `fail_re`. 203.0.113.45 has 16 failures, the most.
-5. Add `ok_re` and the arrays `user` and `when`. 198.51.100.23 logged in as marcus at 03:17:42.
+5. Add `ok_re` and the arrays `user` and `when`. 198.51.100.23 logged in as martin at 03:17:42.
 6. Write the CSV with the header and `sort -t, -k2,2nr`, count the flagged addresses and print a BREACH line for each one that got in.
 7. End with `if (( flagged > 0 )); then exit 1; fi`. The default run gives 1, `-t 20` gives 0. With `-t 10`, two addresses are flagged.
 8. `sudo apt install shellcheck`, then `shellcheck scripts/bf-report.sh` until it is silent.
-9. The report: 198.51.100.23, marcus, 12, 03:17:42, 3 addresses at the default threshold. 10.20.4.66 is a colleague with two typos. Lock marcus, block the address, check the session.
+9. The report: 198.51.100.23, martin, 12, 03:17:42, 3 addresses at the default threshold. 10.20.4.66 is a colleague with two typos. Lock martin, block the address, check the session.

@@ -80,7 +80,7 @@ Look at what you have found before you give it a name. Only the newest of the lo
 ! git branch tide-clock $(git fsck --lost-found 2>/dev/null | grep commit | cut -d' ' -f3)
 ~ if branch(/home/learner/berth-board, tide-clock): The branch exists, but at the wrong commit. Move it: `git branch -f tide-clock` and the hash of the dangling commit.
 ## leak > The open .git folder
-Marcus did the right thing when he took the password out of the code. But the website was installed with `git clone`, so everybody can download the history too. You see it with the same commands that a stranger would use after the download.
+Martin did the right thing when he took the password out of the code. But the website was installed with `git clone`, so everybody can download the history too. You see it with the same commands that a stranger would use after the download.
 ? `cd /srv/www/shop`, then look at the history of `config.php`.
 ? `git log -p config.php`. Look at the lines with a minus.
 ? The password was **lobster-pot-17**.

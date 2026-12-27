@@ -24,20 +24,20 @@ Everything has a number. **4625** means: a sign-in failed. One or two are normal
 ? There are **23**.
 ~ cmd /filterhashtable @\{.*,.*id/i: Between the parts there is a semicolon, not a comma: `@{LogName='Security'; Id=4625}`.
 ~ cmd /filterhashtable \(/i: The filter needs curly brackets with an @ in front: `@{LogName='Security'; Id=4625}`.
-~ ans 22: Those are the ones from last night. One more happened before, when Mira mistyped.
+~ ans 22: Those are the ones from last night. One more happened before, when Mary mistyped.
 ## ip > Search with PowerShell
 The table shows only the first line of each event. `Format-List` shows all of it: which account, from which address, and why it failed.
 ? Take the newest one and look at it in full: `-MaxEvents 1 | Format-List`.
 ? Look for Source Network Address at the end of the message.
 ? It is **10.20.4.66**, the computer KIOSK-2. The one in the lobby?
-~ ans 127.0.0.1: That was Mira herself, at the keyboard. Look at the newest event.
+~ ans 127.0.0.1: That was Mary herself, at the keyboard. Look at the newest event.
 ~ ans kiosk-2: That is the name of the computer. Its address stands next to it.
 ## type > Logon types
 The **logon type** says how somebody tried to come in: at the keyboard, over the network, with Remote Desktop. It is one of the first things to look at.
 ? It stands in the same event, under Logon Information.
 ? `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4625} -MaxEvents 1 | Format-List`
 ? It is type **3**: over the network, for example through a shared folder.
-~ ans 2: That was Mira at her keyboard. Look at the ones from the night.
+~ ans 2: That was Mary at her keyboard. Look at the ones from the night.
 ~ ans 10: That one comes later, with event 4624. Look at the failed ones.
 ## gui > Search with PowerShell
 The **Event Viewer** does the same with the mouse. It is slower for counting, but good for reading. Its filter understands the same numbers.
@@ -48,7 +48,7 @@ The **Event Viewer** does the same with the mouse. It is slower for counting, bu
 Twenty-two wrong passwords in fifteen minutes: somebody was guessing. The important question is what came next. **4624** is a successful sign-in. The address can be a part of the filter.
 ? Use the same filter with `Id=4624`, and add `; IpAddress='10.20.4.66'`.
 ? `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624; IpAddress='10.20.4.66'}`. The oldest one is at the bottom.
-? At **02:31** the password of Priya was right. From this moment on, somebody else was working with her account.
+? At **02:31** the password of Paige was right. From this moment on, somebody else was working with her account.
 ~ ans 02:44: That is the second success, with another account. The first one is at the bottom of the list.
 ~ ans 02:14: That is when the guessing began. When did it succeed? Event 4624.
 ## acc > Numbers to know
@@ -56,7 +56,7 @@ Attackers like to have a second way in, in case the first one is closed. Event *
 ? The same filter, with `Id=4720`. Add `| Format-List`.
 ? `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720} | Format-List`
 ? The new account is **helpdesk2**. The name sounds harmless on purpose.
-~ ans priya: Her account was used to do it. Look at New Account in the event.
+~ ans paige: Her account was used to do it. Look at New Account in the event.
 ## grp > Numbers to know
 Event **4732** says that somebody was put into a group. Together with 4720 it tells the whole story: create an account, and give it power.
 ? The same filter, with `Id=4732`.
@@ -68,8 +68,8 @@ Event **4732** says that somebody was put into a group. Together with 4720 it te
 Who clears the Security log usually has something to hide. Windows writes the name of the person into the new, empty log. This event cannot be avoided.
 ? The number is 1102.
 ? `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=1102} | Format-List`
-? It was **marcus**. He left the company a year ago. So who used his account? Another question for the report.
-~ ans mira: Look at Account Name in event 1102.
+? It was **martin**. He left the company a year ago. So who used his account? Another question for the report.
+~ ans mary: Look at Account Name in event 1102.
 # Record more
 ## aud > Record more
 Something important is missing in this log: which **programs** the attacker started. Windows does not record it unless you ask. `auditpol` shows and changes what is recorded.

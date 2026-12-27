@@ -36,7 +36,7 @@ git log --format='%h %G? %an %cd %s'
 
 `G` is a good signature, `N` means none. If a team signs everything, each `N` is a question.
 
-The audit log of the organisation can be searched: `actor:marcus`, `action:git.push`, `ip:203.0.113`. Compare the times. The site uses UTC.
+The audit log of the organisation can be searched: `actor:martin`, `action:git.push`, `ip:203.0.113`. Compare the times. The site uses UTC.
 
 ## Read a suspicious change
 A good disguise is boring: *Fix the spaces*, *Speed up the test*, *Update dependencies*. Look for contradictions:
@@ -84,7 +84,7 @@ All repositories, people and addresses are invented. The hidden line does nothin
 1. Count the commits without a signature.
 2. Find the account in the audit log.
 3. Note the address.
-4. Search the history of `marcus/dotfiles`.
+4. Search the history of `martin/dotfiles`.
 5. Read the first commit closely.
 6. Decode the output of the workflow.
 7. Reduce the role.

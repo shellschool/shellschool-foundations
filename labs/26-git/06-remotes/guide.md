@@ -3,9 +3,9 @@
 A hosting site shows the same history as your terminal, but in the browser, for the whole team. The line above the list of files is the newest commit, with its author.
 ? The window Tidebrowser is open at the right page already. Its address is `boatyard.example/harbourline/berth-board`.
 ? Look at the grey line on top of the files: a picture, a name, and the message Add opening hours.
-? The newest commit is by **Lena Brandt**.
-~ ans mira: She made the first commit. Look at the line above the list of files.
-~ ans priya: Close, she made the one before. Look at the line above the list of files.
+? The newest commit is by **Lily Bright**.
+~ ans mary: She made the first commit. Look at the line above the list of files.
+~ ans paige: Close, she made the one before. Look at the line above the list of files.
 ## token > Tokens
 Git will ask for a password, but the site does not accept your real one there. A token is a password for one purpose. Choose only this repository, only the contents, and an end date. Then a thief gets very little.
 ? Click your round picture at the top right, then Settings, then Personal access tokens. There is a button Generate new token.
@@ -42,7 +42,7 @@ A commit is only on your computer until you push it. After the push, reload the 
 ~ if exists(/home/learner/berth-board/berths.csv) && changed(/home/learner/berth-board, berths.csv): Changed, but not committed. `git commit -am "Add berth 7"`.
 ~ if git-push-rejected ~ /fetch first/: Somebody was faster. `git pull --rebase`, then `git push`.
 ## rej > Rejected
-While you were working, Priya pushed a commit. The server would lose it if it accepted your version of `main`. So it says no. This is protection, not a problem with your work.
+While you were working, Paige pushed a commit. The server would lose it if it accepted your version of `main`. So it says no. This is protection, not a problem with your work.
 ? Change berth 3 to `3,Kestrel,2026-11-18`, commit, push.
 ? `sed -i 's/^3,free,/3,Kestrel,2026-11-18/' berths.csv`, then `git commit -am "Move Kestrel to berth 3"`.
 ? Then `git push`, and read the hint that Git prints.
@@ -55,11 +55,11 @@ While you were working, Priya pushed a commit. The server would lose it if it ac
 Fetch downloads the commits and moves only the note `origin/main`. Your files stay as they are. So you can look at the news in peace before you take them.
 ? `git fetch`, then compare `main` with `origin/main`.
 ? `git log --oneline main..origin/main` shows what is new there. `git show origin/main` shows the change.
-? Priya wrote that **Tern** arrives at berth 5.
+? Paige wrote that **Tern** arrives at berth 5.
 ! git fetch
 ! git log --oneline main..origin/main
 ~ ans Petrel: Petrel was there before. Look at the line with the plus.
-~ ans Kestrel: That is your own ship. What did Priya write?
+~ ans Kestrel: That is your own ship. What did Paige write?
 ## pull > Rejected
 Both sides have one new commit. With rebase, Git takes hers first and then puts yours on top. The history stays one straight line, and the push is accepted.
 ? `git pull` has an option for this way.

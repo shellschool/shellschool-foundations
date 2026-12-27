@@ -17,7 +17,7 @@ desktop:
   open: [gitgraph, terminal]
   banner: false
   git: {config: false, show: /home/learner/berth-board, tab: areas}
-  notify: {title: "From: Mira Okafor", body: "The berth board is yours now. It is a folder with files called final2 and OLD. Please put it into Git, so that we can see who changed what, and when.", icon: report}
+  notify: {title: "From: Mary Oakley", body: "The berth board is yours now. It is a folder with files called final2 and OLD. Please put it into Git, so that we can see who changed what, and when.", icon: report}
   files:
     - {path: /home/learner/berth-board/berths.csv, age: 2, content: "berth,ship,since\n1,Albatross,2026-11-14\n2,Sandpiper,2026-11-16\n3,free,\n4,Cormorant,2026-11-17\n5,free,\n6,Petrel,2026-11-15\n"}
     - {path: /home/learner/berth-board/berths_final2_OLD.csv, age: 40, content: "berth,ship,since\n1,Albatross,2026-10-02\n2,free,\n3,Gannet,2026-10-05\n"}

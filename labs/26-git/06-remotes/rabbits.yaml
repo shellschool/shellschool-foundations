@@ -14,7 +14,7 @@
   link: ["We updated our RSA SSH host key", "https://github.blog/news-insights/company-news/we-updated-our-rsa-ssh-host-key/"]
 - id: git-upstreamname
   title: "Why origin?"
-  story: "Nothing in Git treats the name origin in a special way. It is only the name that clone uses when you do not say another one. You can call it moon, or mira, and everything works. Some people add a remote for each colleague and fetch straight from their computers."
+  story: "Nothing in Git treats the name origin in a special way. It is only the name that clone uses when you do not say another one. You can call it moon, or mary, and everything works. Some people add a remote for each colleague and fetch straight from their computers."
   clue: "Clone with another short name for the remote, or rename it."
   when: "typed(/^git (remote rename|clone .*(-o|--origin))/)"
   try: ["cd /tmp && git init -q t && cd t && git remote add origin https://boatyard.example/a/b.git", "git remote rename origin moon"]

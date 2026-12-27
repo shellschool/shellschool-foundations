@@ -64,16 +64,16 @@ The tag `v2` was moved last night to bad code. You go back to the last good vers
 ~ if fileLike(hub:harbourline/berth-board, main, .boatyard/workflows/test.yml, /lint-action@bfd6305/): That is the commit from last night, the bad one. You need the one of v2.0.1.
 ~ if fileLike(hub:harbourline/berth-board, main, .boatyard/workflows/test.yml, /lint-action@[0-9a-f]{40}/): A full hash, but not the right one. For v2.0.1, `ls-remote` prints two lines. The one with `^{}` is the commit.
 ## own > Rules for a branch
-Two small files. One is for people outside, who have found a hole and want to help you. The other one makes sure that nobody changes your workflows without Mira.
+Two small files. One is for people outside, who have found a hole and want to help you. The other one makes sure that nobody changes your workflows without Mary.
 ? Write both files, then add, commit and push. The syntax of CODEOWNERS is: path, space, `@` and the login.
-? `echo ".boatyard/ @mira" > .boatyard/CODEOWNERS`
+? `echo ".boatyard/ @mary" > .boatyard/CODEOWNERS`
 ? Also `printf '# Security policy\n\nPlease write to security@harbourline.lab, not into an issue.\n' > SECURITY.md`. Then `git add .`, `git commit -m "Add a security policy and code owners"`, `git push`.
-! echo ".boatyard/ @mira" > .boatyard/CODEOWNERS
+! echo ".boatyard/ @mary" > .boatyard/CODEOWNERS
 ! printf '# Security policy\n\nPlease write to security@harbourline.lab, not into an issue.\nWe answer within three days.\n' > SECURITY.md
 ! git add .
 ! git commit -m "Add a security policy and code owners"
 ! git push
-~ if intree(hub:harbourline/berth-board, main, .boatyard/CODEOWNERS) && !fileLike(hub:harbourline/berth-board, main, .boatyard/CODEOWNERS, /@mira/): The name needs an `@` in front: `.boatyard/ @mira`.
+~ if intree(hub:harbourline/berth-board, main, .boatyard/CODEOWNERS) && !fileLike(hub:harbourline/berth-board, main, .boatyard/CODEOWNERS, /@mary/): The name needs an `@` in front: `.boatyard/ @mary`.
 ~ if intree(hub:harbourline/berth-board, main, CODEOWNERS): On this site, the file belongs into the folder `.boatyard/`.
 # The rule
 ## rule > Rules for a branch
@@ -98,5 +98,5 @@ You are an owner, and you still get a no. That is what you wanted: whoever steal
 One open door is enough. As an owner, you can see who has no second factor, and you can demand it from everybody. Talk to the people first, otherwise they stand outside on Monday morning.
 ? The icon with the two people at the top leads to your organisation. Then People.
 ? Look for the label 2FA off.
-? It is **marcus**.
+? It is **martin**.
 ~ ans tom: Tom is not a member any more. Look at the list on the People page.

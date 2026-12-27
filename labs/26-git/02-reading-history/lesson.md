@@ -13,7 +13,7 @@ A repository is a diary. It knows who changed each line, when, and with a good m
 
 ```
 commit 5a0e3f27c1f0... (HEAD -> main, tag: v2.0)
-Author: Mira Okafor <mira@harbourline.lab>
+Author: Mary Oakley <mary@harbourline.lab>
 Date:   Mon Nov 16 08:02:11 2026 +0000
 
     Add berth 7
@@ -61,7 +61,7 @@ The double dash `--` separates commits from paths. You need it when a name could
 ## Filter
 | Question | Command |
 |----------|---------|
-| What did Priya do? | `git log --author=Priya` |
+| What did Paige do? | `git log --author=Paige` |
 | Which message mentions the display? | `git log --grep=display -i` |
 | What happened this month? | `git log --since=2026-11-01 --until=2026-11-30` |
 | What happened in the last two weeks? | `git log --since="2 weeks ago"` |
@@ -86,8 +86,8 @@ If you give `--since` a date without a time, Git takes the current time of day. 
 `git blame file` puts the last change in front of each line:
 
 ```
-^3c1d0a2 (Priya Raman  2026-09-13 09:14:06 +0000 1) title="Berth board"
-81f2e6b9 (Lena Brandt  2026-10-09 09:14:06 +0000 2) refresh=30
+^3c1d0a2 (Paige Riley  2026-09-13 09:14:06 +0000 1) title="Berth board"
+81f2e6b9 (Lily Bright  2026-10-09 09:14:06 +0000 2) refresh=30
 ```
 
 A `^` marks lines that are there since the first commit of the file's history. With `-L 10,20` you see only some lines, with `-w` changes of spaces are ignored. Then read the whole commit with `git show`: the message often has the reason. The name of the command sounds harsher than it is. The answer is usually: it was me, last year.

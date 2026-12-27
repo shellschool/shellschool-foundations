@@ -32,20 +32,20 @@ desktop:
       repos:
         - name: harbourline/berth-board
           desc: Which ship lies at which berth of Harbourline
-          collab: {mira: admin, priya: write, marcus: write, learner: admin}
+          collab: {mary: admin, paige: write, martin: write, learner: admin}
           settings: {scan: true}
           steps:
-            - {c: "Add the berth list", by: mira, days: 60, f: {berths.csv: "berth,ship,since\n1,Albatross,2026-09-01\n2,Sandpiper,2026-10-19\n", README.md: "# Berth board\n\nWhich ship lies at which berth of Harbourline.\n", .gitignore: "*.log\n"}}
-            - {c: "Add a script that uploads the board", by: marcus, days: 25, f: {upload.sh: {mode: "100755", data: "#!/usr/bin/env bash\nset -euo pipefail\n. ./deploy.env\necho \"uploading berths.csv with key ${GANTRY_KEY:0:8}...\"\n"}, deploy.env: "# settings for upload.sh\nGANTRY_BUCKET=harbourline-board\nGANTRY_KEY=GTKAH4V6PL2NC8XD3QSB\n"}}
-            - {c: "Add berth 3", by: priya, days: 22, a: {berths.csv: "3,Kestrel,2026-10-27\n"}}
-            - {c: "Let the server fetch updates", by: marcus, days: 20, f: {id_deploy: "-----BEGIN OPENSSH PRIVATE KEY-----\nc2ltdWxhdGVkIGtleSwgdGhpcyBvcGVucyBub3RoaW5nIGF0IGFsbA==\n-----END OPENSSH PRIVATE KEY-----\n", README.md: "# Berth board\n\nWhich ship lies at which berth of Harbourline.\n\nThe server fetches updates with the key `id_deploy`.\n"}}
-            - {t: v1.0, msg: "First version", by: mira}
-            - {c: "Remove the private key, sorry", by: marcus, days: 19.9, f: {id_deploy: null}}
-            - {c: "Add berth 4", by: mira, days: 10, a: {berths.csv: "4,Cormorant,2026-11-08\n"}}
+            - {c: "Add the berth list", by: mary, days: 60, f: {berths.csv: "berth,ship,since\n1,Albatross,2026-09-01\n2,Sandpiper,2026-10-19\n", README.md: "# Berth board\n\nWhich ship lies at which berth of Harbourline.\n", .gitignore: "*.log\n"}}
+            - {c: "Add a script that uploads the board", by: martin, days: 25, f: {upload.sh: {mode: "100755", data: "#!/usr/bin/env bash\nset -euo pipefail\n. ./deploy.env\necho \"uploading berths.csv with key ${GANTRY_KEY:0:8}...\"\n"}, deploy.env: "# settings for upload.sh\nGANTRY_BUCKET=harbourline-board\nGANTRY_KEY=GTKAH4V6PL2NC8XD3QSB\n"}}
+            - {c: "Add berth 3", by: paige, days: 22, a: {berths.csv: "3,Kestrel,2026-10-27\n"}}
+            - {c: "Let the server fetch updates", by: martin, days: 20, f: {id_deploy: "-----BEGIN OPENSSH PRIVATE KEY-----\nc2ltdWxhdGVkIGtleSwgdGhpcyBvcGVucyBub3RoaW5nIGF0IGFsbA==\n-----END OPENSSH PRIVATE KEY-----\n", README.md: "# Berth board\n\nWhich ship lies at which berth of Harbourline.\n\nThe server fetches updates with the key `id_deploy`.\n"}}
+            - {t: v1.0, msg: "First version", by: mary}
+            - {c: "Remove the private key, sorry", by: martin, days: 19.9, f: {id_deploy: null}}
+            - {c: "Add berth 4", by: mary, days: 10, a: {berths.csv: "4,Cormorant,2026-11-08\n"}}
           deployKeys: [{title: board server, login: board-server, write: false, used: 2}]
       audit:
-        - {days: 16, by: marcus, act: repo.access, what: harbourline/berth-board, more: public}
-        - {days: 2, by: mira, act: repo.access, what: harbourline/berth-board, more: private}
+        - {days: 16, by: martin, act: repo.access, what: harbourline/berth-board, more: public}
+        - {days: 2, by: mary, act: repo.access, what: harbourline/berth-board, more: private}
     repos:
       - {path: /home/learner/berth-board, clone: "hub:harbourline/berth-board", url: "git@boatyard.example:harbourline/berth-board.git"}
 checks:
@@ -64,7 +64,7 @@ checks:
 flags: []
 quiz:
   - {id: q1, prompt: "You notice that you pushed a key five minutes ago. What is the first step?", options: ["Rewrite the history", "Revoke the key and make a new one", "Make the repository private", "Delete the file and commit"], correct: 1, explanation: "Only a dead key is harmless. Everything else takes time, and copies may already exist. Bots find new keys in public repositories within minutes."}
-  - {id: q2, prompt: "After the cleaning and the force-push, Priya runs `git pull` in her old copy and pushes. What can happen?", options: [Nothing, "The old history with the secret comes back", Her computer crashes, The key works again], correct: 1, explanation: "Her copy still has the old commits, and a merge joins them again. Everybody has to make a fresh clone, or reset to the new history."}
+  - {id: q2, prompt: "After the cleaning and the force-push, Paige runs `git pull` in her old copy and pushes. What can happen?", options: [Nothing, "The old history with the secret comes back", Her computer crashes, The key works again], correct: 1, explanation: "Her copy still has the old commits, and a merge joins them again. Everybody has to make a fresh clone, or reset to the new history."}
   - {id: q3, prompt: "Which place can still have the secret after you cleaned the repository?", options: ["Forks, clones and old pull requests", "None, because a force-push deletes it everywhere", "Only the trash folder of your computer", "Only the backup of the site"], correct: 0, explanation: "Hosting sites keep old commits reachable by their hash for some time. Their support can remove them. Forks and clones belong to other people."}
   - {id: q4, prompt: "Why does `git filter-repo` want a fresh clone?", options: ["It is faster, because a fresh clone has only the last commit", "A mistake would destroy your only copy", "It needs the address of the server", "It cannot read packed objects"], correct: 1, explanation: "In a fresh clone, there is nothing to lose. If the result is wrong, you delete the folder and start again."}
   - {id: q5, prompt: "Where should `upload.sh` get the key in future?", options: ["From a comment in the script, in base64 so that nobody can read it", "From an environment variable or a secret store", "From the readme", "From a file called `password.txt` in the repository"], correct: 1, explanation: "A file such as `deploy.env.example` shows which settings are needed. The real values never enter Git."}

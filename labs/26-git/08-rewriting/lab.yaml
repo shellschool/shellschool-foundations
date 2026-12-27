@@ -17,7 +17,7 @@ desktop:
   apps: [terminal, gitgraph, boatyard, editor, files, guide]
   open: [gitgraph, terminal]
   banner: false
-  notify: {title: "From: Priya Raman", body: "I would love to review your branch weather, but it has commits called wip, oops and typo. Can you make a clean story of it first? Three commits would be perfect.", icon: boatyard}
+  notify: {title: "From: Paige Riley", body: "I would love to review your branch weather, but it has commits called wip, oops and typo. Can you make a clean story of it first? Three commits would be perfect.", icon: boatyard}
   git:
     ssh: true
     hub:
@@ -26,9 +26,9 @@ desktop:
         - name: harbourline/berth-board
           desc: Which ship lies at which berth of Harbourline
           steps:
-            - {c: "Add the berth list", by: mira, days: 60, f: {berths.csv: "berth,ship,since\n1,Albatross,2026-09-01\n2,Sandpiper,2026-10-19\n3,free,\n", README.md: "# Berth board\n\nWhich ship lies at which berth of Harbourline.\n", board.conf: "title=\"Berth board\"\nrefresh=30\n"}}
-            - {t: v1.0, msg: "In use at the harbour office", by: mira}
-            - {b: release/1.0, by: mira}
+            - {c: "Add the berth list", by: mary, days: 60, f: {berths.csv: "berth,ship,since\n1,Albatross,2026-09-01\n2,Sandpiper,2026-10-19\n3,free,\n", README.md: "# Berth board\n\nWhich ship lies at which berth of Harbourline.\n", board.conf: "title=\"Berth board\"\nrefresh=30\n"}}
+            - {t: v1.0, msg: "In use at the harbour office", by: mary}
+            - {b: release/1.0, by: mary}
             - {sw: main}
             - {b: weather, by: learner}
             - {c: "Add a script for the weather", by: learner, days: 6, f: {weather.sh: "#!/usr/bin/env bash\n# Prints the weather below the board\necho \"wind: $(cat wind.txt)\"\n", wind.txt: "4 SW\n"}}
@@ -37,10 +37,10 @@ desktop:
             - {c: "Show the weather in the settings", by: learner, days: 5.7, r: {board.conf: ["refresh=30", "refresh=30\nweather=on"]}}
             - {c: "debug output, remove later", by: learner, days: 5.6, f: {debug.txt: "x=1\ny=2\n"}}
             - {c: "Descirbe the weather in the readme", by: learner, days: 5.5, a: {README.md: "\nThe weather comes from the station on the pier.\n"}}
-            - {sw: main, by: mira}
-            - {c: "Move Kestrel to berth 3", by: mira, days: 3, r: {berths.csv: ["3,free,", "3,Kestrel,2026-11-13"]}}
-            - {c: "Escape ship names in the output\n\nA ship with a semicolon in its name could run commands.", by: priya, days: 2, f: {escape.sh: "# makes a name safe for the shell\nsafe() { printf '%q' \"$1\"; }\n"}}
-            - {c: "Refresh every 20 seconds", by: lena, days: 1.5, r: {board.conf: ["refresh=30", "refresh=20"]}}
+            - {sw: main, by: mary}
+            - {c: "Move Kestrel to berth 3", by: mary, days: 3, r: {berths.csv: ["3,free,", "3,Kestrel,2026-11-13"]}}
+            - {c: "Escape ship names in the output\n\nA ship with a semicolon in its name could run commands.", by: paige, days: 2, f: {escape.sh: "# makes a name safe for the shell\nsafe() { printf '%q' \"$1\"; }\n"}}
+            - {c: "Refresh every 20 seconds", by: lily, days: 1.5, r: {board.conf: ["refresh=30", "refresh=20"]}}
     repos:
       - {path: /home/learner/berth-board, clone: "hub:harbourline/berth-board", url: "git@boatyard.example:harbourline/berth-board.git", steps: [{b: weather, at: origin/weather, by: learner}], config: {branch.weather.remote: origin, branch.weather.merge: refs/heads/weather}}
 checks:

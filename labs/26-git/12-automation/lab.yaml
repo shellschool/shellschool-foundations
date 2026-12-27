@@ -17,7 +17,7 @@ desktop:
   apps: [terminal, boatyard, editor, gitgraph, files, guide]
   open: [boatyard, terminal]
   banner: false
-  notify: {title: "From: Priya Raman", body: "We have a test script, and everybody forgets to run it. Please let the machine do it. While you are there: look at our two old workflows. I have a bad feeling about them.", icon: boatyard}
+  notify: {title: "From: Paige Riley", body: "We have a test script, and everybody forgets to run it. Please let the machine do it. While you are there: look at our two old workflows. I have a bad feeling about them.", icon: boatyard}
   git:
     ssh: true
     tab: hist
@@ -26,12 +26,12 @@ desktop:
       repos:
         - name: harbourline/berth-board
           desc: Which ship lies at which berth of Harbourline
-          collab: {mira: admin, priya: write, marcus: write, learner: admin}
+          collab: {mary: admin, paige: write, martin: write, learner: admin}
           steps:
-            - {c: "Add the berth list", by: mira, days: 60, f: {berths.csv: "berth,ship,since\n1,Albatross,2026-09-01\n2,Sandpiper,2026-10-19\n3,Kestrel,2026-11-13\n", README.md: "# Berth board\n\nRun `./test.sh` before you commit. Please!\n"}}
-            - {c: "Add a test for the berth list", by: priya, days: 40, f: {test.sh: {mode: "100644", data: "#!/usr/bin/env bash\n# every line of the list needs three fields, and a berth only once\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\nbad=$(awk -F, 'NF != 3' berths.csv)\nif [ -n \"$bad\" ]; then echo \"FAIL: not three fields: $bad\"; exit 1; fi\ndup=$(cut -d, -f1 berths.csv | sort | uniq -d)\nif [ -n \"$dup\" ]; then echo \"FAIL: listed twice: $dup\"; exit 1; fi\necho \"all good\"\n"}}}
-            - {c: "Tell the display about new versions", by: marcus, days: 30, f: {.boatyard/workflows/announce.yml: "name: Announce\non:\n  push:\n    branches: [main]\njobs:\n  announce:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - name: Tell the display\n        env:\n          BOARD_KEY: \"tp_live_hK3v9QmZ7xWb2LrT5yNc8PdA\"\n        run: |\n          echo \"Sending with the key $BOARD_KEY\"\n          echo \"new version: $(git log -1 --format=%s)\"\n"}}
-            - {c: "Greet everybody who opens an issue", by: marcus, days: 29, f: {.boatyard/workflows/greet.yml: "name: Greet\non:\n  issues:\njobs:\n  greet:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Say hello\n        run: |\n          echo \"Thank you for the issue: ${{ boatyard.event.issue.title }}\"\n"}}
+            - {c: "Add the berth list", by: mary, days: 60, f: {berths.csv: "berth,ship,since\n1,Albatross,2026-09-01\n2,Sandpiper,2026-10-19\n3,Kestrel,2026-11-13\n", README.md: "# Berth board\n\nRun `./test.sh` before you commit. Please!\n"}}
+            - {c: "Add a test for the berth list", by: paige, days: 40, f: {test.sh: {mode: "100644", data: "#!/usr/bin/env bash\n# every line of the list needs three fields, and a berth only once\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\nbad=$(awk -F, 'NF != 3' berths.csv)\nif [ -n \"$bad\" ]; then echo \"FAIL: not three fields: $bad\"; exit 1; fi\ndup=$(cut -d, -f1 berths.csv | sort | uniq -d)\nif [ -n \"$dup\" ]; then echo \"FAIL: listed twice: $dup\"; exit 1; fi\necho \"all good\"\n"}}}
+            - {c: "Tell the display about new versions", by: martin, days: 30, f: {.boatyard/workflows/announce.yml: "name: Announce\non:\n  push:\n    branches: [main]\njobs:\n  announce:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - name: Tell the display\n        env:\n          BOARD_KEY: \"tp_live_hK3v9QmZ7xWb2LrT5yNc8PdA\"\n        run: |\n          echo \"Sending with the key $BOARD_KEY\"\n          echo \"new version: $(git log -1 --format=%s)\"\n"}}
+            - {c: "Greet everybody who opens an issue", by: martin, days: 29, f: {.boatyard/workflows/greet.yml: "name: Greet\non:\n  issues:\njobs:\n  greet:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Say hello\n        run: |\n          echo \"Thank you for the issue: ${{ boatyard.event.issue.title }}\"\n"}}
     repos:
       - {path: /home/learner/berth-board, clone: "hub:harbourline/berth-board", url: "git@boatyard.example:harbourline/berth-board.git"}
 checks:

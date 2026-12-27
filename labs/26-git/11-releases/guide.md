@@ -17,7 +17,7 @@ Look at what has changed since the last version. One message contains the word t
 ~ ans 2.0.1: After a big step, the other two numbers start at zero.
 # Who was it really?
 ## trust > Check
-A signature is only useful if you know whose key it is. The list in `team-keys.txt` was collected by Mira in person. With it, Git can say more than there is a signature: it says from whom.
+A signature is only useful if you know whose key it is. The list in `team-keys.txt` was collected by Mary in person. With it, Git can say more than there is a signature: it says from whom.
 ? The setting is called `gpg.ssh.allowedSignersFile`, and its value is the path of the list.
 ? `git config --global gpg.ssh.allowedSignersFile ~/team-keys.txt`
 ? Then `git log --show-signature`.
@@ -26,10 +26,10 @@ A signature is only useful if you know whose key it is. The list in `team-keys.t
 ~ if gitconfLike(global, gpg.ssh.allowedsignersfile, /team-keys/): The list is set. Now `git log --show-signature`.
 ~ cmd /^git log --show-signature/: Git asks for a list of trusted keys first. Set `gpg.ssh.allowedSignersFile` to `~/team-keys.txt`.
 ## fake > The problem: names are only text
-Mira signs everything. One commit with her name has no signature, and it switches off a check. She was on a boat that day. Somebody typed her name into the configuration, more was not necessary.
+Mary signs everything. One commit with her name has no signature, and it switches off a check. She was on a boat that day. Somebody typed her name into the configuration, more was not necessary.
 ? A short list helps: `git log --format='%h %G? %an %s'`. The letter N means no signature.
-? Look for the line with N and Mira Okafor.
-? Its hash is **6a012f2**, with the message Switch off the check of the names.
+? Look for the line with N and Mary Oakley.
+? Its hash is **dcefe22**, with the message Switch off the check of the names.
 ! git log --format='%h %G? %an %s'
 ~ if gitconfLike(global, gpg.ssh.allowedsignersfile, /team-keys/): Look for the letter N in the second column. All others are G.
 ## setup > Sign
@@ -45,8 +45,8 @@ From today, your commits can prove that they are yours. You already have an SSH 
 ## undo > Check
 The commit is on the server and others have it, so you do not delete it. Revert makes the undo visible, and your signature says who did it. Look at the result with `git log --show-signature -1`.
 ? `git revert` with the hash of the fake commit.
-? `git revert --no-edit 6a012f2`
-! git revert --no-edit 6a012f2
+? `git revert --no-edit dcefe22`
+! git revert --no-edit dcefe22
 ~ if fileLike(/home/learner/berth-board, HEAD, check.conf, /check_names=yes/) && !signed(/home/learner/berth-board, HEAD): Reverted, but not signed. With the three settings in place: `git commit --amend --no-edit -S`.
 ~ if git-editor: If an editor is open: save with Ctrl+O, Enter, and leave with Ctrl+X.
 ## badge > Sign

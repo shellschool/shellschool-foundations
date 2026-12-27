@@ -21,7 +21,7 @@ desktop:
       content: |
         #!/bin/bash
         # rotate-logs.sh: compress .log files that have not changed for some days
-        # Draft by Tomas. It only lists the files so far.
+        # Draft by Tyler. It only lists the files so far.
         set -euo pipefail
 
         folder=$1

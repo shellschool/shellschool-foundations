@@ -53,8 +53,8 @@ git rev-parse HEAD:berths.csv     # the hash of one file
 $ git cat-file -p HEAD
 tree 7d1e0c5...
 parent 91b0a3c...
-author Mira Okafor <mira@harbourline.lab> 1794388446 +0000
-committer Mira Okafor <mira@harbourline.lab> 1794388446 +0000
+author Mary Oakley <mary@harbourline.lab> 1794388446 +0000
+committer Mary Oakley <mary@harbourline.lab> 1794388446 +0000
 
 Add berth 3
 ```

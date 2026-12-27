@@ -44,7 +44,7 @@ www.example is far away, in another network. Your computer does not even try to 
 ~ ans 198.51.100.10: This address never appears in an ARP question. Look at who is asked for.
 # Somebody lies
 ## odd > How you notice it
-Priya was right, something is wrong. Look at your cache again, and compare it with what you saw a minute ago. The gateway has a new MAC address, although nobody has changed the router.
+Paige was right, something is wrong. Look at your cache again, and compare it with what you saw a minute ago. The gateway has a new MAC address, although nobody has changed the router.
 ? Type `ip n`, and look at the line of 10.20.4.1.
 ? Compare it with `cat ~/inventory.txt`.
 ? It is now **08:00:27:e4:77:5a**. The router really has 00:1b:21:77:00:01.

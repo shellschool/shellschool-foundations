@@ -13,7 +13,7 @@ A branch is only a name, so a backup takes no time. If the rebase goes wrong, yo
 ! git branch weather-backup
 ~ if onbranch(/home/learner/berth-board, weather-backup): The backup is there, but now you stand on it. Go back: `git switch weather`.
 ## base > Rebase: a new base
-Git goes to the newest `main` and applies your six commits there, one after the other. One of them does not fit, because Lena changed the line next to yours. HEAD is `main` this time, and your own commit is the incoming one.
+Git goes to the newest `main` and applies your six commits there, one after the other. One of them does not fit, because Lily changed the line next to yours. HEAD is `main` this time, and your own commit is the incoming one.
 ? `git rebase main`. When it stops, open `board.conf`.
 ? The result needs both: `refresh=20` from `main`, and below it `weather=on` from you. Remove all markers.
 ? Then `git add board.conf` and `git rebase --continue`. In the editor, accept the message.
@@ -82,7 +82,7 @@ A normal push is rejected, because the server has the six old commits. You know 
 ~ if git-push-rejected ~ /non-fast-forward/: As expected. Read the lesson about force-push, then `git push --force-with-lease`.
 ~ cmd /^git pull/: That would bring all the old commits back. If it happened: `git reset --hard ORIG_HEAD`. Then `git push --force-with-lease`.
 ## pick > Cherry-pick: copy one commit
-The office runs version 1.0 and needs the security repair of Priya, but not the new berth list. Copying a repair to an older version is called a backport. Every serious project does this for its security fixes.
+The office runs version 1.0 and needs the security repair of Paige, but not the new berth list. Copying a repair to an older version is called a backport. Every serious project does this for its security fixes.
 ? Switch to `release/1.0`. Git creates it from the branch on the server.
 ? Find the hash in `git log --oneline main`, then `git cherry-pick -x` and the hash.
 ? `git switch release/1.0`, then `git cherry-pick -x ':/^Escape ship names'`.

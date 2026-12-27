@@ -17,7 +17,7 @@ desktop:
   apps: [terminal, gitgraph, files, hex, guide]
   open: [gitgraph, terminal]
   banner: false
-  notify: {title: "From: Mira Okafor", body: "Two things. Lena deleted a branch with two days of work, and the reflog is empty because she cleaned it. And a customer wrote that he can read our source code on the website. How is that possible?", icon: report}
+  notify: {title: "From: Mary Oakley", body: "Two things. Lily deleted a branch with two days of work, and the reflog is empty because she cleaned it. And a customer wrote that he can read our source code on the website. How is that possible?", icon: report}
   git:
     show: /home/learner/berth-board
     repos:
@@ -25,20 +25,20 @@ desktop:
         days: 1
         noreflog: true
         steps:
-          - {c: "Add the berth list", by: mira, days: 30, f: {berths.csv: "berth,ship\n1,Albatross\n2,Sandpiper\n", README.md: "# Berth board\n"}}
-          - {c: "Add the tools", by: priya, days: 20, f: {tools/show.sh: {mode: "100755", data: "#!/usr/bin/env bash\ncolumn -t -s, berths.csv\n"}, tools/README.md: "# Berth board\n"}}
-          - {t: v1.0, msg: "First version", by: mira}
-          - {b: tide-clock, by: lena}
-          - {c: "Start the tide clock", by: lena, days: 4, f: {clock.sh: "#!/usr/bin/env bash\necho tide\n"}}
-          - {c: "Finish the tide clock", by: lena, days: 3, f: {clock.sh: "#!/usr/bin/env bash\n# the tide clock, two days of work\necho \"high tide at 05:58\"\n"}}
-          - {sw: main, by: mira}
+          - {c: "Add the berth list", by: mary, days: 30, f: {berths.csv: "berth,ship\n1,Albatross\n2,Sandpiper\n", README.md: "# Berth board\n"}}
+          - {c: "Add the tools", by: paige, days: 20, f: {tools/show.sh: {mode: "100755", data: "#!/usr/bin/env bash\ncolumn -t -s, berths.csv\n"}, tools/README.md: "# Berth board\n"}}
+          - {t: v1.0, msg: "First version", by: mary}
+          - {b: tide-clock, by: lily}
+          - {c: "Start the tide clock", by: lily, days: 4, f: {clock.sh: "#!/usr/bin/env bash\necho tide\n"}}
+          - {c: "Finish the tide clock", by: lily, days: 3, f: {clock.sh: "#!/usr/bin/env bash\n# the tide clock, two days of work\necho \"high tide at 05:58\"\n"}}
+          - {sw: main, by: mary}
           - {del: tide-clock}
-          - {c: "Add berth 3", by: mira, days: 2, a: {berths.csv: "3,Kestrel\n"}}
+          - {c: "Add berth 3", by: mary, days: 2, a: {berths.csv: "3,Kestrel\n"}}
       - path: /srv/www/shop
         owner: learner
         steps:
-          - {c: "Start of the shop", by: marcus, days: 50, f: {index.html: "<h1>Harbourline shop</h1>\n<p>Ropes, knots and coffee.</p>\n", config.php: "<?php\n$db_user = 'shop';\n$db_pass = 'lobster-pot-17';\n"}}
-          - {c: "Move the password out of the code", by: marcus, days: 49, f: {config.php: "<?php\n$db_user = 'shop';\n$db_pass = getenv('DB_PASS');\n"}}
+          - {c: "Start of the shop", by: martin, days: 50, f: {index.html: "<h1>Harbourline shop</h1>\n<p>Ropes, knots and coffee.</p>\n", config.php: "<?php\n$db_user = 'shop';\n$db_pass = 'lobster-pot-17';\n"}}
+          - {c: "Move the password out of the code", by: martin, days: 49, f: {config.php: "<?php\n$db_user = 'shop';\n$db_pass = getenv('DB_PASS');\n"}}
   files:
     - {path: /home/learner/mail-from-customer.txt, age: 1, content: "Hello, I like your ropes. By the way: https://shop.example/.git/HEAD works in my browser.\nIs that intended? Greetings, Dana Whitlock\n"}
     - {path: /home/learner/shop.conf, age: 50, content: "server {\n    listen 80;\n    server_name shop.example;\n    root /srv/www/shop;\n    index index.html;\n\n    location / {\n        try_files $uri $uri/ =404;\n    }\n}\n"}

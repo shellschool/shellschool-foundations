@@ -42,10 +42,10 @@ A published tag is a promise. Do not move or delete it. If something is wrong, p
 In lab 1 you typed your own name into the configuration. You could have typed any name:
 
 ```bash
-git -c user.name="Mira Okafor" -c user.email=mira@harbourline.lab commit ...
+git -c user.name="Mary Oakley" -c user.email=mary@harbourline.lab commit ...
 ```
 
-The log then shows Mira as the author. On a hosting site, even her picture appears. A **signature** ends this game: it is calculated with a private key that only Mira has, and everybody can check it with her public key.
+The log then shows Mary as the author. On a hosting site, even her picture appears. A **signature** ends this game: it is calculated with a private key that only Mary has, and everybody can check it with her public key.
 
 ## Sign
 Since Git 2.34 (2021), you can sign with the same kind of **SSH key** that you use for the connection:
@@ -65,8 +65,8 @@ The hosting site can show a badge **Verified**. For that, it must know your publ
 Your own Git needs a list of keys that you trust, one line for each:
 
 ```
-mira@harbourline.lab ssh-ed25519 AAAAC3Nza...
-priya@harbourline.lab ssh-ed25519 AAAAC3Nza...
+mary@harbourline.lab ssh-ed25519 AAAAC3Nza...
+paige@harbourline.lab ssh-ed25519 AAAAC3Nza...
 ```
 
 ```bash

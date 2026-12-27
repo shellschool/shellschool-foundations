@@ -37,4 +37,4 @@ Because everything goes through the kernel, one rule there is enough. Block the 
 ? Choose the ReadFile line that ends in Saved Logins.db. The panel on the right shows what it means, and below that is **Block this**.
 ? Press **Block this**, go to Weather Now and press **Refresh**. The line now says ACCESS DENIED, and nothing is sent any more.
 ~ if trace.denied-net: You blocked the sending, which helps. The app can still read the passwords, so block the file as well.
-~ if trace.rule:/C/Users/mira/AppData/Local/Tidebrowser/User Data/Saved Logins.db: The rule is in place. Now press Refresh in Weather Now to test it.
+~ if trace.rule:/C/Users/mary/AppData/Local/Tidebrowser/User Data/Saved Logins.db: The rule is in place. Now press Refresh in Weather Now to test it.

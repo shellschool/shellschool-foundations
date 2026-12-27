@@ -96,7 +96,7 @@ git show --format=fuller 8c1d2e3
 ```
 
 ```
-Author:     Marcus Oduya <marcus@harbourline.lab>
+Author:     Martin Olson <martin@harbourline.lab>
 AuthorDate: Sat Oct 3 21:14:06 2026 +0000
 Commit:     Harbourline Ops <ops@harbourline.lab>
 CommitDate: Sat Oct 3 21:14:06 2026 +0000

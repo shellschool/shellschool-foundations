@@ -11,9 +11,9 @@ The number of commits tells you at once what kind of project you see: a weekend 
 The log starts with the newest commit. With `-1` you see only that one, with author, date and message.
 ? Limit the log to one commit.
 ? `git log -1`
-? The author is **Mira Okafor**.
+? The author is **Mary Oakley**.
 ! git log -1
-~ ans mira@harbourline.lab: That is the address. The name stands in front of it.
+~ ans mary@harbourline.lab: That is the address. The name stands in front of it.
 ## show > Look into a commit
 A commit is one step, and all files that belong to that step are in it. When a file is renamed, other files that use its name must change too. A good commit does both at once.
 ? First find the hash of the commit in `git log --oneline`. Then open it.
@@ -35,8 +35,8 @@ Tags are fixed names for versions. With `version:file` you can read any file in 
 ## who > Filter
 In an investigation, you often start with one person or one account: what did it touch? `--author` compares your text with the name and the address. Remember that both can be faked.
 ? There is an option called `--author`.
-? `git log --author=Priya --oneline`, and count the lines. Or let `git shortlog -sn` count for everybody.
-? `git shortlog -sn` shows **4** for Priya Raman.
+? `git log --author=Paige --oneline`, and count the lines. Or let `git shortlog -sn` count for everybody.
+? `git shortlog -sn` shows **4** for Paige Riley.
 ! git shortlog -sn
 ~ cmd /^git log --author/: Right. Now count the lines, for example with `--oneline | wc -l`.
 ## why > Filter
@@ -46,7 +46,7 @@ The change itself shows that 60 became 30. Only the message says why. That is th
 ? The message says that **the night shift** complained.
 ! git log --grep=Refresh
 ~ cmd /^git log -S/: `-S` searches the changes. For words in the message, use `--grep`.
-~ ans Lena Brandt: She made the change. Who asked for it? Read the text below the subject.
+~ ans Lily Bright: She made the change. Who asked for it? Read the text below the subject.
 ## since > Filter
 Something broke on the 11th. What was changed since? A limit in time makes the list short. Without a time of day, Git uses the current time, so be exact when it matters.
 ? The option is `--since`. Its value is a date, for example `2026-11-10`.
@@ -84,9 +84,9 @@ This is how leaked data is found. The readme of today looks innocent, but the hi
 `git blame` answers one question: which commit changed this line last? From there you go to the message and find the reason. Here the reason is a slow network in the hall.
 ? The command has an unfriendly name: `git blame`, followed by the file.
 ? `git blame board.conf`, then look at the line with the timeout.
-? The line is by **Lena Brandt**.
+? The line is by **Lily Bright**.
 ! git blame board.conf
-~ ans Priya Raman: Priya added the timeout first. Who changed it to 30?
+~ ans Paige Riley: Paige added the timeout first. Who changed it to 30?
 ## alias > An alias for long commands
 You will want this view many times a day. An alias saves the typing. It is an ordinary setting in your `~/.gitconfig`, so it works in all repositories.
 ? The setting is called `alias.lg`. Its value is the command without the word git.

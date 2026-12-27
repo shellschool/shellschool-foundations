@@ -35,13 +35,13 @@ Automatic merge failed; fix conflicts and then commit the result.
 4,Cormorant,14:00
 =======
 4,Heron,14:45
->>>>>>> priya/times
+>>>>>>> paige/times
 ```
 
 | Part | Meaning |
 |------|---------|
 | `<<<<<<< HEAD` to `=======` | **ours**: the branch where you stand |
-| `=======` to `>>>>>>> priya/times` | **theirs**: the branch that comes in |
+| `=======` to `>>>>>>> paige/times` | **theirs**: the branch that comes in |
 
 Both sides are shown, but not what was there before. That is often the missing piece. This setting adds it, between `|||||||` and `=======`:
 
@@ -78,7 +78,7 @@ git add logo.png
 
 ## Deleted here, changed there
 ```
-CONFLICT (modify/delete): contact.txt deleted in marcus/tidy and modified in HEAD.
+CONFLICT (modify/delete): contact.txt deleted in martin/tidy and modified in HEAD.
 ```
 
 Git leaves the changed file in your folder. You decide:
@@ -102,7 +102,7 @@ No line is changed twice, so there is no conflict. But the program is broken. Th
 A branch with commits called `wip` and `typo` does not need all of them in `main`. `--squash` brings the result as **one** staged change, which you commit yourself:
 
 ```bash
-git merge --squash lena/words
+git merge --squash lily/words
 git commit -m "Say how often the board is updated"
 ```
 
@@ -121,16 +121,16 @@ A merge has two parents. `-m 1` says that the first one, `main`, is the side to 
 You solve conflicts in the Text Editor or in nano. Real code editors show the same markers with buttons such as *Accept current* and *Accept incoming*. Ours and theirs, that is all they do.
 
 ## Walkthrough
-1. Merge `priya/times`.
+1. Merge `paige/times`.
 2. Read `git status`.
 3. Abort.
 4. Set the conflict style.
 5. Merge again, edit, add, commit.
 6. Merge the logo and take their version.
-7. Merge `marcus/tidy` and remove the file.
+7. Merge `martin/tidy` and remove the file.
 8. Merge `ops/rename` and run the test.
 9. Repair the script and commit.
-10. Squash `lena/words`.
+10. Squash `lily/words`.
 11. Revert the merge of the logo.
 
 ## Further reading

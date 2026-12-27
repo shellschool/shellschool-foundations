@@ -14,7 +14,7 @@ desktop:
   apps: [netlab, terminal, air, guide, lap1, nas1]
   open: [netlab]
   banner: false
-  notify: {title: "Four complaints this morning", body: "Marcus: my computer pc1 is slow, pc2 is dead, copying to nas1 breaks off all the time, and the laptop in the yard has no Wi-Fi. Can you have a look?", icon: netlab}
+  notify: {title: "Four complaints this morning", body: "Martin: my computer pc1 is slow, pc2 is dead, copying to nas1 breaks off all the time, and the laptop in the yard has no Wi-Fi. Can you have a look?", icon: netlab}
   files:
     - {path: /home/learner/wifi.txt, content: "Wi-Fi of the depot\n------------------\nName      Harbourline\nPassword  seagull-on-the-crane\n\nIf the laptop in the yard is slow, somebody should look at the channel.\nThe cafe and the marina have Wi-Fi, too.\n", age: 60}
   net:
@@ -25,7 +25,7 @@ desktop:
     far: {sw1 sw2: 300}
     devices:
       pc1: {type: pc, at: [100, 80], ip: 10.20.4.21/24, hosts: {nas1: 10.20.4.17, pc2: 10.20.4.22, cam1: 10.20.4.77}, locked: true, info: Your computer}
-      pc2: {type: pc, at: [100, 230], os: windows, user: marcus, ip: 10.20.4.22/24, info: The computer of Marcus}
+      pc2: {type: pc, at: [100, 230], os: windows, user: martin, ip: 10.20.4.22/24, info: The computer of Martin}
       nas1: {type: server, at: [275, 335], ip: 10.20.4.17/24, info: The file server}
       sw1: {type: switch, at: [275, 160], info: The switch in the office}
       sw2: {type: switch, at: [460, 70], ports: 4, info: The switch in the gatehouse}

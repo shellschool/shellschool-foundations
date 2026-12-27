@@ -92,7 +92,7 @@ Without a rule, everybody with the role *write* can push to `main`, replace its 
 
 ```
 # the workflows run with our secrets
-.boatyard/    @mira
+.boatyard/    @mary
 ```
 
 A `SECURITY.md` tells strangers how to report a hole to you in private. Without it, they write a public issue, or nothing.

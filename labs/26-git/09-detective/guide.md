@@ -8,7 +8,7 @@ Every investigation starts with a test that shows the problem reliably. A ship w
 ! ./gate.sh 905
 ~ ans closed: That would be right. What does it really print, on `main`, for 905?
 ## good > Bisect: halve the problem
-Bisect needs one version that really works. Mira says that 1.0 was tested. Do not believe it, test it. If good was not good, the whole search is worthless.
+Bisect needs one version that really works. Mary says that 1.0 was tested. Do not believe it, test it. If good was not good, the whole search is worthless.
 ? Go to the tag, without a branch: `git switch --detach v1.0`.
 ? Then run the same command again.
 ? `git switch --detach v1.0`, then `./gate.sh 905`. Go back with `git switch main`.
@@ -74,13 +74,13 @@ The same search, without you. With a slow test you could go to lunch. Teams run 
 ~ cmd /^git bisect run/: If Git says that you must start first: `git bisect start main v1.0`.
 # Ask the history
 ## who > Author and committer
-Marcus wrote the change, but somebody else put it into the history. That is normal, for example after a rebase. For your questions it means: there are two people who may remember something.
+Martin wrote the change, but somebody else put it into the history. That is normal, for example after a rebase. For your questions it means: there are two people who may remember something.
 ? `git show` prints only the author. There is a fuller format.
 ? `git log --grep="Tidy up" --format=fuller`
 ? After Commit stands **Harbourline Ops**.
 ! git log --grep="Tidy up" --format=fuller
-~ ans Marcus Oduya: He is the author. Who is the committer? Use `--format=fuller`.
-~ ans Marcus: He is the author. Who is the committer? Use `--format=fuller`.
+~ ans Martin Olson: He is the author. Who is the committer? Use `--format=fuller`.
+~ ans Martin: He is the author. Who is the committer? Use `--format=fuller`.
 ## pick > Search the history
 If you already suspect a line, you do not need a test at all. `-G` lists every commit in which a changed line matches the pattern. It takes less than a second, also for ten years.
 ? `git log -G`, a pattern, and perhaps `--oneline`.
@@ -90,7 +90,7 @@ If you already suspect a line, you do not need a test at all. `-G` lists every c
 ~ cmd /^git log .*-S ?['"]?MAX_DEPTH['"]?( |$)/: `-S` counts how often the text appears. MAX_DEPTH was there before and after, so it stays silent. Use `-G`.
 ~ cmd /^git log .*--grep/: `--grep` looks into the messages. For changed lines, use `-G`.
 ## key > Search the history
-Lena noticed it herself and took it out some hours later. That was good, but the history has not forgotten. In lab 13, you learn what has to happen then. Here you only prove that you can find it.
+Lily noticed it herself and took it out some hours later. That was good, but the history has not forgotten. In lab 13, you learn what has to happen then. Here you only prove that you can find it.
 ? You know that it is called a key. Search the changes, not the files.
 ? `git log -p -i -G 'key for'` shows the commits and the lines.
 ? The line is: key for the board: tp_test_9f3c. The start is **tp_test**.
