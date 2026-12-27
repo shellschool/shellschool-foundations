@@ -16,8 +16,8 @@ desktop:
   open: [powershell]
   volumes: {D: {label: Data, size: 536870912000, used: 493921239040}}
   files:
-    - path: 'C:\Users\mira\Scripts\Get-DiskReport.ps1'
-      owner: mira
+    - path: 'C:\Users\miso\Scripts\Get-DiskReport.ps1'
+      owner: miso
       age: 15
       content: |
         # Get-DiskReport.ps1
@@ -33,17 +33,17 @@ desktop:
             if ($used -ge $WarnPercent) { $state = 'WARN' } else { $state = 'OK' }
             Write-Output ('{0,-5} {1}:  {2,3} % used, {3,6:N1} GB free' -f $state, $v.DriveLetter, $used, ($v.SizeRemaining / 1GB))
         }
-    - path: 'C:\Users\mira\Scripts\Harbour.ps1'
-      owner: mira
+    - path: 'C:\Users\miso\Scripts\Harbour.ps1'
+      owner: miso
       age: 40
       content: |
         # Harbour.ps1: settings that all scripts of the berth office share.
         # Load it with a dot in front. Running it on its own does nothing useful.
         $Site      = 'Berth 4'
-        $ReportDir = 'C:\Users\mira\Reports'
+        $ReportDir = 'C:\Users\miso\Reports'
         $Crane     = 'STS-07'
-    - path: 'C:\Users\mira\Port Tools\Show-Tides.ps1'
-      owner: mira
+    - path: 'C:\Users\miso\Port Tools\Show-Tides.ps1'
+      owner: miso
       age: 9
       content: |
         # Show-Tides.ps1: high and low water at the Harbourline terminal today
@@ -51,22 +51,22 @@ desktop:
         Write-Host '06:42  high water  4.8 m'
         Write-Host '12:55  low water   0.9 m'
         Write-Host '19:08  high water  4.6 m'
-    - {path: 'C:\Users\mira\Reports', dir: true, owner: mira, age: 40}
+    - {path: 'C:\Users\miso\Reports', dir: true, owner: miso, age: 40}
 checks:
   - {id: scope, title: "Run `Scripts\\Get-DiskReport.ps1`. PowerShell refuses. List the execution policy of every scope: which scope holds the setting that blocks it?", type: answer_submitted, prompt: Scope, accept: [LocalMachine, local machine], verify: "(Get-ExecutionPolicy -List | Where-Object ExecutionPolicy -ne 'Undefined').Scope"}
   - {id: bypass, title: "Run the report once in a new PowerShell with `-ExecutionPolicy Bypass`, without changing any setting", detail: "This is the line attackers type. Watch how little it takes.", type: simulated_state, condition: "said(/^powershell(\\.exe)?\\s.*-(ex\\w*|ep)\\s+bypass\\s.*get-diskreport/i, /% used/) && !expol(CurrentUser, RemoteSigned)"}
-  - {id: rs, title: "Now allow local scripts properly, for Mira's account only: `RemoteSigned` in the scope `CurrentUser`", type: simulated_state, condition: "expol(CurrentUser, RemoteSigned)"}
+  - {id: rs, title: "Now allow local scripts properly, for Miso's account only: `RemoteSigned` in the scope `CurrentUser`", type: simulated_state, condition: "expol(CurrentUser, RemoteSigned)"}
   - {id: dot, title: "Go into the `Scripts` folder and type the name of the report alone. Then run it the way PowerShell suggests", type: simulated_state, condition: "tried(/^get-diskreport(\\.ps1)?\\s*$/i) && said(/^\\.\\\\get-diskreport(\\.ps1)?\\s*$/i, /% used/)"}
-  - {id: param, title: "Turn the two values at the top into parameters `-Drive` and `-WarnPercent` (default 80). Then check drive C only, with a warning from 50 percent", detail: "`param()` must be the first thing in the script, after the comments.", type: simulated_state, condition: "wLike(C:\\Users\\mira\\Scripts\\Get-DiskReport.ps1, /^\\s*param\\s*\\(/im) && !wLike(C:\\Users\\mira\\Scripts\\Get-DiskReport.ps1, /^\\s*\\$(Drive|WarnPercent)\\s*=/im) && said(/get-diskreport/i, /^WARN\\s+C:(?![\\s\\S]*\\bD:)/)"}
+  - {id: param, title: "Turn the two values at the top into parameters `-Drive` and `-WarnPercent` (default 80). Then check drive C only, with a warning from 50 percent", detail: "`param()` must be the first thing in the script, after the comments.", type: simulated_state, condition: "wLike(C:\\Users\\miso\\Scripts\\Get-DiskReport.ps1, /^\\s*param\\s*\\(/im) && !wLike(C:\\Users\\miso\\Scripts\\Get-DiskReport.ps1, /^\\s*\\$(Drive|WarnPercent)\\s*=/im) && said(/get-diskreport/i, /^WARN\\s+C:(?![\\s\\S]*\\bD:)/)"}
   - {id: def, title: "Run the report without any parameter. Which drive gets a WARN with the default of 80 percent?", type: answer_submitted, prompt: Drive letter, accept: [D, "D:"], verify: ["Set-ExecutionPolicy -Scope CurrentUser RemoteSigned", "(.\\Scripts\\Get-DiskReport.ps1 | Where-Object { $_ -like 'WARN*' }).Substring(6,1)"]}
   - {id: vset, title: "This laptop only has C and D. Let `-Drive` accept nothing else, then ask for drive E. Which FullyQualifiedErrorId does the error end with?", type: answer_submitted, prompt: FullyQualifiedErrorId, accept: [ParameterArgumentValidationError, "ParameterArgumentValidationError,Get-DiskReport.ps1"]}
-  - {id: mand, title: "Write `Scripts\\Hello.ps1`. It prints `Good morning, ` and a name, and the name is mandatory. Run it without a name", detail: "Notepad is fine: `notepad Hello.ps1`. Or `Set-Content` with a here-string.", type: simulated_state, condition: "wLike(C:\\Users\\mira\\Scripts\\Hello.ps1, /Mandatory/i) && said(/^(\\.\\\\|&\\s*\\S*)?\\S*hello(\\.ps1)?['\"]?\\s*$/i, /Good morning, \\S/)"}
-  - {id: shout, title: "Give `Hello.ps1` a switch `-Shout` that prints the greeting in capital letters, and use it", type: simulated_state, condition: "wLike(C:\\Users\\mira\\Scripts\\Hello.ps1, /\\[switch\\]/i) && said(/hello.*-sh/i, /GOOD MORNING, [A-Z]/)"}
-  - {id: exit, title: "Write `Scripts\\Test-Berth.ps1` with a parameter `-Berth`. Berths 1 to 4 are fine; anything else ends the script with exit code 2. Prove it with `$LASTEXITCODE`", type: simulated_state, condition: "wLike(C:\\Users\\mira\\Scripts\\Test-Berth.ps1, /exit\\s+2/i) && said(/^\\$LASTEXITCODE\\s*$/i, /^\\s*2\\s*$/)"}
-  - {id: last, title: "Now run `.\\Hello.ps1 -Name Ana`, which works, and read `$LASTEXITCODE` once more. What does it say?", type: answer_submitted, prompt: Number, accept: ["2"], verify: ["Set-ExecutionPolicy -Scope CurrentUser RemoteSigned", "Set-Content C:\\Users\\mira\\t.ps1 'exit 2'", "Set-Content C:\\Users\\mira\\h.ps1 \"'hi'\"", ".\\t.ps1", ".\\h.ps1", "$LASTEXITCODE"]}
-  - {id: src, title: "`Scripts\\Harbour.ps1` holds settings for all scripts. Load it so that `$ReportDir` is set in your own window", type: simulated_state, condition: "psvar(ReportDir, C:\\Users\\mira\\Reports) && typed(/^\\.\\s+\\S.*harbour\\.ps1/i)"}
-  - {id: amp, title: "`Show-Tides.ps1` lies in `C:\\Users\\mira\\Port Tools`, a folder with a space in its name. Run it by its full path. When is high water in the evening?", type: answer_submitted, prompt: Time, accept: ["19:08", "/^\\s*19[:.]08\\s*(h|hrs)?\\s*$/", "/Tide table[\\s\\S]*19:08\\s+high/"], verify: ["Set-ExecutionPolicy -Scope CurrentUser RemoteSigned", "& 'C:\\Users\\mira\\Port Tools\\Show-Tides.ps1'"]}
-  - {id: host, title: "Save the three tide lines in `Reports\\tides.txt`, while the title keeps showing on the screen only", detail: "Redirect the output of the script into the file. Then make the script give the file what it needs.", type: simulated_state, condition: "wLike(C:\\Users\\mira\\Reports\\tides.txt, /06:42[\\s\\S]*12:55[\\s\\S]*19:08/) && !wLike(C:\\Users\\mira\\Reports\\tides.txt, /Tide table/i) && wLike(C:\\Users\\mira\\Port Tools\\Show-Tides.ps1, /Write-Host\\s+'Tide table/i)"}
+  - {id: mand, title: "Write `Scripts\\Hello.ps1`. It prints `Good morning, ` and a name, and the name is mandatory. Run it without a name", detail: "Notepad is fine: `notepad Hello.ps1`. Or `Set-Content` with a here-string.", type: simulated_state, condition: "wLike(C:\\Users\\miso\\Scripts\\Hello.ps1, /Mandatory/i) && said(/^(\\.\\\\|&\\s*\\S*)?\\S*hello(\\.ps1)?['\"]?\\s*$/i, /Good morning, \\S/)"}
+  - {id: shout, title: "Give `Hello.ps1` a switch `-Shout` that prints the greeting in capital letters, and use it", type: simulated_state, condition: "wLike(C:\\Users\\miso\\Scripts\\Hello.ps1, /\\[switch\\]/i) && said(/hello.*-sh/i, /GOOD MORNING, [A-Z]/)"}
+  - {id: exit, title: "Write `Scripts\\Test-Berth.ps1` with a parameter `-Berth`. Berths 1 to 4 are fine; anything else ends the script with exit code 2. Prove it with `$LASTEXITCODE`", type: simulated_state, condition: "wLike(C:\\Users\\miso\\Scripts\\Test-Berth.ps1, /exit\\s+2/i) && said(/^\\$LASTEXITCODE\\s*$/i, /^\\s*2\\s*$/)"}
+  - {id: last, title: "Now run `.\\Hello.ps1 -Name Ana`, which works, and read `$LASTEXITCODE` once more. What does it say?", type: answer_submitted, prompt: Number, accept: ["2"], verify: ["Set-ExecutionPolicy -Scope CurrentUser RemoteSigned", "Set-Content C:\\Users\\miso\\t.ps1 'exit 2'", "Set-Content C:\\Users\\miso\\h.ps1 \"'hi'\"", ".\\t.ps1", ".\\h.ps1", "$LASTEXITCODE"]}
+  - {id: src, title: "`Scripts\\Harbour.ps1` holds settings for all scripts. Load it so that `$ReportDir` is set in your own window", type: simulated_state, condition: "psvar(ReportDir, C:\\Users\\miso\\Reports) && typed(/^\\.\\s+\\S.*harbour\\.ps1/i)"}
+  - {id: amp, title: "`Show-Tides.ps1` lies in `C:\\Users\\miso\\Port Tools`, a folder with a space in its name. Run it by its full path. When is high water in the evening?", type: answer_submitted, prompt: Time, accept: ["19:08", "/^\\s*19[:.]08\\s*(h|hrs)?\\s*$/", "/Tide table[\\s\\S]*19:08\\s+high/"], verify: ["Set-ExecutionPolicy -Scope CurrentUser RemoteSigned", "& 'C:\\Users\\miso\\Port Tools\\Show-Tides.ps1'"]}
+  - {id: host, title: "Save the three tide lines in `Reports\\tides.txt`, while the title keeps showing on the screen only", detail: "Redirect the output of the script into the file. Then make the script give the file what it needs.", type: simulated_state, condition: "wLike(C:\\Users\\miso\\Reports\\tides.txt, /06:42[\\s\\S]*12:55[\\s\\S]*19:08/) && !wLike(C:\\Users\\miso\\Reports\\tides.txt, /Tide table/i) && wLike(C:\\Users\\miso\\Port Tools\\Show-Tides.ps1, /Write-Host\\s+'Tide table/i)"}
 flags: []
 quiz:
   - {id: q1, prompt: "The execution policy is `Restricted`. What stops an attacker who can type commands on the laptop?", options: ["Nothing from the policy: `powershell -ExecutionPolicy Bypass` or pasting the lines is enough", "The policy, because only an administrator can change it", "Windows asks for the password of the user", "The script is deleted at once"], correct: 0, explanation: "Microsoft says it plainly: the execution policy is not a security system. It stops accidents. Logging, AppLocker or WDAC and Defender stop attackers."}

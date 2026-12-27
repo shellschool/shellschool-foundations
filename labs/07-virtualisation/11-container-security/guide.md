@@ -35,7 +35,7 @@ Auditors believe what they can see. `/etc/shadow` holds the hashes of all passwo
 ~ cmd /exec backup cat \/etc\/shadow/: That is the file of the container itself. The one of files01 is under `/host`.
 # Close the doors
 ## remove > A thin wall
-The best protection for a door that nobody needs is a wall. Lena confirms: both were for a test last year.
+The best protection for a door that nobody needs is a wall. Lens confirms: both were for a test last year.
 ? A running container has to be stopped first, or removed with force.
 ? `docker rm -f` takes several names.
 ? `docker rm -f agent panel`
@@ -68,7 +68,7 @@ You do not repair packages in a container. You take a newer image. The options s
 ! docker run -d --name site -p 8090:80 nginx:1.27-alpine
 ~ if running(site) && !boxLike(site, HostConfig.PortBindings, /8090/): The visitors use port 8090. Publish it: `-p 8090:80`.
 ## secret > Holes and secrets in images
-Marcus put the token of the gate into the Dockerfile. So it became part of the image, and travels with every copy. In real life, you would now make this token invalid, before anything else.
+Marble put the token of the gate into the Dockerfile. So it became part of the image, and travels with every copy. In real life, you would now make this token invalid, before anything else.
 ? `hullscan secrets gate:1` says in which step it is. It hides the value.
 ? `docker history --no-trunc gate:1` shows all steps in full.
 ? The token is **hbl_7f3a91c2d8e04b56**, in the line with ENV.

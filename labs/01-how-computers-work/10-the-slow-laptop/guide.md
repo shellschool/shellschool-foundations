@@ -1,7 +1,7 @@
 # Find it
 ## sort > How analysts work
 Start with what is unusual. A busy fan means something is using the processor, so sort the list to bring the greediest process to the top.
-? Mira says the fan is loud. Which part of the computer gets hot when it works hard?
+? Miso says the fan is loud. Which part of the computer gets hot when it works hard?
 ? Click the title of a column to sort by it.
 ? Click **CPU** at the top of the list. The first row is now the process that works the hardest.
 ~ if tm.tab:perf: The graph shows that the CPU is busy, but not why. Go back to Processes and click the CPU column.
@@ -9,7 +9,7 @@ Start with what is unusual. A busy fan means something is using the processor, s
 Three quick checks tell you a lot: the exact spelling, the folder and the publisher. Read the name one letter at a time.
 ? Open the details of the first row.
 ? Double-click it. Then read three lines: File, Publisher and Started by.
-? Double-click **svch0st.exe**. It has a zero instead of the letter o, it is not signed, and it runs from Mira's own folder.
+? Double-click **svch0st.exe**. It has a zero instead of the letter o, it is not signed, and it runs from Miso's own folder.
 ~ if tm.props:svchost.exe: This one is genuine: System32, signed, started by services.exe. Compare it with the one at the top of the CPU list.
 # Look inside
 ## hexd > How analysts work
@@ -39,7 +39,7 @@ Whatever starts with the computer will come back after a restart. Check the list
 ## rm > How analysts work
 Now that nothing is using the file, you can delete it from its folder.
 ? Go back to the folder you opened earlier.
-? It is C:\Users\mira\AppData\Roaming\Updater. Deleting works with a right-click, or with the Delete key.
+? It is C:\Users\miso\AppData\Roaming\Updater. Deleting works with a right-click, or with the Delete key.
 ? Right-click **svch0st.exe** and choose **Delete**.
 # Write it down
 ## rep > How analysts work

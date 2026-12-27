@@ -15,10 +15,10 @@ desktop:
   apps: [terminal, logview, editor, files, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Ticket 2340: files01 is terribly slow", body: "From the terminal office: opening one list takes a minute. Priya calculates the tides today, and that must not be stopped. Ops started something with the old photos, too.", icon: report}
+  notify: {title: "Ticket 2340: files01 is terribly slow", body: "From the terminal office: opening one list takes a minute. Prism calculates the tides today, and that must not be stopped. Ops started something with the old photos, too.", icon: report}
   perf: {load5: 4.31, load15: 1.87, swused: 1402112}
   procs:
-    - {pid: 51207, user: priya, name: tide-model, cmd: "/opt/tides/tide-model --year 2027 --threads 4", cpu: 341.2, mem: 3.9, rss: 156200, vsz: 912000, stat: Rl, time: "148:32", start: "08:30"}
+    - {pid: 51207, user: prism, name: tide-model, cmd: "/opt/tides/tide-model --year 2027 --threads 4", cpu: 341.2, mem: 3.9, rss: 156200, vsz: 912000, stat: Rl, time: "148:32", start: "08:30"}
     - {pid: 51388, user: ops, name: photo-dedup, cmd: "/usr/local/bin/photo-dedup /srv/share/photos --rewrite", cpu: 4.1, mem: 0.9, rss: 36100, vsz: 88000, stat: D, time: "2:11", start: "08:52", wr: 84200, dev: vdb}
   files:
     - {path: /usr/lib/systemd/system/berth-cache.service, owner: root, age: 90, content: "[Unit]\nDescription=Remembers which ship lies where\n\n[Service]\nExecStart=/opt/berth/berth-cache --port 7311\nRestart=always\n\n[Install]\nWantedBy=multi-user.target\n"}
@@ -42,7 +42,7 @@ checks:
   - {id: cores, title: "How many processor cores does the server have?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: nproc}
   - {id: trend, title: "Compare the three numbers of the load average. Is the problem growing or going away?", type: answer_submitted, prompt: "growing or going away", accept: [growing, "getting worse", worse, rising, up, increasing], verify: "uptime | sed 's/.*average: //; s/,//g' | awk '{ if ($1 > $3) print \"growing\"; else print \"going away\" }'"}
   - {id: cpu, title: "Which program uses the most processor time?", type: answer_submitted, prompt: Program, accept: [tide-model, /opt/tides/tide-model, "51207"], verify: "ps -eo comm --sort=-%cpu | sed -n 2p"}
-  - {id: nice, title: "Priya needs the result, so do not stop it. Let it wait politely for everybody else", type: simulated_state, condition: "nice(tide-model, 10) && proc(tide-model)"}
+  - {id: nice, title: "Prism needs the result, so do not stop it. Let it wait politely for everybody else", type: simulated_state, condition: "nice(tide-model, 10) && proc(tide-model)"}
   - {id: wait, title: "Run `vmstat 1 3`. A column shows how long the processor only waits for disks. What is it called?", type: answer_submitted, prompt: Column, accept: [wa, "%wa", iowait]}
   - {id: disk, title: "Which disk is nearly always busy?", type: answer_submitted, prompt: Device, accept: [vdb, /dev/vdb], verify: "iostat -x | awk '$NF>50 && $1 ~ /^vd/ {print $1}'"}
   - {id: io, title: "Which program writes so much to it?", type: answer_submitted, prompt: Program, accept: [photo-dedup, /usr/local/bin/photo-dedup, "51388"], verify: "ps -eo comm,stat | awk '$2 ~ /^D/ {print $1}'"}

@@ -111,8 +111,8 @@ A program can notice that it runs in a virtual machine, and then behave well. So
 10. `tail -3 ~/.bashrc`
 11. `cat ~/Downloads/tide-viewer.sh`: cargo-tracker.example
 12. Power Off, `before sample`, Restore
-13. Clone: `priya-box`, Full clone
-14. Start it, then `sudo hostnamectl set-hostname priya-box`
+13. Clone: `prism-box`, Full clone
+14. Start it, then `sudo hostnamectl set-hostname prism-box`
 
 ## Further reading
 - [Virtualization/Sandbox Evasion, MITRE ATT&CK T1497](https://attack.mitre.org/techniques/T1497/)

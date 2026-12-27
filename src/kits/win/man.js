@@ -43,14 +43,14 @@ where|where is a program?|where name||where notepad~Full path of the program
 more|show text page by page|more file||type long.txt \| more~Page by page
 certutil|hashes, Base64 and certificates|certutil -hashfile file [algorithm]|-hashfile~calculate a fingerprint;-encode~to Base64;-decode~from Base64|certutil -hashfile setup.exe SHA256~Compare it with the maker's website
 #Classic programs: permissions
-icacls|show or change NTFS permissions|icacls path [option]|/grant user:right~give a right: F, M, RX, R, W;/deny user:right~forbid;/remove user~remove all entries of someone;/inheritance:r~stop taking rights from the folder above;/reset~back to inherited rights;/t~everything inside, too|icacls C:\Data~Who may do what?;icacls C:\Data /grant "lena:(OI)(CI)M"~Lena may change everything in it
+icacls|show or change NTFS permissions|icacls path [option]|/grant user:right~give a right: F, M, RX, R, W;/deny user:right~forbid;/remove user~remove all entries of someone;/inheritance:r~stop taking rights from the folder above;/reset~back to inherited rights;/t~everything inside, too|icacls C:\Data~Who may do what?;icacls C:\Data /grant "lens:(OI)(CI)M"~Lens may change everything in it
 takeown|become the owner of a file|takeown /f path [/r] [/a]|/r~everything inside, too;/a~the administrators, not only you|takeown /f C:\Old /r~When nobody has access any more
 #Classic programs: processes and services
 tasklist|list the processes|tasklist [option]|/svc~with the services inside;/v~with the owner;/fi "..."~filter|tasklist /svc~What is inside each svchost?;tasklist /fi "imagename eq browser.exe"~One program
 taskkill|end a process|taskkill /pid number \| /im name [option]|/f~by force;/t~with its children|taskkill /im docwriter.exe /f~By name
 sc|control services|sc [query \| qc \| start \| stop \| config \| create \| delete] name|query~the state;qc~program, account, start type;config name start= disabled~change it. The space after = is needed|sc.exe qc Spooler~In PowerShell write sc.exe, because sc means Set-Content
-net|users, groups, shares, services|net [user \| localgroup \| share \| start \| stop \| accounts]||net user mira~Everything about an account;net localgroup Administrators~Who is an administrator?;net accounts~The password rules
-runas|start a program as someone else|runas /user:name program||runas /user:priya cmd~Asks for the password of priya
+net|users, groups, shares, services|net [user \| localgroup \| share \| start \| stop \| accounts]||net user miso~Everything about an account;net localgroup Administrators~Who is an administrator?;net accounts~The password rules
+runas|start a program as someone else|runas /user:name program||runas /user:prism cmd~Asks for the password of prism
 #Classic programs: registry and system
 reg|read and change the registry|reg [query \| add \| delete \| export \| import] key [option]|/v name~the value;/t type~REG_SZ, REG_DWORD...;/d data~the data;/s~all subkeys;/f~do not ask|reg query HKCU\Software\Microsoft\Windows\CurrentVersion\Run~What starts at sign-in?
 schtasks|scheduled tasks|schtasks [/query \| /create \| /run \| /delete] [option]|/tn~name;/tr~program;/sc~daily, weekly, onlogon...;/st~time;/fo list /v~all details|schtasks /query /fo list /v~Everything about every task

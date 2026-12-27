@@ -62,7 +62,7 @@ A full disk breaks more servers than attackers do. Databases stop and logs go mi
 ## Walkthrough
 1. `ps aux | grep nginx`: the master is 934.
 2. `pstree`
-3. `top`: reindex, by marcus, near 96%. `q`
+3. `top`: reindex, by marble, near 96%. `q`
 4. `sudo kill 3301`. Still there. `sudo kill -9 3301`
 5. `pkill oldsync`
 6. `sleep 300 &`, then `jobs`

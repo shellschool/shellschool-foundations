@@ -3,7 +3,7 @@ import { h, clear, drag, calm } from '../ui/dom.js';
 import { play } from '../ui/sound.js';
 import { rng } from '../core/world-linux.js';
 const N = 264; const FILES = [['ntoskrnl.exe', 26, '#5e7387'], ['pagefile.sys', 34, '#7a8a94'], ['harbour-lights.mp3', 18, '#8a55d7'], ['holiday-video.mp4', 44, '#dc7a28'], ['quarterly-report.xlsx', 7, '#2e9e5b'], ['contract-draft.docx', 5, '#2f63c4'], ['payroll-notes.txt', 3, '#d23b2f'], ['photo-berth4.jpg', 11, '#1b87ab']];
-const TXT = ['Payroll notes, November. Do not share. Mira approved the bonus list on Monday. The archive password was changed to: SHELLSCH', 'OOL{deleted_is_not_gone}. Tell finance in person, not by mail. The old laptop goes back to IT on Friday, so remember to clear', ' this file from it first. Emptying the recycle bin should be enough, right? (No. That is why you are in this lab.)  END OF FILE'];
+const TXT = ['Payroll notes, November. Do not share. Miso approved the bonus list on Monday. The archive password was changed to: SHELLSCH', 'OOL{deleted_is_not_gone}. Tell finance in person, not by mail. The old laptop goes back to IT on Friday, so remember to clear', ' this file from it first. Emptying the recycle bin should be enough, right? (No. That is why you are in this lab.)  END OF FILE'];
 export default {
   title: 'Disk Explorer', w: 940, h: 580, min: [460, 360], desc: 'partitions blocks recover deleted files',
   create(el, ctx) {

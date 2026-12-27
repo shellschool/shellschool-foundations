@@ -1,6 +1,6 @@
 # One command
 ## up > The idea
-Marcus has begun with one service. The file says what should run, and compose makes it so. In a project folder, it finds `compose.yaml` by itself.
+Marble has begun with one service. The file says what should run, and compose makes it so. In a project folder, it finds `compose.yaml` by itself.
 ? Change into the folder with `cd`, and read the file with `cat`.
 ? The command is `docker compose up`. With `-d`, it runs in the background, like in `docker run -d`.
 ? `cd ~/berth`, `docker compose up -d`
@@ -84,7 +84,7 @@ The API takes new ships with POST, and writes them into the table `berths`. `doc
 ~ if nobox(berth-db-1) && novolume(berth_dbdata): The volume is gone, and the ships with it. That was `-v`. Bring the project up, send Skua again, and take it down without `-v`.
 ~ cmd /docker compose stop/: `stop` leaves the containers there. `down` removes them.
 ## again > Daily work
-Here is the sticky note of Marcus, in five words. New containers, the old volume, the old data.
+Here is the sticky note of Marble, in five words. New containers, the old volume, the old data.
 ? You know this command.
 ? Then ask the API: `curl localhost:8080/berths`.
 ? `docker compose up -d`, `curl localhost:8080/berths`
@@ -101,7 +101,7 @@ Several containers can share the work. All of them use the same database. But a 
 ~ if !has(/home/learner/berth/compose.yaml, /8080-808\d/): All three want port 8080. Write a range into the file: `"8080-8082:8080"`.
 # A broken file
 ## line > Errors
-Lena made this file late in the evening. YAML is strict about indentation. The message names a line, and the mistake is in it or directly above it.
+Lens made this file late in the evening. YAML is strict about indentation. The message names a line, and the mistake is in it or directly above it.
 ? `cd ~/tug`, and ask compose to check the file without starting anything.
 ? `docker compose config` reads the file, and shows the result or the error.
 ? It complains about line **5**: `ports:` stands one space too far to the right.

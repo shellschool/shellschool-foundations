@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, boxview, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Everybody says containers", body: "From Mira: ops wants to move the berth board into containers. I nodded in the meeting. Can you find out what a container is, and tell me in plain words?", icon: report}
+  notify: {title: "Everybody says containers", body: "From Miso: ops wants to move the berth board into containers. I nodded in the meeting. Can you find out what a container is, and tell me in plain words?", icon: report}
   docker:
     images: ["alpine:3.20"]
     run: ["docker run -d --name web nginx:1.27-alpine"]

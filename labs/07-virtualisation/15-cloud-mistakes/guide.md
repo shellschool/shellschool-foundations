@@ -18,12 +18,12 @@ Every start of a server is an event. The audit log was even switched off for a t
 ? `skerry audit lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=RunInstances`
 ? It was **deploy**, from 198.51.100.201. The office has another address.
 ~ ans svc-monitor: This user has only looked at the servers later. Who started them?
-~ ans marcus: It was his script. But the log names another user.
+~ ans marble: It was his script. But the log names another user.
 # Throw them out
 ## key > The right order
-First contain, then think. Marcus has deleted the page, but the thief has a copy. While the key works, everything that you repair can be broken again. `Inactive` stops it at once, and you can still see its history.
+First contain, then think. Marble has deleted the page, but the thief has a copy. While the key works, everything that you repair can be broken again. `Inactive` stops it at once, and you can still see its history.
 ? Console: Identity, Users, deploy, Security credentials, Deactivate.
-? Terminal: `update-access-key` with `--status Inactive`. The id is in `~/from-marcus.txt`.
+? Terminal: `update-access-key` with `--status Inactive`. The id is in `~/from-marble.txt`.
 ? `skerry identity update-access-key --user-name deploy --access-key-id SKAKD3PL0Y7N2QX84JTM --status Inactive`
 ! skerry identity update-access-key --user-name deploy --access-key-id SKAKD3PL0Y7N2QX84JTM --status Inactive
 ~ if cannot(deploy, compute:RunInstances) && !keyoff(SKAKD3PL0Y7N2QX84JTM): You have taken rights away from deploy. Good, but the key still works. Switch it off as well.
@@ -61,7 +61,7 @@ Without the trail, the log is not written into the bucket any more. An intruder 
 ! skerry audit start-logging --name harbourline-trail
 ~ cmd /describe-trails/: `IsLogging` is false. Start it with `start-logging`.
 ## data > The right order
-Now you can breathe, and look at the damage. For Mira, this is the most important answer: were there data about people in it? If yes, there are laws about whom you have to tell, and how fast.
+Now you can breathe, and look at the damage. For Miso, this is the most important answer: were there data about people in it? If yes, there are laws about whom you have to tell, and how fast.
 ? Downloads are the event GetObject. In the console, you have to tick Read-only events, too.
 ? `skerry audit lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=GetObject`
 ? They took **customers-2026.csv**.
@@ -99,17 +99,17 @@ The script only writes backups. With a small policy, the whole night would have 
 ~ if cannot(deploy, storage:PutObject, srn:skerry:storage:::harbourline-backup/x.tar.gz): Now the backup would fail. The resource has to be `srn:skerry:storage:::harbourline-backup/*`, with `/*` at the end.
 ## rest > The usual mistakes
 Go back to the Advisor, and work through the list. Each finding tells you what to do. MEDIUM and LOW can wait until tomorrow.
-? Three things are left: the second factor for root and for marcus, and an old key that nobody has used for 310 days.
+? Three things are left: the second factor for root and for marble, and an old key that nobody has used for 310 days.
 ? `enable-mfa-device` for both. For the key of `old-scanner`: `update-access-key` with Inactive.
 ? The three commands are in the answer below.
 ! skerry identity enable-mfa-device --user-name root
-! skerry identity enable-mfa-device --user-name marcus
+! skerry identity enable-mfa-device --user-name marble
 ! skerry identity update-access-key --user-name old-scanner --access-key-id SKAK0LDSC4NN3RB7WQ2E --status Inactive
 ! skerry advisor list-findings --query "Findings[].[Severity,Title]" --output table
-~ if mfa(root) && !mfa(marcus): Root is safe. Now marcus.
-~ if mfa(root) && mfa(marcus) && !findings(HIGH, 0): Nearly. Look at the Advisor again: which finding is still HIGH?
+~ if mfa(root) && !mfa(marble): Root is safe. Now marble.
+~ if mfa(root) && mfa(marble) && !findings(HIGH, 0): Nearly. Look at the Advisor again: which finding is still HIGH?
 ## budget > Alarms
-The thieves came in the evening, and Mira saw it by luck in the morning. With a budget, a message would have come in the night. The normal month costs less than 60 euros, so 100 is a good limit. This month, it will ring at once.
+The thieves came in the evening, and Miso saw it by luck in the morning. With a budget, a message would have come in the night. The normal month costs less than 60 euros, so 100 is a good limit. This month, it will ring at once.
 ? Console: Billing, Budgets, Create budget.
 ? Terminal: `skerry billing create-budget`, with a name and `--limit`.
 ? `skerry billing create-budget --budget-name monthly --limit 100 --alarm-at 80 --email ops@harbourline.lab`

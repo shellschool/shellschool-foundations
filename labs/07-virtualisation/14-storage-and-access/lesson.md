@@ -127,7 +127,7 @@ So a bucket policy with `Deny` stops even an administrator. He could change the 
 You can test a policy without doing anything:
 
 ```
-skerry identity simulate-principal-policy --user-name lena \
+skerry identity simulate-principal-policy --user-name lens \
   --action-names storage:DeleteObject --resource-srns 'srn:skerry:storage:::harbourline-docs/*'
 ```
 
