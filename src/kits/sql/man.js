@@ -8,4 +8,5 @@ dropdb|remove a database|dropdb [option...] dbname|--if-exists~no error when it 
 createuser|make a new role that may log in|createuser [option...] name|-P~ask for a password;-d~may create databases;-r~may create roles;-s~superuser;-L~may not log in|sudo -u postgres createuser -P reports
 dropuser|remove a role|dropuser [option...] name|--if-exists~no error when it is not there|sudo -u postgres dropuser oldapp
 pg_isready|ask whether a server accepts connections|pg_isready [-h host] [-p port]|-h HOST~server or folder of the socket;-p PORT~port;-q~no text, only the exit code|pg_isready
+kelpsh|the shell of the document store Kelp|kelpsh [option...] [database]|--eval EXPR~run one command and exit;-u NAME~user name;-p~password, asked for when you leave it out;--host ADDRESS~another server;--quiet~no greeting|kelpsh harbour;kelpsh -u admin -p shellschool harbour
 pg_lsclusters|show the PostgreSQL servers on this computer|pg_lsclusters||pg_lsclusters`;

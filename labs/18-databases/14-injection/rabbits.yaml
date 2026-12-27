@@ -1,6 +1,6 @@
 - id: db-phrack
   title: "Christmas 1998"
-  story: "On 25 December 1998, the hacker magazine Phrack published an article signed by rain.forest.puppy. His real name is Jeff Forristal. It is known as the first public description of what we call SQL injection today. The magazine is named after phreak and hack. The trick is still in the top lists."
+  story: "On 25 December 1998, the hacker magazine Phrack published an article signed by rain.forest.puppy. His real name is Jeff Forristal. It is one of the first public descriptions of what we call SQL injection today. The magazine is named after phreak and hack. The trick is still in the top lists."
   clue: "The first public article about this trick is older than most shops. Search the shop for the magazine. Its name sounds like phone and hack."
   when: "shop.search ~ /phrack/i"
   try: ["@js __lab.machine.shop.search('phrack')"]
