@@ -3,11 +3,11 @@
 ## Done
 - core: src/core/regex.js (POSIX + Perl patterns, DFA, limits), sed.js, awk.js, jq.js (loaded at first use), tz.js (time zones, date -d), commands-text.js rewritten (grep, sort, uniq, cut, tr, paste, comm, column, head, tail, cat, wc, nl, fold), commands-data.js (join, split, shuf, iconv, od, expand, numfmt, dos2unix, zgrep). All compared with the real tools
 - kit src/kits/text: csvkit programs, Regex Tester, JSON Explorer, Timeline Viewer, data.js with the files of the labs
-- labs: all 16, each with lesson, guide, 3 rabbit holes, quiz, by-hand steps
-- tests/mods/27-text.test.mjs: 795 known answers of the real tools, limits, changed lines (27-text.cases.json)
+- labs: all 16, each with lesson, guide, quiz, by-hand steps
+- tests/mods/27-text.test.mjs: 807 known answers of the real tools, limits, changed lines (27-text.cases.json)
 
 ## State, 27 December
-- all 16 labs played at desktop and phone, 49 rabbit holes opened, 0 failed
+- all 16 labs played at desktop and phone, 0 failed
 - people have US and UK names (names.py of the coordinator, plus the customers and visitors in data.js)
 
 ## Plan: 16 labs
