@@ -13,7 +13,7 @@ desktop:
   machine: win
   term: psadmin
   apps: [psadmin, powershell, taskschd, regedit, files, guide]
-  open: [psadmin]
+  open: [powershell]
   files:
     - {path: 'C:\Scripts\report.ps1', content: "# Writes a short morning report\nNew-Item C:\\Reports -ItemType Directory -Force | Out-Null\n$s = (Get-Service | Where-Object Status -eq Running).Count\nSet-Content C:\\Reports\\today.txt \"Report of $env:COMPUTERNAME: $s services are running\"\n", age: 30, owner: mira}
     - {path: 'C:\Users\Public\ah.exe', exe: 83, strings: ["SHELLSCHOOL lab sample, harmless"], age: 4}

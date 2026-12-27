@@ -1,0 +1,22 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+- id: l12-knight-capital
+  title: "Seven servers out of eight"
+  story: "On 1 August 2012 Knight Capital lost about 440 million dollars in 45 minutes. New trading code had been copied to seven of its eight servers. The eighth still had old code, which a reused setting woke up. A daily check that compared the servers with each other would have shown the odd one out."
+  clue: "Ask PowerShell what is different between two lists."
+  when: "tried(/Compare-Object/i)"
+  try: ["Compare-Object 1,2,3 2,3,4"]
+  link: ["Knight Capital Group", "https://en.wikipedia.org/wiki/Knight_Capital_Group"]
+- id: l12-csv-injection
+  title: "A report that attacks its reader"
+  story: "A CSV file is plain text until someone opens it in a spreadsheet. There, a cell that begins with = is a formula. If an attacker can get a name like =HYPERLINK(...) into a log or a form, your own report can carry it to the person who reads it. OWASP calls this CSV injection."
+  clue: "Read a CSV back into PowerShell, as a spreadsheet would."
+  when: "tried(/Import-Csv/i)"
+  try: ["Import-Csv C:\\Reports\\x.csv"]
+  link: ["CSV injection", "https://owasp.org/www-community/attacks/CSV_Injection"]
+- id: l12-exploit-wednesday
+  title: "Exploit Wednesday"
+  story: "Microsoft publishes its security updates on the second Tuesday of each month, Patch Tuesday. Attackers compare the patched files with the old ones to find the holes, so the next day became known as Exploit Wednesday. Every day without updates is a day for them."
+  clue: "Bring Defender's knowledge up to date."
+  when: "tried(/Update-MpSignature/i)"
+  try: ["Update-MpSignature"]
+  link: ["Patch Tuesday", "https://en.wikipedia.org/wiki/Patch_Tuesday"]

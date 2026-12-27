@@ -13,7 +13,7 @@ desktop:
   machine: win
   term: psadmin
   apps: [psadmin, powershell, eventvwr, taskmgr, winsec, report, files, guide]
-  open: [psadmin]
+  open: [powershell]
   notify: {title: "Mira Okafor", body: "Good morning! I opened an invoice before eight, and a black window flashed. Since then the laptop is slow. Can you have a look?", icon: report}
   policy: {audit: {Process Creation: Success, Other Object Access Events: Success}}
   defender: {rt: true, tamper: false, exc: ['C:\Users\Public']}

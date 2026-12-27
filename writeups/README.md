@@ -46,3 +46,35 @@ The complete solution of every lab: each task, why it works, the commands and th
 11. [Harden a server](./03-linux-administration/11-hardening.md)
 12. [Backups that really work](./03-linux-administration/12-backups.md)
 13. [Case file: a very bad Monday](./03-linux-administration/13-bad-monday.md)
+
+## 4. Windows 101
+
+1. [First steps in PowerShell](./04-windows-101/01-first-steps.md)
+2. [Files, folders and what they hide](./04-windows-101/02-files.md)
+3. [Objects and the pipeline](./04-windows-101/03-objects.md)
+4. [Processes and impostors](./04-windows-101/04-processes.md)
+5. [Services, the invisible workers](./04-windows-101/05-services.md)
+6. [The registry, memory of Windows](./04-windows-101/06-registry.md)
+7. [Users, groups and UAC](./04-windows-101/07-accounts.md)
+8. [NTFS permissions and shares](./04-windows-101/08-permissions.md)
+9. [Event logs, the black box](./04-windows-101/09-event-logs.md)
+10. [Scheduled tasks and other hiding places](./04-windows-101/10-autostart.md)
+11. [Network and firewall](./04-windows-101/11-network.md)
+12. [Harden this laptop](./04-windows-101/12-security.md)
+13. [The old Command Prompt](./04-windows-101/13-command-prompt.md)
+14. [Case file: break-in on WS-12](./04-windows-101/14-break-in.md)
+
+## 5. Bash and PowerShell scripting
+
+1. [Scripts that behave](./05-scripting/01-scripts-that-behave.md)
+2. [Variables, quotes and expansion](./05-scripting/02-variables-and-expansion.md)
+3. [Tests and decisions](./05-scripting/03-tests-and-decisions.md)
+4. [Loops and reading files](./05-scripting/04-loops-and-files.md)
+5. [Arrays and counting](./05-scripting/05-arrays.md)
+6. [Functions and libraries](./05-scripting/06-functions.md)
+7. [Options, errors and cleanup](./05-scripting/07-robust-scripts.md)
+8. [Case file: the brute-force report](./05-scripting/08-case-brute-force.md)
+9. [PowerShell scripts and parameters](./05-scripting/09-powershell-scripts.md)
+10. [PowerShell logic, loops and objects](./05-scripting/10-powershell-logic.md)
+11. [Advanced functions and errors](./05-scripting/11-advanced-functions.md)
+12. [Case file: the morning audit](./05-scripting/12-case-morning-audit.md)
