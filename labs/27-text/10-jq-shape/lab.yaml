@@ -1,0 +1,40 @@
+schema_version: 1
+id: 10-jq-shape
+title: jq, reshape and report
+summary: Group, add up, convert and join JSON. Turn 400 cloud events into a report about one stolen key, with files that other people can open.
+track: core
+difficulty: advanced
+estimated_minutes: 60
+tags: [json, jq, cloud, reporting]
+objectives: [Build new objects from old ones, Group and add up, Write CSV from JSON, Use jq safely in a script]
+standards: {mitre_attack: [T1078.004, T1530, T1098.003, T1562.008], nist: [SP 800-61, SP 800-92]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [text]
+  data: [jq2]
+  json: cloud.json
+  apps: [terminal, jsontree, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From: Mira", body: "Priya told me about the stolen key of svc-deploy. I need facts for the management: when, how much, and what they changed. The log is ~/cloud.json.", icon: report}
+checks:
+  - {id: short, title: "Print a short form of every event in `cloud.json`: only `time`, `action` and the name of the user as `user`, one per line", type: simulated_state, condition: "said(/\\bjq\\b.*cloud\\.json/, /^\\{\"time\":\"2026-11-17T05:08:33Z\",\"action\":\"compute\\.RestartInstance\",\"user\":\"svc-deploy\"\\}\\n/)"}
+  - {id: group, title: "Write `~/summary.json`: an array with one object per account, with the keys `user`, `events` and `failed`", detail: "`failed` is the number of events with `ok` false.", type: simulated_state, condition: "json(/home/learner/summary.json) && has(/home/learner/summary.json, /\\{(?=[^}]*\"user\":\\s*\"lena\")(?=[^}]*\"events\":\\s*23\\b)(?=[^}]*\"failed\":\\s*0\\b)[^}]*\\}/) && has(/home/learner/summary.json, /\\{(?=[^}]*\"user\":\\s*\"svc-deploy\")(?=[^}]*\"events\":\\s*154\\b)(?=[^}]*\"failed\":\\s*11\\b)[^}]*\\}/)"}
+  - {id: ips, title: "Each account normally comes from one address. Which address, other than its usual one, did `svc-deploy` use? List the different addresses per account", type: answer_submitted, prompt: Address, accept: [198.51.100.201], verify: "jq -rs 'map(select(.user.name == \"svc-deploy\") | .source_ip) | unique | .[]' cloud.json | grep -v '^10'"}
+  - {id: region, title: "The stranger also worked in a region that nobody here uses. Which one?", type: answer_submitted, prompt: Region, accept: [ap-south], verify: "jq -r .region cloud.json | sort | uniq -c | sort -n | head -1 | tr -s ' ' | cut -d' ' -f3"}
+  - {id: start, title: "At what time did the stranger begin?", detail: "The address is 198.51.100.201.", type: answer_submitted, prompt: "Time, HH:MM:SS", accept: ["01:20:11", "2026-11-18T01:20:11Z"], verify: "jq -rs 'map(select(.source_ip == \"198.51.100.201\").time) | min | .[11:19]' cloud.json"}
+  - {id: dur, title: "How many seconds lie between the first and the last event of the stranger?", type: answer_submitted, prompt: Seconds, accept: ["239"], verify: "jq -s 'map(select(.source_ip == \"198.51.100.201\").time | fromdate) | max - min' cloud.json"}
+  - {id: bytes, title: "How many bytes did the stranger download with `storage.GetObject`?", detail: "The size stands in `request.bytes`.", type: answer_submitted, prompt: Bytes, accept: ["43166655"], verify: "jq -s 'map(select(.source_ip == \"198.51.100.201\" and .action == \"storage.GetObject\").request.bytes) | add' cloud.json"}
+  - {id: rights, title: "How many events of the stranger changed accounts or rights? The actions begin with `iam.Create` or `iam.Attach`", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "jq -s 'map(select(.source_ip == \"198.51.100.201\" and (.action | test(\"^iam\\\\.(Create|Attach)\")))) | length' cloud.json"}
+  - {id: csv, title: "Write the events of the stranger to `~/stranger.csv`, for a spreadsheet: `time`, `action`, `resource`, `ok`, with these names as the first line", type: simulated_state, condition: "lines(/home/learner/stranger.csv, 26) && has(/home/learner/stranger.csv, /^\"?time\"?,\"?action\"?,\"?resource\"?,\"?ok\"?\\n\"?2026-11-18T01:20:11Z\"?,\"?iam\\.GetCallerIdentity\"?,\"?\\*\"?,\"?true\"?\\n/)"}
+  - {id: mail, title: "`people.json` knows the mail addresses. Write the mail address of every **person** with a failed event to `~/mails.txt`, each one once", type: simulated_state, condition: "has(/home/learner/mails.txt, /^(mira@harbourline\\.lab\\npriya@harbourline\\.lab|priya@harbourline\\.lab\\nmira@harbourline\\.lab)\\n$/)"}
+  - {id: safe, title: "The trainers want the log for a course. Write `~/course.json` with one event per line, without `source_ip`, and with `\"user\": \"someone\"` instead of the real user", type: simulated_state, condition: "lines(/home/learner/course.json, 416) && json(/home/learner/course.json) && !has(/home/learner/course.json, /source_ip|svc-|mira|priya|lena/) && has(/home/learner/course.json, /^\\{\"id\":\"ev-0001\",.*\"user\":\"someone\"/)"}
+  - {id: script, title: "Write `~/who.sh`: it takes an address and prints the different actions of this address, each one once. Test it with 198.51.100.201 and with 192.0.2.10", detail: "Hand the address to jq with `--arg`, not by building the filter from pieces.", type: simulated_state, condition: "has(/home/learner/who.sh, /--arg\\s/) && said(/who\\.sh 198\\.51\\.100\\.201/, /iam\\.CreateUser/) && said(/who\\.sh 192\\.0\\.2\\.10\\b/, /console\\.Login/) && !has(/home/learner/who.sh, /198\\.51\\.100\\.201/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "`cloud.json` has one object per line. Why do you need `-s` for `group_by`?", options: ["`-s` sorts the events, and group_by needs a sorted file", "group_by works on one array, and `-s` builds it", "Without `-s`, jq stops after the first line", "`-s` makes jq silent"], correct: 1, explanation: "s stands for slurp. Without it, the filter runs for each event alone, and there is nothing to group."}
+  - {id: q2, prompt: "What does `map(.size)` do?", options: ["It draws a map of the values", "It sorts the array by size, from small to big", "It applies the filter to every entry and gives a new array", "It adds up all sizes"], correct: 2, explanation: "`map(f)` is short for `[.[] | f]`. To add up, use `map(.size) | add`."}
+  - {id: q3, prompt: "Why `--arg ip \"$1\"` instead of `\"...== \\\"$1\\\"\"` in a script?", options: ["A strange value cannot change the filter", "It is faster with big files, because jq reads less", "Without it, jq cannot compare texts at all", "It hides the address from other users of the server"], correct: 0, explanation: "With `--arg`, the value stays a value. Glued into the filter, it could be read as code. The same idea protects databases from injection."}
+  - {id: q4, prompt: "`@csv` complains: object is not valid in a csv row. What is wrong?", options: ["The file has too many rows", "The commas are missing in the input file", "CSV is only allowed with `-c`", "One of the values is an object, not a text or number"], correct: 3, explanation: "Choose a single value, for example `.user.name` instead of `.user`."}
+  - {id: q5, prompt: "The stranger tried `audit.StopLogging`. Why is that a serious sign, although it failed?", options: ["It means that the log is full", "It shows the intent to work without being seen", "It deletes all events of the last days, even if it fails", "It is a normal part of every backup"], correct: 1, explanation: "Nobody needs to switch off the audit log for normal work. A good rule raises an alarm for the attempt alone."}
