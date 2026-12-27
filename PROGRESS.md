@@ -3,11 +3,12 @@
 `lib/`: kit.js (helpers), base.js (math, time, itertools, random core, copy, traceback...), re.js + regex.js (own engine with a step limit), data.js (json, base64, struct, hashlib, csv core), hashes.js, osys.js (os, glob, subprocess core...), py.js + py2.js (modules written in Python, hidden from tracebacks), net.js (socket, http).
 **Compare with real Python 3.12**: `/root/.local/bin/python3.12` (from `uv python install 3.12`). `node --max-old-space-size=1200 tests/mods/python/run.mjs [--real] [file]`; programs in tests/mods/python/*.txt. Own scratch: /tmp/py06/cmp.sh file.py
 ## Done
-- language, built-ins, syntax errors, tracebacks (291 error programs compared), re, itertools, json etc. in JS
+- simulator: language, library, prompt, pdb, pip and venv (packages follow the active environment), editor with debugger and tests, network with pages, logins and cookies
+- labs 01 to 16, each played at desktop size, rabbit holes opened
 ## Next
-1. py.js, py2.js (argparse, datetime, pathlib, logging, unittest, ipaddress), net.js
-2. index.js of the kit: command python3, prompt (>>>), help(), code editor with Run/Tests, conditions for lab.yaml
-3. labs 01 to 15, by-hand tests, rabbit holes
+1. whole module at laptop, tablet, phone; look at screenshots; 20 odd inputs per tool
+2. final report
 ## Decisions
 - standard library is our own code, not copied from CPython
 - checks: tests of a program (inputs, expected output) run in a copy of the computer
+- 16 labs and not 15: sockets and web requests, and tools and tests, need a lab each
