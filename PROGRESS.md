@@ -2,7 +2,12 @@
 Labs planned: 01-virtual-machines, 02-snapshots, 03-vm-networks, 04-inside-a-container, 05-running-containers, 06-images, 07-dockerfile, 08-volumes, 09-container-networks, 10-compose, 11-container-security, 12-cloud-basics, 13-cloud-servers, 14-storage-and-access, 15-cloud-mistakes, 16-case-file.
 Kits: containers (docker 29.9.3, compose 5.7.1, compared with the real program in this workspace: start dockerd with its own --data-root and socket, busybox-static as base image, Container Map, hullscan, lsns, nsenter, unshare), vmm ("Slipway VM Manager", invented), cloud ("Skerry Cloud", invented, command `skerry`).
 ## Done
+- labs 1 to 12 written and played at desktop size (27 Dec)
+- cloud kit complete: policy.js (JSON policies), engine.js (state, call() is the only door: rights, audit log, action), ops.js (all operations), cli.js + query.js (command, JMESPath), console.js (window), index.js (options and conditions, read its top)
+- docs/ must exist when playing: build first, clean only before the commit
 - containers kit complete (Kubernetes left out on purpose, it is not in the brief)
+## Next
+- 13-cloud-servers, 14-storage-and-access, 15-cloud-mistakes, 16-case-file, fuzz test of the cloud kit in tests/mods, then all sizes
 ## Decisions
 - docs/ is rebuilt by scripts/build.mjs, never commit it: commit with explicit paths (labs src tests PROGRESS.md)
 - hullscan uses real advisories, checked on the Debian tracker and the Snyk page of alpine:3.12.8. It says that it is a sample database
