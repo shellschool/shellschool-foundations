@@ -33,12 +33,12 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 26 | Git and GitHub | 15 | Ready |
 | 27 | Text and data wrangling | 16 | Ready |
 | 28 | Active Directory | 18 | Ready |
+| 29 | Secure SDLC and threat modelling | 14 | Ready |
 | 12 | Packet analysis | | In build |
 | 13 | Firewalls, VPNs and proxies | | In build |
 | 21 | Authentication and access control | | In build |
 | 22 | OWASP Top 10 | | In build |
 | 24 | Frameworks and careers | | In build |
-| 29 | Secure SDLC and threat modelling | | In build |
 | 30 | Security operations | | In build |
 | 31 | Compliance and standards | | In build |
 | 32 | Toolkit and lab hygiene | | In build |

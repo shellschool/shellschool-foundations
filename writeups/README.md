@@ -402,3 +402,20 @@ The complete solution of every lab: each task, why it works, the commands and th
 16. [How attackers look at a domain](./28-active-directory/16-attackers-view.md)
 17. [Protect the domain](./28-active-directory/17-protect-the-domain.md)
 18. [Case file: the night of the 17th](./28-active-directory/18-case-file.md)
+
+## 29. Secure SDLC and threat modelling
+
+1. [How software is made](./29-threat-modelling/01-how-software-is-made.md)
+2. [Requirements and abuse stories](./29-threat-modelling/02-security-requirements.md)
+3. [Draw how the data flows](./29-threat-modelling/03-data-flow-diagrams.md)
+4. [STRIDE: what can go wrong?](./29-threat-modelling/04-stride.md)
+5. [Rate, choose and prove](./29-threat-modelling/05-rating-and-choosing.md)
+6. [Attack trees: the cheapest way in](./29-threat-modelling/06-attack-trees.md)
+7. [A whole model: the sailmaker's shop](./29-threat-modelling/07-small-shop.md)
+8. [A thing and its app: the TideTag](./29-threat-modelling/08-tag-and-app.md)
+9. [Design review: eight old principles](./29-threat-modelling/09-design-review.md)
+10. [A pipeline that says stop](./29-threat-modelling/10-pipeline.md)
+11. [From the folder to the customer](./29-threat-modelling/11-release-chain.md)
+12. [Four eyes, and what done means](./29-threat-modelling/12-code-review.md)
+13. [After the release: answer, repair, learn](./29-threat-modelling/13-operate-and-learn.md)
+14. [Case file: open on Saturday?](./29-threat-modelling/14-saturday.md)

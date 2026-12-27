@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 23 modules, 332 labs, 4164 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 24 modules, 346 labs, 4344 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 11 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 23 | Module 25 | Module 26 | Module 27 | Module 28 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 19 | 19 | 19 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 91 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 91 | 92 | 91 | 92 | 90 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 11 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 23 | Module 25 | Module 26 | Module 27 | Module 28 | Module 29 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 19 | 19 | 19 | 18 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 91 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 91 | 92 | 91 | 92 | 90 | 91 | |
 
 ## 1. How computers work
 
@@ -463,6 +463,25 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 16. How attackers look at a domain | Name the usual weak spots of a domain. Find them with ordinary read access. Recognise the traces in the Security log. Close each of them | SP 800-53 SI-4, SP 800-53 RA-5, T1087.002, T1110.003, T1558.003, T1558.004, T1003.006, T1552.006, CWE-256, CWE-521 |
 | 17. Protect the domain | Explain the tier model. Protect administration accounts. Switch on Windows LAPS and read a password. Audit changes in the directory | SP 800-53 AC-6, SP 800-53 IA-5, SP 800-53 AU-12, SP 800-207, T1078.002, T1003.001, T1550.002 |
 | 18. Case file: the night of the 17th | Rebuild an attack on a domain from the log and the directory. Find every backdoor. Respond in the right order. Write a report | SP 800-61r3, T1110.003, T1558.003, T1136.002, T1098.007, T1484.001, T1003.006 |
+
+## 29. Secure SDLC and threat modelling
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. How software is made | Name the phases of making software, and what happens in each. Say where a flaw is born and where it is found. Put each security activity into the phase where it works. Sort security work into the four groups of the SSDF | SP 800-218, SAMM |
+| 2. Requirements and abuse stories | Tell a wish from a requirement that can be tested. Write an abuse story: who, what, why. Answer each abuse story with a security requirement. Find requirements in catalogues and contracts. See which story has no answer yet | SP 800-218, ASVS 5.0, CWE-307, CWE-639, CWE-434 |
+| 3. Draw how the data flows | Read and draw a data flow diagram. Know the rules that such a diagram must follow. Draw trust boundaries and see which flows cross them. Say what is out of scope and why | SP 800-154, SP 800-218, Threat Modeling Process |
+| 4. STRIDE: what can go wrong? | Explain the six letters of STRIDE. Know which letters fit which kind of element. Put a threat on the right element, with the right letter. Write threats of your own so that others understand them | SP 800-154, CWE-287, CWE-285, CWE-778, CWE-319, CWE-400 |
+| 5. Rate, choose and prove | Rate a threat by likelihood and impact, with facts. Choose between mitigate, eliminate, transfer and accept. Tell a measure that works from one that only looks good. Close a threat only when there is proof | SP 800-30r1, SP 800-154, Risk Rating Methodology, CWE-862, CWE-345, CWE-311 |
+| 6. Attack trees: the cheapest way in | Build an attack tree with OR and AND. Calculate the cheapest way to the goal. See why a better door sometimes changes nothing. Spend a small budget where it raises the price of the attack | SP 800-154, SP 800-30r1, CWE-639, CWE-89, CWE-311 |
+| 7. A whole model: the sailmaker's shop | Find the parts of a system in its files, not only in what people tell. Make a complete threat model from an empty page. Rate and answer five threats with facts. Carry out the first measures yourself | SP 800-154, SP 800-218, CWE-1392, CWE-472, CWE-312, CWE-1059, Threat Modeling Process |
+| 8. A thing and its app: the TideTag | Draw trust boundaries around things that are in foreign hands. Find a shared key and an unsigned update in the files of a device. Know what an app must not leave on a telephone. See threats for people, not only for data. Know the basic rules for connected products | SP 800-213, SP 800-154, CWE-321, CWE-494, CWE-312, CWE-639, MASVS, IoT Top 10 |
+| 9. Design review: eight old principles | Name the eight principles of Saltzer and Schroeder in plain words. Find weak points in a design document. Recommend a change instead of only saying no. Write down a decision, with its reason | SP 800-160v1r1, SP 800-218, CWE-636, CWE-250, CWE-656, CWE-657, A04:2021 |
+| 10. A pipeline that says stop | Search for secrets in files and in the whole history. Read the report of a static scan, repair what is real and mark what is harmless. Find parts with known holes and decide about those without a repair. Build a gate that stops a bad change. Prove that the gate works | SP 800-218, SP 800-204D, CWE-798, CWE-89, CWE-328, CWE-338, CWE-1395, CICD-SEC-4, CICD-SEC-6 |
+| 11. From the folder to the customer | Scan a running test system from outside, and read the result. Repair headers and settings that only show when the shop runs. Write a parts list and get answers out of it. Sign a version, and let production refuse everything else | SP 800-218, SP 800-204D, CWE-489, CWE-614, CWE-693, CWE-353, CWE-494, CICD-SEC-9, A05:2021, A08:2021 |
+| 12. Four eyes, and what done means | Review a change for security, with a short list of questions. Write comments that lead to a better change. Write a test that proves that a stranger is refused, and see it fail first. Agree on a definition of done, and on owners for dangerous files | SP 800-218, CWE-862, CWE-636, CWE-532, Code Review Guide |
+| 13. After the release: answer, repair, learn | Write a SECURITY.md that a finder can use. Find out since which version a hole exists. Look for the same mistake in other places. Write an own rule that finds this mistake for ever. Choose numbers that change something | SP 800-218, ISO/IEC 29147, ISO/IEC 30111, CWE-639, CWE-636 |
+| 14. Case file: open on Saturday? | Go through the whole way from the design to the release. Decide what must be repaired today, what gets an owner and what is accepted. Prove each repair. Give a clear answer to the people who must decide | SP 800-218, SP 800-154, CWE-862, CWE-798, CWE-89, CWE-489, CWE-1395, A01:2021, A04:2021 |
 
 ## Commands in the Linux terminal
 
