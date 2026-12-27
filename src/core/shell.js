@@ -502,7 +502,8 @@ export class Shell {
   async capture(src) {
     let out = ''; const saved = { cwd: this.cwd, vars: { ...this.vars } };
     const T = parse(src), ln = this.lineNo; if (ln > 1) shift(T, ln - 1);
-    this.csCode = await this.exec(T, { in: null, out: (s) => (out += s), err: this.errTop ?? (() => {}), tty: false, sub: true });
+    const fl = this.flags; if (fl?.e) this.flags = { ...fl, e: false }; // like bash, set -e does not count inside $(...)
+    try { this.csCode = await this.exec(T, { in: null, out: (s) => (out += s), err: this.errTop ?? (() => {}), tty: false, sub: true }); } catch (e) { if (!(e instanceof ExitSig)) throw e; this.csCode = e.code; } finally { this.flags = fl; }
     this.cwd = saved.cwd; this.vars = saved.vars; if (ln) this.lineNo = ln;
     return out.replace(/\n+$/, '');
   }
