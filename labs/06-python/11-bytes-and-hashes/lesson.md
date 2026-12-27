@@ -103,7 +103,7 @@ hashlib.sha256(b"ship").hexdigest()     # 64 hex digits
 | SHA-1 | 40 | Not any more. Broken in 2017 |
 | SHA-256 | 64 | Yes, for files and signatures |
 
-For a big file, feed it in pieces: `digest = hashlib.sha256()`, then `digest.update(piece)` for each one. The line `while piece := f.read(65536):` reads until nothing is left. The sign `:=` stores a value and uses it at the same time.
+`Path("ship.bin").read_bytes()` reads a small file as bytes in one step. For a big file, feed it in pieces: `digest = hashlib.sha256()`, then `digest.update(piece)` for each one. The line `while piece := f.read(65536):` reads until nothing is left. The sign `:=` stores a value and uses it at the same time.
 
 **Integrity check**: write down the hashes of important files while all is well. Later, compare. Keep the list somewhere else, or the attacker changes it too.
 

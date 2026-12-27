@@ -69,6 +69,7 @@ file = folder / "nginx" / "access.log"     # / joins paths
 | `file.exists()`, `file.is_file()`, `file.is_dir()` | True or False |
 | `file.stat().st_size` | The size in bytes |
 | `file.read_text()` | The whole content, opened and closed for you |
+| `file.read_text().splitlines()` | A list of the lines, without their line ends |
 | `file.write_text("...")` | Writes a new file, like mode w |
 | `file.with_suffix(".old")` | The same path with another ending |
 | `file.rename(new)` | Renames it |
@@ -81,7 +82,7 @@ Two methods look for files:
 | `folder.glob("*.log")` | All `.log` files directly in the folder |
 | `folder.rglob("*.log")` | The same, and in all folders below |
 
-`rglob("*")` finds folders too, so ask `p.is_file()`. On Linux, `*.log` and `*.LOG` are different.
+`rglob("*")` finds folders too, so ask `p.is_file()`. To pick one path from a list, `max()` and `min()` take a `key`, as `sorted()` does: `max(files, key=lambda p: len(p.name))` gives the path with the longest name. On Linux, `*.log` and `*.LOG` are different.
 
 ## Settings files
 Many programs keep their settings as `key = value`, with comments after `#`. Read such a file line by line: strip it, skip empty lines and comments, and cut at the **first** equals sign with `line.split("=", 1)`. The 1 means "cut once", so a value like `x=1` stays whole. For bigger settings there are ready modules: `configparser` for files with `[sections]`, `tomllib` for TOML.

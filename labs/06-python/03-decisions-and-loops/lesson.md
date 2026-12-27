@@ -101,7 +101,7 @@ while tries < 3:
     tries += 1
 ```
 
-Something in the block must change the condition. If you forget `tries += 1`, the loop is **endless**. Press **Ctrl+C** to stop such a program. Python then shows `KeyboardInterrupt` and the line where it was.
+Something in the block must change the condition. If you forget `tries += 1`, the loop is **endless**. Press **Ctrl+C** to stop such a program. (`time.sleep(1)` in a program is no error: it waits for one second.) Python then shows `KeyboardInterrupt` and the line where it was.
 
 Sometimes you want an endless loop and leave it from inside:
 

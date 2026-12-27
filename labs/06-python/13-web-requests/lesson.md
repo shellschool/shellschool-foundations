@@ -69,6 +69,8 @@ urljoin("http://files01/docs/a", "/b")      # http://files01/b
 
 Before the first request, think of your scope. A program that follows links leaves your permission with one step.
 
+The text method `partition` cuts once and always gives three parts, also when the sign is missing: `"Allow: /tides".partition(":")` is `('Allow', ':', ' /tides')`. That is practical for lines like the ones in the next file.
+
 The file `/robots.txt` tells search engines which paths they should leave alone. It is a polite request and not a lock. Testers read it early, because people write into it what they would like to hide.
 
 ## Tokens
