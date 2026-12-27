@@ -8,7 +8,6 @@ const shop = async (u) => { await u.app('shopfront'); await u.p.waitForSelector(
 const search = async (u, q) => { await shop(u); await nav(u, 0); await u.p.fill('.sf [aria-label="Search the shop"]', q); await u.p.locator('.sf-f .btn').click(); await u.sleep(150); };
 const sign = async (u, n) => { await shop(u); await nav(u, 2); if (await u.p.locator('.sf-in .btn').count()) await u.p.locator('.sf-in .btn').click(); await u.p.fill('.sf-lg [aria-label="Name"]', n); await u.p.fill('.sf-lg [aria-label="Password"]', 'x'); await u.p.locator('.sf-lg .btn').click(); await u.sleep(150); };
 const code = async (u, a, b) => { await shop(u); await tab(u, 'Code'); const t = u.p.locator('.sf-code'); const v = await t.inputValue(); if (!v.includes(a)) throw new Error('the code has no ' + a); await t.fill(v.replace(a, b)); await u.p.locator('.sf-cb .btn').click(); await u.sleep(150); };
-void report;
 export default {
   '01-tables/tw': (u) => table(u, 'customers'),
   '01-tables/twq': (u) => query(u, 'SELECT name, capacity\nFROM ships;'),
@@ -21,4 +20,5 @@ export default {
   '14-injection/fix2': (u) => code(u, `sql = f"SELECT name, category, price, stock FROM products WHERE hidden = false AND id = {number}"\n    return db.execute(sql)`, `sql = "SELECT name, category, price, stock FROM products WHERE hidden = false AND id = %s"\n    return db.execute(sql, (number,))`),
   '14-injection/fix3': (u) => code(u, `login = '%s' AND pass_hash = '%s'" % (name, secret)\n    return db.execute(sql)`, `login = %s AND pass_hash = %s"\n    return db.execute(sql, (name, secret))`),
   '14-injection/again': (u) => sign(u, "shopadmin' --"),
+  '16-case-discount/rep': (u) => report(u, [['How many invoices did the attacker change?', '3'], ['How much money would we have lost?', '2448.04'], ['Which database role was used?', 'webreport'], ['At what time were the invoices changed?', '23:47'], ['From which address did the request come?', '203.0.113.142'], ['How did they get in?', 'SQL injection in the tracking page'], ['Why could a tracking page change invoices at all?', 'Its role had rights on every table'], ['What is still to do?', 'Repair the code of the page with parameters']]),
 };
