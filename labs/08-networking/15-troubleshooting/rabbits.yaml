@@ -1,0 +1,21 @@
+- id: tuesday
+  title: "It does not print on Tuesdays"
+  story: "A woman told her husband that the printer never works on Tuesdays. He laughed, and then checked. The file for the printer contained the date. When it began with Tue, another program took the file for something written in the language Erlang, and nothing was printed."
+  clue: "The printer works again. Also on Tuesdays? Ask it."
+  when: "tried(/\\btues?(day)?s?\\b/i)"
+  try: ["ping tuesday"]
+  link: ["OpenOffice does not print on Tuesdays", "https://bugs.launchpad.net/bugs/255161"]
+- id: moremagic
+  title: "More magic"
+  story: "On a computer at MIT, somebody had glued a small switch with two positions: magic, and more magic. Only one wire led to it, so it could not do anything. They flipped it, and the computer crashed. A year later they tried again, and it crashed again. There are guesses why, but nobody is sure."
+  clue: "When nothing helps, people ask for a miracle. Ask for magic, and then for more."
+  when: "tried(/more.?magic/i)"
+  try: ["echo more magic"]
+  link: ["The magic switch at MIT", "https://boingboing.net/2022/08/11/a-story-about-a-weird-magic-switch-at-mit.html"]
+- id: vanilla
+  title: "The car that hated vanilla"
+  story: "A man writes to a car maker: my car does not start when I buy vanilla ice cream, but it does with any other flavour. The engineer finds the cause: vanilla stood at the front of the shop, so the stop was shorter, and the engine still too hot. A legend, but a good one."
+  clue: "Never laugh about a strange description. Not even if it is about ice cream."
+  when: "tried(/vanilla|ice.?cream/i)"
+  try: ["ping vanilla"]
+  link: ["Snopes: the vanilla ice cream car", "https://www.snopes.com/autos/techno/icecream.asp"]
