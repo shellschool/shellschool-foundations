@@ -6,7 +6,7 @@
 //   regex: [{id, title, goal, yes, no, flavour, whole}]   exercises of the Regex Tester. State gets "rx-<id>" when one is solved
 //   regexText: "..."           the first text in the Regex Tester
 //   json: events.json          the file that the JSON Explorer opens first
-// Conditions: lines(path, 12) the file has 12 lines ; sorted(path) its lines are in order ; json(path) every line, or the whole file, is valid JSON
+// Conditions: kanon(path, 3, 1, 2) every combination of columns 1 and 2 stands in at least 3 rows ; lines(path, 12) the file has 12 lines ; sorted(path) its lines are in order ; json(path) every line, or the whole file, is valid JSON
 import * as csv from './csv.js'; import tester, { css as c1 } from './tester.js'; import jsontree, { css as c2 } from './tree.js'; import timeline, { css as c3 } from './timeline.js'; import { SETS } from './data.js';
 export const apps = { tester, jsontree, timeline }; export const css = c1 + c2 + c3; export const man = csv.man;
 export const commands = Object.fromEntries(Object.entries(csv).filter(([k]) => /^csv[a-z]+$/.test(k)));
@@ -19,5 +19,7 @@ const text = (m, p) => { const n = m.vfs.tryGet(p.trim()); return n?.t === 'f' &
 export const atoms = {
   lines: (m, a) => { const [p, n] = a.split(/,\s*/); const t = text(m, p); return !!t && rows(t).length === +n; },
   sorted: (m, a) => { const t = text(m, a); if (!t) return false; const L = rows(t); return L.every((l, i) => !i || L[i - 1] <= l); },
+  // kanon(path, 3, 1, 2)  every combination of columns 1 and 2 stands in at least 3 rows below the header
+  kanon: (m, a) => { const [p, k, ...cols] = a.split(/,\s*/); const t = text(m, p); if (!t) return false; const R = rows(t).slice(1); if (R.length < +k) return false; const C = {}; for (const r of R) { const f = r.split(','); const g = cols.map((c) => f[+c - 1] ?? '').join('|'); C[g] = (C[g] ?? 0) + 1; } return Object.values(C).every((n) => n >= +k); },
   json: (m, a) => { const t = text(m, a); if (!t?.trim()) return false; try { JSON.parse(t); return true; } catch { try { return rows(t).every((l) => JSON.parse(l) !== undefined); } catch { return false; } } },
 };

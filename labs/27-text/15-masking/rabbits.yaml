@@ -1,0 +1,26 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml.
+
+- id: user4417749
+  title: "User 4417749"
+  story: "In August 2006, AOL published 20 million searches for researchers, with numbers instead of names. Reporters of the New York Times read what number 4417749 had searched for, and a few days later they stood in front of Thelma Arnold, 62, in Lilburn, Georgia. The head of technology resigned."
+  clue: "AOL once gave every user a number. The most famous one is 4417749. Search for it."
+  when: "tried(/4417749/)"
+  try: ["grep 4417749 logins.csv"]
+  link: ["The AOL search log release", "https://en.wikipedia.org/wiki/AOL_search_log_release"]
+
+- id: moviestars
+  title: "Rate a film, lose your name"
+  story: "In 2006, Netflix published 100 million film ratings without names, and offered a million dollars for a better recommendation. Two researchers compared them with public reviews on another website. A handful of films with dates was enough to find a person. The second contest was cancelled."
+  clue: "A film service offered one million dollars. Search for its name."
+  when: "tried(/netflix/i)"
+  try: ["grep -i netflix survey.csv"]
+  link: ["The Netflix Prize", "https://en.wikipedia.org/wiki/Netflix_Prize"]
+
+- id: sweeney
+  title: "The governor's prescription"
+  story: "In the 1990s, Massachusetts gave health data of its employees to researchers, without names. The governor said that nobody could be identified. The student Latanya Sweeney compared them with a public list of voters, and found the records of the governor. She became one of the great experts for privacy."
+  clue: "Which three columns point to most people? Take the first letters: date of birth, sex, and the American word for a postal code. Search for that short word."
+  when: "tried(/\\bzip ?code|\\bzip\\b/i)"
+  try: ["grep -i zip survey.csv"]
+  link: ["Latanya Sweeney", "https://en.wikipedia.org/wiki/Latanya_Sweeney"]
