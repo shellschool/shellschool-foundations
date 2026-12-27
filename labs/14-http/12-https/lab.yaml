@@ -1,0 +1,43 @@
+schema_version: 1
+id: 12-https
+title: HTTPS, and who you are talking to
+summary: Five servers of Harbourline show a warning, and everybody clicks it away. Find out what each warning really says, repair what you can, and see how a browser remembers to be careful.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [http, https, tls, certificates, hsts, openssl, ca]
+objectives: [Read a certificate in the browser and with openssl, Tell five kinds of certificate errors apart, Make a computer trust an authority of its own company, Explain what HSTS protects]
+standards: {rfc: [RFC 8446, RFC 6797, RFC 5280], nist: [SP 800-52r2], cwe: [CWE-295, CWE-319]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true}
+  kits: [web]
+  apps: [tide, terminal, bench, files, guide]
+  open: [tide]
+  banner: false
+  notify: {title: "From Lena: may I click it away?", body: "Some of our own pages show a red warning: archive, scales, museum, vault and timesheets, all with .harbourline.lab at the end. Marcus says I should always click go on. Is that right? Our own certificate authority sent me a file for the timesheets. It is in your folder Downloads.", icon: tide}
+  web:
+    sites: [{use: shop, https: redirect, headers: [[Strict-Transport-Security, "max-age=31536000"]]}, badcerts]
+    ca: {/home/learner/Downloads/harbourline-ca.crt: harbour}
+    bench: {host: shop.harbourline.lab, port: 443}
+checks:
+  - {id: lock, title: "Open `https://shop.harbourline.lab/` in Tidebrowser and click the **lock** beside the address", type: simulated_state, condition: "tide.certinfo == shop.harbourline.lab"}
+  - {id: issuer, title: "Who issued this certificate?", detail: "The line `Issued by`", type: answer_submitted, prompt: Name, accept: ["Lighthouse R7", "R7", "Lighthouse Trust", "Lighthouse R7 (Lighthouse Trust)"], verify: "echo | openssl s_client -connect shop.harbourline.lab:443 2>/dev/null | openssl x509 -noout -issuer | sed 's/.*CN = //'"}
+  - {id: names, title: "The certificate is valid for two names. Which one is the second?", type: answer_submitted, prompt: Name, accept: [www.harbourline.lab], verify: "echo | openssl s_client -connect shop.harbourline.lab:443 2>/dev/null | openssl x509 -noout -ext subjectAltName | grep -o 'www[a-z.]*'"}
+  - {id: version, title: "Which version of TLS do the browser and the shop use?", type: answer_submitted, prompt: Version, accept: ["1.3", "TLS 1.3", "TLSv1.3"], verify: "echo | openssl s_client -connect shop.harbourline.lab:443 -brief 2>&1 | grep 'Protocol version' | grep -o '1\\.[0-9]'"}
+  - {id: expired, title: "Now `https://archive.harbourline.lab/`. When did its certificate expire?", type: answer_submitted, prompt: "Day and month", accept: ["31 July 2026", "31 Jul 2026", "Jul 31 2026", "July 31 2026", "31 July", "31 Jul", "July 31", "Jul 31", "2026-07-31", "31.07.2026", "31.7.2026", "31/07/2026", "/^(notafter=)?jul 31 (00:00:00 )?2026( gmt)?$/"], verify: "echo | openssl s_client -connect archive.harbourline.lab:443 2>/dev/null | openssl x509 -noout -enddate | sed 's/notAfter=//' | awk '{print $1, $2, $4}'"}
+  - {id: self, title: "`scales` has another problem: nobody vouches for it. Which exit code does curl give for such a bad certificate?", type: answer_submitted, prompt: Number, accept: ["60"], verify: "curl -s https://scales.harbourline.lab/; echo $?"}
+  - {id: name, title: "`museum` shows a certificate for somebody else. For which name?", type: answer_submitted, prompt: Name, accept: [www.museum.example, museum.example], verify: "echo | openssl s_client -connect museum.harbourline.lab:443 2>/dev/null | openssl x509 -noout -ext subjectAltName | grep -o 'www[a-z.]*'"}
+  - {id: old, title: "`vault` shows no button to go on. Open it, and see why the browser refuses completely", type: simulated_state, condition: "tide.error == version"}
+  - {id: unknown, title: "`timesheets` is signed by an authority that this computer does not know. What is it called?", type: answer_submitted, prompt: Name, accept: [Harbourline Internal CA, "/^harbourline internal ca/"], verify: "openssl x509 -in ~/Downloads/harbourline-ca.crt -noout -subject | sed 's/.*CN = //'"}
+  - {id: trust, title: "Make this computer trust that authority, with the file in `~/Downloads`. Then open `https://timesheets.harbourline.lab/` without any warning", detail: "Copy it to `/usr/local/share/ca-certificates/` and run `sudo update-ca-certificates`", type: simulated_state, condition: "trusts(Harbourline Internal CA) && sentLike(/^(curl|wget|browser) GET https:\\/\\/timesheets\\.harbourline\\.lab\\/ 200/)"}
+  - {id: hsts, title: "The shop tells every browser: always use https with me. In which header?", type: answer_submitted, prompt: Header, accept: [strict-transport-security, hsts, "/^strict-transport-security/"], verify: "curl -sI https://shop.harbourline.lab/ | grep -i '^strict' | cut -d: -f1"}
+  - {id: itself, title: "Open the DevTools, and type `http://shop.harbourline.lab/` with **http**. The first line was answered by the browser itself, without the network. With which status?", type: answer_submitted, prompt: Number, accept: ["307", "307 Internal Redirect"]}
+flags: []
+quiz:
+  - {id: q1, prompt: What does the lock beside the address **not** tell you?, options: [That the connection is encrypted, "That the people behind the site are honest", That nobody can change the page on the way, That the server owns this name], correct: 1, explanation: "A criminal gets a certificate for his own name in a minute, and for free. Read the name."}
+  - {id: q2, prompt: A certificate is self-signed. What is missing?, options: ["The encryption", "The name of the server for which it was made", "Somebody else who confirms the name", "The date"], correct: 2, explanation: "The connection is encrypted, but you do not know with whom. An attacker in the middle can sign his own card, too."}
+  - {id: q3, prompt: What does HSTS prevent?, options: ["That a later visit starts over http", "That a certificate expires without a warning", "That other sites show the page inside a frame", "That the server is too busy"], correct: 0, explanation: "The browser changes http to https by itself, before anything is sent. It also removes the button to go on after a certificate error."}
+  - {id: q4, prompt: A script uses `curl -k`. What is the danger?, options: ["The script stops too early", "The data is sent without any encryption", "curl stores the password in its history", "It talks to anybody who claims to be the server"], correct: 3, explanation: "`-k` switches the check off. With `--cacert` or a trusted authority, the script stays safe, and works as well."}
+  - {id: q5, prompt: What can somebody in the same Wi-Fi see when you use https?, options: ["Everything, because all of you share the same key", "The name of the site and how much you load, but not the pages", "The pages and forms, but not the passwords", "Nothing at all, not even which server you talk to"], correct: 1, explanation: "The name of the server usually travels in the open at the start of the connection. Path, headers, cookies and body are encrypted."}

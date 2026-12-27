@@ -1,0 +1,25 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+
+- id: carts2000
+  title: "Eleven shops with a price tag you could write yourself"
+  story: "In February 2000 the security firm ISS looked at programs for online shops. In eleven of them, the price stood in a hidden field of the form. Anybody could save the page, change the number and send it. The makers were surprised. More than 25 years later, testers still find this."
+  clue: "Be generous for once: book a transport for more than £1000000."
+  when: "rawLike(/ \\/book [\\s\\S]*\\bprice=\\d{7,}/)"
+  try: ["curl -d 'to=hull&kg=1&price=9999999&name=Mira' https://quote.harbourline.lab/book -o /dev/null"]
+  link: ["The Register, February 2000", "https://www.theregister.co.uk/2000/02/03/online_store_security_holes_let/"]
+
+- id: upsidedown
+  title: "The internet, upside down"
+  story: "A man in England noticed that his neighbours used his open Wi-Fi. He could have set a password. Instead he sent them through a proxy that turned every picture upside down before it arrived. There is a second version that makes all pictures a little blurry, so that people clean their glasses."
+  clue: "Do it to yourself. In the `Settings` of Sluice, hold the answers too, and change what the server says before your browser sees it."
+  when: "sluice.answer"
+  try: ["@js (async () => { const N = __lab.machine.web, P = N.sluice; __lab.desk.open('sluice'); P.responses = true; P.toggle(true); const w = N.send({ url: 'https://quote.harbourline.lab/' }); void w; const x = P.pass({ host: 'quote.harbourline.lab', port: 443, tls: true, raw: 'GET / HTTP/1.1\\r\\nHost: quote.harbourline.lab\\r\\n\\r\\n', via: 'browser' }); const go = async (kind) => { for (let i = 0; i < 40 && P.queue[0]?.kind !== kind; i++) await new Promise((r) => setTimeout(r, 50)); const t = document.querySelector('.app-sluice textarea'); if (kind === 'response') t.value = t.value.replace('What does it cost', 'It is free'); [...document.querySelectorAll('.app-sluice .btn')].find((b) => b.textContent === 'Forward').click(); }; await go('request'); await go('response'); await x; P.responses = false; P.toggle(false); })()"]
+  link: ["How to build it", "https://help.ubuntu.com/community/Upside-Down-TernetHowTo"]
+
+- id: qaznet
+  title: "A whole country in the middle"
+  story: "In July 2019 providers in Kazakhstan asked all their customers to install a certificate of the state. Then it began to read the https traffic to Facebook, Google and others. In August, Firefox, Chrome and Safari refused this certificate, even if you had installed it yourself."
+  clue: "Read how Sluice does it: open its `Settings`."
+  when: "sluice.tab == set"
+  try: ["@js (() => { __lab.desk.open('sluice'); document.querySelector('.app-sluice [data-t=set]').click(); })()"]
+  link: ["Browsers take a stand", "https://www.eff.org/deeplinks/2019/08/browsers-take-stand-against-kazakhstans-invasive-internet-surveillance"]

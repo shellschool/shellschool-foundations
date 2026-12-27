@@ -1,0 +1,86 @@
+schema_version: 1
+id: 16-the-quiet-robot
+title: "Case file: the quiet robot"
+summary: Yesterday night a search robot visited the shop, very politely, one page every few seconds. It was no search robot. Read the log, find out what it took, close the doors and write the report.
+track: core
+difficulty: intermediate
+estimated_minutes: 70
+tags: [http, access log, awk, bots, rate limiting, idor, incident, capstone]
+objectives: [Read a web log with awk and sort, Unmask a robot that lies about its name, "Find out what a visitor took, and what he guessed", Slow down guessing with nginx, Write a short report]
+standards: {mitre_attack: [T1110.004, T1595.003], nist: [SP 800-92, SP 800-61r3], cwe: [CWE-639, CWE-307]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: web01, ip: 10.20.4.20}
+  kits: [web]
+  apps: [terminal, report, tide, bench, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Ticket 2398: strange orders", body: "From Priya: a customer says that a stranger called him and knew his last order and his address. Another one cannot sign in any more. Marcus says it was quiet, only a search robot in the night. The log of yesterday is /var/log/nginx/shop.access.log.1. You are on web01, the sudo password is shellschool.", icon: report}
+  web:
+    sites:
+      - use: shop
+        orders: 40
+        log: /var/log/nginx/shop.access.log
+        robotLog: /var/log/nginx/shop.access.log.1
+        nginx: |
+          # Up here, outside of "server", is the place for limit_req_zone
+
+          server {
+              listen 80;
+              server_name shop.harbourline.lab;
+              return 301 https://$host$request_uri;
+          }
+
+          server {
+              listen 443 ssl;
+              server_name shop.harbourline.lab;
+              ssl_certificate /etc/ssl/certs/shop.pem;
+              ssl_certificate_key /etc/ssl/private/shop.key;
+
+              location / {
+                  proxy_pass http://127.0.0.1:3000;
+              }
+
+              location = /login {
+                  proxy_pass http://127.0.0.1:3000;
+              }
+          }
+    ptr: {198.51.100.7: crawl-7.search.example}
+    bench: {host: shop.harbourline.lab, port: 443}
+report:
+  title: Incident report, ticket 2398
+  intro: Short and exact. Every value is in the log of 17 November. Times are in UTC.
+  fields:
+    - {label: Address of the attacker, placeholder: "...", accept: [203.0.113.66], wrong: "The address with the most requests in the night, not the monitor."}
+    - {label: What did it claim to be?, options: [The monitor of Harbourline, The search robot FindBot, A customer with Tidebrowser, A mail program], accept: [The search robot FindBot], wrong: "Look at the last field of its lines."}
+    - {label: What proves that this is false?, options: [Its requests are too fast, "Its address has no name of search.example, and it never read robots.txt", It uses HTTP/1.1, It came at night], accept: ["Its address has no name of search.example, and it never read robots.txt"], wrong: "Compare it with 198.51.100.7, and use the command host."}
+    - {label: How many order pages did it get?, accept: ["40", forty], wrong: "Lines with /orders/ and the status 200."}
+    - {label: Why could it read the orders of others?, options: ["The shop does not check to whom an order belongs", The password of the server was stolen, "The orders were on a public list", TLS was broken], accept: ["The shop does not check to whom an order belongs"], wrong: "You opened one yourself, without signing in."}
+    - {label: When did it get into an account?, help: "Hours, minutes, seconds.", placeholder: "02:...", accept: ["02:52:40", "2:52:40", "02:52"], wrong: "A sign-in that works is answered with 303."}
+    - {label: What does the log not tell?, options: ["Which name and password were used, because the body is not logged", The time, The status, The address], accept: ["Which name and password were used, because the body is not logged"], wrong: "What does a POST carry, and where?"}
+    - {label: What must happen next?, options: ["Repair the check of the orders, reset the account, inform the 40 customers", "Delete the log", "Forbid all search robots", "Nothing, the address is blocked"], accept: ["Repair the check of the orders, reset the account, inform the 40 customers"], wrong: "Data of customers left the house. A blocked address does not bring it back."}
+  success: Ticket ready. You know what was taken, how, and what has to be repaired. The people whose data it was will hear it from you, and not from a stranger on the telephone.
+checks:
+  - {id: lines, title: "How many requests are in `/var/log/nginx/shop.access.log.1`?", detail: "One line is one request", type: answer_submitted, prompt: Number, accept: ["1486"], verify: "wc -l < /var/log/nginx/shop.access.log.1"}
+  - {id: hour, title: "In which hour came the most requests?", type: answer_submitted, prompt: "Hour, 0 to 23", accept: ["02", "2", "02:00", "2:00", "02-03", "2-3"], verify: "cut -d: -f2 /var/log/nginx/shop.access.log.1 | sort | uniq -c | sort -rn | head -1 | awk '{print $2}'"}
+  - {id: top, title: "Which address made the most requests on this day?", type: answer_submitted, prompt: IP address, accept: [203.0.113.66], verify: "awk '{print $1}' /var/log/nginx/shop.access.log.1 | sort | uniq -c | sort -rn | head -1 | awk '{print $2}'"}
+  - {id: claim, title: "What does this visitor call itself?", detail: "The `User-Agent` is the last field", type: answer_submitted, prompt: Name, accept: [FindBot, FindBot/2.1, "/^findbot/"], verify: "grep '^203.0.113.66 ' /var/log/nginx/shop.access.log.1 | awk -F'\"' '{print $6}' | sort -u | cut -d/ -f1"}
+  - {id: twin, title: "A second address uses the same name. Which one?", type: answer_submitted, prompt: IP address, accept: [198.51.100.7], verify: "grep FindBot /var/log/nginx/shop.access.log.1 | awk '{print $1}' | sort -u | grep -v '^203'"}
+  - {id: polite, title: "A real search robot asks for one certain file first. What is the path of this file?", detail: "Look at the first request of the second address", type: answer_submitted, prompt: Path, accept: [/robots.txt, robots.txt], verify: "grep '^198.51.100.7 ' /var/log/nginx/shop.access.log.1 | head -1 | awk '{print $7}'"}
+  - {id: ptr, title: "Ask DNS for the name behind each of the two addresses. What is the name of the genuine one?", detail: "`host` works with addresses, too", type: answer_submitted, prompt: Name, accept: [crawl-7.search.example, crawl-7.search.example.], verify: "host 198.51.100.7 | awk '{print $NF}' | sed 's/\\.$//'"}
+  - {id: pace, title: "The false robot is as regular as a clock. How many seconds are between two of its requests?", type: answer_submitted, prompt: Seconds, accept: ["7", seven, "7 s", "7 seconds"], verify: "grep '^203.0.113.66 ' /var/log/nginx/shop.access.log.1 | head -2 | cut -d: -f4 | cut -d' ' -f1 | paste -sd' ' | awk '{print $2-$1}'"}
+  - {id: orders, title: "It tried many order numbers. For how many orders did it really get the page?", type: answer_submitted, prompt: Number, accept: ["40", forty], verify: "grep '^203.0.113.66 ' /var/log/nginx/shop.access.log.1 | awk '$7 ~ /^\\/orders\\// && $9 == 200' | wc -l"}
+  - {id: hole, title: "See with your own eyes how that was possible: open one of these orders in the live shop, without signing in", type: simulated_state, condition: "sentLike(/^(curl|wget|browser|workbench) GET https:\\/\\/shop\\S+\\/orders\\/70([0-3]\\d|40) 200/)"}
+  - {id: guess, title: "Then it tried to sign in. How often did it fail?", type: answer_submitted, prompt: Number, accept: ["187"], verify: "grep '^203.0.113.66 ' /var/log/nginx/shop.access.log.1 | grep 'POST /login' | awk '$9 == 401' | wc -l"}
+  - {id: inside, title: "And at what time did it succeed?", type: answer_submitted, prompt: "hh:mm:ss", accept: ["02:52:40", "2:52:40"], verify: "grep '^203.0.113.66 ' /var/log/nginx/shop.access.log.1 | grep 'POST /login' | awk '$9 == 303 {print substr($4, 14)}'"}
+  - {id: block, title: "First aid: block the address in `/etc/nginx/sites-available/shop`, and reload nginx", detail: "`deny`, inside the block `server` for port 443", type: simulated_state, condition: "has(/etc/nginx/sites-available/shop, /^\\s*deny\\s+203\\.0\\.113\\.(66|0\\/24)\\s*;/m) && unit-reloaded == nginx.service || has(/etc/nginx/sites-available/shop, /^\\s*deny\\s+203\\.0\\.113\\.(66|0\\/24)\\s*;/m) && unit-restarted == nginx.service"}
+  - {id: slow, title: "The next one comes from another address. Allow only 5 sign-ins in a minute for each address, and prove it: ask for `/login` until you get a **429**", detail: "`limit_req_zone`, `limit_req` and `limit_req_status`, see the lesson", type: simulated_state, condition: "rawLike(/ \\/login [\\s\\S]*=>\\nHTTP\\/\\S+ 429/)"}
+  - {id: rep, title: "Fill in the **Incident Report**", type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "The User-Agent says FindBot. How do you check if it is true?", options: ["The name is proof enough, because it is registered", "By the DNS name of its address", "By the time of its visit", "By the size of the pages that it asks for"], correct: 1, explanation: "Large search engines describe this way themselves. A stranger can write any User-Agent, but he does not control the DNS entries of the search engine."}
+  - {id: q2, prompt: "The page `/orders/7007` shows an order to everybody who knows the number. What is the right repair?", options: ["The server checks whose order it is", "The numbers become longer", "A line in robots.txt forbids the address", "The address of the attacker is blocked for ever"], correct: 0, explanation: "Numbers that are hard to guess help a little. But the question \"may you see this?\" has to be answered on the server, every time."}
+  - {id: q3, prompt: Would a limit of 10 requests per second have stopped this visitor?, options: ["Yes, because every robot is faster than a person", "Yes, but only at the page for signing in", "Yes, if the limit counts all visitors together", "No, it sent one request in 7 seconds"], correct: 3, explanation: "Quiet attackers stay below simple limits. So count what matters: failed sign-ins, or many 404 for one kind of address."}
+  - {id: q4, prompt: "You write `Disallow: /orders` into robots.txt. What is the effect?", options: ["Nobody can open the orders without a password", "Search engines delete the orders from the shop", "Polite robots stay away, and all others learn that there is something", "The server answers all robots with a 403"], correct: 2, explanation: "The file is a request, not a lock. And everybody can read it, so do not list secrets there."}
+  - {id: q5, prompt: Why do access logs usually not contain the body of a POST?, options: ["The body is encrypted, so the server cannot log it", "It holds passwords and private data", "The body arrives only after the line is written", "The format of the log allows only one line"], correct: 1, explanation: "For the same reason, secrets must never stand in the address. The address is written into the log, line by line."}

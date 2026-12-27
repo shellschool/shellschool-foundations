@@ -1,0 +1,25 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+
+- id: spiderdoom
+  title: "The spider of doom"
+  story: "In 2006 a story went around about a company whose new website was empty one morning. Nobody had broken in. The search robot of Google had followed every link that said delete page. The protection was a cookie and a script, and the robot used neither."
+  clue: "Be the robot. Delete a shipment from the old list with curl, with nothing but a `GET`."
+  when: "sentLike(/^curl GET \\S+\\/old\\/delete\\?id=/)"
+  try: ["curl 'https://api.harbourline.lab/old/delete?id=HL-4406'"]
+  link: ["The Spider of Doom", "https://thedailywtf.com/articles/The_Spider_of_Doom"]
+
+- id: accelerator
+  title: "The helper that was too fast"
+  story: "In 2005 Google offered a program that made the web faster. It loaded the pages behind all links before you clicked. In some web apps, the links were called delete. People lost their work, and a whole generation of programmers learned what safe means."
+  clue: "Some requests come before you click. Tell the server so: send any request with the header `Purpose: prefetch`."
+  when: "rawLike(/\\n(sec-)?purpose: ?prefetch/i)"
+  try: ["curl -H 'Purpose: prefetch' https://api.harbourline.lab/v2/status"]
+  link: ["Hey, not so fast (2005)", "https://signalvnoise.com/archives2/google_web_accelerator_hey_not_so_fast_an_alert_for_web_app_designers"]
+
+- id: linkverbs
+  title: "Three forgotten verbs"
+  story: "HTTP/1.1 had more verbs in 1997: PATCH, LINK and UNLINK were in an appendix. The next version of 1999 dropped all three, because almost nobody used them. PATCH got a second chance as RFC 5789 in 2010. LINK and UNLINK are still waiting."
+  clue: "Send one of the two verbs that never came back: `LINK` or `UNLINK`."
+  when: "sentLike(/ (LINK|UNLINK) /)"
+  try: ["curl -X LINK https://api.harbourline.lab/v2/shipments/HL-4401"]
+  link: ["The old appendix, RFC 2068", "https://www.rfc-editor.org/rfc/rfc2068#section-19.6.1"]

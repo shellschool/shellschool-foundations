@@ -1,0 +1,68 @@
+schema_version: 1
+id: 09-redirects
+title: "Redirects: please go over there"
+summary: The tracking site has moved four times. Some links go in circles, a damage report gets lost on the way, and one link of ours leads to strangers. Follow every step.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [http, redirects, 301, 302, 308, open redirect, curl]
+objectives: [Follow a chain of redirects step by step, Choose between 301 302 303 307 and 308, Find the cause of a redirect loop, Close an open redirect]
+standards: {rfc: [RFC 9110], cwe: [CWE-601]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: track01, ip: 10.20.4.34}
+  kits: [web]
+  apps: [terminal, tide, bench, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Priya: three complaints about track", body: "1. Old links are slow. 2. The customer area never opens. 3. Damage reports from the old app do not arrive. And the bank asks why a link with our name leads to a prize game. You are signed in on the server, track01. The sudo password is shellschool.", icon: terminal}
+  web:
+    sites:
+      - use: track
+        nginx: |
+          server {
+              listen 80;
+              server_name track.harbourline.lab;
+              return 301 https://$host$request_uri;
+          }
+
+          server {
+              listen 443 ssl;
+              server_name track.harbourline.lab;
+              ssl_certificate /etc/ssl/certs/track.pem;
+              ssl_certificate_key /etc/ssl/private/track.key;
+
+              location / {
+                  proxy_pass http://127.0.0.1:4000;
+              }
+
+              # short links from e-mails go through /go?to=...
+              location = /go {
+                  proxy_pass http://127.0.0.1:4000;
+              }
+          }
+      - prizes
+    bench: {host: track.harbourline.lab, port: 443}
+checks:
+  - {id: first, title: "Ask for `https://track.harbourline.lab/2019/HL-4402`, an address from an old e-mail. Which status do you get?", type: answer_submitted, prompt: Number, accept: ["301", "301 Moved Permanently"], verify: "curl -s -o /dev/null -w '%{http_code}' https://track.harbourline.lab/2019/HL-4402"}
+  - {id: hops, title: "Follow the trail to its end. How many redirects are there on the way?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "curl -sL -o /dev/null -w '%{num_redirects}' https://track.harbourline.lab/2019/HL-4402"}
+  - {id: end, title: "What is the last address, where the page really is?", type: answer_submitted, prompt: "https://...", accept: ["https://track.harbourline.lab/v3/HL-4402", /v3/HL-4402, v3/HL-4402], verify: "curl -sL -o /dev/null -w '%{url_effective}' https://track.harbourline.lab/2019/HL-4402"}
+  - {id: today, title: "`/today` leads to the timetable of the day. Which status fits a target that changes every day?", type: answer_submitted, prompt: Number, accept: ["302", "302 Found"], verify: "curl -s -o /dev/null -w '%{http_code}' https://track.harbourline.lab/today"}
+  - {id: loop, title: "Open `https://track.harbourline.lab/closed` in Tidebrowser", type: simulated_state, condition: "tide.error == loop"}
+  - {id: code, title: "Let curl follow the same address. With which **exit code** does it give up?", detail: "The shell keeps it in `$?`", type: answer_submitted, prompt: Number, accept: ["47"], verify: "curl -sL https://track.harbourline.lab/closed; echo $?"}
+  - {id: member, title: "The page waits for a cookie that nobody sets any more: `member`. Send it, and get out of the circle", type: simulated_state, condition: "sentLike(/\\/welcome-back 200/)"}
+  - {id: lost, title: "Send `text=wet` with `-L` to `/damage-old`, like the old app. Nothing is stored. With which method did the **second** request arrive?", detail: "`-v` shows every request", type: answer_submitted, prompt: Method, accept: [GET], verify: "curl -svL -d text=wet https://track.harbourline.lab/damage-old 2>&1 | grep -E '^> (GET|POST)' | tail -1 | awk '{print $2}'"}
+  - {id: kept, title: "The address `/damage-moved` leads to the same place, but with another status. Send the report there. Which status keeps the method and the body?", type: answer_submitted, prompt: Number, accept: ["308", "308 Permanent Redirect"], verify: "curl -s -o /dev/null -w '%{http_code}' -d text=wet https://track.harbourline.lab/damage-moved"}
+  - {id: form, title: "Now with a good form: open `/damage` in Tidebrowser, send a report, and reload the page that thanks you. Only one report is stored", type: simulated_state, condition: "sentLike(/^browser POST \\S+\\/damage-ask 303/) && sentLike(/^browser GET \\S+\\/damage-thanks 200/) && tide.reloads >= 1"}
+  - {id: short, title: "In the e-mails of Harbourline stands `https://track.harbourline.lab/s/tide`. Where does it end?", type: answer_submitted, prompt: Address, accept: ["https://track.harbourline.lab/timetable/2026-11-19", /timetable/2026-11-19, timetable/2026-11-19], verify: "curl -sL -o /dev/null -w '%{url_effective}' https://track.harbourline.lab/s/tide"}
+  - {id: open, title: "On the way was `/go?to=...`. Use it to build a link that begins with `https://track.harbourline.lab/`, but opens `https://prizes.example/`. Open it in Tidebrowser", type: simulated_state, condition: "sentLike(/track\\.harbourline\\.lab\\/go\\?to=\\S*prizes\\.example\\S* 302/) && tide.url ~ /prizes\\.example/"}
+  - {id: fix, title: "Close it in `/etc/nginx/sites-available/track`: `/go` may only lead to pages of our own site. Other targets get **400**", type: simulated_state, condition: "sentLike(/track\\.harbourline\\.lab\\/go\\?to=https?\\S* 400/) && sentLike(/track\\.harbourline\\.lab\\/go\\?to=(\\/|%2F){2}\\S* 400/i)", detail: "The line is in the lesson. Reload nginx, then test two targets: `https://prizes.example/` and `//prizes.example/`"}
+  - {id: works, title: "Make sure that you broke nothing: follow `/s/tide` once more, to the end", type: simulated_state, condition: "sinceLike(fix, /\\/timetable\\/2026-11-19 200/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: What does the browser need besides the status 301?, options: ["The header Location", "The header Refresh with a time", "A body with a link to the new page", "A cookie that remembers the old address"], correct: 0, explanation: "Without `Location` it does not know where to go. Then it shows the body, if there is one."}
+  - {id: q2, prompt: "You move a page for good, and forms are sent to it. Which status do you choose?", options: ["302", "303", "308", "200"], correct: 2, explanation: "308 is permanent, and it keeps the method and the body. With 301, most programs turn a POST into a GET."}
+  - {id: q3, prompt: Why does a good shop answer an order with 303?, options: ["It is faster, because the browser skips the answer", "The next page comes with GET, so a reload does not order again", "It hides the order number from the address bar", "It tells the browser to keep the order in its cache"], correct: 1, explanation: "This is called Post/Redirect/Get. The page in the browser is the result of a GET, and that can be repeated without harm."}
+  - {id: q4, prompt: A wrong 301 was online for one hour. Why is this worse than a wrong 302?, options: ["A 301 needs more requests", "A 301 looks like an error page", "A 301 also deletes the cookies of the old address", "Browsers may remember a 301 for a long time"], correct: 3, explanation: "A 301 may be cached without any further permission. Test with 302 first, and change to 301 when everything is right."}
+  - {id: q5, prompt: Why is an open redirect useful for a criminal?, options: ["His link shows a name that people trust", "He can read the cookies of the site that redirects", "He can change the page that the site shows", "He can switch off the encryption for this visit"], correct: 0, explanation: "People and mail filters look at the name at the beginning. Where the journey ends, they see too late."}

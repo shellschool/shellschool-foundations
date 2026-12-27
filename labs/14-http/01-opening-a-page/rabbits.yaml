@@ -1,0 +1,25 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+
+- id: coffeecam
+  title: "Is there still coffee?"
+  story: "The first camera on the web watched a coffee pot. Computer scientists in Cambridge were tired of walking to an empty pot, so in 1991 they pointed a camera at it. In 1993 it went onto the web, and millions of people looked at a coffee pot they could never drink from."
+  clue: "Harbourline has a coffee server too. Visit `coffee.harbourline.lab` with the browser."
+  when: "tide.url ~ /coffee/"
+  try: ["@js __lab.machine.web.ui.tide.go('http://coffee.harbourline.lab/')"]
+  link: ["The Trojan Room coffee pot", "https://en.wikipedia.org/wiki/Trojan_Room_coffee_pot"]
+
+- id: dino
+  title: "No internet, no problem"
+  story: "When Google Chrome is offline, it shows a small dinosaur. Press the space bar, and it runs. The team chose a T. rex as a joke: without internet you are back in prehistoric times. The game was built to last 17 million years, about as long as the T. rex lived."
+  clue: "Cut the line completely in the DevTools, and reload."
+  when: "tide.error == offline"
+  try: ["@js (async () => { const T = __lab.machine.web.ui.tide; T.agent.setLine('off'); await T.go('https://shop.harbourline.lab/products'); })()"]
+  link: ["As if it were 2014", "https://en.wikipedia.org/wiki/Dinosaur_Game"]
+
+- id: lynx
+  title: "The web without pictures"
+  story: "Lynx is a browser that shows only text. It was born in 1992 and is still maintained, which makes it the oldest browser in use. People who cannot see used it with a speaking computer. A page that works in Lynx works for almost everybody."
+  clue: "Look at the shop without any picture: fetch its HTML with a tool in the terminal."
+  when: "sentLike(/^(curl|wget) GET https:\\/\\/shop\\.harbourline\\.lab\\/ 200/)"
+  try: ["curl https://shop.harbourline.lab/"]
+  link: ["The oldest living browser", "https://en.wikipedia.org/wiki/Lynx_(web_browser)"]

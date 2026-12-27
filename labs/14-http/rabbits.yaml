@@ -1,0 +1,10 @@
+# Rabbit holes that work anywhere in this module.
+# "when" uses the same conditions as lab.yaml. "raised: true" means a command or an app opens it.
+
+- id: firstsite
+  title: "The first website"
+  story: "The first website went online at CERN, near Geneva. It explained what the web is, and how to build your own page. The computer had a note in red ink: this machine is a server, do not power it down. You can still visit a copy of the page."
+  clue: "Ask the web for the place where it was born: the address `info.cern.ch`."
+  when: "tried(/info\\.cern\\.ch/) || tide.url ~ /info\\.cern\\.ch/"
+  try: ["curl http://info.cern.ch/"]
+  link: ["Visit it", "https://info.cern.ch/"]
