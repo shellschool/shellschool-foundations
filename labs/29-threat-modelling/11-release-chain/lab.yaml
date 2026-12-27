@@ -1,0 +1,51 @@
+schema_version: 1
+id: 11-release-chain
+title: From the folder to the customer
+summary: The code is clean. Between the code and the customer there are still a wrong setting, a forgotten part and a stranger who changes a file. Look at the running shop, write its parts list, and sign what you deliver.
+track: core
+difficulty: intermediate
+estimated_minutes: 70
+tags: [dast, sbom, signing, supply chain, release, http headers, slsa]
+objectives: ["Scan a running test system from outside, and read the result", Repair headers and settings that only show when the shop runs, "Write a parts list and get answers out of it", "Sign a version, and let production refuse everything else"]
+standards: {nist: [SP 800-218, SP 800-204D], cwe: [CWE-489, CWE-614, CWE-693, CWE-353, CWE-494], owasp: [CICD-SEC-9, "A05:2021", "A08:2021"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [git, sdlc]
+  world: {host: dev01, ip: 10.20.4.31}
+  start: /home/learner/chandlery
+  apps: [terminal, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From: Martin Olson", body: "Version 1.4.0 is ready, says Nora, and all checks are green. Last time everything was green as well, and then the debug page was open. From now on, production takes only what has been looked at and signed. Can you set this up?", icon: terminal}
+  git:
+    repos:
+      - path: /home/learner/chandlery
+        steps:
+          - {c: "Version 1.4.0", by: "Nora Webb <nora@harbourline.lab>", days: 1, f: {README.md: "# Harbourline Chandlery\n\nThe web shop for ropes, lamps and life jackets.\n\n    shopctl build                      packs the shop\n    shopctl deploy staging FILE        puts it on the test server\n    shopctl deploy production FILE     puts it before the customers\n", VERSION: "1.4.0\n", .gitignore: "dist/\n__pycache__/\n", shop/__init__.py: "", shop/prices.py: "\"\"\"Prices and postage\"\"\"\n\n\ndef total(items):\n    return round(sum(price * count for price, count in items), 2)\n", shop/pages.py: "ARTICLES = \"/articles\"\nLOGIN = \"/login\"\n", config/headers.conf: "# Headers that the web server adds to every answer. One for each line, name: value\nServer: chandlery/1.4.0 (python 3.12)\n", config/shop.toml: "# Settings of the shop\ndebug = true\ncookie_secure = false\ncookie_httponly = true\ncookie_samesite = \"Lax\"\n", requirements.txt: "tideframe==5.2.0\njson-keel==1.9.0        # via tideframe\nhtmlwash==3.2.4\nnetrope==1.1.0\nmoney-math==2.2.0\ncolour-tar==1.1.0\npdf-press==4.0.3\n", deploy.sh: {mode: "100755", data: "#!/usr/bin/env bash\n# the way to the customers\nset -euo pipefail\nF=dist/chandlery-$(cat VERSION).bundle\n\nshopctl build\nshopctl deploy production \"$F\"\nshopctl deploy staging \"$F\"\ntidewalk baseline -c tidewalk.conf -t https://staging.chandlery.example\nseal sign-blob --key seal.key --bundle \"$F.sig\" \"$F\"\n"}}}
+  sdlc:
+    sites:
+      needSig: true
+      production: {ver: 1.3.0, at: "2026-11-02 09:14", files: {VERSION: "1.3.0\n", config/shop.toml: "debug = false\ncookie_secure = true\ncookie_httponly = true\ncookie_samesite = \"Lax\"\n", config/headers.conf: "Server: chandlery\nX-Content-Type-Options: nosniff\n"}}
+checks:
+  - {id: stage, title: "Pack the shop with `shopctl build`, and put the bundle on the test server: `shopctl deploy staging FILE`", type: simulated_state, condition: "site(staging, 1.4.0)"}
+  - {id: warn, title: "Look at the running shop from outside: `tidewalk baseline -t https://staging.chandlery.example`. How many warnings does it have?", type: answer_submitted, prompt: Number, accept: ["7", seven], verify: "shopctl build >/dev/null && shopctl deploy staging dist/chandlery-1.4.0.bundle >/dev/null; tidewalk baseline -t https://staging.chandlery.example | grep -c '^WARN-NEW'"}
+  - {id: exit, title: "Would a pipeline stop here? Scan again, and look at the exit code with `echo $?`", type: answer_submitted, prompt: Exit code, accept: ["2"], verify: "shopctl build >/dev/null && shopctl deploy staging dist/chandlery-1.4.0.bundle >/dev/null; tidewalk baseline -t https://staging.chandlery.example > /dev/null; echo $?"}
+  - {id: rules, title: "The debug page must never reach a customer. Write a rule file with `-g tidewalk.conf`, and change the line of check 10023 from `WARN` to `FAIL`", type: simulated_state, condition: "has(/home/learner/chandlery/tidewalk.conf, /^10023\\s+FAIL\\b/m) && has(/home/learner/chandlery/tidewalk.conf, /^10038\\s+(WARN|FAIL)/m)"}
+  - {id: settings, title: "Repair `config/shop.toml`: no debug page, and the cookie travels only over https. Build again and put it on staging", type: simulated_state, condition: "siteclean(staging, 10010, 10011, 10023, 10054)"}
+  - {id: headers, title: "Repair `config/headers.conf`: four headers are missing, and one says too much. Build, deploy to staging, and scan, until no warning is left", detail: "The table in the lesson has all of them", type: simulated_state, condition: "siteclean(staging) && tidewalk.staging == 0"}
+  - {id: sbom, title: "Write the parts list of this version: `partslist . -o cyclonedx-json=sbom.cdx.json`", type: simulated_state, condition: "has(/home/learner/chandlery/sbom.cdx.json, /\"bomFormat\":\\s*\"CycloneDX\"[\\s\\S]*\"tideframe\"/)"}
+  - {id: licence, title: "The lawyer asks: which part of the shop has the licence `GPL-3.0-only`? Ask the parts list", type: answer_submitted, prompt: Name of the part, accept: [colour-tar, colour-tar 1.1.0], verify: "partslist -q . -o cyclonedx-json | jq -r '.components[] | select(.licenses[]?.license.id == \"GPL-3.0-only\") | .name'"}
+  - {id: later, title: "And without the code: `cargocheck sbom sbom.cdx.json`. Which part has a hole? Raise its version in `requirements.txt` to the repaired one, and write the parts list again", type: simulated_state, condition: "has(/home/learner/chandlery/requirements.txt, /^pdf-press==4\\.([1-9]|\\d\\d)/m) && has(/home/learner/chandlery/sbom.cdx.json, /pdf-press@4\\.([1-9]|\\d\\d)/)"}
+  - {id: keys, title: "Make a pair of keys with `seal generate-key-pair`. Take care that Git will never take the private one", type: simulated_state, condition: "has(/home/learner/chandlery/seal.key, /PRIVATE KEY/) && has(/home/learner/chandlery/seal.pub, /PUBLIC KEY/) && ignored(/home/learner/chandlery, seal.key)"}
+  - {id: sign, title: "Build once more, and sign the bundle. The signature goes into a file with the same name and `.sig` at the end", type: simulated_state, condition: "sealed(/home/learner/chandlery/dist/chandlery-1.4.0.bundle, /home/learner/chandlery/dist/chandlery-1.4.0.bundle.sig, /home/learner/chandlery/seal.pub) && has(/home/learner/chandlery/dist/chandlery-1.4.0.bundle, /^CHANDLERY-BUNDLE/)"}
+  - {id: live, title: "Tell production which key to believe: `shopctl trust seal.pub`. Then bring the signed bundle to the customers", type: simulated_state, condition: "site(production, 1.4.0) && siteclean(production)"}
+  - {id: forge, title: "Now play the stranger. Copy the bundle and its signature to `/tmp`, change something in the copy, and try to deploy it to production", type: simulated_state, condition: "refused == badsig"}
+  - {id: order, title: "`deploy.sh` does the right things in the wrong order. Bring them into the right one: nothing reaches production before it was looked at and signed", type: simulated_state, condition: "has(/home/learner/chandlery/deploy.sh, /^shopctl build[\\s\\S]*^shopctl deploy staging[\\s\\S]*^tidewalk baseline[\\s\\S]*^seal sign-blob[\\s\\S]*^shopctl deploy production/m) && !has(/home/learner/chandlery/deploy.sh, /deploy production[\\s\\S]*(tidewalk|seal sign)/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why did the static scan of the last lab not see the debug page?", options: ["The scan was switched off", "The code was fine, the setting was wrong", "The debug page is written in another language", "It had found the page, but the message was lost among the others in the log"], correct: 1, explanation: "What shows only while something runs must be looked at while it runs. That is what the D in DAST means: dynamic."}
+  - {id: q2, prompt: "A colleague scans the website of a competitor with tidewalk, \"to compare\". What do you say?", options: ["Interesting, send me the result", "Only at night, when there are few visitors", "Stop. Only what is ours, or with written permission", "It is allowed, because a baseline scan changes nothing on the server that it looks at"], correct: 2, explanation: "Also a gentle scan sends requests that nobody has asked for, and in many countries this can be an offence. Your own test system is the right target."}
+  - {id: q3, prompt: "What does a signature prove that a checksum on the same website does not?", options: ["That the file has no mistakes", "Who has made the file", "That the file is new", "That the file is small enough to be loaded, and that nobody else has it"], correct: 1, explanation: "Whoever can change the file on the website can also change the checksum beside it. He cannot make a signature, because the private key is somewhere else."}
+  - {id: q4, prompt: "A new hole in the part `netrope` becomes known on a Friday evening. What do you do with your parts lists?", options: ["Send them to the newspaper", "Search them for the name, and know within a minute who is affected", "Delete them, because they are out of date from this moment on", "Build all versions again"], correct: 1, explanation: "Without a list, you would ask every team, and some have gone home. Module 23 shows such a weekend."}
+  - {id: q5, prompt: "The private key for signing lies in the repository, \"so that everybody can build\". What is a signature worth now?", options: ["As much as before", "Nothing", "Twice as much, because more people can check and make it", "It is still good for old versions"], correct: 1, explanation: "Everybody with a copy can sign in your name. The key belongs into a protected place: a secret of the pipeline, a key service, or a small device."}

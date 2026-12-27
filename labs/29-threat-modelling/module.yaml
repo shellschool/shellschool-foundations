@@ -1,0 +1,7 @@
+id: 29-threat-modelling
+number: 29
+title: Secure SDLC and threat modelling
+tagline: Find the holes on paper, before anybody has built them.
+skills: [Secure SDLC, Abuse cases, Security requirements, Data flow diagrams, Trust boundaries, STRIDE, Rating threats, Attack trees, Secure design, Pipeline checks, SBOM and signing, Code review, Fix process]
+summary: Most holes are not typing mistakes. They are decisions that nobody questioned. You join a small team that builds a web shop, draw how it works, ask what can go wrong, and build the checks that stop a bad version before a customer sees it.
+qc: [18, 18, 18, 14, 9, 9, 5]

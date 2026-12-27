@@ -1,0 +1,93 @@
+schema_version: 1
+id: 05-rating-and-choosing
+title: Rate, choose and prove
+summary: Seven threats, two developers and a release in two weeks. Give every threat two numbers, choose one of four answers for each, and close only what is proved.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [threat modelling, risk rating, likelihood, impact, mitigation, risk acceptance]
+objectives: ["Rate a threat by likelihood and impact, with facts", "Choose between mitigate, eliminate, transfer and accept", Tell a measure that works from one that only looks good, Close a threat only when there is proof]
+standards: {nist: [SP 800-30r1, SP 800-154], owasp: [Risk Rating Methodology], cwe: [CWE-862, CWE-345, CWE-311]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sdlc]
+  apps: [soundings, terminal, files, editor, guide]
+  open: [soundings]
+  banner: false
+  notify: {title: "From: Mary Oakley", body: "The list is good, and it frightens me. We cannot do everything before the release on 2 December. What comes first, and what do we leave? Please write down what we know beside each number.", icon: soundings}
+  files:
+    - {path: /home/learner/notes/limits.txt, age: 3, content: "Rules of the house for threats (Mary Oakley)\n\nScore 10 or more:  must be answered before the next release\nScore 5 to 9:      must be answered within three months\nScore 4 or less:   may be accepted\n\nOnly the product owner may accept a threat. For the shop, that is Paige Riley.\nA threat is closed when somebody has shown that the measure works. Not before.\n"}
+    - {path: /home/learner/proof/refund.txt, age: 0, content: "$ curl -s -o /dev/null -w '%{http_code}\\n' -b session-of-a-customer.txt https://staging.chandlery.example/office/refund\n403\n$ curl -s -o /dev/null -w '%{http_code}\\n' -b session-of-the-office.txt https://staging.chandlery.example/office/refund\n200\n"}
+    - {path: /home/learner/proof/disk.txt, age: 0, content: "$ lsblk -o NAME,FSTYPE,SIZE,MOUNTPOINTS /dev/sdb\nNAME   FSTYPE SIZE MOUNTPOINTS\nsdb           2T\n`-sdb1 ext4     2T /srv/copies\n\n(An encrypted disk would show the type crypto_LUKS here.)\n"}
+  sdlc:
+    model:
+      title: Harbourline Chandlery
+      file: /home/learner/model/shop.json
+      view: threats
+      owners: [Paige Riley, Nora Webb, Jason Cole, Martin Olson]
+      alias: {Web shop: [shop]}
+      cards:
+        - {id: stolen, text: "A stranger signs in with a password from a stolen list", el: [Customer], type: S, facts: "- The log shows such tries every month. In October, 4 accounts were opened.\n- **Lily:** Each time we write to everybody, change passwords and answer the telephone. That took us the whole of October.", l: [4], i: [3], no: {resp: "The sign-in must stay, and nobody can take this work from us. But we can make a stolen password worthless.", accept: "With 12 points, the rules of the house do not allow this.", l: "How often does the log show it?", i: "It took the whole of October. That is more than a day, and the company is still here."}, resp: [mitigate], m: [{id: ok, t: "Ask for a second factor, and refuse passwords from known stolen lists", ok: true}, {id: note, t: "Write into the terms that customers must choose good passwords", no: "Then we are not to blame, and the accounts are open all the same."}, {id: old, t: "Force everybody to change the password every month", no: "People then add a number at the end. The guides of NIST and NCSC advise against it."}]}
+        - {id: post, text: "The confirmation with name and address can be read on its way", el: [Mail sender > Customer], type: I, facts: "- Nobody knows a case. Most mail servers encrypt today, but we cannot be sure of the other side. **Martin:** Perhaps once in some years.\n- One person at a time: name, address, and what he bought.\n- **Paige:** The customer knows his own address. Why do we send it to him?", l: [2], i: [1, 2], no: {mitigate: "Protecting the mail would work, too. But read what Paige says: the customer knows his address already. You do not have to protect what you do not send.", transfer: "Whoever sends the mail for us would still send the address. Why do we send it at all?", accept: "With so few points you could. But the better answer costs nothing: read what Paige says.", l: "Martin gives an estimate.", i: "One person at a time, no payment, no password. That is no bad month."}, resp: [eliminate], m: [{id: ok, t: "Leave name and address out of the mail, and send only a link to the order", ok: true}, {id: foot, t: "Write below the mail that strangers must not read it", no: "Whoever reads letters of others also reads this line, and laughs."}, {id: pgp, t: "Every customer must send us a key for encrypted mail", no: "This works. And how many customers would do it?"}]}
+        - {id: flood, text: "Somebody sends 10,000 orders a minute, and nobody else can order", el: [Web shop], type: D, facts: "- Shops like ours are blackmailed in this way about once a year.\n- The attack takes some hours. **Paige:** That costs 400 pounds an hour, and in the evening it is over.\n- **Martin:** We cannot stop this at our end. The line itself is full.", l: [3], i: [2], no: {mitigate: "A filter is a kind of protection, that is true. But we build nothing ourselves: the line in front of our server is full, and Martin can do nothing there. Who does the work?", eliminate: "A shop without a way for orders would be safe, and useless.", accept: "It comes every year and has 6 points. The rules of the house allow this only up to 4.", l: "About once a year. Which number is that?", i: "Some hours, and in the evening it is over."}, resp: [transfer], m: [{id: ok, t: "The provider filters the traffic before it reaches us, by contract", ok: true}, {id: srv, t: "Buy a second web server", no: "The line in front of both servers is still full."}, {id: off, t: "Switch the shop off as soon as it begins", no: "Then the attacker has what he wanted, only faster."}]}
+        - {id: office, text: "A customer opens the page for refunds, and gives himself his money back", el: [Web shop], type: E, facts: "- **Nora:** I have tried it. Every customer who is signed in can open `/office/refund`. The address stands in our public help.\n- The log shows that somebody opens it about every week. Two of them pressed the button.\n- Up to 2,000 pounds each time, and nobody looks. **Mary:** If this gets around, we have a very bad month.", l: [4, 5], i: [3, 4], no: {eliminate: "The office needs this page every day, so it stays. What is missing is a check.", transfer: "Nobody else can decide who belongs to our office.", accept: "This is the largest number on the list. The rules of the house do not allow it.", l: "Somebody finds the page about every week.", i: "2,000 pounds each time, and Mary speaks of a very bad month."}, resp: [mitigate], m: [{id: ok, t: "The server checks for every request whether this person belongs to the office", ok: true}, {id: hide, t: "Remove the link from the help", no: "The page is still there, and its address is already known. Hiding is no check."}, {id: js, t: "The browser hides the button for customers", no: "Everything in the browser belongs to the visitor. He sends the request without the button."}]}
+        - {id: disk, text: "Somebody carries the disk with the order copies out of the house", el: [Order copies], type: I, facts: "- One break-in in the building in six years.\n- All customers at once: 3,100 names, addresses and orders. **Paige:** Letters to everybody, the authority, the newspaper. Half of them would leave. That threatens the company.", l: [1, 2], i: [4], no: {eliminate: "Without copies there is nothing to steal, and nothing to bring back when the server breaks. The copies stay, but a thief must not be able to read them.", transfer: "An insurance pays money. It does not bring back the trust of 3,100 customers.", accept: "It threatens the company. A look at the measures shows that the protection is cheap.", l: "Once in six years.", i: "Paige says what it would mean, in her last sentence."}, resp: [mitigate], m: [{id: ok, t: "Encrypt the disk", ok: true}, {id: cam, t: "Put a camera into the server room", no: "Then we have a nice film of our disk leaving."}, {id: del, t: "Make no copies any more", no: "And when the server breaks, there are no orders at all."}]}
+        - {id: fake, text: "A program sends us the message \"paid\", in the name of Tidepay", el: [Tidepay], type: S, facts: "- The address for these messages follows a pattern that everybody can read in the public handbook of Tidepay.\n- **Tidepay:** Our shops see such a try about once a year.\n- One wrong `paid`, and goods for 5,000 pounds are gone. If nobody notices for some weeks: a bad month.", l: [3], i: [3], no: {eliminate: "Without this message, the shop never learns that somebody has paid. The message stays, but we check who sends it.", transfer: "Tidepay signs its messages already. Whether we look at the signature is up to us.", accept: "With 9 points, the rules of the house do not allow this.", l: "Tidepay gives the number.", i: "The last sentence says how bad it is."}, resp: [mitigate], m: [{id: ok, t: "Check the signature that Tidepay puts under each message", ok: true}, {id: secret, t: "Choose a longer address for these messages", no: "A long address is better than a short one. But it is no proof of who is speaking."}, {id: ask, t: "Believe only messages in good English", no: "Programs write very good English today."}]}
+        - {id: deny, text: "A customer says that he has never ordered this", el: [Customer], type: R, facts: "- It happened once last year.\n- We took the goods back. That cost one hour of work and 60 pounds.", l: [3], i: [1], no: {mitigate: "You could. But look at the facts: one hour and 60 pounds a year. Every measure costs more than that.", eliminate: "Without customers, nobody could deny an order. That would be a high price for 60 pounds a year.", transfer: "An insurance for 60 pounds a year would cost more than the damage.", l: "Once last year. That is every year.", i: "One hour and 60 pounds."}, resp: [accept]}
+      start:
+        elements:
+          - {type: zone, name: Our servers, x: 270, y: 14, w: 500, h: 570}
+          - {type: zone, name: Office network, x: 784, y: 400, w: 168, h: 140}
+          - {type: actor, name: Customer, x: 24, y: 85}
+          - {type: actor, name: Tidepay, x: 24, y: 262, out: true, why: "Another company runs it, and the contract says how they protect it"}
+          - {type: process, name: Web shop, x: 310, y: 60}
+          - {type: process, name: Mail sender, x: 310, y: 390}
+          - {type: store, name: Orders, x: 590, y: 85}
+          - {type: process, name: Nightly copy, x: 470, y: 235}
+          - {type: store, name: Order copies, x: 452, y: 495}
+          - {type: process, name: Warehouse screen, x: 630, y: 290}
+          - {type: actor, name: Warehouse team, x: 800, y: 450}
+        flows:
+          - {from: Customer, to: Web shop, name: order, enc: true, pub: true}
+          - {from: Web shop, to: Customer, name: order status, enc: true, pub: true}
+          - {from: Web shop, to: Tidepay, name: payment request, enc: true, pub: true}
+          - {from: Tidepay, to: Web shop, name: result, enc: true, pub: true}
+          - {from: Web shop, to: Orders, name: order}
+          - {from: Orders, to: Web shop, name: order status}
+          - {from: Web shop, to: Mail sender, name: mail address and order number}
+          - {from: Mail sender, to: Customer, name: confirmation, pub: true}
+          - {from: Orders, to: Nightly copy, name: all orders}
+          - {from: Nightly copy, to: Order copies, name: all orders}
+          - {from: Order copies, to: Nightly copy, name: copies to restore}
+          - {from: Orders, to: Warehouse screen, name: open orders}
+          - {from: Warehouse screen, to: Warehouse team, name: packing list}
+        threats:
+          - {element: Customer, type: S, card: stolen, title: "A stranger signs in with a password from a stolen list"}
+          - {element: Mail sender > Customer, type: I, card: post, title: "The confirmation with name and address can be read on its way"}
+          - {element: Web shop, type: D, card: flood, title: "Somebody sends 10,000 orders a minute, and nobody else can order"}
+          - {element: Web shop, type: E, card: office, title: "A customer opens the page for refunds, and gives himself his money back"}
+          - {element: Order copies, type: I, card: disk, title: "Somebody carries the disk with the order copies out of the house"}
+          - {element: Tidepay, type: S, card: fake, title: "A program sends us the message \"paid\", in the name of Tidepay"}
+          - {element: Customer, type: R, card: deny, title: "A customer says that he has never ordered this"}
+checks:
+  - {id: first, title: "Open threat 4, the customer with the refunds. Read `What we know`, and rate likelihood and impact", type: simulated_state, condition: "card(office, rated)"}
+  - {id: spoof, title: "Rate the two threats of type **Spoofing**: the stolen passwords and the false message of Tidepay", type: simulated_state, condition: "card(stolen, rated) && card(fake, rated)"}
+  - {id: disk, title: "Rate the disk that is carried away, and the 10,000 orders a minute", type: simulated_state, condition: "card(disk, rated) && card(flood, rated)"}
+  - {id: small, title: "Rate the last two: the confirmation, and the customer who has never ordered", type: simulated_state, condition: "card(post, rated) && card(deny, rated)"}
+  - {id: before, title: "Read the rules of the house in `~/notes/limits.txt`. How many of the threats must be answered before the next release?", type: answer_submitted, prompt: Number, accept: ["2", two]}
+  - {id: refund, title: "Begin at the top. Choose the response and a measure for the refunds that really stops it", type: simulated_state, condition: "card(office, resp) && card(office, m)"}
+  - {id: two, title: "The same for the two threats of type Spoofing", type: simulated_state, condition: "card(stolen, resp) && card(stolen, m) && card(fake, resp) && card(fake, m)"}
+  - {id: give, title: "Martin cannot stop the flood of orders himself. Which response fits, and which measure?", type: simulated_state, condition: "card(flood, resp) && card(flood, m)"}
+  - {id: away, title: "What we do not send cannot be read by anybody. Choose the response and the measure for the confirmation", type: simulated_state, condition: "card(post, resp) && card(post, m)"}
+  - {id: accept, title: "One threat is so small that the answer costs more than the damage. Accept it: response, status, and the owner who may decide this", type: simulated_state, condition: "card(deny, resp) && card(deny, status, accepted) && card(deny, owner, Paige Riley)"}
+  - {id: keep, title: "Choose response and measure for the disk", type: simulated_state, condition: "card(disk, resp) && card(disk, m)"}
+  - {id: proof, title: "Nora and Martin both say: done. Read the two files in `~/proof`. Set the status `Mitigated` only for the threat that is proved, and leave the other one open", type: simulated_state, condition: "card(office, status, mitigated) && card(disk, status, open)"}
+  - {id: owner, title: "Every threat that is still open needs a name beside it. Give each of them an owner", type: simulated_state, condition: "card(stolen, owner) && card(post, owner) && card(flood, owner) && card(disk, owner) && card(fake, owner)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You remove the upload of photos, because nobody uses it. Which response is this?", options: ["Mitigate", "Eliminate", "Transfer, because now the customers have to send their photos by mail", "Accept"], correct: 1, explanation: "What does not exist cannot be attacked. It is the safest response, and the one that people forget."}
+  - {id: q2, prompt: "The provider filters the traffic for you, by contract. Whose problem is it when the shop is down?", options: ["Only the problem of the provider", "Nobody's, because a contract exists and everything is regulated in it", "Still yours, in the eyes of your customers", "The problem of the attacker"], correct: 2, explanation: "You can hand over the work and a part of the cost. The customers and your name stay with you. So check from time to time whether the other side does its work."}
+  - {id: q3, prompt: "Two people rate the same threat with 6 and with 20. What do you do?", options: ["Take the average, 13", "Ask both which facts they have in mind", "Take the higher number, because that is always the safe way in security", "Rate it again next month"], correct: 1, explanation: "The number is less important than the talk about it. Usually one of them knows something that the other one does not."}
+  - {id: q4, prompt: "What does \"accept\" mean?", options: ["Nobody has had time to look at it", "The threat cannot happen", "Somebody who may decide this has decided to live with it", "It will be repaired in the next version, as soon as somebody has time for it"], correct: 2, explanation: "Accepting is a decision with a name and a date. Everything else is forgetting."}
+  - {id: q5, prompt: "Martin says that the disk is encrypted now. When do you set the status to `Mitigated`?", options: ["At once, because Martin is reliable", "When somebody has shown it", "After the next audit, at the end of the year", "Never, because a measure can always break again"], correct: 1, explanation: "Trust Martin, and look at the disk with `lsblk`. Between \"I have done it\" and \"it works\" lies one forgotten restart."}

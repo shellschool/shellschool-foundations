@@ -1,0 +1,55 @@
+schema_version: 1
+id: 02-security-requirements
+title: Requirements and abuse stories
+summary: "\"The shop must be secure\" is a wish that nobody can test. Learn to think like somebody who means harm, and turn each bad idea into one sentence that a tester can check."
+track: core
+difficulty: beginner
+estimated_minutes: 55
+tags: [requirements, user story, abuse case, asvs, acceptance criteria, backlog]
+objectives: [Tell a wish from a requirement that can be tested, "Write an abuse story: who, what, why", Answer each abuse story with a security requirement, Find requirements in catalogues and contracts, See which story has no answer yet]
+standards: {nist: [SP 800-218], owasp: [ASVS 5.0], cwe: [CWE-307, CWE-639, CWE-434]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sdlc]
+  apps: [backlog, terminal, files, editor, guide]
+  open: [backlog]
+  banner: false
+  notify: {title: "From: Paige Riley", body: "This is the list for version 2 of our shop. I have written \"must be secure\" on it, and Nora asked me what exactly she should build. I had no answer. Can you help?", icon: backlog}
+  files:
+    - {path: /home/learner/sources/catalogue.csv, age: 20, content: "id,level,area,requirement\nC-01,1,sign-in,Passwords have at least 15 characters or a second factor is needed\nC-02,1,sign-in,A password from a list of stolen passwords is refused\nC-03,1,sign-in,The error message does not say whether the account exists\nC-04,2,sign-in,Staff need a second factor\nC-05,1,sessions,Signing out ends the session on the server\nC-06,2,sessions,A session ends after 30 minutes without use\nC-07,1,access,Every request checks on the server whether this user may see this record\nC-08,1,data,Every connection uses TLS 1.2 or newer\nC-09,2,data,Logs contain no passwords and no card numbers\nC-10,1,files,The type and the size of an uploaded file are checked on the server\nC-11,3,data,Keys are kept in a special device\n"}
+    - {path: /home/learner/sources/tidepay-contract.txt, age: 200, content: "Contract between Harbourline and Tidepay (excerpt)\n\n4.1  The shop never sees and never stores the number of a card.\n4.2  Money goes back only to the card with which the order was paid.\n4.3  If a live key is lost or stolen, the shop tells Tidepay within\n     24 hours.\n4.4  Tidepay may ask once a year how the shop is protected.\n"}
+  sdlc:
+    backlog:
+      file: /home/learner/backlog.csv
+      next: 109
+      items:
+        - {id: CH-101, kind: story, fixed: true, title: Sign in, text: "As a customer, I want to sign in with my mail address and a password so that I can see my orders.", crit: "- With the right password, the page with the orders opens.\n- With a wrong one, a message appears."}
+        - {id: CH-102, kind: story, fixed: true, title: See an order, text: "As a customer, I want to open one of my orders by its number so that I see where the parcel is.", crit: "The address `/orders/4711` shows the order 4711."}
+        - {id: CH-103, kind: story, fixed: true, title: Pay by card, text: "As a customer, I want to pay by card through Tidepay so that I do not need an invoice.", crit: "After the payment, the order says `paid`."}
+        - {id: CH-104, kind: story, fixed: true, title: Give money back, text: "As a member of the office, I want to give a customer his money back so that he stays our customer.", crit: "A form with the order number and the amount. The money leaves at once."}
+        - {id: CH-105, kind: story, fixed: true, title: Photo of a broken part, text: "As a customer, I want to upload a photo so that the office can see what is broken.", crit: "The office opens the photo in the browser."}
+        - {id: CH-106, kind: req, title: Connection, text: "The shop must use a good encryption.", crit: "", links: [CH-101]}
+        - {id: CH-107, kind: req, title: Storage of passwords, text: "Passwords should be stored safely.", crit: "", links: [CH-101]}
+        - {id: CH-108, kind: abuse, fixed: true, title: Guess the password, text: "As a thief, I want to try a million passwords from a stolen list so that I get into the accounts of others.", links: [CH-101]}
+        - {id: CH-109, kind: req, title: End of a session, text: "The shop must end a session that has not been used for 30 minutes.", crit: "Sign in, wait 31 minutes, open the page with the orders: the sign-in page appears.", links: [CH-101]}
+checks:
+  - {id: good, title: "There are three security requirements in the **Backlog**. Only one of them can be tested as it stands. Which?", type: answer_submitted, prompt: "Number, like CH-101", accept: [CH-109, "109"], verify: "grep 'End of a session' backlog.csv | cut -d, -f1"}
+  - {id: conn, title: "Rewrite `CH-106`. Say exactly which encryption every connection needs, and how somebody can test it", type: simulated_state, condition: "itemLike(req, CH-101, /\\bTLS\\b[\\s\\S]*1\\.[23]|1\\.[23][\\s\\S]*\\bTLS\\b/i)"}
+  - {id: pw, title: "Rewrite `CH-107`: how must the passwords be stored?", type: simulated_state, condition: "itemLike(req, CH-101, /(hash|scrypt|argon2|bcrypt|pbkdf2)/i)"}
+  - {id: limit, title: "`CH-108` is a story of a thief. Answer it with a new security requirement, linked to `CH-108`, with a number in it", type: simulated_state, condition: "itemLike(req, CH-108, /^(?=[\\s\\S]*(limit|lock|refus|block|wait|delay|slow|stop|captcha|pause|reject|at most|no more|second factor))(?=[\\s\\S]*(\\d|three|five|ten|twenty))/i)"}
+  - {id: catalogue, title: "Nobody has to invent everything. `~/sources/catalogue.csv` is a catalogue. How many requirements of level 1 are there about signing in?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "grep -c ',1,sign-in,' ~/sources/catalogue.csv"}
+  - {id: contract, title: "Requirements also stand in contracts. How fast must the shop tell Tidepay when a live key is stolen?", type: answer_submitted, prompt: Hours, accept: ["24", 24 hours], verify: "grep -A1 'live key' ~/sources/tidepay-contract.txt | grep -o '[0-9]* hours' | cut -d' ' -f1"}
+  - {id: snoop, title: "Your turn. Read the story `CH-102`, look at the address in its acceptance, and write the **abuse story** of a curious customer. Link it to `CH-102`", type: simulated_state, condition: "item(abuse, CH-102)"}
+  - {id: owner, title: "Answer your abuse story with a requirement, linked to it: who may see an order?", type: simulated_state, condition: "chainLike(CH-102, /(own|belong|other customer|only.*(customer|order|account|user)|check|403|404|refus|den(y|ied))/i)"}
+  - {id: refund, title: "`CH-104` gives money away. Who could abuse this, perhaps from inside? Write an abuse story and a requirement that stops it", type: simulated_state, condition: "chainLike(CH-104, /(second|two |approv|confirm|same card|original card|card (with|that|used)|limit|more than|log|record|four.eyes|another (person|member|employee))/i)"}
+  - {id: photo, title: "`CH-105` takes files from strangers. Again: one abuse story, one requirement", type: simulated_state, condition: "chainLike(CH-105, /(MB|megabyte|kb|size|type|jpe?g|png|format|extension|scan|download|rename|only (images|photos|pictures))/i)"}
+  - {id: trace, title: "`~/backlog.csv` is a copy of the list. Which story has no abuse story yet?", type: answer_submitted, prompt: "Number, like CH-101", accept: [CH-103, "103"]}
+  - {id: sprint, title: "The next sprint begins. Take **See an order** into it, together with the security requirement that belongs to it", type: simulated_state, condition: "insprint(CH-102) && reqsprint(CH-102)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which of these sentences is a requirement that a tester can check?", options: ["The shop must protect customer data in an adequate way, following modern standards", "The shop should be hard to hack", "The shop must refuse a file larger than 5 MB", "Security is important to us"], correct: 2, explanation: "A tester takes a file of 6 MB and tries it. For the other sentences, two people would never agree whether they are fulfilled."}
+  - {id: q2, prompt: "What is different in an abuse story?", options: ["It describes a wish that must not come true", "It is written after an attack", "It is longer than a normal story, and only security people may read it", "It describes a mistake in the code"], correct: 0, explanation: "It has the same shape as a user story: who, what, why. But the team works on it until this person does not get what he wants."}
+  - {id: q3, prompt: "In a security review you find: \"CH-104: a member of the office sends money to his own card.\" Who is the attacker?", options: ["Nobody, because employees are trusted", "An outsider", "Somebody who is allowed in", "The company that handles the cards"], correct: 2, explanation: "Insiders need no trick to get in. Rules such as a second person and money only to the original card help here, and a log that nobody can change."}
+  - {id: q4, prompt: "Where does OWASP ASVS help?", options: ["It attacks your shop and writes a report about it", "It is a catalogue of requirements", "It is a law in the European Union", "It writes the code for the sign-in"], correct: 1, explanation: "The Application Security Verification Standard has hundreds of testable sentences in three levels. You pick those that fit, and add your own from the abuse stories."}
+  - {id: q5, prompt: "The team takes the story \"Photo of a broken part\" into the sprint, and leaves its security requirement for later. What happens?", options: ["The feature goes live without its protection", "Nothing, because both are in the list", "The requirement becomes part of the story by itself when the sprint ends", "The tester will notice it"], correct: 0, explanation: "Later often means never. A story and its requirements travel together, and the story is only finished when both are."}

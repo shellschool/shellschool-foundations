@@ -1,0 +1,90 @@
+schema_version: 1
+id: 04-stride
+title: "STRIDE: what can go wrong?"
+summary: Six letters help you to find threats without waiting for a brilliant idea. Sort the notes of a workshop, element by element, and then write threats of your own.
+track: core
+difficulty: beginner
+estimated_minutes: 60
+tags: [threat modelling, stride, spoofing, tampering, repudiation, denial of service]
+objectives: [Explain the six letters of STRIDE, Know which letters fit which kind of element, "Put a threat on the right element, with the right letter", Write threats of your own so that others understand them]
+standards: {nist: [SP 800-154], cwe: [CWE-287, CWE-285, CWE-778, CWE-319, CWE-400]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sdlc]
+  apps: [soundings, terminal, files, editor, guide]
+  open: [soundings]
+  banner: false
+  notify: {title: "From: Mary Oakley", body: "We sat in front of your drawing for an hour, and everybody said what could go wrong. Now I have a pile of sentences and no order in them. Please sort them into the model.", icon: soundings}
+  files:
+    - {path: /home/learner/logs/orders.log, age: 0, content: "2026-11-16T10:02:11Z order=4709 customer=lily.bright@harbourline.example address=203.0.113.8 items=\"rope 20 m\" x1\n2026-11-16T14:40:57Z order=4710 customer=owen.marsh@example.com address=203.0.113.77 items=\"deck lamp\" x2\n2026-11-17T21:13:05Z order=4711 customer=tyler.reed@example.com address=198.51.100.23 items=\"life jacket\" x40\n2026-11-17T21:15:44Z order=4712 customer=grace.hill@example.com address=203.0.113.140 items=\"anchor 8 kg\" x1\n2026-11-18T07:58:30Z order=4713 customer=owen.marsh@example.com address=203.0.113.77 items=\"rope 50 m\" x1\n"}
+  sdlc:
+    model:
+      title: Harbourline Chandlery
+      file: /home/learner/model/shop.json
+      rate: false
+      answer: false
+      brief: "The corrected drawing. In the tab `Threats`, `New threat` offers you the notes of the workshop."
+      alias: {Web shop: [shop, webshop], Log: [log file, order log, logs, shop log], Customer: [customers]}
+      cards:
+        - {id: stolen, text: "A stranger signs in with the password of Tyler, which he found in a stolen list", el: [Customer, Web shop], type: S, yes: "Right. The shop believes to talk to Tyler, and it is somebody else.", no: {el: "Who is not the one he says he is? Look for the element that is imitated.", E: "The stranger has the rights of Tyler, not more. But he pretends to be Tyler.", I: "He may read something afterwards. The first step is that he pretends to be somebody."}}
+        - {id: way, text: "On the way to the shop, somebody changes the delivery address in an order", el: [Customer > Web shop], type: T, yes: "Right. Data on the way was changed. The green lock shows what we do against this.", no: {el: "It happens on the way. Which arrow carries the order?", S: "Nobody pretends to be somebody here. The data itself is changed."}}
+        - {id: deny, text: "Tyler says: I have never ordered these 40 life jackets", el: [Customer, Web shop], type: R, yes: "Right. Perhaps he lies, perhaps not. Without proof, nobody can say.", no: {el: "Who denies something?", S: "Perhaps somebody used his account. But the sentence is about another problem: he denies it, and what can you show?"}}
+        - {id: post, text: "The confirmation with name, address and order can be read on its way to the customer", el: [Mail sender > Customer], type: I, yes: "Right. This is the arrow without a lock from the last lab.", no: {el: "Look for the arrow with the name `confirmation`.", T: "Here, somebody reads. Nothing is changed."}}
+        - {id: flood, text: "Somebody sends 10,000 orders a minute, and nobody else can order any more", el: [Web shop, Customer > Web shop], type: D, yes: "Right. Nothing is stolen and nothing is changed. The shop is not there for the others."}
+        - {id: office, text: "A normal customer opens the page for refunds, and gives himself his money back", el: [Web shop], type: E, yes: "Right. He is signed in with his own name, and does what only the office may do.", no: {el: "Which program lets him do this?", S: "He does not pretend to be another person. He uses his own account, and gets more than he should.", T: "The amount in his account changes, yes. But why can he do this at all?"}}
+        - {id: disk, text: "A cleaner takes the disk with the order copies home, and reads all addresses", el: [Order copies], type: I, no: {el: "Which store is on this disk?", T: "He reads. Does he change anything?", D: "The original orders are still there, and the shop goes on."}}
+        - {id: old, text: "An intruder changes old copies, and nobody notices it before they are needed", el: [Order copies], type: T, no: {el: "Where do the old copies rest?", I: "He changes something. Reading is not the problem here.", D: "The copies are there. But are they still right?"}}
+        - {id: fake, text: "A program on the internet sends us the message \"paid\", in the name of Tidepay", el: [Tidepay], type: S, yes: "Right. Tidepay itself is out of scope, but whoever speaks in its name is our problem.", no: {el: "An arrow cannot pretend to be somebody. Take the one in whose name the message comes.", R: "Nobody denies anything here. Who is it that speaks, and who is it really?", T: "No real message was changed. It was never from Tidepay."}}
+        - {id: direct, text: "The customer reads the store Orders directly, without the web shop", el: [Orders], type: I}
+      start:
+        elements:
+          - {type: zone, name: Our servers, x: 270, y: 14, w: 500, h: 570}
+          - {type: zone, name: Office network, x: 784, y: 400, w: 168, h: 140}
+          - {type: actor, name: Customer, x: 24, y: 85}
+          - {type: actor, name: Tidepay, x: 24, y: 262, out: true, why: "Another company runs it, and the contract says how they protect it"}
+          - {type: process, name: Web shop, x: 310, y: 60}
+          - {type: process, name: Mail sender, x: 310, y: 390}
+          - {type: store, name: Orders, x: 590, y: 85}
+          - {type: process, name: Nightly copy, x: 470, y: 235}
+          - {type: store, name: Order copies, x: 452, y: 495}
+          - {type: process, name: Warehouse screen, x: 630, y: 290}
+          - {type: actor, name: Warehouse team, x: 800, y: 450}
+        flows:
+          - {from: Customer, to: Web shop, name: order, enc: true, pub: true}
+          - {from: Web shop, to: Customer, name: order status, enc: true, pub: true}
+          - {from: Web shop, to: Tidepay, name: payment request, enc: true, pub: true}
+          - {from: Tidepay, to: Web shop, name: result, enc: true, pub: true}
+          - {from: Web shop, to: Orders, name: order}
+          - {from: Orders, to: Web shop, name: order status}
+          - {from: Web shop, to: Mail sender, name: mail address and order number}
+          - {from: Mail sender, to: Customer, name: confirmation, pub: true}
+          - {from: Orders, to: Nightly copy, name: all orders}
+          - {from: Nightly copy, to: Order copies, name: all orders}
+          - {from: Order copies, to: Nightly copy, name: copies to restore}
+          - {from: Orders, to: Warehouse screen, name: open orders}
+          - {from: Warehouse screen, to: Warehouse team, name: packing list}
+        threats:
+          - {element: Tidepay, type: R, card: fake, title: "A program on the internet sends us the message \"paid\", in the name of Tidepay"}
+          - {element: Orders, type: I, card: direct, title: "The customer reads the store Orders directly, without the web shop"}
+checks:
+  - {id: grid, title: "Open the tab `STRIDE`. How many of the six letters fit an external entity, for example the customer?", type: answer_submitted, prompt: Number, accept: ["2", two]}
+  - {id: spoof, title: "Go to `Threats`, `New threat`, and take the first note from the workshop: the stranger with the password of Tyler. Which element, which type?", type: simulated_state, condition: card(stolen)}
+  - {id: tamper, title: "Next note: somebody changes the delivery address on the way", type: simulated_state, condition: card(way)}
+  - {id: deny, title: "Next note: Tyler says that he has never ordered 40 life jackets", type: simulated_state, condition: card(deny)}
+  - {id: proof, title: "Against this kind of threat, only traces help. From which address came the order with the 40 life jackets?", detail: "The log is `~/logs/orders.log`", type: answer_submitted, prompt: IP address, accept: ["198.51.100.23"], verify: "grep 'x40' ~/logs/orders.log | grep -o 'address=[0-9.]*' | cut -d= -f2"}
+  - {id: log, title: "This log is missing in the drawing. Add the store `Log`, let the web shop write into it, and mark it as a log. Then write down a threat for it: somebody removes his traces", type: simulated_state, condition: "el(store, Log) && prop(Log, log) && link(Web shop > Log) && (threat(Log, R) || threat(Log, T))"}
+  - {id: info, title: "Next note: the confirmation can be read on its way", type: simulated_state, condition: card(post)}
+  - {id: dos, title: "Next note: 10,000 orders a minute", type: simulated_state, condition: card(flood)}
+  - {id: eop, title: "Next note: a customer gives himself money back", type: simulated_state, condition: card(office)}
+  - {id: copies, title: "Two notes are about the order copies. They sound alike, and have different letters. File both", type: simulated_state, condition: "card(disk) && card(old)"}
+  - {id: wrong, title: "Somebody has already written down threat 1, with the wrong letter. Open it and correct the type", type: simulated_state, condition: card(fake)}
+  - {id: na, title: "Threat 2 comes from Jason's old drawing. Look at the new one: can this still happen? Set the status that fits", type: simulated_state, condition: "card(direct, status, na)"}
+  - {id: own, title: "Now you. The `Web shop` is a process, so all six letters fit. In the tab `STRIDE`, no circle may be left in its line. Write the missing threats in your own words", type: simulated_state, condition: "covered(Web shop)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "\"Somebody uses the account of a colleague who has gone to lunch, and changes a price.\" Which letters fit?", options: ["Only T, because in the end a price was changed and everything else is a detail", "S, and then T", "D", "R, and then E"], correct: 1, explanation: "He is taken for the colleague (spoofing) and changes data (tampering). One story can have several letters. Each one leads to another protection: screen lock here, checks of prices there."}
+  - {id: q2, prompt: "Which property does \"Repudiation\" attack?", options: ["Confidentiality", "Availability", "Proof of who did what", "Speed"], correct: 2, explanation: "The property is called non-repudiation. It is built with logs that nobody can change, signatures and receipts."}
+  - {id: q3, prompt: "Why does the letter E not fit a data store?", options: ["A store does nothing, so it has no rights that could grow", "Stores are always encrypted", "E is only about electricity", "Because in the original table there was no more room for it, and people kept it so"], correct: 0, explanation: "Elevation of privilege needs something that acts. The program that reads the store acts. The threat belongs there."}
+  - {id: q4, prompt: "Which threat is written so that a team can work with it?", options: ["Hackers", "SQL injection", "A visitor changes the price in the order form, and pays one pound", "The shop has a lot of security problems that somebody ought to look at soon"], correct: 2, explanation: "Who, what, and what happens then. The name of an attack alone does not say where it happens or what it costs."}
+  - {id: q5, prompt: "The team argues for ten minutes whether something is T or E. What do you say?", options: ["Both are wrong", "Write it down, choose one, go on", "We need an expert before we may continue with the next element", "Then it is no threat"], correct: 1, explanation: "The letters help you to find threats. They are no exam. What matters is that the threat is on the list and gets an answer."}

@@ -1,0 +1,67 @@
+schema_version: 1
+id: 01-how-software-is-made
+title: How software is made
+summary: A web shop was built in four months, and somebody asked about security one week before the opening. Find out what that cost, then plan the project again with security in every phase.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [sdlc, secure sdlc, ssdf, shift left, devsecops]
+objectives: ["Name the phases of making software, and what happens in each", Say where a flaw is born and where it is found, Put each security activity into the phase where it works, "Sort security work into the four groups of the SSDF"]
+standards: {nist: [SP 800-218], owasp: [SAMM]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sdlc]
+  start: /home/learner/project
+  apps: [terminal, lifecycle, files, editor, guide]
+  open: [lifecycle, terminal]
+  banner: false
+  notify: {title: "From: Paige Riley", body: "Welcome to the team of our web shop, the Harbourline Chandlery. It has been open for seven weeks, and we have repaired it for longer than we built it. Before we make version 2: please find out what went wrong.", icon: lifecycle}
+  files:
+    - {path: /home/learner/project/timeline.csv, age: 2, content: "date,phase,who,what\n2026-09-28,release,Martin Olson,The shop opens\n2026-06-15,design,Nora Webb,Draws the first plan of the shop\n2026-09-21,test,Martin Olson,\"Asks: has anybody thought about security?\"\n2026-06-01,requirements,Paige Riley,Writes the list of wishes\n2026-08-31,test,Jason Cole,Begins to test with ten friendly customers\n2026-06-29,build,Nora Webb,Begins to write the code\n2026-10-06,operate,Lily Bright,First complaint of a customer\n2026-09-24,release,Martin Olson,A penetration tester looks at the shop for five days\n"}
+    - {path: /home/learner/project/flaws.csv, age: 1, content: "id,flaw,born,found,days\nF1,Everybody can read every order by changing its number,design,release,8\nF2,No limit for wrong passwords,requirements,release,8\nF3,The search puts text into a database command,build,release,8\nF4,An old library with a known hole,build,operate,20\nF5,The key of the payment service is in the code,build,operate,20\nF6,The debug page is switched on,release,release,8\nF7,The warehouse screen trusts everybody in the network,design,operate,20\nF8,Nobody decided who may give money back,requirements,operate,20\n"}
+    - {path: /home/learner/project/practices.csv, age: 1, content: "practice,group\nTrain the developers,PO\nDecide who is responsible for security,PO\nLimit who may change the code,PS\nSign every version,PS\nReview the code,PW\nScan the parts of others,PW\nDraw the shop and ask what can go wrong,\nRead reports of holes and repair them,\n"}
+    - {path: /home/learner/project/sprints.md, age: 0, content: "# How we want to work from now on\n\nA new version every two weeks. One such round is a sprint.\n\n| Sprint | New in the shop | Does the picture of the shop change? |\n|---|---|---|\n| 1 | Larger buttons | no |\n| 2 | Customers can upload a photo of a broken part | yes |\n| 3 | New colours | no |\n| 4 | Typing mistakes repaired | no |\n"}
+  sdlc:
+    life:
+      budget: 10
+      nobody: a customer or an attacker
+      phases: [{id: requirements, t: Requirements, fix: 1}, {id: design, t: Design, fix: 2}, {id: build, t: Build, fix: 3}, {id: test, t: Test, fix: 5}, {id: release, t: Release, fix: 8}, {id: operate, t: Operate, fix: 20}]
+      activities:
+        - {id: pentest, t: Penetration test, about: "Somebody attacks the finished shop, with permission.", days: 5, fits: [test, release], at: release, no: {any: "There is nothing yet that anybody could attack. It needs a running shop, and it comes before the customers do."}, yes: "It finds a lot, but late."}
+        - {id: abuse, t: Abuse stories, about: "What does somebody want who means harm?", days: 1, fits: [requirements], no: {any: "The wishes are fixed by now. These questions belong to the moment in which you write down what the shop must do."}, yes: "Now the wishes contain what must not happen, too."}
+        - {id: tm, t: Threat modelling, about: "Draw the shop, and ask what can go wrong.", days: 2, fits: [design, build, test], no: {requirements: "There is no plan yet that you could draw.", any: "The shop is open. You can still draw it, but this plan is about the time before."}, yes: "It works as soon as there is a plan. The later, the more is already built."}
+        - {id: codereview, t: Code review, about: "A second pair of eyes reads every change.", days: 3, fits: [build], no: {requirements: "There is no code yet.", design: "There is no code yet.", any: "Do it when the code is written, change by change. Nobody can read everything at the end."}}
+        - {id: sast, t: Static scan of the code, about: "A program reads the code and looks for dangerous patterns.", days: 1, fits: [build, test], no: {requirements: "There is no code yet.", design: "There is no code yet.", any: "It reads code. So let it read as soon as there is some."}}
+        - {id: sca, t: Check of the parts, about: "Compares the libraries of others with the list of known holes.", days: 1, fits: [build, test], no: {requirements: "Nobody has chosen a library yet.", design: "Nobody has chosen a library yet.", any: "Check the parts when you take them in, not when the shop is on its way out."}}
+        - {id: secrets, t: Search for secrets, about: "Looks for passwords and keys in the code.", days: 1, fits: [build], no: {requirements: "There is no code yet.", design: "There is no code yet.", any: "Too late. A key that has been in the code for months must be replaced anyway."}}
+        - {id: dast, t: Dynamic scan, about: "A program looks at the running shop from outside.", days: 1, fits: [test, release], no: {any: "It needs a shop that runs. Here, there is none, or customers are in it already."}, yes: "It sees only what is running at this moment, with the settings of this moment."}
+      flaws:
+        - {id: f1, t: "Everybody can read every order by changing its number", born: design, by: [tm, pentest]}
+        - {id: f2, t: No limit for wrong passwords, born: requirements, by: [abuse, tm, pentest]}
+        - {id: f3, t: The search puts text into a database command, born: build, by: [sast, codereview, dast, pentest]}
+        - {id: f4, t: An old library with a known hole, born: build, by: [sca]}
+        - {id: f5, t: The key of the payment service is in the code, born: build, by: [secrets]}
+        - {id: f6, t: The debug page is switched on, born: release, by: [dast, pentest]}
+        - {id: f7, t: The warehouse screen trusts everybody in the network, born: design, by: [tm]}
+        - {id: f8, t: Nobody decided who may give money back, born: requirements, by: [abuse]}
+checks:
+  - {id: begin, title: "`timeline.csv` tells how the shop was made, but in the wrong order. Sort it. On which day did the building begin?", type: answer_submitted, prompt: "Date, like 2026-01-31", accept: ["2026-06-29"], verify: "sort timeline.csv | grep ',build,' | head -1 | cut -d, -f1"}
+  - {id: asked, title: "When did somebody ask about security for the first time? Count the days from there to the opening", type: answer_submitted, prompt: Number of days, accept: ["7"], verify: "echo $(( ($(date -d 2026-09-28 +%s) - $(date -d $(grep security timeline.csv | cut -d, -f1) +%s)) / 86400 ))"}
+  - {id: born, title: "Now `flaws.csv`. How many of the eight flaws were born before anybody wrote one line of code?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "cut -d, -f3 flaws.csv | grep -c -e requirements -e design"}
+  - {id: late, title: "How many days did all repairs together take?", type: answer_submitted, prompt: Number of days, accept: ["112", 112 days], verify: "awk -F, 'NR>1{s+=$5} END{print s}' flaws.csv"}
+  - {id: asit, title: "The window **Life Cycle** shows the project as it was: one penetration test, at the end. Run it. How many flaws reach the customers?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "cut -d, -f4 flaws.csv | grep -c operate"}
+  - {id: tm, title: "Plan again. Take the penetration test away, and put **threat modelling** where a plan exists and nothing is built yet", type: simulated_state, condition: "life(tm, design) && !life(pentest, release)"}
+  - {id: wishes, title: "Two flaws are older than the plan. Add the activity that asks the right questions while the wishes are written", type: simulated_state, condition: "life(abuse, requirements)"}
+  - {id: machines, title: "Three activities can be done by a machine, each time somebody changes the code. Put all three into the phase **Build**", type: simulated_state, condition: "life(sast, build) && life(sca, build) && life(secrets, build)"}
+  - {id: running, title: "One flaw is left: the debug page. It is born at the very end, when somebody sets up the server. Which activity sees it, and when?", type: simulated_state, condition: "life(dast, release)"}
+  - {id: zero, title: "Run the project again. No flaw may reach a customer, and everything together takes 35 days or less", type: simulated_state, condition: "life.live == 0 && life.total <= 35"}
+  - {id: ssdf, title: "In `practices.csv`, two practices have no group yet. Fill in the right ones: PO, PS, PW or RV", detail: "The four groups are explained in the lesson", type: simulated_state, condition: "has(/home/learner/project/practices.csv, /what can go wrong,\\s*PW\\s*$/m) && has(/home/learner/project/practices.csv, /repair them,\\s*RV\\s*$/m)"}
+  - {id: sprint, title: "The team now works in sprints. Read `sprints.md`. In which sprint must they draw and ask again?", type: answer_submitted, prompt: Number of the sprint, accept: ["2", sprint 2, two], verify: "grep '| yes |' sprints.md | cut -d'|' -f2 | tr -d ' '"}
+flags: []
+quiz:
+  - {id: q1, prompt: "\"Nobody decided who may give money back.\" In which phase was this flaw born?", options: ["Requirements", "Build, when the programmer wrote the function for refunds", "Test", "Operate"], correct: 0, explanation: "The question was never asked, so the programmer had to guess. No scan can find a missing decision."}
+  - {id: q2, prompt: "What does \"shift left\" mean?", options: ["Move the penetration test from the end of the project into the first week", "Look for flaws in earlier phases", "Give all security work to the developers", "Release less often"], correct: 1, explanation: "On a drawing, the phases go from left to right. Finding a flaw further left means that less is already built on top of it. The checks at the end stay."}
+  - {id: q3, prompt: "Why did the static scan not find the debug page?", options: ["Static scans look only for passwords", "The switch was set after the scan", "It was switched off on that day", "The scan was too slow, and somebody stopped it before the end"], correct: 1, explanation: "No single activity sees everything. The code was fine. The mistake was in how it was put into operation, so something must look at the running shop."}
+  - {id: q4, prompt: "Your team works in sprints of two weeks. When do you update the threat model?", options: ["Once a year, together with the penetration test", "In every sprint, from the first line, even if only colours change", "When a change alters the picture: a new part, new data, a new way in", "Never, the first one is enough"], correct: 2, explanation: "A new upload is a new way in. A new colour is not. Asking \"does the picture change?\" takes one minute."}
+  - {id: q5, prompt: "A slide says: \"IBM has proved that a repair in operation costs 100 times more.\" What do you answer?", options: ["That is right, it has been measured many times and in many countries", "Nobody can find this study. Measure it in your own team", "It is 30 times", "Costs do not matter in security"], correct: 1, explanation: "The number is copied from book to book, and nobody could show the data behind it. That late repairs are dearer is plausible, and your own tickets can show it."}

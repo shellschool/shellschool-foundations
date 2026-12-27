@@ -1,0 +1,67 @@
+schema_version: 1
+id: 06-attack-trees
+title: "Attack trees: the cheapest way in"
+summary: STRIDE asks what can go wrong everywhere. An attack tree asks about one goal, and shows all ways to it. Build one, put prices on it, and close the ways that a thief would really take.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [attack tree, threat modelling, cost of attack, controls, budget]
+objectives: ["Build an attack tree with OR and AND", Calculate the cheapest way to the goal, See why a better door sometimes changes nothing, Spend a small budget where it raises the price of the attack]
+standards: {nist: [SP 800-154, SP 800-30r1], cwe: [CWE-639, CWE-89, CWE-311]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sdlc]
+  apps: [trees, terminal, files, editor, guide]
+  open: [trees]
+  banner: false
+  notify: {title: "From: Mary Oakley", body: "A shop in the next town has lost the addresses of all its customers. How would somebody do that to us? Martin wants to spend 1,500 pounds on a new steel door. I have 2,000 pounds for the whole year.", icon: trees}
+  files:
+    - {path: /home/learner/logs/web.log, age: 0, content: "203.0.113.8 - - [18/Nov/2026:08:41:02 +0000] \"GET /orders/4709 HTTP/2.0\" 200 1841\n203.0.113.140 - - [18/Nov/2026:08:43:19 +0000] \"GET /orders/4712 HTTP/2.0\" 200 1790\n198.51.100.61 - - [18/Nov/2026:08:44:00 +0000] \"GET /orders/4701 HTTP/2.0\" 200 1822\n198.51.100.61 - - [18/Nov/2026:08:44:02 +0000] \"GET /orders/4702 HTTP/2.0\" 200 1834\n198.51.100.61 - - [18/Nov/2026:08:44:04 +0000] \"GET /orders/4703 HTTP/2.0\" 200 1799\n203.0.113.77 - - [18/Nov/2026:08:44:05 +0000] \"GET /orders/4713 HTTP/2.0\" 200 1805\n198.51.100.61 - - [18/Nov/2026:08:44:06 +0000] \"GET /orders/4704 HTTP/2.0\" 200 1851\n198.51.100.61 - - [18/Nov/2026:08:44:08 +0000] \"GET /orders/4705 HTTP/2.0\" 200 1810\n198.51.100.61 - - [18/Nov/2026:08:44:10 +0000] \"GET /orders/4706 HTTP/2.0\" 200 1828\n203.0.113.8 - - [18/Nov/2026:08:45:51 +0000] \"GET /catalogue HTTP/2.0\" 200 9120\n"}
+  sdlc:
+    tree:
+      root:
+        name: Get the addresses of all customers
+        kind: or
+        kids:
+          - {name: Through the web shop, kind: or, kids: [{name: Open every order by its number, key: idor}, {name: Write a command into the search field, key: sqli}]}
+      notes: "What it costs a thief, estimated by Nora and Martin (time, tools, helpers):\n- Open every order by its number: 20 pounds, one evening\n- Write a command into the search field: 300 pounds, he must know something about it\n- Get into the building at night: 700 pounds\n- Open the lock of the server room: 250 pounds\n- Plug the disk into another computer: nothing, 0 pounds\n- Bribe somebody in the office: 2,000 pounds\n- Write a false mail that looks real: 100 pounds\n- Get past the code on the telephone: 900 pounds"
+      parts:
+        - {t: Take the disk with the copies, group: true}
+        - {t: Get into the building at night, key: night}
+        - {t: Open the lock of the server room, key: lock}
+        - {t: Plug the disk into another computer, key: read}
+        - {t: Through a person in the office, group: true}
+        - {t: Bribe somebody in the office, key: bribe}
+        - {t: Take over an account by mail, group: true}
+        - {t: Write a false mail that looks real, key: mail}
+        - {t: Get past the code on the telephone, key: code}
+      budget: 2000
+      measures:
+        - {id: door, t: A steel door for the server room, price: 1500, on: {lock: 1400}}
+        - {id: check, t: Check for each order who may see it, price: 400, on: {idor: stop}}
+        - {id: param, t: Hand text to the database only as a parameter, price: 300, on: {sqli: stop}}
+        - {id: crypt, t: Encrypt the disk with the copies, price: 100, on: {read: stop}}
+        - {id: keys, t: Security keys instead of codes on the telephone, price: 600, on: {code: 15000}}
+        - {id: four, t: Two people are needed to export all customers, price: 500, on: {bribe: 8000}}
+        - {id: guard, t: A guard walks around the building at night, price: 1900, on: {night: 3000}}
+checks:
+  - {id: prices, title: "In **Attack Trees**, the goal stands at the top. Two steps lie below `Through the web shop`. Enter what each of them costs a thief", detail: "The numbers stand in the notes on the right", type: simulated_state, condition: "price(Open every order by its number, 20) && price(Write a command into the search field, 300)"}
+  - {id: cheap, title: "What does the cheapest way to the goal cost him now?", type: answer_submitted, prompt: Pounds, accept: ["20", 20 pounds, "£20"]}
+  - {id: live, title: "Is this only theory? Read `~/logs/web.log`. Which address is opening one order after the other?", type: answer_submitted, prompt: IP address, accept: ["198.51.100.61"], verify: "grep /orders/ ~/logs/web.log | cut -d' ' -f1 | sort | uniq -c | sort -rn | head -1 | awk '{print $2}'"}
+  - {id: disk, title: "Second way: add `Take the disk with the copies` below the goal, and its three steps below it", type: simulated_state, condition: "under(Take the disk with the copies, Get the addresses of all customers) && under(Get into the building at night, Take the disk with the copies) && under(Open the lock of the server room, Take the disk with the copies) && under(Plug the disk into another computer, Take the disk with the copies)"}
+  - {id: and, title: "Is one of these three steps enough for the thief? Choose `OR` or `AND`, and enter the prices", type: simulated_state, condition: "kind(Take the disk with the copies, and) && price(Get into the building at night, 700) && price(Open the lock of the server room, 250) && price(Plug the disk into another computer, 0)"}
+  - {id: sum, title: "What does the whole way to the disk cost him?", type: answer_submitted, prompt: Pounds, accept: ["950", 950 pounds, "£950"], verify: "echo $((700 + 250 + 0))"}
+  - {id: person, title: "Third way: `Through a person in the office`. He can bribe somebody, or take over an account by mail. For the account, he needs two steps. Build this part, with prices", type: simulated_state, condition: "under(Through a person in the office, Get the addresses of all customers) && under(Bribe somebody in the office, Through a person in the office) && under(Take over an account by mail, Through a person in the office) && under(Write a false mail that looks real, Take over an account by mail) && under(Get past the code on the telephone, Take over an account by mail) && kind(Through a person in the office, or) && kind(Take over an account by mail, and) && price(Bribe somebody in the office, 2000) && price(Write a false mail that looks real, 100) && price(Get past the code on the telephone, 900)"}
+  - {id: door, title: "Martin wants the steel door. Buy it and look at the first line. By how many pounds does the cheapest way become dearer?", type: answer_submitted, prompt: Pounds, accept: ["0", none, nothing, 0 pounds]}
+  - {id: first, title: "Give the door back. Close the way that is really the cheapest one, and nothing else", type: simulated_state, condition: "bought(check) && !bought(door) && tree.spent == 400 && tree.cost == 300"}
+  - {id: next, title: "The thief takes the next way. Close it too, and look at which one is marked now", type: simulated_state, condition: "bought(check) && bought(param) && tree.cost == 950"}
+  - {id: raise, title: "Mary has 2,000 pounds. Choose the measures so that the cheapest way costs at least 5,000 pounds", type: simulated_state, condition: "tree.cost >= 5000 && tree.spent <= 2000"}
+  - {id: own, title: "A tree is never complete. Which way has nobody thought of yet? Add at least one of your own, in your own words", type: simulated_state, condition: "tree.own >= 1"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A node has the kind AND, and three children that cost 10, 40 and 200. What does it cost?", options: ["10", "250", "200", "It depends on which of the children the thief begins with"], correct: 1, explanation: "He needs all of them, so the prices are added up. For OR he would take the cheapest one, 10."}
+  - {id: q2, prompt: "One child of an AND node cannot be done any more. What about the node?", options: ["It is closed", "It becomes cheaper, because one step is missing", "Nothing changes", "It turns into an OR node"], correct: 0, explanation: "That is the good news about AND: closing one step is enough. So look for the step that is the cheapest one for you to close. For the disk it was the encryption."}
+  - {id: q3, prompt: "The steel door did not change the cheapest way. When would it be worth its money?", options: ["Always, because a strong door can never be wrong", "Never", "When the way through the server room is the cheapest one left", "When it costs less than 500 pounds"], correct: 2, explanation: "A protection counts only on the way that the attacker takes. Close the cheap ways first, then look again."}
+  - {id: q4, prompt: "Where do the prices in an attack tree come from?", options: ["From an official list that is published every year", "They are estimates, and you write down the reasons", "From the police", "They are measured by attacking other companies"], correct: 1, explanation: "Rough numbers are enough: is it 20, 200 or 2,000? What counts is the order. Penetration testers can help you to estimate."}
+  - {id: q5, prompt: "When do you take an attack tree instead of STRIDE?", options: ["When one bad outcome matters and you want to see all ways to it", "When the system is very small", "When there is no diagram and nobody wants to draw one", "Never, it is the older method"], correct: 0, explanation: "STRIDE goes through the whole drawing and looks for threats. The tree takes one of them, usually the worst, and goes into the depth. They work well together."}

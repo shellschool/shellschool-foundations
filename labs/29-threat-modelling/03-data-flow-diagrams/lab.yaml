@@ -1,0 +1,55 @@
+schema_version: 1
+id: 03-data-flow-diagrams
+title: Draw how the data flows
+summary: Nobody can protect what nobody has drawn. Repair a wrong picture of the web shop, complete it with five simple shapes, and mark the lines where trust ends.
+track: core
+difficulty: beginner
+estimated_minutes: 60
+tags: [threat modelling, data flow diagram, dfd, trust boundary, scope]
+objectives: [Read and draw a data flow diagram, Know the rules that such a diagram must follow, Draw trust boundaries and see which flows cross them, Say what is out of scope and why]
+standards: {nist: [SP 800-154, SP 800-218], owasp: [Threat Modeling Process]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sdlc]
+  apps: [soundings, terminal, files, editor, guide]
+  open: [soundings]
+  banner: false
+  notify: {title: "From: Nora Webb", body: "Jason has begun to draw the shop, on a Friday afternoon. I think that some arrows are wrong. My notes on how it really works are in ~/notes. Can you finish it?", icon: soundings}
+  files:
+    - {path: /home/learner/notes/how-it-works.md, age: 1, content: "# How the shop really works (Nora)\n\n1. The customer sends an order to the web shop.\n2. The web shop writes the order into the store Orders. Later it reads\n   it there, and shows the customer the order status. The customer never\n   touches the store himself.\n3. For the money, the web shop sends a payment request to Tidepay, and\n   Tidepay sends back the result. Tidepay is another company.\n4. The web shop hands the mail address and the order number to the mail\n   sender. That one sends a confirmation to the customer.\n5. A small program, the nightly copy, reads all orders and writes them\n   into the store Order copies. If something breaks, the same program\n   reads the copies and brings them back.\n6. The warehouse screen reads the open orders and shows them to the\n   warehouse team as a packing list.\n\n# Where it stands\n\nEverything that we run ourselves stands on our servers in the server room.\nThe warehouse team sits in the office network.\nCustomers and Tidepay are somewhere on the internet, and we talk to both\nof them with https.\n"}
+  sdlc:
+    model:
+      title: Harbourline Chandlery
+      file: /home/learner/model/shop.json
+      brief: "Jason's drawing. **Nora:** my notes on how it really works are in `~/notes/how-it-works.md`."
+      alias: {Web shop: [shop, webshop], Orders: [order, orders store], Order copies: [copies, order copy], Nightly copy: [night copy, nightly copies, copy program], Mail sender: [mailer, mail], Warehouse team: [warehouse, warehouse staff], Warehouse screen: [screen], Our servers: [servers, server room, our server], Office network: [office, office net], Customer: [customers], Tidepay: [tide pay]}
+      start:
+        elements:
+          - {type: actor, name: Customer, x: 24, y: 75}
+          - {type: process, name: Web shop, x: 230, y: 50}
+          - {type: store, name: Orders, x: 640, y: 77}
+          - {type: store, name: Order copies, x: 640, y: 407}
+          - {type: process, name: Mail sender, x: 230, y: 380}
+        flows: ["Customer > Web shop: order", "Orders > Customer: order status", "Orders > Order copies: all orders", "Web shop > Mail sender: data", "Web shop > Orders: order"]
+checks:
+  - {id: stores, title: "Look at the drawing in **Soundings**. How many data stores does it have?", detail: "The model is also a file: `~/model/shop.json`", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "jq '[.elements[] | select(.type==\"store\")] | length' ~/model/shop.json"}
+  - {id: broken, title: "Press `Check the diagram`. How many remarks does the list have?", type: answer_submitted, prompt: Number, accept: ["4", four]}
+  - {id: direct, title: "In Jason's drawing, the customer reads directly from the store. Correct it: the web shop reads from `Orders`, and shows the customer the status", type: simulated_state, condition: "nolink(Orders > Customer) && nolink(Customer > Orders) && link(Orders > Web shop) && link(Web shop > Customer) && link(Web shop > Orders)"}
+  - {id: copy, title: "Data cannot walk from store to store. Add the process `Nightly copy` between `Orders` and `Order copies`, with all of its flows", detail: "Paragraph 5 of Nora's notes: it writes the copies, and it can bring them back", type: simulated_state, condition: "nolink(Orders > Order copies) && el(process, Nightly copy) && link(Orders > Nightly copy) && link(Nightly copy > Order copies) && link(Order copies > Nightly copy)"}
+  - {id: mail, title: "The mail sender swallows everything. Where does its mail go? And one flow is only called `data`: give it a name that says what moves there", type: simulated_state, condition: "link(Mail sender > Customer) && linkLike(Web shop > Mail sender, /mail|address|order|number/i)"}
+  - {id: tidepay, title: "Add `Tidepay` with the right shape, and both flows between it and the web shop", type: simulated_state, condition: "el(actor, Tidepay) && link(Web shop > Tidepay) && link(Tidepay > Web shop)"}
+  - {id: ware, title: "Add the warehouse: the `Warehouse screen`, the `Warehouse team`, and the two flows of paragraph 6", type: simulated_state, condition: "el(process, Warehouse screen) && el(actor, Warehouse team) && link(Orders > Warehouse screen) && link(Warehouse screen > Warehouse team)"}
+  - {id: clean, title: "Check the diagram again, until no remark is left", type: simulated_state, condition: "sd.checked == 0 && clean(diagram)"}
+  - {id: zone, title: "Now the first **trust boundary**. Name it `Our servers`, and bring everything inside that Harbourline runs itself", type: simulated_state, condition: "inside(Web shop, Our servers) && inside(Orders, Our servers) && inside(Order copies, Our servers) && inside(Nightly copy, Our servers) && inside(Mail sender, Our servers) && inside(Warehouse screen, Our servers) && !inside(Customer, Our servers) && !inside(Tidepay, Our servers) && !inside(Warehouse team, Our servers)"}
+  - {id: office, title: "The warehouse team is not on the internet, and not in the server room. Draw a second boundary, `Office network`, around the team", type: simulated_state, condition: "inside(Warehouse team, Office network) && !inside(Customer, Office network) && !inside(Tidepay, Office network) && !inside(Web shop, Office network) && crosses(Warehouse screen > Warehouse team)"}
+  - {id: public, title: "Four flows between the web shop and the outside use the internet. Mark each of them as `Over a public network` and `Encrypted on the way`", type: simulated_state, condition: "prop(Customer > Web shop, pub) && prop(Customer > Web shop, enc) && prop(Web shop > Customer, pub) && prop(Web shop > Customer, enc) && prop(Web shop > Tidepay, pub) && prop(Web shop > Tidepay, enc) && prop(Tidepay > Web shop, pub) && prop(Tidepay > Web shop, enc)"}
+  - {id: scope, title: "We cannot look into Tidepay and cannot change it. Mark it as `Out of scope`, and write down the reason", type: simulated_state, condition: "outside(Tidepay)"}
+  - {id: report, title: "Save the **Report** as a file. Which flow leaves our servers over the internet and is not encrypted?", type: answer_submitted, prompt: "From > to", accept: ["Mail sender > Customer", "/^mail sender\\s*(>|->|to|→)\\s*customer.*$/", "/^(mail )?confirmation.*$/"]}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which shape does the service Tidepay get, and why?", options: ["External entity, because we do not control it", "Process, because it works with data", "Data store, because it keeps the payments", "None, because it is not in our building, and what is not in our building does not belong into the picture"], correct: 0, explanation: "It certainly has processes and stores of its own. But we see only what goes in and comes out. The question is always: is it ours?"}
+  - {id: q2, prompt: "What is a trust boundary?", options: ["The outer wall of the server room", "A line where data passes between parts that do not trust each other equally", "A firewall rule", "The list of people who may see the diagram"], correct: 1, explanation: "Often there is a firewall or a sign-in at this place. But the boundary is there also when nobody has built anything. Then you have found something."}
+  - {id: q3, prompt: "Your diagram has 70 elements and nobody understands it. What do you do?", options: ["Print it on larger paper", "Delete the stores, because they are the least important part of every picture", "Draw one picture of the whole, and separate ones for its parts", "Add colours for each team"], correct: 2, explanation: "The overview is called level 0 or context diagram. Each process in it can get its own picture on level 1. People can keep about ten things in mind at once."}
+  - {id: q4, prompt: "Which of these belongs into a data flow diagram?", options: ["The programming language of each part", "The order in which the steps happen, with all their conditions and repetitions", "The mail address that goes from the shop to the mail sender", "The price of the server"], correct: 2, explanation: "The diagram shows what data moves where. Steps and conditions belong into other kinds of drawings."}
+  - {id: q5, prompt: "The check of the tool finds no remark. Is the diagram right now?", options: ["Yes, that is what the check is for", "It follows the rules. Whether it is true, the people who run the shop must say", "Only if it has more than ten elements", "Yes, if the report can be saved without an error"], correct: 1, explanation: "The tool cannot know that there is a forgotten test server. Show the picture to the people who run the system, and ask: what is missing?"}
