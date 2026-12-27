@@ -715,7 +715,7 @@ export class Shell {
     };
     try {
       for (const r of node.redirs) {
-        if (r.op === '<') { const [name] = await this.expandItems(r.w.items); if (!name) { io.err(`bash: ${r.w.raw}: ambiguous redirect\n`); return 1; } const p = this.abs(name); o.in = p === '/dev/null' ? '' : this.vfs.read(p, this.who); this.note('redirect', '<'); this.note('read', p); }
+        if (r.op === '<') { const [name] = await this.expandItems(r.w.items); if (!name) { io.err(`bash: ${r.w.raw}: ambiguous redirect\n`); return 1; } const p = this.abs(name); o.in = p === '/dev/null' ? '' : this.vfs.read(p, this.who); o.inPath = p; this.note('redirect', '<'); this.note('read', p); }
         else if (r.op === '<<<') o.in = (await this.expandItems(r.w.items, { split: false }))[0] + '\n';
         else if (r.op === '<<') { o.in = r.quoted ? r.body : (await this.expandStr(r.body.replace(/\\/g, '\\\\'))); this.note('redirect', '<<'); }
         else if (r.op === '2>&1') { o.err = o.out; this.note('redirect', '2>&1'); }
