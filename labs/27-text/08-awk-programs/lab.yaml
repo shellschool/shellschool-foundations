@@ -1,0 +1,38 @@
+schema_version: 1
+id: 08-awk-programs
+title: awk, small programs
+summary: With a memory, awk becomes a detective. Group, look up names, catch a guessed password, and find the minutes that are missing in a log.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [linux, awk, detection, logs]
+objectives: [Count and add per group with arrays, Combine two files, Follow events that belong together, Find gaps in a log]
+standards: {mitre_attack: [T1110.001, T1071.001, T1070, T1041], nist: [SP 800-92, SP 800-61]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [text]
+  data: [awk2]
+  apps: [terminal, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From: Mary", body: "The kiosk is not the only strange thing. I need to know who guessed a password, and whether our firewall log is complete. Please bring evidence.", icon: report}
+checks:
+  - {id: group, title: "Count the lines of `access.log` per status code, with one awk program. How many different codes are there?", type: answer_submitted, prompt: Number, accept: ["7", seven], verify: "awk '{c[$9]++} END {for (s in c) n++; print n}' access.log"}
+  - {id: bytes, title: "Add up the bytes per address in `access.log`. How many did 192.0.2.83 receive?", type: answer_submitted, prompt: Bytes, accept: ["2024437"], verify: "awk '{b[$1] += $10} END {print b[\"192.0.2.83\"]}' access.log"}
+  - {id: uniq, title: "Print every address of `access.log` only once, in the order of its first visit, to `~/visitors.txt`", detail: "Without `sort`.", type: simulated_state, condition: "lines(/home/learner/visitors.txt, 37) && has(/home/learner/visitors.txt, /^192\\.0\\.2\\.45\\n192\\.0\\.2\\.63\\n198\\.51\\.100\\.23\\n192\\.0\\.2\\.34\\n/) && !sorted(/home/learner/visitors.txt)"}
+  - {id: names, title: "`hosts.txt` knows the names of our computers. Which name has the most lines in `fw.log`?", detail: "The source address is field 8, if you split at spaces and equals signs.", type: answer_submitted, prompt: Name, accept: [kiosk-3], verify: "awk 'NR == FNR {n[$1] = $2; next} {split($5, a, \"=\"); if (a[2] in n) c[n[a[2]]]++} END {for (h in c) print c[h], h}' hosts.txt fw.log | sort -rn | head -1 | cut -d' ' -f2"}
+  - {id: minute, title: "In `auth.log`, count the failed passwords per minute. Which minute has the most?", detail: "Date and time without seconds, for example `Nov 17 04:31`.", type: answer_submitted, prompt: Minute, accept: ["Nov 18 02:14", "02:14", "18 Nov 02:14"], verify: "awk '/Failed password/ {c[$1 \" \" $2 \" \" substr($3, 1, 5)]++} END {for (m in c) print c[m], m}' auth.log | sort -rn | head -1 | cut -d' ' -f2-"}
+  - {id: field, title: "The address stands behind the word `from`, but not always in the same field. How many failed passwords came from 198.51.100.201?", type: answer_submitted, prompt: Number, accept: ["100"], verify: "awk '/Failed password/ {for (i = 1; i < NF; i++) if ($i == \"from\") f[$(i+1)]++} END {print f[\"198.51.100.201\"]}' auth.log"}
+  - {id: guess, title: "Write the program `~/guess.awk`: it remembers the failures per address, and prints a line when an address with more than 10 failures gets in with a password. Run it on `auth.log`", detail: "`awk -f ~/guess.awk auth.log`", type: simulated_state, condition: "exists(/home/learner/guess.awk) && said(/^\\s*g?awk .*-f \\S*guess\\.awk.*auth\\.log/, /^[^\\n]*198\\.51\\.100\\.201[^\\n]*\\n$/)"}
+  - {id: stay, title: "How long was martin logged in after that? Whole minutes", detail: "From `session opened` to `session closed`.", type: answer_submitted, prompt: Minutes, accept: ["26", "26 minutes", "27"], verify: "awk '/martin/ && /session/ {split($3, t, \":\"); s = t[1] * 3600 + t[2] * 60 + t[3]; if (/opened/) a = s; else print int((s - a) / 60)}' auth.log"}
+  - {id: beat, title: "The kiosk calls 198.51.100.77 again and again. How many seconds lie between the first two calls?", detail: "`mktime` turns a time into seconds.", type: answer_submitted, prompt: Seconds, accept: ["2700"], verify: "awk '/dst=198.51.100.77/ {t = $1; gsub(/[-TZ:]/, \" \", t); s = mktime(t); if (p) {print s - p; exit} p = s}' fw.log"}
+  - {id: gap, title: "The firewall normally writes at least one line in five minutes. Find the hole. From which time on are lines missing?", detail: "The time of the last line before the hole, `HH:MM:SS`.", type: answer_submitted, prompt: Time, accept: ["03:09:17", "2026-11-18T03:09:17Z"], verify: "awk '{t = $1; gsub(/[-TZ:]/, \" \", t); s = mktime(t); if (p && s - p > 300) print last; p = s; last = substr($1, 12, 8)}' fw.log"}
+  - {id: chart, title: "Draw the night: write a bar chart of `access.log` to `~/chart.txt`, one line per hour of the day, with one `#` for every 10 requests", detail: "Each line begins with the hour in two digits, 24 lines in all.", type: simulated_state, condition: "lines(/home/learner/chart.txt, 24) && has(/home/learner/chart.txt, /^00\\D.*\\n01\\D/) && has(/home/learner/chart.txt, /^02[^#]*#{15,16}\\s*$/m) && has(/home/learner/chart.txt, /^23\\D/m)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `c[$1]++` do?", options: ["It adds 1 to field 1 and writes it back to the file", "It counts how many letters field 1 has", "It counts each value of field 1 separately", "It jumps to the line whose number is in field 1"], correct: 2, explanation: "`c` is an array. The value of field 1 is the name of the drawer, and in each drawer lies a number."}
+  - {id: q2, prompt: "With two files, when is `NR == FNR` true?", options: ["Only for the lines of the first file", "Always", "Only for the last line", "Only if both files have the same length"], correct: 0, explanation: "`NR` counts all lines, `FNR` starts again with each file. They are equal only in the first one."}
+  - {id: q3, prompt: "`for (k in c)` prints the values in which order?", options: ["In the order of the file", "In no order that you can rely on", "The biggest number first, then going down", "Alphabetically, as in a dictionary"], correct: 1, explanation: "Send the result through `sort`. That is what it is for."}
+  - {id: q4, prompt: "A machine contacts the same address every 45 minutes, day and night. What could that be?", options: ["A person who likes the page", "A broken cable that repeats the last packet", "Nothing. The firewall counts one call many times", "A program that asks for orders, a beacon"], correct: 3, explanation: "People are irregular, programs are not. It can also be a harmless update service, so find out which program it is."}
+  - {id: q5, prompt: "Half an hour is missing in a log. Which explanation is **not** possible?", options: ["The service was stopped and started again", "Somebody deleted lines from the file", "Logs have no holes, so awk is wrong", "The disk was full, and nothing could be written"], correct: 2, explanation: "A hole is a finding of its own. Look for the reason: a restart, a full disk, or a person."}

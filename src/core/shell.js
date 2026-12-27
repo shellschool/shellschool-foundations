@@ -1,5 +1,5 @@
 // A bash-like interpreter: lexer, parser, expansion, pipelines, redirection, control flow and jobs.
-import { FSErr, normalize, basename } from './vfs.js';
+import { FSErr, normalize, basename, isBin, stdinBytes } from './vfs.js';
 
 export class Incomplete extends Error {}
 export class SyntaxErr extends Error {}
@@ -573,7 +573,7 @@ export class Shell {
     const ast = parse(src);
     if (!ast.items.length) return this.code;
     const job = this.newJob(src.trim());
-    const io = { in: null, out: (s) => this.term.write(s), err: (s) => this.term.write(s), tty: true, job };
+    const io = { in: null, out: (s) => this.term.write(isBin(s) ? new TextDecoder().decode(stdinBytes(s)).replace(/\0/g, '') : s), err: (s) => this.term.write(s), tty: true, job };
     this.errTop = io.err;
     job.start(async () => { try { return await this.exec(ast, io); } catch (e) { return this.trap(e, io); } });
     return this.foreground(job);
@@ -718,7 +718,7 @@ export class Shell {
     };
     try {
       for (const r of node.redirs) {
-        if (r.op === '<') { const [name] = await this.expandItems(r.w.items); if (!name) { io.err(`bash: ${r.w.raw}: ambiguous redirect\n`); return 1; } const p = this.abs(name); o.in = p === '/dev/null' ? '' : this.vfs.read(p, this.who); this.note('redirect', '<'); this.note('read', p); }
+        if (r.op === '<') { const [name] = await this.expandItems(r.w.items); if (!name) { io.err(`bash: ${r.w.raw}: ambiguous redirect\n`); return 1; } const p = this.abs(name); o.in = p === '/dev/null' ? '' : this.vfs.read(p, this.who); o.inPath = p; this.note('redirect', '<'); this.note('read', p); }
         else if (r.op === '<<<') o.in = (await this.expandItems(r.w.items, { split: false }))[0] + '\n';
         else if (r.op === '<<') { o.in = r.quoted ? r.body : (await this.expandStr(r.body.replace(/\\/g, '\\\\'))); this.note('redirect', '<<'); }
         else if (r.op === '2>&1') { o.err = o.out; this.note('redirect', '2>&1'); }

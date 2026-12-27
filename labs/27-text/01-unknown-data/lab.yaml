@@ -1,0 +1,42 @@
+schema_version: 1
+id: 01-unknown-data
+title: Look at unknown data
+summary: Seven systems sent you seven files. Find out what each one really is, repair the encodings and line ends, and catch a login name that only looks right.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [linux, encoding, files, utf-8]
+objectives: [Find out what is in a file without guessing, "Recognise and convert UTF-16, Windows-1252 and a BOM", Repair Windows line ends, Find characters that cannot be seen]
+standards: {mitre_attack: [T1036], nist: [SP 800-92]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [text]
+  data: [inbox]
+  start: /home/learner/inbox
+  apps: [terminal, files, hex, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From: ops", body: "Seven exports from the yard systems are in ~/inbox. Every tool chokes on at least one of them. Can you find out why? Please keep the originals.", icon: report}
+checks:
+  - {id: kinds, title: "Ask the computer what all the files are. One of them is not text at all. Which one?", type: answer_submitted, prompt: File name, accept: [camera.dat, inbox/camera.dat, camera]}
+  - {id: count, title: "How many lines does `door.log` have?", type: answer_submitted, prompt: Number of lines, accept: ["404"], verify: "wc -l < door.log"}
+  - {id: ends, title: "Look at the beginning and the end of `door.log`. When was the last event?", detail: "Date and time, as they stand in the file.", type: answer_submitted, prompt: Date and time, accept: ["2026-11-18 08:59:32"], verify: "tail -n 1 door.log | cut -c1-19"}
+  - {id: open, title: "`camera.dat` is packed. Read it without unpacking it. At what time did somebody tamper with a camera?", type: answer_submitted, prompt: "Time, HH:MM:SS", accept: ["00:58:12", "2026-11-18T00:58:12"], verify: "zcat camera.dat | grep tamper | cut -c12-19"}
+  - {id: crlf, title: "One file has Windows line ends, and a script reads `05:30` as `05:30` plus something invisible. Make them visible", detail: "Show the hidden characters of `gates.txt`.", type: simulated_state, condition: "printed(/05:30\\^M/) || said(/^sed /, /05:30\\\\r\\$/) || said(/^(od|xxd|hexdump) .*gates/, /\\\\r|0d ?0a/)"}
+  - {id: unix, title: "Repair it: write a version with Unix line ends to `~/clean/gates.txt`", detail: "Make the folder `~/clean` first. The original stays as it is.", type: simulated_state, condition: "has(/home/learner/clean/gates.txt, /^gate-1 open 05:30\\n[\\s\\S]*office open 08:00\\n$/) && !has(/home/learner/clean/gates.txt, /\\r/)"}
+  - {id: utf16, title: "`grep ZONE alarm.txt` finds nothing, although you can see the word. Convert the file to UTF-8, as `~/clean/alarm.txt`", type: simulated_state, condition: "has(/home/learner/clean/alarm.txt, /ZONE 7  SILENCED/)"}
+  - {id: code, title: "Now search it. Which code silenced the alarm?", type: answer_submitted, prompt: Code, accept: ["0419"], verify: "iconv -f UTF-16 -t UTF-8 alarm.txt | grep -o 'CODE [0-9]*' | cut -d' ' -f2"}
+  - {id: latin, title: "The visitor list shows black question marks. Convert it to UTF-8 as `~/clean/visitors.csv`, so that every name is right", type: simulated_state, condition: "lines(/home/learner/clean/visitors.csv, 6) && has(/home/learner/clean/visitors.csv, /Renée Taylor[\\s\\S]*Noël Turner[\\s\\S]*Siân Morgan/)"}
+  - {id: bom, title: "`grep '^id' staff.csv` finds nothing, although the first line starts with id. Which three bytes stand before it?", detail: "In hexadecimal, for example `4a 4b 4c`.", type: answer_submitted, prompt: Three bytes, accept: ["ef bb bf", efbbbf, "efbb bf", "0xef 0xbb 0xbf"], verify: "head -c 3 staff.csv | xxd -p"}
+  - {id: nobom, title: "Write the staff list without these three bytes to `~/clean/staff.csv`", type: simulated_state, condition: "has(/home/learner/clean/staff.csv, /^id,login,name,site\\n101,mary/)"}
+  - {id: twin, title: "The staff list has two accounts for Mary Oakley. One of the login names contains a letter that is not a normal a. What is the id of that account?", type: answer_submitted, prompt: Id, accept: ["108"], verify: "tail -n +2 staff.csv | grep -P '[^\\x00-\\x7F]' | cut -d, -f1"}
+  - {id: space, title: "`sort devices.txt | uniq -c` counts `harbour-guest` twice. What is different? Name the character at the end of some lines", type: answer_submitted, prompt: Character, accept: [space, a space, blank, trailing space, "/^(a |one )?(trailing )?(white ?)?(spaces?|blanks?)( character)?$/"]}
+  - {id: sep, title: "Which character separates the columns in `tracking.txt`?", type: answer_submitted, prompt: Character, accept: [tab, a tab, tabs, "\\t", "^I", tabulator, "/^(a |the )?tab(ulator)?( character| key)?$/"]}
+flags: []
+quiz:
+  - {id: q1, prompt: "A file is called `report.txt`. What does the ending `.txt` prove?", options: ["That it holds text and can be opened in any editor", "That it is safe, because text cannot do harm", "Nothing. Only the content counts", "That it was written in UTF-8, as text files are"], correct: 2, explanation: "A name is only a label that anybody can change. `file` reads the first bytes."}
+  - {id: q2, prompt: "`file` says: ASCII text, with CRLF line terminators. What does that mean?", options: ["Lines end in two characters, as on Windows", "The file is damaged and has to be copied once more", "The file is compressed and needs `zcat`", "The file has no line ends at all, only one long line"], correct: 0, explanation: "Unix uses only the line feed. The extra `\\r` sticks to the last field of each line and breaks comparisons."}
+  - {id: q3, prompt: "You see `Renée` as `RenÃ©e`. What went wrong?", options: ["The file is damaged, and the letter is lost", "UTF-8 was read as if it were Windows-1252", "The font has no accents", "Somebody typed the name wrongly on a foreign keyboard"], correct: 1, explanation: "The letter é is two bytes in UTF-8: c3 a9. Read one by one in Windows-1252, they are Ã and ©."}
+  - {id: q4, prompt: "Two login names look exactly the same, but the system has two accounts. What could it be?", options: ["The screen draws wide letters twice", "One has a letter from another alphabet that looks the same", "The export writes the first person twice", "One name is written in capital letters"], correct: 1, explanation: "This trick is called a homoglyph. Search for characters outside ASCII with `grep -P '[^\\x00-\\x7F]'`."}
+  - {id: q5, prompt: Why do you write the repaired file to a new place?, options: ["Linux does not allow changes to files from Windows", "A new file can be read faster than a changed one", "The converted file is smaller, so you save space", "The original is evidence, and your guess may be wrong"], correct: 3, explanation: "A wrong conversion loses information. With the original you can always start again."}

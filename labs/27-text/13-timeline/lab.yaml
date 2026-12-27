@@ -1,0 +1,42 @@
+schema_version: 1
+id: 13-timeline
+title: One timeline from many logs
+summary: Five systems saw five pieces of one night. Bring them into one form, sort them, and read the story that no single log can tell.
+track: core
+difficulty: advanced
+estimated_minutes: 60
+tags: [timeline, forensics, logs, awk, jq]
+objectives: [Bring different logs into one simple form, Sum up repeated events, Merge and check a timeline, Read a story from it and find the holes]
+standards: {mitre_attack: [T1110.001, T1078, T1041, T1070], nist: [SP 800-86, SP 800-61]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [text]
+  data: [night]
+  files:
+    - {path: /home/learner/tl, dir: true}
+  apps: [terminal, timeline, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From: Mary", body: "In one hour, I have to explain last night to the management. Please make one timeline from all logs in ~/logs. Put the pieces into ~/tl, as CSV: time,source,host,event.", icon: report}
+checks:
+  - {id: auth, title: "From `auth.log`, bring the login of martin with a password and his session (3 lines) into the form `time,source,host,event`, as `~/tl/auth.csv`", detail: "Time as `2026-11-18T02:15:04Z`, source `auth`, host `gw01`, then the message.", type: simulated_state, condition: "has(/home/learner/tl/auth.csv, /^2026-11-18T02:15:04Z,auth,gw01,.*Accepted password for martin/m) && has(/home/learner/tl/auth.csv, /^2026-11-18T02:15:04Z,auth,gw01,.*opened/m) && has(/home/learner/tl/auth.csv, /^2026-11-18T02:41:39Z,auth,gw01,.*closed/m) && !has(/home/learner/tl/auth.csv, /publickey/)"}
+  - {id: sum, title: "Before the login, somebody guessed. Add **one** line to `auth.csv`: the time of the first failed password for martin, and how many there were", type: simulated_state, condition: "has(/home/learner/tl/auth.csv, /^2026-11-18T02:14:02Z,auth,gw01,.*\\b26\\b/m) && !has(/home/learner/tl/auth.csv, /Failed password for martin from.*\\n.*Failed password for martin from/)"}
+  - {id: web, title: "From `access.log`: what 198.51.100.201 did, without the many requests to `/api/`. Write `~/tl/web.csv`, with source `web` and host `web01`", type: simulated_state, condition: "lines(/home/learner/tl/web.csv, 4) && has(/home/learner/tl/web.csv, /^2026-11-18T02:17:12Z,web,web01,.*POST \\/login/m) && has(/home/learner/tl/web.csv, /^2026-11-18T02:24:33Z,web,web01,.*customers\\.csv/m)"}
+  - {id: cloud, title: "From `cloud.json`: every event of this address. Write `~/tl/cloud.csv`, with source `cloud`, the account as host, and action and resource as event", type: simulated_state, condition: "lines(/home/learner/tl/cloud.csv, 25) && has(/home/learner/tl/cloud.csv, /^\"?2026-11-18T01:23:50Z\"?,\"?cloud\"?,\"?svc-deploy\"?,\"?iam\\.CreateAccessKey/m)"}
+  - {id: fw, title: "From `fw.log`: the uploads of the kiosk (10.20.4.112) with more than 10 million bytes. Write `~/tl/fw.csv`, with source `fw` and host `kiosk-3`", type: simulated_state, condition: "lines(/home/learner/tl/fw.csv, 9) && has(/home/learner/tl/fw.csv, /^2026-11-18T01:12:40Z,fw,kiosk-3,.*31457280/m)"}
+  - {id: vpn, title: "From `vpn.log`: all three lines, in UTC. Write `~/tl/vpn.csv`, with source and host `vpn`", type: simulated_state, condition: "lines(/home/learner/tl/vpn.csv, 3) && has(/home/learner/tl/vpn.csv, /^2026-11-18T02:11:30Z,vpn,vpn,.*connected/m) && has(/home/learner/tl/vpn.csv, /^2026-11-18T02:43:10Z,vpn,vpn,.*disconnected/m)"}
+  - {id: merge, title: "Merge all pieces into `~/timeline.csv`: the header `time,source,host,event`, then all events in order", type: simulated_state, condition: "has(/home/learner/timeline.csv, /^time,source,host,event\\n\"?2026-11-18T01:12:40Z/) && has(/home/learner/timeline.csv, /\\n\"?2026-11-18T02:43:10Z\"?,[^\\n]*\\n$/) && has(/home/learner/timeline.csv, /01:23:52Z[^\\n]*\\n\"?2026-11-18T01:24:10Z[^\\n]*\\n\"?2026-11-18T01:25:28Z[^\\n]*\\n\"?2026-11-18T02:11:30Z/)"}
+  - {id: view, title: "Open it in the **Timeline Viewer**. It must show all five sources, and have nothing to complain about", type: simulated_state, condition: "tl-file ~ /timeline/ && tl-ok && tl-sources >= 5"}
+  - {id: first, title: "What was the very first thing that happened? Name the host", type: answer_submitted, prompt: Host, accept: [kiosk-3, kiosk, the kiosk], verify: "awk -F'[ =]' '$8 == \"10.20.4.112\" && $14 > 10000000 {print \"kiosk-3\"; exit}' logs/fw.log"}
+  - {id: guess, title: "The password of martin was guessed at 02:15. Was that the beginning of the break-in? Which account was already in use by the stranger before?", type: answer_submitted, prompt: Account, accept: [svc-deploy], verify: "jq -r 'select(.source_ip == \"198.51.100.201\") | .user.name' logs/cloud.json | sort -u"}
+  - {id: mins, title: "How many full minutes passed from the guessed login to the download of the customer list?", type: answer_submitted, prompt: Minutes, accept: ["9", "9 minutes"], verify: "echo $(( ($(date -u -d 2026-11-18T02:24:33Z +%s) - $(date -u -d 2026-11-18T02:15:04Z +%s)) / 60 ))"}
+  - {id: hole, title: "The firewall log is silent for half an hour after 03:09:17. A hole is an event too. Add it to `~/timeline.csv`, in the right place, with source `fw` and host `fw01`", type: simulated_state, condition: "has(/home/learner/timeline.csv, /2026-11-18T02:43:10Z\"?,[^\\n]*\\n\"?2026-11-18T03:09:17Z\"?,\"?fw\"?,\"?fw01\"?,[^\\n]+/)"}
+  - {id: window, title: "For the slide, Mary wants only the events from 02:10 to 02:30. Write them to `~/window.csv`, with the header", type: simulated_state, condition: "lines(/home/learner/window.csv, 10) && has(/home/learner/window.csv, /^time,source,host,event\\n\"?2026-11-18T02:11:30Z/) && has(/home/learner/window.csv, /2026-11-18T02:25:39Z\"?,[^\\n]*\\n?$/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why do you bring every log into the same few columns first?", options: ["So that one plain sort puts the events of all systems in order", "Because the original logs can then be deleted to save space", "Because awk cannot read more than four columns of a line", "To make the files smaller"], correct: 0, explanation: "Time first, in ISO form and UTC. Then sorting by text is sorting by time. The originals stay untouched."}
+  - {id: q2, prompt: "There are 26 failed passwords within one minute. How do they belong into a timeline for the management?", options: ["All 26, because every line is evidence", "Not at all, since they failed", "As one line with the beginning and the number", "As 26 lines in red, each with its port"], correct: 2, explanation: "A timeline tells a story. The single lines remain in the log, and you say where they are."}
+  - {id: q3, prompt: "Two events have the same second, but come from two machines. Which one was first?", options: ["The one from the machine with the lower address", "You cannot say, unless you know how exact both clocks are", "Always the one from the firewall, because it is closer to the internet", "The one that sort prints first"], correct: 1, explanation: "Clocks differ by seconds or more. Say it in the report, instead of guessing an order."}
+  - {id: q4, prompt: "What do you do with half an hour without any lines?", options: ["Leave it out, because nothing happened", "Fill it with the usual lines from the day before, and mark them", "Begin the timeline after it", "Write it down as an event, with the time and what is missing"], correct: 3, explanation: "An empty space looks like a quiet time. Only you know that the log normally is not silent."}
+  - {id: q5, prompt: "The timeline shows that the cloud key was used before the password was guessed. What follows from that?", options: ["A new password for martin alone does not end this", "The cloud log is wrong, since it came first", "Martin gave away the key himself", "Nothing, these are two different systems"], correct: 0, explanation: "There was another way in, earlier. You have to find out how the key got out, otherwise the stranger comes back."}
