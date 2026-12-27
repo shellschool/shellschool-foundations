@@ -31,7 +31,7 @@ checks:
 flags:
   - {id: flag-1, value: "SHELLSCHOOL{dots_hide_names}", points: 100, awarded_for: Finding a hidden folder}
 quiz:
-  - {id: q1, prompt: "You are in /home/learner. Where does `cd ../paige` take you?", options: [/paige, /home/paige, /home/learner/paige, Nowhere], correct: 1, explanation: Up one to /home and then down into paige.}
-  - {id: q2, prompt: "What makes /var/log an absolute path?", options: [It is long, It starts with a slash, It has no spaces, It is a folder], correct: 1, explanation: An absolute path starts at the top of the tree and works from anywhere.}
-  - {id: q3, prompt: Is a file whose name starts with a dot protected?, options: ["Yes, nobody can read it", "No, it is only left out of normal listings", "Yes, only root can see it", It is encrypted], correct: 1, explanation: Hidden is not protected. Attackers use dot names because people forget to look.}
-  - {id: q4, prompt: Where would you look first for log files?, options: [/bin, /home, /var/log, /dev], correct: 2, explanation: "/var holds data that changes while the system runs, and logs are the best example."}
+  - {id: q1, prompt: "You are in /home/learner. Where does `cd ../paige` take you?", options: [/paige, /home/paige, /home/learner/paige, /learner/paige], correct: 1, explanation: Up one to /home and then down into paige.}
+  - {id: q2, prompt: What makes /var/log an absolute path?, options: [It names a folder and not a file, "It starts with a slash, the top of the tree", It contains more than one slash, It points to a folder that really exists], correct: 1, explanation: An absolute path starts at the top of the tree and works from anywhere.}
+  - {id: q3, prompt: Is a file whose name starts with a dot protected?, options: ["Yes, only its owner can open it", "No, it is only left out of normal listings", "Yes, only root can see that it exists", "Yes, its contents are encrypted until it is renamed"], correct: 1, explanation: Hidden is not protected. Attackers use dot names because people forget to look.}
+  - {id: q4, prompt: Where would you look first for log files?, options: [/etc/logs, /home/logs, /var/log, /usr/bin], correct: 2, explanation: "/var holds data that changes while the system runs, and logs are the best example."}

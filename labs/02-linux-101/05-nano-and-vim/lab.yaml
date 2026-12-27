@@ -29,6 +29,6 @@ checks:
   - {id: v7, title: "Also set `debug` to `false` and save", detail: "Search with `/debug`.", type: simulated_state, condition: "has(/home/learner/app.conf, /^debug=false$/m)"}
 flags: []
 quiz:
-  - {id: q1, prompt: "You are typing in vim, but letters do strange things. Why?", options: [The keyboard is broken, You are in normal mode where keys are commands, The file is read-only, Caps lock is off], correct: 1, explanation: "Press `i` to get into insert mode."}
-  - {id: q2, prompt: How do you leave vim and throw away your changes?, options: [Ctrl+X, ":wq", ":q!", Ctrl+C], correct: 2, explanation: "`:q` refuses if there are changes. The `!` means you are sure."}
-  - {id: q3, prompt: Why learn vim at all?, options: [It is prettier, "A simple form of it is on almost every Unix system, even tiny ones", It is newer, It is required by law], correct: 1, explanation: On a broken server or a small device it may be the only editor there is.}
+  - {id: q1, prompt: "You are typing in vim, but letters do strange things. Why?", options: [The keyboard is set to another language, "You are in normal mode, where keys are commands", "The file is read-only, so vim ignores the letters", "You are in insert mode, where keys are commands"], correct: 1, explanation: "Press `i` to get into insert mode."}
+  - {id: q2, prompt: How do you leave vim and throw away your changes?, options: [":w!", ":wq", ":q!", Ctrl+X], correct: 2, explanation: "`:q` refuses if there are changes. The `!` means you are sure."}
+  - {id: q3, prompt: Why learn vim at all?, options: [It is the only editor that can change files as root, "It is on almost every Unix system, even tiny ones", It is easier to learn than nano for the first edit, It is the only editor that works over SSH], correct: 1, explanation: On a small device it is often a simple form of vim. On a broken server it may be the only editor there is.}
