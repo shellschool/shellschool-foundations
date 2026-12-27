@@ -10,6 +10,7 @@
 //             names from sites/index.js, the same with options, or small sites written here
 //       options: {...}      given to every site
 //       trust: [Harbourline Internal CA]   more certificate authorities that everybody trusts
+//       ca: {/home/learner/our-ca.crt: harbour}   puts the certificate of an authority of tls.js into a file, for update-ca-certificates and curl --cacert
 //       preload: [name]     names on the HSTS preload list
 //       start: address that Tidebrowser opens first    links: [[title, address]] of the start page
 //       cached: [{url, age: 172800, replace: {'new text': old text}}]   the browser was there before (age in seconds) and still has the page of that day in its cache
@@ -32,16 +33,16 @@
 //   sinceLike(task, /re/)   like sentLike, but only requests that were made after this task of the lab was done
 //   store(site, path == value)   the data of a server, for example store(shop, orders.length == 1). Operators: == != >= <= > < ~ (contains)
 //   stored(address)     the browser cache has a copy of an address that contains this text
-//   jar(name)  jar(name, value)  the browser has this cookie       hsts(host)       usescert(host)  the learner accepted a bad certificate
+//   jar(name)  jar(name, value)  the browser has this cookie       hsts(host)       usescert(host)  the learner accepted a bad certificate       trusts(name)  this computer trusts the authority
 //   notes set by the windows: tide.url, tide.status, tide.error, tide.cert, tide.alert, tide.lock, tide.saved, tide.source, tide.devtools, dev.request, dev.tab, dev.panel, dev.storage, dev.header, dev.line, dev.nocache,
 //   console.log, console.ran, csp.blocked, cors.blocked, clock.skip, bench.status, bench.sent, bench.compared, bench.part, sluice.forward, sluice.drop, sluice.edited, repeater.status, repeater.sent, lens.*, race.*
 //
 // More about the design, and how modules 15, 16, 17 and 22 should use it: NOTES.md
-import { WebNet, adoptOld } from './net.js'; import { commands } from './commands.js'; import { Agent } from './agent.js'; import tide from './apps/tide.js'; import bench from './apps/bench.js'; import sluice from './apps/sluice.js'; import lens from './apps/lens.js'; import race from './apps/race.js'; import css from './css.js'; import man from './manual.js'; import { shown, parseURL, Fields, fromB, toB, httpDate, siteOf } from './http.js';
+import { WebNet, adoptOld } from './net.js'; import { CAS, makeCert, pem } from './tls.js'; import { commands } from './commands.js'; import { Agent } from './agent.js'; import tide from './apps/tide.js'; import bench from './apps/bench.js'; import sluice from './apps/sluice.js'; import lens from './apps/lens.js'; import race from './apps/race.js'; import css from './css.js'; import man from './manual.js'; import { shown, parseURL, Fields, fromB, toB, httpDate, siteOf } from './http.js';
 export const apps = { tide, bench, sluice, lens, race }; export { commands, css, man };
 export function setup(m, d) {
   const conf = d.web ?? {}; const net = new WebNet(m, conf); m.web = net; m.net.web = net; net.agent = new Agent(net); net.agent.proxy = !!conf.proxy; net.storage = { local: {} }; net.ui.hasSluice = (d.apps ?? []).includes('sluice'); adoptOld(net); for (const R of new Set(Object.values(m.net.remote ?? {}))) { if (!R.net) R.net = {}; R.net.web = Object.assign(Object.create(net), { me: R.net.ip ?? net.names[R.host] ?? net.me }); }
-  const old = m.started; m.started = (x) => { old?.(x); const S = x.state; net.on(() => S.poke()); }; net.ready = remember(net, conf.cached ?? []); conf.ready?.(net); for (const s of net.sites) s.def.ready?.(net, s, m);
+  const old = m.started; m.started = (x) => { old?.(x); const S = x.state; net.on(() => S.poke()); }; if (m.vfs) { if (!m.vfs.exists('/usr/local/share/ca-certificates')) m.vfs.put('/usr/local/share/ca-certificates', { type: 'd', owner: 'root', mode: 0o755 }); for (const [path, k] of Object.entries(conf.ca ?? {})) m.vfs.put(path, { data: pem(makeCert({ cn: CAS[k].cn, o: CAS[k].o, c: CAS[k].c, by: 'self', from: new Date(CAS[k].from).toISOString(), to: new Date(CAS[k].to).toISOString(), key: CAS[k].key }, net.now())), owner: m.user ?? 'learner', mtime: net.now() - 5 * 864e5 }); } net.ready = remember(net, conf.cached ?? []); conf.ready?.(net); for (const s of net.sites) s.def.ready?.(net, s, m);
 }
 // "cached": the browser visited these addresses some time ago, and still has the pages of that day
 async function remember(net, L) { for (const { url, age = 86400, replace = {} } of L) { const u = parseURL(url), t = net.now(); const h = new Fields([['Host', u.host], ['User-Agent', net.agent.ua], ['Accept-Language', net.agent.lang], ['Accept-Encoding', 'gzip, deflate, br']]); const x = await net.send({ url: u, headers: [...h].filter(([k]) => k !== 'Accept-Encoding'), via: 'before', internal: true }); const r = x.replies[0]; if (!r) continue; let body = fromB(r.body); for (const [a, b] of Object.entries(replace)) body = body.split(a).join(b); const H = r.headers.copy(); H.set('date', httpDate(t - age * 1000)); net.agent.cache.put({ method: 'GET', url: u.href, headers: h }, { status: r.status, reason: r.reason, headers: H, body: toB(body), extra: { proto: 'h2', ip: x.ip, tls: x.tls, cert: x.cert } }, { key: `${siteOf(u.hostname)}|${u.href}`, sent: t - age * 1000 }); } }
@@ -56,5 +57,6 @@ export const atoms = {
   store: (m, t) => { const x = /^\s*([\w.-]+)\s*,\s*([\w.-]+)\s*(?:(==|!=|>=|<=|>|<|~)\s*(.*))?$/.exec(t); const s = x && m.web?.site(x[1]); if (!s) return false; const v = get(s.db, x[2]); if (!x[3]) return !!v; const w = x[4].trim().replace(/^"|"$/g, ''); switch (x[3]) { case '==': return String(v) === w; case '!=': return String(v) !== w; case '~': return String(typeof v === 'object' ? JSON.stringify(v) : v).includes(w); case '>=': return +v >= +w; case '<=': return +v <= +w; case '>': return +v > +w; default: return +v < +w; } },
   stored: (m, t) => !!m.web?.agent.cache.all().some((e) => e.url.includes(t.trim())),
   jar: (m, t) => { const [n, v] = t.split(/,\s*/); return !!m.web?.agent.jar.list.some((c) => c.name === n && (v === undefined || c.value === v)); },
+  trusts: (m, t) => !!m.web?.trust.has(t.trim()),
   hsts: (m, t) => !!m.web?.agent.hsts.has(t.trim()), usescert: (m, t) => !!m.web?.agent.okCert.has(t.trim()),
 };

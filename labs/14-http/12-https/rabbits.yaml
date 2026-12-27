@@ -1,0 +1,25 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+
+- id: diginotar
+  title: "The authority that was not alone"
+  story: "In 2011 somebody broke into DigiNotar, a certificate authority in the Netherlands, and made more than 500 false certificates. One was for all of Google. It was used against people in Iran, who saw a perfect lock. Browsers removed the authority from their lists, and within weeks it was bankrupt."
+  clue: "Look into the list of trust. Ask openssl who stands behind `scales`, and what `openssl s_client` says about it."
+  when: "tried(/openssl s_client .*scales/)"
+  try: ["openssl s_client -connect scales.harbourline.lab:443 </dev/null"]
+  link: ["DigiNotar", "https://en.wikipedia.org/wiki/DigiNotar"]
+
+- id: armagaddon
+  title: "The evening all extensions died"
+  story: "In the night to 4 May 2019, Firefox began to switch off almost all extensions of its users, worldwide. One certificate had expired, the one that proves that an extension is genuine. The repair had to reach millions of browsers over a weekend. The bug was named armagadd-on 2.0."
+  clue: "Go to a page with an expired certificate anyway, in Tidebrowser. The way is hidden behind `Details`."
+  when: "tide.risk == archive.harbourline.lab"
+  try: ["@js (async () => { __lab.desk.open('tide', { url: 'https://archive.harbourline.lab/' }); await new Promise((r) => setTimeout(r, 1500)); [...document.querySelectorAll('.app-tide .td-err .btn')].find((b) => b.textContent === 'Details').click(); document.querySelector('.app-tide .td-risk').click(); })()"]
+  link: ["The technical report", "https://hacks.mozilla.org/2019/05/technical-details-on-the-recent-firefox-add-on-outage/"]
+
+- id: equifax
+  title: "The guard who had fallen asleep"
+  story: "Equifax had a device that looked into encrypted traffic for attacks. Its certificate had expired 19 months before, so it saw nothing, and nobody noticed. In July 2017 the certificate was renewed. The alarm came at once: thieves had been inside for 76 days, with data of 148 million people."
+  clue: "How long is the shop's certificate good? Let openssl warn you in time, with `-checkend`."
+  when: "tried(/openssl x509 .*-checkend/)"
+  try: ["echo | openssl s_client -connect archive.harbourline.lab:443 2>/dev/null | openssl x509 -noout -checkend 86400"]
+  link: ["The report of the US House, 2018", "https://oversight.house.gov/wp-content/uploads/2018/12/Equifax-Report.pdf"]

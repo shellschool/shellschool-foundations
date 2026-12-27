@@ -34,5 +34,6 @@ export default {
   '09-redirects/form': async (u) => { await go(u, 'https://track.harbourline.lab/damage'); const F = inPage(u); await F.locator('[name=text]').fill('Crate 4 is wet'); await F.locator('button').click(); await u.sleep(250); await still(u); await u.sleep(150); await reload(u); },
   '11-versions/second': async (u) => { await go(u, 'https://wall.harbourline.lab/'); await reload(u); }, '11-versions/queue': async (u) => { await dev(u); await go(u, 'https://oldwall.harbourline.lab/'); await row(u, '/tile/24.svg', 'timing'); },
   '11-versions/far': async (u) => { await raceWith(u, { 'Distance (round trip)': 200 }); },
+  '12-https/lock': async (u) => { await go(u, SHOP + '/'); await u.p.click(`${T} .td-lock`); }, '12-https/old': (u) => go(u, 'https://vault.harbourline.lab/'),
 };
 void [report, menu, lens, bench, inPage];
