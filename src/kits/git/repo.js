@@ -77,7 +77,7 @@ export class Repo {
   packed() { const t = this.read('packed-refs'); const M = new Map(); if (!t) return M; let last = null; for (const l of t.split('\n')) { if (l[0] === '^') { if (last) M.get(last).peel = l.slice(1); continue; } const m = /^([0-9a-f]{40}) (\S+)$/.exec(l); if (m) M.set((last = m[2]), { id: m[1] }); } return M; }
   raw(name) { const t = this.read(name); if (t !== null) return t.trim(); return this.packed().get(name)?.id ?? null; }
   sym(name) { const t = this.read(name); return t?.startsWith('ref: ') ? t.slice(5).trim() : null; }
-  ref(name) { for (let i = 0; i < 6; i++) { const v = this.raw(name); if (!v) return null; if (v.startsWith('ref: ')) { name = v.slice(5).trim(); continue; } return SHA.test(v) ? v : null; } return null; }
+  ref(name) { for (let i = 0; i < 6; i++) { const v = this.raw(name); if (!v) return null; if (v.startsWith('ref: ')) { name = v.slice(5).trim(); continue; } return SHA.test(v) ? v : name === 'FETCH_HEAD' && SHA.test(v.slice(0, 40)) ? v.slice(0, 40) : null; } return null; }
   refs(pre = 'refs/') { const out = new Map(); for (const [k, v] of this.packed()) if (k.startsWith(pre)) out.set(k, v.id); const go = (d, n) => { for (const [k, x] of d?.c ?? []) { const f = n + '/' + k; if (x.t === 'd') go(x, f); else if (x.t === 'f' && !k.endsWith('.lock')) { const v = this.ref(f); if (v && f.startsWith(pre)) out.set(f, v); } } }; go(this.vfs.tryGet(this.cd + '/refs'), 'refs'); if (this.gd !== this.cd) go(this.vfs.tryGet(this.gd + '/refs'), 'refs'); return new Map([...out].sort((a, b) => cmp(a[0], b[0]))); }
   head() { return this.ref('HEAD'); }
   headRef() { return this.sym('HEAD'); }
