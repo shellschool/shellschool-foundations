@@ -1,0 +1,21 @@
+- id: antenna
+  title: "A telescope antenna in the car park"
+  story: "In 2005, thieves sat in a car in front of a clothes shop in Minnesota, and caught the Wi-Fi of its price scanners. It was protected with WEP. From there they got into the network of the owner, TJX. More than 45 million payment cards were stolen."
+  clue: "Tools that test Wi-Fi passwords often begin with air. This laptop has none. Look for one anyway."
+  when: "tried(/\\b(aircrack|airodump|aireplay|airmon|wardriv|kismet)/i)"
+  try: ["aircrack-ng"]
+  link: ["TJX breach began in a parking lot", "https://www.scworld.com/news/report-tjx-breach-began-in-minnesota-marshalls-parking-lot"]
+- id: hotspot
+  title: "The worst name for a hotspot"
+  story: "In 2016, a passenger in Melbourne saw a Wi-Fi network called Mobile Detonation Device on his phone, in a plane that was ready to leave. The captain asked who it was. Nobody answered, some passengers got off, and the flight left almost two hours late."
+  clue: "Some people give their network a joke as a name. Try to connect to a van of the secret service, or to something that explodes."
+  when: "tried(/nmcli .*connect .*(bomb|detonat|explo|fbi|cia|mi5|surveillance|secret)/i)"
+  try: ["nmcli dev wifi connect 'FBI Surveillance Van'"]
+  link: ["Wi-Fi hotspot name delays a plane", "https://www.theregister.com/2016/05/03/wifi_hotspot_named_mobile_detonation_device_grounds_plane/"]
+- id: percent
+  title: "The network that breaks phones"
+  story: "In 2021, somebody called his Wi-Fi %p%s%s%s%s%n and connected with his iPhone. After that, the Wi-Fi of the phone did not work any more, not even after a restart. The phone had taken the name for a command. Names from outside are data, never instructions."
+  clue: "Names may contain percent signs, and programmers fear them. Try to connect to one."
+  when: "tried(/nmcli .*connect .*%[a-z]/i)"
+  try: ["nmcli dev wifi connect '%p%s%s%s%s%n'"]
+  link: ["iPhone bug breaks Wi-Fi", "https://www.bleepingcomputer.com/news/security/iphone-bug-breaks-wifi-when-you-join-hotspot-with-unusual-name/"]

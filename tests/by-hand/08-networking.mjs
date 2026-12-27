@@ -16,7 +16,8 @@ const del = async (u, a, b) => { await cab(u, a, b); await u.p.click('.nl-bar [d
 const pkt = async (u, t) => { await u.p.locator('.pk-r', { hasText: t }).first().click(); await u.sleep(120); }; const filt = async (u, t) => { await u.app('packets'); await u.p.fill('.pk-fb .pk-fi', t); await u.p.press('.pk-fb .pk-fi', 'Enter'); await u.sleep(120); };
 const drill = async (u, k, n) => { await u.app('subnets'); await u.p.click('.app-subnets [data-tab=drill]'); await u.p.selectOption('.sb-dt select', k); for (let i = 0; i < n; i++) { const a = await u.p.evaluate(() => __lab.desk.wm.wins.find((x) => x.app === 'subnets').inst.api.q().a[0]); if (await u.p.locator('.sb-yn').count()) await u.p.locator('.sb-yn button').nth(a === 'yes' ? 0 : 1).click(); else { await u.p.fill('.sb-f input', a); await u.p.press('.sb-f input', 'Enter'); } await u.p.click('.sb-q [data-a=next]'); await u.sleep(60); } };
 const cutB = async (u, ...L) => { for (const i of L) { await u.p.locator('.sb-sp .sb-bk').nth(i).click(); await u.p.click('.sb-sp [data-a=cut]'); await u.sleep(60); } };
-export { cutB, drill, pkt, filt, del, setIp, addD, twoR, lab, cab, swap, dev, btn, tool, two, power, type, js, api };
+const pick = async (u, n, label, v) => { await dev(u, n); await u.p.selectOption(`.nl-pb [aria-label="${label}"]`, v); await u.sleep(200); }; const tick = async (u, n, label) => { await dev(u, n); await u.p.click(`.nl-pb [aria-label="${label}"]`); await u.sleep(200); };
+export { pick, tick, cutB, drill, pkt, filt, del, setIp, addD, twoR, lab, cab, swap, dev, btn, tool, two, power, type, js, api };
 export default {
   '01-what-is-a-network/look': (u) => dev(u, 'sw1'),
   '01-what-is-a-network/first': (u) => two(u, 'ping', 'pc1', 'pc2'),
@@ -54,5 +55,14 @@ export default {
   '09-arp/ask': async (u, c, p) => { await u.app('packets'); await p.dblclick('.pk-ifs [data-if="pc1:eth0"]'); await u.app('terminal'); await u.t('ping -c 1 web01'); await u.app('packets'); await u.sleep(300); await pkt(u, 'Who has'); },
   '09-arp/middle': async (u, c, p) => { await u.app('terminal'); await u.t('ping -c 1 www.example'); await p.waitForFunction(() => __lab.state.test('arp(pc1, 10.20.4.1, guest1)')); await u.t('curl http://www.example/'); await lab(u); await p.click('.nl-tabs [data-tab=story]'); },
   '11-icmp/echo': async (u, c, p) => { await u.app('packets'); await p.dblclick('.pk-ifs [data-if="pc1:eth0"]'); await u.app('terminal'); await u.t('ping -c 1 www.example'); await u.app('packets'); await u.sleep(300); await pkt(u, 'Echo (ping) request'); },
+  '14-wifi-security/pass': async (u) => { await dev(u, 'ap1'); await type(u, 'Password of Harbourline-Staff', 'violet-tractor-seven-moons'); },
+  '14-wifi-security/wpa3': (u) => pick(u, 'ap1', 'Security of Harbourline-Staff', 'wpa2/wpa3'),
+  '14-wifi-security/wps': (u) => tick(u, 'ap1', 'WPS of Harbourline-Staff'),
+  '14-wifi-security/join': async (u) => { await u.app('terminal'); await u.t('nmcli dev wifi connect Harbourline-Staff password violet-tractor-seven-moons'); await u.t('curl http://web01/'); },
+  '14-wifi-security/marcus': (u, c, p) => typeIn(p, 'lap3', 'nmcli dev wifi connect Harbourline-Staff password violet-tractor-seven-moons'),
+  '14-wifi-security/wep': async (u) => { await pick(u, 'ap2', 'Security of HL-Scanner', 'wpa2'); await type(u, 'Password of HL-Scanner', 'copper-lantern-42-owls'); },
+  '14-wifi-security/vlan': async (u) => { await dev(u, 'ap1'); await type(u, 'VLAN of Harbourline-Guest', '30'); await u.sleep(1500); },
+  '14-wifi-security/isolate': (u) => tick(u, 'ap1', 'Client isolation of Harbourline-Guest'),
+  '14-wifi-security/owe': (u) => pick(u, 'ap1', 'Security of Harbourline-Guest', 'owe'),
 };
 void report;

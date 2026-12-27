@@ -2,6 +2,7 @@
 const S = (o) => (l) => { for (const [k, v] of Object.entries(o)) l.st.kv[k] = v; }; const cab = (l, a, b, f) => { const x = l.net.linkOf(a, b); f(x); l.net.topo(); l.net.changed('config'); }; const fix = (a, b) => (l) => cab(l, a, b, (x) => { x.fault = null; x.loss = 0; }); const both = (...F) => async (l) => { for (const f of F) await f(l); }; const run = (t, w) => (l) => l.run(t, w); const add = (t, n, o = {}) => (l) => l.net.add(t, n, { at: [200, 200], ...o }); const con = (a, b, o) => (l) => { const r = l.net.connect(a, b, o); if (typeof r === 'string') throw new Error(r); };
 const cut = (a, b) => (l) => l.net.cut(l.net.linkOf(a, b)); const power = (n, on) => (l) => { l.net.power(n, on); l.st.kv['lab.power'] = `${n} ${on ? 'on' : 'off'}`; }; const ip = (n, i, a) => (l) => { l.net.node(n).setIp(i, a); l.net.node(n).announce(i); };
 export { cut, S, cab, fix, both, run, add, con, power, ip };
+const air = (a, s, o) => (l) => l.net.retune(l.net.node(a), s, o);
 export const NODE = {
   '01-what-is-a-network/look': S({ 'lab.device': 'sw1' }), '01-what-is-a-network/inside': S({ 'frame.ICMP': true, 'lab.mode': 'simulation', 'lab.step': true }), '01-what-is-a-network/switchoff': power('sw1', false), '01-what-is-a-network/repair': both(power('sw1', true), run('ping -c 1 10.20.4.50')),
   '02-cables-and-wifi/gigabit': fix('pc1', 'sw1'), '02-cables-and-wifi/dead': both(fix('pc2', 'sw1'), run('ping -c 1 pc2')), '02-cables-and-wifi/nas': both(fix('nas1', 'sw1'), run('iperf3 -c nas1')), '02-cables-and-wifi/gate': con('sw1', 'sw2', { cat: 'fibre' }), '02-cables-and-wifi/channel': (l) => l.net.retune(l.net.node('ap1'), 'Harbourline', { chan: 6 }), '02-cables-and-wifi/signal': (l) => { const n = l.net.node('lap1'); n.x = 440; n.y = 300; l.net.topo(); },
@@ -13,4 +14,7 @@ export const NODE = {
   '08-subnetting/four': S({ 'split.list': '26,26,26,26' }), '08-subnetting/uneven': S({ 'split.list': '25,26,27,27' }), '08-subnetting/netaddr': S({ 'drill.net': 3 }), '08-subnetting/bc': S({ 'drill.bcast': 2 }), '08-subnetting/large': S({ 'drill.need': 3 }), '08-subnetting/streak': S({ 'drill.best': 5 }), '08-subnetting/plan': S({ 'plan.ok': true }),
   '09-arp/ask': S({ 'frame.ARP': true }), '09-arp/middle': S({ 'lab.tab': 'story' }),
   '11-icmp/echo': S({ 'frame.ICMP': true }),
+  '14-wifi-security/pass': air('ap1', 'Harbourline-Staff', { pass: 'violet-tractor-seven-moons' }), '14-wifi-security/wpa3': air('ap1', 'Harbourline-Staff', { sec: 'wpa2/wpa3' }), '14-wifi-security/wps': air('ap1', 'Harbourline-Staff', { wps: false }),
+  '14-wifi-security/join': both(run('nmcli dev wifi connect Harbourline-Staff password violet-tractor-seven-moons'), run('curl http://web01/')), '14-wifi-security/marcus': run('nmcli dev wifi connect Harbourline-Staff password violet-tractor-seven-moons', 'lap3'),
+  '14-wifi-security/wep': air('ap2', 'HL-Scanner', { sec: 'wpa2', pass: 'copper-lantern-42-owls' }), '14-wifi-security/vlan': air('ap1', 'Harbourline-Guest', { vlan: 30 }), '14-wifi-security/isolate': air('ap1', 'Harbourline-Guest', { isolate: true }), '14-wifi-security/owe': air('ap1', 'Harbourline-Guest', { sec: 'owe' }),
 };
