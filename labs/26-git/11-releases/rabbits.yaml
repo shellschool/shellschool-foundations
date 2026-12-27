@@ -12,10 +12,10 @@
   when: "typed(/^tar .*t.*berth-board-2/)"
   try: ["mkdir -p ~/release && git archive -o ~/release/berth-board-2.0.0.tar.gz HEAD", "tar -tzf ~/release/berth-board-2.0.0.tar.gz"]
   link: ["The message that revealed it", "https://www.openwall.com/lists/oss-security/2024/03/29/4"]
-- id: git-ed25519
-  title: "What does 25519 mean?"
-  story: "The name of your key contains a number: 25519. It comes from a very large prime, 2 to the power of 255, minus 19. A curve over this prime is fast and forgives many mistakes of programmers. It was published by Daniel Bernstein in 2005, with no strange constants to explain."
-  clue: "Ask for the fingerprint of your own key."
-  when: "tried(/^ssh-keygen .*-\\w*l/)"
-  try: ["ssh-keygen -lf ~/.ssh/id_ed25519.pub"]
-  link: ["Ed25519, the home page", "https://ed25519.cr.yp.to/"]
+- id: git-kernelorg
+  title: "A break-in without a trace"
+  story: "In August 2011, somebody broke into kernel.org, the home of the Linux source code, and had full power there. Was the code changed? That was easy to check: each commit carries a hash of everything before it, and thousands of people had copies. A few months later, Git learned to sign commits."
+  clue: "Print one single commit together with its signature."
+  when: "typed(/^git show .*--show-signature/)"
+  try: ["git show --show-signature HEAD"]
+  link: ["The report from 2011", "https://lwn.net/Articles/457142/"]

@@ -1,6 +1,6 @@
 - id: git-heartbleed
   title: "The last commit of 2011"
-  story: "The commit that brought Heartbleed into OpenSSL went in on New Year's Eve, 31 December 2011. One missing check, and for more than two years servers all over the world could leak their secrets. It had been reviewed. The author called it a simple mistake, and it was."
+  story: "On New Year's Eve 2011, while others opened bottles, a new function went into the program library OpenSSL. Author, reviewer and date still stand in the commit. More than two years later, the whole world wanted to read it: it had brought in the bug called Heartbleed."
   clue: "Print only the commits of one evening, with the options since and until together."
   when: "typed(/^git log .*--since.*--until|^git log .*--until.*--since/)"
   try: ["git log --oneline --since='2026-10-01' --until='2026-10-05'"]
