@@ -10,7 +10,7 @@
 **URL** means Uniform Resource Locator. It is the address of one thing on the web.
 
 ```
-https://miso@shop.harbourline.lab:443/products/3?colour=blue&size=large#reviews
+https://mira@shop.harbourline.lab:443/products/3?colour=blue&size=large#reviews
 \___/   \__/ \___________________/ \_/\_________/ \____________________/ \_____/
 scheme  user         host          port   path            query          fragment
 ```

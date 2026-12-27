@@ -7,7 +7,7 @@
 - What belongs in a report
 
 ## The call
-It is 9:14. Miso opened an invoice before eight, a black window flashed, and since then her laptop is slow. She calls you at once. That is the best thing she could have done.
+It is 9:14. Mira opened an invoice before eight, a black window flashed, and since then her laptop is slow. She calls you at once. That is the best thing she could have done.
 
 You have everything you need from this module: processes, files, the registry, accounts, event logs, tasks, the network, Defender.
 
@@ -85,7 +85,7 @@ A good report answers, in plain words: what happened, when, what was affected, w
 3. `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4688} | Format-List TimeCreated, Message`: started by powershell.exe
 4. Decode the text behind `-enc`: http://203.0.113.50/inv
 5. PowerShell was started by docwriter.exe with invoice-7731.docm
-6. `Get-Content C:\Users\miso\Downloads\invoice-7731.docm -Stream Zone.Identifier`: invoices.example
+6. `Get-Content C:\Users\mira\Downloads\invoice-7731.docm -Stream Zone.Identifier`: invoices.example
 7. Event 4720: svc_backup
 8. The last 4688 with curl.exe: 08:10
 9. `Stop-Process -Name winhost`, `New-NetFirewallRule -DisplayName "Block attacker" -Direction Outbound -RemoteAddress 203.0.113.50 -Action Block`

@@ -16,7 +16,7 @@ desktop:
   banner: false
   notify: {title: "Six tickets before coffee", body: "ops: last night somebody rebuilt the network cabinet, and this morning everybody is calling. The tickets are in ~/tickets.txt, with a list of how it should be.", icon: report}
   files:
-    - {path: /home/learner/tickets.txt, content: "Tickets of this morning\n=======================\n1  Marble (pc2)   \"I have no network at all.\"\n2  Lens           \"The printer prn1 does not print. It has paper and is on.\"\n3  Prism (pc3)    \"The intranet server answers, but the printer and the internet do not.\"\n4  You (pc1)      Pages on the internet do not open.\n5  Everybody      \"The intranet http://web01/ is down.\"\n6  Miso           \"Our customer partner.example cannot be reached.\"\n\nHow it should be\n================\nNetwork     10.20.4.0/24, VLAN 10 (office). Cameras are in VLAN 20\nGateway     10.20.4.1   (r1)\nDNS         10.20.4.2   (dns1). The old one, 10.20.4.3, was thrown away last night\n\nDevice  Address       Port of sw1\npc1     10.20.4.21    Gi0/1\npc2     10.20.4.22    Gi0/2\npc3     10.20.4.23    Gi0/3\nprn1    10.20.4.50    Gi0/4\nweb01   10.20.4.20    Gi0/5   (web server: nginx, sudo password: shellschool)\ndns1    10.20.4.2     Gi0/6\nr1      10.20.4.1     Gi0/8\n", age: 0}
+    - {path: /home/learner/tickets.txt, content: "Tickets of this morning\n=======================\n1  Marcus (pc2)   \"I have no network at all.\"\n2  Lena           \"The printer prn1 does not print. It has paper and is on.\"\n3  Priya (pc3)    \"The intranet server answers, but the printer and the internet do not.\"\n4  You (pc1)      Pages on the internet do not open.\n5  Everybody      \"The intranet http://web01/ is down.\"\n6  Mira           \"Our customer partner.example cannot be reached.\"\n\nHow it should be\n================\nNetwork     10.20.4.0/24, VLAN 10 (office). Cameras are in VLAN 20\nGateway     10.20.4.1   (r1)\nDNS         10.20.4.2   (dns1). The old one, 10.20.4.3, was thrown away last night\n\nDevice  Address       Port of sw1\npc1     10.20.4.21    Gi0/1\npc2     10.20.4.22    Gi0/2\npc3     10.20.4.23    Gi0/3\nprn1    10.20.4.50    Gi0/4\nweb01   10.20.4.20    Gi0/5   (web server: nginx, sudo password: shellschool)\ndns1    10.20.4.2     Gi0/6\nr1      10.20.4.1     Gi0/8\n", age: 0}
   net:
     me: pc1
     title: The morning after
@@ -25,8 +25,8 @@ desktop:
     ports: true
     devices:
       pc1: {type: pc, at: [90, 80], ip: 10.20.4.21/24, gw: 10.20.4.1, dns: 10.20.4.3, info: Your computer, hosts: {pc2: 10.20.4.22, pc3: 10.20.4.23, prn1: 10.20.4.50, web01: 10.20.4.20}}
-      pc2: {type: pc, at: [90, 210], os: windows, user: marble, ip: 10.20.4.22/24, gw: 10.20.4.1, dns: 10.20.4.2, info: The computer of Marble, hosts: {web01: 10.20.4.20}}
-      pc3: {type: pc, at: [90, 340], ip: 10.20.4.23/28, gw: 10.20.4.17, dns: 10.20.4.2, info: The computer of Prism, hosts: {prn1: 10.20.4.50, web01: 10.20.4.20}}
+      pc2: {type: pc, at: [90, 210], os: windows, user: marcus, ip: 10.20.4.22/24, gw: 10.20.4.1, dns: 10.20.4.2, info: The computer of Marcus, hosts: {web01: 10.20.4.20}}
+      pc3: {type: pc, at: [90, 340], ip: 10.20.4.23/28, gw: 10.20.4.17, dns: 10.20.4.2, info: The computer of Priya, hosts: {prn1: 10.20.4.50, web01: 10.20.4.20}}
       prn1: {type: printer, at: [240, 400], ip: 10.20.4.50/24, gw: 10.20.4.1, info: The printer in the corridor}
       web01: {type: server, at: [400, 400], ip: 10.20.4.20/24, gw: 10.20.4.1, dns: 10.20.4.2, info: The intranet server, services: {http: {body: "Harbourline intranet\n"}}, linux: {world: {admin: true}, stopped: [nginx]}}
       dns1: {type: server, at: [520, 330], ip: 10.20.4.2/24, gw: 10.20.4.1, info: The DNS server, zone: {www.example: 198.51.100.10, partner.example: 198.51.100.44, web01.harbourline.lab: 10.20.4.20, prn1.harbourline.lab: 10.20.4.50}}

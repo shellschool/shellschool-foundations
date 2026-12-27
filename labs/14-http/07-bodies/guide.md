@@ -1,7 +1,7 @@
 # Forms
 ## type > Forms
 This is what a browser sends when you press the button of a simple form: all fields in one line. The echo server shows you how it arrived, with every header. Look for the type that curl has written.
-? `curl -d 'name=Marble&port=Leith' https://echo.harbourline.lab/echo`
+? `curl -d 'name=Marcus&port=Leith' https://echo.harbourline.lab/echo`
 ? Search in the part `headers` for `Content-Type`.
 ? It is **application/x-www-form-urlencoded**.
 ~ ans application/json: That is the type of the answer. What did you send? Look into the part `headers`.
@@ -39,7 +39,7 @@ A form has no numbers. The 3 travels as a character, and this server is strict. 
 ? The server says that `count` is a **string**, which is the word for a text in programs.
 ~ ans number: That is what the server wants. What did it get?
 ## wrong > When the type is wrong
-The body is perfect JSON. But the header says "this is a form", because `-d` always writes that. The server believes the header, not its eyes. This is probably what happened to Marble first.
+The body is perfect JSON. But the header says "this is a form", because `-d` always writes that. The server believes the header, not its eyes. This is probably what happened to Marcus first.
 ? `curl -i -d '{"from": "Leith"}' https://api.harbourline.lab/v2/shipments`
 ? Look at the first line of the answer.
 ? The status is **415** Unsupported Media Type.
@@ -50,8 +50,8 @@ The body is perfect JSON. But the header says "this is a form", because `-d` alw
 Files need another way of packing. Each `-F` is one part of the body, and `@` means "take the content of this file". The names of the fields are fixed by the server, so they must be exactly right.
 ? You need three times `-F`: sender, shipment and document.
 ? The file: `-F document=@Documents/damage.txt`. The path begins at the folder where you are.
-? `curl -i -F sender=Marble -F shipment=HL-4402 -F document=@/home/learner/Documents/damage.txt https://drop.harbourline.lab/upload`
-! curl -i -F sender=Marble -F shipment=HL-4402 -F document=@/home/learner/Documents/damage.txt https://drop.harbourline.lab/upload
+? `curl -i -F sender=Marcus -F shipment=HL-4402 -F document=@/home/learner/Documents/damage.txt https://drop.harbourline.lab/upload`
+! curl -i -F sender=Marcus -F shipment=HL-4402 -F document=@/home/learner/Documents/damage.txt https://drop.harbourline.lab/upload
 ~ if sentLike(/ POST \S+\/upload 415/): Files go with `-F`, not with `-d`.
 ~ if sentLike(/ POST \S+\/upload 422/): Read `detail` in the answer. A field is missing, or it has another name.
 ~ if sentLike(/ POST \S+\/upload 413/): This file is too large. Send `damage.txt`.

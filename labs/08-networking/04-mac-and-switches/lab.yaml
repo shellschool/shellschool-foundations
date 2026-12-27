@@ -24,7 +24,7 @@ desktop:
     lock: devices
     devices:
       pc1: {type: pc, at: [110, 80], ip: 10.20.4.21/24, mac: "00:1b:21:3a:4f:10", info: Your computer, hosts: {web01: 10.20.4.20, pc2: 10.20.4.22, printer1: 10.20.4.50, kiosk1: 10.20.4.61, guest1: 10.20.4.66}}
-      pc2: {type: pc, at: [110, 220], os: windows, user: prism, ip: 10.20.4.22/24, mac: "00:1b:21:3a:4f:22", info: The computer of Prism}
+      pc2: {type: pc, at: [110, 220], os: windows, user: priya, ip: 10.20.4.22/24, mac: "00:1b:21:3a:4f:22", info: The computer of Priya}
       web01: {type: server, at: [290, 330], ip: 10.20.4.20/24, mac: "00:50:56:0a:14:20", info: The web server, services: {http: {body: "Harbourline intranet\n"}}}
       printer1: {type: printer, at: [430, 330], ip: 10.20.4.50/24, mac: "00:80:77:5c:02:9e", info: The printer in the corridor}
       sw1: {type: switch, at: [290, 150], info: The switch in the cabinet}

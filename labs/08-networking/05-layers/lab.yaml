@@ -14,7 +14,7 @@ desktop:
   apps: [packets, terminal, netlab, files, guide]
   open: [packets]
   banner: false
-  notify: {title: "What is really on the cable?", body: "Prism: people talk about layers all the time. Record a few packets with the Packet Viewer and take them apart. Then it makes sense.", icon: packets}
+  notify: {title: "What is really on the cable?", body: "Priya: people talk about layers all the time. Record a few packets with the Packet Viewer and take them apart. Then it makes sense.", icon: packets}
   net:
     me: pc1
     title: The way of a packet

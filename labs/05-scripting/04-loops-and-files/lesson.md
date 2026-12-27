@@ -226,7 +226,7 @@ A command in the loop that reads from standard input eats the rest of the file. 
 5. The empty loop prints `Processing inbox/*.csv`. Add `[ -e "$f" ] || continue` as the first line of the body.
 6. Count ERROR and WARN in every log with two loops. Only `reefer.log` has more WARN (1) than ERROR (0).
 7. Plain `read` leaves 1 backslash of the 4 in `\\fs02\berth4\plans`. `IFS= read -r` keeps all of them.
-8. `while IFS=: read -r user _ _ _ _ _ shell; do [[ $shell == */nologin ]] || echo "$user"; done < /etc/passwd` lists root, learner, ops, prism, marble and deploy.
+8. `while IFS=: read -r user _ _ _ _ _ shell; do [[ $shell == */nologin ]] || echo "$user"; done < /etc/passwd` lists root, learner, ops, priya, marcus and deploy.
 9. Skip the header and add up the weight column of `north.csv`: 160500 kg.
 10. `count-shells.sh` prints 0. Replace the pipe with `done < <(grep '/bin/bash$' /etc/passwd)` and it prints 5.
 11. The sweep loop shows 10.20.4.33, db01 and 10.20.4.71 as down. With `break`, it stops at 10.20.4.33.

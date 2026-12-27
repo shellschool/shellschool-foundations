@@ -10,7 +10,7 @@ The door is closed, and a good server says which key it wants. Read the header, 
 The file contains the complete header. So you do not have to write the token into the command, where it would stay in the history. The sign @ means: read it from this file.
 ? `-H @token.txt` sends all headers that are in the file.
 ? The address is `https://api.harbourline.lab/v2/me`.
-? `curl -H @token.txt https://api.harbourline.lab/v2/me` says **marble**.
+? `curl -H @token.txt https://api.harbourline.lab/v2/me` says **marcus**.
 ~ if sentLike(/\/v2\/me 401/): Still 401, so the token did not arrive. Are you in your home folder, and did you write the `@`?
 ~ prog curl
 ## sea > Asking an API
@@ -28,7 +28,7 @@ With `limit`, the server gives you a small piece of the list. A program must kno
 ~ ans x-total-count: This one says how many there are in total. Which one leads to page 2?
 ~ ans location: That is for redirects. Look for `rel="next"`.
 ## write > Three ways to sign in
-You found a key. What can it open? A tester asks this about every token. Here the answer calms you: the server knows Marble, but this token may not change anything.
+You found a key. What can it open? A tester asks this about every token. Here the answer calms you: the server knows Marcus, but this token may not change anything.
 ? Book any shipment with `--json`, as in the lab about methods.
 ? `curl -i -H @token.txt --json '{"from": "Leith", "to": "Hull", "kg": 5}' https://api.harbourline.lab/v2/shipments`
 ? The status is **403** Forbidden: this needs the right to write.
@@ -39,15 +39,15 @@ You found a key. What can it open? A tester asks this about every token. Here th
 Websites for people use a cookie. curl forgets it after every command, unless you give it a file to write it down. Two commands: the first signs in and keeps the cookie, the second shows it.
 ? First: `-c jar` and the two fields of the form with `-d`, to `https://shop.harbourline.lab/login`.
 ? Second: `-b jar`, and the address `https://shop.harbourline.lab/account`.
-? `curl -c jar -d 'user=miso&password=Lantern-Quay-7' https://shop.harbourline.lab/login`, then `curl -b jar https://shop.harbourline.lab/account`
-! curl -c jar -d 'user=miso&password=Lantern-Quay-7' https://shop.harbourline.lab/login
+? `curl -c jar -d 'user=mira&password=Lantern-Quay-7' https://shop.harbourline.lab/login`, then `curl -b jar https://shop.harbourline.lab/account`
+! curl -c jar -d 'user=mira&password=Lantern-Quay-7' https://shop.harbourline.lab/login
 ! curl -b jar https://shop.harbourline.lab/account
 ~ if sentLike(/^curl POST \S+\/login 401/): Name and password do not fit. The fields are called `user` and `password`, and the password is `Lantern-Quay-7`.
 ~ if sentLike(/^curl GET \S+\/account 302/): The shop does not know you. Did you write the cookie with `-c jar`, and send it with `-b jar`?
 ~ prog curl
 # For scripts
 ## facts > Only the facts
-Lens wants to know if the page works, she does not want to read it. Three options together give you exactly one number. You will use this line for the rest of your life.
+Lena wants to know if the page works, she does not want to read it. Three options together give you exactly one number. You will use this line for the rest of your life.
 ? `-s` for silent, `-o /dev/null` for the page, and `-w` for the text at the end.
 ? The name of the value is `http_code`, written as `%{http_code}`.
 ? `curl -s -o /dev/null -w '%{http_code}\n' https://desk.harbourline.lab/rota`
@@ -95,7 +95,7 @@ Sometimes it is quicker to click first. The browser knows every header and every
 ? Choose `Copy as curl`. You can paste it into the terminal.
 ~ if tide.devtools: The DevTools are open. Reload the page if the list is empty, and then right-click a request.
 ## script > A small script
-Now put it together for Lens. A loop reads one address after the other, curl gives the number, and `echo` prints both. Two of the six pages have a problem today, and your script finds them.
+Now put it together for Lena. A loop reads one address after the other, curl gives the number, and `echo` prints both. Two of the six pages have a problem today, and your script finds them.
 ? The lesson has the complete script. Write it with `nano check.sh`, or in the editor.
 ? `while read -r url; do ... done < addresses.txt`. Inside: `code=$(curl -s -o /dev/null -w '%{http_code}' "$url")`, then `echo "$code $url"`.
 ? Then `chmod +x check.sh`, and `./check.sh`.

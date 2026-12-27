@@ -45,7 +45,7 @@
 //
 // 1. HOSTS. The names in "hosts" are its /etc/hosts. A Linux host has a window with a real shell, a Windows host has a Command Prompt, printers, cameras and phones have none.
 //      pc1:   { type: pc, at: [100, 80], ip: 10.20.4.21/24, gw: 10.20.4.1, dns: 10.20.4.2, hosts: { web01: 10.20.4.20 } }
-//      pc2:   { type: pc, os: windows, user: prism, dhcp: true }                       asks for its address: ipconfig /release, /renew, /all
+//      pc2:   { type: pc, os: windows, user: priya, dhcp: true }                       asks for its address: ipconfig /release, /renew, /all
 //      fw:    { type: server, ifs: { eth0: { ip: 10.20.4.9/24, mac: "00:1b:21:00:00:09" }, eth1: { ip: 10.20.5.1/24 } } }      several cards
 //    A full server with systemd, journal, logs and packages (sudo password: shellschool). When systemctl stops nginx, the port closes in the network, too:
 //      web01: { type: server, ip: 10.20.4.20/24, services: { http: { body: "hello\n" } }, linux: { world: { admin: true }, stopped: [nginx], files: [{ path: /etc/motd, content: "..." }] } }

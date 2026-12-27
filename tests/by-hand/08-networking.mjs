@@ -59,7 +59,7 @@ export default {
   '14-wifi-security/wpa3': (u) => pick(u, 'ap1', 'Security of Harbourline-Staff', 'wpa2/wpa3'),
   '14-wifi-security/wps': (u) => tick(u, 'ap1', 'WPS of Harbourline-Staff'),
   '14-wifi-security/join': async (u) => { await u.app('terminal'); await u.t('nmcli dev wifi connect Harbourline-Staff password violet-tractor-seven-moons'); await u.t('curl http://web01/'); },
-  '14-wifi-security/marble': (u, c, p) => typeIn(p, 'lap3', 'nmcli dev wifi connect Harbourline-Staff password violet-tractor-seven-moons'),
+  '14-wifi-security/marcus': (u, c, p) => typeIn(p, 'lap3', 'nmcli dev wifi connect Harbourline-Staff password violet-tractor-seven-moons'),
   '14-wifi-security/wep': async (u) => { await pick(u, 'ap2', 'Security of HL-Scanner', 'wpa2'); await type(u, 'Password of HL-Scanner', 'copper-lantern-42-owls'); },
   '14-wifi-security/vlan': async (u) => { await dev(u, 'ap1'); await type(u, 'VLAN of Harbourline-Guest', '30'); await u.sleep(1500); },
   '14-wifi-security/isolate': (u) => tick(u, 'ap1', 'Client isolation of Harbourline-Guest'),

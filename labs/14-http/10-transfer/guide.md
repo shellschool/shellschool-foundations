@@ -6,7 +6,7 @@ On an expensive line, you ask first. A `HEAD` request brings the headers of the 
 ? `content-length` says **24014** bytes.
 ~ prog curl
 ## ranges > Ask before you load
-Look at the same answer again. The server offers something that Marble needs. Without this header you could still try, but you would not know what happens.
+Look at the same answer again. The server offers something that Marcus needs. Without this header you could still try, but you would not know what happens.
 ? It is a header with a value of only one word: `bytes`.
 ? Its name begins with `accept`.
 ? The header is **accept-ranges**.
@@ -27,7 +27,7 @@ A minus in front means: count from the end. With a log of ten gigabytes this is 
 ~ cmd /-r 14/: Without a minus in front, the server does not know what you mean. Write `-r -14`.
 # The broken download
 ## half > Continue a download
-You are Marble, and the line drops after 10000 bytes. We do it on purpose, with a range. Afterwards there is a file on your disk that looks like the film, but is only the beginning.
+You are Marcus, and the line drops after 10000 bytes. We do it on purpose, with a range. Afterwards there is a file on your disk that looks like the film, but is only the beginning.
 ? A range from 0 to 9999, and `-o` for the name of the file.
 ? Work in your home folder. `ls -l` shows the size afterwards.
 ? `curl -r 0-9999 -o film.bin https://depot.harbourline.lab/film.bin`
@@ -67,7 +67,7 @@ The table is text with much repetition. Ask for a packed version. curl unpacks i
 ~ ans accept-encoding: That is your wish, in the lines with `>`. What does the server answer?
 ~ ans gzip: That is the value. The question is about the name of the header.
 ## ratio > Compression
-Marble pays by the kilobyte. Count what really travels. `size_download` counts the bytes on the line, before curl unpacks them. Then divide the larger number by the smaller one.
+Marcus pays by the kilobyte. Count what really travels. `size_download` counts the bytes on the line, before curl unpacks them. Then divide the larger number by the smaller one.
 ? `curl -s -o /dev/null -w '%{size_download}\n' https://depot.harbourline.lab/shipments.csv`
 ? Then the same with `--compressed`. About 53700 and about 7400.
 ? 53700 divided by 7400 is a bit more than **7**.
@@ -88,7 +88,7 @@ Normally curl puts the pieces together for you. With `--raw` you see them as the
 ~ ans 6: There are six reports. But how large is the first piece?
 # The other way
 ## put > Sending a file
-Marble also has to send something. `-T` uploads a file with PUT. If the address ends with a slash, curl puts the name of the file behind it. So the server knows what to call it.
+Marcus also has to send something. `-T` uploads a file with PUT. If the address ends with a slash, curl puts the name of the file behind it. So the server knows what to call it.
 ? `-T`, then the file, then the address with the slash at the end.
 ? `curl -i -T ~/Documents/berth-plan.txt https://depot.harbourline.lab/inbox/`
 ! curl -i -T ~/Documents/berth-plan.txt https://depot.harbourline.lab/inbox/

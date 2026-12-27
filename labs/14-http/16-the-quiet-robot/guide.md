@@ -21,7 +21,7 @@ Who was awake at two o'clock? Count the addresses. Be careful with the result: t
 ~ ans 10.20.4.5: That is the monitor. It asks every five minutes if the shop is alive. Somebody has more.
 # Who are you?
 ## claim > One line, one request
-Look at the lines of this visitor. Every program introduces itself in the last field. Marble saw this name, and he was satisfied. You will be more careful.
+Look at the lines of this visitor. Every program introduces itself in the last field. Marcus saw this name, and he was satisfied. You will be more careful.
 ? `grep '^203.0.113.66 ' /var/log/nginx/shop.access.log.1 | head`
 ? The last text in quotes is the `User-Agent`.
 ? It calls itself **FindBot**, the robot of a search engine.

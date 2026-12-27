@@ -25,7 +25,7 @@ One name, two radios. That can be normal, when a company has several access poin
 Where does it stand? You find a transmitter by walking around: the closer you are, the stronger the signal. Here you can measure at the place of every device, without walking. Closer to 0 is stronger.
 ? In the Wi-Fi Analyser, there is a list at the top left: "at lap1".
 ? Go through all devices, and look at the line with 02:c0:ca:77:10:0e.
-? It is strongest at **lap3**, the laptop of Marble in the yard. So it stands near the fence.
+? It is strongest at **lap3**, the laptop of Marcus in the yard. So it stands near the fence.
 ~ ans lap1: There it is weakest. Choose another place at the top left.
 ~ ans phone1: Better than at lap1, but there is a place where it is stronger.
 # The staff network
@@ -55,8 +55,8 @@ Since the change, all devices need the new password. Begin with your own laptop.
 ~ if wifi(lap1, Harbourline-Staff, van): You are connected to the stranger! It still has the old password. Use the new one.
 ~ if wifi(lap1, Harbourline-Guest): That is the guest network. Connect to Harbourline-Staff.
 ~ if wifi(lap1, Harbourline-Staff, ap1): Connected. Now `curl http://web01/`.
-## marble > The evil twin
-For Marble "nothing has changed", and exactly that is suspicious. His laptop knows the old password, and only the stranger still accepts it. That is why he is connected and the intranet does not open. Everything that he types there, somebody could read.
+## marcus > The evil twin
+For Marcus "nothing has changed", and exactly that is suspicious. His laptop knows the old password, and only the stranger still accepts it. That is why he is connected and the intranet does not open. Everything that he types there, somebody could read.
 ? In the window of `lap3`, look first: `iw dev wlan0 link`. Which BSSID is it?
 ? Now the same command as on your own laptop, with the new password.
 ? On lap3: `nmcli dev wifi connect Harbourline-Staff password violet-tractor-seven-moons`

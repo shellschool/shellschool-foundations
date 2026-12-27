@@ -14,9 +14,9 @@ desktop:
   apps: [netlab, terminal, files, guide]
   open: [netlab]
   banner: false
-  notify: {title: "The new yard office", body: "Prism: the container is empty except for one computer and the router. The plan is in your home folder, plan.txt. You may start!", icon: netlab}
+  notify: {title: "The new yard office", body: "Priya: the container is empty except for one computer and the router. The plan is in your home folder, plan.txt. You may start!", icon: netlab}
   files:
-    - {path: /home/learner/plan.txt, content: "Yard office, network plan\n=========================\nNetwork    10.20.6.0/24\nRouter     10.20.6.1    r1, already on the wall\npc1        10.20.6.21   your computer\npc2        10.20.6.22   for Marble\npc3        10.20.6.23   for the weighbridge\nprinter1   10.20.6.50\nAll others get an address from the router (DHCP), 10.20.6.100 and higher.\n", age: 1}
+    - {path: /home/learner/plan.txt, content: "Yard office, network plan\n=========================\nNetwork    10.20.6.0/24\nRouter     10.20.6.1    r1, already on the wall\npc1        10.20.6.21   your computer\npc2        10.20.6.22   for Marcus\npc3        10.20.6.23   for the weighbridge\nprinter1   10.20.6.50\nAll others get an address from the router (DHCP), 10.20.6.100 and higher.\n", age: 1}
   net:
     me: pc1
     title: The yard office

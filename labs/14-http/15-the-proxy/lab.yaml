@@ -15,9 +15,9 @@ desktop:
   apps: [sluice, tide, terminal, editor, files, guide]
   open: [tide, sluice]
   banner: false
-  notify: {title: "From Prism: a transport for one pound", body: "Somebody booked 400 kg to Bergen for £1. The form shows the right price, I have looked ten times. Please test quote.harbourline.lab for us. This message is your written permission, for this one server. The program runs on your computer today, its settings are in your folder quote.", icon: sluice}
+  notify: {title: "From Priya: a transport for one pound", body: "Somebody booked 400 kg to Bergen for £1. The form shows the right price, I have looked ten times. Please test quote.harbourline.lab for us. This message is your written permission, for this one server. The program runs on your computer today, its settings are in your folder quote.", icon: sluice}
   files:
-    - {path: /home/learner/quote/settings.ini, age: 40, content: "# quote.harbourline.lab, settings of the program\n# The file is read again at every request.\n\nmax_kg = 2000\n\n# Calculate the price again on the server before a booking is stored?\n# It is off, because the form has the price already (marble)\ncheck_price = off\n"}
+    - {path: /home/learner/quote/settings.ini, age: 40, content: "# quote.harbourline.lab, settings of the program\n# The file is read again at every request.\n\nmax_kg = 2000\n\n# Calculate the price again on the server before a booking is stored?\n# It is off, because the form has the price already (marcus)\ncheck_price = off\n"}
   web:
     sites: [{use: quote, settings: /home/learner/quote/settings.ini}]
     start: https://quote.harbourline.lab/
@@ -30,7 +30,7 @@ checks:
   - {id: pound, title: "Book the transport for **1** pound", type: simulated_state, condition: "rawLike(/ \\/book [\\s\\S]*\\n\\n[^\\n]*\\bprice=1(&|$)[\\s\\S]*=>\\nHTTP\\/\\S+ 200/m)"}
   - {id: rep, title: "Open the gate again. Copy this request into the **Repeater**, and send it from there", type: simulated_state, condition: "sluice.torepeater && repeater.sent >= 1"}
   - {id: minus, title: "In the Repeater: what happens with a price **below zero**? Try it", type: simulated_state, condition: "rawLike(/ \\/book [\\s\\S]*\\bprice=-\\d+[\\s\\S]*=>\\nHTTP\\/\\S+ 200/)"}
-  - {id: weight, title: "Does the server check anything at all? Send a weight of 999999 kg. Which status comes back?", type: answer_submitted, prompt: Number, accept: ["422", "422 Unprocessable Content"], verify: "curl -s -o /dev/null -w '%{http_code}' -d 'to=bergen&kg=999999&price=1&name=Miso' https://quote.harbourline.lab/book"}
+  - {id: weight, title: "Does the server check anything at all? Send a weight of 999999 kg. Which status comes back?", type: answer_submitted, prompt: Number, accept: ["422", "422 Unprocessable Content"], verify: "curl -s -o /dev/null -w '%{http_code}' -d 'to=bergen&kg=999999&price=1&name=Mira' https://quote.harbourline.lab/book"}
   - {id: other, title: "Your bookings have numbers from 501 on, at `/booking/501`. Look at number `498` in the Repeater, or with curl. Whose booking is it?", type: answer_submitted, prompt: Name, accept: [Voss], verify: "curl -s https://quote.harbourline.lab/booking/498 | grep name | cut -d'\"' -f4"}
   - {id: curl, title: "Programs can use the proxy as well. Send any request with curl **through Sluice**", detail: "It listens on `127.0.0.1`, port `8118`. The gate should be open", type: simulated_state, condition: "sentLike(/^curl\\+sluice /)"}
   - {id: fix, title: "Now repair it: in `~/quote/settings.ini`, let the server check the price", type: simulated_state, condition: "has(/home/learner/quote/settings.ini, /^\\s*check_price\\s*=\\s*(on|yes|true|1)\\s*$/mi)"}

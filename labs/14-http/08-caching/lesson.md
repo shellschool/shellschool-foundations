@@ -99,7 +99,7 @@ If a page looks wrong only on your computer, try the third line first.
 ## The shared cache
 A shared cache looks at the method and the address. It does **not** look at who you are. Watch what happens if a private page gets in:
 
-1. Miso opens `/account`. The cache does not know it, asks the shop, and gets Miso's page.
+1. Mira opens `/account`. The cache does not know it, asks the shop, and gets Mira's page.
 2. The answer says `max-age=2592000`. The cache keeps it, as it was told.
 3. A stranger opens `/account`. The cache has a copy, and gives it to him.
 
@@ -123,7 +123,7 @@ server {
 }
 ```
 
-`expires 1h;` writes `Expires` and `Cache-Control: max-age=3600`. It **replaces** the `Cache-Control` that the application sent. If it stands directly in `server`, it counts for every page, also for the ones that said `no-store`. That is what Marble did.
+`expires 1h;` writes `Expires` and `Cache-Control: max-age=3600`. It **replaces** the `Cache-Control` that the application sent. If it stands directly in `server`, it counts for every page, also for the ones that said `no-store`. That is what Marcus did.
 
 After a change: `sudo nginx -t`, then `sudo systemctl reload nginx`.
 

@@ -1,7 +1,7 @@
 schema_version: 1
 id: 14-curl
 title: curl, the web in one line
-summary: Every morning Lens clicks through six pages to see if they work. Do it in one second. Tokens, cookies, patterns, exit codes and a small script that anybody can run.
+summary: Every morning Lena clicks through six pages to see if they work. Do it in one second. Tokens, cookies, patterns, exit codes and a small script that anybody can run.
 track: core
 difficulty: intermediate
 estimated_minutes: 60
@@ -15,7 +15,7 @@ desktop:
   apps: [terminal, tide, editor, files, guide]
   open: [terminal]
   banner: false
-  notify: {title: "From Lens: can the computer do it?", body: "Every morning I open six pages and look if they work. And Marble wants numbers from the shipping API, but it asks for a token now. There is one in the file token.txt, he says it can only read. The addresses that I check are in addresses.txt.", icon: terminal}
+  notify: {title: "From Lena: can the computer do it?", body: "Every morning I open six pages and look if they work. And Marcus wants numbers from the shipping API, but it asks for a token now. There is one in the file token.txt, he says it can only read. The addresses that I check are in addresses.txt.", icon: terminal}
   files:
     - {path: /home/learner/token.txt, mode: "600", age: 3, content: "Authorization: Bearer tide-read-8842\n"}
     - {path: /home/learner/addresses.txt, age: 9, content: "https://shop.harbourline.lab/\nhttps://shop.harbourline.lab/products/3\nhttps://desk.harbourline.lab/rota\nhttps://desk.harbourline.lab/report\nhttps://echo.harbourline.lab/ip\nhttps://shop.harbourline.lab/products/13\n"}
@@ -33,11 +33,11 @@ desktop:
           - {path: /, body: "<!doctype html>\n<title>Quayside 2, opens on Monday</title>\n<h1>Soon</h1>\n"}
 checks:
   - {id: scheme, title: "Ask `https://api.harbourline.lab/v2/shipments` without a token. Which kind of sign-in does the header `WWW-Authenticate` want?", type: answer_submitted, prompt: Word, accept: [Bearer, "/^bearer/"], verify: "curl -sI https://api.harbourline.lab/v2/shipments | tr -d '\\r' | awk 'tolower($1)==\"www-authenticate:\"{print $2}'"}
-  - {id: me, title: "Send the token from `~/token.txt`, and ask `/v2/me` who you are. To whom does it belong?", type: answer_submitted, prompt: Name, accept: [marble], verify: "curl -s -H @token.txt https://api.harbourline.lab/v2/me | grep user | cut -d'\"' -f4"}
+  - {id: me, title: "Send the token from `~/token.txt`, and ask `/v2/me` who you are. To whom does it belong?", type: answer_submitted, prompt: Name, accept: [marcus], verify: "curl -s -H @token.txt https://api.harbourline.lab/v2/me | grep user | cut -d'\"' -f4"}
   - {id: sea, title: "How many shipments are `at sea`? Let the server filter: the field is `status`, and it belongs into the address", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "curl -s -H @token.txt -G --data-urlencode 'status=at sea' https://api.harbourline.lab/v2/shipments | grep -c '\"id\"'"}
   - {id: pages, title: "Ask for only 3 shipments, with `limit=3`. A header tells you where the next page is. What is it called?", type: answer_submitted, prompt: Header, accept: [link, "/^link:/"], verify: "curl -sI -H @token.txt 'https://api.harbourline.lab/v2/shipments?limit=3' | grep 'rel=' | cut -d: -f1"}
-  - {id: write, title: "Marble says the token can only read. Prove it: try to book something. Which status comes?", type: answer_submitted, prompt: Number, accept: ["403", "403 Forbidden"], verify: "curl -s -o /dev/null -w '%{http_code}' -H @token.txt --json '{\"from\": \"Leith\", \"to\": \"Hull\", \"kg\": 5}' https://api.harbourline.lab/v2/shipments"}
-  - {id: jar, title: "Sign in to the shop with curl: `POST` to `/login` with `user=miso` and `password=Lantern-Quay-7`. Keep the cookie in a file, and use it to read `/account`", type: simulated_state, condition: "sentLike(/^curl GET https:\\/\\/shop\\S+\\/account 200/)"}
+  - {id: write, title: "Marcus says the token can only read. Prove it: try to book something. Which status comes?", type: answer_submitted, prompt: Number, accept: ["403", "403 Forbidden"], verify: "curl -s -o /dev/null -w '%{http_code}' -H @token.txt --json '{\"from\": \"Leith\", \"to\": \"Hull\", \"kg\": 5}' https://api.harbourline.lab/v2/shipments"}
+  - {id: jar, title: "Sign in to the shop with curl: `POST` to `/login` with `user=mira` and `password=Lantern-Quay-7`. Keep the cookie in a file, and use it to read `/account`", type: simulated_state, condition: "sentLike(/^curl GET https:\\/\\/shop\\S+\\/account 200/)"}
   - {id: facts, title: "Print only the status code of `https://desk.harbourline.lab/rota`, without the page", type: simulated_state, condition: "said(/curl .*(http_code|response_code)/, /^\\s*200\\s*$/)"}
   - {id: exit, title: "By itself, curl is content with every answer. Make it **fail** at `https://desk.harbourline.lab/report`. Which exit code do you get?", type: answer_submitted, prompt: Number, accept: ["22"], verify: "curl -sf https://desk.harbourline.lab/report; echo $?"}
   - {id: time, title: "Nobody answers at `http://10.20.4.99/`. Do not wait for ever: give up after 3 seconds. Which exit code is that?", type: answer_submitted, prompt: Number, accept: ["28"], verify: "curl -s -m 3 http://10.20.4.99/; echo $?"}

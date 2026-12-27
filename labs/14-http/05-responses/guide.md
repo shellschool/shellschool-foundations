@@ -29,18 +29,18 @@ The status 401 always comes with a header that explains how to sign in. Here it 
 ~ ans Basic: That is the value, the way to sign in. What is the name of the header?
 ## inbox > Codes that say: your turn
 Now give the server what it asks for. In the browser a small window appears. With curl you use `-u`. Name and password then travel with every request, in the header `Authorization`.
-? Your name is `miso`, the password is in the message of Lens.
+? Your name is `mira`, the password is in the message of Lena.
 ? The password is `Lantern-Quay-7`. Capital letters count.
-? `curl -u miso:Lantern-Quay-7 https://desk.harbourline.lab/inbox`
-! curl -u miso:Lantern-Quay-7 https://desk.harbourline.lab/inbox
-~ if sentLike(/^curl \w+ \S+\/inbox 401/): Still 401. Write name and password with a colon and no space: `-u miso:Lantern-Quay-7`.
+? `curl -u mira:Lantern-Quay-7 https://desk.harbourline.lab/inbox`
+! curl -u mira:Lantern-Quay-7 https://desk.harbourline.lab/inbox
+~ if sentLike(/^curl \w+ \S+\/inbox 401/): Still 401. Write name and password with a colon and no space: `-u mira:Lantern-Quay-7`.
 ~ prog curl
 ## wages > Codes that say: your turn
-Signing in answers the question **who** you are. It does not answer **what you may do**. Only team leads may see the wages, and miso is not one of them.
+Signing in answers the question **who** you are. It does not answer **what you may do**. Only team leads may see the wages, and mira is not one of them.
 ? The same command as before, with `/wages`.
 ? Add `-i`, and read the first line.
 ? The status is **403** Forbidden. Another try with the same name would not help.
-~ ans 401: You are not signed in. Use `-u miso:Lantern-Quay-7`.
+~ ans 401: You are not signed in. Use `-u mira:Lantern-Quay-7`.
 ~ ans 404: The page exists, and the server says so. Look at the first line again.
 ## gone > Codes that say: your turn
 404 leaves it open: perhaps there was something here, perhaps it comes back. There is a stricter code for things that were removed on purpose. Search engines then forget the address much faster.
@@ -59,7 +59,7 @@ When something new comes into being, a good server says 201 and gives you the ad
 ~ prog curl
 # Somebody else's fault
 ## crash > Finding the cause in the logs
-A visitor should see only a short text. The people who run the server need more, so the program writes the reason into the error log. Lens cannot do anything about this one. A programmer can, if you tell them the line.
+A visitor should see only a short text. The people who run the server need more, so the program writes the reason into the error log. Lena cannot do anything about this one. A programmer can, if you tell them the line.
 ? Open the page once, if you like. Then read the error log.
 ? `cat /var/log/nginx/desk.error.log`. Look for `report`.
 ? A division by zero in `report.py`, line **88**: there were no ships in November.
@@ -81,10 +81,10 @@ A server under repair says 503. If it is polite, it says how long. A good progra
 Many servers count how often you ask. This is called **rate limiting**. It protects against guessing, for example against somebody who tries thousands of passwords. Reach the limit here, on purpose.
 ? The limit is five questions in one minute.
 ? Arrow up and Enter, six times. Or let a loop do it.
-? `for i in 1 2 3 4 5 6; do curl -s -o /dev/null -w '%{http_code}\n' 'https://desk.harbourline.lab/lookup?name=Lens'; done`
-! for i in 1 2 3 4 5 6; do curl -s -o /dev/null -w '%{http_code}\n' 'https://desk.harbourline.lab/lookup?name=Lens'; done
+? `for i in 1 2 3 4 5 6; do curl -s -o /dev/null -w '%{http_code}\n' 'https://desk.harbourline.lab/lookup?name=Lena'; done`
+! for i in 1 2 3 4 5 6; do curl -s -o /dev/null -w '%{http_code}\n' 'https://desk.harbourline.lab/lookup?name=Lena'; done
 ~ if sentLike(/\/lookup\S* 200/): That was fine. Now again and again, quickly.
-~ if sentLike(/\/lookup 400/): The question needs a name: `/lookup?name=Lens`, in quotes.
+~ if sentLike(/\/lookup 400/): The question needs a name: `/lookup?name=Lena`, in quotes.
 # The big picture
 ## fives > Finding the cause in the logs
 One number says more than ten complaints. In this log format, the status is the ninth field of a line, if you cut at the spaces. `awk` is good at that.

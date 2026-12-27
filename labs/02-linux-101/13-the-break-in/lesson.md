@@ -1,7 +1,7 @@
 # Case file: the break-in on web01
 
 ## The situation
-At 02:26 UTC, web01 sent 4.8 MB to an address nobody knows. The night shift was asleep. The website still works, and that is what worries Prism.
+At 02:26 UTC, web01 sent 4.8 MB to an address nobody knows. The night shift was asleep. The website still works, and that is what worries Priya.
 
 This is the final lab of Linux 101. It uses almost everything you have learned, and it is close to how a real first look at a hacked server goes.
 

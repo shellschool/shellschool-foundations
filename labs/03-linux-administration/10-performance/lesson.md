@@ -32,7 +32,7 @@ Never guess, and never restart first. A restart also deletes the traces.
 |---|---|
 | `nice -n 10 ./long-job` | Start politely |
 | `sudo renice -n 10 -p 51207` | Change it while it runs |
-| `sudo renice -n 10 -u prism` | All programs of one user |
+| `sudo renice -n 10 -u priya` | All programs of one user |
 
 You can always become more polite. Only root can take it back.
 

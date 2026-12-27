@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, tide, bench, editor, files, guide]
   open: [terminal]
   banner: false
-  notify: {title: "From Prism: who opened the barrier?", body: "The barrier at gate 2 was opened on Sunday, with the code of this week. Only the control room can see that code, on port.harbourline.lab/control. You are signed in on that server, port01. Learn what headers can do, find the hole, and close it. Your sudo password is shellschool.", icon: terminal}
+  notify: {title: "From Priya: who opened the barrier?", body: "The barrier at gate 2 was opened on Sunday, with the code of this week. Only the control room can see that code, on port.harbourline.lab/control. You are signed in on that server, port01. Learn what headers can do, find the hole, and close it. Your sudo password is shellschool.", icon: terminal}
   web:
     sites:
       - echo

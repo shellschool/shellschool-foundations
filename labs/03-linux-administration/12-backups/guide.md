@@ -7,12 +7,12 @@ Nobody noticed when the file disappeared, so yesterday's backup does not have it
 ~ ans 2026-11-15: Somebody deleted it before that backup ran. Go one day back.
 ~ ans 2026-11-17: Yesterday's backup does not have it any more. Go back in time.
 ## back > A copy, a mirror and a history
-Now copy it back. A normal copy made with `sudo` would belong to root, and Prism could not change her own contract. One option of `cp` keeps the owner, the permissions and the time.
+Now copy it back. A normal copy made with `sudo` would belong to root, and Priya could not change her own contract. One option of `cp` keeps the owner, the permissions and the time.
 ? The option is `-a`, for "archive".
 ? From the folder of the 14th to `/srv/share/contracts/`. You need root rights to keep the owner.
 ? `sudo cp -a /srv/archive/daily/2026-11-14/contracts/terminal-east.txt /srv/share/contracts/`
 ! sudo cp -a /srv/archive/daily/2026-11-14/contracts/terminal-east.txt /srv/share/contracts/
-~ if exists(/srv/share/contracts/terminal-east.txt) && !owner(/srv/share/contracts/terminal-east.txt, prism): The file is back, but it does not belong to prism. Use `sudo cp -a`, or repair it with `sudo chown prism:analysts`.
+~ if exists(/srv/share/contracts/terminal-east.txt) && !owner(/srv/share/contracts/terminal-east.txt, priya): The file is back, but it does not belong to priya. Use `sudo cp -a`, or repair it with `sudo chown priya:analysts`.
 # Build a history
 ## links > Many versions, little space
 Every folder looks like a full copy. But a file that did not change is stored only once, and has several **names**. These are hard links. `ls -l` shows the number of names between the permissions and the owner.
