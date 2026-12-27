@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, tablewright, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Numbers do not tell me anything", body: "Tomas: your list says customer 4 and ship 2. Who is that? I need names. The diagram in Tablewright shows how the tables hang together.", icon: report}
+  notify: {title: "Numbers do not tell me anything", body: "Tyler: your list says customer 4 and ship 2. Who is that? I need names. The diagram in Tablewright shows how the tables hang together.", icon: report}
   sql: {db: harbour, sets: [core, staff]}
 checks:
   - {id: dia, title: "Open the diagram of the tables in Tablewright. To how many different tables does `shipments` point?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "psql -At harbour -c \"SELECT count(DISTINCT confrelid) FROM pg_constraint WHERE conrelid = 'shipments'::regclass AND contype = 'f'\""}

@@ -35,7 +35,7 @@ One company has many visitors, so the visitor carries the key. `REFERENCES` make
 ## people > Cleaning while you move
 The raw list has the name of the company, your table wants its number. A join finds it. The names must be cleaned in the same way, or some visitors find no partner and disappear without a word.
 ? You need `visits_raw` and `companies`, joined on the clean name.
-? `ON c.name = initcap(trim(r.company))`. Karl came three times, so use `DISTINCT`.
+? `ON c.name = initcap(trim(r.company))`. Kyle came three times, so use `DISTINCT`.
 ? `INSERT INTO visitors (full_name, company_id) SELECT DISTINCT r.visitor, c.id FROM visits_raw r JOIN companies c ON c.name = initcap(trim(r.company));`
 ! INSERT INTO visitors (full_name, company_id) SELECT DISTINCT r.visitor, c.id
 ! FROM visits_raw r JOIN companies c ON c.name = initcap(trim(r.company));
@@ -105,9 +105,9 @@ This was the question on the first day. With clean tables, it is one query with 
 ## casc > When the parent goes
 You delete one row in `visitors`, and his visits go with it, because you decided so with `CASCADE`. The server only says `DELETE 1`. It does not mention the other rows, so know your keys before you delete.
 ? Delete him by his name or his `id`, then count the rows of `visits`.
-? Karl had 3 of the 8 visits.
-? `DELETE FROM visitors WHERE full_name = 'Karl Weiss';`, then `SELECT count(*) FROM visits;` shows **5**.
-! DELETE FROM visitors WHERE full_name = 'Karl Weiss';
+? Kyle had 3 of the 8 visits.
+? `DELETE FROM visitors WHERE full_name = 'Kyle Woods';`, then `SELECT count(*) FROM visits;` shows **5**.
+! DELETE FROM visitors WHERE full_name = 'Kyle Woods';
 ! SELECT count(*) FROM visits;
 ~ ans 8: Delete him first, then count. If it is still 8, the key has no `ON DELETE CASCADE`.
 ~ ans 4: That is the number of visitors that are left. Count the rows of `visits`.

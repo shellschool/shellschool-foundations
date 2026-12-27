@@ -14,10 +14,10 @@ PostgreSQL knows only **roles**. A role that may log in is what others call a us
 | Command | Does |
 |---|---|
 | `CREATE ROLE sales_read NOLOGIN;` | makes a group |
-| `CREATE ROLE ana LOGIN PASSWORD '...';` | makes a user. `CREATE USER` is the same |
-| `GRANT sales_read TO ana;` | makes ana a member |
-| `ALTER ROLE ana NOSUPERUSER;` | changes an attribute |
-| `DROP ROLE ana;` | removes it, once it owns nothing and has no rights |
+| `CREATE ROLE amy LOGIN PASSWORD '...';` | makes a user. `CREATE USER` is the same |
+| `GRANT sales_read TO amy;` | makes amy a member |
+| `ALTER ROLE amy NOSUPERUSER;` | changes an attribute |
+| `DROP ROLE amy;` | removes it, once it owns nothing and has no rights |
 | `\du` | lists roles and attributes |
 
 | Attribute | Power |
@@ -32,7 +32,7 @@ An application never needs one of these. **If a shop runs as superuser, a hole i
 
 On this server, the superuser is `postgres`. There is a Linux account with the same name, and `sudo -u postgres psql harbour` uses it. Keep such a session short.
 
-A password in `CREATE ROLE` can end up in the log and in the history of psql. For real accounts, use `\password ana`. It asks for the password without showing it, and sends only a scrambled form.
+A password in `CREATE ROLE` can end up in the log and in the history of psql. For real accounts, use `\password amy`. It asks for the password without showing it, and sends only a scrambled form.
 
 ## Rights on objects
 ```sql
@@ -59,7 +59,7 @@ The owner of a table may do everything with it. New tables belong to the one who
 ## Testing
 A right that you did not test is a guess. As superuser you can become any role:
 ```sql
-SET ROLE ana;
+SET ROLE amy;
 SELECT * FROM staff;
 RESET ROLE;
 ```
@@ -113,13 +113,13 @@ The second lock is `listen_addresses` in `postgresql.conf`. With `localhost`, no
 4. `\dp`, and look for an entry with nothing before the `=`.
 5. `REVOKE ALL ON staff FROM PUBLIC;`
 6. `CREATE ROLE sales_read NOLOGIN;` and a `GRANT`.
-7. `CREATE ROLE yusuf LOGIN PASSWORD 'shellschool' IN ROLE sales_read;`
-8. `SET ROLE yusuf;`, try, `RESET ROLE;`
+7. `CREATE ROLE simon LOGIN PASSWORD 'shellschool' IN ROLE sales_read;`
+8. `SET ROLE simon;`, try, `RESET ROLE;`
 9. `GRANT SELECT (first_name, last_name, team, job) ON staff TO sales_read;`
 10. Two `GRANT` for `shopapp`.
 11. `ENABLE ROW LEVEL SECURITY`, then `CREATE POLICY`.
 12. `\q`, change the file with `sudo nano`, then reload.
-13. `psql -h localhost -U yusuf harbour`
+13. `psql -h localhost -U simon harbour`
 
 ## Further reading
 - [Privileges](https://www.postgresql.org/docs/16/ddl-priv.html)

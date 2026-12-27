@@ -81,7 +81,7 @@ db.devices.aggregate([
 ## Changing
 ```
 db.devices.insertOne({ name: 'lap-07', kind: 'laptop' })
-db.devices.updateOne({ name: 'lap-07' }, { $set: { owner: 'priya' } })
+db.devices.updateOne({ name: 'lap-07' }, { $set: { owner: 'paige' } })
 db.devices.deleteOne({ name: 'lap-07' })
 ```
 `$set` changes only the named fields. The filter comes first. There are also `updateMany` and `deleteMany`, and an empty filter `{ }` means **all**, as in SQL.

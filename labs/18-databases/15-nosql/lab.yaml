@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, editor, files, guide]
   open: [terminal]
   banner: false
-  notify: {title: "The inventory lives somewhere else", body: "Priya: our list of devices is not in PostgreSQL. Somebody put it into Kelp two years ago, a document store. Please check what is in there, and whether it is safe. sudo works, the password is shellschool.", icon: report}
+  notify: {title: "The inventory lives somewhere else", body: "Paige: our list of devices is not in PostgreSQL. Somebody put it into Kelp two years ago, a document store. Please check what is in there, and whether it is safe. sudo works, the password is shellschool.", icon: report}
   sql:
     db: harbour
     sets: [core]
@@ -39,12 +39,12 @@ desktop:
           - {name: srv-files01, kind: server, ip: 10.20.4.17, owner: it, location: {building: A, floor: 0, rack: 2}, software: [{name: nginx, version: 1.24.0}, {name: openssl, version: 3.0.13}], tags: [linux, critical], lastSeen: {$date: "2026-11-18T09:10:00Z"}}
           - {name: srv-db01, kind: server, ip: 10.20.4.30, owner: it, location: {building: A, floor: 0, rack: 2}, software: [{name: postgresql, version: "16.4"}, {name: openssl, version: 3.0.13}], tags: [linux, critical], lastSeen: {$date: "2026-11-18T09:11:00Z"}}
           - {name: srv-gate, kind: server, ip: 10.20.4.41, location: {building: C, floor: 0}, software: [{name: openssl, version: 1.0.2k}, {name: gatectl, version: "4.1"}], tags: [windows], lastSeen: {$date: "2026-11-18T09:02:00Z"}}
-          - {name: lap-mira, kind: laptop, owner: mira, location: {building: A, floor: 2}, lastSeen: {$date: "2026-11-18T08:44:00Z"}}
-          - {name: lap-lena, kind: laptop, owner: lena, location: {building: A, floor: 2}, lastSeen: {$date: "2026-11-17T18:20:00Z"}}
+          - {name: lap-mary, kind: laptop, owner: mary, location: {building: A, floor: 2}, lastSeen: {$date: "2026-11-18T08:44:00Z"}}
+          - {name: lap-lily, kind: laptop, owner: lily, location: {building: A, floor: 2}, lastSeen: {$date: "2026-11-17T18:20:00Z"}}
           - {name: lap-spare, kind: laptop, location: {building: A, floor: 1}, lastSeen: {$date: "2026-03-11T10:00:00Z"}}
           - {name: tablet-dock, kind: tablet, ip: 10.20.4.133, owner: ops, location: {building: C, floor: 0}, lastSeen: {$date: "2026-11-18T06:58:00Z"}}
         notes:
-          - {text: "Import from the old spreadsheet", by: marcus, year: 2024}
+          - {text: "Import from the old spreadsheet", by: martin, year: 2024}
 checks:
   - {id: conn, title: "Open the database `harbour` with the shell of Kelp, `kelpsh`, and list its collections", type: simulated_state, condition: "kelpranLike(/^\\s*(show\\s+(collections|tables)|db\\.getCollectionNames)/)"}
   - {id: count, title: "How many documents are in the collection `devices`?", type: answer_submitted, prompt: Number, accept: ["12", twelve], verify: "kelpsh harbour --eval 'db.devices.countDocuments()'"}

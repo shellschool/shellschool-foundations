@@ -14,10 +14,10 @@ A spreadsheet repeats itself:
 
 | visitor | company | came | badge |
 |---|---|---|---|
-| Karl Weiss | Hansa Glass | 2 Nov | 12 |
-| Karl Weiss | hansa glass | 9 Nov | 12 |
+| Kyle Woods | Hansa Glass | 2 Nov | 12 |
+| Kyle Woods | hansa glass | 9 Nov | 12 |
 
-Three problems hide in there. The company has two spellings, so a count is wrong. If Karl changes his job, you must change many lines. And a company without a visit cannot be stored at all.
+Three problems hide in there. The company has two spellings, so a count is wrong. If Kyle changes his job, you must change many lines. And a company without a visit cannot be stored at all.
 
 The cure is called **normalisation**. Two questions lead you there:
 1. **What are the things?** Companies, visitors, visits. Each kind gets a table.
@@ -120,7 +120,7 @@ Check afterwards: same number of rows, no empty keys. Drop the old table only th
 10. `INSERT INTO visits ... SELECT ... FROM visits_raw JOIN visitors ...`
 11. `ADD COLUMN signed_rules boolean NOT NULL DEFAULT false`
 12. Join three tables, and filter by the day.
-13. `DELETE FROM visitors WHERE full_name = 'Karl Weiss';`, then count.
+13. `DELETE FROM visitors WHERE full_name = 'Kyle Woods';`, then count.
 
 ## Further reading
 - [Constraints](https://www.postgresql.org/docs/16/ddl-constraints.html)

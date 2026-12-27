@@ -80,12 +80,12 @@ Keep all customers with a left join, then keep only those where the right side s
 ~ cmd /c\.id\s+is\s+null/i: The customer is always there. Look for a missing **shipment**: `s.id IS NULL`.
 # Special cases
 ## self > A table with itself
-The manager is also an employee, so the number points back into the same table. Give the table two names: one for the employee, one for the manager. A left join keeps Mira, who has nobody above her.
+The manager is also an employee, so the number points back into the same table. Give the table two names: one for the employee, one for the manager. A left join keeps Mary, who has nobody above her.
 ? You need `staff` twice, with two aliases.
 ? `ON m.id = e.manager_id`, and a `LEFT JOIN`, because one person has no manager.
 ? `SELECT e.first_name, m.first_name FROM staff e LEFT JOIN staff m ON m.id = e.manager_id;`
 ! SELECT e.first_name, m.first_name AS manager FROM staff e LEFT JOIN staff m ON m.id = e.manager_id;
-~ cmd /staff\s+\w+\s+join\s+staff/i: Nearly. Mira is missing, because she has no manager. Use `LEFT JOIN`.
+~ cmd /staff\s+\w+\s+join\s+staff/i: Nearly. Mary is missing, because she has no manager. Use `LEFT JOIN`.
 ~ cmd /on\s+e\.id\s*=\s*m\.manager_id/i: That turns it around: it lists each manager with the people below. Compare the id of the **manager** with `e.manager_id`.
 ## cross > Which rows survive
 Without a condition, every row meets every other row. 19 times 9 is harmless. With two large tables, the same mistake fills the memory of the server. A comma between two tables in `FROM` is the usual way to do it by accident.

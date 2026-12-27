@@ -1,6 +1,6 @@
 # What was changed?
 ## diff > Start with the data
-Lena's feeling is not a proof. But the agreed price stands in a second table, and the attacker may not have thought of it. Compare the two for **all** customers, not only for the one that she named.
+Lily's feeling is not a proof. But the agreed price stands in a second table, and the attacker may not have thought of it. Compare the two for **all** customers, not only for the one that she named.
 ? Join the two tables, and keep the rows where the numbers are not equal.
 ? `ON s.id = i.shipment_id`, and the condition is `i.amount <> s.price`.
 ? `SELECT i.id, i.amount, s.price FROM invoices i JOIN shipments s ON s.id = i.shipment_id WHERE i.amount <> s.price;`
@@ -21,14 +21,14 @@ Three rows, the same second, no reason. No person changes three invoices within 
 ? The column `who` in the same table.
 ? Look at the rows without a reason.
 ? The role is **webreport**.
-~ ans lena: Her changes have reasons, and they happened during the day. Look at the rows at 23:47.
+~ ans lily: Her changes have reasons, and they happened during the day. Look at the rows at 23:47.
 ## sum > Follow the change
-The history has the old and the new amount, so you can calculate the damage exactly. An exact number is worth a lot in a report. Leave out the discount of Lena, because it is no damage.
+The history has the old and the new amount, so you can calculate the damage exactly. An exact number is worth a lot in a report. Leave out the discount of Lily, because it is no damage.
 ? The difference is `old_amount - new_amount`. Add it up for one role.
 ? `sum(old_amount - new_amount)` with a condition on `who`.
 ? `SELECT sum(old_amount - new_amount) FROM change_log WHERE who = 'webreport';` shows **2448.04**.
 ! SELECT sum(old_amount - new_amount) FROM change_log WHERE who = 'webreport';
-~ ans 2560.23: That includes the discount that Lena agreed to. Only count the role `webreport`.
+~ ans 2560.23: That includes the discount that Lily agreed to. Only count the role `webreport`.
 ~ ans 6120.10: That is the sum of the old amounts. How much is **missing**?
 # How did they do it?
 ## page > Follow the change
@@ -78,7 +78,7 @@ Do what the attacker did, with the same role. Only when the server says no, the 
 ~ if failedLike(/permission denied to set role/): Your own role may not do that. Leave psql and come back with `sudo -u postgres psql harbour`.
 ~ if ranLike(/update\s+invoices/i): The update worked, so you were still a superuser, or the right is still there. `SET ROLE webreport;` first. Correct the invoice again in the next step.
 ## repair > Stop, then repair
-The right amounts stand in the history. An `UPDATE` with `FROM` takes them from there, and the condition on `who` leaves Lena's discount alone. Work in a transaction, and read the number: it must be 3.
+The right amounts stand in the history. An `UPDATE` with `FROM` takes them from there, and the condition on `who` leaves Lily's discount alone. Work in a transaction, and read the number: it must be 3.
 ? The old amounts are in `change_log`. The rows belong together by `invoice_id`.
 ? `UPDATE invoices i SET amount = l.old_amount FROM change_log l WHERE ...`, with two conditions.
 ? `BEGIN;` then `UPDATE invoices i SET amount = l.old_amount FROM change_log l WHERE l.invoice_id = i.id AND l.who = 'webreport';` then `COMMIT;`
@@ -107,7 +107,7 @@ This is the state that you can prove: repaired, checked, with the evidence in it
 ! chmod 600 case.dump
 ~ if exists(/home/learner/case.dump): The file is there. Is it in the custom format (`-Fc`), and has it the mode 600?
 ## rep > The report
-Mira does not want to read logs. She wants to know what happened, how bad it is, and whether it can happen again. You have proved every answer. The last question is about what you could not do from here.
+Mary does not want to read logs. She wants to know what happened, how bad it is, and whether it can happen again. You have proved every answer. The last question is about what you could not do from here.
 ? Open the **report** from the desktop. Every answer is something that you have found in this lab.
 ? Three invoices, the sum from the history, the role, the time in the server log, the address in the web log.
 ? 3, 2448.04, webreport, 23:47, 203.0.113.142, SQL injection in the tracking page, its role had rights on every table, repair the code of the page with parameters.

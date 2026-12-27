@@ -49,24 +49,24 @@ A right should belong to a job, not to a person. So make a role for the job, wit
 ~ cmd /grant all/i: `ALL` includes changing and deleting. The job is to read: `SELECT`. Take the rest back with `REVOKE`.
 ~ if sql(SELECT rolcanlogin FROM pg_roles WHERE rolname = 'sales_read'): The group can log in. Change that with `ALTER ROLE sales_read NOLOGIN;`.
 ## user > Roles
-Yusuf gets a role of his own, with login. He has no rights himself, he gets them as a member. In real life you would let him choose the password with `\password yusuf`, because a password in a statement can end up in a log.
-? `CREATE ROLE yusuf` with two attributes, and a membership.
+Simon gets a role of his own, with login. He has no rights himself, he gets them as a member. In real life you would let him choose the password with `\password simon`, because a password in a statement can end up in a log.
+? `CREATE ROLE simon` with two attributes, and a membership.
 ? `LOGIN PASSWORD '...'` and at the end `IN ROLE sales_read`.
-? `CREATE ROLE yusuf LOGIN PASSWORD 'shellschool' IN ROLE sales_read;`
-! CREATE ROLE yusuf LOGIN PASSWORD 'shellschool' IN ROLE sales_read;
+? `CREATE ROLE simon LOGIN PASSWORD 'shellschool' IN ROLE sales_read;`
+! CREATE ROLE simon LOGIN PASSWORD 'shellschool' IN ROLE sales_read;
 ~ cmd /password\s+shellschool/i: The password is a text and needs single quotes.
-~ if sql(SELECT NOT pg_has_role('yusuf', 'sales_read', 'MEMBER')): He exists, but he is not in the group. `GRANT sales_read TO yusuf;`
-~ if sql(SELECT NOT rolcanlogin FROM pg_roles WHERE rolname = 'yusuf'): He cannot log in. `ALTER ROLE yusuf LOGIN;`
+~ if sql(SELECT NOT pg_has_role('simon', 'sales_read', 'MEMBER')): He exists, but he is not in the group. `GRANT sales_read TO simon;`
+~ if sql(SELECT NOT rolcanlogin FROM pg_roles WHERE rolname = 'simon'): He cannot log in. `ALTER ROLE simon LOGIN;`
 ## test > Testing
 Never believe a right that you have not tried. `SET ROLE` lets you see the database through his eyes. Test what must work, and above all what must not work.
 ? Change your role, then read the table.
-? `SET ROLE yusuf;`, and then a `SELECT` on `staff`.
-? `SET ROLE yusuf;` then `SELECT * FROM staff;` then `RESET ROLE;`
-! SET ROLE yusuf;
+? `SET ROLE simon;`, and then a `SELECT` on `staff`.
+? `SET ROLE simon;` then `SELECT * FROM staff;` then `RESET ROLE;`
+! SET ROLE simon;
 ! SELECT count(*) FROM shipments;
 ! SELECT * FROM staff;
 ! RESET ROLE;
-~ cmd /^select .* from staff/i: If you see the rows, you are still the superuser. `SET ROLE yusuf;` comes first.
+~ cmd /^select .* from staff/i: If you see the rows, you are still the superuser. `SET ROLE simon;` comes first.
 ## col > Rights on objects
 A right can stop at the column. Then a phone list is possible, and the salary stays secret. `SELECT *` will fail for this group, because the star means all columns, also the forbidden ones.
 ? It is a normal `GRANT SELECT`, with a list of columns behind the word `SELECT`.
@@ -74,7 +74,7 @@ A right can stop at the column. Then a phone list is possible, and the salary st
 ? `GRANT SELECT (first_name, last_name, team, job) ON staff TO sales_read;`
 ! GRANT SELECT (first_name, last_name, team, job) ON staff TO sales_read;
 ~ if sql(SELECT has_table_privilege('sales_read', 'staff', 'SELECT')): Now the group can read the whole table, with the salaries. `REVOKE SELECT ON staff FROM sales_read;` and grant the columns only.
-~ if failedLike(/grant[^]*(permission denied|must be owner)/i): You are still `yusuf`. Type `RESET ROLE;` first.
+~ if failedLike(/grant[^]*(permission denied|must be owner)/i): You are still `simon`. Type `RESET ROLE;` first.
 ## app > Rights on objects
 Write down what the program does, and grant exactly that. The shop shows customers and adds shipments. It never deletes one. If somebody breaks into the shop, they cannot delete one either.
 ? Two tables with different rights, so two statements.
@@ -109,8 +109,8 @@ The method `trust` asks for nothing. Any computer that can reach this server may
 ## login > Who may connect
 Over the network, also to `localhost`, the lines with `host` count. Now the first one that fits asks for a password with SCRAM. Before your change, this would have worked with any password, or none.
 ? psql has options for the host and for the user.
-? `-h localhost` and `-U yusuf`. The database comes last.
-? `psql -h localhost -U yusuf harbour`, with the password `shellschool`.
-! psql -h localhost -U yusuf harbour
-~ cmd /^psql -U yusuf harbour/: Without `-h localhost` you use the socket, and there the method `peer` compares Linux names. Add `-h localhost`.
+? `-h localhost` and `-U simon`. The database comes last.
+? `psql -h localhost -U simon harbour`, with the password `shellschool`.
+! psql -h localhost -U simon harbour
+~ cmd /^psql -U simon harbour/: Without `-h localhost` you use the socket, and there the method `peer` compares Linux names. Add `-h localhost`.
 ~ cmd /^psql.*-p\s*shell/i: `-p` is the port. The password is asked for by itself.

@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, tablewright, files, editor, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Strange letter to our customers", body: "Yusuf: three customers got a mail that looks like ours, with their correct credit limit in it. Only our database knows that number. Can you check last night? sudo works here, the password is shellschool.", icon: report}
+  notify: {title: "Strange letter to our customers", body: "Simon: three customers got a mail that looks like ours, with their correct credit limit in it. Only our database knows that number. Can you check last night? sudo works here, the password is shellschool.", icon: report}
   sql:
     db: harbour
     sets: [core, staff]

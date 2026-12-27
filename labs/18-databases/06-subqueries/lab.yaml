@@ -16,26 +16,26 @@ desktop:
   apps: [terminal, tablewright, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Who can still open our doors?", body: "Mira: the door system sent us its list. It is in harbour as the table badges. I have a bad feeling that some people on it do not work here.", icon: report}
+  notify: {title: "Who can still open our doors?", body: "Mary: the door system sent us its list. It is in harbour as the table badges. I have a bad feeling that some people on it do not work here.", icon: report}
   sql:
     db: harbour
     sets: [core, staff]
     run: |
       CREATE TABLE badges (code text PRIMARY KEY, holder text NOT NULL, active boolean NOT NULL);
-      INSERT INTO badges VALUES ('B-101','Mira Okafor',true),('B-102','Priya Raman',true),('B-103','Marcus Oduya',true),('B-104','Lena Brandt',true),('B-105','Tomas Lind',true),('B-107','Ines Duarte',true),('B-108','Olaf Berg',true),('B-109','Petra Vogt',true),('B-110','Hanna Meyer',true),('B-111','Yusuf Kaya',true),('B-112','Jonas Rehn',false),('B-113','Clara Moreau',true),('B-114','Ben Archer',true),('B-115','Summer Intern',true);
+      INSERT INTO badges VALUES ('B-101','Mary Oakley',true),('B-102','Paige Riley',true),('B-103','Martin Olson',true),('B-104','Lily Bright',true),('B-105','Tyler Lane',true),('B-107','Iris Dawson',true),('B-108','Otis Bell',true),('B-109','Peter Webb',true),('B-110','Helen Mason',true),('B-111','Simon Kerr',true),('B-112','Jason Reed',false),('B-113','Carol Morgan',true),('B-114','Ben Archer',true),('B-115','Summer Intern',true);
 checks:
   - {id: avg, title: "Show the `name` of the ships whose `capacity` is above the average, in one statement", type: simulated_state, condition: "result(SELECT name FROM ships WHERE capacity > (SELECT avg(capacity) FROM ships)) && ranLike(/avg\\s*\\(/i)"}
   - {id: inn, title: "Show the `name` of the customers who have ever sent `tea`, each one once", type: simulated_state, condition: "result(SELECT name FROM customers WHERE id IN (SELECT customer_id FROM shipments WHERE cargo = 'tea'))"}
   - {id: trap, title: "The Merlin has never carried anything. How many rows does `SELECT name FROM ships WHERE id NOT IN (SELECT ship_id FROM shipments);` find?", type: answer_submitted, prompt: Number, accept: ["0", zero, none], verify: "psql -At harbour -c 'SELECT count(*) FROM ships WHERE id NOT IN (SELECT ship_id FROM shipments)'"}
   - {id: exists, title: "Write it so that it works: show the `name` of the ships without any shipment", type: simulated_state, condition: "result(SELECT name FROM ships x WHERE NOT EXISTS (SELECT 1 FROM shipments s WHERE s.ship_id = x.id))"}
   - {id: except, title: "Who has an active badge, but is not in the staff table? Show the names", type: simulated_state, condition: "result(SELECT holder FROM badges WHERE active EXCEPT SELECT first_name || ' ' || last_name FROM staff)"}
-  - {id: other, title: "Now the other way round: who works here, but has no badge at all?", type: answer_submitted, prompt: Full name, accept: [Nora Quist, Nora], verify: "psql -At harbour -c \"SELECT first_name || ' ' || last_name FROM staff EXCEPT SELECT holder FROM badges\""}
+  - {id: other, title: "Now the other way round: who works here, but has no badge at all?", type: answer_submitted, prompt: Full name, accept: [Nell Quinn, Nell], verify: "psql -At harbour -c \"SELECT first_name || ' ' || last_name FROM staff EXCEPT SELECT holder FROM badges\""}
   - {id: union, title: "Make one list from two tables: the name of every ship and of every customer, 28 rows", type: simulated_state, condition: "result(SELECT name FROM ships UNION ALL SELECT name FROM customers)"}
   - {id: cte, title: "Use `WITH` to add up the `price` per customer first. Then show the name and the total of those above 14000", type: simulated_state, condition: "result(WITH t AS (SELECT customer_id, sum(price) AS total FROM shipments GROUP BY customer_id) SELECT c.name, t.total FROM t JOIN customers c ON c.id = t.customer_id WHERE t.total > 14000) && ranLike(/^\\s*with\\s+\\w+/i)"}
   - {id: rank, title: "Show `first_name`, `team` and the rank by `salary` inside the team, the best paid with 1", type: simulated_state, condition: "result(SELECT first_name, team, rank() OVER (PARTITION BY team ORDER BY salary DESC) FROM staff)"}
   - {id: one, title: "Show only the `first_name` and the `team` of the best paid person of each team", type: simulated_state, condition: "result(SELECT first_name, team FROM (SELECT *, rank() OVER (PARTITION BY team ORDER BY salary DESC) AS r FROM staff) x WHERE r = 1)"}
   - {id: run, title: "Add up the `price` of the shipments in the order of their `id`. With which `ref` does the running total pass 100000?", type: answer_submitted, prompt: Reference, accept: [HB-26-0095], verify: "psql -At harbour -c 'SELECT ref FROM (SELECT id, ref, sum(price) OVER (ORDER BY id) AS total FROM shipments) x WHERE total > 100000 ORDER BY id LIMIT 1'"}
-  - {id: tree, title: "Show the `first_name` of everybody who works under Tomas (id 5), directly or further down", type: simulated_state, condition: "result(SELECT first_name FROM staff WHERE id IN (6, 7, 12)) && ranLike(/recursive/i)"}
+  - {id: tree, title: "Show the `first_name` of everybody who works under Tyler (id 5), directly or further down", type: simulated_state, condition: "result(SELECT first_name FROM staff WHERE id IN (6, 7, 12)) && ranLike(/recursive/i)"}
 flags: []
 quiz:
   - {id: q1, prompt: "Why can `x NOT IN (SELECT y ...)` return nothing at all?", options: ["The list has too many values for one single statement", "A NULL among the y makes every answer unknown", "NOT IN works with texts, but not with whole numbers"], correct: 1, explanation: "Use `NOT EXISTS`, or leave the NULL values out in the inner query."}

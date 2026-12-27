@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, tablewright, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Your account on db01 is ready", body: "From Marcus: you can read and change the practice copy of our shipping database. Its name is harbour. Look around, you cannot break the real one.", icon: report}
+  notify: {title: "Your account on db01 is ready", body: "From Martin: you can read and change the practice copy of our shipping database. Its name is harbour. Look around, you cannot break the real one.", icon: report}
   sql: {db: harbour, sets: [core]}
 checks:
   - {id: conn, title: "Open the database `harbour` with `psql`", type: simulated_state, condition: "sess(psql)"}

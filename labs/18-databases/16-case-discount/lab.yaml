@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, tablewright, files, report, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Some money is missing", body: "Lena: Tulip Express has paid nothing for weeks, and today their open invoices are smaller than the prices that we agreed. I did not change them. Please find out what happened. Sudo works on db01, the password is shellschool.", icon: report}
+  notify: {title: "Some money is missing", body: "Lily: Tulip Express has paid nothing for weeks, and today their open invoices are smaller than the prices that we agreed. I did not change them. Please find out what happened. Sudo works on db01, the password is shellschool.", icon: report}
   files:
     - path: /var/log/web/access.log
       owner: root
@@ -36,22 +36,22 @@ desktop:
   sql:
     db: harbour
     sets: [core, staff, invoices]
-    roles: ["CREATE ROLE webreport LOGIN PASSWORD 'Mole-End-12'", "CREATE ROLE lena LOGIN PASSWORD 'Ledger-Lamp-5'"]
+    roles: ["CREATE ROLE webreport LOGIN PASSWORD 'Mole-End-12'", "CREATE ROLE lily LOGIN PASSWORD 'Ledger-Lamp-5'"]
     run: |
       CREATE TABLE change_log (id integer PRIMARY KEY, changed_at timestamptz NOT NULL, who text NOT NULL, invoice_id integer NOT NULL REFERENCES invoices(id), old_amount numeric(10,2) NOT NULL, new_amount numeric(10,2) NOT NULL, reason text);
       UPDATE invoices SET amount = 1009.74 WHERE id = 133;
       UPDATE invoices SET amount = round(amount * 0.6, 2) WHERE id IN (129, 130, 140);
       INSERT INTO change_log VALUES
-        (1, '2026-05-06 09:40:12+00', 'lena', 58, 113.32, 131.23, 'typing mistake'),
-        (2, '2026-10-29 10:12:51+00', 'lena', 133, 1121.93, 1009.74, 'damaged goods, 10 percent, agreed'),
+        (1, '2026-05-06 09:40:12+00', 'lily', 58, 113.32, 131.23, 'typing mistake'),
+        (2, '2026-10-29 10:12:51+00', 'lily', 133, 1121.93, 1009.74, 'damaged goods, 10 percent, agreed'),
         (3, '2026-11-16 23:47:12+00', 'webreport', 129, 1408.41, 845.05, NULL),
         (4, '2026-11-16 23:47:12+00', 'webreport', 130, 2208.94, 1325.36, NULL),
         (5, '2026-11-16 23:47:12+00', 'webreport', 140, 2502.75, 1501.65, NULL);
       INSERT INTO customers (name, city, country, email, since, credit_limit) VALUES ('Nordlicht Handel', 'Hamburg', 'Germany', 'pay@nordlicht.example', '2024-05-06', 80000);
-    admin: "GRANT ALL ON ALL TABLES IN SCHEMA public TO webreport; GRANT SELECT, UPDATE ON invoices TO lena"
+    admin: "GRANT ALL ON ALL TABLES IN SCHEMA public TO webreport; GRANT SELECT, UPDATE ON invoices TO lily"
     conf: {log_statement: "mod"}
     log: |
-      2026-11-16 08:00:03.114 UTC [28110] lena@harbour LOG:  statement: UPDATE invoices SET paid_on = '2026-11-15' WHERE id = 134;
+      2026-11-16 08:00:03.114 UTC [28110] lily@harbour LOG:  statement: UPDATE invoices SET paid_on = '2026-11-15' WHERE id = 134;
       2026-11-16 11:21:40.902 UTC [28342] learner@harbour ERROR:  relation "invoice" does not exist at character 15
       2026-11-16 11:21:40.902 UTC [28342] learner@harbour STATEMENT:  SELECT * FROM invoice;
       2026-11-16 14:30:17.480 UTC [28391] learner@harbour LOG:  statement: INSERT INTO shipments (ref, customer_id, origin, destination, cargo, weight_kg, price, status, booked_on) VALUES ('HB-26-0149', 2, 'NLRTM', 'NOOSL', 'timber', 1580, 388.43, 'booked', '2026-11-16');
@@ -62,7 +62,7 @@ desktop:
       2026-11-17 09:31:05.733 UTC [30012] learner@harbour LOG:  statement: INSERT INTO shipments (ref, customer_id, origin, destination, cargo, weight_kg, price, status, booked_on) VALUES ('HB-26-0150', 7, 'GBLON', 'ESBCN', 'steel', 11600, 1985.19, 'booked', '2026-11-17');
 report:
   title: Changed invoices, 16 November
-  intro: "For Lena and Mira. Short answers. Take them from the tables and from the two logs."
+  intro: "For Lily and Mary. Short answers. Take them from the tables and from the two logs."
   fields:
     - {label: How many invoices did the attacker change?, placeholder: Number, accept: ["3", three], wrong: "Four differ from the agreed price, but one of them has a good reason in the change log."}
     - {label: How much money would we have lost?, placeholder: Amount, accept: ["2448.04", "2,448.04", "2448,04"], wrong: "Add up old_amount minus new_amount in change_log, only for the attacker."}
@@ -72,10 +72,10 @@ report:
     - {label: How did they get in?, options: [They guessed a password, SQL injection in the tracking page, A stolen backup file, An angry colleague], accept: [SQL injection in the tracking page], wrong: "Look at the statement in the server log. What stands in front of the UPDATE?"}
     - {label: Why could a tracking page change invoices at all?, options: [Its role had rights on every table, The table had no primary key, PostgreSQL was too old, The log was switched off], accept: [Its role had rights on every table], wrong: "Think of what \\dp showed for webreport."}
     - {label: What is still to do?, options: [Nothing, Repair the code of the page with parameters, Delete the logs, Drop the table invoices], accept: [Repair the code of the page with parameters], wrong: "The rights limit the damage. The hole itself is in the code."}
-  success: "Lena checks the three invoices against her folder and nods. \"Every cent is back. And the ten percent for Harbour Books are still there. Thank you for not touching those.\""
+  success: "Lily checks the three invoices against her folder and nods. \"Every cent is back. And the ten percent for Harbour Books are still there. Thank you for not touching those.\""
 checks:
   - {id: diff, title: "Every invoice should have the `price` of its shipment. Show `id`, `amount` and `price` where the two differ", type: simulated_state, condition: "result(SELECT i.id, i.amount, s.price FROM invoices i JOIN shipments s ON s.id = i.shipment_id WHERE i.id IN (129, 130, 133, 140))"}
-  - {id: ok, title: "One of the four differences is all right. Which invoice? The table `change_log` knows why", type: answer_submitted, prompt: Id of the invoice, accept: ["133"], verify: "psql -At harbour -c \"SELECT invoice_id FROM change_log WHERE who = 'lena' AND changed_at > '2026-10-01'\""}
+  - {id: ok, title: "One of the four differences is all right. Which invoice? The table `change_log` knows why", type: answer_submitted, prompt: Id of the invoice, accept: ["133"], verify: "psql -At harbour -c \"SELECT invoice_id FROM change_log WHERE who = 'lily' AND changed_at > '2026-10-01'\""}
   - {id: who, title: "Which role changed the other three?", type: answer_submitted, prompt: Role, accept: [webreport], verify: "psql -At harbour -c 'SELECT DISTINCT who FROM change_log WHERE reason IS NULL'"}
   - {id: sum, title: "How much smaller are these three together?", type: answer_submitted, prompt: Amount, accept: ["2448.04", "2,448.04", "2448,04"], verify: "psql -At harbour -c \"SELECT sum(old_amount - new_amount) FROM change_log WHERE who = 'webreport'\""}
   - {id: page, title: "Find the statement in the server log. The program wanted to run a harmless `SELECT`. On which table?", type: answer_submitted, prompt: Table, accept: [shipments], verify: "grep 'UPDATE invoices SET amount' /var/log/postgresql/postgresql-16-main.log | grep -o 'status FROM [a-z]*' | cut -d' ' -f3"}

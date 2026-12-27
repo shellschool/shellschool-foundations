@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, tablewright, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Questions from the sales team", body: "Yusuf: my list of customers is wrong somewhere, and nobody can tell me why rows are missing. Can you ask the database directly? It is called harbour.", icon: report}
+  notify: {title: "Questions from the sales team", body: "Simon: my list of customers is wrong somewhere, and nobody can tell me why rows are missing. Can you ask the database directly? It is called harbour.", icon: report}
   sql: {db: harbour, sets: [core]}
 checks:
   - {id: eq, title: "Open `harbour`. Show `name` and `capacity` of the ships of the kind `container`", type: simulated_state, condition: "result(SELECT name, capacity FROM ships WHERE kind = 'container')"}

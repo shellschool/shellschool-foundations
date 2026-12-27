@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, term2, tablewright, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Money moved, but only half of it", body: "Lena: yesterday the program stopped in the middle of a transfer. 500 were gone from one account and never arrived. How can that happen? And why does everything hang since this morning?", icon: report}
+  notify: {title: "Money moved, but only half of it", body: "Lily: yesterday the program stopped in the middle of a transfer. 500 were gone from one account and never arrived. How can that happen? And why does everything hang since this morning?", icon: report}
   sql:
     db: harbour
     sets: [core]

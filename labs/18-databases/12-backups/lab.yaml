@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, tablewright, files, editor, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Are you sure we have backups?", body: "Mira: the insurance wants to know when we last restored a backup. Not made one, restored one. Marcus went very quiet.", icon: report}
+  notify: {title: "Are you sure we have backups?", body: "Mary: the insurance wants to know when we last restored a backup. Not made one, restored one. Martin went very quiet.", icon: report}
   sql:
     db: harbour
     sets: [core, staff, invoices]

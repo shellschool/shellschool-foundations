@@ -68,9 +68,9 @@ Think of a phone book: sorted by last name, and inside by first name. An index o
 ## comb2 > Reading a plan
 A plan without `Sort` means that the rows come out of the index in the right order. With `LIMIT 5`, the server stops after five. It does not matter any more if the user has a hundred events or a million.
 ? The query needs the condition, the sort by `at` downwards, and a limit.
-? `SELECT * FROM events WHERE user_name = 'priya' ORDER BY at DESC LIMIT 5;` with `EXPLAIN` in front.
-? `EXPLAIN SELECT * FROM events WHERE user_name = 'priya' ORDER BY at DESC LIMIT 5;`
-! EXPLAIN SELECT * FROM events WHERE user_name = 'priya' ORDER BY at DESC LIMIT 5;
+? `SELECT * FROM events WHERE user_name = 'paige' ORDER BY at DESC LIMIT 5;` with `EXPLAIN` in front.
+? `EXPLAIN SELECT * FROM events WHERE user_name = 'paige' ORDER BY at DESC LIMIT 5;`
+! EXPLAIN SELECT * FROM events WHERE user_name = 'paige' ORDER BY at DESC LIMIT 5;
 ~ cmd /explain(?!.*limit)/i: Without `LIMIT`, the server must fetch all events of the user, and another plan is better. Add `LIMIT 5`.
 ~ cmd /explain(?!.*order by)/i: The newest ones: you need `ORDER BY at DESC`.
 ## fn > When an index does not help
@@ -79,7 +79,7 @@ The index holds the names as they were typed. The query asks for the names after
 ? `(lower(user_name))` with the function inside the brackets of the index.
 ? `CREATE INDEX events_user_lower_idx ON events (lower(user_name));`
 ! CREATE INDEX events_user_lower_idx ON events (lower(user_name));
-~ cmd /lower\s*\(\s*'mira/i: The index is for all users, so it needs the column: `lower(user_name)`.
+~ cmd /lower\s*\(\s*'mary/i: The index is for all users, so it needs the column: `lower(user_name)`.
 ## uniq > Special indexes
 A unique index is a rule and an index in one. With `lower( )` in it, `Hello@x.example` and `hello@x.example` count as the same. Without that, two accounts could have nearly the same address, and one of them could receive the password mail of the other.
 ? You need one more word between `CREATE` and `INDEX`, and an expression in the brackets.

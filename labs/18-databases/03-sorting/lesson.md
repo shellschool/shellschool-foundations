@@ -64,7 +64,7 @@ The server works in this order: `FROM`, `WHERE`, `SELECT`, `ORDER BY`, `LIMIT`. 
 | `left`, `right` | `left('Osprey', 2)` | `Os` |
 | `trim` | `trim('  tea ')` | `tea` |
 | `replace` | `replace('a-b', '-', '')` | `ab` |
-| `split_part` | `split_part('mira@x.lab', '@', 2)` | `x.lab` |
+| `split_part` | `split_part('mary@x.lab', '@', 2)` | `x.lab` |
 | `round` | `round(2.567, 1)` | `2.6` |
 | `coalesce` | `coalesce(NULL, 'none')` | `none` |
 

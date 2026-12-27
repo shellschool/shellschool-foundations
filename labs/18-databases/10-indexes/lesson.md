@@ -54,7 +54,7 @@ The server uses the index by itself. You do not change your query. `\di` lists i
 ## When an index does not help
 - **Many rows fit.** If two thirds of the table have the value, reading everything is cheaper than jumping around.
 - **The table is small.** A few pages are read faster than an index.
-- **The column is hidden in a function.** `WHERE lower(user_name) = 'mira'` cannot use an index on `user_name`. The index holds the original text.
+- **The column is hidden in a function.** `WHERE lower(user_name) = 'mary'` cannot use an index on `user_name`. The index holds the original text.
 - **The pattern starts with a wildcard.** `LIKE '%042'` is like looking for all words that **end** in "ing" in a dictionary.
 
 ## Special indexes
@@ -67,7 +67,7 @@ The server uses the index by itself. You do not change your query. `\di` lists i
 
 The order in a combined index matters. `(user_name, at)` is a phone book: sorted by last name, and by first name inside. It helps with the last name alone, or with both, but not with the first name alone. If the query also sorts by the second column, the rows come out in the right order, and there is no `Sort` in the plan.
 
-Uniqueness without regard to big and small letters is a matter of security. If `Mira@x.lab` and `mira@x.lab` can be two accounts, somebody may take over the mail of another one with a "forgot my password" function.
+Uniqueness without regard to big and small letters is a matter of security. If `Mary@x.lab` and `mary@x.lab` can be two accounts, somebody may take over the mail of another one with a "forgot my password" function.
 
 ## The price
 Every index needs space, and must be changed with every `INSERT`, `UPDATE` and `DELETE`. So do not make them just in case. The server counts how often each one is used:

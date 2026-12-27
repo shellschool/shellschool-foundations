@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, tablewright, files, guide]
   open: [terminal]
   banner: false
-  notify: {title: "A list for the board meeting", body: "From Mira: I need a few lists by noon, sorted and readable please. The staff table is in harbour as well now.", icon: report}
+  notify: {title: "A list for the board meeting", body: "From Mary: I need a few lists by noon, sorted and readable please. The staff table is in harbour as well now.", icon: report}
   sql: {db: harbour, sets: [core, staff]}
 checks:
   - {id: ord, title: "Show `name` and `built` of all ships, the oldest first", type: simulated_state, condition: "result(SELECT name, built FROM ships ORDER BY built)"}

@@ -38,15 +38,15 @@ Some shipments have no ship, so the inner list contains NULL. Is 9 in a list wit
 ? `SELECT holder FROM badges WHERE active EXCEPT SELECT ... FROM staff`
 ? `SELECT holder FROM badges WHERE active EXCEPT SELECT first_name || ' ' || last_name FROM staff;`
 ! SELECT holder FROM badges WHERE active EXCEPT SELECT first_name || ' ' || last_name FROM staff;
-~ cmd /from badges\s+except/i: Jonas Rehn is in the list, but his badge is off already. Look only at active badges.
+~ cmd /from badges\s+except/i: Jason Reed is in the list, but his badge is off already. Look only at active badges.
 ~ cmd /except\s+select\s+first_name\s*,/i: Both sides need the same number of columns. Join the two names to one text.
 ## other > Comparing two lists
 Always look in both directions. Somebody who works here without a badge has to come in somehow, perhaps right behind a colleague. That is called tailgating, and it is how strangers get in as well.
 ? Swap the two queries.
 ? The staff comes first now, then `EXCEPT`, then the holders.
-? `SELECT first_name || ' ' || last_name FROM staff EXCEPT SELECT holder FROM badges;` shows **Nora Quist**.
+? `SELECT first_name || ' ' || last_name FROM staff EXCEPT SELECT holder FROM badges;` shows **Nell Quinn**.
 ! SELECT first_name || ' ' || last_name FROM staff EXCEPT SELECT holder FROM badges;
-~ ans Petra Vogt: She has a badge and does not work here. Now you need somebody who works here and has no badge.
+~ ans Peter Webb: She has a badge and does not work here. Now you need somebody who works here and has no badge.
 ## union > Comparing two lists
 `UNION ALL` puts one result under the other. `UNION` does the same, but it removes rows that are there twice, which costs time and sometimes hides something. If you want all rows, say `ALL`.
 ? Two short queries, and two words between them.
@@ -88,12 +88,12 @@ The rank does not exist yet when `WHERE` runs. So put the query with the rank in
 ! SELECT ref, total FROM (SELECT id, ref, sum(price) OVER (ORDER BY id) AS total FROM shipments) x WHERE total > 100000 ORDER BY id LIMIT 1;
 ~ ans HB-26-0150: That is the last shipment. Look for the first row where the total is above 100000.
 ## tree > Recursive queries
-You do not know how deep the tree is, so a fixed number of joins does not help. A recursive query starts with the people right below Tomas, and then looks for the people below those, until a round finds nobody.
+You do not know how deep the tree is, so a fixed number of joins does not help. A recursive query starts with the people right below Tyler, and then looks for the people below those, until a round finds nobody.
 ? The start is `WHERE manager_id = 5`. The step joins `staff` with what was found so far.
 ? `WITH RECURSIVE below AS (start UNION step) SELECT first_name FROM below;` The step is `SELECT s.id, s.first_name FROM staff s JOIN below b ON s.manager_id = b.id`.
 ? `WITH RECURSIVE below AS (SELECT id, first_name FROM staff WHERE manager_id = 5 UNION SELECT s.id, s.first_name FROM staff s JOIN below b ON s.manager_id = b.id) SELECT first_name FROM below;`
 ! WITH RECURSIVE below AS (SELECT id, first_name FROM staff WHERE manager_id = 5
 ! UNION SELECT s.id, s.first_name FROM staff s JOIN below b ON s.manager_id = b.id)
 ! SELECT first_name FROM below;
-~ cmd /where\s+id\s*=\s*5/i: Then Tomas himself is in the list. Start with `manager_id = 5`.
+~ cmd /where\s+id\s*=\s*5/i: Then Tyler himself is in the list. Start with `manager_id = 5`.
 ~ cmd /^with\s+below/i: A query that uses itself needs the word `RECURSIVE` after `WITH`.

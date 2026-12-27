@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, tablewright, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Report for the bank, today", body: "From Lena: how much money is still open, who are our best customers, and what happened month by month? The invoices are in harbour too.", icon: report}
+  notify: {title: "Report for the bank, today", body: "From Lily: how much money is still open, who are our best customers, and what happened month by month? The invoices are in harbour too.", icon: report}
   sql: {db: harbour, sets: [core, invoices]}
 checks:
   - {id: basic, title: "Show the lowest and the highest `price` of all shipments in one row", type: simulated_state, condition: "result(SELECT min(price), max(price) FROM shipments)"}

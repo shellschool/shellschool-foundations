@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, tablewright, editor, files, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Eleven small changes", body: "Yusuf: here is my list for today. Please be careful, last year a colleague switched off all customers with one line. A file with new customers is in your home folder.", icon: report}
+  notify: {title: "Eleven small changes", body: "Simon: here is my list for today. Please be careful, last year a colleague switched off all customers with one line. A file with new customers is in your home folder.", icon: report}
   files:
     - {path: /home/learner/new_customers.csv, age: 0.1, content: "name,city,country,email,since\nMalmo Bikes,Malmo,Sweden,ride@malmobikes.example,2026-11-10\nGalway Oysters,Galway,Ireland,shell@galwayoysters.example,2026-11-12\nTallinn Toys,Tallinn,Estonia,play@tallinntoys.example,31.11.2026\nBergen Raincoats,Bergen,Norway,dry@bergenraincoats.example,2026-11-16\n"}
   sql:
