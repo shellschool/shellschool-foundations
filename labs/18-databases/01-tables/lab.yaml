@@ -1,0 +1,40 @@
+schema_version: 1
+id: 01-tables
+title: Tables, rows and columns
+summary: Connect to the company database for the first time, find out what is in it, and read your first rows in the terminal and in a graphical client.
+track: core
+difficulty: beginner
+estimated_minutes: 35
+tags: [sql, postgresql, psql, select]
+objectives: [Explain what a table and a row and a column are, Connect with psql and look around, Read rows with SELECT, Read an error message, Use a graphical client]
+standards: {nist: [SP 800-53 AC-6], cwe: []}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sql]
+  world: {host: db01, ip: 10.20.4.30}
+  apps: [terminal, tablewright, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Your account on db01 is ready", body: "From Marcus: you can read and change the practice copy of our shipping database. Its name is harbour. Look around, you cannot break the real one.", icon: report}
+  sql: {db: harbour, sets: [core]}
+checks:
+  - {id: conn, title: "Open the database `harbour` with `psql`", type: simulated_state, condition: "sess(psql)"}
+  - {id: tabs, title: "List the tables. How many are there?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "psql -At harbour -c '\\dt' | wc -l"}
+  - {id: desc, title: "Describe the table `ships`. Which type does the column `capacity` have?", type: answer_submitted, prompt: Type, accept: [integer, int, int4], verify: "psql -At harbour -c \"select data_type from information_schema.columns where table_name = 'ships' and column_name = 'capacity'\""}
+  - {id: all, title: "Show every column and every row of `ports`", type: simulated_state, condition: "result(SELECT * FROM ports)"}
+  - {id: some, title: "Show only the `name` and the `kind` of every ship", type: simulated_state, condition: "result(SELECT name, kind FROM ships)"}
+  - {id: cnt, title: "How many rows does `shipments` have? Let the database count", type: answer_submitted, prompt: Number, accept: ["150"], verify: "psql -At harbour -c 'select count(*) from shipments'"}
+  - {id: lim, title: "Look at the first 5 rows of `shipments`, not at all of them", type: simulated_state, condition: "ranLike(/from\\s+(public\\.)?shipments\\b[^;]*limit\\s+5\\b/i) || ranLike(/from\\s+(public\\.)?shipments\\b[^;]*fetch\\s+first\\s+5\\b/i)"}
+  - {id: multi, title: "Write one statement over several lines: the `name` and `country` of all customers", type: simulated_state, condition: "result(SELECT name, country FROM customers) && ranLike(/\\n[^]*customers/i)"}
+  - {id: err, title: "Run `SELECT nam FROM ships;`. Which column does the server suggest?", type: answer_submitted, prompt: Column, accept: [ships.name, name], verify: "psql harbour -c 'SELECT nam FROM ships' 2>&1 | grep -o 'ships.name'"}
+  - {id: wide, title: "Show customer rows in the expanded view, one line per column", type: simulated_state, condition: "metaLike(/^\\\\x/) && ranLike(/customers/i) || metaLike(/^\\\\gx/)"}
+  - {id: tw, title: "Open Tablewright, and open the table `customers` there", type: simulated_state, condition: "tw.table == customers"}
+  - {id: twq, title: "Run a query in Tablewright: the name and the capacity of all ships", type: simulated_state, condition: "inLike(tablewright, /ships/i) && result(SELECT name, capacity FROM ships)"}
+flags: []
+quiz:
+  - {id: q1, prompt: What is a row?, options: ["One property that all things in the table have, such as a name", "One thing that the table describes, for example one ship", "A file on the disk", "A kind of password"], correct: 1, explanation: "Each row describes one thing. The columns are the properties that every row has."}
+  - {id: q2, prompt: "The prompt changed from `harbour=>` to `harbour->`. What does psql want?", options: ["Your password", "Nothing, the statement ran", "The rest of the statement. It is not finished until you type a semicolon"], correct: 2, explanation: "The minus sign means: this is a continuation line. Finish with `;` or throw it away with Ctrl+C."}
+  - {id: q3, prompt: "Which of these is a command of the program psql, and not SQL?", options: ["`\\dt`", "`SELECT * FROM ports;`", "`SELECT count(*) FROM ships;`"], correct: 0, explanation: "Everything that starts with a backslash is for psql itself. It needs no semicolon. SQL goes to the server."}
+  - {id: q4, prompt: "Why is `SELECT *` on a table that you do not know a bad habit?", options: ["It changes the data", "It is not allowed for normal users", "It may return millions of rows and columns with private data that you do not need", "It works only once"], correct: 2, explanation: "Count first, use LIMIT, and name the columns that you need. That is faster, and nobody's private data ends up on your screen by accident."}
+  - {id: q5, prompt: "Where does the program that stores the data run?", options: ["Inside psql", "In the server process. psql and Tablewright are only clients that talk to it", "In your browser window"], correct: 1, explanation: "PostgreSQL is a client and server system. Many clients can use one server at the same time, each with its own rights."}

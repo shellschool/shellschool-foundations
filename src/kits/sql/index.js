@@ -22,10 +22,12 @@
 //   sqlin(db: SELECT ...)    the same in another database
 //   ranLike(/re/)            a statement that worked fits      failedLike(/re/)   a statement that failed: "statement => error"
 //   metaLike(/re/)           a backslash command, for example metaLike(/^\\dt/)
+//   inLike(tablewright, /re/)   a statement that worked in this program: psql or tablewright
 //   sess(name)               somebody has an open session: psql, tablewright
 //   notes: psql-open, psql-left, pg-reload, tw.* (Tablewright), kelp.*, shop.*
-import { Server } from './server.js'; import { commands as cli, link } from './cli.js'; import man from './man.js';
-export const commands = { ...cli }; export { man }; export const apps = {}; export const css = '';
+import { Server } from './server.js'; import { commands as cli, link } from './cli.js'; import man from './man.js'; import tablewright, { css as twCss } from './tablewright.js'; import { termApp } from '../../apps/terminal.js';
+export const commands = { ...cli }; export { man }; export const css = twCss;
+export const apps = { tablewright, term2: { title: 'Terminal 2', w: 700, h: 460, min: [340, 200], desc: 'second command line', create: termApp(undefined, () => 'Terminal 2') } };
 export function setup(m, d) {
   if (d.sql) { const S = (m.sql = new Server(m, d)); link(m, S); if (d.sql.log) m.vfs.tryGet('/var/log/postgresql/postgresql-16-main.log').data = d.sql.log; const home = '/home/' + (m.user ?? d.user ?? 'learner'); if (!m.vfs.tryGet(home + '/.psqlrc')) m.vfs.put(home + '/.psqlrc', { data: '\\set QUIET on\n\\pset pager off\n\\unset QUIET\n', owner: m.user ?? d.user ?? 'learner', mtime: m.now() - 9e8 }); }
   for (const n of Object.keys(commands)) if (!m.vfs.tryGet('/usr/bin/' + n)) m.vfs.put('/usr/bin/' + n, { data: '\x7fELF ' + n, bin: true, mode: 0o755 });
@@ -37,5 +39,5 @@ const result = (names) => (m, q, st) => { const S = bind(m, st); if (!S?.results
 const re = (x) => { const i = x.lastIndexOf('/'); return new RegExp(x.slice(1, i), x.slice(i + 1)); };
 export const atoms = {
   result: result(''), resultCols: result('n:'), sql: (m, q, st) => { const S = bind(m, st); const r = S && want(S, q.trim()); return r?.rows[0]?.[0] === 't'; }, sqlin: (m, t, st) => { const S = bind(m, st); const [, db, q] = /^\s*([\w-]+)\s*:\s*([^]*)$/.exec(t) ?? []; return S?.look(q, db)?.rows[0]?.[0] === 't'; },
-  ranLike: (m, x, st) => !!bind(m, st)?.feed.some((f) => f.k !== 'error' && re(x).test(f.q)), failedLike: (m, x, st) => !!bind(m, st)?.feed.some((f) => f.k === 'error' && re(x).test(`${f.q} => ${f.e.message}`)), metaLike: (m, x, st) => !!bind(m, st)?.metas?.some((f) => re(x).test(f)), sess: (m, n, st) => !!bind(m, st)?.c.sessions.some((s) => s.app === n && !s.fake),
+  ranLike: (m, x, st) => !!bind(m, st)?.feed.some((f) => f.k !== 'error' && re(x).test(f.q)), failedLike: (m, x, st) => !!bind(m, st)?.feed.some((f) => f.k === 'error' && re(x).test(`${f.q} => ${f.e.message}`)), inLike: (m, x, st) => { const [, tool, r] = /^\s*(\w+)\s*,\s*([^]*)$/.exec(x); return !!bind(m, st)?.feed.some((f) => f.k !== 'error' && (f.tool ?? 'psql') === tool && re(r).test(f.q)); }, metaLike: (m, x, st) => !!bind(m, st)?.metas?.some((f) => re(x).test(f)), sess: (m, n, st) => !!bind(m, st)?.c.sessions.some((s) => s.app === n && !s.fake),
 };
