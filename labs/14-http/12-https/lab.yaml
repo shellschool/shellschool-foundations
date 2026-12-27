@@ -16,7 +16,7 @@ desktop:
   apps: [tide, terminal, bench, files, guide]
   open: [tide]
   banner: false
-  notify: {title: "From Lena: may I click it away?", body: "Some of our own pages show a red warning: archive, scales, museum, vault and timesheets, all with .harbourline.lab at the end. Marcus says I should always click go on. Is that right? Our own certificate authority sent me a file for the timesheets. It is in your folder Downloads.", icon: tide}
+  notify: {title: "From Lily: may I click it away?", body: "Some of our own pages show a red warning: archive, scales, museum, vault and timesheets, all with .harbourline.lab at the end. Martin says I should always click go on. Is that right? Our own certificate authority sent me a file for the timesheets. It is in your folder Downloads.", icon: tide}
   web:
     sites: [{use: shop, https: redirect, headers: [[Strict-Transport-Security, "max-age=31536000"]]}, badcerts]
     ca: {/home/learner/Downloads/harbourline-ca.crt: harbour}

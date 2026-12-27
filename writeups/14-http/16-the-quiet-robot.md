@@ -39,7 +39,7 @@ Who was awake at two o'clock? Count the addresses. Be careful with the result: t
 
 ### 4. What does this visitor call itself?
 
-Look at the lines of this visitor. Every program introduces itself in the last field. Marcus saw this name, and he was satisfied. You will be more careful.
+Look at the lines of this visitor. Every program introduces itself in the last field. Martin saw this name, and he was satisfied. You will be more careful.
 
 - `grep '^203.0.113.66 ' /var/log/nginx/shop.access.log.1 | head`
 - The last text in quotes is the `User-Agent`.

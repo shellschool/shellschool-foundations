@@ -11,7 +11,7 @@ You can use everything in this lab on real systems, too. So read this first.
 
 **Test only what belongs to you, or what the owner has allowed you in writing.** The permission says which systems, what kind of tests, and when. If you find something, you stop, write down what is needed to understand it, and report it. You do not look at the data of real people more than you must.
 
-Here, Priya gave you the permission for one server.
+Here, Paige gave you the permission for one server.
 
 ## A place in the middle
 A **proxy** passes messages on. Many companies have one at the door of their network. An **intercepting proxy** runs on your own computer. It shows you every message, and it lets you change it.
@@ -70,7 +70,7 @@ Look for values that the server should know by itself:
 |---|---|
 | `price=481` | Writes 1, or -50 |
 | `role=customer` | Writes `admin` |
-| `user=mira`, `/booking/501` | Writes another name or number |
+| `user=mary`, `/booking/501` | Writes another name or number |
 | `discount=0` | Writes 100 |
 
 The third one has a name: **IDOR**, insecure direct object reference. The server shows you a thing, and does not ask if it is yours.

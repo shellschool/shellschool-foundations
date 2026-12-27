@@ -44,7 +44,7 @@ Close the gate. The next request stops in front of the server and waits for you.
 Now the booking. The form shows only your name, but the request contains more. There are three hidden fields. Two of them are your choice. One is something that the server should know by itself.
 
 - Press `Book it` in Tidebrowser, and look at the last line in Sluice.
-- It says `to=bergen&kg=400&price=480&name=Mira`.
+- It says `to=bergen&kg=400&price=480&name=Mary`.
 
 **Answer:** `price`
 
@@ -111,7 +111,7 @@ sed -i 's/^check_price = off/check_price = on/' ~/quote/settings.ini
 The request is still in the Repeater. Send the cheat again, exactly like before. Now the server compares the price with its own, and says no.
 
 ```
-curl -i -d 'to=bergen&kg=400&price=1&name=Mira' https://quote.harbourline.lab/book
+curl -i -d 'to=bergen&kg=400&price=1&name=Mary' https://quote.harbourline.lab/book
 ```
 
 ### 14. Tidy up: Tidebrowser goes back to its direct way

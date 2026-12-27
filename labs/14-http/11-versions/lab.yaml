@@ -15,7 +15,7 @@ desktop:
   apps: [tide, race, terminal, files, guide]
   open: [tide]
   banner: false
-  notify: {title: "From Priya: do we need a new server?", body: "We have two servers with the same page, a wall of 24 small pictures. wall.harbourline.lab is new, oldwall.harbourline.lab is from 2012. Marcus says the versions of HTTP make no difference. Is he right? Think of our ships with their bad lines.", icon: tide}
+  notify: {title: "From Paige: do we need a new server?", body: "We have two servers with the same page, a wall of 24 small pictures. wall.harbourline.lab is new, oldwall.harbourline.lab is from 2012. Martin says the versions of HTTP make no difference. Is he right? Think of our ships with their bad lines.", icon: tide}
   web:
     sites: [wall, oldwall]
 checks:

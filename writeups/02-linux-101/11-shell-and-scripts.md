@@ -56,14 +56,14 @@ source ~/.bashrc
 
 ## Write programs
 
-### 6. Write `hello.sh`. It should greet the name you give it, and you should be able to run it with `./hello.sh Mira`
+### 6. Write `hello.sh`. It should greet the name you give it, and you should be able to run it with `./hello.sh Mary`
 
 A **script** is a text file with commands. The first line says which program should read it. Whatever you type after the script's name arrives as `$1`, `$2` and so on.
 
 ```
 printf '#!/bin/bash\necho "Hello, $1"\n' > hello.sh
 chmod +x hello.sh
-./hello.sh Mira
+./hello.sh Mary
 ```
 
 ### 7. Write `count.sh`. It should print how many reports in `reports` do not say `all quiet`
@@ -91,7 +91,7 @@ bash check.sh
 When a script does something odd, let it show its work. With `-x`, bash prints each line just before it runs.
 
 ```
-bash -x hello.sh Mira
+bash -x hello.sh Mary
 ```
 
 ### 10. Move `hello.sh` to `~/bin`, add that folder to `PATH`, and run `hello.sh` from anywhere
@@ -102,5 +102,5 @@ You had to type `./` because your folder is not in `PATH`. Add your own `bin` fo
 mkdir -p bin
 mv hello.sh bin/
 export PATH="$HOME/bin:$PATH"
-hello.sh Mira
+hello.sh Mary
 ```

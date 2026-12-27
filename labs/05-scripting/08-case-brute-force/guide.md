@@ -134,7 +134,7 @@ Your script now answers in one line what took a long pipe before. The first line
 The incident is the login that worked after the failures. A second pattern matches Accepted lines, and two more arrays keep the user and the time of the first success of every address that failed before.
 ? Add `ok_re='Accepted [a-z]+ for ([^ ]+) from ([0-9.]+) port'` and an `elif` branch for it in the loop.
 ? Store only when the address has failures and no login yet: `[[ -n ${fails[$ip]:-} && -z ${user[$ip]:-} ]]`. The time is `${line:0:15}`.
-? Write the version below and run `scripts/bf-report.sh case/auth.log`. The line of 198.51.100.23 now ends with marcus Nov 18 03:17:42.
+? Write the version below and run `scripts/bf-report.sh case/auth.log`. The line of 198.51.100.23 now ends with martin Nov 18 03:17:42.
 ! cat > scripts/bf-report.sh <<'EOF'
 ! #!/bin/bash
 ! # bf-report.sh: find SSH password guessing in an auth log
@@ -303,4 +303,4 @@ ShellCheck is the last check before the SOC gets the script. It knows the usual 
 The report turns the output of your tool into facts for people who decide. Each answer comes from the CSV or the summary. The next step comes first in a real incident: close the door, then find out what happened behind it.
 ? Open the report app. The CSV of the default run has most of the answers.
 ? The BREACH line names the address, the account, the time and the number of failures.
-? 198.51.100.23, marcus, 12, 03:17:42, 3 addresses. 10.20.4.66 is internal with two typos. Exit code 1 means at least one address needs a look. Next: lock marcus, block the address, check the session.
+? 198.51.100.23, martin, 12, 03:17:42, 3 addresses. 10.20.4.66 is internal with two typos. Exit code 1 means at least one address needs a look. Next: lock martin, block the address, check the session.

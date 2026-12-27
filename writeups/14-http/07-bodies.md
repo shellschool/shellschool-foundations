@@ -1,6 +1,6 @@
 # Bodies: forms, JSON and uploads
 
-Marcus wants to send a damage report, and every try fails with another number. Learn the three ways to pack data, and how a server checks what you send.
+Martin wants to send a damage report, and every try fails with another number. Learn the three ways to pack data, and how a server checks what you send.
 
 [Open the lab](https://shellschool.net/foundations/#/m/14-http/07-bodies) | [All write-ups](../README.md)
 
@@ -8,11 +8,11 @@ Marcus wants to send a damage report, and every try fails with another number. L
 
 ## Forms
 
-### 1. Send `name=Marcus&port=Leith` to `https://echo.harbourline.lab/echo` with `-d`. Which `Content-Type` does curl write?
+### 1. Send `name=Martin&port=Leith` to `https://echo.harbourline.lab/echo` with `-d`. Which `Content-Type` does curl write?
 
 This is what a browser sends when you press the button of a simple form: all fields in one line. The echo server shows you how it arrived, with every header. Look for the type that curl has written.
 
-- `curl -d 'name=Marcus&port=Leith' https://echo.harbourline.lab/echo`
+- `curl -d 'name=Martin&port=Leith' https://echo.harbourline.lab/echo`
 - Search in the part `headers` for `Content-Type`.
 
 **Answer:** `application/x-www-form-urlencoded`
@@ -54,7 +54,7 @@ A form has no numbers. The 3 travels as a character, and this server is strict. 
 
 ### 6. The API at `https://api.harbourline.lab/v2/shipments` takes only JSON. Send JSON with `-d`, but without the right `Content-Type`. Which status comes?
 
-The body is perfect JSON. But the header says "this is a form", because `-d` always writes that. The server believes the header, not its eyes. This is probably what happened to Marcus first.
+The body is perfect JSON. But the header says "this is a form", because `-d` always writes that. The server believes the header, not its eyes. This is probably what happened to Martin first.
 
 - `curl -i -d '{"from": "Leith"}' https://api.harbourline.lab/v2/shipments`
 - Look at the first line of the answer.
@@ -63,12 +63,12 @@ The body is perfect JSON. But the header says "this is a form", because `-d` alw
 
 ## Files
 
-### 7. Send the report of Marcus: upload `~/Documents/damage.txt` to `https://drop.harbourline.lab/upload`
+### 7. Send the report of Martin: upload `~/Documents/damage.txt` to `https://drop.harbourline.lab/upload`
 
 Files need another way of packing. Each `-F` is one part of the body, and `@` means "take the content of this file". The names of the fields are fixed by the server, so they must be exactly right.
 
 ```
-curl -i -F sender=Marcus -F shipment=HL-4402 -F document=@/home/learner/Documents/damage.txt https://drop.harbourline.lab/upload
+curl -i -F sender=Martin -F shipment=HL-4402 -F document=@/home/learner/Documents/damage.txt https://drop.harbourline.lab/upload
 ```
 
 ### 8. Look at such a request on the echo server, `https://echo.harbourline.lab/raw`. A long line separates the parts. What is it called in the `Content-Type`?

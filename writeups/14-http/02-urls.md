@@ -60,7 +60,7 @@ If a program encodes something that is already encoded, the percent sign becomes
 - Copy the end of link 6 into the right field of the tab `Encode`, and read the left side.
 - The left side still has percent signs. Copy it to the right field again.
 
-**Answer:** `notes for Mira.txt`
+**Answer:** `notes for Mary.txt`
 
 ## Follow a link
 

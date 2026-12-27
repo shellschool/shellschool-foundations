@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, tide, bench, editor, files, guide]
   open: [terminal]
   banner: false
-  notify: {title: "From Priya: three complaints about track", body: "1. Old links are slow. 2. The customer area never opens. 3. Damage reports from the old app do not arrive. And the bank asks why a link with our name leads to a prize game. You are signed in on the server, track01. The sudo password is shellschool.", icon: terminal}
+  notify: {title: "From Paige: three complaints about track", body: "1. Old links are slow. 2. The customer area never opens. 3. Damage reports from the old app do not arrive. And the bank asks why a link with our name leads to a prize game. You are signed in on the server, track01. The sudo password is shellschool.", icon: terminal}
   web:
     sites:
       - use: track

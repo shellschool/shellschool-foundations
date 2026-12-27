@@ -15,7 +15,7 @@ desktop:
   apps: [bench, terminal, tide, files, guide]
   open: [bench]
   banner: false
-  notify: {title: "From Marcus: my program gets errors", body: "I wrote a small program that asks our web server for a page. The server only says 400. I think I do not understand what a request must look like. Can you find out how strict the server is?", icon: bench}
+  notify: {title: "From Martin: my program gets errors", body: "I wrote a small program that asks our web server for a page. The server only says 400. I think I do not understand what a request must look like. Can you find out how strict the server is?", icon: bench}
   web:
     sites: [shop, www, echo]
     bench: {host: shop.harbourline.lab, port: 443}
@@ -25,11 +25,11 @@ checks:
   - {id: path, title: "Ask for another page: change the request so that you get the list of products", detail: "`/products`", type: simulated_state, condition: "sentLike(/^workbench GET \\S+\\/products(\\?\\S*)? 200/)"}
   - {id: nohost, title: "Delete the line `Host` and send it. How does the server answer?", type: answer_submitted, prompt: "The number", accept: ["400", "400 Bad Request"], verify: "printf 'GET / HTTP/1.1\\r\\nConnection: close\\r\\n\\r\\n' | nc shop.harbourline.lab 80 | head -1 | awk '{print $2}'"}
   - {id: vhost, title: "Stay connected to `shop.harbourline.lab`, but write `Host: www.harbourline.lab`. What is the title of the page that you get?", type: answer_submitted, prompt: "Text between <title> and </title>", accept: [Harbourline Logistics], verify: "curl -s -H 'Host: www.harbourline.lab' https://shop.harbourline.lab/ | sed -n 's/.*<title>\\(.*\\)<.title>.*/\\1/p'"}
-  - {id: space, title: "Marcus asks for `/search?q=wool cap`, with a space, and gets an error. Send the corrected request", type: simulated_state, condition: "sentLike(/^workbench GET \\S+\\/search\\?q=wool(%20|\\+)cap 200/)"}
+  - {id: space, title: "Martin asks for `/search?q=wool cap`, with a space, and gets an error. Send the corrected request", type: simulated_state, condition: "sentLike(/^workbench GET \\S+\\/search\\?q=wool(%20|\\+)cap 200/)"}
   - {id: colon, title: "One small space breaks everything: send a header with a space **before** the colon, such as `Accept : */*`", type: simulated_state, condition: "rawLike(/\\n[\\w-]+ :[^\\n]*\\n[\\s\\S]*=>\\nHTTP\\/1\\.1 400/)"}
   - {id: two, title: "One connection, two requests: write a second complete request under the first one, and send both together", type: simulated_state, condition: "bench.many >= 2"}
   - {id: long, title: "Send a `POST` to `/echo` on `echo.harbourline.lab`. Switch off `Correct the length`, and promise more bytes than you send. What does the server do?", detail: "The number of the answer", type: answer_submitted, prompt: Number, accept: ["408", "408 Request Timeout"]}
-  - {id: short, title: "Now promise too little: `Content-Length: 4`, with the body `name=Mira`. Which body arrives?", type: answer_submitted, prompt: "The text in `body`", accept: [name], verify: "printf 'POST /echo HTTP/1.1\\r\\nHost: echo.harbourline.lab\\r\\nContent-Length: 4\\r\\nConnection: close\\r\\n\\r\\nname=Mira' | nc echo.harbourline.lab 80 | sed -n 's/.*\"body\": \"\\(.*\\)\".*/\\1/p'"}
+  - {id: short, title: "Now promise too little: `Content-Length: 4`, with the body `name=Mary`. Which body arrives?", type: answer_submitted, prompt: "The text in `body`", accept: [name], verify: "printf 'POST /echo HTTP/1.1\\r\\nHost: echo.harbourline.lab\\r\\nContent-Length: 4\\r\\nConnection: close\\r\\n\\r\\nname=Mary' | nc echo.harbourline.lab 80 | sed -n 's/.*\"body\": \"\\(.*\\)\".*/\\1/p'"}
   - {id: nc, title: "Speak HTTP without any help: send a complete request from the terminal with `nc` to `shop.harbourline.lab`, port 80", type: simulated_state, condition: "sentLike(/^nc \\w+ http:\\/\\/(shop|www)\\.harbourline\\.lab\\S* 200/)"}
   - {id: agent, title: "Let `curl -v` show its own request. How does curl introduce itself?", detail: "The value of `User-Agent`", type: answer_submitted, prompt: "User-Agent", accept: [curl/8.5.0], verify: "curl -sv https://shop.harbourline.lab/ 2>&1 >/dev/null | sed -n 's/^> [Uu]ser-[Aa]gent: //p' | tr -d '\\r'"}
 flags: []

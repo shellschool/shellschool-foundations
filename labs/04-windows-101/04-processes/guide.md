@@ -5,7 +5,7 @@ Every running program is a **process**. The column CPU(s) counts the seconds of 
 ? `Get-Process | Sort-Object CPU -Descending | Select-Object -First 5`
 ? At the top is **tidetable**, with more than 1400 seconds.
 ~ ans browser: The browser needs the most memory. Sort by `CPU`, not by `WS`.
-~ ans system: System needs a lot as well, but it belongs to Windows. Look for a program of Mira.
+~ ans system: System needs a lot as well, but it belongs to Windows. Look for a program of Mary.
 ~ cmd /sort(-object)? cpu\s*$/i: Good. The largest are now at the bottom. Add `-Descending`.
 ## hung > End a program
 A frozen program does not react to the mouse any more. PowerShell can end it. There is no question about unsaved work, so be sure that it is the right one.
@@ -66,7 +66,7 @@ Everything that belongs to Windows is signed by Microsoft. A file without a sign
 ? Open **PowerShell (Admin)** from the desktop, and answer Yes.
 ? There, `Get-Process` knows the parameter `-IncludeUserName`.
 ? `Get-Process shipsync -IncludeUserName` shows NT AUTHORITY\**SYSTEM**. This account may do everything on this computer.
-~ ans mira: You started it neither by hand nor as Mira. Look at the column UserName in the administrator window.
+~ ans mary: You started it neither by hand nor as Mary. Look at the column UserName in the administrator window.
 ~ cmd /includeusername/i: This needs administrator rights. Use the window PowerShell (Admin).
 ## kill > End a program
 Now end the impostor. If you use the name, you also hit the real hosts, and Windows may stop. The number is unique.

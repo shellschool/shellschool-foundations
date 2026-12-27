@@ -60,11 +60,11 @@ The edge stands in front of the shop. The first visitor waits, because the edge 
 
 **Answer:** `x-cache`
 
-### 7. Be the customer: sign in at `https://edge.harbourline.lab/login` in Tidebrowser as `mira` with `Lantern-Quay-7`
+### 7. Be the customer: sign in at `https://edge.harbourline.lab/login` in Tidebrowser as `mary` with `Lantern-Quay-7`
 
-Mira is a customer like all others. She comes through the edge, signs in and looks at her account. Nothing strange so far. You do it for her, so that you know what the cache has seen.
+Mary is a customer like all others. She comes through the edge, signs in and looks at her account. Nothing strange so far. You do it for her, so that you know what the cache has seen.
 
-- After the sign-in you must see the page with `Mira Okafor`.
+- After the sign-in you must see the page with `Mary Oakley`.
 
 ### 8. Be the stranger: ask for `https://edge.harbourline.lab/account` with curl, without any cookie. Whose account do you see?
 
@@ -73,7 +73,7 @@ curl has no cookie and has never signed in. The shop would send it to the sign-i
 - `curl https://edge.harbourline.lab/account`
 - Look at the heading of the page, between `<h1>` and `</h1>`.
 
-**Answer:** `Mira Okafor`
+**Answer:** `Mary Oakley`
 
 ## Repair it
 
@@ -90,7 +90,7 @@ curl -I https://shop.harbourline.lab/static/app.css
 
 ### 10. The stranger's copy still lies in the cache of `edge`. Delete it with the method `PURGE`
 
-The server is right again, but the edge does not know. It would show Mira's page to strangers for 30 more days. Caches have a way to throw things out. In real life this is a button in the console of the CDN, or a command.
+The server is right again, but the edge does not know. It would show Mary's page to strangers for 30 more days. Caches have a way to throw things out. In real life this is a button in the console of the CDN, or a command.
 
 ```
 curl -X PURGE https://edge.harbourline.lab/account

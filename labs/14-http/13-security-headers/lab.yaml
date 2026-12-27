@@ -16,7 +16,7 @@ desktop:
   apps: [tide, terminal, bench, editor, files, guide]
   open: [tide, terminal]
   banner: false
-  notify: {title: "From Priya: who are these people?", body: "We work with prizes.example, a small advertising firm. Marcus put their counter on every page of the shop and changed something so that their numbers are better. Now customers say that they know too much. Look at what they can do, and close it. You are on web01, the sudo password is shellschool.", icon: tide}
+  notify: {title: "From Paige: who are these people?", body: "We work with prizes.example, a small advertising firm. Martin put their counter on every page of the shop and changed something so that their numbers are better. Now customers say that they know too much. Look at what they can do, and close it. You are on web01, the sudo password is shellschool.", icon: tide}
   web:
     sites:
       - use: shop
@@ -35,7 +35,7 @@ desktop:
               ssl_certificate /etc/ssl/certs/shop.pem;
               ssl_certificate_key /etc/ssl/private/shop.key;
 
-              # better numbers for prizes.example (marcus)
+              # better numbers for prizes.example (martin)
               add_header Referrer-Policy unsafe-url;
 
               location / {

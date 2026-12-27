@@ -10,7 +10,7 @@ Move, copy, search and delete with PowerShell, then find out where a download ca
 
 ### 1. Go to the folder Documents
 
-You start in the folder of the user, `C:\Users\mira`. Windows writes paths with a backslash. `cd` works as everywhere, and Tab completes the names of folders.
+You start in the folder of the user, `C:\Users\mary`. Windows writes paths with a backslash. `cd` works as everywhere, and Tab completes the names of folders.
 
 ```
 cd Documents
@@ -112,7 +112,7 @@ A **digital signature** connects a program with its maker, and breaks when someb
 Something that fails all three questions does not stay on the computer. In a company, you would keep a copy for the security team and tell them the address.
 
 ```
-Remove-Item C:\Users\mira\Downloads\tidetable-setup-fast.exe
+Remove-Item C:\Users\mary\Downloads\tidetable-setup-fast.exe
 ```
 
 ### 13. Pack the folder `Berth4` into `Berth4.zip`
@@ -120,6 +120,6 @@ Remove-Item C:\Users\mira\Downloads\tidetable-setup-fast.exe
 PowerShell can make zip files without any other program. The command gets the folder and the name of the new file.
 
 ```
-cd C:\Users\mira\Documents
+cd C:\Users\mary\Documents
 Compress-Archive Berth4 Berth4.zip
 ```

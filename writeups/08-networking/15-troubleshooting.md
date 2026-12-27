@@ -65,7 +65,7 @@ ping -c 1 prn1
 
 ### 6. Ticket 3: look at the address of `pc3`. Which prefix length does it have, instead of /24?
 
-Priya reaches the server at .20, but not the printer at .50. If only some neighbours answer, it is worth looking at the mask. It decides who is a neighbour at all.
+Paige reaches the server at .20, but not the printer at .50. If only some neighbours answer, it is worth looking at the mask. It decides who is a neighbour at all.
 
 - In the window of `pc3`, type `ip a`.
 - The number behind the slash after `inet`, at eth0.
@@ -74,7 +74,7 @@ Priya reaches the server at .20, but not the printer at .50. If only some neighb
 
 ### 7. Give `pc3` the right mask, so that it reaches the printer
 
-You cannot change the mask of an address. You remove the wrong address and add the right one. Priya sits in front of the computer, so you may do it. Over a remote connection you would lock yourself out.
+You cannot change the mask of an address. You remove the wrong address and add the right one. Paige sits in front of the computer, so you may do it. Over a remote connection you would lock yourself out.
 
 ```
 [pc3] sudo ip addr del 10.20.4.23/28 dev eth0

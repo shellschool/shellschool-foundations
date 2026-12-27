@@ -20,7 +20,7 @@ The address in the first line says what you want. It begins with a slash, and it
 ~ if bench.status == 400: 400 means that the request is broken. Is there exactly one space between the three parts?
 # Break it
 ## nohost > The Host header
-Marcus forgot this line in his program. HTTP/1.1 requires it, because one address can hold many sites. See what the server says about a request without a host.
+Martin forgot this line in his program. HTTP/1.1 requires it, because one address can hold many sites. See what the server says about a request without a host.
 ? Delete the whole line that begins with `Host:`. Do not leave an empty line there.
 ? Send it, and read the number in the first line of the answer.
 ? The server answers **400** Bad Request, and says that the Host header is missing.
@@ -36,7 +36,7 @@ A server cuts the first line at the spaces. "wool cap" makes four parts out of t
 ? Send `GET /search?q=wool cap HTTP/1.1` first, and read what the server says.
 ? A space is written `%20`.
 ? `GET /search?q=wool%20cap HTTP/1.1`, with `Host: shop.harbourline.lab`.
-~ if bench.status == 400: There it is, the error of Marcus. Replace the space with `%20`.
+~ if bench.status == 400: There it is, the error of Martin. Replace the space with `%20`.
 ## colon > Mistakes and answers
 Good servers are strict. In old times, some programs ignored a space before the colon, and others did not. Attackers used the difference to smuggle requests past a filter. Today such a line is simply refused.
 ? Take a request that works, and add one space in a header line.
@@ -59,10 +59,10 @@ A body needs a length. The server believes you and waits. If you promise 50 byte
 ~ ans 200: The length was right. Take the tick away and write a number that is too large.
 ## short > Where does the message end?
 Now the opposite. The server reads exactly as many bytes as you promised, and not one more. What is left over stays in the line and looks like the beginning of the next request. Imagine that it belongs to another visitor.
-? Write `Content-Length: 4` and the body `name=Mira`. The tick stays off.
+? Write `Content-Length: 4` and the body `name=Mary`. The tick stays off.
 ? The echo server shows in `body` what arrived. It has four letters.
-? Only **name** arrives. The rest, `=Mira`, is read as a new request, and it is broken.
-~ ans name=Mira: That is all of it. The tick at `Correct the length` is still on.
+? Only **name** arrives. The rest, `=Mary`, is read as a new request, and it is broken.
+~ ans name=Mary: That is all of it. The tick at `Correct the length` is still on.
 # Without any help
 ## nc > Your tools
 `nc` opens a connection and passes on what you give it. No version, no headers, nothing is added. `printf` writes the line ends as `\r\n`. If this works, you have understood what a request is.

@@ -1,6 +1,6 @@
 # curl, the web in one line
 
-Every morning Lena clicks through six pages to see if they work. Do it in one second. Tokens, cookies, patterns, exit codes and a small script that anybody can run.
+Every morning Lily clicks through six pages to see if they work. Do it in one second. Tokens, cookies, patterns, exit codes and a small script that anybody can run.
 
 [Open the lab](https://shellschool.net/foundations/#/m/14-http/14-curl) | [All write-ups](../README.md)
 
@@ -24,7 +24,7 @@ The file contains the complete header. So you do not have to write the token int
 - `-H @token.txt` sends all headers that are in the file.
 - The address is `https://api.harbourline.lab/v2/me`.
 
-**Answer:** `marcus`
+**Answer:** `martin`
 
 ### 3. How many shipments are `at sea`? Let the server filter: the field is `status`, and it belongs into the address
 
@@ -44,9 +44,9 @@ With `limit`, the server gives you a small piece of the list. A program must kno
 
 **Answer:** `link`
 
-### 5. Marcus says the token can only read. Prove it: try to book something. Which status comes?
+### 5. Martin says the token can only read. Prove it: try to book something. Which status comes?
 
-You found a key. What can it open? A tester asks this about every token. Here the answer calms you: the server knows Marcus, but this token may not change anything.
+You found a key. What can it open? A tester asks this about every token. Here the answer calms you: the server knows Martin, but this token may not change anything.
 
 - Book any shipment with `--json`, as in the lab about methods.
 - `curl -i -H @token.txt --json '{"from": "Leith", "to": "Hull", "kg": 5}' https://api.harbourline.lab/v2/shipments`
@@ -55,12 +55,12 @@ You found a key. What can it open? A tester asks this about every token. Here th
 
 ## Be a browser
 
-### 6. Sign in to the shop with curl: `POST` to `/login` with `user=mira` and `password=Lantern-Quay-7`. Keep the cookie in a file, and use it to read `/account`
+### 6. Sign in to the shop with curl: `POST` to `/login` with `user=mary` and `password=Lantern-Quay-7`. Keep the cookie in a file, and use it to read `/account`
 
 Websites for people use a cookie. curl forgets it after every command, unless you give it a file to write it down. Two commands: the first signs in and keeps the cookie, the second shows it.
 
 ```
-curl -c jar -d 'user=mira&password=Lantern-Quay-7' https://shop.harbourline.lab/login
+curl -c jar -d 'user=mary&password=Lantern-Quay-7' https://shop.harbourline.lab/login
 curl -b jar https://shop.harbourline.lab/account
 ```
 
@@ -68,7 +68,7 @@ curl -b jar https://shop.harbourline.lab/account
 
 ### 7. Print only the status code of `https://desk.harbourline.lab/rota`, without the page
 
-Lena wants to know if the page works, she does not want to read it. Three options together give you exactly one number. You will use this line for the rest of your life.
+Lily wants to know if the page works, she does not want to read it. Three options together give you exactly one number. You will use this line for the rest of your life.
 
 ```
 curl -s -o /dev/null -w '%{http_code}\n' https://desk.harbourline.lab/rota
@@ -129,7 +129,7 @@ Sometimes it is quicker to click first. The browser knows every header and every
 
 ### 14. Write `~/check.sh`: it reads `addresses.txt` and prints the status and the address of every page. Run it
 
-Now put it together for Lena. A loop reads one address after the other, curl gives the number, and `echo` prints both. Two of the six pages have a problem today, and your script finds them.
+Now put it together for Lily. A loop reads one address after the other, curl gives the number, and `echo` prints both. Two of the six pages have a problem today, and your script finds them.
 
 ```
 printf '%s\n' '#!/usr/bin/env bash' 'while read -r url; do' "  code=\$(curl -s -o /dev/null -m 10 -w '%{http_code}' \"\$url\")" '  echo "$code $url"' 'done < addresses.txt' > check.sh

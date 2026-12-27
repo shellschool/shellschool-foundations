@@ -34,7 +34,7 @@ The address in the first line says what you want. It begins with a slash, and it
 
 ### 4. Delete the line `Host` and send it. How does the server answer?
 
-Marcus forgot this line in his program. HTTP/1.1 requires it, because one address can hold many sites. See what the server says about a request without a host.
+Martin forgot this line in his program. HTTP/1.1 requires it, because one address can hold many sites. See what the server says about a request without a host.
 
 - Delete the whole line that begins with `Host:`. Do not leave an empty line there.
 - Send it, and read the number in the first line of the answer.
@@ -50,7 +50,7 @@ The connection goes to the machine. The header `Host` chooses the website on it.
 
 **Answer:** `Harbourline Logistics`
 
-### 6. Marcus asks for `/search?q=wool cap`, with a space, and gets an error. Send the corrected request
+### 6. Martin asks for `/search?q=wool cap`, with a space, and gets an error. Send the corrected request
 
 A server cuts the first line at the spaces. "wool cap" makes four parts out of three, and it cannot know what you mean. You learned in the last lab how to write a space in an address.
 
@@ -81,11 +81,11 @@ A body needs a length. The server believes you and waits. If you promise 50 byte
 
 **Answer:** `408`
 
-### 10. Now promise too little: `Content-Length: 4`, with the body `name=Mira`. Which body arrives?
+### 10. Now promise too little: `Content-Length: 4`, with the body `name=Mary`. Which body arrives?
 
 Now the opposite. The server reads exactly as many bytes as you promised, and not one more. What is left over stays in the line and looks like the beginning of the next request. Imagine that it belongs to another visitor.
 
-- Write `Content-Length: 4` and the body `name=Mira`. The tick stays off.
+- Write `Content-Length: 4` and the body `name=Mary`. The tick stays off.
 - The echo server shows in `body` what arrived. It has four letters.
 
 **Answer:** `name`

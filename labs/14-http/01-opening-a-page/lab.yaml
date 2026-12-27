@@ -15,7 +15,7 @@ desktop:
   apps: [tide, terminal, files, guide]
   open: [tide]
   banner: false
-  notify: {title: "From Lena: the shop looks odd", body: "A customer says that our shop at shop.harbourline.lab is slow, and that one picture is missing. Can you look behind the page? The customer sits on a ship with a satellite line.", icon: tide}
+  notify: {title: "From Lily: the shop looks odd", body: "A customer says that our shop at shop.harbourline.lab is slow, and that one picture is missing. Can you look behind the page? The customer sits on a ship with a satellite line.", icon: tide}
   web:
     sites: [{use: shop, broken: true}, www]
 checks:

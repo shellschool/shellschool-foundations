@@ -1,7 +1,7 @@
 // HTTP Workbench: write a request by hand, send it, and read every part of the answer. Keeps a history, and compares two answers.
 import { h, clear } from '../../../ui/dom.js'; import { play } from '../../../ui/sound.js'; import { wire, shown, parseURL, portOf, mime, fromB } from '../http.js'; import { message, diff, codeOf, kb, ms } from './bits.js';
 const START = (host) => `GET / HTTP/1.1\nHost: ${host}\nUser-Agent: Workbench/1.0\nAccept: */*\n\n`;
-const MODELS = { 'GET, a page': (x) => START(x), 'HEAD, only the headers': (x) => START(x).replace('GET', 'HEAD'), 'OPTIONS, what is allowed?': (x) => START(x).replace('GET', 'OPTIONS'), 'POST, a form': (x) => `POST /echo HTTP/1.1\nHost: ${x}\nContent-Type: application/x-www-form-urlencoded\nContent-Length: 0\n\nname=Mira&port=Leith`, 'POST, JSON': (x) => `POST /echo HTTP/1.1\nHost: ${x}\nContent-Type: application/json\nContent-Length: 0\n\n{"name": "Mira"}`, 'GET, only if changed': (x) => START(x).replace('Accept: */*', 'Accept: */*\nIf-None-Match: "put the ETag here"') };
+const MODELS = { 'GET, a page': (x) => START(x), 'HEAD, only the headers': (x) => START(x).replace('GET', 'HEAD'), 'OPTIONS, what is allowed?': (x) => START(x).replace('GET', 'OPTIONS'), 'POST, a form': (x) => `POST /echo HTTP/1.1\nHost: ${x}\nContent-Type: application/x-www-form-urlencoded\nContent-Length: 0\n\nname=Mary&port=Leith`, 'POST, JSON': (x) => `POST /echo HTTP/1.1\nHost: ${x}\nContent-Type: application/json\nContent-Length: 0\n\n{"name": "Mary"}`, 'GET, only if changed': (x) => START(x).replace('Accept: */*', 'Accept: */*\nIf-None-Match: "put the ETag here"') };
 export default {
   title: 'HTTP Workbench', w: 1040, h: 660, min: [340, 340], desc: 'raw request response http compare',
   create(el, ctx) {

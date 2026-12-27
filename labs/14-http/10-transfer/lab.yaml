@@ -15,7 +15,7 @@ desktop:
   apps: [terminal, tide, bench, files, guide]
   open: [terminal]
   banner: false
-  notify: {title: "From Marcus, on board: it always breaks off", body: "I need film.bin from depot.harbourline.lab. The satellite line drops after a few seconds, and then I start again from zero. Is there a better way? And everything costs money by the kilobyte here.", icon: terminal}
+  notify: {title: "From Martin, on board: it always breaks off", body: "I need film.bin from depot.harbourline.lab. The satellite line drops after a few seconds, and then I start again from zero. Is there a better way? And everything costs money by the kilobyte here.", icon: terminal}
   files:
     - {path: /home/learner/Documents/berth-plan.txt, age: 1, content: "Berth plan, week 47\n2  Aurora, 120 m\n4  closed, crane repair\n5  Kittiwake, 85 m\n"}
   web:

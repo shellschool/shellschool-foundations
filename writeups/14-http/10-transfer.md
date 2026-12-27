@@ -19,7 +19,7 @@ On an expensive line, you ask first. A `HEAD` request brings the headers of the 
 
 ### 2. Which header says that you may ask for parts of this file?
 
-Look at the same answer again. The server offers something that Marcus needs. Without this header you could still try, but you would not know what happens.
+Look at the same answer again. The server offers something that Martin needs. Without this header you could still try, but you would not know what happens.
 
 - It is a header with a value of only one word: `bytes`.
 - Its name begins with `accept`.
@@ -48,7 +48,7 @@ A minus in front means: count from the end. With a log of ten gigabytes this is 
 
 ### 5. Play the broken line: save only the bytes 0 to 9999 as `~/film.bin`
 
-You are Marcus, and the line drops after 10000 bytes. We do it on purpose, with a range. Afterwards there is a file on your disk that looks like the film, but is only the beginning.
+You are Martin, and the line drops after 10000 bytes. We do it on purpose, with a range. Afterwards there is a file on your disk that looks like the film, but is only the beginning.
 
 ```
 cd
@@ -94,7 +94,7 @@ The table is text with much repetition. Ask for a packed version. curl unpacks i
 
 ### 10. Compare the bytes on the line with and without `--compressed`. How many times smaller is it? A whole number is enough
 
-Marcus pays by the kilobyte. Count what really travels. `size_download` counts the bytes on the line, before curl unpacks them. Then divide the larger number by the smaller one.
+Martin pays by the kilobyte. Count what really travels. `size_download` counts the bytes on the line, before curl unpacks them. Then divide the larger number by the smaller one.
 
 - `curl -s -o /dev/null -w '%{size_download}\n' https://depot.harbourline.lab/shipments.csv`
 - Then the same with `--compressed`. About 53700 and about 7400.
@@ -123,7 +123,7 @@ Normally curl puts the pieces together for you. With `--raw` you see them as the
 
 ### 13. The other way round: upload `~/Documents/berth-plan.txt` with `curl -T` into the folder `/inbox/`
 
-Marcus also has to send something. `-T` uploads a file with PUT. If the address ends with a slash, curl puts the name of the file behind it. So the server knows what to call it.
+Martin also has to send something. `-T` uploads a file with PUT. If the address ends with a slash, curl puts the name of the file behind it. So the server knows what to call it.
 
 ```
 curl -i -T ~/Documents/berth-plan.txt https://depot.harbourline.lab/inbox/

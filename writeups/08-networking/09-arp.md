@@ -64,7 +64,7 @@ www.example is far away, in another network. Your computer does not even try to 
 
 ### 7. Something has changed since a moment ago. Look at `ip n`: which MAC address does `10.20.4.1` have now?
 
-Priya was right, something is wrong. Look at your cache again, and compare it with what you saw a minute ago. The gateway has a new MAC address, although nobody has changed the router.
+Paige was right, something is wrong. Look at your cache again, and compare it with what you saw a minute ago. The gateway has a new MAC address, although nobody has changed the router.
 
 - Type `ip n`, and look at the line of 10.20.4.1.
 - Compare it with `cat ~/inventory.txt`.

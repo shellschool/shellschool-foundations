@@ -41,7 +41,7 @@ Before you stop something, find out whose it is. It may be important to them. Th
 - In the same list, look for the column USER.
 - `ps aux | grep reindex` shows it too. The user is the first word.
 
-**Answer:** `marcus`
+**Answer:** `martin`
 
 ## Stop things
 

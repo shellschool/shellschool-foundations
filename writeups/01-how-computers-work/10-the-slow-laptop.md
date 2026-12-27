@@ -1,6 +1,6 @@
 # Case file: the slow laptop
 
-Mira's laptop is hot, loud and slow. Use everything you have learned to find out why.
+Mary's laptop is hot, loud and slow. Use everything you have learned to find out why.
 
 [Open the lab](https://shellschool.net/foundations/#/m/01-how-computers-work/10-the-slow-laptop) | [All write-ups](../README.md)
 
@@ -20,7 +20,7 @@ Start with what is unusual. A busy fan means something is using the processor, s
 Three quick checks tell you a lot: the exact spelling, the folder and the publisher. Read the name one letter at a time.
 
 - Double-click **svch0st.exe**.
-- It has a zero instead of the letter o, it is not signed, and it runs from Mira's own folder.
+- It has a zero instead of the letter o, it is not signed, and it runs from Mary's own folder.
 
 ## Look inside
 

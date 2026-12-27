@@ -22,7 +22,7 @@ desktop:
     - {name: vdc, size: 50G, kb: 52428800, parts: [{name: vdc1, size: 50G, kb: 52427776, fs: ext4, label: archive, uuid: 7be41c90-5d2f-4e0a-9c37-1a6f80d2e4b1, used: 3100400}]}
   files:
     - {path: /srv/archive, dir: true, owner: root}
-    - {path: /etc/fstab, owner: root, content: "# <file system> <mount point> <type> <options> <dump> <pass>\n/dev/vda1  /          ext4  defaults  0 1\n/dev/vda15 /boot/efi  vfat  umask=0077 0 1\n/dev/vdb1  /srv       ext4  defaults  0 2\n# added by marcus, 16 November\nUUID=7be41c90-5d2f-4e0a-9c37-1a6f80d2e4b7 /srv/archive ext4 defaults 0 2\n", age: 2}
+    - {path: /etc/fstab, owner: root, content: "# <file system> <mount point> <type> <options> <dump> <pass>\n/dev/vda1  /          ext4  defaults  0 1\n/dev/vda15 /boot/efi  vfat  umask=0077 0 1\n/dev/vdb1  /srv       ext4  defaults  0 2\n# added by martin, 16 November\nUUID=7be41c90-5d2f-4e0a-9c37-1a6f80d2e4b7 /srv/archive ext4 defaults 0 2\n", age: 2}
     - {path: /boot/vmlinuz-6.8.0-49-generic, owner: root, binary: true, content: "%NOISE21%", age: 0}
     - {path: /boot/initrd.img-6.8.0-49-generic, owner: root, binary: true, content: "%NOISE22%", age: 0}
     - {path: /boot/vmlinuz-6.8.0-48-generic, owner: root, binary: true, content: "%NOISE23%", age: 60}

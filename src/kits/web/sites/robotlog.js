@@ -15,5 +15,5 @@ export function robotLog(day = '2026-11-17') {
   return L.map((x, i) => [...x, i]).sort((p, q) => p[0] - q[0] || p[2] - q[2]).map((x) => x[1]).join('\n') + '\n';
 }
 // Customers that never existed, for the order pages
-const WHO = ['A. Lindgren', 'J. Voss', 'M. Haugen', 'S. Petrie', 'K. Novak', 'R. Lamb', 'T. Okoro', 'E. Brandt', 'P. Quist', 'L. Moreau'], TOWN = ['Leith', 'Bergen', 'Hull', 'Hamburg', 'Gdansk', 'Antwerp', 'Esbjerg'];
+const WHO = ['A. Lindgren', 'J. Voss', 'M. Haugen', 'S. Petrie', 'K. Novak', 'R. Lamb', 'T. Okoro', 'E. Bright', 'P. Quist', 'L. Moreau'], TOWN = ['Leith', 'Bergen', 'Hull', 'Hamburg', 'Gdansk', 'Antwerp', 'Esbjerg'];
 export const oldOrders = (n) => Array.from({ length: n }, (_, i) => ({ id: 7001 + i, items: [{ id: 1 + ((i * 5) % 12), n: 1 + (i % 3) }], user: null, name: WHO[(i * 7) % 10], place: `${3 + ((i * 11) % 80)} Harbour Road, ${TOWN[(i * 3) % 7]}` }));
