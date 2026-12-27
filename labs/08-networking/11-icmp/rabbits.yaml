@@ -1,0 +1,21 @@
+- id: duck
+  title: "The best book about ping"
+  story: "The Story about Ping is a children's book from 1933, about a duck on the Yangtze river. Its most famous review on Amazon praises it as a clear introduction to the Unix command: the packet leaves its boat, gets lost, and finds the way back to its host."
+  clue: "The most famous ping of all lives on a river. Ask if the bird is there."
+  when: "tried(/^ping .*duck/i)"
+  try: ["ping duck"]
+  link: ["The Story About Ping", "https://blog.codinghorror.com/the-story-about-ping/"]
+- id: crawl
+  title: "A long time ago, in a traceroute far away"
+  story: "In February 2013, a snowed-in network engineer let packets run in circles between two routers, and gave each address a name. Whoever traced the way to his address could read the opening text of Star Wars, line by line, from router to router."
+  clue: "This story needed more than thirty routers. Allow traceroute more steps than usual."
+  when: "tried(/^traceroute .*(-m|--max-hops)[ =]?(3[1-9]|[4-9]\\d|\\d{3})/)"
+  try: ["traceroute -m 100 www.example"]
+  link: ["Star Wars in a traceroute", "https://boingboing.net/2013/02/09/star-wars-easter-egg-hidden-in.html"]
+- id: loki
+  title: "Whispering in an echo"
+  story: "Nobody looks at the data inside a ping. In 1996, the hacker magazine Phrack showed how to hide a whole conversation there, and called it Loki, after the god of lies. Tunnels like this are still found today. So a ping can say more than hello."
+  clue: "The manual of ping has an option that fills the packet with bytes of your choice."
+  when: "typed(/^ping .*-p ?[0-9a-f]+/i)"
+  try: ["ping -c 1 -p 48656c6c6f www.example"]
+  link: ["Phrack 49: Project Loki", "https://phrack.org/issues/49/6"]

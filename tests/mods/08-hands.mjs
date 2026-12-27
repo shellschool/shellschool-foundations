@@ -12,4 +12,5 @@ export const NODE = {
   '07-masks-and-cidr/same': S({ 'sub.pair': '10.20.4.21/25 10.20.4.140' }), '07-masks-and-cidr/drill1': S({ 'drill.mask': 3, 'drill.len': 3 }),
   '08-subnetting/four': S({ 'split.list': '26,26,26,26' }), '08-subnetting/uneven': S({ 'split.list': '25,26,27,27' }), '08-subnetting/netaddr': S({ 'drill.net': 3 }), '08-subnetting/bc': S({ 'drill.bcast': 2 }), '08-subnetting/large': S({ 'drill.need': 3 }), '08-subnetting/streak': S({ 'drill.best': 5 }), '08-subnetting/plan': S({ 'plan.ok': true }),
   '09-arp/ask': S({ 'frame.ARP': true }), '09-arp/middle': S({ 'lab.tab': 'story' }),
+  '11-icmp/echo': S({ 'frame.ICMP': true }),
 };

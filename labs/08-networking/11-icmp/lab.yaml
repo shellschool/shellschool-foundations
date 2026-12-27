@@ -1,0 +1,59 @@
+schema_version: 1
+id: 11-icmp
+title: ICMP, ping and traceroute
+summary: The network has its own messenger. Learn what every message of ping and traceroute means, and use them to find out why small packets arrive and large ones do not.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [icmp, ping, traceroute, ttl, mtu, fragmentation]
+objectives: ["Read ping and traceroute output on Linux and Windows", "Explain types, codes and the TTL", "Tell apart: no answer, unreachable and refused", Find and repair an MTU fault]
+standards: {mitre_attack: [T1018, T1095], nist: [SP 800-41, SP 800-53 SC-7], cis: [Control 12, Control 13]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, packets, netlab, guide, pc2, r2]
+  open: [terminal]
+  banner: false
+  notify: {title: "Two tickets", body: "Priya: the monitoring says that web01 is down, because it does not answer ping. And the weighbridge in the yard takes our settings, but its pictures never arrive. Can you find out what is true?", icon: report}
+  files:
+    - {path: /home/learner/tickets.txt, content: "Ticket 2431  The monitoring says: web01 (10.20.4.20) DOWN, no answer to ping\nTicket 2432  The camera at the weighbridge, scale1 (10.20.7.40), answers,\n             but its pictures never arrive. Small settings work.\n             The router r2 in the yard was changed last week.\n", age: 0}
+  net:
+    me: pc1
+    title: Office and yard
+    about: The office on the left, the yard on the right, and the internet above.
+    lock: true
+    ports: true
+    devices:
+      pc1: {type: pc, at: [90, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {web01: 10.20.4.20, scale1: 10.20.7.40, www.example: 198.51.100.10}}
+      pc2: {type: pc, at: [90, 220], os: windows, user: priya, ip: 10.20.4.22/24, gw: 10.20.4.1, info: The computer of Priya, hosts: {web01: 10.20.4.20, scale1: 10.20.7.40, www.example: 198.51.100.10}}
+      web01: {type: server, at: [90, 350], ip: 10.20.4.20/24, gw: 10.20.4.1, ping: false, info: The web server, services: {http: {body: "Harbourline intranet\n"}}}
+      sw1: {type: switch, at: [250, 220]}
+      r1: {type: router, at: [400, 220], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}, eth2: {ip: 10.20.0.1/30}}, gw: 203.0.113.1, nat: eth1, routes: ["10.20.7.0/24 via 10.20.0.2"], info: The router of the office}
+      isp: {type: internet, at: [400, 60], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, hosts: {198.51.100.10: {name: www.example, ms: 24, services: {http: {body: "Hello from the other side of the sea.\n"}}}}}
+      r2: {type: router, at: [550, 220], ifs: {eth0: {ip: 10.20.0.2/30}, eth1: {ip: 10.20.7.1/24, mtu: 1400}}, gw: 10.20.0.1, info: The router of the yard}
+      sw2: {type: switch, at: [690, 220]}
+      scale1: {type: camera, at: [690, 350], ip: 10.20.7.40/24, gw: 10.20.7.1, info: The camera at the weighbridge}
+    cables: ["pc1 sw1", "pc2 sw1", "web01 sw1", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}], ["r1:eth2", "r2:eth0", {cat: fibre, len: 700}], "r2:eth1 sw2:8", "scale1 sw2"]
+    notes: [{at: [20, 25], w: 300, h: 390, text: "Office 10.20.4.0/24", tone: 0}, {at: [620, 150], w: 150, h: 265, text: "Yard 10.20.7.0/24", tone: 1}]
+checks:
+  - {id: echo, title: "Record on `eth0` in the Packet Viewer, ping `www.example` once, and open the request (ICMP)", type: simulated_state, condition: "frame.ICMP && pinged(pc1, 198.51.100.10)"}
+  - {id: type, title: "Open the line Internet Control Message Protocol. Which **Type** has the request?", type: answer_submitted, prompt: Number, accept: ["8", eight, "type 8"]}
+  - {id: ttl, title: "The reply arrives with a certain TTL. It started with 64. How many routers were on the way?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "ping -c 1 www.example | awk -F'ttl=' '/ttl=/{split($2,a,\" \"); print 64-a[1]}'"}
+  - {id: expire, title: "Send one ping to `www.example` with a TTL of only 1. Which address answers?", detail: "`ping -c 1 -t 1 www.example`", type: answer_submitted, prompt: IP address, accept: [10.20.4.1], verify: "ping -c 1 -t 1 www.example | awk '/^From/{print $2}'"}
+  - {id: way, title: "Let `traceroute` do this for every router. Which address is in line 3?", type: answer_submitted, prompt: IP address, accept: [198.51.100.1], verify: "traceroute -n www.example | awk '$1==3{print $2}'"}
+  - {id: windows, title: "Do the same on Windows: follow the way to `198.51.100.10` from `pc2`", type: simulated_state, condition: "typed(/^tracert(\\.exe)? .*(198\\.51\\.100\\.10|www\\.example)/i)"}
+  - {id: silent, title: "Ticket 2431: `web01` does not answer ping. Prove that it is alive all the same", type: simulated_state, condition: "pingfail(pc1, web01) && typed(/^(curl|wget|nc|sudo arping|telnet) .*(web01|10\\.20\\.4\\.20)/)"}
+  - {id: nobody, title: "Ping `10.20.7.99`, an address in the yard that nobody has. Which address reports this?", type: answer_submitted, prompt: IP address, accept: [10.20.0.2], verify: "ping -c 1 10.20.7.99 | awk '/^From/{print $2}'"}
+  - {id: port, title: "Knock with UDP at port 9999 of `r2`, where no program waits. The answer has Type 3. Which **Code**?", detail: "`nc -vzu 10.20.7.1 9999`, then look into the Packet Viewer", type: answer_submitted, prompt: Number, accept: ["3", three, "code 3"]}
+  - {id: big, title: "Ticket 2432: send `scale1` a packet of the full size, 1500 bytes, which nobody may cut", detail: "`ping -c 1 -M do -s 1472 scale1`", type: simulated_state, condition: "pingerr(pc1, scale1, frag)"}
+  - {id: mtu, title: "What is the size of the largest packet that gets through to `scale1`?", type: answer_submitted, prompt: Bytes, accept: ["1400", "1400 bytes"], verify: "tracepath -n scale1 | awk '/Resume/{print $3}'"}
+  - {id: fits, title: "Check it: send `scale1` a ping whose packet has exactly this size", type: simulated_state, condition: "typed(/^ping .*-s ?1372\\b/)"}
+  - {id: fix, title: "The change of last week was a mistake. Give the interface Gi0/1 of `r2` the normal MTU of 1500", type: simulated_state, condition: "mtu(r2, eth1, 1500)"}
+  - {id: proof, title: "Prove it: the packet of 1500 bytes arrives now", type: simulated_state, condition: "mtu(r2, eth1, 1500) && typed(/^ping .*-s ?1472\\b.*(scale1|10\\.20\\.7\\.40)/) && typed(/^ping .*-M ?do\\b/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is ICMP for?", options: [Loading web pages, "Messages about the network itself, such as errors and tests", Finding MAC addresses, Encrypting packets], correct: 1, explanation: "Hosts and routers use it to report problems and to test the way. ping and traceroute are built on it."}
+  - {id: q2, prompt: "How does traceroute find the routers on the way?", options: [It asks the DNS server for a map, It logs in to every router, "It sends packets with TTL 1, 2, 3 and so on, and reads who complains", It counts the metres of cable], correct: 2, explanation: "The router at which the TTL reaches 0 sends Time Exceeded, and so gives away its address."}
+  - {id: q3, prompt: "A server does not answer ping. What do you know for sure?", options: ["Only that no answer came. It may still be running", The server is switched off, The cable is broken, Somebody has attacked it], correct: 0, explanation: "Many servers and firewalls ignore pings on purpose. Try the service itself, for example with curl or nc."}
+  - {id: q4, prompt: "Pages of text work through a VPN, but large downloads hang. What do you check?", options: [The keyboard, The password, The time of day, "The MTU on the way, and if ICMP is blocked somewhere"], correct: 3, explanation: "Small packets fit, large ones do not. When a firewall also drops the ICMP message about it, the sender never learns the right size."}
+  - {id: q5, prompt: "Should a firewall block all of ICMP?", options: ["Yes, ICMP is only for attackers", "No. Allow the error messages, and limit the rest", "Yes, except on Sundays", "It makes no difference"], correct: 1, explanation: "Without Fragmentation Needed and Time Exceeded, the network breaks in ways that are hard to find. In IPv6, nothing works at all without ICMPv6."}
