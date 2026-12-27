@@ -1,0 +1,109 @@
+schema_version: 1
+id: 04-loops-and-files
+title: Loops and reading files
+summary: Repeat a job for every file, every line and every server. Read files line by line without losing spaces or backslashes, and find out why a counter in a pipe stays at zero.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [bash, scripting, loops, while read, IFS, globs]
+objectives: [Loop over words, ranges, numbers and files, Loop over file names with spaces safely, Read a file line by line and split it into fields, Avoid the lost variable of a pipe into while, Use break and continue to control a loop]
+standards: {mitre_attack: [T1059.004, T1018], nist: [NICE K0068, SP 800-53 SI-4]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  apps: [terminal, editor, files, guide]
+  open: [terminal]
+  files:
+    - path: "/home/learner/logs/crane 1.txt"
+      age: 1
+      content: |
+        06:00 INFO crane 1 start
+        06:42 WARN wind 11 m/s
+        07:10 INFO lift HLXU 448120
+        07:55 ERROR spreader lock sensor timeout
+        08:30 INFO lift HLXU 448133
+    - path: "/home/learner/logs/crane 2.txt"
+      age: 1
+      content: |
+        06:00 INFO crane 2 start
+        06:15 ERROR hydraulic pressure low
+        06:16 ERROR hydraulic pressure low
+        06:40 WARN operator break overdue
+        07:02 ERROR hoist brake fault
+        07:30 INFO crane 2 stop
+    - path: "/home/learner/logs/gate north.txt"
+      age: 1
+      content: |
+        05:58 INFO gate north open
+        06:20 ERROR plate reader offline
+        06:21 WARN manual entry for truck 4417
+        06:50 ERROR plate reader offline
+        07:40 WARN manual entry for truck 4512
+    - path: /home/learner/logs/reefer.txt
+      age: 1
+      content: |
+        06:00 INFO reefer row C check
+        06:30 INFO all 24 plugs at -18 C
+        07:00 WARN plug C14 at -15 C
+    - {path: /home/learner/inbox, dir: true, age: 2}
+    - {path: /home/learner/archive, dir: true, age: 30}
+    - path: /home/learner/notes/shares.txt
+      age: 5
+      content: |
+        \\fs02\berth4\plans
+          \\fs02\gate\cameras
+    - path: /home/learner/manifests/north.csv
+      age: 0
+      content: |
+        container,berth,weight (kg),status
+        HLXU 448120,4,21400,loaded
+        HLXU 448133,4,19800,loaded
+        MSKU 902114,2,24000,held
+        HLXU 450071,4,8750,loaded
+        TGHU 118842,3,30120,loaded
+        HLXU 450102,4,12600,held
+        CMAU 770315,2,27480,loaded
+        HLXU 450118,3,16350,loaded
+    - path: /home/learner/scripts/count-shells.sh
+      mode: "755"
+      age: 4
+      content: |
+        #!/bin/bash
+        # Count the accounts that log in with bash
+        count=0
+        grep '/bin/bash$' /etc/passwd | while read -r line; do
+          count=$((count + 1))
+        done
+        echo "$count users with bash"
+    - path: /home/learner/servers.txt
+      age: 3
+      content: |
+        10.20.4.1
+        web01
+        10.20.4.8
+        10.20.4.33
+        backup01
+        db01
+        10.20.4.71
+checks:
+  - {id: months, title: "Make one folder for every month of 2026 in `~/archive`, from `2026-01` to `2026-12`", detail: "Two digits each, so that they sort in the right order.", type: simulated_state, condition: "exists(/home/learner/archive/2026-01) && exists(/home/learner/archive/2026-09) && exists(/home/learner/archive/2026-12)"}
+  - {id: shift, title: "A crane gets a safety check every 45 minutes, from minute 0 of an 8 hour shift (480 minutes) until the shift ends. Count the checks with a C-style `for` loop. How many are there?", type: answer_submitted, prompt: Checks, accept: ["11"], verify: "n=0; for (( m=0; m<480; m+=45 )); do (( n++ )); done; echo $n"}
+  - {id: words, title: "There are four logs in `~/logs`. Run `for f in $(ls logs); do echo \"[$f]\"; done`. How many lines does it print?", type: answer_submitted, prompt: Lines, accept: ["7", seven], verify: "for f in $(ls logs); do echo \"[$f]\"; done | wc -l"}
+  - {id: rename, title: "Rename every `.txt` file in `~/logs` to `.log` with one loop, spaces and all", detail: "`crane 1.txt` becomes `crane 1.log`, and so on.", type: simulated_state, condition: "exists(/home/learner/logs/crane 1.log) && exists(/home/learner/logs/crane 2.log) && exists(/home/learner/logs/gate north.log) && exists(/home/learner/logs/reefer.log) && gone(/home/learner/logs/crane 1.txt) && gone(/home/learner/logs/gate north.txt)"}
+  - {id: empty, title: "`~/inbox` is empty. Run `for f in inbox/*.csv; do echo \"Processing $f\"; done`. What is in `$f`?", type: answer_submitted, prompt: "Value of $f", accept: ["inbox/*.csv", "*.csv", "Processing inbox/*.csv"], verify: "for f in inbox/*.csv; do echo \"$f\"; done"}
+  - {id: guard, title: "Change that loop so that it prints nothing when the folder is empty", detail: "Skip a name that does not exist with `continue`.", type: simulated_state, condition: "said(/\\bfor\\b[\\s\\S]*inbox\\/\\*[\\s\\S]*(-e|-f)\\b/, /^(?![\\s\\S]*inbox\\/\\*)/)"}
+  - {id: nested, title: "Loop over the logs, and inside that over the words `ERROR` and `WARN`, and count each. Which log has more WARN lines than ERROR lines?", type: answer_submitted, prompt: Log, accept: [reefer, reefer.log, logs/reefer.log, reefer.txt, logs/reefer.txt], verify: "for f in logs/*; do e=$(grep -c ERROR \"$f\"); w=$(grep -c WARN \"$f\"); (( w > e )) && echo \"$f\"; done"}
+  - {id: raw, title: "Read `notes/shares.txt` with a plain `while read line` and print each line. How many backslashes are left in the first line?", type: answer_submitted, prompt: Backslashes, accept: ["1", one], verify: "while read line; do echo \"$line\"; done < notes/shares.txt | head -1 | tr -cd '\\\\' | wc -c"}
+  - {id: shells, title: "Read `/etc/passwd` with `IFS=: read -r` and print the name of every account whose shell is not `nologin`", detail: "These are the accounts that can open a shell. Expect six.", type: simulated_state, condition: "said(/\\bread\\b[\\s\\S]*passwd|\\.sh\\b/, /^(?![\\s\\S]*\\b(daemon|sshd|www-data|nobody|syslog)\\b)[\\s\\S]*\\broot\\b[\\s\\S]*\\bmarcus\\b[\\s\\S]*\\bdeploy\\b/)"}
+  - {id: total, title: "Add up the weights in `manifests/north.csv` with a `while IFS=, read -r` loop and print the total in kg", detail: "The first line is a header. Skip it.", type: simulated_state, condition: "said(/\\bread\\b[\\s\\S]*north\\.csv|\\.sh\\b/, /\\b160500\\b/)"}
+  - {id: lost, title: "Run `scripts/count-shells.sh`. Which number does it print?", type: answer_submitted, prompt: Number, accept: ["0", zero, "0 users with bash"], verify: "scripts/count-shells.sh | cut -d' ' -f1"}
+  - {id: fix, title: "Repair `count-shells.sh` so that the count survives the loop, and run it", detail: "Keep the `while` loop. Feed it with `< <(...)` instead of a pipe.", type: simulated_state, condition: "has(/home/learner/scripts/count-shells.sh, /while\\b/) && !has(/home/learner/scripts/count-shells.sh, /\\|\\s*while\\b/) && said(/count-shells/, /^5 users with bash/m)"}
+  - {id: sweep, title: "Ping each server in `servers.txt` once and print a counter, the name and up or down, like `[1/7] 10.20.4.1 up`", detail: "`ping -c 1 -W 1` tries once and waits one second at most.", type: simulated_state, condition: "said(/ping/, /^(?=[\\s\\S]*\\b7\\/7\\b)(?=[\\s\\S]*\\bweb01\\b[^\\n]*\\bup\\b)(?=[\\s\\S]*10\\.20\\.4\\.33\\b[^\\n]*\\bdown\\b)(?=[\\s\\S]*\\bdb01\\b[^\\n]*\\bdown\\b)/)"}
+  - {id: first, title: "Make the loop stop at the first server that does not answer. Which one is it?", type: answer_submitted, prompt: Server, accept: ["10.20.4.33"], verify: "while read -r h; do ping -c 1 -W 1 \"$h\" >/dev/null 2>&1 || { echo \"$h\"; break; }; done < servers.txt"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why is `for f in $(ls)` a bad way to loop over files?", options: ["It is slower than a glob", "The output of ls is split at every space, so a name with a space becomes two", "ls does not list hidden files", "It only works in a script"], correct: 1, explanation: "`$(ls)` is text, and unquoted text is split into words. `for f in *` hands each name over whole, whatever it contains."}
+  - {id: q2, prompt: "What do `IFS=` and `-r` do in `while IFS= read -r line`?", options: ["They make the loop faster", "IFS= keeps spaces at the start and end of the line, -r keeps backslashes", "They skip empty lines", "They read the file in reverse"], correct: 1, explanation: "Without them `read` trims the line and treats a backslash as an escape. With both, `$line` is exactly what is in the file."}
+  - {id: q3, prompt: "`count=0; grep x f | while read -r l; do ((count++)); done; echo $count` prints 0. Why?", options: ["grep found nothing", "Each part of a pipe runs in its own subshell, so the loop changes a copy of count", "((count++)) does not work in a loop", "echo runs before the loop"], correct: 1, explanation: "The copy disappears when the pipe ends. `done < <(grep x f)` keeps the loop in the main shell."}
+  - {id: q4, prompt: "A loop runs over `*.csv` in an empty folder. What happens without any protection?", options: ["The loop does not run", "It runs once, with the pattern `*.csv` itself in the variable", "bash stops with an error", "It loops forever"], correct: 1, explanation: "A pattern that matches nothing stays as it is. Test with `[ -e \"$f\" ] || continue`, or switch on `shopt -s nullglob`."}
+  - {id: q5, prompt: "What is the difference between `break` and `continue`?", options: ["None", "break leaves the loop, continue jumps to the next round", "continue leaves the loop, break pauses it", "break only works in while loops"], correct: 1, explanation: "Use `continue` to skip a comment line or a missing file, and `break` to stop when you have found what you were looking for."}
