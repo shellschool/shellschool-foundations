@@ -1,0 +1,40 @@
+schema_version: 1
+id: 04-search
+title: "Ask the logs a question"
+summary: Thirty thousand lines, and you need nine of them. Learn the search language of a SIEM step by step - time, words, fields, stars, AND, OR and NOT.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [siem, search, query language, fields, wildcards, boolean, time range]
+objectives: [Choose the right time range before anything else, Search with fields instead of words, "Combine conditions with AND, OR, NOT and brackets", Save a search and use it in the terminal]
+standards: {nist: [SP 800-92, "CSF 2.0 DE.AE"], cis: ["Control 8.11"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [soc]
+  apps: [watchroom, terminal, files, guide]
+  open: [watchroom]
+  banner: "The same search works here:  wsearch 'index=vpn'      Help:  man wsearch"
+  notify: {title: "Search", body: "Daniel: Everybody types something into that box. Few people ask it a question. Let me show you the difference.", icon: watchroom}
+  soc: {page: search, range: "-24h"}
+checks:
+  - {id: first, title: "Search for all events of the VPN: `index=vpn`, in the last 24 hours", type: simulated_state, condition: "only(index, vpn)"}
+  - {id: yday, title: "Now the same for **Yesterday**. How many events are there?", type: answer_submitted, prompt: Number, accept: ["23"], verify: "wsearch -e -1d@d -l @d 'index=vpn | stats count' | tail -1 | tr -d ' '"}
+  - {id: fail, title: "How many of them are failed sign-ins? Use the field `action`", type: answer_submitted, prompt: Number, accept: ["19"], verify: "wsearch -e -1d@d -l @d 'index=vpn action=failure | stats count' | tail -1 | tr -d ' '"}
+  - {id: star, title: "In the index `linux`, the word `fail` finds nothing yesterday. Change the word so that it also finds `failed` and `failure`. How many events are there now?", type: answer_submitted, prompt: Number, accept: ["54"], verify: "wsearch -e -1d@d -l @d 'index=linux fail* | stats count' | tail -1 | tr -d ' '"}
+  - {id: or, title: "How many times did Ruth or Simon sign in to the VPN successfully in the last 7 days?", type: answer_submitted, prompt: Number, accept: ["5", five], verify: "wsearch -e -7d@d 'index=vpn action=success (user=ruth OR user=simon) | stats count' | tail -1 | tr -d ' '"}
+  - {id: side, title: "Search `index=web` for yesterday. From how many different addresses did requests come? The list of fields on the left knows it", type: answer_submitted, prompt: Number, accept: ["58"], verify: "wsearch -e -1d@d -l @d 'index=web | stats dc(src)' | tail -1 | tr -d ' '"}
+  - {id: not, title: "Yesterday the portal answered 37 times \"not found\", status 404. How many are left without the pages that end in `.php`?", type: answer_submitted, prompt: Number, accept: ["27"], verify: "wsearch -e -1d@d -l @d 'index=web status=404 NOT uri_path=*.php | stats count' | tail -1 | tr -d ' '"}
+  - {id: num, title: "In the last 7 days, somebody sent more than 300,000,000 bytes in one single request through the web proxy (`sourcetype=proxy:web`). Which user?", type: answer_submitted, prompt: User, accept: [ruth, ruth palmer], verify: "wsearch -e -7d@d 'sourcetype=proxy:web bytes_out>300000000 | top user | table user' | tail -1"}
+  - {id: net, title: "Two people typed a wrong Windows password yesterday, from an address of the office network (`EventID=4625`, `src=10.20.4.0/24`). Simon was one. Who was the other?", type: answer_submitted, prompt: User, accept: [peter, peter lowe], verify: "wsearch -e -1d@d -l @d 'EventID=4625 src=10.20.4.0/24 user!=simon | top user | table user' | tail -1"}
+  - {id: window, title: "On 12 November, between 22:00 and 22:05, one address opened far more connections through the firewall than all others. Which one?", detail: "Time range **Choose a time...**, then `sourcetype=fw:traffic`", type: answer_submitted, prompt: Address, accept: [10.20.4.50], verify: "wsearch -e '2026-11-12 22:00' -l '2026-11-12 22:05' 'sourcetype=fw:traffic | top limit=1 src | table src' | tail -1"}
+  - {id: miss, title: "Mails yesterday: `attachment!=papers.pdf` finds 11, and `NOT attachment=papers.pdf` finds many more. How many?", type: answer_submitted, prompt: Number, accept: ["69"], verify: "wsearch -e -1d@d -l @d 'index=mail NOT attachment=papers.pdf | stats count' | tail -1 | tr -d ' '"}
+  - {id: save, title: "You will need the failed VPN sign-ins every morning. Save this search under a name that others understand", type: simulated_state, condition: "savedLike(/index=vpn/) && savedLike(/action=failure/)"}
+  - {id: term, title: "In the terminal: write the raw lines of yesterday's failed VPN sign-ins into the file `~/vpn.txt`", type: simulated_state, condition: "has(/home/learner/vpn.txt, /2026-11-17T.*action=failure/) && !has(/home/learner/vpn.txt, /action=success/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What do you choose first, before you type a search?", options: ["The colour of the chart", "The time range", "The severity", "The name of the attacker"], correct: 1, explanation: "Too short a range and you miss it, too long and you wait and drown. Most empty results are only the wrong time."}
+  - {id: q2, prompt: "Why is `user=grace` better than only `grace`?", options: ["It is shorter", "The word alone also finds mails to her", "Words without a field are not allowed in a search language", "It finds more"], correct: 1, explanation: "A word is searched in the whole line. A field says what the word means there."}
+  - {id: q3, prompt: "What does `index=vpn action=failure (country=RO OR country=BR)` find?", options: ["Failed sign-ins that came from one of the two countries", "All failed sign-ins, and everything from Brazil", "Only sign-ins of people who came from both countries on that day", "Nothing, OR is not allowed in brackets"], correct: 0, explanation: "What stands side by side must all be true. In the brackets, one of the two is enough."}
+  - {id: q4, prompt: "`NOT attachment=papers.pdf` finds more than `attachment!=papers.pdf`. Why?", options: ["`!=` is broken", "NOT ignores the time range and searches everything", "`!=` needs quotation marks", "NOT also finds mails without any"], correct: 3, explanation: "`!=` says: there is an attachment, and it is another one. NOT says only: it is not this one."}
+  - {id: q5, prompt: "A search finds nothing. What do you do first?", options: ["Write \"no attack\" into the report, and close the alert", "Search for a line that must be there", "Restart the SIEM", "Search again with more words"], correct: 1, explanation: "If even the normal lines are missing, the time, the spelling or the source is wrong."}

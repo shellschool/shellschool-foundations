@@ -1,0 +1,40 @@
+schema_version: 1
+id: 05-statistics
+title: "Count, add, compare"
+summary: Nobody reads a thousand lines. Turn them into one small table - who, how often, how much, since when - and see at a glance what does not fit.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [siem, statistics, aggregation, stats, timechart, eval, enrichment]
+objectives: [Count and add up by a field, Calculate new fields and filter the result, Draw a count over time, Enrich a table with a list of your own]
+standards: {nist: [SP 800-92, "CSF 2.0 DE.AE"], cis: ["Control 8.11"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [soc]
+  apps: [watchroom, terminal, files, guide]
+  open: [watchroom]
+  banner: "The same search works here:  wsearch 'index=vpn | stats count by user'"
+  notify: {title: "Numbers, please", body: "Daniel: Hannah never asks me for lines. She asks: who, how often, how much, since when? All of that is one word after a pipe.", icon: watchroom}
+  soc: {page: search, range: "-24h"}
+checks:
+  - {id: count, title: "Make a table: the failed VPN sign-ins of yesterday, one row for each `country`", type: simulated_state, condition: "found(US, 7) && found(BR, 3) && found(RO, 7)"}
+  - {id: sort, title: "Last 7 days: which address (`src`) had the most failed VPN sign-ins? Let the table begin with the largest number", type: answer_submitted, prompt: Address, accept: [203.0.113.77], verify: "wsearch -e -7d@d 'index=vpn action=failure | stats count by src | sort -count | head 1 | table src' | tail -1"}
+  - {id: dc, title: "How many **different** user names did this address try?", type: answer_submitted, prompt: Number, accept: ["5", five], verify: "wsearch -e -7d@d 'index=vpn action=failure src=203.0.113.77 | stats dc(user)' | tail -1 | tr -d ' '"}
+  - {id: sum, title: "Yesterday: who downloaded the most bytes through the web proxy (`sourcetype=proxy:web`, field `bytes_in`)?", type: answer_submitted, prompt: User, accept: [karen, karen doyle], verify: "wsearch -e -1d@d -l @d 'sourcetype=proxy:web | stats sum(bytes_in) as b by user | sort -b | head 1 | table user' | tail -1"}
+  - {id: gb, title: "The nightly backup: how many gigabytes did `files01` (10.20.4.17) send to `backup01` (10.20.4.60) yesterday, 17 November? One digit after the point", detail: "`sourcetype=fw:traffic dest=10.20.4.60`, field `bytes_out`", type: answer_submitted, prompt: GB, accept: ["21.4", "21.4 gb", "21,4"], verify: "wsearch -e -1d@d -l @d 'sourcetype=fw:traffic src=10.20.4.17 dest=10.20.4.60 | eval gb=round(bytes_out/1e9,1) | table gb' | tail -1 | tr -d ' '"}
+  - {id: where, title: "Last 7 days: a table of the people with **more than 4** wrong Windows passwords (`EventID=4625`), and nobody else", type: simulated_state, condition: "count(3) && found(nancy, 8) && found(grace, 7) && found(mary, 5)"}
+  - {id: top, title: "Which web page do the people of Harbourline open most often? Give the `domain` with the most requests of yesterday", type: answer_submitted, prompt: Domain, accept: [mail.harbourline.lab], verify: "wsearch -e -1d@d -l @d 'sourcetype=proxy:web | top limit=1 domain | table domain' | tail -1"}
+  - {id: rare, title: "The interesting things are often at the other end. Which `domain` was opened least often in the last 7 days?", type: answer_submitted, prompt: Domain, accept: [bigdrop.example], verify: "wsearch -e -7d@d 'sourcetype=proxy:web | rare limit=1 domain | table domain' | tail -1"}
+  - {id: hour, title: "In which hour of yesterday was the customer portal (`index=web`) busiest?", type: answer_submitted, prompt: "hh:00", accept: ["14:00", "14", "14:00:00", "2026-11-17 14:00:00", "14:00-15:00", "2 pm"], verify: "wsearch -e -1d@d -l @d 'index=web | timechart span=1h count | sort -count | head 1' | tail -1 | cut -c12-16"}
+  - {id: chart, title: "Draw it over the whole week: the connections that the firewall blocked, one column for each day, split by `dest_port`", type: simulated_state, condition: "cols(_time, 23, 3389)"}
+  - {id: last, title: "When did Judy sign in to the VPN for the last time? (successful, last 7 days)", type: answer_submitted, prompt: "2026-11-.. hh:mm", accept: ["2026-11-17 08:21:56", "2026-11-17 08:21", "/^(17 nov(ember)?|nov(ember)? 17)( 2026)?,? 0?8:21/"], verify: "wsearch -e -7d@d 'index=vpn action=success user=judy | stats latest(_time) as _time' | tail -1"}
+  - {id: rex, title: "The portal has no field for the booking number. It stands in `uri`, for example `/track?ref=HL-7575`. Cut it out with `rex`: which booking was looked up most often in the last 7 days?", type: answer_submitted, prompt: "HL-....", accept: [HL-7575, "7575"], verify: "wsearch -e -7d@d 'uri_path=/track | rex field=uri \"ref=(?<ref>HL-\\d+)\" | top limit=1 ref | table ref' | tail -1"}
+  - {id: lookup, title: "Hannah does not know all the names. In which **job** were the most wrong Windows passwords of the last 7 days? Use the list `users`", type: answer_submitted, prompt: Job, accept: [customs papers, customs], verify: "wsearch -e -7d@d 'EventID=4625 | lookup users user OUTPUT job | top limit=1 job | table job' | tail -1"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `stats dc(user) by src` tell you?", options: ["How many events each user has", "How many users each address has tried", "The first user of each address", "How many addresses each of the users has tried"], correct: 1, explanation: "dc means distinct count. One address with 20 different names is a very different story from one address with 20 attempts for one name."}
+  - {id: q2, prompt: "What is the difference between `where` and the filter before the first pipe?", options: ["There is none", "`where` is only for texts", "`where` can also choose rows of the finished table", "`where` makes the search faster, because it reads fewer events"], correct: 2, explanation: "A condition such as count>4 is only possible after counting. Everything that can stand before the first pipe should stand there, that is faster."}
+  - {id: q3, prompt: "Why look at the rarest values, and not only at the most common ones?", options: ["Rare values take less space", "An attack is usually something rare", "The SIEM can show only the rare values correctly", "Rare values are always attacks"], correct: 1, explanation: "Most rare things are harmless, too. But an attacker does something here that nobody else does, and then it stands at the end of the list."}
+  - {id: q4, prompt: "The search is `index=web | stats count by user`, and the table is empty. Why?", options: ["Nobody has opened the web page in this time range", "The time range is too long", "stats needs a second pipe", "The web log has no field `user`"], correct: 3, explanation: "Look at one event first. A `by` field that does not exist makes the events disappear, without an error."}
+  - {id: q5, prompt: "What does `timechart span=1h count` give you?", options: ["One row per hour, also for the hours with 0", "The events of the last hour", "A table that changes every hour", "The number of hours that have passed since the first event"], correct: 0, explanation: "The zeros matter. A gap in a line that is normally steady can be the most important thing on the screen."}

@@ -1,0 +1,54 @@
+schema_version: 1
+id: 11-web-attack
+title: "Footprints on the website"
+summary: At a quarter to three at night, somebody walks along every door of the customer portal. Three hundred requests, four kinds of attack, and one of them worked. Find it in the log by status and size.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [web logs, access log, sql injection, path traversal, scanning, url encoding, exfiltration]
+objectives: [Read the phases of a web attack in an access log, Judge by status and size whether an attack worked, Decode what stands in a web address, Follow the attacker to a second address]
+standards: {mitre_attack: [T1595.003, T1190, T1083, T1110], owasp: ["A05:2025 Injection", "A01:2025 Broken Access Control", "A09:2025 Security Logging and Alerting Failures"], cwe: [CWE-89, CWE-22], cis: ["Control 8", "Control 16"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [soc, risk]
+  apps: [watchroom, terminal, mailbox, files, guide]
+  open: [watchroom]
+  banner: "The log of the web server for 16 November:  ~/case/access.log"
+  notify: {title: "One alert, two days old", body: "Jack: \"SQL words in a web address\", medium, from Monday night. We get those every week. Could you close it?", icon: watchroom}
+  soc:
+    page: alerts
+    range: "-7d@d"
+    stories: [web]
+    export: [{path: /home/learner/case/access.log, q: "index=web", r0: "2026-11-16", r1: "2026-11-17"}]
+    whois:
+      - {value: 203.0.113.180, text: "A rented server. It was used for only one night."}
+      - {value: 198.51.100.77, text: "A home connection. Probably the real owner does not know anything about it."}
+    alerts:
+      - {id: A-2301, at: "2026-11-16 03:08", title: SQL words in a web address, sev: medium, rule: SQL words in a web address, host: web01, src: 203.0.113.180, text: "Requests to `/track` with a quote and SQL words in the booking number. The rule has seen 9 of them.", q: "index=web src=203.0.113.180", r0: "2026-11-16 02:40", r1: "2026-11-16 03:40", truth: tp, why: {tp: "Agreed. And this one is not like the ones of every week.", bp: "Nobody has planned a test. And look at the size of the last answers.", fp: "The rule is right. Look at the size of the last answers."}}
+  risk:
+    mail:
+      me: you@watch-house.example
+      messages:
+        - {id: lily, name: Lily Bright, addr: lily.bright@harbourline.lab, date: "Wed 18 Nov 2026 09:30", after: "blocked.203.0.113.180", subject: "What do I need to know?", body: "Hello,\n\nMartin says that you have found something in our portal. I can repair it, but I need to know **exactly** what and where. And Mary wants to know **what was taken**, because of the 72 hours.\n\nLily, web and portal", replies: [{id: vague, again: true, label: "Somebody has hacked the website", text: "Somebody has hacked the website on Monday night. Please make it safer.", then: "Lily: The website has forty pages. Which one? How?"}, {id: facts, label: "Page, parameter, time, what was taken, what is not known", text: "The page is /track, the parameter ref. It puts what the customer types directly into an SQL query. On 16 November, at 03:18:26 UTC, 203.0.113.180 read name, email and phone from the table customers, 286 KB in one answer. The same request came again at 06:10:44 from 198.51.100.77. The attempts on /download and /login did not work. Not known: whether other tables were read before Monday, our logs go back to 11 November.", then: "Lily: Perfect. I will use a prepared statement and switch /track off until then. Mary is already calling the lawyer."}, {id: all, again: true, label: "Send her all 302 lines", text: "Here are all requests. Please have a look yourself.", then: "Lily: Which of these are important? I do not read such logs every day."}]}
+checks:
+  - {id: peak, title: "Look at the customers and strangers of `index=web` on **16 November**, without the monitor (10.20.4.5), hour by hour. In which hour of the night is there a peak?", type: answer_submitted, prompt: "hh:00", accept: ["02:00", "2:00", "02", "2 am", "02:00:00", "2026-11-16 02:00:00"], verify: "wsearch -e '2026-11-16 00:00' -l '2026-11-16 06:00' 'index=web NOT src=10.20.4.5 | timechart span=1h count | sort -count | head 1' | tail -1 | cut -c12-16"}
+  - {id: who, title: "Which address made it?", type: answer_submitted, prompt: Address, accept: [203.0.113.180], verify: "wsearch -e '2026-11-16 02:00' -l '2026-11-16 03:00' 'index=web | top limit=1 src | table src' | tail -1"}
+  - {id: tool, title: "The program even says its name. Which one is it?", type: answer_submitted, prompt: Name, accept: ["dirsweep/1.4", dirsweep], verify: "wsearch -e '2026-11-16 02:00' -l '2026-11-16 03:00' 'src=203.0.113.180 | top limit=1 useragent | table useragent' | tail -1"}
+  - {id: found, title: "First it tried 224 paths, one after the other. Almost all of them gave 404, not found. For one path the answer was different: \"it exists, but you may not\". Which path?", type: answer_submitted, prompt: "/.../", accept: [/backup/, /backup, backup], verify: "wsearch -e 2026-11-16 'src=203.0.113.180 status=403 | table uri_path' | tail -1"}
+  - {id: quote, title: "At 03:05 it stopped guessing paths, and put a single quote behind a booking number. Which status did the server answer?", type: answer_submitted, prompt: Status, accept: ["500"], verify: "wsearch -e '2026-11-16 03:05:00' -l '2026-11-16 03:05:30' 'src=203.0.113.180 | table status' | tail -1 | tr -d ' '"}
+  - {id: size, title: "A normal answer of `/track` has about 3,400 bytes. How many bytes had the largest answer to this address?", type: answer_submitted, prompt: Bytes, accept: ["286412", "286,412"], verify: "wsearch -e -7d@d 'src=203.0.113.180 uri_path=/track | stats max(bytes)' | tail -1 | tr -d ' '"}
+  - {id: table, title: "Decode the address of this request. From which **table** of the database did it read?", type: answer_submitted, prompt: Table, accept: [customers], verify: "wsearch -e -7d@d 'src=203.0.113.180 bytes>200000 | eval u=urldecode(uri) | table u' | tail -1 | grep -o 'FROM [a-z]*' | cut -d' ' -f2"}
+  - {id: others, title: "It also tried `/download?file=../../etc/passwd` and 60 passwords at `/login`. How many of these requests worked (status below 400)?", type: answer_submitted, prompt: Number, accept: ["0", none, zero], verify: "wsearch -e -7d@d 'src=203.0.113.180 (uri_path=/download OR uri_path=/login) status<400 | stats count' | tail -1 | tr -d ' '"}
+  - {id: again, title: "Three hours later, the same tool came back from another address, and asked only once, for the right thing. Which address?", type: answer_submitted, prompt: Address, accept: [198.51.100.77], verify: "wsearch -e -7d@d 'index=web useragent=dirsweep* NOT src=203.0.113.180 | table src' | tail -1"}
+  - {id: term, title: "For the file of the case: write all lines of this tool from `~/case/access.log` into `~/case/evidence.log`", detail: "In the terminal. There should be 302", type: simulated_state, condition: "has(/home/learner/case/evidence.log, /198\\.51\\.100\\.77.*dirsweep/) && has(/home/learner/case/evidence.log, /^(203\\.0\\.113\\.180.*dirsweep.*\\n|198\\.51\\.100\\.77.*dirsweep.*\\n){302}$/)"}
+  - {id: sev, title: "\"Medium, we get those every week.\" Correct the severity of A-2301, and make a case from it", type: simulated_state, condition: "al.A-2301.sev == critical && incase(A-2301)"}
+  - {id: block, title: "Block **both** addresses", type: simulated_state, condition: "blocked.203.0.113.180 && blocked.198.51.100.77"}
+  - {id: lily, title: "A block helps until he has the next address. The page itself must be repaired. Lily asks what she needs to know, in the **Mailbox**", type: simulated_state, condition: "mail.lily.reply == facts"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A request with `UNION SELECT` got status 200. Has the attack worked?", options: ["Yes, because 200 always means that the attack was a success", "No, an attack always gives 500", "Not certain, compare the size", "Only if the tool says so"], correct: 2, explanation: "200 says that the server gave an answer. It may be the page \"not found\". An answer 80 times larger than normal is another matter."}
+  - {id: q2, prompt: "Why does the status 500 after a single quote make an attacker happy?", options: ["The server has crashed and will be off for some hours", "The quote has reached the database query", "500 means that he is signed in", "The firewall is off"], correct: 1, explanation: "A safe page would treat the quote as a part of the text, and say that there is no such booking. For you, a 500 after a quote in the log is a warning."}
+  - {id: q3, prompt: "224 requests with 404 from one address in twelve minutes. What is that?", options: ["Somebody looks for hidden paths", "A customer who types the address of the page badly", "A broken link", "The backup"], correct: 0, explanation: "This is directory scanning. It does no harm yet, but it is often the first page of a story."}
+  - {id: q4, prompt: "Blocking the address is not enough. What removes the cause?", options: ["A longer log", "A second firewall", "A new name for the page", "Repairing the program, with prepared statements"], correct: 3, explanation: "The next address is one click away for the attacker. As long as the page puts text into the query, everybody can do it again."}
+  - {id: q5, prompt: "The access log shows `GET /track?ref=...`. What does it normally **not** show?", options: ["The time", "What was sent in the body of a POST request", "The address of the visitor", "The size of the answer"], correct: 1, explanation: "Passwords and long forms travel in the body, and that is good so. But an injection in a form is invisible here. You need the log of the application or of a web filter for that."}

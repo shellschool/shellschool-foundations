@@ -1,0 +1,7 @@
+id: 30-security-operations
+number: 30
+title: Security operations
+tagline: Sit in the room where somebody watches, find the one real attack among a thousand lines, and stop it.
+skills: [What a SOC does, Log sources, Syslog and parsing, SIEM search, Statistics, Dashboards and baselines, Alert triage, Phishing reports, Password attacks, EDR and process trees, Web attacks in logs, Detection rules, Playbooks, Threat indicators, Handover and measures]
+summary: A firewall and a good password are not enough if nobody looks. You join the Watch House, a small team that watches the logs of a shipping company day and night. You search through thirty thousand lines, sort alerts, follow attacks, write rules, and hand over to the next shift.
+qc: [18, 18, 18, 13, 9, 9, 5]

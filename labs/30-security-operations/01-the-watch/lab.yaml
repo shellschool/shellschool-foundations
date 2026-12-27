@@ -1,0 +1,77 @@
+schema_version: 1
+id: 01-the-watch
+title: "The room where somebody watches"
+summary: Your first day in the Watch House. Learn what a security operations centre does, who works in it and with which tools, and close your first alert.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [soc, analyst, roles, shifts, siem, edr, alert, privacy]
+objectives: [Say what a security operations centre does and what it does not do, Name the roles and the tools, Follow one alert from the list to the verdict, "Know what an analyst may look at, and what not"]
+standards: {nist: [SP 800-61r3, "CSF 2.0 DE.CM", "CSF 2.0 DE.AE"], cis: [Control 8, Control 13]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [soc, risk]
+  apps: [mailbox, watchroom, dossier, terminal, guide]
+  open: [mailbox]
+  banner: false
+  notify: {title: "Good morning", body: "Hannah: Welcome to the Watch House. Coffee is on the left, your first mail is on the screen.", icon: mailbox}
+  soc:
+    hello: "Harbourline, as the Watch House sees it now. Take your time. Nothing is burning."
+    range: "-7d@d"
+    alerts:
+      - {id: A-2031, at: "2026-11-12 22:01", title: "One computer knocks at many ports", sev: low, rule: One computer knocks at many ports, host: sec01, src: 10.20.4.50, text: "sec01 opened connections to 20 ports on 26 computers.", q: "src=10.20.4.50 sourcetype=fw:traffic", r0: "2026-11-12 21:55", r1: "2026-11-12 22:30", truth: bp, why: "sec01 is the vulnerability scanner. It does this every Thursday at 22:00."}
+      - {id: A-2032, at: "2026-11-13 16:42", title: Large upload to a file sharing site, sev: high, rule: Large upload to a file sharing site, user: ruth, src: 10.20.4.128, text: "Ruth Palmer sent 2.4 GB to bigdrop.example in 16 minutes.", q: "domain=bigdrop.example", r0: "2026-11-13 16:00", r1: "2026-11-13 18:00", truth: bp, why: "Photos of the new cranes for a trade fair. Her boss knew about it."}
+      - {id: A-2033, at: "2026-11-16 08:12", title: Several wrong passwords for one account, sev: medium, rule: Several wrong passwords for one account, user: grace, src: 10.20.4.116, text: "Four wrong passwords for the account `grace` within one minute, from her own laptop.", q: "user=grace sourcetype=win:security", r0: "2026-11-16 08:00", r1: "2026-11-16 09:00", steps: ["Which computer did it come from?", "Did a sign-in work afterwards?", "What happened in between?"], truth: bp, why: {bp: "Yes. The rule was right, four wrong passwords really happened. And there is a harmless reason: a forgotten password after the weekend, and a new one from Martin.", fp: "Careful with this word. The rule did what it should: there were four wrong passwords. It is a real event with a harmless reason, so it is a benign positive.", tp: "Then we would have to lock Grace out and call Martin. But the attempts came from her own laptop, and Martin gave her a new password nine minutes later."}}
+      - {id: A-2035, at: "2026-11-17 15:20", title: "SQL words in a web address", sev: medium, rule: SQL words in a web address, host: web01, src: 198.51.100.171, text: "One request with a quote. The server answered 404.", truth: tp, why: "A real attempt, and it failed."}
+  risk:
+    mail:
+      me: you@watch-house.example
+      messages:
+        - {id: hello, name: Hannah Brooks, addr: hannah.brooks@watch-house.example, date: "Wed 18 Nov 2026 08:40", subject: "Welcome", body: "Good morning, and welcome.\n\nWe are the **Watch House**, the security operations centre of five firms on this coast. Each of them is too small to pay for a night shift. Together they are not. You will look after one of them: **Harbourline**, a shipping company with 16 laptops and 12 servers.\n\nSomebody is always here: **24 hours a day, 7 days a week**. Each of us works 40 hours.\n\nWho is who:\n- **Jack Turner** and you: first line. You take new alerts and decide what they are\n- **Daniel Price**: second line. He gets the difficult ones\n- **Emma Walsh**: she writes our rules and repairs them\n- **Hannah Brooks**: that is me. I lead the shift, and I am awake when you call me at night\n\nOn the customer's side: **Martin Olson**, head of IT, and **Mary Oakley**, the director. If a server has to be cut off, **Mary** decides. For a laptop, you decide yourself.\n\nHannah"}
+        - {id: tools, name: Emma Walsh, addr: emma.walsh@watch-house.example, date: "Wed 18 Nov 2026 08:52", subject: "Your tools", body: "Hello,\n\nthree windows on your desk:\n- **Watchroom**: all logs of Harbourline in one place. Search, alerts, cases, rules\n- **Case Files**: small exercises that I have made for you\n- **Mailbox**: you know that one\n\nOpen Watchroom and look around. You cannot break anything.\n\nEmma"}
+        - {id: curious, name: Simon Hale, addr: simon.hale@harbourline.lab, date: "Wed 18 Nov 2026 09:03", subject: "A small favour", body: "Hi,\n\nyou can see everything, can't you? Ruth has been in a strange mood since Friday. Could you look at which pages she reads, and whether she writes to other companies? Just between us.\n\nSimon, Sales", replies: [{id: yes, again: true, label: "Look and tell him", text: "I will see what I can find. Ruth reads a lot of job adverts.", then: "Simon: Ha, I knew it! I will tell everybody."}, {id: no, label: "Refuse, and say why", text: "No. We read logs to find attacks, not to watch people. If there is a security problem, tell me what you saw. If it is about work, please talk to Ruth or to Karen in personnel.\n\nI will tell Hannah that you asked.", then: "Simon: You are right. Sorry. I will ask her myself."}, {id: maybe, again: true, label: "Send him the logs, he can look himself", text: "Here is the file with all web addresses of the last week. Please delete it afterwards.", then: "Simon: Thanks! I have sent it to the others in sales, too."}]}
+        - {id: ask, name: Hannah Brooks, addr: hannah.brooks@watch-house.example, date: "Wed 18 Nov 2026 09:12", after: "closedok(A-2033)", subject: "Grace?", body: "I saw that you have closed A-2033. In two sentences, for our list: what was it?\n\nHannah", replies: [{id: long, again: true, label: "Everything you know", text: "At 08:12:04 there was an event 4625 with status 0xC000006D and sub status 0xC000006A and logon type 2, and eleven seconds later another one, and then...", then: "Hannah: I believe you. What was it, in the end?"}, {id: good, label: "What happened, why it is harmless, what follows", text: "Grace forgot her password after the weekend: four wrong ones at 08:12, from her own laptop. Martin gave her a new one at 08:21, and she was in at 08:29. Nothing to do.", then: "Hannah: That is how I like it. Welcome to the team."}, {id: short, again: true, label: "One word", text: "Harmless.", then: "Hannah: Why? In three weeks nobody will know it any more."}]}
+    dossier:
+      title: Case Files
+      judge: Your answer
+      items:
+        - id: roles
+          name: Who does it?
+          sub: Five tasks of this morning
+          tabs: [{t: The tasks, body: "Read Hannah's mail first. Then give each task to the right person.\n\n1. A new alert has come in. Nobody has looked at it\n2. A laptop starts strange programs, and the first analyst does not know what they do\n3. The rule for wrong passwords makes 40 false alerts each week\n4. Two shifts want a day off on the same date\n5. The server for the invoices must be cut off, right now"}]
+          ask:
+            - {id: a, label: "1. A new alert", options: &who [First line, Second line, Emma who writes rules, The shift lead, Mary Oakley], want: First line, no: "Who sees every new alert first?"}
+            - {id: b, label: "2. Strange programs on a laptop", options: *who, want: Second line, no: "The first line looks at everything, but not for hours. Who takes the difficult ones?"}
+            - {id: c, label: "3. A rule that is wrong too often", options: *who, want: Emma who writes rules, no: "Who can change the rule?"}
+            - {id: d, label: "4. The plan of the shifts", options: *who, want: The shift lead, no: "Who leads the team?"}
+            - {id: e, label: "5. Cut off the invoice server", options: *who, want: Mary Oakley, no: "It is not our server. If it stops, Harbourline cannot write invoices. Hannah's mail says who decides that."}
+        - id: tools
+          name: Which tool?
+          sub: Four questions, four tools
+          tabs: [{t: The questions, body: "Every SOC has these tools, whatever their makers call them.\n\n- A **SIEM** collects the logs of everything and searches in them\n- An **EDR** sits on each computer, sees every program, and can cut the computer off\n- A **ticket system** keeps cases, so that nothing is forgotten\n- A **SOAR** does steps by itself that a person would do in the same way each time"}]
+          ask:
+            - {id: a, label: "Which program started which other program on the laptop of Tyler?", options: &tool [SIEM, EDR, Ticket system, SOAR], want: EDR, no: "Who sits on the laptop itself?"}
+            - {id: b, label: "Has this address talked to any of our 28 computers in the last week?", options: *tool, want: SIEM, no: "For this you need the logs of all computers in one place."}
+            - {id: c, label: "Look up each new address in three lists, without anybody pressing a key", options: *tool, want: SOAR, no: "Which one works without a person?"}
+            - {id: d, label: "What did the night shift find out about case C-118?", options: *tool, want: Ticket system, no: "Where are notes kept, so that others can go on?"}
+checks:
+  - {id: hours, title: "Read the mail from Hannah. How many hours of each week does somebody have to sit here?", type: answer_submitted, prompt: Hours, accept: ["168", "168 hours", "168h"], verify: "echo $((24 * 7))"}
+  - {id: people, title: "Each analyst works 40 hours a week. How many analysts does it need at least, so that one chair is never empty?", type: answer_submitted, prompt: Number, accept: ["5", five], verify: "echo $(((24 * 7 + 39) / 40))"}
+  - {id: roles, title: "Open **Case Files**, \"Who does it?\", and give each task to the right person", type: simulated_state, condition: "case.roles == ok"}
+  - {id: tools, title: "\"Which tool?\": match the four questions with the four tools", type: simulated_state, condition: "case.tools == ok"}
+  - {id: high, title: "Open **Watchroom** and look at the **Alerts**. Which open alert is the most severe one? Give its number", type: answer_submitted, prompt: "A-....", accept: [A-2032, "2032"]}
+  - {id: take, title: "Now a quieter one: A-2033, wrong passwords for Grace. Take it, so that everybody sees that you work on it", type: simulated_state, condition: "al.A-2033.owner == You"}
+  - {id: dig, title: "An alert is only a claim. Open the events behind A-2033", detail: "The button **Look at the events** in the alert", type: simulated_state, condition: "al.A-2033.dug || only(user, grace)"}
+  - {id: from, title: "From which computer did the wrong passwords come? Give its name", detail: "The event has the address in `src`. Click it and ask \"Who is this?\"", type: answer_submitted, prompt: "ws-..", accept: [ws-16], verify: "wsearch -e '2026-11-16 08:00' -l '2026-11-16 09:00' 'user=grace EventID=4625 | lookup assets ip AS src OUTPUT name | top name | fields name' | tail -1"}
+  - {id: who, title: "Between the wrong passwords and the good one, somebody gave Grace a new password. Which account did that?", type: answer_submitted, prompt: Account, accept: [adm-martin, martin olson, martin], verify: "wsearch -e '2026-11-16 08:00' -l '2026-11-16 09:00' 'user=grace EventID=4724 | table by' | tail -1"}
+  - {id: verdict, title: "Close A-2033 with the right verdict, and one sentence that says why", type: simulated_state, condition: "closedok(A-2033)"}
+  - {id: tell, title: "Hannah has a question. Answer her in the **Mailbox**, so that the list helps somebody in three weeks", type: simulated_state, condition: "mail.ask.reply == good"}
+  - {id: private, title: "Simon from sales asks for a small favour. Answer him", type: simulated_state, condition: "mail.curious.reply == no"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the difference between an event and an alert?", options: ["An event is dangerous, an alert is not", "An event is a line in a log, an alert says: look at this", "There is none, both words mean the same", "Alerts are written by people, and events are written by attackers"], correct: 1, explanation: "Thousands of events are written every hour. A rule picks a few of them. Whether an alert is an attack is decided by a person."}
+  - {id: q2, prompt: "Four wrong passwords really happened, and the reason was a forgotten password. Which verdict is that?", options: ["True positive, so the account must be locked", "False positive, because it was no attack", "Benign positive", "No verdict, the alert is deleted without a word"], correct: 2, explanation: "The rule was right, and the event was harmless. If you call it false, somebody will repair a rule that is not broken."}
+  - {id: q3, prompt: "Why do small companies share a security operations centre?", options: ["Because the law forbids them to have their own", "Because one chair, day and night, needs five people", "Because attackers only come to networks that are shared by many", "Because logs may not be kept in the own house"], correct: 1, explanation: "168 hours a week for one chair need more than four people, and even more with holidays and illness."}
+  - {id: q4, prompt: "At 3 in the morning, a server of the customer behaves strangely. Who decides whether it is cut off?", options: ["Whoever sees it first, because at night there is no time to ask", "Nobody, until the office opens", "The person who was named for it before", "The maker of the SIEM"], correct: 2, explanation: "This is settled before the night, in writing, with a telephone number. During an attack there is no time to find out who may decide."}
+  - {id: q5, prompt: "A colleague wants to know which pages another colleague reads. What do you do?", options: ["Help, because the logs are there anyway", "Help, if he promises to keep it to himself and to delete it", "Send only the names of the pages", "Refuse, because logs are kept for security"], correct: 3, explanation: "The purpose decides. Logs with names are personal data. Whoever uses them for something else breaks the trust of all, and in many countries the law."}

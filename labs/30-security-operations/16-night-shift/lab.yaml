@@ -1,0 +1,93 @@
+schema_version: 1
+id: 16-night-shift
+title: "Case file: one night shift"
+summary: Friday, five to ten in the evening. You are alone until six. Most of what comes in is nothing. One small line about a service account is the end of a story that began an hour earlier, and somebody is trying to delete the backups.
+track: core
+difficulty: advanced
+estimated_minutes: 80
+tags: [case file, night shift, triage, edr, phishing, service account, ransomware, backup, handover, capstone]
+objectives: [Run a whole shift alone, "Follow a story backwards, from the last trace to the first", "Contain an attack, and live with the side effects", Hand over and report]
+standards: {mitre_attack: [T1566.001, T1059.001, T1053.005, T1555.004, T1078.002, T1490, T1071.001], nist: [SP 800-61r3, "CSF 2.0 DE.AE", "CSF 2.0 RS.MI"], cis: ["Control 5.5", "Control 11", "Control 17"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [soc, risk]
+  apps: [watchroom, bulkhead, mailbox, terminal, report, guide]
+  open: [watchroom]
+  banner: "What is planned tonight:  cat ~/tonight.txt"
+  notify: {title: "Friday, 21:55", body: "Daniel: The house is yours. Nothing is open. Everything about tonight is in ~/tonight.txt. If you need somebody, call. Nobody is ever angry about a call too many.", icon: watchroom}
+  files:
+    - {path: /home/learner/tonight.txt, age: 0, content: "TONIGHT, Friday 20 November to Saturday 21 November 2026        times in UTC\n\nPlanned\n  21:30 - 23:00  Berth 4: the last containers. Jason Webb is at the crane.\n                 The crane has a controller of its own. The laptop ws-23 is\n                 only for plans and lists.\n  02:00 - 02:40  Backup of files01, web01, fin01 and db01 to backup01,\n                 with the account svc-backup.\n  Brian Foster (dispatch) works late.\n\nTravel\n  Ruth Palmer    Boston, USA, 19 to 23 November\n\nWho decides\n  Laptops        you\n  Accounts       you. After that, tell Martin Olson\n  Servers        Mary Oakley, by telephone, also at night\n\nOn call          Owen Clarke, for everything that must run\nNext shift       Daniel Price, 06:00\n"}
+  soc:
+    page: alerts
+    range: "-4h"
+    clock: "2026-11-20 21:55"
+    stories: [night]
+    away: {ruth: ["2026-11-19", "2026-11-24"]}
+    nextCase: 340
+    hello: "Friday night. Nothing is open."
+    whois:
+      - {value: berth-plan.example, text: "Registered on Thursday, 19 November 2026. Owner hidden."}
+      - {value: 203.0.113.99, text: "A rented server. The names berth-plan.example and crane-servlce.example point to it."}
+      - {value: crane-servlce.example, text: "Registered on Thursday, 19 November 2026. Looks like the partner crane-service.example, with an l instead of an i."}
+      - {value: 192.0.2.251, text: "Harbourside Inn, Boston, USA. Guest network."}
+      - {value: 198.51.100.171, text: "Has been knocking at every door of the internet for months. Hundreds of reports."}
+      - {value: svc-backup, text: "Is used only on backup01 (10.20.4.60), every night at 02:00. No person signs in with it."}
+    shift: {end: "2026-11-21 06:00", team: "Daniel Price takes over at 06:00.", need: true, open: [], must: {"*": [[next, "ws-23|set up|scratch|backup|check|look|laptop|owen", "What shall I do first when I sit down? One clear step, please."], [who, "daniel|owen|martin|jason|price|clarke|olson", "Who does it? A name, please."], [until, "[0-9]", "Until when? A time or a day, please."]]}, watch: {re: "backup|svc-backup", ask: "What about the backup of this night? Did it run?"}}
+    edr:
+      live: [6388]
+      detections:
+        - {id: D-11, host: ws-23, at: "2026-11-20 23:52", title: Office program starts PowerShell with a hidden command, sev: high, pid: 6240, text: "Happened at 22:29. The laptop had no contact at the quay, and its sensor could report only now."}
+    alerts:
+      - {id: A-2501, at: "2026-11-20 22:12", title: Several wrong passwords for one account, sev: medium, rule: Several wrong passwords for one account, user: brian, src: 10.20.4.132, text: "Four wrong passwords for the account `brian` within one minute.", q: "user=brian sourcetype=win:security", r0: "2026-11-20 22:00", r1: "2026-11-20 22:15", truth: bp, why: {bp: "Yes. Own laptop, he works late, and he was in 50 seconds later.", fp: "The rule is right, the four attempts were real. Real and harmless is a benign positive.", tp: "His own laptop, he is on duty, and then he is in. Where is the attacker?"}}
+      - {id: A-2502, at: "2026-11-20 23:33", title: Service account signs in from a laptop, sev: high, rule: Service account signs in from a laptop, host: backup01, user: svc-backup, src: 10.20.4.123, text: "`svc-backup` has signed in from the address 10.20.4.123. This account belongs to a program, and is only used on `backup01`.", q: "user=svc-backup", r0: "2026-11-20 23:00", r1: "2026-11-20 23:45", steps: ["Whose address is that?", "What did the account do then?", "What happened on this computer in the last hours?"], truth: tp, why: {tp: "Yes. This was the end of the story, and you have found its beginning.", bp: "No person signs in with this account, and tonight nothing of the kind was planned.", fp: "The sign-in is real. Who sits at 10.20.4.123?"}}
+      - {id: A-2503, at: "2026-11-20 23:40", title: Mail reported by a user, sev: medium, rule: Mail reported by a user, user: alan, text: "Alan Pierce has reported a mail: `Berth 4: changed plan for Saturday`, with an attachment. See the Mailbox.", q: "index=mail subject=\"Berth 4: changed plan*\"", r0: "2026-11-20 22:00", r1: "2026-11-20 23:45", truth: tp, why: {tp: "Yes. That was the door.", bp: "The sender is crane-servlce, with an l. Look at it once more.", fp: "Alan was right to report it."}}
+      - {id: A-2504, at: "2026-11-20 23:52", title: Office program starts PowerShell with a hidden command, sev: high, rule: "Bulkhead: office program starts a shell", host: ws-23, user: jason, text: "Reported late: it happened at 22:29. More in **Bulkhead**.", q: "host=ws-23 sourcetype=win:sysmon", r0: "2026-11-20 22:25", r1: "2026-11-20 22:40", truth: tp, why: {tp: "Yes. And the rule for it was written by you.", bp: "Which plan of a crane needs a hidden PowerShell?", fp: "The rule is right: DocWriter has started PowerShell."}}
+      - {id: A-2505, at: "2026-11-21 00:52", title: SQL words in a web address, sev: medium, rule: SQL words in a web address, host: web01, src: 198.51.100.171, text: "Two requests to `/track` with SQL words.", q: "index=web src=198.51.100.171", r0: "2026-11-21 00:45", r1: "2026-11-21 01:00", truth: tp, why: {tp: "Yes. A real attempt, refused twice.", bp: "Nobody has planned a test tonight.", fp: "These are real attempts. They only did not work."}}
+      - {id: A-2506, at: "2026-11-21 01:16", after: "!edr.ws-23.iso", title: Large upload to an unknown site, sev: high, rule: Large upload to an unknown site, host: ws-23, user: jason, src: 10.20.4.123, text: "ws-23 has sent more than one gigabyte to berth-plan.example. **It is still in the network.**", q: "domain=berth-plan.example bytes_out>1000000", r0: "2026-11-21 01:00", r1: "2026-11-21 01:20", truth: tp, why: {tp: "Yes. This would not have happened if the laptop had been isolated earlier. It belongs into the report, too.", bp: "Nobody has planned this.", fp: "The upload is real."}}
+      - {id: A-2507, at: "2026-11-21 02:45", after: "off.svc-backup || reset.svc-backup", title: No backup tonight, sev: high, rule: "Nothing from the backup by 02:45", host: backup01, text: "By 02:45, not one of the four servers has sent its backup.", q: "rule=backup", r0: "2026-11-21 02:00", r1: "2026-11-21 02:45", truth: bp, why: {bp: "Yes. We did this ourselves: the account of the backup is locked. Real, expected, and it still needs somebody to act: Owen.", fp: "The rule is right, there is really no backup. We know why.", tp: "It looks like an attack, but who locked svc-backup tonight?"}}
+      - {id: A-2508, at: "2026-11-21 03:27", title: Sign-in from another country, sev: high, rule: Sign-in from another country, user: ruth, src: 192.0.2.251, text: "`ruth` signed in to the VPN from the United States (US).", q: "index=vpn user=ruth", r0: "2026-11-21 03:00", r1: "2026-11-21 04:00", truth: bp, why: {bp: "Yes. She is in Boston, the address is a hotel, and there it is half past ten in the evening.", fp: "The rule is right, she is in the US. Real and expected.", tp: "What does ~/tonight.txt say about Ruth?"}}
+  risk:
+    mail:
+      me: you@watch-house.example
+      external: true
+      messages:
+        - {id: alan, name: Alan Pierce, addr: alan.pierce@harbourline.lab, date: "Fri 20 Nov 2026 23:39", after: "alertseen(A-2503)", subject: "Fwd: Berth 4: changed plan for Saturday", body: "Hello Watch House,\n\nI have seen this only now, at home. It is from \"office@crane-servlce.example\", with a file **Berth_plan_Sat.docm**.\n\nWe have no plan for Saturday at berth 4. And our crane firm is called crane-serv**i**ce.\n\nI have not opened it. Jason and Nancy have got it, too.\n\nAlan"}
+        - {id: jason, name: Jason Webb, addr: jason.webb@harbourline.lab, date: "Fri 20 Nov 2026 23:58", after: "edr.ws-23.iso", subject: "My laptop has no network", body: "Hi,\n\nmy laptop says that you have cut it off. All right, the last container has been on the quay since eleven. The crane does not need it.\n\nYes, I have opened the plan at half past ten. It was empty, so I thought that somebody had made a mistake. Was that bad?\n\nAnd something else, perhaps it is important: in summer Owen repaired the backup from my laptop. He had to type a password, and Windows asked whether it should remember it.\n\nJason"}
+        - {id: owen, name: Owen Clarke, addr: owen.clarke@harbourline.lab, date: "Sat 21 Nov 2026 02:51", after: "alertseen(A-2507)", subject: "Backup??", body: "I am awake, my telephone has rung: no backup tonight. The account does not work.\n\nWhat has happened, and what shall I do?\n\nOwen", replies: [{id: open, again: true, label: "Open the old account again, so that the backup runs", text: "I have locked it. I will open it again for you, then you can start the backup.", then: "Owen: But if somebody has the password... then he can come in again, too?"}, {id: new, label: "New password, run it by hand now, and check yesterday's copies", text: "Somebody has stolen the password of svc-backup from ws-23, and tried to delete the backups of files01 and db01 at 23:32. It did not work, sudo refused. The account is locked. Please give it a new password now, only on backup01, start the backup by hand, and check that last night's copies are complete. ws-23 stays isolated, you can set it up on Monday.", then: "Owen: Understood. The copies of last night are complete. The new backup is running, it will be done at 05:10."}, {id: wait, again: true, label: "Wait until Monday", text: "We have an attack. No backup until Monday, please.", then: "Owen: On the one weekend on which somebody wants to destroy our data? Are you sure?"}]}
+report:
+  title: One night shift
+  intro: One page for Hannah, Martin and Mary. Every answer is in the logs, or you have decided it yourself.
+  fields:
+    - {label: How did it begin?, options: [A guessed password, "A document in a mail", "A hole in the web server", "A stolen laptop"], accept: [A document in a mail], wrong: "What stands at the top of the process tree on ws-23?"}
+    - {label: Which computer was the first one?, placeholder: "ws-..", accept: [ws-23], wrong: "Whose laptop has the address 10.20.4.123?"}
+    - {label: "At what time was the document opened? (UTC)", placeholder: "hh:mm", accept: ["22:29", "22:29:40", "/^22:(29|30)(:\\d\\d)?$/"], wrong: "Look at docwriter.exe in the tree. The detection came more than an hour later."}
+    - {label: Which account did the attacker use after that?, placeholder: account, accept: [svc-backup], wrong: "It belongs to a program, not to a person."}
+    - {label: What did he try to do on backup01?, options: [Copy the backups, Delete the backups, Read mails, Restart the server], accept: [Delete the backups], wrong: "Look at the commands with sudo on backup01."}
+    - {label: Did it work?, options: ["Yes, all backups are gone", "No, sudo refused the command", "Nobody knows"], accept: ["No, sudo refused the command"], wrong: "The line in the log says: command not allowed."}
+    - {label: How many minutes lay between the opened document and your first alert about it (A-2502)?, placeholder: minutes, accept: ["63", "64", "/^6[2-5]( min(utes)?)?$/"], wrong: "From 22:29 to 23:33."}
+    - {label: Which side effect did your work have?, options: [None, "The backup of the night did not run at 02:00", "The crane stopped", "The website was off"], accept: ["The backup of the night did not run at 02:00"], wrong: "Which alert came at 02:45, and why?"}
+    - {label: What must change first?, options: ["Jason must be punished", "No passwords of service accounts on laptops", "No more mails with attachments at all", "A second crane"], accept: ["No passwords of service accounts on laptops"], wrong: "How did the attacker get from one laptop to the server with all backups? Read Jason's mail."}
+  success: "Hannah reads it at seven, at home, with her first coffee. She writes only one line back: Good night. In both meanings."
+checks:
+  - {id: quiet, title: "Your shift begins. Read `~/tonight.txt`. Then press **Wait for the next alert** on the page Alerts, and decide about the first one, A-2501", type: simulated_state, condition: "closedok(A-2501)"}
+  - {id: whose, title: "Wait for the next one: `svc-backup`, an account of a program, has signed in from the address 10.20.4.123. Whose computer is that? Give its name", type: answer_submitted, prompt: "ws-..", accept: [ws-23], verify: "wsearch -e '2026-11-20 21:00' 'index=windows * | head 1 | eval src=\"10.20.4.123\" | lookup assets ip AS src OUTPUT name | table name' | tail -1"}
+  - {id: wish, title: "What did this account try to delete on `backup01`? Give the first folder", type: answer_submitted, prompt: "/...", accept: [/backups/files01, /backups/files01/]}
+  - {id: tree, title: "Look at this laptop in **Bulkhead**. Which program without a signature is running there?", type: answer_submitted, prompt: "....exe", accept: [berth-view.exe]}
+  - {id: key, title: "How did it get to the account of the backup? In the tree there is a Windows program that lists for which computers Windows has stored a password. Which one?", type: answer_submitted, prompt: "....exe", accept: [cmdkey.exe, cmdkey, "cmdkey.exe /list"]}
+  - {id: iso, title: "Cut the laptop off, and save the evidence before you do anything else on it", type: simulated_state, condition: "edr.ws-23.iso && (edr.ws-23.took || edr.ws-23.late)"}
+  - {id: lock, title: "The stolen account still works, on every server. Lock it, although you know what else depends on it", type: simulated_state, condition: "off.svc-backup || reset.svc-backup"}
+  - {id: hunt, title: "Three people have got the mail with the document. Search all computers for the **program** (hash or name). On how many **other** laptops has it run?", type: answer_submitted, prompt: Number, accept: ["0", none, zero]}
+  - {id: door, title: "Block the server of the attacker, and take his mails out of the mailboxes", type: simulated_state, condition: "(blocked.berth-plan.example || blocked.203.0.113.99) && (purged.crane-servlce.example || purged.office@crane-servlce.example)"}
+  - {id: case, title: "One story, one case: put A-2502, A-2503 and A-2504 into it, severity critical, and add the laptop, the account and the domain as indicators", type: simulated_state, condition: "incase(A-2502, A-2503, A-2504) && caseof(A-2502, sev, critical) && ioccase(ws-23, svc-backup, berth-plan.example)"}
+  - {id: rest, title: "The night goes on. Wait for the others, and decide about A-2505 (the website) and A-2508 (Ruth)", type: simulated_state, condition: "closedok(A-2505, A-2508)"}
+  - {id: owen, title: "At 02:45 there is an alert that you have caused yourself. Close it, and tell Owen in the **Mailbox** what he must do", type: simulated_state, condition: "closedok(A-2507) && mail.owen.reply == new"}
+  - {id: hand, title: "Six o'clock. Hand over to Daniel, page **Shift**", type: simulated_state, condition: "kv(hand.ok, true)"}
+  - {id: rep, title: "Last thing before you sleep: the **Incident Report**", type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why was a sign-in of `svc-backup` from a laptop so suspicious, although the password was right?", options: ["Service accounts have no password", "Laptops may not use the network of the company at night", "It is normally used from one place only", "The alert was marked as high"], correct: 2, explanation: "Service accounts are the easiest baseline of all: one computer, one time, one task. Everything else is worth an alert. For people, you could never be so strict."}
+  - {id: q2, prompt: "Why do attackers go for the backups first?", options: ["Backups are the most expensive files of every company", "Without backups, the company must pay", "Because backups are never watched", "To save space"], correct: 1, explanation: "Whoever can restore does not pay. So keep at least one copy that nobody can delete from the network, not even with the right password."}
+  - {id: q3, prompt: "You locked svc-backup, and the backup did not run. Was it wrong to lock it?", options: ["Yes, the backup is more important", "Yes, because service accounts may never be locked by anybody", "It makes no difference", "No, but somebody must take care of the side effect"], correct: 3, explanation: "Every response has a price. Know it before, say it aloud, and make sure that the backup runs in another way in the same night."}
+  - {id: q4, prompt: "What saved the backups tonight?", options: ["The account had only the rights that it needed", "The firewall", "The password was long", "The attacker was too slow"], correct: 0, explanation: "svc-backup may write backups, but not delete them as root. Least privilege works also when everything else has failed."}
+  - {id: q5, prompt: "The sensor of the laptop reported 83 minutes late. What do you learn from it?", options: ["Sensors are useless and should be removed again", "Laptops do not belong to a quay", "One source alone is not enough", "All alerts are late"], correct: 2, explanation: "The laptop was silent, but the server was not. That is why you collect logs from many places, and why the story was found from its end."}

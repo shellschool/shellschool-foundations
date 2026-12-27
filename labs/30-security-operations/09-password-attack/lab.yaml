@@ -1,0 +1,52 @@
+schema_version: 1
+id: 09-password-attack
+title: "The loud one and the quiet one"
+summary: Six hundred wrong passwords in one hour, and nothing happened. Seventy-one wrong passwords in one evening, and somebody is inside. Learn to tell brute force from password spraying, and follow a stolen password through the house.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [brute force, password spraying, authentication logs, vpn, mfa, account lockout, thresholds]
+objectives: [Recognise brute force and password spraying in the logs, Read the reasons of failed sign-ins, Find the one attempt that worked, Follow the stolen account and stop it]
+standards: {mitre_attack: [T1110.001, T1110.003, T1078, T1021], nist: [SP 800-63B-4, "CSF 2.0 DE.AE"], cis: ["Control 5", "Control 6", "Control 8.12"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [soc]
+  apps: [watchroom, terminal, guide]
+  open: [watchroom]
+  banner: "The same search works here:  wsearch 'index=vpn action=failure | stats count by src'"
+  notify: {title: "Three alerts about passwords", body: "Jack: A computer in the internet has tried 640 passwords on web01. That must be the big one! The other two can wait, I think.", icon: watchroom}
+  soc:
+    page: alerts
+    range: "-24h"
+    stories: [spray]
+    whois:
+      - {value: 203.0.113.77, text: "A computer that tries passwords everywhere in the internet, day and night. Thousands of reports."}
+      - {value: 203.0.113.140, text: "A rented server in the Netherlands. First seen two days ago."}
+      - {value: 198.51.100.44, text: "A rented server in Romania. Nothing is known about it."}
+      - {value: judy, text: "Tuesday, 17 November, 15:10, ticket HL-221: Judy has a new telephone. The second factor on the old one was removed. The new one is still to be set up."}
+    alerts:
+      - {id: A-2201, at: "2026-11-17 02:01", title: Many wrong passwords from the internet, sev: high, rule: Many wrong passwords from the internet, host: web01, src: 203.0.113.77, text: "640 wrong passwords for ssh on web01 within 43 minutes, for the names root, admin and test.", q: "host=web01 src=203.0.113.77 app=sshd", r0: "2026-11-17 01:55", r1: "2026-11-17 03:00", truth: tp, why: {tp: "Agreed. A real attack, and not one success. Noise. The door should be closed for the internet all the same, I will tell Owen.", bp: "Nobody expected this, and it was no test. It is a real attack, only without success.", fp: "The rule is right, these were attempts."}}
+      - {id: A-2202, at: "2026-11-17 22:44", title: Sign-in from another country, sev: high, rule: Sign-in from another country, user: judy, src: 203.0.113.140, text: "`judy` signed in to the VPN from the Netherlands (NL). All her earlier sign-ins came from Great Britain.", q: "index=vpn user=judy", r0: "2026-11-17 00:00", r1: "2026-11-18 00:00", truth: tp, why: {tp: "Agreed. Somebody has found her password by trying one after the other, with everybody.", bp: "Judy worked from home until five, from her own address in Great Britain. Look at the other events from this address.", fp: "The sign-in is real. Who was it?"}}
+      - {id: A-2203, at: "2026-11-17 23:18", title: An administrator account was locked, sev: medium, rule: An administrator account was locked, host: dc01, user: adm-owen, src: 10.20.9.144, text: "`adm-owen` was locked after five wrong passwords. They came from the VPN address 10.20.9.144.", q: "user=adm-owen sourcetype=win:security", r0: "2026-11-17 23:00", r1: "2026-11-18 00:00", truth: tp, why: {tp: "Agreed. This was not Owen, but the visitor with Judy's account.", bp: "Was it Owen himself? Look up who had this VPN address at that time.", fp: "The account was really locked. By whom?"}}
+checks:
+  - {id: loud, title: "Begin with the loud one, A-2201. How many times was a wrong password tried on `web01` from `203.0.113.77`, on 17 November between 02:00 and 03:00?", type: answer_submitted, prompt: Number, accept: ["640"], verify: "wsearch -e '2026-11-17 02:00' -l '2026-11-17 03:00' 'host=web01 src=203.0.113.77 action=failure | stats count' | tail -1 | tr -d ' '"}
+  - {id: worked, title: "The only question that counts: how many times did **this address** get in, anywhere, in the last 7 days?", type: answer_submitted, prompt: Number, accept: ["0", zero, none], verify: "wsearch -e -7d@d 'src=203.0.113.77 action=success | stats count' | tail -1 | tr -d ' '"}
+  - {id: quiet, title: "Now the VPN, the last 24 hours. Make a table with one row per address (`src`), the number of failures, and how many **different users** each one tried", type: simulated_state, condition: "found(203.0.113.140, 24)"}
+  - {id: tries, title: "This address was patient. How many times did it try **each** user?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "wsearch 'index=vpn src=203.0.113.140 | stats count by user | stats max(count)' | tail -1 | tr -d ' '"}
+  - {id: gap, title: "Why was there no alert \"Several wrong passwords for one account\"? That rule wants 4 within 10 minutes. How many minutes lie between two attempts for the same user?", type: answer_submitted, prompt: Minutes, accept: ["30", thirty, "30 minutes"], verify: "wsearch 'index=vpn src=203.0.113.140 user=mary | stats range(_time) as r count | eval m=r/(count-1)/60 | table m' | tail -1 | tr -d ' '"}
+  - {id: hit, title: "72 attempts, 71 failures. For which user did the password fit?", type: answer_submitted, prompt: User, accept: [judy, judy marsh], verify: "wsearch 'index=vpn src=203.0.113.140 action=success | table user' | tail -1"}
+  - {id: mfa, title: "Every sign-in from outside needs a second factor. What does the log say about the second factor in this one?", detail: "Field `mfa`. Then click on the name of the user in the alert: Watchroom knows why", type: answer_submitted, prompt: "...", accept: [not set up], verify: "wsearch 'index=vpn src=203.0.113.140 action=success | table mfa' | tail -1"}
+  - {id: later, title: "28 minutes later, Judy's account signed in to the VPN once more, from another address. Which one?", type: answer_submitted, prompt: Address, accept: [198.51.100.44], verify: "wsearch -e '2026-11-17 23:00' -l '2026-11-18 00:00' 'index=vpn user=judy | table src' | tail -1"}
+  - {id: inside, title: "The VPN gave this visitor an address of the house (`assigned`). Which administrator account did he attack from there?", type: answer_submitted, prompt: Account, accept: [adm-owen], verify: "wsearch 'src=10.20.9.144 user=adm-* | top user | table user' | tail -1"}
+  - {id: code, title: "Look at the last failure of this account. Its `Status` is not the same as that of the others. Which code says \"the account is locked\"?", type: answer_submitted, prompt: "0xC0000...", accept: ["0xC0000234", "c0000234"], verify: "wsearch 'src=10.20.9.144 user=adm-owen EventID=4625 reason=\"account locked\" | table Status' | tail -1"}
+  - {id: stop, title: "Lock Judy's account", type: simulated_state, condition: "off.judy || reset.judy"}
+  - {id: case, title: "Close all three alerts with a reason, and put the two that belong together into one case", type: simulated_state, condition: "closedok(A-2201, A-2202, A-2203) && incase(A-2202, A-2203)"}
+  - {id: find, title: "Write a search that would have found the quiet one: of the last 24 hours, only addresses with failures for **10 or more** different users. Save it", type: simulated_state, condition: "count(1) && found(203.0.113.140, 24) && savedLike(/dc\\(\\s*user\\s*\\)/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "One address, one name, 640 passwords in an hour. What is that?", options: ["Password spraying", "Brute force", "Phishing", "A forgotten password"], correct: 1, explanation: "Many passwords for one or a few names. It is loud, and easy to see and to slow down with a limit."}
+  - {id: q2, prompt: "Why does an attacker try only one password for each user, and then wait half an hour?", options: ["His computer is slow", "He is polite", "So that no account is locked", "The VPN allows only one attempt in each half hour"], correct: 2, explanation: "With 24 names, one common password fits surprisingly often. And each single account shows only one or two mistakes, like every morning."}
+  - {id: q3, prompt: "Which table shows password spraying best?", options: ["Failures per user", "Failures per hour", "Successes per country", "Different users per address"], correct: 3, explanation: "`stats dc(user) by src`. For each single user everything looks normal. Only the view from the address shows the pattern."}
+  - {id: q4, prompt: "After many failures you see one success from the same address. What does this mean?", options: ["The attacker has given up", "It was the user himself, who has finally remembered it", "Look at once: perhaps he is in", "The log is wrong"], correct: 2, explanation: "Failures are noise. The first success after them is the event of the evening. Always ask for it."}
+  - {id: q5, prompt: "What would have stopped this attack, although the password was right?", options: ["A second factor that is really set up", "A longer user name", "A rule against 640 attempts", "Changing the password every month"], correct: 0, explanation: "The password alone would not have been enough. Accounts in between, with a new telephone or on their first day, are the gap that attackers look for."}

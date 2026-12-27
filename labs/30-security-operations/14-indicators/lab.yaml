@@ -1,0 +1,73 @@
+schema_version: 1
+id: 14-indicators
+title: "What others have seen"
+summary: Another harbour was attacked last week, and has sent a list of traces. Check whether the same attacker was here, throw out the entries that would only make noise, and give something back.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [threat intelligence, indicators of compromise, ioc, tlp, defang, retrospective search, pyramid of pain]
+objectives: [Read a report and take the indicators out, Search the past for new indicators, Judge the quality of an indicator, Share your own findings safely]
+standards: {nist: [SP 800-150, "CSF 2.0 ID.RA-02"], mitre_attack: [T1071.001, T1583.001], cis: ["Control 13", "Control 17"], iso: ["ISO/IEC 27002:2022 5.7"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [soc, risk]
+  apps: [mailbox, watchroom, dossier, terminal, editor, guide]
+  open: [mailbox]
+  banner: "The report from North Harbour:  ~/report.txt"
+  notify: {title: "News from a neighbour", body: "The harbours of the coast warn each other. This morning a report has come from North Harbour.", icon: mailbox}
+  files:
+    - {path: /home/learner/report.txt, age: 0, content: "TLP:AMBER\nCOAST EXCHANGE, warning 2026-41                          18 November 2026\nFrom: North Harbour, security team\n\nWHAT HAPPENED\nOn 13 November we found a program on two laptops that sends small messages\nto a server in the internet, every five minutes. It came with a false update\nof a weather program. After four days it began to copy contracts.\n\nWHAT WE KNOW FOR SURE\n  domain    status-metrics[.]example         the server of the program\n  address   203.0.113[.]214                  the domain pointed to it from\n                                              9 to 17 November\n  hash      0b9ea25544a4879085bee968aa6d0a4626c128317806c248241a715aa32809d1\n                                              metrics.exe\n\nWHAT WE ARE NOT SURE ABOUT\n  address   192.0.2[.]225                    one of the laptops was there on the\n                                              same day. Perhaps it has nothing\n                                              to do with it\n\nBEHAVIOUR\n  POST to /m on this domain, about 650 bytes, every five minutes\n  The program starts itself again with a scheduled task called \"Weather\"\n\nPLEASE TELL US if you find something of this in your network.\n"}
+  soc:
+    page: intel
+    range: "-7d@d"
+    stories: [old, host]
+    iocs:
+      - {value: 192.0.2.225, source: "Coast Exchange 2026-41, automatic", conf: high, added: "2026-11-18", note: "Imported by a program from the report"}
+      - {value: tide-billing.example, source: "Partner list, spring", conf: medium, added: "2026-03-02", until: "2026-06-02", note: "False invoices"}
+      - {value: 10.20.4.17, source: "Free list from the internet", conf: medium, added: "2026-11-17", note: "No reason given"}
+      - {value: cdn-sync.example, source: "Our case C-305", conf: high, added: "2026-11-17", until: "2027-02-17", note: "Calls home every five minutes, 412 bytes. Found on ws-21 and ws-34"}
+    whois:
+      - {value: 192.0.2.225, text: "A large hosting provider. More than 400 websites share this one address. One of them is lunch-corner.example, where half of the harbour orders its lunch."}
+      - {value: status-metrics.example, text: "Registered on 8 November 2026. Owner hidden."}
+      - {value: 203.0.113.214, text: "A rented server. Only one name points to it: status-metrics.example."}
+    alerts:
+      - {id: A-2401, at: "2026-11-18 09:02", title: "Known bad address: 192.0.2.225", sev: high, rule: Match with an indicator, src: 192.0.2.225, text: "Eleven laptops of Harbourline have been at an address from the list of indicators, 16 times since yesterday.", q: "answer=192.0.2.225 OR dest=192.0.2.225", r0: "2026-11-17", r1: "2026-11-18 09:15", truth: fp, why: {fp: "Agreed. A shared address is no trace of an attacker. The indicator was bad, not the laptops.", bp: "The rule claims that a bad address was visited. It is not bad, it is a lunch menu. So the claim is wrong: false positive.", tp: "Eleven infected laptops, and all of them at the same harmless page? Look up who else lives at this address."}}
+  risk:
+    mail:
+      me: you@watch-house.example
+      messages:
+        - {id: news, name: Coast Exchange, addr: warnings@coast-exchange.example, date: "Wed 18 Nov 2026 08:58", subject: "Warning 2026-41, TLP:AMBER", body: "Dear colleagues,\n\nNorth Harbour was attacked last week, and shares its traces with us. The report is in your home folder, `report.txt`.\n\nAs always: some of our members let a program import such reports. **Please look at them yourself.**\n\nCoast Exchange, for 23 harbours and shipping firms"}
+        - {id: press, name: Rose Bennett, addr: rose.bennett@coast-news.example, date: "Wed 18 Nov 2026 09:20", subject: "Question from the newspaper", body: "Hello,\n\nI hear that a harbour on this coast was attacked. You certainly have a report about it. Could you send it to me? I would not name you.\n\nRose Bennett, Coast News", replies: [{id: send, again: true, label: "Send her the report", text: "Here it is, but please do not say from whom you have it.", then: "Two hours later, North Harbour is on the front page. Nobody sends warnings to the exchange any more."}, {id: no, label: "Say that you cannot share it, and whom she can ask", text: "I cannot pass on anything about this. If you have questions, please contact the press office of the Coast Exchange.", then: "Rose Bennett: Understood. Thank you for the quick answer."}, {id: half, again: true, label: "Send only the name of the harbour", text: "It is North Harbour. You did not hear that from me.", then: "Two hours later, North Harbour is on the front page. Nobody sends warnings to the exchange any more."}]}
+    dossier:
+      title: Case Files
+      judge: Your answer
+      items:
+        - id: pain
+          name: How much does it hurt him?
+          sub: Five kinds of traces
+          tabs: [{t: The thought, body: "An attacker reads the same reports. As soon as his traces are known, he changes them. **How long does it take him?** The longer, the more valuable your knowledge is.\n\n- **Hash**: one changed byte in the file\n- **Address**: another rented server\n- **Domain**: a new name, must be bought and set up\n- **Tool**: write a new program, or learn another one\n- **Behaviour**: do the whole attack in another way"}]
+          ask:
+            - {id: a, label: "What does he change in a second?", options: &t [The hash, The domain, The tool, His behaviour], want: The hash, no: "What changes by itself when only one byte in the file is different?"}
+            - {id: b, label: "What costs him the most?", options: *t, want: His behaviour, no: "What would he have to learn anew from the beginning?"}
+            - {id: c, label: "A rule looks for a program that sends the same small message every five minutes, to any new domain. What does it look at?", options: *t, want: His behaviour, no: "There is no name, no address and no file in this rule. What is left?"}
+checks:
+  - {id: domain, title: "Read `~/report.txt`. The names are written so that nobody clicks on them by mistake. Write the domain in its normal form", type: answer_submitted, prompt: Domain, accept: [status-metrics.example], verify: "grep -m1 '^  domain' ~/report.txt | awk '{print $2}' | sed 's/\\[\\.\\]/./g'"}
+  - {id: add, title: "Add the domain **and** the address `203.0.113.214` to the list of **Indicators**: with the source, the confidence that the report gives them, and an end date", type: simulated_state, condition: "intel(status-metrics.example, conf, high) && intel(203.0.113.214, conf, high) && kv(ioc.hasend, true)"}
+  - {id: seen, title: "Watchroom looks back by itself. Was the domain contacted from Harbourline? On which day for the first time?", type: answer_submitted, prompt: "2026-11-..", accept: ["2026-11-12", "2026-11-12 10:41", "/^(12 nov(ember)?|nov(ember)? 12)( 2026)?$/"], verify: "wsearch -e -7d@d 'query=status-metrics.example | stats earliest(_time) as _time' | tail -1 | cut -c1-10"}
+  - {id: user, title: "Who has **sent** something to this domain?", type: answer_submitted, prompt: User, accept: [peter, peter lowe], verify: "wsearch -e -7d@d 'domain=status-metrics.example method=POST | top user | table user' | tail -1"}
+  - {id: other, title: "A second laptop only asked the name server for it, and never connected. Which laptop?", type: answer_submitted, prompt: "ws-..", accept: [ws-32], verify: "wsearch -e -7d@d 'query=status-metrics.example NOT src=10.20.4.136 | lookup assets ip AS src OUTPUT name | table name' | tail -1"}
+  - {id: noise, title: "A program has imported the report as well, and made an alert out of it: A-2401. Look up who lives at `192.0.2.225`, and close the alert", type: simulated_state, condition: "seen(192.0.2.225) && closedok(A-2401)"}
+  - {id: tidy, title: "Now tidy the list. Three entries do more harm than good: one is shared by hundreds of websites, one is out of date, one is **our own** address. Remove them or switch them off", type: simulated_state, condition: "intelgone(192.0.2.225) && intelgone(tide-billing.example) && intelgone(10.20.4.17) && intel(cdn-sync.example, conf, high)"}
+  - {id: block, title: "Block the domain of the attacker", type: simulated_state, condition: "blocked.status-metrics.example || blocked.203.0.113.214"}
+  - {id: pain, title: "**Case Files**, \"How much does it hurt him?\"", type: simulated_state, condition: "case.pain == ok"}
+  - {id: rule, title: "Domains change. The behaviour does not. Write a search over the web proxy that finds **every** computer with at least 3 POST to a domain in the category `not yet rated`, whatever the domain is called", type: simulated_state, condition: "found(status-metrics.example, 3) && found(cdn-sync.example)"}
+  - {id: press, title: "The report is marked TLP:AMBER. A journalist writes to you. Answer her", type: simulated_state, condition: "mail.press.reply == no"}
+  - {id: share, title: "Now give something back. Write your own finding into `~/share.txt`, for the members of the exchange: a TLP mark, and the domain `cdn-sync.example` in the safe form", detail: "Editor or terminal. Say also what it does", type: simulated_state, condition: "has(/home/learner/share.txt, /TLP:(AMBER|GREEN|AMBER\\+STRICT)/) && has(/home/learner/share.txt, /cdn-sync(\\[\\.\\]|\\(\\.\\)|\\[dot\\])example/i) && !has(/home/learner/share.txt, /cdn-sync\\.example/i) && !has(/home/learner/share.txt, /tyler|alan|reed|pierce/i)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is an indicator of compromise?", options: ["A proof that one of your computers is infected", "A trace that was seen in an attack", "The severity of an alert", "The name of an attacker"], correct: 1, explanation: "It is a hint, not a proof. How good it is depends on what it is, how old it is, and who says so."}
+  - {id: q2, prompt: "The report is from today. Why do you search the last weeks for its indicators?", options: ["Because old logs are more exact than the new ones", "To make the search slower", "He was perhaps here before that day", "Because new events have no addresses"], correct: 2, explanation: "On 12 November, nobody could know that this domain was bad. Looking back with new knowledge is called a retrospective search."}
+  - {id: q3, prompt: "Why is an address that 400 websites share a bad indicator?", options: ["It matches many harmless visits", "Such addresses do not exist in the real internet", "It is too long for the list", "It changes every minute"], correct: 0, explanation: "Sixteen matches about lunch, and nobody reads the seventeenth. If you must use it, use the name of the website instead."}
+  - {id: q4, prompt: "What does TLP:RED on a report mean?", options: ["Everybody should read it at once", "It is about fire", "Share it inside your company only", "Only the people who were there or were addressed may know it"], correct: 3, explanation: "RED: only for the persons. AMBER+STRICT: only your organisation. AMBER: also your customers, if they need it. GREEN: the community. CLEAR: everybody."}
+  - {id: q5, prompt: "Why does every indicator get an end date?", options: ["Because the law says so", "Because addresses later belong to others", "Because attackers always stop after three months", "So that the list looks fresh"], correct: 1, explanation: "A rented server belongs to a bakery next month. Old addresses are the most common reason for false matches."}

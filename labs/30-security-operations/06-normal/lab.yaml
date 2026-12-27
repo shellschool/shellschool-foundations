@@ -1,0 +1,52 @@
+schema_version: 1
+id: 06-normal
+title: "What does normal look like?"
+summary: You can only see what is strange if you know what is normal. Learn the rhythm of a company from its logs, explain every oddity, and build a dashboard for the morning.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [baseline, dashboard, anomaly, threshold, visualisation, monitoring]
+objectives: [Describe the daily and weekly rhythm of a network, Notice what is missing and not only what is new, Set a limit with average and deviation, Build a dashboard that answers questions]
+standards: {nist: [SP 800-94, "CSF 2.0 DE.CM", "CSF 2.0 DE.AE-02"], cis: ["Control 8.11", "Control 13"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [soc]
+  apps: [watchroom, terminal, guide]
+  open: [watchroom]
+  banner: "The same search works here:  wsearch 'index=web | top src'"
+  notify: {title: "Know your network", body: "Hannah: Before I let anybody hunt attackers, they spend a day with normal. Please learn how Harbourline breathes.", icon: watchroom}
+  soc:
+    page: boards
+    range: "-7d@d"
+    boards:
+      - id: morning
+        title: "Harbourline, every morning"
+        about: "Jack's dashboard. Click a bar to see the events behind it."
+        panels:
+          - {title: "Events per hour, last 24 hours", q: "* | timechart span=1h count by index", viz: column, wide: true}
+          - {title: "Errors of the portal, yesterday (status 500)", q: "index=web status=500", r0: "-1d@d", r1: "@d", viz: number}
+          - {title: "Wrong Windows passwords, last 7 days", q: "EventID=4625 | stats count by user | sort -count", r0: "-7d@d", viz: bar}
+          - {title: "Blocked at the firewall, by port", q: "index=network action=blocked | top dest_port", r0: "-7d@d", viz: bar}
+          - {title: "Requests to the portal, each day", q: "index=web | timechart span=1d count", r0: "-7d@d", viz: column}
+checks:
+  - {id: board, title: "Open **Dashboards**. How many errors with status 500 did the portal have yesterday?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "wsearch -e -1d@d -l @d 'index=web status=500 | stats count' | tail -1 | tr -d ' '"}
+  - {id: monitor, title: "One single address makes a third of all requests to the portal (`index=web`, last 7 days). Is that an attack? What does its program call itself?", detail: "Field `useragent`", type: answer_submitted, prompt: Name, accept: ["harbour-monitor/1.0", harbour-monitor], verify: "wsearch -e -7d@d 'index=web | stats count by src, useragent | sort -count | head 1 | table useragent' | tail -1"}
+  - {id: beat, title: "Machines have a rhythm, people do not. Every how many minutes does this program come?", type: answer_submitted, prompt: Minutes, accept: ["5", five, "5 minutes"], verify: "wsearch -e '2026-11-17 10:00' -l '2026-11-17 11:00' 'index=web src=10.20.4.5 | stats count | eval m=60/count | table m' | tail -1 | tr -d ' '"}
+  - {id: sunday, title: "Leave this program out. How many requests came from customers on Sunday, 15 November?", type: answer_submitted, prompt: Number, accept: ["335"], verify: "wsearch -e 2026-11-15 -l 2026-11-16 'index=web NOT src=10.20.4.5 | stats count' | tail -1 | tr -d ' '"}
+  - {id: early, title: "Two people sign in before six in the morning (`EventID=4624`). What is their job?", detail: "`eval hour=strftime(_time,\"%H\")` gives the hour of an event", type: answer_submitted, prompt: Job, accept: [dispatch], verify: "wsearch -e -7d@d 'EventID=4624 NOT user=svc-* | eval hour=tonumber(strftime(_time,\"%H\")) | where hour<6 | lookup users user OUTPUT job | top job | table job' | tail -1"}
+  - {id: gap, title: "Every night, four servers send their backup to `10.20.4.60`. In one night nothing came. Which date?", type: answer_submitted, prompt: "2026-11-..", accept: ["2026-11-15", "/^((sun(day)?,? )?15 nov(ember)?|nov(ember)? 15)( 2026)?$/"], verify: "wsearch -e 2026-11-11 -l 2026-11-18 'sourcetype=fw:traffic dest=10.20.4.60 | timechart span=1d count | where count=0' | tail -1 | cut -c1-10"}
+  - {id: more, title: "On 12 November there were 24 connections to `10.20.4.60`, not 4. Which computer made the other 20? Give its name", type: answer_submitted, prompt: Computer, accept: [sec01, 10.20.4.50], verify: "wsearch -e 2026-11-12 -l 2026-11-13 'sourcetype=fw:traffic dest=10.20.4.60 | lookup assets ip AS src OUTPUT name | top limit=1 name | table name' | tail -1"}
+  - {id: power, title: "On how many laptops was `powershell.exe` started in the last 7 days?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "wsearch -e -7d@d 'EventID=1 Image=*powershell.exe | stats dc(host)' | tail -1 | tr -d ' '"}
+  - {id: abroad, title: "From which country or countries do successful VPN sign-ins come (last 7 days)?", type: answer_submitted, prompt: Code, accept: [GB, "great britain", uk, "united kingdom"], verify: "wsearch -e -7d@d 'index=vpn action=success | top country | table country' | tail -1"}
+  - {id: avg, title: "How many failed VPN sign-ins are there on an average day? Use the seven full days from 11 to 17 November", type: answer_submitted, prompt: Number, accept: ["13", "13.0"], verify: "wsearch -e 2026-11-11 -l 2026-11-18 'index=vpn action=failure | timechart span=1d count | stats avg(count)' | tail -1 | tr -d ' '"}
+  - {id: p1, title: "Now make a dashboard of your own. First panel: something over time, as columns or lines", detail: "Search, then **Save as...**, **Panel on a dashboard**, and give the new dashboard a name", type: simulated_state, condition: "panelLike(/timechart/) && viz(column) || panelLike(/timechart/) && viz(line)"}
+  - {id: p2, title: "Second panel: a comparison, as bars", type: simulated_state, condition: "panel(2) && viz(bar)"}
+  - {id: p3, title: "Third panel: one big number that somebody looks at first every morning", type: simulated_state, condition: "panel(3) && viz(number)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is a baseline?", options: ["The lowest severity that an alert can have", "The oldest event in the SIEM", "A description of what is normal", "The first rule that was switched on"], correct: 2, explanation: "Without it, everything looks strange or nothing does. A baseline is about one network. What is normal in one company can be an alarm in the next."}
+  - {id: q2, prompt: "A computer asks for the same strange name every five minutes, day and night. What does the rhythm tell you?", options: ["A person is very busy", "A program does it", "The clock is wrong", "It must be malware"], correct: 1, explanation: "Regular means machine. It can be a monitor, an updater, or malware that calls home. Which one it is, the name and the program will tell you."}
+  - {id: q3, prompt: "Why is the night without a backup easy to miss?", options: ["Backups are not written into logs", "It was on a weekend, when no logs are kept", "Because nothing appears on the screen", "The firewall blocks backups"], correct: 2, explanation: "Most rules look for something that happens. For something that does not happen you need a rule of its own: tell me if there is nothing."}
+  - {id: q4, prompt: "On average there are 13 failures per day, with a deviation of about 3. Today there are 60. What do you do?", options: ["Look at it, that is far too many", "Nothing, because some days are always higher than others", "Lock all accounts", "Set the average to 60"], correct: 0, explanation: "A common limit is the average plus three times the deviation, here about 23. Above it, you look. It is a reason to look, not a proof."}
+  - {id: q5, prompt: "Which panel is worth its place on a dashboard?", options: ["One that looks good", "One that shows all events as a number with six digits", "One that nobody understands without help", "One that makes somebody do something when it changes"], correct: 3, explanation: "Ask for each panel: if this is red, who does what? If there is no answer, take it away."}

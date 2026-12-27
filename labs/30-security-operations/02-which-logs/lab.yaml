@@ -1,0 +1,88 @@
+schema_version: 1
+id: 02-which-logs
+title: "Which logs do we have?"
+summary: You can only find what somebody has written down. Learn which log answers which question, find the computer that has gone silent, and close the worst blind spots with a small budget.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [logs, log sources, coverage, retention, visibility, siem]
+objectives: [Say which log answers which question, Find a source that has stopped sending, "Tell \"nothing happened\" from \"nobody looked\"", Choose new sources by the questions they answer]
+standards: {nist: [SP 800-92, "CSF 2.0 DE.CM"], cis: [Control 8], mitre_attack: [T1562.001, T1070], owasp: [Logging Cheat Sheet]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [soc, risk]
+  apps: [watchroom, mailbox, dossier, terminal, guide]
+  open: [watchroom]
+  banner: false
+  notify: {title: "Quiet morning", body: "Emma: Quiet is good. Unless it is quiet because somebody has stopped talking. Could you check that before you trust any search?", icon: watchroom}
+  soc:
+    page: sources
+    range: "-7d@d"
+    silent: {fin01: "2026-11-15 03:10"}
+    budget: 8
+    missing:
+      - {id: dcproc, name: Started programs on dc01, gb: 2, about: "The same kind of log that the laptops send: every program, with its command"}
+      - {id: cloud, name: Sign-ins to the mail in the browser, gb: 1, about: "The mail provider writes who signed in, from where, and which rules were made in a mailbox"}
+      - {id: fin, name: Audit log of Tallybook on fin01, gb: 1, about: "Who changed which invoice and which bank account"}
+      - {id: crane, name: "Crane controller, through its gateway", gb: 2, about: "Who connected to the controller, and which settings were changed"}
+      - {id: print, name: Printer print02, gb: 1, about: "Who printed how many pages"}
+      - {id: dnsfull, name: "A full copy of every DNS packet", gb: 9, about: "We have the questions and answers already. This is the same once more, in every detail"}
+      - {id: body, name: "Full content of all requests to the portal", gb: 14, about: "Everything that customers type, with passwords and addresses"}
+  risk:
+    mail:
+      me: you@watch-house.example
+      messages:
+        - {id: martin, name: Martin Olson, addr: martin.olson@harbourline.lab, date: "Wed 18 Nov 2026 08:55", subject: "Four questions that you must be able to answer", body: "Good morning,\n\nMary has bought more room in Watchroom: **8 GB more each day**. Please use it so that in future you can answer these four questions. Today you cannot.\n\n1. Somebody has changed the bank account in one of our invoices. **Who was it?**\n2. A strange program runs on the domain controller, the server that checks all passwords. **Which one, and who started it?**\n3. Somebody reads the mail of Grace in a browser. **From where?**\n4. The crane at berth 4 behaves strangely. **Who changed its settings?**\n\nMartin"}
+        - {id: lily, name: Lily Bright, addr: lily.bright@harbourline.lab, date: "Wed 18 Nov 2026 09:05", subject: "A customer complains", body: "Hello,\n\na customer writes: \"On **Monday, 16 November, a minute or two after 17:00**, your website showed me only an error.\" He does not know any more which page it was. Can you see it?\n\nLily"}
+    dossier:
+      title: Case Files
+      judge: Your answer
+      items:
+        - id: silent
+          name: A computer has gone silent
+          sub: What does it mean?
+          tabs: [{t: The situation, body: "A server has sent a few lines every hour, for years. Since the night of Sunday it has sent nothing. The other servers go on as always.\n\nPossible reasons, from harmless to bad:\n- the computer is switched off\n- the program that sends the logs has stopped after an update\n- the way to Watchroom is blocked\n- somebody has switched off the logs, because he did not want to be seen"}]
+          ask:
+            - {id: mean, label: "What do you know now?", options: ["Nothing bad happened there, there are no alerts", "The server was attacked", "I cannot say anything about this server since that night"], want: "I cannot say anything about this server since that night", no: "No line in the log: does that mean no event, or no witness?"}
+            - {id: do, label: "What do you do first?", options: ["Wait until tomorrow, perhaps it comes back", "Call the owner of the server today, and check the server itself", "Cut the server off from the network", "Remove it from the list, so that it is no longer red"], want: "Call the owner of the server today, and check the server itself", no: "It may be harmless, or somebody may have done it on purpose. Which step tells you which one it is?"}
+        - id: match
+          name: Which log knows it?
+          sub: Six questions
+          tabs: [{t: The logs, body: "**Sign-in log of dc01**: every sign-in of the office, good and bad\n**Process log of the laptops**: every program that starts, and who started it\n**Web server log**: every page that somebody asks for\n**DNS log**: every name that a computer looks up\n**Mail gateway**: every mail with sender, receiver and subject, but not its text\n**Firewall**: every connection with addresses, ports and size, but not what was in it"}]
+          ask:
+            - {id: a, label: "Who tried many passwords for the account of Mary?", options: &l [Sign-in log, Process log, Web server log, DNS log, Mail gateway, Firewall], want: Sign-in log, no: "Who checks the passwords?"}
+            - {id: b, label: "Did DocWriter start another program on the laptop of Tyler?", options: *l, want: Process log, no: "Which log sees programs?"}
+            - {id: c, label: "Which customers opened the page /prices yesterday?", options: *l, want: Web server log, no: "Which program hands out pages?"}
+            - {id: d, label: "Which colleagues received the mail with the false invoice?", options: *l, want: Mail gateway, no: "Every mail goes through one door."}
+            - {id: e, label: "How many gigabytes went from files01 to an unknown address?", options: *l, want: Firewall, no: "Which log has sizes and addresses of all connections?"}
+            - {id: f, label: "Which laptops looked for the name evil-site.example, also if they never reached it?", options: *l, want: DNS log, no: "Before a computer can go to a name, it must ask for the address."}
+        - id: never
+          name: What must not be in a log?
+          sub: Three lines from a new program
+          tabs: [{t: The lines, body: "Lily writes a new program for the portal. It shall write a log. She shows you three lines:\n\n1. `09:12:04 sign-in user=c.berg result=wrong password`\n2. `09:12:09 sign-in user=c.berg password=Lighthouse7 result=ok`\n3. `09:14:30 payment order=7701 card=4000 1234 5678 9010 result=ok`"}]
+          ask:
+            - {id: one, label: Line 1, options: &k [Good as it is, Must be changed], want: Good as it is, no: "Time, who, what, result: that is what a log line needs. The wrong password itself is not in it."}
+            - {id: two, label: Line 2, options: *k, want: Must be changed, no: "Everybody who may read logs can now sign in as this customer."}
+            - {id: three, label: Line 3, options: *k, want: Must be changed, no: "A complete card number in a log is stolen together with the log. The rules of the card companies forbid it."}
+            - {id: why, label: "What does Lily write instead of a card number?", options: ["Nothing at all about the payment", "The number, but in a second file", "The order number, and at most the last four digits"], want: "The order number, and at most the last four digits", no: "The line shall still be useful, but not for a thief."}
+checks:
+  - {id: silent, title: "Open **Sources** in Watchroom. One computer has gone silent. Which one?", type: answer_submitted, prompt: Computer, accept: [fin01, fin01.harbourline.lab]}
+  - {id: since, title: "When did its last line come?", detail: "Click on the computer in the list", type: answer_submitted, prompt: "2026-11-.. hh:mm", accept: ["2026-11-15 02:17:01", "2026-11-15 02:17", "/^(2026-11-15|(sun(day)?,? )?15 nov(ember)?( 2026)?),?( at)? 0?2:17(:01)?$/"], verify: "wsearch -e -7d@d 'host=fin01 | stats latest(_time) as _time' | tail -1"}
+  - {id: mean, title: "What do you know about this server now, and what do you do first? **Case Files**, \"A computer has gone silent\"", type: simulated_state, condition: "case.silent == ok"}
+  - {id: match, title: "\"Which log knows it?\": six questions, six logs", type: simulated_state, condition: "case.match == ok"}
+  - {id: script, title: "Now use them. On 16 November at 13:39, Owen started a script with his administrator account `adm-owen`. What is the name of the file?", type: answer_submitted, prompt: "....ps1", accept: [user-report.ps1, "C:\\Admin\\user-report.ps1"], verify: "wsearch -e '2026-11-16 13:35' -l '2026-11-16 13:45' 'user=adm-owen EventID=1' | grep -o '[a-z-]*\\.ps1' | head -1"}
+  - {id: page, title: "Lily has a complaint of a customer, see the **Mailbox**. Which page showed the error?", detail: "The status 500 means: the server itself has failed", type: answer_submitted, prompt: "/...", accept: [/prices, prices], verify: "wsearch -e '2026-11-16 17:00' -l '2026-11-16 17:05' 'index=web status=500 | fields uri_path | table uri_path' | tail -1"}
+  - {id: names, title: "How often did a computer ask for a name that does not exist, yesterday? The answer in the log is then `NXDOMAIN`", type: answer_submitted, prompt: Number, accept: ["9", nine], verify: "wsearch -e -1d@d -l @d 'index=network answer=NXDOMAIN | stats count' | tail -1 | tr -d ' '"}
+  - {id: blind, title: "The laptops report every started program (`sourcetype=win:sysmon`). How many started programs of `dc01` are there in the last 7 days?", type: answer_submitted, prompt: Number, accept: ["0", zero, none], verify: "wsearch -e -7d@d 'sourcetype=win:sysmon host=dc01 | stats count' | tail -1 | tr -d ' '"}
+  - {id: oldest, title: "How far back can you look? On which day was the oldest line written that Watchroom still has?", detail: "Time range **All time**", type: answer_submitted, prompt: "2026-11-..", accept: ["2026-11-11", "/^2026-11-11 00:00(:03)?$/", "/^(11 nov(ember)?|nov(ember)? 11)( 2026)?$/"], verify: "wsearch -e 0 '* | stats earliest(_time) as _time' | tail -1 | cut -d' ' -f1"}
+  - {id: big, title: "Logs cost money by size. Which index has the most events in the last 7 days?", type: answer_submitted, prompt: Index, accept: [network, index=network], verify: "wsearch -e -7d@d '* | top limit=1 index | fields index | table index' | tail -1"}
+  - {id: connect, title: "Martin has four questions that nobody can answer today, see the **Mailbox**. In **Sources**, connect what you need for them, with at most 8 GB a day", type: simulated_state, condition: "miss.dcproc == on && miss.cloud == on && miss.fin == on && miss.crane == on && miss.gb <= 8"}
+  - {id: never, title: "Some things must never stand in a log. **Case Files**, \"What must not be in a log?\"", type: simulated_state, condition: "case.never == ok"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Watchroom shows no events of a server. What does that prove?", options: ["That nothing happened there, because an attack always leaves lines", "That the server is switched off", "Nothing, until you know that its logs arrive", "That an attacker has been there"], correct: 2, explanation: "No news is only good news from a source that talks. So look at the sources first, and then trust an empty search."}
+  - {id: q2, prompt: "Which log tells you how much data left the house, but not what it was?", options: ["The firewall", "The process log of the laptops", "The mail gateway", "The sign-in log"], correct: 0, explanation: "A firewall sees addresses, ports, times and sizes. The content is usually encrypted, and it would be far too much to keep."}
+  - {id: q3, prompt: "An attacker was in the network for six weeks. Your logs go back seven days. What is the problem?", options: ["None, because the last week is always the most important one", "You cannot see how he came in", "The logs are too big", "You must first delete the old alerts"], correct: 1, explanation: "Find the beginning, or he comes back the same way. That is why many rules ask for at least 90 days, or a whole year."}
+  - {id: q4, prompt: "How do you choose which new log to connect?", options: ["The biggest one first", "All of them, more is always better", "Those that the SIEM can read without any parser", "By the question that it answers"], correct: 3, explanation: "Every gigabyte costs money and attention. Start with the questions that you must be able to answer on a bad day."}
+  - {id: q5, prompt: "Why does the log of the Windows domain controller matter so much?", options: ["It is the smallest log of all", "Almost every sign-in of the office is checked there", "It has the content of all mails that were sent in the office", "Attackers cannot delete it"], correct: 1, explanation: "Whoever tries passwords or uses a stolen one leaves traces there, no matter which computer they sit at."}

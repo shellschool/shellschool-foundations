@@ -1,0 +1,46 @@
+schema_version: 1
+id: 03-collecting
+title: "The way of a log line"
+summary: A new server must be connected. Send its log lines to Watchroom with syslog, teach Watchroom to read a program that writes in its own way, and repair a source whose clock is five hours wrong.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [syslog, rsyslog, agents, parsing, regular expressions, normalisation, time zones, logger]
+objectives: [Read the priority number of a syslog line, Send the logs of a Linux server to a SIEM, Turn a plain line into fields, Find and repair a wrong time zone]
+standards: {rfc: [RFC 5424, RFC 3164, RFC 5425], nist: [SP 800-92], cis: ["Control 8.2", "Control 8.4", "Control 8.9"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [soc]
+  world: {admin: true, host: quay01, ip: 10.20.4.22}
+  apps: [terminal, watchroom, files, guide]
+  open: [terminal]
+  banner: "quay01: a new server for the berth plan. Not yet connected to Watchroom.\nThe password for sudo is: shellschool"
+  notify: {title: "A new server", body: "Owen: quay01 is running since this morning. Could you connect its logs? Watchroom listens on siem01, port 514.", icon: terminal}
+  soc:
+    page: sources
+    range: "-24h"
+    stories: [depot, spray]
+    zones: [depot-east]
+    parse: "shipsync:app"
+checks:
+  - {id: file, title: "You sit at the new server `quay01`. Somebody has tried wrong passwords with ssh already. In which file on this computer are these lines?", detail: "Look in `/var/log`", type: answer_submitted, prompt: "/var/log/...", accept: [/var/log/auth.log, auth.log], verify: "grep -l 'Failed password' /var/log/*.log"}
+  - {id: own, title: "Write your own line into the log: facility `auth`, severity `notice`, and the text shall contain `Watch House`", type: simulated_state, condition: "has(/var/log/auth.log, /Watch House/i)"}
+  - {id: pri, title: "On the wire, facility and severity become one number, the PRI. Which number has `auth.notice`?", type: answer_submitted, prompt: Number, accept: ["37", "<37>"], verify: "echo $((4 * 8 + 5))"}
+  - {id: back, title: "And the other way round: a line begins with `<165>`. Which facility and severity is that?", type: answer_submitted, prompt: "facility.severity", accept: [local4.notice, "local4 notice", "local4, notice", "20.5", "/^(facility )?20[ ,]+(severity )?5$/"]}
+  - {id: conf, title: "Write a file in `/etc/rsyslog.d/` that sends all messages to `siem01.harbourline.lab`, port 514, with **TCP**", type: simulated_state, condition: "fwd(tcp)"}
+  - {id: start, title: "Check the settings, then restart `rsyslog`, so that it reads the new file", type: simulated_state, condition: "kv(fwd.quay01, tcp)"}
+  - {id: arrive, title: "Send one more line with `logger`, and make sure that it arrives in Watchroom", type: simulated_state, condition: "arrivesLike(quay01, /Watch House|test|hello/i)"}
+  - {id: see, title: "Look at it with your own eyes: search in **Watchroom** for all lines of this server", type: simulated_state, condition: "only(host, quay01)"}
+  - {id: parse, title: "ShipSync writes lines that Watchroom cannot read. Open **Sources**, **Parser...**, and turn them into the fields `level`, `depot` and `job`. Every line must fit", type: simulated_state, condition: "field(shipsync:app, level, depot, job) && parser.share == 100"}
+  - {id: use, title: "Now the question that was impossible before: which depot had the most warnings (`WRN`) in the last 7 days?", type: answer_submitted, prompt: Depot, accept: [east], verify: "wsearch -e -7d@d 'sourcetype=shipsync:app | rex \"\\|(?<level>\\w+)\\|(?<depot>\\w+)\\|\" | search level=WRN | top limit=1 depot | table depot' | tail -1"}
+  - {id: late, title: "In **Sources**, look at `depot-east`, the door system in Boston. By how many hours is its last line behind?", type: answer_submitted, prompt: Hours, accept: ["5", five, "5 h", "5 hours"], verify: "wsearch 'host=depot-east | stats latest(_time) as t | eval h=round((now()-t)/3600) | table h' | tail -1 | tr -d ' '"}
+  - {id: zone, title: "The lines come at once, but their time is wrong: the system writes the time of Boston and does not say so. Tell Watchroom", type: simulated_state, condition: "zone.depot-east == -5"}
+  - {id: door, title: "Judy Marsh is in England, but on 17 November her badge was tried at the door in Boston, and denied. When was that, in UTC?", type: answer_submitted, prompt: "hh:mm", accept: ["22:47", "22:47:10", "2026-11-17 22:47:10", "2026-11-17 22:47"], verify: "date -u -d '2026-11-17 17:47:10 -0500' '+%H:%M'"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why do you send logs with TCP and not with UDP, if you can choose?", options: ["TCP is always encrypted, so that nobody can read the lines", "UDP cannot carry text", "With UDP, a lost line is lost, and nobody notices", "TCP needs no port"], correct: 2, explanation: "UDP sends and forgets. TCP notices when nobody listens. Neither of them hides the content: for that you need TLS, normally on port 6514."}
+  - {id: q2, prompt: "Which severity is the worst one in syslog?", options: ["0, emergency", "7, debug", "5, notice", "10, critical"], correct: 0, explanation: "The scale goes from 0 (emergency) to 7 (debug). The smaller the number, the worse it is."}
+  - {id: q3, prompt: "What does an agent on a computer do better than plain syslog?", options: ["It needs no updates", "It reads any file, and has a buffer", "It stops every attack by itself", "It makes the logs smaller by leaving out every second line"], correct: 1, explanation: "An agent is a small program of the SIEM. It costs care on every computer, but it reads Windows event logs and files, sends encrypted, and has a buffer."}
+  - {id: q4, prompt: "One product writes `src`, one `client_ip`, one `IpAddress`. What does normalising mean?", options: ["Deleting the lines that are different", "Giving the same name to the same thing", "Sorting the lines by size", "Asking the makers of all products to use one language"], correct: 1, explanation: "Only then can one search find an address in all logs. Many SIEMs have a fixed list of such names, for example ECS or CIM."}
+  - {id: q5, prompt: "A log says `03/04/2026 10:15:00`. What is wrong with it?", options: ["Nothing", "It has too few digits", "It has no zone, and day or month is unclear", "A log may contain a time, but it may never contain a full date"], correct: 2, explanation: "Use the order year, month, day, and say the zone: 2026-04-03T10:15:00Z. The Z stands for UTC."}

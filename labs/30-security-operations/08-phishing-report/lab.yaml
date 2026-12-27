@@ -1,0 +1,60 @@
+schema_version: 1
+id: 08-phishing-report
+title: "Karen reports a mail"
+summary: One person has reported a strange mail. Find out who else got it, who clicked, who typed a password, and what the stranger has done with it since. Then clean up, and call the right people.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [phishing, mail gateway, scoping, indicators, business email compromise, response]
+objectives: ["Take a reported mail apart without touching it", "Find everybody who is affected: received, clicked, typed", Follow a stolen account, Contain and warn in the right order]
+standards: {nist: [SP 800-61r3, SP 800-177r1], mitre_attack: [T1566.002, T1078, T1534], cis: ["Control 9", "Control 14", "Control 17"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [soc, risk]
+  apps: [mailbox, watchroom, terminal, guide]
+  open: [mailbox]
+  banner: "The reported mail as a file:  ~/mail/sample.eml      Search:  wsearch 'index=mail'"
+  notify: {title: "A report", body: "Karen Doyle from personnel has forwarded you a mail with one sentence: Is this really from us?", icon: mailbox}
+  soc:
+    page: search
+    range: "@d"
+    stories: [phish]
+    whois:
+      - {value: mail.harbourline-support.example, text: "Registered yesterday, 17 November 2026. Not by Harbourline. The page copies a sign-in for a mailbox."}
+      - {value: mail.harbourline-help.example, text: "Registered yesterday, 17 November 2026. Not by Harbourline."}
+      - {value: 203.0.113.201, text: "A rented server in Romania. It has been answering for five days."}
+    boards:
+      - {id: mail, title: "Mail today", panels: [{title: "Mails per hour", q: "index=mail | timechart span=1h count by action", r0: "@d", viz: column}, {title: "Senders from outside", q: "index=mail direction=in action=delivered | top sender", r0: "@d", viz: bar}]}
+  risk:
+    mail:
+      me: you@watch-house.example
+      external: true
+      export: true
+      messages:
+        - {id: karen, name: Karen Doyle, addr: karen.doyle@harbourline.lab, date: "Wed 18 Nov 2026 07:49", subject: "Fwd: Is this really from us?", body: "Hello,\n\nthis came this morning. I have not clicked on anything. Is this really from our IT?\n\nI have put the mail itself into your inbox, as Martin has shown us.\n\nKaren, personnel", replies: [{id: thanks, label: "Thank her, and say what follows", text: "Thank you, Karen. This is a false mail, and your report was the first one. Because of you we could warn the others and lock two accounts. You do not have to do anything else.", then: "Karen: Oh good. I nearly did not write, I thought it was a silly question."}, {id: none, again: true, label: "Only: Not from us, delete it", text: "Not from us. Delete it.", then: "Karen: All right. Next time I will just delete it myself, then."}, {id: harsh, again: true, label: "Ask why it took her eight minutes", text: "The mail came at 07:41. Why do you write only at 07:49?", then: "Karen: I will think twice before I write to you again."}]}
+        - {id: sample, name: Harbourline Helpdesk, to: karen.doyle@harbourline.lab, addr: helpdesk@harbourline-support.example, ip: 203.0.113.201, host: out.harbourline-support.example, date: "Wed 18 Nov 2026 07:41", subject: "Your mailbox is almost full", bad: true, why: "Right. The domain harbourline-support.example does not belong to Harbourline.", body: "Dear colleague,\n\nyour mailbox has reached 98 per cent. From noon on you will not receive any new mails.\n\nPlease sign in once, and we will give you more room:\n\n[https://mail.harbourline.lab/more-room](https://mail.harbourline-support.example/login)\n\nYour Harbourline Helpdesk"}
+        - {id: martin, name: Martin Olson, addr: martin.olson@harbourline.lab, date: "Wed 18 Nov 2026 09:20", after: "(off.simon || reset.simon) && (off.nancy || reset.nancy)", subject: "What now?", body: "Thank you, both accounts are closed. I have told Simon and Nancy myself. They are fine, a little pale.\n\nI have ten minutes before Mary asks me. What must happen first now?\n\nMartin", replies: [{id: all, again: true, label: "A mail to all: never click on links", text: "Dear all, please never click on links in mails. Simon and Nancy have done it today.", then: "Martin: Hm. Mary asks what our partners have got from Simon's mailbox."}, {id: partners, label: "Call the five partners, before they pay to a false account", text: "Please call these five now, on the numbers in our own files: Keller Ropes, North Depot, Baltic Lines, Oak Freight, Crane Service. They got a mail from Simon's mailbox at 08:41: \"New bank account of Harbourline\". It is false.", then: "Martin: Done. Baltic Lines had the payment ready for ten o'clock."}, {id: wait, again: true, label: "First write the report", text: "First I write a complete report. You will have it on Friday.", then: "Martin: On Friday?! Baltic Lines pays today."}]}
+      sites:
+        "https://mail.harbourline-support.example/login": {title: "Sign in to your mailbox", text: "Your mailbox is almost full. Please sign in to get more room.", form: [User name, Password], bad: true, after: "This is what Simon and Nancy have done this morning. An analyst opens such a page only in a safe, separate computer, and never types anything real."}
+checks:
+  - {id: link, title: "Look at the mail that Karen has reported. The text of the link says `mail.harbourline.lab`. To which computer does it really lead?", detail: "Hover over it, look at the source, or read `~/mail/sample.eml`. Do not open it", type: answer_submitted, prompt: Name, accept: [mail.harbourline-support.example, harbourline-support.example, "https://mail.harbourline-support.example/login"], verify: "grep -o 'href=\"[^\"]*' ~/mail/sample.eml | cut -d/ -f3"}
+  - {id: got, title: "Karen is never the only one. Into how many mailboxes was a mail from this sender **delivered** today?", detail: "Watchroom, `index=mail`", type: answer_submitted, prompt: Number, accept: ["9", nine], verify: "wsearch -e @d 'index=mail sender=*harbourline-support.example action=delivered | stats count' | tail -1 | tr -d ' '"}
+  - {id: twin, title: "The mails came from the address `203.0.113.201`. The same address sent more mails this morning, from another domain. Which one?", type: answer_submitted, prompt: Domain, accept: [harbourline-help.example, it-service@harbourline-help.example, mail.harbourline-help.example], verify: "wsearch -e @d 'index=mail src=203.0.113.201 NOT sender=*support.example | top sender | table sender' | tail -1 | cut -d@ -f2"}
+  - {id: click, title: "Now the web proxy. How many people have opened one of the two pages?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "wsearch -e @d 'sourcetype=proxy:web domain=mail.harbourline-*.example | stats dc(user)' | tail -1 | tr -d ' '"}
+  - {id: typed, title: "Opening is not the worst. Two of them have also sent something **to** the page. Who?", type: answer_submitted, prompt: "two names", accept: ["simon, nancy", "nancy, simon", "simon and nancy", "nancy and simon", "simon nancy", "nancy simon", "/^(simon( hale)?|nancy( cole)?)[ ,;&+]+(and )?(simon( hale)?|nancy( cole)?)$/"], verify: "wsearch -e @d 'sourcetype=proxy:web domain=mail.harbourline-*.example method=POST | stats values(user) as u | eval u=mvjoin(u,\", \") | table u' | tail -1"}
+  - {id: used, title: "The stranger has tried both passwords at the VPN. One telephone said no, one said yes. At what time did he get in?", type: answer_submitted, prompt: "hh:mm", accept: ["08:19", "8:19", "08:19:36", "2026-11-18 08:19:36", "2026-11-18 08:19"], verify: "wsearch -e @d 'index=vpn src=203.0.113.201 action=success | table _time' | tail -1 | cut -c12-16"}
+  - {id: abuse, title: "What did he do with Simon's mailbox? How many mails about a **new bank account** went out to partners?", type: answer_submitted, prompt: Number, accept: ["5", five], verify: "wsearch -e @d 'index=mail direction=out sender=simon.hale@harbourline.lab subject=\"*bank account*\" | stats count' | tail -1 | tr -d ' '"}
+  - {id: case, title: "Make a case, so that nothing gets lost. Add at least these indicators: both domains and the address", type: simulated_state, condition: "ioccase(203.0.113.201, harbourline-support.example, harbourline-help.example) || ioccase(203.0.113.201, mail.harbourline-support.example, mail.harbourline-help.example)"}
+  - {id: stop, title: "Throw him out. Simon **and** Nancy: their passwords are known to him", detail: "Lock the accounts, or give them a new password and a new second factor", type: simulated_state, condition: "(off.simon || reset.simon) && (off.nancy || reset.nancy)"}
+  - {id: block, title: "Close the door: block the address of the false pages, so that nobody else can type anything there", type: simulated_state, condition: "blocked.203.0.113.201 || blocked.harbourline-support.example && blocked.harbourline-help.example || blocked.mail.harbourline-support.example && blocked.mail.harbourline-help.example"}
+  - {id: purge, title: "The mails are still in the mailboxes. Take the mails of **both** senders out", type: simulated_state, condition: "(purged.harbourline-support.example || purged.helpdesk@harbourline-support.example) && (purged.harbourline-help.example || purged.it-service@harbourline-help.example)"}
+  - {id: first, title: "Martin asks what must happen first now. Answer him in the **Mailbox**", type: simulated_state, condition: "mail.martin.reply == partners"}
+  - {id: thanks, title: "And Karen? She is still waiting for an answer", type: simulated_state, condition: "mail.karen.reply == thanks"}
+flags: []
+quiz:
+  - {id: q1, prompt: "The false mail passed SPF, DKIM and DMARC. What does that prove?", options: ["That the mail is genuine", "That the mail server is broken", "That it really came from the domain in the address", "That the links in it were checked and are not dangerous"], correct: 2, explanation: "The attacker has bought his own domain, and set it up well. The checks say \"this is really harbourline-support.example\". They do not say that this is Harbourline."}
+  - {id: q2, prompt: "Which log shows that somebody has not only opened the page, but also sent something?", options: ["The DNS log, by the name", "The web proxy, by the method POST", "The mail gateway, by the subject", "The firewall, by the colour"], correct: 1, explanation: "GET fetches a page, POST sends a form. What was in it, the log does not say. So treat the password as known."}
+  - {id: q3, prompt: "Why do you search for the address of the sender, and not only for the domain?", options: ["Addresses are shorter", "Domains are not written into logs", "The address is always the same for all attackers in the world", "He uses several domains on one server"], correct: 3, explanation: "From one trace to the next: this is called pivoting. Here it brought to light four more mails, and one more person who had clicked."}
+  - {id: q4, prompt: "Nancy refused the second factor. Why does she get a new password all the same?", options: ["Because he still has her password", "As a punishment for typing it", "Because all users get a new one after every phishing mail", "It is not needed"], correct: 0, explanation: "The telephone stopped him once. The password is still his, and perhaps she uses the same one somewhere else."}
+  - {id: q5, prompt: "What helps most so that the next report comes in two minutes instead of eight?", options: ["A list of the people who clicked, on the wall", "A quick, friendly answer to everybody who reports", "A longer password", "Fewer mails"], correct: 1, explanation: "People report again if it was worth it. Whoever is laughed at or gets no answer deletes the next mail silently."}

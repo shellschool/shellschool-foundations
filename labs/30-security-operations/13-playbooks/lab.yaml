@@ -1,0 +1,93 @@
+schema_version: 1
+id: 13-playbooks
+title: "Let the machine do the boring part"
+summary: The same three questions for every alert, two hundred times a month. Build playbooks that look things up, block and isolate by themselves, and learn where a person must stay in between.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [soar, automation, playbook, runbook, enrichment, response, approval]
+objectives: [Say what a playbook is and what belongs in it, Build an automatic playbook with conditions, Test it against old alerts for benefit and harm, Decide which steps need a person]
+standards: {nist: [SP 800-61r3, "CSF 2.0 RS.MA", "CSF 2.0 RS.MI"], cis: ["Control 17"], mitre_attack: [T1078, T1110]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [soc, risk]
+  apps: [watchroom, dossier, terminal, files, guide]
+  open: [watchroom]
+  banner: "The log of the playbooks:  ~/playbook.log"
+  notify: {title: "Jack has had an idea", body: "Jack: I have built a playbook! Whoever signs in from another country is locked out at once, automatically. We will never have to get up again. Shall I switch it on?", icon: watchroom}
+  files:
+    - {path: /home/learner/playbook.log, age: 0, content: "2026-11-16T21:04:11Z playbook=\"Block password attackers\" alert=A-1994 step=lookup result=ok\n2026-11-16T21:04:12Z playbook=\"Block password attackers\" alert=A-1994 step=block target=203.0.113.9 result=ok\n2026-11-17T02:01:44Z playbook=\"Block password attackers\" alert=A-2003 step=lookup result=ok\n2026-11-17T02:01:45Z playbook=\"Block password attackers\" alert=A-2003 step=block target=203.0.113.77 result=error http=401 reason=\"token expired\"\n2026-11-17T05:40:02Z playbook=\"Block password attackers\" alert=A-2006 step=lookup result=ok\n2026-11-17T05:40:03Z playbook=\"Block password attackers\" alert=A-2006 step=block target=198.51.100.23 result=error http=401 reason=\"token expired\"\n2026-11-17T12:22:19Z playbook=\"Ask the user\" alert=A-2011 step=ask target=nancy result=ok\n2026-11-17T19:33:50Z playbook=\"Block password attackers\" alert=A-2019 step=lookup result=ok\n2026-11-17T19:33:51Z playbook=\"Block password attackers\" alert=A-2019 step=block target=203.0.113.142 result=error http=401 reason=\"token expired\"\n2026-11-18T03:12:07Z playbook=\"Block password attackers\" alert=A-2027 step=lookup result=ok\n2026-11-18T03:12:08Z playbook=\"Block password attackers\" alert=A-2027 step=block target=203.0.113.77 result=error http=401 reason=\"token expired\"\n"}
+  soc:
+    page: books
+    playbooks:
+      list:
+        - {id: vpn, title: "Lock out sign-ins from abroad", rule: Sign-in from another country, about: "Jack's idea.", steps: [src, disable], on: false}
+      alerts:
+        - {id: A-1702, rule: Sign-in from another country, text: "mary, from Spain, Sunday 11:20", truth: bp, flags: [external, abroad, success, person], harm: {disable: "Mary Oakley is on holiday, and cannot sign the papers for a ship that is waiting."}}
+        - {id: A-1748, rule: Sign-in from another country, text: "simon, from Romania, 08:19, after a false mail", truth: tp, need: [disable], flags: [external, abroad, success, person]}
+        - {id: A-1811, rule: Sign-in from another country, text: "martin, from Denmark, visit at a partner", truth: bp, flags: [external, abroad, success, person], harm: {disable: "Martin Olson cannot help anybody, and nobody else has his rights."}}
+        - {id: A-1890, rule: Sign-in from another country, text: "judy, from the Netherlands, 22:44", truth: tp, need: [disable], flags: [external, abroad, success, person, known]}
+        - {id: A-2022, rule: Sign-in from another country, text: "paige, from France, trade fair", truth: bp, flags: [external, abroad, success, person], harm: {disable: "Paige stands in front of a customer, and cannot open a single price list."}}
+        - {id: A-2026, rule: Sign-in from another country, text: "peter, from Vietnam, 03:12, after 14 requests", truth: tp, need: [disable], flags: [external, abroad, success, person, high]}
+        - {id: A-1715, rule: Many wrong passwords from the internet, text: "203.0.113.77, 640 attempts, ssh", truth: tp, need: [block], flags: [external, known]}
+        - {id: A-1722, rule: Many wrong passwords from the internet, text: "198.51.100.23, 212 attempts, ssh", truth: tp, need: [block], flags: [external, known]}
+        - {id: A-1760, rule: Many wrong passwords from the internet, text: "192.0.2.88, Keller Ropes: a script with an old password", truth: bp, flags: [external], harm: {block: "Keller Ropes is a partner. Their orders do not arrive any more, and nobody knows why."}}
+        - {id: A-1801, rule: Many wrong passwords from the internet, text: "203.0.113.142, 95 attempts, VPN", truth: tp, need: [block], flags: [external, known]}
+        - {id: A-1833, rule: Many wrong passwords from the internet, text: "10.20.4.50, sec01: a test of the scanner", truth: bp, flags: [scanner], harm: {block: "The own scanner is blocked. Nobody notices for three weeks that no holes are found any more."}}
+        - {id: A-1877, rule: Many wrong passwords from the internet, text: "203.0.113.140, 71 attempts, 24 users, VPN", truth: tp, need: [block], flags: [external]}
+        - {id: A-1940, rule: Many wrong passwords from the internet, text: "203.0.113.9, 130 attempts, ssh", truth: tp, need: [block], flags: [external, known]}
+        - {id: A-1730, rule: One computer knocks at many ports, text: "sec01, Thursday 22:00", truth: bp, flags: [scanner]}
+        - {id: A-1784, rule: One computer knocks at many ports, text: "sec01, Thursday 22:00", truth: bp, flags: [scanner]}
+        - {id: A-1852, rule: One computer knocks at many ports, text: "ws-21, Tuesday 14:31, 200 ports on five servers", truth: tp, need: [isolate], flags: [laptop, high], harm: {close: "ws-21 was looking for its next victim, and the alert was closed as harmless."}}
+        - {id: A-1899, rule: One computer knocks at many ports, text: "sec01, Thursday 22:00", truth: bp, flags: [scanner]}
+        - {id: A-2002, rule: One computer knocks at many ports, text: "sec01, Tuesday 21:00, extra scan", truth: bp, flags: [scanner]}
+        - {id: A-1741, rule: Hidden program on a computer, text: "ws-21, office program starts a shell", truth: tp, need: [isolate], flags: [laptop, high]}
+        - {id: A-1795, rule: Hidden program on a computer, text: "ws-25, script of Owen Clarke", truth: bp, flags: [laptop], harm: {isolate: "Owen was in the middle of the repair of the mail server."}}
+        - {id: A-1860, rule: Hidden program on a computer, text: "ws-34, program without a signature from a share", truth: tp, need: [isolate], flags: [laptop, high]}
+        - {id: A-1921, rule: Hidden program on a computer, text: "web01, a shell started by the web server", truth: tp, need: [isolate], flags: [high], harm: {isolate: "The customer portal is gone, for 3,100 customers, and Mary hears of it from a customer."}}
+        - {id: A-2009, rule: Hidden program on a computer, text: "ws-31, macro in a mail", truth: tp, need: [isolate], flags: [laptop, high]}
+  risk:
+    dossier:
+      title: Case Files
+      judge: Your decision
+      items:
+        - id: alone
+          name: May the machine do it alone?
+          sub: Six actions
+          tabs: [{t: Two questions, body: "Ask two questions about each action:\n\n1. **What if it is wrong?** Who cannot work then, and does anybody notice?\n2. **Can it be undone** in a minute?\n\nCheap and easy to undo: the machine may do it. Expensive or final: a person decides, with all facts already on the table."}]
+          ask:
+            - {id: a, label: "Look up who owns an address", options: &w [Alone, Ask a person first], want: Alone, no: "What could go wrong when somebody only reads?"}
+            - {id: b, label: "Block an address that five partners have reported today", options: *w, want: Alone, no: "Not ours, known as bad, and unblocked in a minute."}
+            - {id: c, label: "Lock the account of the director at 3 in the morning", options: *w, want: Ask a person first, no: "She may be travelling, with a ship waiting for her signature."}
+            - {id: d, label: "Cut off the server with the customer portal", options: *w, want: Ask a person first, no: "Who decides about servers at Harbourline? It was in Hannah's first mail."}
+            - {id: e, label: "Close alerts about the scan of sec01 on Thursday at 22:00", options: *w, want: Alone, no: "Always the same computer, the same day, the same hour."}
+            - {id: f, label: "Set up a laptop again from scratch", options: *w, want: Ask a person first, no: "Can this be undone? What about the evidence, and the photos on it?"}
+        - id: gap
+          name: A playbook on paper
+          sub: What is missing?
+          tabs: [{t: "Phishing, version 1", body: "**Playbook: somebody reports a strange mail**\n\n1. Save the mail with its source. Do not click\n2. Look up the domain and the address of the sender\n3. Search the mail gateway: who else got it?\n4. Search the web proxy: who opened the page, who sent something?\n5. Lock the accounts of those who typed a password\n6. Block domain and address\n7. Take the mails out of all mailboxes\n8. Close the case"}]
+          ask:
+            - {id: miss, label: "Which step is missing before the end?", options: ["Restart the mail server", "Answer the person who reported it, and warn those who may be harmed outside", "Print the mail", "Delete the logs of the day"], want: "Answer the person who reported it, and warn those who may be harmed outside", no: "Think of lab 8: who was still waiting at the end?"}
+            - {id: who, label: "Step 5 says: lock. What must also stand there, so that it works at night?", options: ["Who may do it, and whom to call if it is the director", "How long a password must be", "The name of the person who clicked", "Nothing, everybody knows that"], want: "Who may do it, and whom to call if it is the director", no: "It is three in the morning, and the playbook is all that you have. Which question comes first?"}
+            - {id: when, label: "When is a playbook on paper good?", options: ["When it has at least 40 pages", "When a new colleague can follow it alone at 3 in the morning", "When the auditor has signed it", "When it never changes"], want: "When a new colleague can follow it alone at 3 in the morning", no: "Who will read it, and when?"}
+checks:
+  - {id: hours, title: "By hand, \"who is this address, who is this user, was it here before?\" takes 12 minutes. The Watch House has 200 such alerts a month. How many **hours** are that?", type: answer_submitted, prompt: Hours, accept: ["40", forty], verify: "echo $((200 * 12 / 60))"}
+  - {id: jack, title: "Open Jack's playbook **Lock out sign-ins from abroad** and test it with the old alerts. How often would it have done **harm**?", type: answer_submitted, prompt: Number, accept: ["3", three]}
+  - {id: vpn, title: "Repair it: no harm any more, and all three attacks stopped", type: simulated_state, condition: "kv(pb.vpn.harm, 0) && kv(pb.vpn.stopped, 3)"}
+  - {id: live, title: "Now switch it on", type: simulated_state, condition: "kv(pb.vpn, on) && kv(pb.vpn.harm, 0) && kv(pb.vpn.stopped, 3)"}
+  - {id: block, title: "Make a new playbook for **Many wrong passwords from the internet**. It shall block attackers **without asking anybody**, and never do harm. Test it: at least 4 attacks stopped", type: simulated_state, condition: "book(Many wrong passwords from the internet, stopped=4, harm=0, asked=0)"}
+  - {id: left, title: "One real attack was not blocked by it. It waits for a person now. Which alert?", type: answer_submitted, prompt: "A-....", accept: [A-1877, "1877"]}
+  - {id: scan, title: "Another one, for **One computer knocks at many ports**: it shall close the alerts about our own scanner, and only these", type: simulated_state, condition: "book(One computer knocks at many ports, harm=0, does=close, closed=4)"}
+  - {id: iso, title: "And one for **Hidden program on a computer**: isolate infected **laptops** at once, without asking. Servers and the scripts of the administrators must be left for a person", type: simulated_state, condition: "book(Hidden program on a computer, stopped=3, harm=0, asked=0)"}
+  - {id: alone, title: "**Case Files**, \"May the machine do it alone?\"", type: simulated_state, condition: "case.alone == ok"}
+  - {id: gap, title: "Not everything is done by a machine. **Case Files**, \"A playbook on paper\": what is missing?", type: simulated_state, condition: "case.gap == ok"}
+  - {id: log, title: "The older playbook \"Block password attackers\" is switched on, but since yesterday it has blocked nobody. Read `~/playbook.log`. What is the reason?", type: answer_submitted, prompt: Reason, accept: [token expired, "the token expired", "401 token expired", "/^(http )?401\\b.*/", "/^.*token (has |is )?expired.*$/"], verify: "grep -o 'reason=\"[^\"]*' ~/playbook.log | cut -d'\"' -f2 | sort -u"}
+  - {id: since, title: "For how many alerts has it failed silently?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "grep -c 'result=error' ~/playbook.log"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which step should be automated first?", options: ["Setting up computers again", "Looking up facts for every alert", "Locking the account of the director", "Talking to the press"], correct: 1, explanation: "It only reads, so it can do no harm. And it saves the most time, because it is needed for every single alert."}
+  - {id: q2, prompt: "What does \"ask a person, and wait\" change in a playbook?", options: ["It makes the playbook useless, because it must wait", "The machine prepares, a person decides", "The attacker is informed", "Nothing at all"], correct: 1, explanation: "This is the best of both: speed for the dull part, judgement for the dangerous one. It is often called human in the loop."}
+  - {id: q3, prompt: "A playbook blocks every address that makes 50 mistakes. How could an attacker use that?", options: ["He makes you block your own partner", "He cannot", "He makes only 60 mistakes and then goes home", "He writes a mail to complain"], correct: 0, explanation: "Whoever knows your automation can aim it at you. So keep a list of addresses that are never blocked, and limits for how much may be blocked per hour."}
+  - {id: q4, prompt: "How do you test a playbook before it goes live?", options: ["At night, when nobody notices", "By asking its author", "It needs no test, it is only automation", "With old alerts whose truth is known, without really acting"], correct: 3, explanation: "Then you see both numbers, benefit and harm, before anything can break. Many teams let it run for two weeks in a mode in which it only writes down what it would do."}
+  - {id: q5, prompt: "An automatic step has failed for a day, and nobody noticed. What was missing?", options: ["A faster computer for the playbooks", "More playbooks", "An alarm for the automation", "A longer log"], correct: 2, explanation: "Automation is one more system that can break, silently. Watch it like any other source: when did it last succeed?"}

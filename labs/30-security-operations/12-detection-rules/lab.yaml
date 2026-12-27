@@ -1,0 +1,81 @@
+schema_version: 1
+id: 12-detection-rules
+title: "Write it down for the machine"
+summary: You found the hidden program by hand. The next one must be found while you sleep. Write a detection rule in Sigma, test it against a week of real life, and tune it until only the attack is left.
+track: core
+difficulty: advanced
+estimated_minutes: 70
+tags: [detection engineering, sigma, rules, tuning, correlation, threshold, false positives]
+objectives: [Read and repair a Sigma rule, "Write a rule with selection, filter and condition", Test it against old data and remove the noise, Count over time with a correlation]
+standards: {mitre_attack: [T1059.001, T1204.002, T1110.003, T1036], nist: ["CSF 2.0 DE.AE", SP 800-94], cis: ["Control 8.11", "Control 13"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [soc]
+  apps: [watchroom, editor, terminal, guide]
+  open: [watchroom]
+  banner: "Examples of rules:  ~/rules/"
+  notify: {title: "From hunting to rules", body: "Emma: What you did by hand yesterday was good. But I cannot hire you 24 times. Write it down for the machine, please.", icon: watchroom}
+  files:
+    - {path: /home/learner/rules/example-filter.yml, age: 3, content: "title: Program started from the folder Downloads\nid: 4f7a2c10-0001-4000-8000-000000000001\nstatus: test\ndescription: Somebody has started a program directly from Downloads.\nauthor: Emma Walsh\ndate: 2026-10-02\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    Image|contains: \\Downloads\\\n    Image|endswith: .exe\n  filter_admins:\n    user|startswith: adm-\n  condition: selection and not filter_admins\nfalsepositives:\n  - setup programs of administrators\nlevel: medium\ntags:\n  - attack.execution\n  - attack.t1204.002\n"}
+    - {path: /home/learner/rules/example-count.yml, age: 3, content: "title: Any failed ssh sign-in\nname: ssh_failure\nlogsource:\n  product: linux\n  service: sshd\ndetection:\n  selection:\n    action: failure\n  condition: selection\n---\ntitle: One address tries many names with ssh\ncorrelation:\n  type: value_count\n  rules:\n    - ssh_failure\n  group-by:\n    - src\n  timespan: 1h\n  condition:\n    field: user\n    gte: 5\nfalsepositives:\n  - a broken script with a list of names\nlevel: medium\n"}
+  soc:
+    page: rules
+    range: "-7d@d"
+    stories: [host, merge, spray]
+    rules:
+      - id: draft
+        title: "Program without a signature, started from Temp"
+        sev: high
+        on: false
+        about: "Draft, does not work yet"
+        text: |
+          title: Program without a signature, started from Temp
+          logsource:
+            category: process_creation
+            product: windows
+          detection:
+            selection:
+              Image|contains: \AppData\Local\Temp\
+              Signed: 'false'
+            condition: selecton
+          falsepositives:
+            - setup programs
+          level: high
+      - id: nc
+        title: "Tool for remote control: nc"
+        sev: high
+        n30: 611
+        fp30: 100
+        about: "Looks for the letters nc in the command"
+        text: |
+          title: 'Tool for remote control: nc'
+          logsource:
+            category: process_creation
+            product: windows
+          detection:
+            selection:
+              CommandLine|contains: nc
+            condition: selection
+          falsepositives:
+            - many
+          level: high
+checks:
+  - {id: read, title: "Read first. Open the rule **An administrator account was locked**. For which event number does it look?", type: answer_submitted, prompt: EventID, accept: ["4740"], verify: "wsearch -e -7d@d 'user=adm-owen action=locked | table EventID' | tail -1 | tr -d ' '"}
+  - {id: fix, title: "**Program without a signature, started from Temp** is a draft with a mistake. Press \"Test it\", read the message, repair it, and switch it on", type: simulated_state, condition: "rule(id=draft, story=host, hits=1, noise=0)"}
+  - {id: first, title: "Now your own rule. It shall find **any shell that DocWriter starts**: the parent is `docwriter.exe`, the program `powershell.exe` or `cmd.exe`. Save it. How many events does it find in seven days?", type: answer_submitted, prompt: Number, accept: ["16", sixteen], verify: "wsearch -e -7d@d 'EventID=1 ParentImage=*docwriter.exe (Image=*powershell.exe OR Image=*cmd.exe) | stats count' | tail -1 | tr -d ' '"}
+  - {id: noise, title: "Only one of these is the attack. The others are the same harmless helper of DocWriter each time. Which file does it start?", type: answer_submitted, prompt: "....cmd", accept: [merge.cmd, "C:\\Program Files\\DocWriter\\addins\\merge.cmd"], verify: "wsearch -e -7d@d 'EventID=1 ParentImage=*docwriter.exe Image=*cmd.exe | head 1 | table CommandLine' | tail -1 | grep -o '[a-z]*\\.cmd'"}
+  - {id: filter, title: "Take the helper out with a **filter**, so that only the attack is left", detail: "Filter as little as possible: this one file, not every cmd.exe", type: simulated_state, condition: "rule(story=host, role=proc, hits=1, noise=0) && rulehas(filter) && ruletextLike(/docwriter[\\s\\S]*merge\\.cmd/i) && ruletextLike(/docwriter[\\s\\S]*cmd\\.exe/i)"}
+  - {id: words, title: "Somebody will get this alert at three in the morning. Complete the rule: a level, `falsepositives`, and tags of ATT&CK", type: simulated_state, condition: "rulehas(filter) && rulehas(fp) && rulehas(tags) && ruletextLike(/docwriter[\\s\\S]*attack\\.t1/i)"}
+  - {id: when, title: "If this rule had been there last week: at what time would it have made its alert on 17 November?", type: answer_submitted, prompt: "hh:mm", accept: ["14:06", "14:06:29"], verify: "wsearch -e 2026-11-17 -l 2026-11-18 'EventID=1 ParentImage=*docwriter.exe Image=*powershell.exe | table _time' | tail -1 | cut -c12-16"}
+  - {id: nc, title: "Repair the rule **Tool for remote control: nc**. It shall look at the name of the program, not for two letters somewhere in the command", type: simulated_state, condition: "rule(id=nc, hits=0, noise=0) && ruletextLike(/Image\\|endswith:[\\s\\S]*\\\\nc(64)?\\.exe/i)"}
+  - {id: corr, title: "Now something that no single event shows: one address with failed VPN sign-ins for **10 or more different users** within an hour. Write it as a correlation", detail: "`~/rules/example-count.yml` is nearly the same", type: simulated_state, condition: "rulehas(value_count) && rule(story=spray, role=spray, hits=24, noise=0)"}
+  - {id: alerts, title: "How many **alerts** does this rule make in the seven days, from its 71 events?", type: answer_submitted, prompt: Number, accept: ["2", two]}
+  - {id: tune, title: "**Several wrong passwords for one account** makes one alert too many: Grace, on Monday. Raise its limit, but only so far that it still finds the attack on `adm-owen`", type: simulated_state, condition: "rule(id=pw-many, story=spray, role=admin, hits=5, noise=0)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why do you write a rule in Sigma, and not directly in the language of your SIEM?", options: ["Sigma is faster", "One rule can be translated for every SIEM", "The SIEM does not allow other languages", "Sigma rules were tested by others and never make mistakes"], correct: 1, explanation: "Sigma is only a format, a text with a fixed form. A program translates it into the search language of the product. That is why there are thousands of free rules."}
+  - {id: q2, prompt: "A selection has three lines with different fields, and one field has a list of two values. What must be true?", options: ["One of the lines, and both values", "Everything", "All lines, and for the list one of the values", "Only the first line"], correct: 2, explanation: "Fields below each other are joined with AND, values in a list with OR. With |all, every value of the list must fit."}
+  - {id: q3, prompt: "Your rule finds 15 harmless events with cmd.exe. Which filter is best?", options: ["The one file that is harmless", "Leave out cmd.exe altogether", "Leave out the two laptops on which it happens", "Leave out the user ruth"], correct: 0, explanation: "Every filter is a hole. If you leave out a laptop or a program, the attacker is invisible there. Make the hole as small as possible."}
+  - {id: q4, prompt: "You raise a limit from 4 to 20, and there are no false alerts any more. Why is that not a success yet?", options: ["Because 20 is an even number", "Because false alerts are useful for the training of new people", "Because the rule becomes slower", "Because it must still find the attack"], correct: 3, explanation: "Silence is easy to get. After every change, test both: does the noise go away, and does the known attack stay?"}
+  - {id: q5, prompt: "An attacker reads your rule and renames nc.exe to notes.exe. What follows?", options: ["Rules are useless", "A rule about behaviour, such as \"office starts a shell\", is harder to avoid than one about a name", "All names must be forbidden", "He must first delete the logs"], correct: 1, explanation: "Names, addresses and hashes are changed in a minute. What he must do to reach his goal is much harder to change."}

@@ -1,0 +1,116 @@
+schema_version: 1
+id: 15-handover
+title: "Five minutes to eight"
+summary: Your shift ends, two cases are open, and the monthly report is due. Hand over so that nobody has to call you at night, and find out from a thousand tickets why the team has become so slow.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [handover, tickets, mttd, mttr, alert fatigue, metrics, reporting, median]
+objectives: [Write a handover that needs no telephone call, "Calculate MTTD and MTTR, and know their traps", Find the cause of alert fatigue, Choose numbers that lead to a decision]
+standards: {nist: [SP 800-61r3, SP 800-55v1, "CSF 2.0 RS.MA", "CSF 2.0 ID.IM"], cis: ["Control 17"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [soc, risk]
+  apps: [watchroom, mailbox, dossier, terminal, guide]
+  open: [watchroom]
+  banner: "The tickets as a table:  wsearch -e 0 'index=watch | stats count by rule'"
+  notify: {title: "Wednesday, 19:45", body: "Hannah: Fifteen minutes to the end of your shift. Jack takes over at eight. And please look at the numbers for me: why do we need so long for everything lately?", icon: watchroom}
+  soc:
+    page: search
+    range: "0"
+    clock: "2026-11-18 19:45"
+    from: "2026-09-01"
+    stories: [tickets]
+    hello: "The end of the day shift. Two open cases, one that is finished."
+    nextCase: 330
+    rules:
+      - {id: nc, title: "Tool for remote control: nc", sev: high, n30: 412, fp30: 100, about: "Since 20 October. Looks for the letters nc in the command", text: "title: 'Tool for remote control: nc'\nlogsource:\n  category: process_creation\n  product: windows\ndetection:\n  selection:\n    CommandLine|contains: nc\n  condition: selection\nfalsepositives:\n  - many\nlevel: high\n"}
+    cases:
+      - id: C-321
+        title: Customer data read through /track
+        sev: critical
+        at: "2026-11-18 10:05"
+        owner: You
+        text: "Somebody has read the table of the customers through the page /track, on 16 November."
+        iocs: [203.0.113.180, 198.51.100.77]
+        tasks: [{text: "Block both addresses", done: true}, {text: "Switch off the page /track", done: true}, {text: "Put the repaired page online", done: false}, {text: "Inform the authority", done: false}]
+        notes:
+          - {at: "2026-11-18 10:05", who: You, text: "Known since 10:05: name, email and phone of 3,100 customers were read. Mary informed at 10:05, so the **72 hours** begin then."}
+          - {at: "2026-11-18 11:20", who: Lily Bright, text: "`/track` is switched off. Customers get a message."}
+          - {at: "2026-11-18 17:30", who: Lily Bright, text: "The new version is ready. I put it online **at 21:00**, when nobody books. Somebody must test it then with a single quote in the booking number: it must say \"no such booking\", not error 500."}
+          - {at: "2026-11-18 18:10", who: Mary Oakley, text: "The lawyer writes to the authority tomorrow morning. I do that myself."}
+      - id: C-324
+        title: Hidden program on ws-21 and ws-34
+        sev: high
+        at: "2026-11-18 09:20"
+        owner: You
+        text: "tide-update.exe, from a document in a mail. Both laptops are isolated."
+        iocs: [cdn-sync.example, 203.0.113.88, ws-21, ws-34]
+        tasks: [{text: "Isolate both laptops", done: true}, {text: "Save the evidence", done: true}, {text: "Set up both laptops again", done: false}]
+        notes:
+          - {at: "2026-11-18 09:40", who: You, text: "Evidence is saved. The domain is blocked at the firewall."}
+          - {at: "2026-11-18 16:00", who: Owen Clarke, text: "I set up both laptops from scratch **tomorrow at 07:30**, before Tyler and Alan come. Until then they must stay isolated, please do not let them back in."}
+      - id: C-318
+        title: Password of Judy was guessed
+        sev: medium
+        at: "2026-11-18 09:15"
+        owner: You
+        text: "One password for everybody, and it fitted for Judy Marsh."
+        iocs: [judy, 203.0.113.140]
+        tasks: [{text: "Lock the account", done: true}, {text: "New password and second factor", done: true}, {text: "Check whether the password fitted anywhere else", done: true}]
+        notes:
+          - {at: "2026-11-18 15:30", who: You, text: "Judy has a new password, and the second factor works, tested together with her."}
+          - {at: "2026-11-18 16:45", who: Daniel Price, text: "Checked all other sign-ins: nothing. Nothing is open any more from my side."}
+    shift:
+      team: "Jack Turner comes at 20:00 and stays alone until 06:00."
+      open: [C-321, C-324]
+      must:
+        C-321:
+          - [next, "test|quote|track|check|try", "What exactly shall I do tonight? Lily has written something about 21:00."]
+          - [until, "21|nine|9", "At what time does this happen? I must be ready then."]
+          - [who, "jack|lily|mary|you|martin", "Which person? A name, please."]
+        C-324:
+          - [next, "isolat|not.*(back|release|network)|owen|leave|stay|set up|scratch", "The two laptops: may I let them back in, if somebody calls?"]
+          - [until, "7[:.]?30|half past seven|tomorrow|19", "Until when does this hold?"]
+          - [who, "owen|jack|you|clarke", "Who does it? A name, please."]
+      watch: {re: "backup|02:00|2 am|sunday", ask: "Emma has said something about the backup. Is there anything that I should look at in the night?"}
+  risk:
+    mail:
+      me: you@watch-house.example
+      messages:
+        - {id: emma, name: Emma Walsh, addr: emma.walsh@watch-house.example, date: "Wed 18 Nov 2026 18:55", subject: "One thing for the night", body: "Hello,\n\nin the night to Sunday the **backup at 02:00** did not come, and nobody noticed. Owen has repaired it. Somebody should look tonight, shortly after two, whether all four servers send something.\n\nPlease tell Jack.\n\nEmma"}
+    dossier:
+      title: Case Files
+      judge: Your choice
+      items:
+        - id: mary
+          name: The report for Mary
+          sub: Which numbers belong in it?
+          tabs: [{t: The question, body: "Mary pays for the Watch House. Once a month she gets **one page**. She does not want to be impressed. She wants to know whether she is safer, and what she must decide.\n\nTwo of these sentences help her. The others only look good, or make people do the wrong thing."}, {t: The sentences, body: "1. \"We have processed 5,215,884 events.\"\n2. \"Real attacks were noticed after 15 minutes, on average. In September it was 14.\"\n3. \"Jack has closed 212 alerts, Emma only 98.\"\n4. \"One bad rule costs us 16 hours a week. We need two days to repair it, and ask for your yes.\"\n5. \"There were 0 incidents.\""}]
+          ask:
+            - {id: a, label: "Sentence 1, five million events", options: &k ["Into the report", "Leave it out"], want: Leave it out, no: "What would Mary do differently if it were six million?"}
+            - {id: b, label: "Sentence 2, noticed after 15 minutes", options: *k, want: Into the report, no: "It says how safe she is, and whether it gets better."}
+            - {id: c, label: "Sentence 3, who has closed how many", options: *k, want: Leave it out, no: "What will Emma do next month? Close quickly, without looking."}
+            - {id: d, label: "Sentence 4, one bad rule", options: *k, want: Into the report, no: "A problem, its price, and a decision that she can make. What more do you want?"}
+            - {id: e, label: "Sentence 5, zero incidents", options: *k, want: Leave it out, no: "Zero because nothing happened, or because nobody looked? It does not say so."}
+checks:
+  - {id: jump, title: "The index `watch` has every ticket since 1 September. Count them per week, over all the time. In which week does the number jump? Give the Monday", type: answer_submitted, prompt: "2026-..-..", accept: ["2026-10-19", "/^(19 oct(ober)?|oct(ober)? 19)( 2026)?$/", "2026-10-19 00:00:00"], verify: "wsearch -e 2026-09-01 'index=watch | timechart span=1w count | where count>100 | head 1' | tail -1 | cut -c1-10"}
+  - {id: rule, title: "Which rule is behind it? Compare the rules since 20 October", type: answer_submitted, prompt: Rule, accept: ["tool for remote control: nc", "nc", "tool for remote control"], verify: "wsearch -e 2026-10-20 'index=watch | top limit=1 rule | table rule' | tail -1"}
+  - {id: hours, title: "All its alerts were false. How many **hours** of work have they cost, all together? Add up `minutes_to_respond`, and round to whole hours", type: answer_submitted, prompt: Hours, accept: ["64", "64.3", "64 hours"], verify: "wsearch -e 0 'index=watch rule=\"Tool*\" | stats sum(minutes_to_respond) as m | eval h=round(m/60) | table h' | tail -1 | tr -d ' '"}
+  - {id: trap, title: "The average time to respond is 26 minutes, before 20 October and after it. So everything is fine? Leave this rule out, and look at the average per week. How many minutes is it in the week from Monday, 9 November? Round it", type: answer_submitted, prompt: Minutes, accept: ["78", "78.4", "78.43"], verify: "wsearch -e 2026-11-09 -l 2026-11-16 'index=watch NOT rule=\"Tool*\" | stats avg(minutes_to_respond) as m | eval m=round(m) | table m' | tail -1 | tr -d ' '"}
+  - {id: worst, title: "One real attack with severity high had to wait longest of all. What is the number of its ticket?", type: answer_submitted, prompt: "A-....", accept: [A-1911, "1911"], verify: "wsearch -e 0 'index=watch verdict=\"true positive\" severity=high | sort -minutes_to_respond | head 1 | table ticket' | tail -1"}
+  - {id: median, title: "Real attacks with severity high, from 1 to 17 November: the average response took 122 minutes. What is the **median**?", type: answer_submitted, prompt: Minutes, accept: ["47", "47 minutes"], verify: "wsearch -e 2026-11-01 -l 2026-11-18 'index=watch verdict=\"true positive\" severity=high | stats median(minutes_to_respond) as m | table m' | tail -1 | tr -d ' '"}
+  - {id: mttd, title: "And the MTTD: how many minutes did it take on average until a **real** attack was noticed, in October? Use `minutes_to_detect`, and round it", type: answer_submitted, prompt: Minutes, accept: ["15", "15.4", "15.44"], verify: "wsearch -e 2026-10-01 -l 2026-11-01 'index=watch verdict=\"true positive\" | stats avg(minutes_to_detect) as m | eval m=round(m) | table m' | tail -1 | tr -d ' '"}
+  - {id: off, title: "Do something about it: switch the rule off until Emma has repaired it", type: simulated_state, condition: "kv(rule.nc, off)"}
+  - {id: mary, title: "**Case Files**, \"The report for Mary\": which numbers belong in it?", type: simulated_state, condition: "case.mary == ok"}
+  - {id: clock, title: "Now the cases. Read **C-321**. Until when at the latest must the authority be informed?", type: answer_submitted, prompt: "2026-11-.. hh:mm", accept: ["2026-11-21 10:05", "/^(sat(urday)?,? )?(21 nov(ember)?|nov(ember)? 21)( 2026)?,?( at)? 10:05$/", "/^2026-11-21[t ,]+10:05/"], verify: "date -u -d '2026-11-18 10:05 3 days' '+%F %H:%M'"}
+  - {id: close, title: "One of the three cases needs nobody any more. Close it", type: simulated_state, condition: "kv(case.C-318.status, closed) && !kv(case.C-321.status, closed) && !kv(case.C-324.status, closed)"}
+  - {id: hand, title: "Page **Shift**: write the handover for the two open cases, and what else Jack must watch tonight. Press **Hand over**, until he has no question left", detail: "What has to be watched stands in a mail from Emma", type: simulated_state, condition: "kv(hand.ok, true)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does MTTR usually mean in a SOC?", options: ["The number of alerts that were reported per month", "The mean time until a response", "The most tested rule", "The maximum time of a shift"], correct: 1, explanation: "The R is used for respond, resolve, repair or recover. So always write down from when to when you measure. MTTD is the time until it is detected."}
+  - {id: q2, prompt: "The average is 122 minutes, the median 47. What does this tell you?", options: ["One of the two is wrong", "Half of all cases took 122 minutes", "A few long cases pull it up", "The team was fast"], correct: 2, explanation: "The median is the one in the middle. If the two are far apart, look at the extreme cases: here one ticket waited for more than twelve hours."}
+  - {id: q3, prompt: "What is alert fatigue?", options: ["So many alerts that people look less carefully", "An alert that comes so late that the attack is over already", "A rule that uses too much memory", "Night shifts"], correct: 0, explanation: "It is no weakness of character. After four hundred false alarms, everybody expects the next one to be false. The cure is better rules, not more discipline."}
+  - {id: q4, prompt: "The boss wants to pay a bonus for the most closed alerts. What happens?", options: ["The SOC becomes better", "Nothing changes", "Attackers give up", "Alerts are closed quickly and without a look"], correct: 3, explanation: "People do what is measured. Count things that you really want: attacks found early, rules repaired, questions that a handover left open."}
+  - {id: q5, prompt: "What makes a handover good?", options: ["It is long and complete, with all logs of the shift", "The next person can go on alone", "It is signed by both", "It is written after the shift, at home"], correct: 1, explanation: "State, next step, who, until when. Four short lines per case are better than four pages."}
