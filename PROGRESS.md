@@ -3,21 +3,20 @@
 Kit: `src/kits/sql`. Labs: `labs/18-databases`. Branch m18-databases. Never push.
 
 ## Decisions
-- Engine imitates PostgreSQL 16 (Ubuntu 24.04), database collation C.UTF-8 (sorting by code point, like SQLite, so the two can be compared).
-- `psql` does not run a loop inside the command. It swaps `term.lang` and `term.sh` of the terminal, so tests see an idle prompt. `\q` puts them back.
-- Checks compare the learner's result rows with a reference query: `result(SELECT ...)`.
+- Engine imitates PostgreSQL 16 (Ubuntu 24.04), database collation C.UTF-8.
+- `psql` swaps `term.lang` and `term.sh` of the terminal, so tests see an idle prompt. `\q` puts them back.
+- Checks compare the learner's result rows with a reference query, or look at the state of the database.
 - Invented names: Tablewright (workbench window), Kelp (document store).
-- docs/ in the working tree comes from builds. Never commit it.
-
-- Rule of the owner (26 Dec): like the original. psql output, prompts and errors exactly like the real psql 16. The workbench is organised like the common clients: connection tree, editor tabs, result grid, messages, explain plan. Lessons say what the simulation leaves out.
-- Memory: node with --max-old-space-size=1200. Limits in the engine (rows, recursion, text size).
-- A real PostgreSQL 16 is installed in the workspace. Private test server: `/tmp/pg18/ctl.sh start|stop` (port 5518, socket /tmp/pg18, user postgres). Stop it when not needed. If /tmp was cleared: initdb with --locale=C.UTF-8 again.
+- Lessons say what the simulation leaves out. Never commit docs/.
+- Real PostgreSQL 16 for comparison: `/tmp/pg18/ctl.sh start|stop` (port 5518, socket /tmp/pg18, user postgres). Stop it when not needed.
+- Comparison scripts were in /tmp/cmp (run.sh runs a .sql file through both).
+- Live board: see the last section of AUTHORING.md, number 18, plan 15.
 
 ## Done
-(nothing yet)
+- Engine: types, parse, funcs, expr, plan, exec, db, sysviews. Four long scripts give the same text as the real psql, except for a few corners. Fuzzed.
+- psql.js (logic), table.js (output), psqlhelp.js
 
 ## Next
-- [ ] engine: types, lexer, parser, planner, executor, catalog
-- [ ] psql, workbench, document store
-- [ ] tests against sqlite3
-- [ ] labs 1 to 15
+- [ ] cli.js (psql, pg_dump, pg_restore...), seed.js (Harbourline data), index.js (kit)
+- [ ] workbench window, document store, shop for the injection lab
+- [ ] labs: 1 tables, 2 filtering, 3 sorting, 4 joins, 5 aggregates, 6 subqueries, 7 changing data, 8 design and keys, 9 transactions, 10 indexes, 11 roles, 12 backups, 13 logs, 14 injection, 15 NoSQL, 16 case file
