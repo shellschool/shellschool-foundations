@@ -153,6 +153,23 @@ The complete solution of every lab: each task, why it works, the commands and th
 13. [QUIC: why UDP is back](./09-tcp-udp/13-quic.md)
 14. [Case file: the helpful port](./09-tcp-udp/14-case-file.md)
 
+## 10. DNS, DHCP, NAT and routing
+
+1. [Names, the tree, and dig](./10-dns-routing/01-names-and-dig.md)
+2. [Following a lookup](./10-dns-routing/02-following-a-lookup.md)
+3. [Types of records](./10-dns-routing/03-record-types.md)
+4. [TTL and caches](./10-dns-routing/04-ttl-and-caches.md)
+5. [Running a zone](./10-dns-routing/05-running-a-zone.md)
+6. [Names on your own computer](./10-dns-routing/06-the-client-side.md)
+7. [Attacks on names](./10-dns-routing/07-attacks-on-names.md)
+8. [SPF, DKIM and DMARC](./10-dns-routing/08-mail-records.md)
+9. [Signed and private DNS](./10-dns-routing/09-dnssec-and-privacy.md)
+10. [DHCP in depth](./10-dns-routing/10-dhcp.md)
+11. [NAT in depth](./10-dns-routing/11-nat.md)
+12. [Routing in depth](./10-dns-routing/12-routing.md)
+13. [OSPF, BGP and hijacks](./10-dns-routing/13-ospf-and-bgp.md)
+14. [Case file: the silent harbour](./10-dns-routing/14-case-file.md)
+
 ## 14. HTTP in depth
 
 1. [What happens when you open a page](./14-http/01-opening-a-page.md)

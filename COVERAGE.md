@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 16 modules, 230 labs, 2851 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 17 modules, 244 labs, 3032 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 14 | Module 15 | Module 18 | Module 19 | Module 20 | Module 26 | Module 27 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 19 | 19 | 18 | 18 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 93 | 92 | 90 | 91 | 92 | 91 | 92 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 14 | Module 15 | Module 18 | Module 19 | Module 20 | Module 26 | Module 27 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 18 | 18 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 13 | 14 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 93 | 92 | 90 | 91 | 92 | 91 | 92 | |
 
 ## 1. How computers work
 
@@ -185,6 +185,25 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 12. Overload: SYN floods and full queues | Explain half-open connections and the two queues. Recognise a SYN flood with ss and nstat. Switch on SYN cookies for good. Handle a single client that occupies all places | T1499.001, T1499.002, T1498.001, SP 800-61, SP 800-53 SC-5, CWE-400, CWE-770, Control 12, Control 17 |
 | 13. QUIC: why UDP is back | Count the round trips before the first byte. Explain why QUIC uses UDP and what it adds. Say what somebody on the way can read, and what not. Follow a connection that changes its address. Decide about UDP 443 in a firewall | SP 800-52, SP 800-53 SC-7, Control 13 |
 | 14. Case file: the helpful port | Read a port scan and a theft in one recording. Follow a port to a program and to a person. Save evidence, then close the door completely. Write a short report | T1595.001, T1046, SP 800-61, SP 800-86, Control 4, Control 13, Control 17 |
+
+## 10. DNS, DHCP, NAT and routing
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. Names, the tree, and dig | Explain why names exist. Read a name from right to left. Read every line that dig prints. Tell apart the four most common status words | SP 800-81, NICE K0332, Control 4 |
+| 2. Following a lookup | Name the four roles in a lookup. Follow referrals by hand. Read dig +trace. Explain what a resolver remembers and why that helps when servers fail | SP 800-81, NICE K0332, Control 12 |
+| 3. Types of records | Ask for each important type of record. Read priorities and numbers inside records. Write down the public records of a domain. Know what records give away | T1590.002, T1596.001, SP 800-81, Control 1 |
+| 4. TTL and caches | Explain what a TTL does. Tell a cached answer from a fresh one. Repair a wrong answer in the cache. Plan the move of a server with the TTL | SP 800-81, NICE T0129, Control 12 |
+| 5. Running a zone | Read and write a zone file. Check a zone before it is loaded. Explain primary and secondary servers and the serial number. Close zone transfers for strangers | T1590.002, CWE-200, SP 800-81, Control 4 |
+| 6. Names on your own computer | Name the places a program looks for a name. Repair a wrong entry in the hosts file. Set the search domain. Read and empty the DNS cache of Linux and Windows | T1565.001, SP 800-81, NICE T0129, Control 4 |
+| 7. Attacks on names | Recognise a forged DNS answer in a recording. Find a DNS tunnel in the log of a name server. Block a domain and direct DNS traffic. Find and remove dangling records | T1557, T1071.004, T1048, T1584.001, SP 800-81, SP 800-61, Control 8, Control 9, CWE-350 |
+| 8. SPF, DKIM and DMARC | Read the headers of a forged message. Write an SPF record and test it. Publish a DKIM key. Introduce DMARC step by step | T1566, T1656, SP 800-177, SP 800-81, Control 9 |
+| 9. Signed and private DNS | Explain what DNSSEC proves and what it does not. Follow the chain from the root to a domain. Switch on validation and read its errors. Compare plain DNS with DNS over TLS and HTTPS | T1557, T1040, SP 800-81, Control 4, Control 9, CWE-345 |
+| 10. DHCP in depth | Name the four messages and the most important options. Set up a pool with exclusions and a reservation. Serve a second network with a relay. Find a rogue DHCP server and stop it | T1557.003, SP 800-53 SC-7, Control 1, Control 12 |
+| 11. NAT in depth | Set up source NAT with an access list. Read the translation table. Forward a port to a server inside. Explain the limits of NAT as protection | T1133, SP 800-41, SP 800-53 SC-7, Control 12 |
+| 12. Routing in depth | Predict which route a packet takes. Use metric and distance. Build a backup route. Recognise asymmetric ways and loops | SP 800-53 CP-8, NICE K0221, Control 12 |
+| 13. OSPF, BGP and hijacks | Explain why networks need routing protocols. Read OSPF neighbours and costs. Read an AS path. Recognise a hijack and explain how RPKI stops it | T1557, T1583, SP 800-189, Control 12 |
+| 14. Case file: the silent harbour | Search for faults in a fixed order. Tell apart faults of DHCP DNS NAT and routing. Compare a running configuration with a backup. Find out from where changes were made | T1565.001, T1584.002, T1078, SP 800-61, Control 12, Control 17 |
 
 ## 14. HTTP in depth
 
