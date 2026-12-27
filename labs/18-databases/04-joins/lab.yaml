@@ -1,0 +1,40 @@
+schema_version: 1
+id: 04-joins
+title: Joining tables
+summary: The answer is nearly always spread over several tables. Put them together with joins, see which rows get lost on the way, and find the things that have no partner.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [sql, join, left-join, view]
+objectives: [Connect two and three tables with JOIN, Tell an inner join from a left join, Find rows without a partner, Join a table with itself, Save a join as a view]
+standards: {nist: [], cwe: []}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sql]
+  world: {host: db01, ip: 10.20.4.30}
+  apps: [terminal, tablewright, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Numbers do not tell me anything", body: "Tomas: your list says customer 4 and ship 2. Who is that? I need names. The diagram in Tablewright shows how the tables hang together.", icon: report}
+  sql: {db: harbour, sets: [core, staff]}
+checks:
+  - {id: dia, title: "Open the diagram of the tables in Tablewright. To how many different tables does `shipments` point?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "psql -At harbour -c \"SELECT count(DISTINCT confrelid) FROM pg_constraint WHERE conrelid = 'shipments'::regclass AND contype = 'f'\""}
+  - {id: inner, title: "Show the `ref` of every shipment with the `name` of its customer", type: simulated_state, condition: "result(SELECT s.ref, c.name FROM shipments s JOIN customers c ON c.id = s.customer_id)"}
+  - {id: amb, title: "Run `SELECT id FROM shipments JOIN customers ON customers.id = customer_id;`. The column `id` is... what?", type: answer_submitted, prompt: One word from the error, accept: [ambiguous], verify: "psql harbour -c 'SELECT id FROM shipments JOIN customers ON customers.id = customer_id' 2>&1 | grep -o ambiguous"}
+  - {id: where, title: "Show the `ref` of all shipments on the ship with the name `Osprey`", type: simulated_state, condition: "result(SELECT s.ref FROM shipments s JOIN ships x ON x.id = s.ship_id WHERE x.name = 'Osprey')"}
+  - {id: three, title: "For everything that is `at sea`: show `ref`, the name of the customer and the name of the ship", type: simulated_state, condition: "result(SELECT s.ref, c.name, x.name FROM shipments s JOIN customers c ON c.id = s.customer_id JOIN ships x ON x.id = s.ship_id WHERE s.status = 'at sea')"}
+  - {id: twice, title: "For everything with the status `loading`: show `ref`, the name of the port of origin and the name of the port of destination", type: simulated_state, condition: "result(SELECT s.ref, o.name, d.name FROM shipments s JOIN ports o ON o.code = s.origin JOIN ports d ON d.code = s.destination WHERE s.status = 'loading')"}
+  - {id: lost, title: "There are 150 shipments. How many rows are left when you join them with `ships`?", type: answer_submitted, prompt: Number, accept: ["138"], verify: "psql -At harbour -c 'SELECT count(*) FROM shipments s JOIN ships x ON x.id = s.ship_id'"}
+  - {id: left, title: "Show `ref` and the name of the ship for the shipments that are `loading` or `booked`, also when there is no ship yet", type: simulated_state, condition: "result(SELECT s.ref, x.name FROM shipments s LEFT JOIN ships x ON x.id = s.ship_id WHERE s.status IN ('loading', 'booked'))"}
+  - {id: anti, title: "Show the `name` of the customers who have never sent anything", type: simulated_state, condition: "result(SELECT c.name FROM customers c LEFT JOIN shipments s ON s.customer_id = c.id WHERE s.id IS NULL)"}
+  - {id: self, title: "Show the `first_name` of every employee next to the `first_name` of the manager. The managing director has none, but must be in the list", type: simulated_state, condition: "result(SELECT e.first_name, m.first_name FROM staff e LEFT JOIN staff m ON m.id = e.manager_id)"}
+  - {id: cross, title: "Forget the condition once: how many rows does `SELECT * FROM customers, ships;` give?", type: answer_submitted, prompt: Number, accept: ["171"], verify: "psql -At harbour -c 'SELECT count(*) FROM customers, ships'"}
+  - {id: view, title: "Save a view `open_shipments` with `ref`, the customer and the ship, for all 12 shipments that are neither `delivered` nor `cancelled`", type: simulated_state, condition: "sql(SELECT count(*) = 12 AND count(DISTINCT v) = 12 AND (SELECT count(*) FROM information_schema.columns WHERE table_name = 'open_shipments') = 3 FROM open_shipments v)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A row on the left has no partner on the right. What does a normal JOIN do with it?", options: ["It keeps it, with empty places", "It leaves it out", "It stops with an error"], correct: 1, explanation: "An inner join shows only pairs. `LEFT JOIN` keeps every row of the left table and fills the missing part with NULL."}
+  - {id: q2, prompt: "How do you find the customers without a shipment?", options: ["JOIN and WHERE shipments.id = 0", "LEFT JOIN and WHERE shipments.id IS NULL", "SELECT DISTINCT", "CROSS JOIN"], correct: 1, explanation: "The left join keeps them with empty places, and the condition keeps only those. Security teams use the same trick for machines without an owner, or accounts without a person."}
+  - {id: q3, prompt: "Why do people write `FROM shipments s`?", options: ["`s` is a short name for the table in this query", "It sorts the table", "It makes a copy of the table"], correct: 0, explanation: "An alias saves typing. When a table is joined twice, or with itself, you need it to say which of the two you mean."}
+  - {id: q4, prompt: "Your report suddenly shows some orders twice, with the same data. What is the most likely reason?", options: ["The disk is broken", "The join finds more than one partner for a row", "The table has a view", "ORDER BY is missing"], correct: 1, explanation: "One row on the left with two partners on the right gives two rows. Check what your ON condition really compares."}
+  - {id: q5, prompt: "What does a normal view store?", options: ["A copy of the rows from the day it was made", "Only the query. It runs again each time you read the view", "The password of its owner"], correct: 1, explanation: "A view is a saved question with a name. The answer is always fresh."}
