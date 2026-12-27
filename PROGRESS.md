@@ -1,22 +1,24 @@
 # Module 18: Databases and SQL. Progress
 
-Kit: `src/kits/sql`. Labs: `labs/18-databases`. Branch m18-databases. Never push.
+Kit: `src/kits/sql`. Labs: `labs/18-databases` (16 labs, 200 tasks). Branch m18-databases. Never push.
 
 ## Decisions
-- Engine imitates PostgreSQL 16 (Ubuntu 24.04), database collation C.UTF-8.
+- The engine imitates PostgreSQL 16 (Ubuntu 24.04), database collation C.UTF-8.
 - `psql` swaps `term.lang` and `term.sh` of the terminal, so tests see an idle prompt. `\q` puts them back.
 - Checks compare the learner's result rows with a reference query, or look at the state of the database.
-- Invented names: Tablewright (workbench window), Kelp (document store).
+- Invented names: Tablewright (graphical client), Kelp (document store).
 - Lessons say what the simulation leaves out. Never commit docs/.
-- Real PostgreSQL 16 for comparison: `/tmp/pg18/ctl.sh start|stop` (port 5518, socket /tmp/pg18, user postgres). Stop it when not needed.
-- Comparison scripts were in /tmp/cmp (run.sh runs a .sql file through both).
-- Live board: see the last section of AUTHORING.md, number 18, plan 15.
 
-## Done
-- Engine: types, parse, funcs, expr, plan, exec, db, sysviews. Four long scripts give the same text as the real psql, except for a few corners. Fuzzed.
-- psql.js (logic), table.js (output), psqlhelp.js
+## Files
+- Engine: types, parse, funcs, expr, plan, exec, db, sysviews. Server with log and settings: server.js. Practice data: seed.js, nightlog.js.
+- Programs: psql.js, psqlhelp.js, table.js, cli.js, dump.js, tablewright.js, kelp.js, shop.js with minipy.js, shopfront.js.
+- index.js: options of a lab and the atoms for checks are described at its top.
 
-## Next
-- [ ] cli.js (psql, pg_dump, pg_restore...), seed.js (Harbourline data), index.js (kit)
-- [ ] workbench window, document store, shop for the injection lab
-- [ ] labs: 1 tables, 2 filtering, 3 sorting, 4 joins, 5 aggregates, 6 subqueries, 7 changing data, 8 design and keys, 9 transactions, 10 indexes, 11 roles, 12 backups, 13 logs, 14 injection, 15 NoSQL, 16 case file
+## Tests
+- `node tests/mods/18-databases.test.mjs`: 700 random queries against stored answers of the real PostgreSQL 16, 6,000 broken statements, output of psql, dumps, the shop and Kelp.
+- `node tests/mods/headless.mjs 18-databases/NN`: plays a lab without a browser.
+- `tests/by-hand/18-databases.mjs`: browser steps for labs 01, 14 and 16.
+
+## Known differences from the real PostgreSQL
+- EXPLAIN: estimates differ a little. No merge join, no semi join: `IN (SELECT ...)` is shown as `hashed SubPlan`.
+- `SET work_mem = 'abc'` is accepted. No functions, triggers or extensions written by the user.
