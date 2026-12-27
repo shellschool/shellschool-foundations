@@ -22,10 +22,10 @@ In the recording there are nearly 200 packets. The Packet Viewer has compared al
 ~ if pk.filter ~ /retransmission/ && pk.file != /srv/captures/slow.pcap: The filter is right. Now open `/srv/captures/slow.pcap` with File, Open.
 ~ if pk.file == /srv/captures/slow.pcap && pk.filter ~ /dup/: These are the complaints of the receiver. Now show the repetitions: `tcp.analysis.retransmission`
 ## count > Finding it in a recording
-Five out of eighty sounds like little. But each time, the server stops and becomes careful. The next lab shows how much that costs.
+Six out of eighty sounds like little. But each time, the server stops and becomes careful. The next lab shows how much that costs.
 ? Look at the status line at the bottom of the Packet Viewer.
 ? It says `Displayed:` and a number.
-? There are **5**
+? There are **6**
 ~ ans 9: These are the packets of another filter. Use `tcp.analysis.retransmission`.
 ## dup > Two ways to notice
 Go to the first gap. Your computer gets later pieces, but one is missing before them. So it repeats the same sentence with every packet that comes in: I still need this byte.

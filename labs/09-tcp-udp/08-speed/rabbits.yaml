@@ -1,0 +1,21 @@
+- id: collapse86
+  title: "Forty bits per second"
+  story: "In October 1986, the internet broke for the first time. Between two buildings in Berkeley, 400 yards apart, the speed fell from 32,000 bits per second to 40. All computers repeated what was lost, and so they lost even more. Van Jacobson asked himself why, and wrote the brakes that every TCP still has."
+  clue: "Which brakes can this kernel offer? The list is in a setting with a long name that ends in congestion_control."
+  when: "typed(/^(sudo )?(sysctl|cat) .*congestion_control/)"
+  try: ["sysctl net.ipv4.tcp_available_congestion_control"]
+  link: ["Congestion avoidance and control (1988)", "https://www.cs.princeton.edu/courses/archive/fall06/cos561/papers/tcp.pdf"]
+- id: bufferbloat
+  title: "Too much memory"
+  story: "In 2010, Jim Gettys wondered why the internet at home became sticky whenever somebody copied a file. The answer: memory had become so cheap that every box got huge queues. Nothing was lost any more, so TCP never slowed down, and each click had to wait behind seconds of data. He called it bufferbloat."
+  clue: "Measure the way to a far server while nothing happens, with exactly 20 questions."
+  when: "typed(/^ping (?=.*-c ?20\\b).*(www\\.example|198\\.51)/)"
+  try: ["ping -c 20 -i 0.2 www.example"]
+  link: ["Bufferbloat: what's wrong with the internet?", "https://queue.acm.org/detail.cfm?id=2076798"]
+- id: nagle
+  title: "The inventor reads the comments"
+  story: "In 1984, John Nagle stopped programs from sending every letter in a packet of its own. Together with another trick that delays the ACK, his idea can cause strange pauses of 40 to 200 milliseconds. When people complain about it online, a user called Animats often answers. It is John Nagle, still a bit annoyed."
+  clue: "Send a single letter to files01, all alone in its packet."
+  when: "tried(/^(echo|printf) (-n )?[\"']?\\w[\"']? \\| *nc /)"
+  try: ["echo -n x | nc -N files01 80"]
+  link: ["One of his comments", "https://news.ycombinator.com/item?id=10607422"]

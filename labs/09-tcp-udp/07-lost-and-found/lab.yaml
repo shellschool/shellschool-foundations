@@ -45,7 +45,7 @@ checks:
   - {id: both, title: "Get the same photo from both servers, and compare the times: `http://web01/photo.bin` and `http://yard01/photo.bin`", detail: "`curl -s -o /dev/null -w '%{time_total}\\n' http://web01/photo.bin`", type: simulated_state, condition: "typed(/^curl .*web01\\/photo\\.bin/) && typed(/^curl .*yard01\\/photo\\.bin/)"}
   - {id: counter, title: "The kernel counts what it sends twice. Ask `yard01` for the counter: `nstat -az TcpRetransSegs`", type: simulated_state, condition: "typed(/^(sudo )?(nstat|netstat -\\w*s)/)"}
   - {id: filter, title: "Open `/srv/captures/slow.pcap` in the Packet Viewer, and filter for `tcp.analysis.retransmission`", type: simulated_state, condition: "pk.file == /srv/captures/slow.pcap && pk.filter ~ /tcp\\.analysis\\.(fast_)?retransmission/"}
-  - {id: count, title: "How many segments had to be sent again in this recording?", detail: "The status line below counts the packets that are displayed", type: answer_submitted, prompt: Number, accept: ["5", five]}
+  - {id: count, title: "How many segments had to be sent again in this recording?", detail: "The status line below counts the packets that are displayed", type: answer_submitted, prompt: Number, accept: ["6", six]}
   - {id: dup, title: "Take the filter away, and look for the first **Dup ACK**. Which Ack number does your computer repeat there?", type: answer_submitted, prompt: Number, accept: ["3087"]}
   - {id: same, title: "Which **Seq** number has the first segment that the server sends again?", type: answer_submitted, prompt: Number, accept: ["3087"]}
   - {id: graph, title: "See the gaps as a picture: Statistics > TCP Stream Graphs, Time Sequence", type: simulated_state, condition: "pk.graph"}

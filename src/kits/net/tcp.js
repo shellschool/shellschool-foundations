@@ -90,7 +90,7 @@ export class Conn {
   orphan() { this.T.sim.cancel(this.tw); this.tw = this.T.sim.after(this.T.num('tcp_fin_timeout') * 1e6, () => this.drop(), true); }
   pump() {
     if (!['ESTABLISHED', 'CLOSE_WAIT', 'FIN_WAIT_1'].includes(this.state)) return;
-    while (this.buf.length) { const fl = m32(this.nxt - this.una), room = Math.min(this.wnd - fl, Math.ceil(this.cwnd * this.mss) - fl); const n = Math.min(this.mss, this.buf.length); if (room <= 0 || (room < n && (fl || room < this.mss / 2) && this.wnd - fl < n)) break; const d = this.buf.slice(0, n); this.buf = this.buf.subarray(n); this.xmit(ACK | (this.buf.length ? 0 : PSH), d); }
+    while (this.buf.length) { const fl = m32(this.nxt - this.una), room = Math.min(this.wnd - fl, Math.floor(this.cwnd * this.mss) - fl), want = Math.min(this.mss, this.buf.length); if (room <= 0 || (room < want && (fl > 0 || room < this.mss / 2))) break; const n = Math.min(want, room); const d = this.buf.slice(0, n); this.buf = this.buf.subarray(n); this.xmit(ACK | (this.buf.length ? 0 : PSH), d); }
     if (this.buf.length && !this.q.length && this.wnd < Math.min(this.mss, this.buf.length)) this.persist();
     if (this.finAt === true && !this.buf.length) { this.finAt = 'sent'; this.set(this.state === 'CLOSE_WAIT' ? 'LAST_ACK' : 'FIN_WAIT_1'); this.xmit(FIN | ACK); }
   }
@@ -98,7 +98,7 @@ export class Conn {
   persist() { if (this.pt) return; this.pwait = Math.max(2e5, Math.min(120e6, (this.pwait ?? this.rto / 2) * 2)); this.pt = this.T.sim.after(this.pwait, () => { this.pt = null; if (this.state === 'CLOSED' || !this.buf.length || this.wnd >= this.mss) return; this.T.n.zero++; this.xmit(ACK, undefined, { seq: m32(this.una - 1) }); this.persist(); }, true); this.ptAt = this.T.sim.now + this.pwait; }
   // the program reads: true again, false not any more
   read(on) { this.paused = !on; if (on) this.eat(); }
-  give(d) { this.got += d.length; if (!this.paused && !this.slow && !(this.listener && !this.taken)) { if (this.cap < this.capMax) this.cap = Math.min(this.capMax, Math.max(this.cap, this.got * 2)); this.cb.data?.(d, this); return; } this.pend.push(d); this.pendLen += d.length; this.eat(); }
+  give(d) { this.got += d.length; this.lastGot = this.T.sim.now; if (!this.paused && !this.slow && !(this.listener && !this.taken)) { if (this.capMax > 131072 && this.cap < this.capMax) this.cap = Math.min(this.capMax, Math.max(this.cap, this.got * 2)); this.cb.data?.(d, this); return; } this.pend.push(d); this.pendLen += d.length; this.eat(); }
   eat() {
     if (this.paused || this.et || !this.pend.length || (this.listener && !this.taken)) return; const go = () => { this.et = null; if (this.paused || this.state === 'CLOSED') return; let n = this.slow ? Math.max(512, this.slow / 20) : Infinity; while (n > 0 && this.pend.length) { const d = this.pend[0], k = d.subarray(0, Math.min(d.length, n)); n -= k.length; if (k.length === d.length) this.pend.shift(); else this.pend[0] = d.subarray(k.length); this.pendLen -= k.length; this.cb.data?.(k, this); if (this.state === 'CLOSED') return; }
       const free = this.cap - this.pendLen; if (free - (this.told ?? 0) >= Math.min(2 * this.mss, this.cap / 2) && (this.told ?? 0) < this.cap / 4 && ['ESTABLISHED', 'FIN_WAIT_1', 'FIN_WAIT_2'].includes(this.state)) this.xmit(ACK); if (!this.pend.length && this.late) { const f = this.late; this.late = null; f(); } this.eat(); };
@@ -106,7 +106,8 @@ export class Conn {
   }
   accept() { const l = this.listener; if (!l) return; if (l.max && l.busy >= l.max) { l.queue.push(this); this.h.net.changed('tcp'); return; } this.take(l); }
   take(l) { l.busy++; this.taken = true; l.fn?.(this); this.pump(); this.eat(); if (this.wantClose) { this.wantClose = false; this.closed2(); } }
-  drop() { if (this.sent > (this.T.best?.[this.retr ? 'bad' : 'good'] ?? 0)) (this.T.best ??= {})[this.retr ? 'bad' : 'good'] = this.sent; this.T.sim.cancel(this.timer); this.T.sim.cancel(this.tw); this.T.sim.cancel(this.pt); this.T.sim.cancel(this.et); this.T.conns.delete(this.key); this.state = 'CLOSED'; this.free(); this.h.net.changed('tcp'); }
+  note() { if (this.got > 1e4 && !this.noted) { this.noted = true; (this.T.rxlog ??= []).push([this.got, (this.lastGot - this.born) / 1e6]); if (this.T.rxlog.length > 50) this.T.rxlog.shift(); } }
+  drop() { this.note(); if (this.sent > (this.T.best?.[this.retr ? 'bad' : 'good'] ?? 0)) (this.T.best ??= {})[this.retr ? 'bad' : 'good'] = this.sent; this.T.sim.cancel(this.timer); this.T.sim.cancel(this.tw); this.T.sim.cancel(this.pt); this.T.sim.cancel(this.et); this.T.conns.delete(this.key); this.state = 'CLOSED'; this.free(); this.h.net.changed('tcp'); }
   free() { const l = this.listener; if (!l || this.freed) return; this.freed = true; const i = l.queue.indexOf(this); if (i >= 0) l.queue.splice(i, 1); else if (this.taken) { l.busy--; const n = l.queue.shift(); if (n) n.take(l); } }
   fail(why) { if (this.state === 'CLOSED') return; const s = this.state; this.drop(); this.T.n.fail++; this.h.net.say(this.h, `TCP: the connection has failed (${why}).`, {}, 'bad'); this.cb.error?.(why, { state: s, soft: this.soft }); }
   abort() { if (this.state === 'CLOSED') return; this.xmit(RST | ACK); this.drop(); }
@@ -133,6 +134,6 @@ export class Conn {
       if (this.state === 'ESTABLISHED') { this.set('CLOSE_WAIT'); tell(); } else if (this.state === 'FIN_WAIT_1') { this.set('CLOSING'); tell(); } else if (this.state === 'FIN_WAIT_2') { this.wait(); tell(); }
     } if (!this.acked) this.xmit(ACK);
   }
-  wait() { this.set('TIME_WAIT'); this.T.n.tw++; this.free(); this.T.sim.cancel(this.timer); this.T.sim.cancel(this.tw); this.tw = this.T.sim.after(MSL * 2, () => this.drop(), true); }
+  wait() { this.note(); this.set('TIME_WAIT'); this.T.n.tw++; this.free(); this.T.sim.cancel(this.timer); this.T.sim.cancel(this.tw); this.tw = this.T.sim.after(MSL * 2, () => this.drop(), true); }
   rtt(s) { if (!s || s.again) return; const r = this.T.sim.now - s.t; this.minRtt = Math.min(this.minRtt, r); if (this.srtt === undefined) { this.srtt = r; this.var = r / 2; } else { this.var = 0.75 * this.var + 0.25 * Math.abs(this.srtt - r); this.srtt = 0.875 * this.srtt + 0.125 * r; } this.rto = Math.max(2e5, Math.min(120e6, this.srtt + 4 * this.var)); }
 }

@@ -1,0 +1,62 @@
+schema_version: 1
+id: 08-speed
+title: How fast may I send?
+summary: A fast server must not drown a slow printer, and ten thousand downloads must not choke the internet. TCP has two brakes for that. Find out which one is slowing you down.
+track: core
+difficulty: advanced
+estimated_minutes: 60
+tags: [tcp, flow control, window, congestion control, throughput]
+objectives: [Read and calculate the receive window, Recognise a receiver that is too slow, Explain slow start and the congestion window, Find a wrong limit in the settings of Linux]
+standards: {nist: [SP 800-123], cis: [Control 12]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, packets, pc2, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Bought a faster line", body: "Lily: we pay for 1000 Mbit/s now, and the chart from www.example loads as slowly as before. The line is empty. What is holding it back?", icon: report}
+  files:
+    - {path: /srv/captures/README.txt, content: "faraway.pcap   a file of 100000 bytes from www.example, recorded at your computer\n", owner: root, age: 0}
+    - {path: /home/learner/tuning.txt, content: "Notes from a blog, 'Make your Linux faster', applied in September\n\n  sysctl -w net.ipv4.tcp_rmem=\"4096 65536 65536\"\n\nThe usual values, in case we need them again:\n  net.ipv4.tcp_rmem = 4096 131072 6291456\n", age: 80}
+  net:
+    me: pc1
+    title: Near, slow and far away
+    about: A fast server, a slow logger, and a server on the other side of the world.
+    lock: true
+    ports: true
+    captures:
+      - path: /srv/captures/faraway.pcap
+        on: "pc1:eth0"
+        at: "2026-11-17T14:05:00Z"
+        devices: {pc1: {ctl: {}}}
+        run: ["[pc1] curl http://198.51.100.10/legend.bin"]
+    devices:
+      pc1: {type: pc, at: [90, 200], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, ctl: {net.ipv4.tcp_rmem: "4096 65536 65536"}, hosts: {files01: 10.20.4.17, logger1: 10.20.4.46, www.example: 198.51.100.10}}
+      pc2: {type: pc, at: [90, 350], ip: 10.20.4.22/24, gw: 10.20.4.1, info: "The computer of Lily. It keeps a connection to files01 open", hosts: {files01: 10.20.4.17}, visits: [{to: 10.20.4.17, port: 7001, every: 9000, hold: 9000, send: "backup of the charts, part 1\n", name: backup}]}
+      files01: {type: server, at: [420, 90], ip: 10.20.4.17/24, gw: 10.20.4.1, info: "A fast file server", services: {http: {paths: {/: "cargo.bin\n", /cargo.bin: {size: 200000}}}, ssh: true, 7001: {name: backupd}}}
+      logger1: {type: server, at: [420, 350], ip: 10.20.4.46/24, gw: 10.20.4.1, info: "An old logger. It writes to a slow disk, 20 kilobytes a second", services: {ssh: true, 5000: {slow: 20000, name: loggerd}}}
+      sw1: {type: switch, at: [260, 200]}
+      r1: {type: router, at: [420, 200], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: eth1}
+      isp: {type: internet, at: [580, 200], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, hosts: {198.51.100.10: {name: www.example, ms: 100, services: {http: {paths: {/: "Charts of the sea\n", /legend.bin: {size: 100000}, /chart.bin: {size: 3000000}}}}}}}
+    cables: ["pc1 sw1", "pc2 sw1", "files01 sw1", "logger1 sw1", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}]]
+checks:
+  - {id: scale, title: "Record on `eth0`, get `cargo.bin` from `files01` with `curl -O`, and click one of **your** [ACK] segments in the middle. By which **scaling factor** must the window be multiplied?", type: answer_submitted, prompt: Number, accept: ["128", "x128", "*128"]}
+  - {id: calc, title: "The header says Window: 502. How many bytes may the server send you before it must wait?", type: answer_submitted, prompt: Bytes, accept: ["64256", "64256 bytes"], verify: "echo $((502 * 128))"}
+  - {id: feed, title: "Now send the same file to the old logger: `nc -N logger1 5000 < cargo.bin`. Keep recording", type: simulated_state, condition: "sent(tcp dst port 5000 and greater 1000)"}
+  - {id: zero, title: "It takes long. Look for the reason with the display filter `tcp.analysis.zero_window`", type: simulated_state, condition: "pk.filter ~ /tcp\\.analysis\\.(zero_window|window_full)|tcp\\.window_size(_value)? *(==|eq) *0/"}
+  - {id: who, title: "Which address says \"my window is 0, please wait\"?", type: answer_submitted, prompt: IP address, accept: ["10.20.4.46"]}
+  - {id: picture, title: "Take the filter away, click a packet of this connection, and open Statistics > TCP Stream Graphs > **Window Scaling**", type: simulated_state, condition: "pk.graph == win"}
+  - {id: burst, title: "Open `/srv/captures/faraway.pcap`. The server is 100 ms away. How many segments **with data** does it send in the first burst after your GET?", detail: "After the burst comes a pause of 0.1 seconds. The first one of them carries only the HTTP header", type: answer_submitted, prompt: Number, accept: ["10", ten]}
+  - {id: second, title: "And how many in the second burst?", type: answer_submitted, prompt: Number, accept: ["20", twenty]}
+  - {id: algo, title: "`pc2` holds a connection to `files01`. `ss -ti` there shows its inner values. Which algorithm for congestion control stands at the beginning?", type: answer_submitted, prompt: Name, accept: [cubic]}
+  - {id: bdp, title: "A line has 100 Mbit/s, and an answer takes 0.1 seconds. How many **bytes** must be on the way at the same time to fill it?", detail: "100 000 000 bits, divided by 8, times 0.1", type: answer_submitted, prompt: Bytes, accept: ["1250000", "1 250 000", "1,250,000", "1.25 MB", "1,25 MB"], verify: "echo $((100000000 / 8 / 10))"}
+  - {id: far, title: "The chart of Lily: how long does `http://www.example/chart.bin` take?", detail: "`curl -s -o /dev/null -w '%{time_total}\\n' http://www.example/chart.bin`", type: simulated_state, condition: "typed(/^curl .*(www\\.example|198\\.51\\.100\\.10)\\/chart\\.bin/)"}
+  - {id: tune, title: "Somebody has limited the receive buffer of your computer. Find the setting `net.ipv4.tcp_rmem`, and give it the usual values back", detail: "`~/tuning.txt` tells the story", type: simulated_state, condition: "ctlmin(pc1, net.ipv4.tcp_rmem, 4000000)"}
+  - {id: proof, title: "Load the chart again. Now it takes less than half the time", type: simulated_state, condition: "ctlmin(pc1, net.ipv4.tcp_rmem, 4000000) && gotfast(pc1, 3000000, 2)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Who decides about the size of the receive window?", options: ["The router with the slowest line", "The receiver", "The sender", "The provider, according to the contract"], correct: 1, explanation: "It says in every segment how much free space it still has."}
+  - {id: q2, prompt: "What does slow start do?", options: ["It waits some seconds before the first byte", "It sends the first segments with a lower priority", "It begins with a few segments, and doubles as long as everything arrives", "It limits a connection to 10 Mbit/s"], correct: 2, explanation: "Nobody knows at the beginning how much the way can carry. So TCP feels its way up quickly."}
+  - {id: q3, prompt: "A recording shows [TCP ZeroWindow] from the client again and again. Where is the brake?", options: ["In the program on the client, which reads too slowly", "In the network", "At the server, which sends too slowly", "In a firewall that has changed the sequence numbers"], correct: 0, explanation: "The buffer of the client is full, because its program does not take the data."}
+  - {id: q4, prompt: "What does TCP conclude from a lost packet?", options: ["The cable must be replaced", "Somebody is attacking", "The receiver has gone away", "The way is overloaded, so send less"], correct: 3, explanation: "On cables, most losses come from full queues. On bad radio links this conclusion is wrong, and TCP becomes slow for no reason."}
+  - {id: q5, prompt: "Why do long distances need large windows?", options: ["Because light gets tired", "Until the first confirmation returns, a lot of data must be on the way", "Because far servers have more memory", "They do not. Only the bandwidth in the contract counts"], correct: 1, explanation: "Bandwidth times round trip time is the amount that fits into the line. If the window is smaller, the line is empty most of the time."}
