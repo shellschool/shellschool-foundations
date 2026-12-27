@@ -24,6 +24,7 @@ The kernel collects noise from the hardware and offers it as `/dev/urandom`. It 
 ? It says 4.252246, so **4.3** bits per byte.
 ! ent report.txt
 ~ ans 8: That is the highest possible value. What does the first line say?
+~ ans 4.2: Nearly. The next digit is a 5, so round up.
 ## perfect > Entropy
 Now three files that claim to be random. Encrypted data reaches nearly 8. A perfect 8.000000 sounds even better, but should make you suspicious: real chance is never that tidy.
 ? Measure each one: `ent samples/a.bin`, and then b and c.
