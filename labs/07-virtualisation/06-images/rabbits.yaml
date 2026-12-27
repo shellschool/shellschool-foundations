@@ -18,4 +18,4 @@
   clue: "Write a whole digest by hand: show images without shortening their IDs."
   when: "typed(/docker (images|image ls|ps|inspect).*--no-trunc/)"
   try: ["docker images --no-trunc"]
-  link: ["SHA-2", "https://en.wikipedia.org/wiki/SHA-2"]
+  link: ["Hash functions, NIST", "https://csrc.nist.gov/projects/hash-functions"]
