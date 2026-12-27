@@ -1,0 +1,45 @@
+schema_version: 1
+id: 15-the-proxy
+title: The proxy that stops everything
+summary: Between your browser and the server there is a place where you can stop every message, read it and change it. Book a transport for one pound, and then make sure that nobody else can.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [http, proxy, intercept, repeater, tampering, web testing]
+objectives: [Send the browser through an intercepting proxy, Hold and change a request, Repeat a request with other values, Explain why a server must check everything itself]
+standards: {owasp: ["A01:2025", "A06:2025"], cwe: [CWE-602, CWE-472, CWE-639], nist: [SP 800-115]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web]
+  apps: [sluice, tide, terminal, editor, files, guide]
+  open: [tide, sluice]
+  banner: false
+  notify: {title: "From Priya: a transport for one pound", body: "Somebody booked 400 kg to Bergen for £1. The form shows the right price, I have looked ten times. Please test quote.harbourline.lab for us. This message is your written permission, for this one server. The program runs on your computer today, its settings are in your folder quote.", icon: sluice}
+  files:
+    - {path: /home/learner/quote/settings.ini, age: 40, content: "# quote.harbourline.lab, settings of the program\n# The file is read again at every request.\n\nmax_kg = 2000\n\n# Calculate the price again on the server before a booking is stored?\n# It is off, because the form has the price already (marcus)\ncheck_price = off\n"}
+  web:
+    sites: [{use: quote, settings: /home/learner/quote/settings.ini}]
+    start: https://quote.harbourline.lab/
+checks:
+  - {id: connect, title: "Connect Tidebrowser with **Sluice**, the proxy", detail: "In Sluice: `Connect Tidebrowser`", type: simulated_state, condition: "tide.proxy == on"}
+  - {id: look, title: "Open `https://quote.harbourline.lab/` again, and look at the request in the `History` of Sluice", type: simulated_state, condition: "sluice.looked ~ /quote\\.harbourline\\.lab/"}
+  - {id: cert, title: "The page came over https, and still Sluice could read it. Click the lock in Tidebrowser. Who issued the certificate **now**?", type: answer_submitted, prompt: Name, accept: [Sluice Interception CA, "/^sluice interception ca/"]}
+  - {id: hold, title: "Close the gate: let Sluice hold the requests. Ask for the price of 400 kg to Bergen, read the request that waits, and let it pass unchanged", type: simulated_state, condition: "sluice.intercept == on && sluice.forward ~ /\\/offer/"}
+  - {id: field, title: "Press `Book it`, and read the request that waits. Which field should never come from the browser?", type: answer_submitted, prompt: Field, accept: [price]}
+  - {id: pound, title: "Book the transport for **1** pound", type: simulated_state, condition: "rawLike(/ \\/book [\\s\\S]*\\n\\n[^\\n]*\\bprice=1(&|$)[\\s\\S]*=>\\nHTTP\\/\\S+ 200/m)"}
+  - {id: rep, title: "Open the gate again. Copy this request into the **Repeater**, and send it from there", type: simulated_state, condition: "sluice.torepeater && repeater.sent >= 1"}
+  - {id: minus, title: "In the Repeater: what happens with a price **below zero**? Try it", type: simulated_state, condition: "rawLike(/ \\/book [\\s\\S]*\\bprice=-\\d+[\\s\\S]*=>\\nHTTP\\/\\S+ 200/)"}
+  - {id: weight, title: "Does the server check anything at all? Send a weight of 999999 kg. Which status comes back?", type: answer_submitted, prompt: Number, accept: ["422", "422 Unprocessable Content"], verify: "curl -s -o /dev/null -w '%{http_code}' -d 'to=bergen&kg=999999&price=1&name=Mira' https://quote.harbourline.lab/book"}
+  - {id: other, title: "Your bookings have numbers from 501 on, at `/booking/501`. Look at number `498` in the Repeater, or with curl. Whose booking is it?", type: answer_submitted, prompt: Name, accept: [Voss], verify: "curl -s https://quote.harbourline.lab/booking/498 | grep name | cut -d'\"' -f4"}
+  - {id: curl, title: "Programs can use the proxy as well. Send any request with curl **through Sluice**", detail: "It listens on `127.0.0.1`, port `8118`. The gate should be open", type: simulated_state, condition: "sentLike(/^curl\\+sluice /)"}
+  - {id: fix, title: "Now repair it: in `~/quote/settings.ini`, let the server check the price", type: simulated_state, condition: "has(/home/learner/quote/settings.ini, /^\\s*check_price\\s*=\\s*(on|yes|true|1)\\s*$/mi)"}
+  - {id: proof, title: "Try your one-pound booking once more. It must be refused", type: simulated_state, condition: "sinceLike(fix, /\\/book 422/)"}
+  - {id: off, title: "Tidy up: Tidebrowser goes back to its direct way", type: simulated_state, condition: "sluice.torepeater && tide.proxy == off"}
+flags: []
+quiz:
+  - {id: q1, prompt: The price stands in a field of the type hidden. Who can change it?, options: [Nobody, Only the owner of the server, "Everybody who can open the page", Only somebody who knows the password], correct: 2, explanation: "Hidden only means: not shown. The browser belongs to the visitor, and so does everything that it sends."}
+  - {id: q2, prompt: A form allows only numbers from 1 to 10. Is a check on the server still needed?, options: ["Yes, because a proxy or curl does not know the form", "No, the browser checks it", Only on phones, Only for prices], correct: 0, explanation: "Checks in the browser are for friendly users, so that they get a quick message. For all others there is the server."}
+  - {id: q3, prompt: How can a proxy read https?, options: [It breaks the encryption, It asks the server for the key, It cannot, "It makes its own certificate for every site, and your browser trusts its authority"], correct: 3, explanation: "There are two encrypted connections: from you to the proxy, and from the proxy to the server. In between, everything is readable."}
+  - {id: q4, prompt: What must you have before you test a website of somebody else?, options: [A fast computer, "Written permission that says what you may test, and when", A good reason, Nothing if you change nothing], correct: 1, explanation: "Good intentions do not count. Without permission it is a crime in most countries, also when nothing breaks."}
+  - {id: q5, prompt: A company installs its own authority on all laptops and reads the https traffic. What follows?, options: ["Whoever gets the secret key of this authority can read everything, too", Nothing at all, The internet becomes faster, Certificates cost less], correct: 0, explanation: "Some companies do this to find malware. The key is then one of the most valuable things in the house. In 2015, a laptop maker shipped the same key on every device."}

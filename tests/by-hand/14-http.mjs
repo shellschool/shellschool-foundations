@@ -14,6 +14,8 @@ export const menu = async (u, text) => { await u.p.locator('.menu button, .ctx b
 export const bench = async (u, raw, { host, auto, http } = {}) => { await u.app('bench'); const B = '.app-bench'; if (http !== undefined) await u.p.selectOption(`${B} [aria-label=Protocol]`, http ? 'http' : 'https'); if (host) await u.p.fill(`${B} .host`, host); if (auto !== undefined) await u.p.locator(`${B} .wb-t input[type=checkbox]`).setChecked(auto); await u.p.fill(`${B} .wb-e`, raw); await u.p.click(`${B} .wb-t .btn.pri`); await u.sleep(350); };
 const raceWith = async (u, o) => { await u.app('race'); for (const [k, v] of Object.entries(o)) await u.p.locator(`.app-race [aria-label="${k}"]`).fill(String(v)); await u.p.locator('.app-race .btn.pri', { hasText: 'Start' }).click(); await u.sleep(150); };
 export const lens = async (u, tab) => { await u.app('lens'); await u.p.locator('.app-lens .apptabs button').nth(tab).click(); await u.sleep(80); };
+const SL = '.app-sluice', QUOTE = 'https://quote.harbourline.lab', tabS = async (u, t) => { await u.app('sluice'); await u.p.click(`${SL} [data-t=${t}]`); await u.sleep(100); };
+const forwardTill = async (u, part) => { await u.app('sluice'); for (let i = 0; i < 12; i++) { await u.sleep(250); const b = u.p.locator(`${SL} .btn.pri`, { hasText: 'Forward' }); if (!(await b.count())) { if (i > 2) break; continue; } await b.click(); } await still(u); void part; };
 const hardReload = async (u) => { await u.p.click(`${T} .td-bar [aria-label=Menu]`); await menu(u, 'without cache'); await u.sleep(100); await still(u); await u.sleep(150); };
 const signIn = async (u, base, name = 'mira', pass = 'Lantern-Quay-7') => { await go(u, base + '/login'); const F = inPage(u); await F.locator('[name=user]').fill(name); await F.locator('[name=password]').fill(pass); await F.locator('button').last().click(); await u.sleep(250); await still(u); await u.sleep(200); };
 // What such a task leaves behind for the next ones, for the test without a browser window
@@ -39,5 +41,13 @@ export default {
   '13-security-headers/leak': async (u) => { await go(u, SHOP + '/search?q=surprise+for+Lena'); await go(u, 'https://prizes.example/seen'); }, '13-security-headers/inject': async (u) => { await go(u, SHOP + '/search?q=<script>alert(1)</script>'); await u.p.locator(`${T} .td-dlg button`).last().click(); },
   '13-security-headers/csp': async (u, c, p) => { await u.app('terminal'); for (const x of c.answer.cmds) await typeIn(p, 'terminal', x); await go(u, SHOP + '/'); },
   '14-curl/copy': async (u) => { await dev(u); await go(u, SHOP + '/'); await u.p.locator(`${T} .dv-r[data-u]`).first().click({ button: 'right' }); await menu(u, 'Copy as curl'); },
+  '15-the-proxy/connect': async (u) => { await tabS(u, 'hold'); await u.p.locator(`${SL} button`, { hasText: 'Connect Tidebrowser' }).click(); },
+  '15-the-proxy/look': async (u) => { await go(u, QUOTE + '/'); await tabS(u, 'hist'); await u.p.locator(`${SL} .sl-hr[data-u*="quote"]`).first().click(); },
+  '15-the-proxy/hold': async (u) => { await tabS(u, 'hold'); await u.p.click(`${SL} .sw`); await u.app('tide'); await inPage(u).locator('button').last().click(); await forwardTill(u, '/offer'); },
+  '15-the-proxy/field': async (u, c) => { await u.app('tide'); await inPage(u).locator('button').last().click(); await u.sleep(500); await u.ans('field', c.answer.v); },
+  '15-the-proxy/pound': async (u) => { await u.app('sluice'); const t = u.p.locator(`${SL} textarea`); await t.fill((await t.inputValue()).replace(/price=\d+/, 'price=1')); await forwardTill(u, '/book'); },
+  '15-the-proxy/rep': async (u) => { await tabS(u, 'hold'); await u.p.click(`${SL} .sw`); await tabS(u, 'hist'); await u.p.locator(`${SL} .sl-hr[data-u$="/book"]`).first().click(); await u.p.locator(`${SL} button`, { hasText: 'Copy to the repeater' }).click(); await u.p.locator(`${SL} .btn.pri`, { hasText: 'Send' }).click(); await u.sleep(200); },
+  '15-the-proxy/minus': async (u) => { await tabS(u, 'rep'); const t = u.p.locator(`${SL} textarea`); await t.fill((await t.inputValue()).replace(/price=\d+/, 'price=-50')); await u.p.locator(`${SL} .btn.pri`, { hasText: 'Send' }).click(); await u.sleep(200); },
+  '15-the-proxy/off': async (u) => { await tabS(u, 'hold'); await u.p.locator(`${SL} button`, { hasText: 'Stop that' }).click(); },
 };
 void [report, menu, lens, bench, inPage];
