@@ -83,6 +83,7 @@ Who needs to know which server sent the file? Nobody. So the easiest repair is t
 ! sudo sed -i '/X-Served-By/d' /etc/nginx/sites-available/shop
 ! sudo nginx -t && sudo systemctl reload nginx
 ! curl -I https://shop.harbourline.lab/static/app.css
+~ if rawLike(/ \/static\/app\.css [\s\S]*=>\n[\s\S]*\nx-content-type-options: ?nosniff/i): One header is there, but the others are still missing. Repeat all of them in this location, or delete its own `add_header`.
 ~ if !has(/etc/nginx/sites-available/shop, /X-Served-By/): The line is gone. Reload nginx, and look at `/static/app.css` with `curl -I`.
 ~ prog nginx
 ## errors > Headers in nginx

@@ -1,12 +1,12 @@
 # Rabbit holes of this lab. They open here and nowhere else.
 
-- id: diginotar
-  title: "The authority that was not alone"
-  story: "In 2011 somebody broke into DigiNotar, a certificate authority in the Netherlands, and made more than 500 false certificates. One was for all of Google. It was used against people in Iran, who saw a perfect lock. Browsers removed the authority from their lists, and within weeks it was bankrupt."
-  clue: "Look into the list of trust. Ask openssl who stands behind `scales`, and what `openssl s_client` says about it."
-  when: "tried(/openssl s_client .*scales/)"
-  try: ["openssl s_client -connect scales.harbourline.lab:443 </dev/null"]
-  link: ["DigiNotar", "https://en.wikipedia.org/wiki/DigiNotar"]
+- id: hostmaster
+  title: "I am the hostmaster now"
+  story: "In January 2015 a man in Finland noticed that the address hostmaster@live.fi was still free. He took it, and got a real certificate for a domain of Microsoft with it. He told the authorities the next day, and wrote to Microsoft, too. In March they blocked his account. His phone and his Xbox stopped as well."
+  clue: "A certificate says which name was checked, not which person. Ask openssl only for the `-subject` of any certificate."
+  when: "tried(/openssl x509 .*-subject/)"
+  try: ["openssl x509 -in ~/Downloads/harbourline-ca.crt -noout -subject"]
+  link: ["He tried to report it", "https://www.networkworld.com/article/936918/it-manager-gets-certificate-for-microsoft-domain-tries-to-report-it-but-gets-in-trouble.html"]
 
 - id: armagaddon
   title: "The evening all extensions died"

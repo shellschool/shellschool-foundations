@@ -102,7 +102,7 @@ Everything in the upload comes from the client: name, type and content.
 
 | Check | Why |
 |---|---|
-| Size | Somebody sends 50 GB. Answer: **413** Content Too Large |
+| Size | Somebody sends 50 GB. Answer: **413** Content Too Large. Older servers call it Request Entity Too Large |
 | Type, by looking **into** the file | `Content-Type` and the ending are only claims. A PNG begins with the bytes `89 50 4E 47` |
 | Name | `../../etc/passwd` is also a name. Better: invent a new one |
 | Place | A folder where the web server runs no programs |

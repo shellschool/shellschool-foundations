@@ -16,7 +16,7 @@ Content-Length: 153
 <html> ...                             <- body
 ```
 
-The **status code** is a number with three digits. Programs read the number. The words after it, such as `Not Found`, are for people, and nobody may depend on them. HTTP/2 and HTTP/3 do not even send them. That is why curl shows `HTTP/2 404` and then nothing.
+The **status code** is a number with three digits. Programs read the number. The words after it, such as `Not Found`, are for people, and nobody may depend on them. They also differ: older servers say `Request Entity Too Large` for 413, and `Moved Temporarily` for 302. HTTP/2 and HTTP/3 do not even send them. That is why curl shows `HTTP/2 404` and then nothing.
 
 The body can say anything. A page with the text "Sorry, we have a problem" and the status 200 looks fine to every monitoring program.
 
@@ -89,7 +89,7 @@ A 500 must not explain itself to the visitor. File names, versions and database 
 nginx writes two files. The **access log** has one line for each request:
 
 ```
-10.20.4.44 - - [18/Nov/2026:08:59:40 +0000] "GET /report HTTP/2.0" 500 251 "-" "Mozilla/5.0 ..."
+10.20.4.44 - - [18/Nov/2026:09:00:19 +0000] "GET /report HTTP/2.0" 500 251 "-" "Mozilla/5.0 ..."
    address    who       time                      request          status size from  program
 ```
 

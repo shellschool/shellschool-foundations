@@ -66,10 +66,10 @@ The way over a satellite takes long. Every question and answer costs a round tri
 ~ if race.runs >= 1: Set the slider `Distance` to at least 200 ms, and press `Start` once more.
 ## loss > HTTP/3: when packets get lost
 At sea, packets get lost. This changes everything. One version puts all files on one line that must stay in order, so each loss stops all of them. The red parts show it.
-? Move the slider `Lost packets` all the way to the right.
+? Move the slider `Lost packets` all the way to the right. Leave `Files` at 24.
 ? Press `Start`, and compare the times on the right side.
 ? **HTTP/2** is the last one now, even behind the old HTTP/1.1.
-~ ans HTTP/1.1: Without losses this is true. Set `Lost packets` to 5 %, and start again.
+~ ans HTTP/1.1: That is true without losses, or with only a few files. Set `Files` to 24 and `Lost packets` to 5 %, and start again.
 ~ ans HTTP/3: Look at the times on the right. The smallest number wins.
 # Inside
 ## stream > HTTP/2: many streams on one line

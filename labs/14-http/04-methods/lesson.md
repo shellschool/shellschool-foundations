@@ -61,7 +61,7 @@ A tester asks this question often. A method that nobody thought of is sometimes 
 curl -i --json '{"from": "Leith", "to": "Hull", "kg": 40}' https://api.harbourline.lab/v2/shipments
 ```
 
-`--json` does three things: it sends the text as the body, it switches to POST, and it writes `Content-Type: application/json`. It exists since curl 7.82. For older versions write:
+`--json` does four things: it sends the text as the body, it switches to POST, and it writes `Content-Type: application/json` and `Accept: application/json`. It exists since curl 7.82. For older versions write:
 
 ```
 curl -i -X POST -H 'Content-Type: application/json' -d '{"from": "Leith"}' https://...

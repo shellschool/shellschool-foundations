@@ -2,11 +2,11 @@
 
 - id: misspelled
   title: "The most repeated spelling mistake"
-  story: "The header Referer is missing an r. In 1995 Phillip Hallam-Baker wrote about it to the people who made HTTP. The spelling checker knew neither version, he said, so he proposed to blame France. The mistake stayed. Today it is sent billions of times a day, and nobody can correct it."
+  story: "The header Referer is missing an r. In March 1995 the people who made HTTP talked about it on their mailing list. Roy Fielding remarked that the spelling program understood neither one anyway. So the mistake stayed. Today it is sent billions of times a day, and nobody can correct it."
   clue: "Try to correct the world: send the header with the right spelling, `Referrer`."
   when: "rawLike(/\\nreferrer: ?\\S/i)"
   try: ["curl -H 'Referrer: https://port.harbourline.lab/' https://echo.harbourline.lab/headers"]
-  link: ["Why Referer?", "https://www.jefftk.com/p/why-referer"]
+  link: ["The message of 1995", "https://lists.w3.org/Archives/Public/ietf-http-wg-old/1995JanApr/0109.html"]
 
 - id: clacks
   title: "A name that keeps travelling"

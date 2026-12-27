@@ -92,4 +92,4 @@ One number says more than ten complaints. In this log format, the status is the 
 ? Add the numbers for 500, 502 and 503, or let awk choose: `$9 ~ /^5/`.
 ? `awk '$9 ~ /^5/' /var/log/nginx/desk.access.log | wc -l` gives **8**.
 ~ ans 3: There are three kinds: 500, 502 and 503. Add up all their lines.
-~ ans 14: That is too many. Did you also count the 4xx? These are mistakes of the client.
+~ ans 13: That is too many. Did you also count the 4xx? These are mistakes of the client.

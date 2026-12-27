@@ -83,6 +83,7 @@ nginx knows the real address of every visitor. It is in the variable `$remote_ad
 ! sudo nginx -t
 ! sudo systemctl reload nginx
 ~ if has(/etc/nginx/sites-available/port, /proxy_add_x_forwarded_for/): This variable keeps the lie of the visitor in front, and the application reads the first address. Use `$remote_addr`.
+~ if has(/etc/nginx/sites-available/port, /^\s*proxy_set_header\s+X-Forwarded-For/mi) && !has(/etc/nginx/sites-available/port, /location\s+\/\s*\{[^}]*X-Forwarded-For/i): Your line stands in the block `server`. But `location /` has a `proxy_set_header` of its own, so it forgets those of the server. Move your line into `location /`.
 ~ if has(/etc/nginx/sites-available/port, /X-Forwarded-For\s+\$remote_addr\s*;/i): The file looks good. Now nginx has to read it: `sudo systemctl reload nginx`.
 ~ if nginx-test == bad: `nginx -t` found a mistake. It tells you the line. Is there a semicolon at the end?
 ~ prog nginx

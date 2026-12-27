@@ -14,7 +14,7 @@ You type `shop.harbourline.lab` and press Enter. This happens, in this order:
 |---|---|---|
 | 1. DNS | Asks for the address that belongs to the name | the modules about networks |
 | 2. TCP | Opens a connection to this address, port 80 or 443 | the modules about networks |
-| 3. TLS | Agrees on encryption and checks the certificate (only for https) | Lab 11 of this module |
+| 3. TLS | Agrees on encryption and checks the certificate (only for https) | Lab 12 of this module |
 | 4. Request | Sends a short text: "please give me /" | Lab 3 |
 | 5. Response | The server answers with a status, headers and a body | Labs 5 and 6 |
 | 6. Build | Reads the HTML and finds more addresses in it | this lab |
@@ -72,10 +72,10 @@ Every bar has the same parts, from left to right:
 
 | Phase | What happens | Long, because... |
 |---|---|---|
-| Waiting for a connection | The browser is allowed only a few connections at once | too many files |
+| Waiting for a free connection | The browser is allowed only a few connections at once | too many files |
 | DNS lookup | Name to address | the DNS server is slow |
-| Connecting | TCP says hello | the way is long |
-| Securing | TLS says hello | the way is long |
+| Connecting (TCP) | TCP says hello | the way is long |
+| Securing (TLS) | TLS says hello | the way is long |
 | Sending | The request leaves | usually nothing, a request is short |
 | Waiting for the server | One trip there and back, and the server thinks | the way is long, or the server is busy |
 | Receiving | The body arrives | the file is large, or the line is slow |

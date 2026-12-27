@@ -80,7 +80,7 @@ You decide what stands in `Content-Type`, so you can lie. A careless server beli
 Without a limit, one visitor could fill the disk of the server. So there is a largest size, and it is checked before anything else. On nginx the setting is called `client_max_body_size`.
 ? The same command as for the report, with the other file.
 ? Add `-i`, and read the first line.
-? The status is **413** Content Too Large.
+? The status is **413**. The page of this server calls it Request Entity Too Large, the new name is Content Too Large.
 ~ ans 422: Then the size was fine, and a field was wrong. Send `all-shipments.csv`.
 # On the way back
 ## save > Files on the way back

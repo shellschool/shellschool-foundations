@@ -8,13 +8,13 @@
   try: ["curl -d 'to=hull&kg=1&price=9999999&name=Mira' https://quote.harbourline.lab/book -o /dev/null"]
   link: ["The Register, February 2000", "https://www.theregister.co.uk/2000/02/03/online_store_security_holes_let/"]
 
-- id: superfish
-  title: "The fish in the laptop"
-  story: "In 2014 Lenovo sold laptops with a program called Superfish. To show advertising, it read all https pages, with its own authority. The secret key was the same on every laptop, and its password was found within hours: the name of the company that had made it. From then on, any Wi-Fi could fool them all."
-  clue: "Be a fish: send a request through Sluice with the User-Agent `superfish`."
-  when: "rawLike(/\\nuser-agent: ?[^\\n]*(super)?fish/i)"
-  try: ["curl -k -x http://127.0.0.1:8118 -A superfish https://quote.harbourline.lab/ -o /dev/null"]
-  link: ["The warning of the US government", "https://cisa.gov/ncas/alerts/TA15-051A"]
+- id: upsidedown
+  title: "The internet, upside down"
+  story: "A man in England noticed that his neighbours used his open Wi-Fi. He could have set a password. Instead he sent them through a proxy that turned every picture upside down before it arrived. There is a second version that makes all pictures a little blurry, so that people clean their glasses."
+  clue: "Do it to yourself. In the `Settings` of Sluice, hold the answers too, and change what the server says before your browser sees it."
+  when: "sluice.answer"
+  try: ["@js (async () => { const N = __lab.machine.web, P = N.sluice; __lab.desk.open('sluice'); P.responses = true; P.toggle(true); const w = N.send({ url: 'https://quote.harbourline.lab/' }); void w; const x = P.pass({ host: 'quote.harbourline.lab', port: 443, tls: true, raw: 'GET / HTTP/1.1\\r\\nHost: quote.harbourline.lab\\r\\n\\r\\n', via: 'browser' }); const go = async (kind) => { for (let i = 0; i < 40 && P.queue[0]?.kind !== kind; i++) await new Promise((r) => setTimeout(r, 50)); const t = document.querySelector('.app-sluice textarea'); if (kind === 'response') t.value = t.value.replace('What does it cost', 'It is free'); [...document.querySelectorAll('.app-sluice .btn')].find((b) => b.textContent === 'Forward').click(); }; await go('request'); await go('response'); await x; P.responses = false; P.toggle(false); })()"]
+  link: ["How to build it", "https://help.ubuntu.com/community/Upside-Down-TernetHowTo"]
 
 - id: qaznet
   title: "A whole country in the middle"

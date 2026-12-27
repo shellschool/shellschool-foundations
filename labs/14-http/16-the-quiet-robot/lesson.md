@@ -20,7 +20,7 @@ nginx writes this format, it is called **combined**:
 | `$1` | Address |
 | `$3` | Name, if the visitor used Basic sign-in |
 | `$4` | Date and time, with a bracket in front |
-| `$6`, `$7` | Method and address |
+| `$6`, `$7` | Method, with a quote in front (`"GET`), and address |
 | `$9`, `$10` | Status, and bytes |
 
 `awk` cuts a line at the spaces. The two texts at the end contain spaces themselves. For them, cut at the quotes: with `awk -F'"'`, field 4 is the `Referer` and field 6 is the `User-Agent`.

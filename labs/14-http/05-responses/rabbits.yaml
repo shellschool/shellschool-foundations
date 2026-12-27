@@ -2,7 +2,7 @@
 
 - id: http451
   title: "The temperature at which pages burn"
-  story: "Status 451 means: a court or a government forbids me to show you this. The number comes from Fahrenheit 451, the novel by Ray Bradbury about a world in which books are burned. It became an official standard in 2015, as RFC 7725."
+  story: "Status 451 means: a court or a government forbids me to show you this. The number comes from Fahrenheit 451, the novel by Ray Bradbury about a world in which books are burned. It was approved in December 2015, and published as RFC 7725 in February 2016."
   clue: "Ask the staff desk for a page with the number of Ray Bradbury's most famous novel: `/451`."
   when: "sentLike(/desk\\.harbourline\\.lab\\/451 /)"
   try: ["curl -i https://desk.harbourline.lab/451"]
