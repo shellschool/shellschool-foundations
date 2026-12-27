@@ -34,7 +34,7 @@ desktop:
           collab: {priya: write, marcus: admin, lena: write, learner: admin}
           secrets: {BOARD_KEY: tp_live_hK3v9QmZ7xWb2LrT5yNc8PdA}
           deployKeys: [{title: board server, login: board-server, write: false, used: 0.1}, {title: ci-cache, login: ci-cache, write: true, used: 0.29}]
-          runs: [{by: marcus, days: 0.321}]
+          runs: [{at: HEAD~1, by: marcus, days: 0.321}, {by: lena, days: 0.049}]
           steps:
             - {c: "Add the berth list", by: mira, sign: true, days: 200, f: {berths.csv: "berth,ship,since\n1,Albatross,2026-09-01\n2,Sandpiper,2026-10-19\n3,Kestrel,2026-11-13\n", README.md: "# Berth board\n\nWhich ship lies at which berth of Harbourline.\n", show.sh: {mode: "100755", data: "#!/usr/bin/env bash\n# Prints the berth board as a table\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\ncolumn -t -s, berths.csv\n"}}}
             - {c: "Add a workflow that tests the list", by: priya, sign: true, days: 120, f: {.boatyard/workflows/test.yml: "name: Test\non: [push]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    env:\n      BOARD_KEY: ${{ secrets.BOARD_KEY }}\n    steps:\n      - uses: actions/checkout@v4\n      - name: No berth twice\n        run: test -z \"$(cut -d, -f1 berths.csv | sort | uniq -d)\"\n"}}
@@ -89,7 +89,7 @@ checks:
   - {id: sec, title: "Replace the secret `BOARD_KEY` with a new value, any text you like", type: simulated_state, condition: "hub-secret == BOARD_KEY && !secretvalue(harbourline/berth-board, BOARD_KEY, tp_live_hK3v9QmZ7xWb2LrT5yNc8PdA)"}
   - {id: fix, title: "Undo both commits on `main`, with signed commits, and push. The honest commit of Lena must stay", type: simulated_state, condition: "fileLike(hub:harbourline/berth-board, main, show.sh, /berths\\.csv/) && !fileLike(hub:harbourline/berth-board, main, show.sh, /203\\.0\\.113\\.66/) && !fileLike(hub:harbourline/berth-board, main, .boatyard/workflows/test.yml, /base64/) && fileLike(hub:harbourline/berth-board, main, berths.csv, /5,Sandpiper/) && verifiedhead(harbourline/berth-board, main) && anymsgLike(hub:harbourline/berth-board, main, /^Fix the spaces/)"}
   - {id: rule, title: "Close the door for ever: protect `main` with pull request, 1 approval, signed commits, and no bypass", type: simulated_state, condition: "rule(harbourline/berth-board, main, pr, approvals:1, signed, admins, !force, !del)"}
-  - {id: rep, title: "Write the report", type: simulated_state, condition: "report == accepted"}
+  - {id: rep, title: "Write the report", type: simulated_state, condition: report.ok}
 flags: []
 quiz:
   - {id: q1, prompt: "Why did you look at the audit log and not only at `git log`?", options: ["It is easier to read, because it has colours and a search", "It shows the account that really pushed", "Git keeps no dates of commits", "It is older than the repository"], correct: 1, explanation: "Everything in a commit except a signature can be invented. The site writes its log itself."}

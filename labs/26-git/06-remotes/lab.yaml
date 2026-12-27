@@ -14,7 +14,7 @@ desktop:
   kits: [git]
   world: {host: dev01, ip: 10.20.4.31}
   apps: [terminal, boatyard, gitgraph, files, guide]
-  open: [boatyard, terminal]
+  open: [terminal, boatyard]
   banner: false
   notify: {title: "From: Priya Raman", body: "The berth board now lives on Boatyard, so that we all work on the same history. Your account is learner, the password is shellschool. For Git itself you need a token. Please do not make one that can open everything.", icon: boatyard}
   files:

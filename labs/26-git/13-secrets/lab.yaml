@@ -15,7 +15,7 @@ desktop:
   world: {host: dev01, ip: 10.20.4.31}
   start: /home/learner/berth-board
   apps: [terminal, boatyard, gitgraph, editor, files, guide]
-  open: [boatyard, terminal]
+  open: [terminal, boatyard]
   banner: false
   notify: {title: "From: Boatyard", body: "Secret scanning found two secrets in harbourline/berth-board. The repository was public for two weeks. Please look at the alerts as soon as possible.", icon: boatyard}
   files:

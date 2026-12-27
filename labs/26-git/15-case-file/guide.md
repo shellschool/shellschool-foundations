@@ -88,4 +88,3 @@ Mira needs facts, not guesses, and not a novel. Everything that she has to know 
 ? Open the Incident Report on the desktop. Look up what you do not remember.
 ? The token was added 12 days ago. In the same night, harbourline/payroll was cloned too.
 ? In this order: token of Marcus in a public repository, 12, names are only text, harbourline/payroll, everybody who has run show.sh, the rule for main.
-~ if report: Look at the fields with a red border. Each has a hint below it.

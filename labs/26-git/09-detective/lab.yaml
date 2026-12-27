@@ -58,7 +58,7 @@ checks:
   - {id: who, title: "The guilty commit has an author, and another person has put it into the history. Who is the committer?", detail: "`git show --format=fuller`", type: answer_submitted, prompt: Name, accept: [Harbourline Ops, ops], verify: "git log --grep='Tidy up' --format=%cn"}
   - {id: pick, title: "Find the same commit without a test: which commit changed the number of times that `MAX_DEPTH=820` followed by a line end appears? Search for the change of this line", detail: "`git log -G` takes a pattern.", type: simulated_state, condition: "said(/^git log .*-[GS]/, /Tidy up the configuration/)"}
   - {id: key, title: "In the last weeks, a key stood in one of the scripts for some hours. Which word starts it, up to the second underscore?", type: answer_submitted, prompt: "xx_xxxx", accept: [tp_test, tp_test_], verify: "git log -p -S X_NONE; git log -p -i -G 'key for' | grep -o 'tp_test' | head -1"}
-  - {id: rep, title: "Fill in the report", type: simulated_state, condition: "report == accepted"}
+  - {id: rep, title: "Fill in the report", type: simulated_state, condition: report.ok}
 flags: []
 quiz:
   - {id: q1, prompt: "There are 1,000 commits between good and bad. How many tests does bisect need, roughly?", options: ["1,000", "500", "10", "100"], correct: 2, explanation: "Each test halves the rest: 1000, 500, 250 and so on. After 10 steps, one commit is left."}
