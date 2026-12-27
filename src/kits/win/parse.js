@@ -86,7 +86,7 @@ export class Parser {
     if (c === '"' || c === "'") return this.str(); if (this.has('@(')) { this.i += 2; const b = this.block(')'); this.need(')'); return { k: 'asub', b }; }
     if (this.has('@{')) { this.i += 2; const L = []; for (;;) { this.sep(); if (this.c === '}') { this.i++; return { k: 'hash', L }; } if (this.i >= this.s.length) this.more(); let key; const m = this.re(/[\w-]+(?=\s*=)/); if (m) { key = { k: 'str', v: m[0] }; this.i += m[0].length; } else key = this.unary(); this.need('='); this.ws(true); const kw = this.re(KW); L.push([key, kw ? this.stmt() : this.pipe(false)]); } }
     if (c === '(') { this.i++; this.ws(true); const e = this.pipe(true); this.need(')'); return { k: 'par', e }; } if (c === '{') return { k: 'sb', b: this.sb() };
-    if (c === '[') { const m = this.re(/\[\s*([\w.]+(?:\[\])?)\s*\]/); if (!m) this.fail('Unable to find type.'); this.i += m[0].length; const t = m[1]; this.ws(); if (this.has('::') || this.i >= this.s.length || /[)\],;|\n}]/.test(this.c) || this.re(/-(is|eq|as|and|or|ne)\b/i)) return { k: 'type', t }; return { k: 'cast', t, a: this.unary() }; }
+    if (c === '[') { const m = this.re(/\[\s*([\w.]+(?:\[[\w.,\s]+\])?(?:\[\])?)\s*\]/); if (!m) this.fail('Unable to find type.'); this.i += m[0].length; const t = m[1]; this.ws(); if (this.has('::') || this.i >= this.s.length || /[)\],;|\n}]/.test(this.c) || this.re(/-(is|eq|as|and|or|ne)\b/i)) return { k: 'type', t }; return { k: 'cast', t, a: this.unary() }; }
     const n = this.re(/0x[0-9a-f]+|(\d+\.\d+|\d+(?!\.\d)|\.\d+)(e[+-]?\d+)?([kmgtp]b)?(?![\w])/i); if (n) { this.i += n[0].length; return { k: 'num', v: num(n[0]) }; }
     this.fail(`Unexpected token '${this.re(/\S+/)?.[0] ?? c}' in expression or statement.`);
   }

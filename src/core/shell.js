@@ -153,7 +153,9 @@ export function parse(src) {
   const peek = () => T[p];
   const isOp = (v) => peek()?.t === 'op' && peek().v === v;
   const kw = () => (peek()?.t === 'word' ? peek().raw : null);
-  const bad = (t) => new SyntaxErr(`syntax error near unexpected token \`${!t || t.v === '\n' ? 'newline' : t.v ?? t.raw}'`);
+  const bad = (t) => { const e = new SyntaxErr(`syntax error near unexpected token \`${!t || t.v === '\n' ? 'newline' : t.v ?? t.raw}'`); e.ln = lineAt(t?.at ?? src.length); return e; };
+  const NL = []; for (let k = src.indexOf('\n'); k >= 0; k = src.indexOf('\n', k + 1)) NL.push(k);
+  const lineAt = (at) => { let lo = 0, hi = NL.length; while (lo < hi) { const mid = (lo + hi) >> 1; if (NL[mid] < at) lo = mid + 1; else hi = mid; } return lo + 1; };
   const need = (word) => { if (!peek()) throw new Incomplete(); if (kw() !== word) throw bad(peek()); p++; };
   const nl = () => { while (isOp('\n') || isOp(';')) p++; };
   const nlOnly = () => { while (isOp('\n')) p++; };
@@ -193,7 +195,8 @@ export function parse(src) {
       into.push({ op: o.v, w: T[p++] });
     }
   }
-  function command() {
+  function command() { const ln = lineAt(peek()?.at ?? 0); const n = command0(); if (n && typeof n === 'object') n.ln ??= ln; return n; }
+  function command0() {
     const k = kw(); let node;
     if (peek()?.t === 'arith') { node = { k: 'arith', expr: T[p++].v, redirs: [] }; redirs(node.redirs); return node; }
     if (peek()?.t === 'cond') { node = { k: 'cond', src: T[p++].v, redirs: [] }; redirs(node.redirs); return node; }
@@ -401,7 +404,7 @@ export class Shell {
       case '?': return String(this.code); case '#': return String(this.pos.length); case '$': return '2114'; case '!': return String(this.lastBg);
       case '@': case '*': return this.pos.join(name === '*' ? this.ifs()[0] ?? '' : ' '); case '-': return 'himBHs'; case 'RANDOM': return String(Math.floor(Math.random() * 32768));
       case 'SECONDS': return String(Math.floor((this.now() - (this.born ??= this.now())) / 1000)); case 'PWD': return this.cwd; case 'UID': case 'EUID': return String(this.user.uid);
-      case 'BASH_VERSION': return '5.2.21(1)-release'; case 'BASHPID': return '2114'; case 'PPID': return '2098'; case 'LINENO': return String(this.lineNo ?? 1); case 'BASH_SOURCE': return this.scriptName ?? '';
+      case 'BASH_VERSION': return '5.2.21(1)-release'; case 'BASHPID': return '2114'; case 'PPID': return '2098'; case 'LINENO': return String(this.lineNo ?? 1);
     }
     const v = this.vars[name]; return v instanceof Arr ? v.toString() : v ?? '';
   }
@@ -663,7 +666,7 @@ export class Shell {
         for (const [pats, body] of node.arms) for (const p of pats) if (globRe(await this.expandItems(p.items, { split: false, pattern: true })).test(v)) return this.exec(body, io);
         return 0;
       }
-      case 'simple': return this.simple(node, io);
+      case 'simple': if (node.ln && io.sub) this.lineNo = node.ln; return this.simple(node, io);
       case 'arith': return this.withRedirs(node, io, async () => { this.note('arith', node.expr); if (this.flags?.x) io.err(`\x1b[2m+ (( ${node.expr.trim()} ))\x1b[0m\n`); return arith(await this.expandStr(node.expr), (x) => this.get(x), (k, x) => this.set(k, x)) ? 0 : 1; });
       case 'cond': return this.withRedirs(node, io, async (o) => { this.note('cond', node.src); if (this.flags?.x) io.err(`\x1b[2m+ [[ ${node.src.trim()} ]]\x1b[0m\n`); return (await this.cond(node.src, o)) ? 0 : 1; });
       case 'cfor': return this.withRedirs(node, io, async (o) => {
@@ -772,7 +775,7 @@ export class Shell {
     return null;
   }
   async invoke(words, io) {
-    const [name, ...args] = words; const c = this.context(name, args, io);
+    const [name, ...args] = words; if (io.sub && this.scriptName && !io.wrapped) { const e0 = io.err; io = { ...io, wrapped: true, err: (t) => e0(String(t).replace(/^bash: (?!line \d)/gm, () => `${this.scriptName}: line ${this.lineNo ?? 1}: `)) }; } const c = this.context(name, args, io);
     const hit = this.find(name);
     this.note('invoke', name, args);
     let code;
@@ -781,7 +784,7 @@ export class Shell {
         const near = suggest(name, Object.keys(this.cmds)); this.note('not-found', name);
         if (this.missing.has(name) || PACKAGED[name]) io.err(`Command '${name}' not found, but can be installed with:\nsudo apt install ${PACKAGED[name] ?? name}\n`);
         else if (near) io.err(`Command '${name}' not found, did you mean:\n  command '${near}' from deb ${PKG_OF[near] ?? 'coreutils'}\nTry: sudo apt install <deb name>\n`);
-        else io.err(`${name}: command not found\n`);
+        else io.err(`${io.sub && this.scriptName ? `${this.scriptName}: line ${this.lineNo ?? 1}: ` : ''}${name}: command not found\n`);
         return 127;
       }
       if (hit.kind === 'func') {
@@ -814,13 +817,13 @@ export class Shell {
     const s = { flags: this.flags, pos: this.pos, sn: this.scriptName, vars: { ...this.vars }, cwd: this.cwd, funcs: { ...this.funcs }, aliases: this.aliases, traps: this.traps, scopes: this.scopes, attr: this.attr, shopt: this.shopt, opt: this.optState };
     this.pos = args; this.scriptName = name; this.aliases = {}; this.flags = { ...flags }; this.traps = {}; this.scopes = []; this.attr = {}; this.shopt = {}; this.optState = null;
     for (const k of Object.keys(this.vars)) if (!this.exported.has(k)) delete this.vars[k];
-    delete this.vars.OPTIND; this.note('script', path ?? name);
+    delete this.vars.OPTIND; this.vars.BASH_SOURCE = Arr.of([name]); this.lineNo = 1; this.note('script', path ?? name);
     let code = 0; const sio = { ...io, sub: true };
     try {
-      try { code = await this.exec(parse(text), sio); }
+      try { code = await this.runText(text, sio, name); }
       catch (e) {
         if (e instanceof ExitSig) code = e.code;
-        else if (e instanceof SyntaxErr || e instanceof Incomplete) { io.err(`${name}: ${e.message || 'syntax error: unexpected end of file'}\n`); code = /unbound variable|readonly variable/.test(e.message) ? 1 : 2; }
+        else if (e instanceof SyntaxErr || e instanceof Incomplete) { const ln = e.ln ?? (e instanceof Incomplete ? text.split('\n').length + (text.endsWith('\n') ? 0 : 1) : this.lineNo ?? 1); io.err(`${name}: line ${ln}: ${e.message || 'syntax error: unexpected end of file'}\n${e.extra ? e.extra + '\n' : ''}`); code = /unbound variable|readonly variable/.test(e.message) ? 1 : 2; }
         else if (e instanceof Interrupt && this.traps.INT !== undefined) { if (this.traps.INT) await this.runTrap('INT', sio); code = 130; }
         else if (e instanceof LoopSig && e.kind === 'return') code = e.code ?? 0;
         else { if (this.traps.EXIT && !(e instanceof Interrupt)) await this.runTrap('EXIT', sio).catch(() => {}); throw e; }
@@ -828,6 +831,17 @@ export class Shell {
       if (this.traps.EXIT) { this.code = code; try { await this.runTrap('EXIT', sio); } catch (e) { if (e instanceof ExitSig) code = e.code; else if (!(e instanceof Interrupt)) throw e; } }
       return code;
     } finally { this.flags = s.flags; this.pos = s.pos; this.scriptName = s.sn; this.vars = s.vars; this.cwd = s.cwd; this.funcs = s.funcs; this.aliases = s.aliases; this.traps = s.traps; this.scopes = s.scopes; this.attr = s.attr; this.shopt = s.shopt; this.optState = s.opt; }
+  }
+  async runText(text, io, name) { // like bash: read one complete command, run it, then read the next
+    const lines = text.split('\n'); let start = 0, code = 0;
+    const shift = (n, d) => { if (!n || typeof n !== 'object') return; if (Array.isArray(n)) { n.forEach((x) => shift(x, d)); return; } if (n.t) return; if (typeof n.ln === 'number') n.ln += d; for (const k in n) if (k !== 'ln' && n[k] && typeof n[k] === 'object') shift(n[k], d); };
+    while (start < lines.length) {
+      let ast = null, end = start;
+      for (; end < lines.length; end++) { try { ast = parse(lines.slice(start, end + 1).join('\n')); break; } catch (e) { if (e instanceof Incomplete) continue; if (e instanceof SyntaxErr) { e.ln = (e.ln ?? 1) + start; if (/near unexpected token/.test(e.message)) e.extra = `${name}: line ${e.ln}: \`${lines[e.ln - 1] ?? ''}'`; } throw e; } }
+      if (!ast) { const e = new Incomplete(); e.ln = lines.length + (text.endsWith('\n') ? 0 : 1); throw e; }
+      shift(ast, start); if (ast.items.length) code = await this.exec(ast, io); start = end + 1;
+    }
+    return code;
   }
   async runTrap(sig, io) {
     const src = this.traps[sig]; if (!src || this.inTrap) return; this.inTrap = true; const code = this.code; this.note('trap-ran', sig);
