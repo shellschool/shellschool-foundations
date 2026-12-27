@@ -6,8 +6,9 @@
 - labs: all 16, each with lesson, guide, 3 rabbit holes, quiz, by-hand steps
 - tests/mods/27-text.test.mjs: 795 known answers of the real tools, limits, changed lines (27-text.cases.json)
 
-## Next
-- play every lab at four sizes, all rabbit holes, look at the screenshots
+## State, 27 December
+- all 16 labs played at desktop and phone, 49 rabbit holes opened, 0 failed
+- people have US and UK names (names.py of the coordinator, plus the customers and visitors in data.js)
 
 ## Plan: 16 labs
 01 unknown-data, 02 regex-first, 03 regex-groups, 04 grep, 05 count, 06 sed, 07 awk-fields, 08 awk-programs, 09 jq-first, 10 jq-shape, 11 csv, 12 time, 13 timeline, 14 big-files, 15 masking, 16 case
