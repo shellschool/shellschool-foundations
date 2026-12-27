@@ -1,0 +1,7 @@
+id: 32-toolkit
+number: 32
+title: Toolkit and lab hygiene
+tagline: Build your own workshop, keep it clean, and get it back when it is gone.
+skills: [Home lab, Safe networks for targets, Snapshots, Trusted downloads, pipx and Go tools, Version pinning, tmux, Session logs, Browser profiles, Word lists, Evidence and metadata, Password manager, SSH keys, Client data, Unknown files, VPN and rate limits, restic, Rebuild from a script]
+summary: Every tester has a workshop, and most of them are a mess. You start at a small testing firm, take over a computer, and build it up properly. A lab at home that cannot hurt anybody, tools from sources that you have checked, notes that hold, keys that stay secret, and a backup that has proved itself. In the end the laptop is lost on a train.
+qc: [18, 18, 18, 13, 9, 9, 5]

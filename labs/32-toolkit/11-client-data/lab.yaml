@@ -1,0 +1,87 @@
+schema_version: 1
+id: 11-client-data
+title: The data of your clients
+summary: Give every client an encrypted box, look under the surface of a hard disk and an SSD, and find out why deleting is harder than it looks.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [luks, ssd, secure deletion, trim, retention, privacy]
+objectives: [Keep the data of one client in one encrypted volume, Explain why overwriting does not work on an SSD, Find all copies of a file, Destroy data by destroying the key]
+standards: {nist: [SP 800-88r2, SP 800-111], cwe: [CWE-226, CWE-311, CWE-459], cis: [Control 3]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [crypto, toolbox]
+  world: {admin: true, host: kestrel, ip: 10.30.2.23}
+  start: /home/learner
+  apps: [terminal, flash, casedesk, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Rachel Moore", body: "Westmoor University has asked if we have deleted their data. I said yes. Please make sure that this is true. And somebody has downloaded a list of customers from Northpier. Where is it now?", icon: flash}
+  crypto:
+    disk:
+      - {name: vdc, size: 20G, luks: [shellschool], files: {README.txt: "Encrypted volume for Northpier. Nothing of another client in here.\n"}}
+      - {name: vde, size: 20G, luks: [Old-Westmoor-19], files: {results.txt: "Results of the test in spring\n"}}
+  toolbox:
+    scripts:
+      - id: overdue
+        path: /home/learner/overdue.sh
+        cwd: /home/learner
+        cases:
+          - {id: found, run: "bash overdue.sh clients.csv 2026-11-18 | cat", code: 0, out: "Westmoor University"}
+          - {id: only, run: "bash overdue.sh clients.csv 2026-11-18 | grep -c .", code: 0, out: "^1$"}
+          - {id: all, run: "bash overdue.sh clients.csv 2026-12-28 | grep -c .", code: 0, out: "^3$"}
+          - {id: edge, run: "bash overdue.sh clients.csv 2026-12-27 | grep -c .", code: 0, out: "^2$"}
+          - {id: none, run: "bash overdue.sh clients.csv 2026-09-01 | wc -l", code: 0, out: "^0$"}
+    drives:
+      - {name: sdb, at: /mnt/archive, kind: hdd, size: 2T}
+      - {name: nvme1n1, at: /mnt/work, kind: ssd, size: 1T}
+    decks:
+      - id: how
+        title: How does it go away?
+        head: Seven things to delete
+        intro: "The right way depends on where the data lies. When do you overwrite, when do you destroy the key, and when do you ask somebody else?"
+        choices: [Overwrite the file, Delete and trim, Destroy the key, Ask the firm that has it]
+        cards:
+          - {id: hdd, text: "One single file on an old **hard disk** that is not encrypted. The disk stays in use.", a: Overwrite the file, no: "A hard disk writes in place. So `shred` reaches exactly the sectors where the file was.", why: "`shred -u` works here. On modern file systems with snapshots, look for these as well."}
+          - {id: luks, text: "A whole encrypted disk of a client whose job is over.", a: Destroy the key, no: "Without the key, 1 TB of data is 1 TB of noise, and it takes a second. On a hard disk the key is gone. On an SSD, an old copy of the key slot can survive inside the drive, so the passphrase must be strong and must die with the job, and the drive gets its own secure erase before it leaves the house.", why: "`cryptsetup erase`. And do not forget a backup of the header."}
+          - {id: ssd, text: "A file on an **SSD** that is not encrypted. The computer stays in use.", a: Delete and trim, no: "Overwriting only makes new copies on an SSD. The best that you can do with a single file: delete it, and tell the drive which pages are free.", why: "It is no full guarantee. That is why client data belongs onto an encrypted volume from the first minute."}
+          - {id: cloud, text: "A copy of the results in the online storage of your firm.", a: Ask the firm that has it, no: "You see only a folder. Copies, versions and backups lie with the provider. Delete it there, and look into the contract about how long backups are kept.", why: "Delete it, empty the bin, and know from the contract how long the backups live."}
+          - {id: vm, text: "The virtual machine in which you did the test. Its file lies in your encrypted home folder.", a: Delete and trim, no: "Delete the machine with all its snapshots. The rest is protected by the encryption of the disk below, and trim cleans the pages.", why: "With all snapshots. The noise that remains can only be read by somebody who has your key."}
+          - {id: mail, text: "An attachment with results that you have sent to the client.", a: Ask the firm that has it, no: "It lies on two mail servers and in their backups. That is one reason why results do not travel by mail without encryption.", why: "Ask both sides to delete it. Next time, send it encrypted: then only the password has to disappear."}
+          - {id: phone, text: "Photos of the server room on your company phone, which is encrypted and will be given to a colleague.", a: Destroy the key, no: "Resetting a modern phone does exactly that: it throws away the key of the storage.", why: "The factory reset of a modern phone throws the key away."}
+  files:
+    - {path: /home/learner/overdue.sh, mode: "755", age: 3, content: "#!/bin/bash\n# overdue.sh: whose data should have been deleted already?\n# Use: overdue.sh LIST [DAY]     without a day: today\nday=${2:-$(date +%F)}\ntail -n +2 \"$1\" | while IFS=, read -r client end keep; do\n  last=$end\n  echo \"$client: $last\"\ndone\n"}
+    - {path: /home/learner/clients.csv, age: 5, content: "client,end,keep_days\nNorthpier Ferries,2026-11-27,30\nWestmoor University,2026-06-05,90\nHarbour Museum,2026-10-02,60\n"}
+    - {path: /home/learner/Downloads/customers.csv, age: 1, content: "id;name;phone\n3001;Grace Holland;555-0142\n3002;Peter Vance;555-0177\n3003;Nora Whitlock;555-0109\n"}
+    - {path: /home/learner/engagements/northpier, dir: true}
+    - {path: /mnt/archive, dir: true}
+    - {path: /mnt/archive/customers.csv, age: 1, content: "id;name;phone\n3001;Grace Holland;555-0142\n3002;Peter Vance;555-0177\n3003;Nora Whitlock;555-0109\n"}
+    - {path: /mnt/archive/music-list.txt, age: 90, content: "Sea Shanties, volume 2\nThe Lighthouse Band, Live\n"}
+    - {path: /mnt/work, dir: true}
+    - {path: /mnt/work/customers.csv, age: 1, content: "id;name;phone\n3001;Grace Holland;555-0142\n3002;Peter Vance;555-0177\n3003;Nora Whitlock;555-0109\n"}
+    - {path: /mnt/work/notes.md, age: 2, content: "# Work\n\nNothing about clients in here, please.\n"}
+    - {path: /home/learner/.local/share/Trash/files/customers (1).csv, age: 1, content: "id;name;phone\n3001;Grace Holland;555-0142\n3002;Peter Vance;555-0177\n"}
+    - {path: /home/learner/.cache/sheet-viewer/recent-88123.tmp, age: 1, content: "id;name;phone\n3001;Grace Holland;555-0142\n"}
+    - {path: /home/learner/deletions.md, age: 40, content: "# What we have deleted\n\n| Date | Client | What | How | Checked |\n|---|---|---|---|---|\n| 2026-09-14 | Tea and Books | volume /dev/vdd | cryptsetup erase | luksDump: no key slots |\n"}
+checks:
+  - {id: due, title: "You calculated such dates in module 25 by hand. Let a script do it for all clients: finish `overdue.sh`, so that it prints only the clients whose time is **over**", detail: "Try it: `bash overdue.sh clients.csv 2026-11-18` must print one client, and with 2026-12-28 all three. On the last day itself, nobody is late yet.", type: simulated_state, condition: "script.overdue == ok"}
+  - {id: open, title: "`/dev/vdc` is the encrypted volume for Northpier. Open it under the name `northpier`, and mount it at `~/engagements/northpier`", detail: "The passphrase is `shellschool`.", type: simulated_state, condition: "exists(/home/learner/engagements/northpier/README.txt) && luks(vdc, open)"}
+  - {id: move, title: "Move `~/Downloads/customers.csv` into this volume", type: simulated_state, condition: "exists(/home/learner/engagements/northpier/customers.csv) && gone(/home/learner/Downloads/customers.csv) && luks(vdc, open)"}
+  - {id: rota, title: "Two more copies lie on `/mnt/archive` and `/mnt/work`. Which of the two drives, `sdb` or `nvme1n1`, is a hard disk that rotates?", detail: "`lsblk -d -o NAME,ROTA`. 1 means that it rotates.", type: answer_submitted, prompt: Drive, accept: [sdb, /dev/sdb], verify: "lsblk -d -o NAME,ROTA | awk '$2==1{print $1}'"}
+  - {id: shred, title: "Overwrite and delete both copies with `shred -u`", type: simulated_state, condition: "gone(/mnt/archive/customers.csv) && gone(/mnt/work/customers.csv) && shredded"}
+  - {id: found, title: "Open the **Drive Microscope** and search all pages of both drives for `Holland`. On which drive can the name still be read?", type: answer_submitted, prompt: Drive, accept: [nvme1n1, /dev/nvme1n1, the ssd, ssd], verify: ["shred -u /mnt/archive/customers.csv /mnt/work/customers.csv", "sudo true", "for d in sdb nvme1n1; do sudo grep -aq Holland /dev/$d && echo $d; done"]}
+  - {id: trim, title: "Tell the SSD which pages are free, with `fstrim`. Then search again", type: simulated_state, condition: "nochipLike(nvme1n1, /Holland/) && gone(/mnt/work/customers.csv)"}
+  - {id: copies, title: "Are there more copies? Search your whole home folder for `Grace Holland`. How many files **outside** of the encrypted volume contain it?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: ["rm Downloads/customers.csv", "grep -rl 'Grace Holland' ~ 2>/dev/null | grep -v engagements | wc -l"]}
+  - {id: rest, title: "Delete these copies, too", type: simulated_state, condition: "gone(/home/learner/.local/share/Trash/files/customers (1).csv) && gone(/home/learner/.cache/sheet-viewer/recent-88123.tmp)"}
+  - {id: how, title: "**Case Desk**: how does it go away?", type: simulated_state, condition: "deck(how)"}
+  - {id: erase, title: "The volume of Westmoor is `/dev/vde`. Destroy all its keys", type: simulated_state, condition: "noslots(vde)"}
+  - {id: log, title: "Westmoor wants a proof. Ask `cryptsetup luksDump` which key slots are left, and write a line into `deletions.md`: date, client, what, how, and **how you have checked it**", type: simulated_state, condition: "has(/home/learner/deletions.md, /^\\|?\\s*2026-11-18\\s*\\|.*Westmoor.*\\|.*vde.*\\|.*erase.*\\|.*(slot|luksDump)/m) && has(/home/learner/deletions.md, /Tea and Books/) && typed(/luksDump .*vde/)"}
+  - {id: close, title: "The day is over. Unmount the volume of Northpier, and lock it", type: simulated_state, after: move, condition: "luks(vdc) && !luks(vdc, open) && !exists(/home/learner/engagements/northpier/README.txt)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why does `shred` not work reliably on an SSD?", options: ["SSDs are faster than the program", "The drive writes new data to other pages and keeps the old ones", "SSDs refuse to be written more than once at the same place in a day", "`shred` works only as root there"], correct: 1, explanation: "Flash cells can only be erased in blocks, so the drive always writes to a fresh page and changes a table. The program cannot see where the old page is."}
+  - {id: q2, prompt: "You want to be able to delete all data of a client within a second at the end. What do you do on the first day?", options: ["Put them on an encrypted volume of their own", "Give all files of this client the same ending, and keep a list", "Save only copies, never originals"], correct: 0, explanation: "Then the key is the only thing that must be destroyed. Whatever copies of the volume the drive still has inside, they are noise."}
+  - {id: q3, prompt: "Which copy is forgotten most often?", options: ["The one on the desktop", "The one that the client has received by mail and saved himself", "Those which nobody made on purpose: bin, cache, preview, backup"], correct: 2, explanation: "Programs save recent files, previews and unsaved versions. A search for a name that must be in the data shows them all."}
+  - {id: q4, prompt: "What does `TRIM` do?", options: ["It compresses old files", "It tells the drive which pages are free and may be erased", "It overwrites deleted files with zeros, three times one after the other"], correct: 1, explanation: "When the drive erases them is its own decision. In the simulation it happens at once."}
+  - {id: q5, prompt: "Why one volume, or one virtual machine, for each client?", options: ["Everything of one client can disappear without touching the others", "Because the law forbids to keep two clients on one and the same computer", "Because encrypted disks are too small for two"], correct: 0, explanation: "And if a file from one client is dangerous, it does not stand next to the data of all the others."}

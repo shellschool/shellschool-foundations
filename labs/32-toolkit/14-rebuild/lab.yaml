@@ -1,0 +1,114 @@
+schema_version: 1
+id: 14-rebuild
+title: Backups and rebuilding
+summary: Make encrypted backups in two places, find one that has rotted in silence, prove that you can restore, and turn an empty computer into yours with a script.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [backup, restic, 3-2-1, restore test, dotfiles, automation, idempotent]
+objectives: [Decide what is saved and what is built again, Make encrypted backups in two places, Test a backup down to the last byte, Write a script that sets up a new computer and may run twice]
+standards: {nist: [SP 800-34r1, SP 800-209], cis: [Control 11], mitre_attack: [T1490]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [crypto, toolbox]
+  world: {admin: true, host: kestrel, ip: 10.30.2.23}
+  start: /home/learner
+  apps: [terminal, casedesk, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Helen Carter", body: "Imagine your laptop falls into the harbour this evening. When can you work again: tomorrow morning, or in two weeks? Please find out before it happens. There is an empty computer called fresh01 for you to practise on.", icon: casedesk}
+  crypto: {make: [{gpgkey: "@me", uid: "Learner <learner@saltmarsh.example>", ago: 60}]}
+  remotes:
+    vault01: {ip: 10.30.2.61, files: [{path: /srv/backup, dir: true}]}
+    fresh01:
+      ip: 10.30.2.90
+      world: {missing: [tmux, restic]}
+      pkgs:
+        tmux: {st: un, ver: 3.4-1ubuntu0.1, d: terminal multiplexer, files: [/usr/bin/tmux], kb: 464}
+        restic: {st: un, ver: 0.16.4-2ubuntu0.1, d: backup program with multiple revisions, files: [/usr/bin/restic], kb: 7300}
+        exiftool: {st: un, ver: 12.76+dfsg-1, d: read and write meta information, kb: 3000}
+        libimage-exiftool-perl: {st: un, ver: 12.76+dfsg-1, d: read and write meta information, files: [/usr/bin/exiftool], kb: 3000}
+        openssl: {ver: 3.0.13-0ubuntu3.6, d: Secure Sockets Layer toolkit, kb: 1003}
+  toolbox:
+    mykey: "@me"
+    pass: {id: learner@saltmarsh.example, entries: {backup/restic: "Anchor-Slate-83-Moss", backup/team: "Copper-Tide-19-Quill", backup/old: "Willow-Rope-55-Lamp"}}
+    repos:
+      - path: /mnt/usb/old
+        pass: Willow-Rope-55-Lamp
+        host: kestrel
+        rot: true
+        snaps:
+          - {ago: 200, tags: [old], files: {/home/learner/engagements/2026-04-tea-and-books/report.md: "# Report for Tea and Books\n\nThree findings, all repaired in May. The long version of this text stands in the archive of the firm, and this file is only the summary for the customer.\n", /home/learner/engagements/2026-04-tea-and-books/scope.txt: "192.0.2.17\n"}}
+      - path: /mnt/usb/team
+        pass: Copper-Tide-19-Quill
+        host: kestrel
+        snaps:
+          - {ago: 24, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 0\n", "/home/learner/team/scope-harbour-museum.txt": "192.0.2.40\n192.0.2.41\n"}}
+          - {ago: 23, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 0\n", "/home/learner/team/scope-harbour-museum.txt": "192.0.2.40\n192.0.2.41\n"}}
+          - {ago: 22, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 1\n", "/home/learner/team/scope-harbour-museum.txt": "192.0.2.40\n192.0.2.41\n"}}
+          - {ago: 21, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 1\n", "/home/learner/team/scope-harbour-museum.txt": "192.0.2.40\n192.0.2.41\n"}}
+          - {ago: 20, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 1\n", "/home/learner/team/scope-harbour-museum.txt": "192.0.2.40\n192.0.2.41\n"}}
+          - {ago: 19, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 1\n", "/home/learner/team/scope-harbour-museum.txt": "192.0.2.40\n192.0.2.41\n"}}
+          - {ago: 18, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 2\n", "/home/learner/team/scope-harbour-museum.txt": "192.0.2.40\n192.0.2.41\n"}}
+          - {ago: 17, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 2\n", "/home/learner/team/scope-harbour-museum.txt": "192.0.2.40\n192.0.2.41\n"}}
+          - {ago: 16, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 2\n", "/home/learner/team/scope-harbour-museum.txt": "192.0.2.40\n192.0.2.41\n"}}
+          - {ago: 15, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 2\n", "/home/learner/team/scope-harbour-museum.txt": "192.0.2.40\n192.0.2.41\n"}}
+          - {ago: 14, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 3\n", "/home/learner/team/scope-harbour-museum.txt": "192.0.2.40\n192.0.2.41\n"}}
+          - {ago: 13, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 3\n", "/home/learner/team/scope-harbour-museum.txt": "192.0.2.40\n192.0.2.41\n"}}
+          - {ago: 12, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 3\n", "/home/learner/team/scope-harbour-museum.txt": "192.0.2.40\n192.0.2.41\n"}}
+          - {ago: 11, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 3\n", "/home/learner/team/scope-harbour-museum.txt": "192.0.2.40\n192.0.2.41\n"}}
+          - {ago: 10, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 4\n"}}
+          - {ago: 9, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 4\n"}}
+          - {ago: 8, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 4\n"}}
+          - {ago: 7, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 4\n"}}
+          - {ago: 6, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 5\n"}}
+          - {ago: 5, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 5\n"}}
+          - {ago: 4, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 5\n"}}
+          - {ago: 3, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 5\n"}}
+          - {ago: 2, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 6\n"}}
+          - {ago: 1, tags: [team], files: {"/home/learner/team/templates.md": "# Templates, version 6\n"}}
+    decks:
+      - id: what
+        title: What do you save?
+        head: Seven things on your disk
+        intro: "A backup of everything is big, slow, and full of things that nobody needs. What has to be saved, what can be built again from a list, and what must not be in it?"
+        choices: [Back it up, Build it again from a list, Leave it out]
+        cards:
+          - {id: notes, text: "Your notes and the results of a running job.", a: Back it up, no: "Nobody else has them. If they are gone, days of work are gone.", why: "Encrypted, and deleted together with the data of the client."}
+          - {id: tools, text: "Programs from apt, pipx and Go.", a: Build it again from a list, no: "A list with names and versions is a few hundred bytes. The programs are gigabytes, and new ones are better than old ones.", why: "`apt.txt` and `pipx.txt` are enough."}
+          - {id: store, text: "The password store and your gpg key.", a: Back it up, no: "Without them, everything else stays locked, also the backup itself.", why: "And the passphrase of the backup must also exist outside of the store: on paper."}
+          - {id: conf, text: "`.bashrc`, `.tmux.conf`, `.ssh/config`.", a: Back it up, no: "Years of small improvements. The best place for them is a repository.", why: "In Git, so that every change has a history."}
+          - {id: cache, text: "`~/.cache` with 9 GB.", a: Leave it out, no: "By definition, programs can make it again. It only makes the backup big, and it holds copies of client data.", why: "`--exclude` it."}
+          - {id: old, text: "The data of a client that you had to delete last month.", a: Leave it out, no: "Then they would live on in the backup, for years. Deleted means deleted everywhere.", why: "Also remove it from old snapshots, or let them run out."}
+          - {id: vm, text: "The practice targets of your lab.", a: Build it again from a list, no: "They are downloads, or clones of a golden image. Save the notes about how you built them.", why: "A script and the golden image, as in lab 3."}
+  files:
+    - {path: /mnt/usb, dir: true}
+    - {path: /home/learner/engagements/2026-11-northpier/notes/2026-11-17.md, age: 1, content: "13:58 UTC  keel on stage\n15:20 UTC  tidescan on stage, 60 requests in a second, too fast\n"}
+    - {path: /home/learner/engagements/2026-11-northpier/scope.txt, age: 2, content: "198.51.100.80\n198.51.100.81\n"}
+    - {path: /home/learner/.cache/sheet-viewer/recent-1.tmp, age: 1, content: "a copy of something\n"}
+    - {path: /home/learner/setup/README.md, age: 20, content: "# setup\n\nMakes a new computer out of an empty one: bash bootstrap.sh\n"}
+    - {path: /home/learner/setup/apt.txt, age: 20, content: "tmux\nrestic\nlibimage-exiftool-perl\n"}
+    - {path: /home/learner/setup/pipx.txt, age: 20, content: "tidescan==2.3.1\nlogmoor==1.2.0\n"}
+    - {path: /home/learner/setup/tmux.conf, age: 20, content: "set -g mouse on\nset -g history-limit 50000\n"}
+    - {path: /home/learner/setup/bootstrap.sh, mode: "755", age: 20, content: "#!/bin/bash\n# bootstrap.sh: makes a new computer out of an empty one\nset -e\nhere=$(cd \"$(dirname \"$0\")\" && pwd)\n\necho '== packages'\nsudo apt-get install -y $(cat \"$here/apt.txt\")\n\necho '== python tools'\nwhile read -r tool; do\n  pipx install \"$tool\"\ndone < \"$here/pipx.txt\"\n\necho '== go tools'\ngo install boatyard.example/harbour/keel@v1.4.2\n\necho '== settings'\nln -s \"$here/tmux.conf\" ~/.tmux.conf\necho 'export PATH=\"$PATH:$HOME/.local/bin:$HOME/go/bin\"' >> ~/.bashrc\n\necho '== ready'\n"}
+checks:
+  - {id: what, title: "**Case Desk**: what do you save, and what do you build again?", type: simulated_state, condition: "deck(what)"}
+  - {id: init, title: "Make an encrypted repository on the USB disk, `/mnt/usb/kestrel`. The password lies in your store as `backup/restic`, and `restic` shall fetch it from there", detail: "`export RESTIC_PASSWORD_COMMAND=\"pass show backup/restic\"`", type: simulated_state, condition: "resticsnaps(/mnt/usb/kestrel, Anchor-Slate-83-Moss, >=, 0)"}
+  - {id: save, title: "Save your home folder, but without `.cache`", type: simulated_state, condition: "resticLike(/mnt/usb/kestrel, Anchor-Slate-83-Moss, /^(?=.*engagements\\/2026-11-northpier\\/scope\\.txt)(?=.*setup\\/bootstrap\\.sh)(?=.*\\.password-store)(?!.*\\.cache)/)"}
+  - {id: far, title: "A fire burns the laptop and the USB disk. Make a second repository on the server: `sftp:learner@vault01:/srv/backup/kestrel`, and save your home folder there as well", type: simulated_state, condition: "resticLike(vault01:/srv/backup/kestrel, Anchor-Slate-83-Moss, /^(?=.*engagements)(?=.*setup\\/bootstrap)(?!.*\\.cache)/)"}
+  - {id: rot, title: "`/mnt/usb/old` has been lying in a drawer since spring (password: `backup/old`). `restic check` says that it is fine. Read **all data**. How many packs are damaged?", type: answer_submitted, prompt: Number, accept: ["1", one], verify: "restic -r /mnt/usb/old --password-command 'pass show backup/old' check --read-data 2>&1 | grep -c 'does not match'"}
+  - {id: find, title: "`/mnt/usb/team` (password: `backup/team`) has a snapshot for every day. Somebody has deleted `scope-harbour-museum.txt`. What is the date of the last snapshot that still has it?", type: answer_submitted, prompt: "Date, like 2026-12-31", accept: ["2026-11-07"], verify: "restic -r /mnt/usb/team --password-command 'pass show backup/team' find scope-harbour-museum.txt | awk '/snapshot/{d=$8} END{print d}'"}
+  - {id: thin, title: "24 snapshots are too many. Keep 7 daily and 4 weekly ones in `/mnt/usb/team`, and remove the data that nobody needs any more", type: simulated_state, condition: "resticsnaps(/mnt/usb/team, Copper-Tide-19-Quill, <=, 11) && resticsnaps(/mnt/usb/team, Copper-Tide-19-Quill, >=, 8) && restic == prune || resticsnaps(/mnt/usb/team, Copper-Tide-19-Quill, <=, 11) && resticsnaps(/mnt/usb/team, Copper-Tide-19-Quill, >=, 8) && typed(/--prune/)"}
+  - {id: test, title: "A backup that nobody has restored is a hope. Restore the newest snapshot of `/mnt/usb/kestrel` into `/tmp/test`, and compare the folder `setup` in it with your own", type: simulated_state, condition: "exists(/tmp/test/home/learner/setup/bootstrap.sh) && typed(/^diff .*-\\w*r\\w* ?.*setup/)"}
+  - {id: first, title: "Now the empty computer. Copy `~/setup` to `fresh01`, and run `bootstrap.sh` there", type: simulated_state, condition: "hosttool(fresh01, tidescan, 2.3.1) && hosttool(fresh01, keel, 1.4.2) && hosttool(fresh01, tmux) && hostlink(fresh01, /home/learner/.tmux.conf)"}
+  - {id: twice, title: "Run it a **second** time on `fresh01`. It stops with an error. Which command is the reason?", type: answer_submitted, prompt: Command, accept: [ln, "ln -s", "/^ln\\b/"]}
+  - {id: idem, title: "Repair the script so that it may run as often as you like: no error, and no line twice in `.bashrc`. Copy it again, and prove it on `fresh01`", type: simulated_state, condition: "laterLike(/scp .*setup/ >> /bootstrap/) && hostLike(fresh01, /home/learner/setup/bootstrap.sh, /ln -\\w*f|\\[ -[Leh] |rm -f/) && hostLike(fresh01, /home/learner/setup/bootstrap.sh, /grep -\\w*q/) && onceon(fresh01, /home/learner/.bashrc, go/bin)"}
+  - {id: proof, title: "Write the proof into `~/setup/RESTORE.md`: the date of today, what you have tested, and how long it took", type: simulated_state, condition: "has(/home/learner/setup/RESTORE.md, /2026-11-18[\\s\\S]*\\d+ ?(min|minutes|h|hours?|s|seconds)\\b/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does 3-2-1 mean?", options: ["Three copies, on two kinds of storage, one of them in another place", "Three backups in a day, two in a week, and one in every month of the year", "Three passwords, two keys, one server"], correct: 0, explanation: "The original counts as one of the three. A thief, a fire or an encryption trojan then never gets everything. Many add a zero: zero errors in the test."}
+  - {id: q2, prompt: "`restic check` finds nothing. Why is that not enough?", options: ["It checks only the password and the size, and never looks into the folders", "It works only on USB disks", "Without `--read-data`, it checks the structure but does not read the content"], correct: 2, explanation: "Disks forget single bits, and nobody notices. Reading everything takes longer, so do it every few weeks, or a part each time with `--read-data-subset`."}
+  - {id: q3, prompt: "What does **idempotent** mean for a script?", options: ["It runs without the rights of root, and leaves the system files as they are", "It may run twice, and the result is the same as after one time", "It undoes everything at the end", "It works on every kind of computer"], correct: 1, explanation: "`mkdir -p`, `ln -sf`, and a question before every `>>`. Then you can repair a half-finished installation by starting the script again."}
+  - {id: q4, prompt: "A trojan encrypts all files, and the USB disk with the backup is plugged in. What happens?", options: ["The backup is encrypted as well, so it is safe", "restic notices it and repairs the files", "The backup can be destroyed, too"], correct: 2, explanation: "Whatever your user can write, the trojan can write. So unplug the disk, or use a server that lets this account only add and never delete."}
+  - {id: q5, prompt: "Where does the password of the backup have to be, too?", options: ["Outside of the computer, for example on paper in a safe", "In the backup itself", "In the script that makes the backup, so that it can run at night"], correct: 0, explanation: "On the day on which you need the backup, the computer with the password store is gone."}

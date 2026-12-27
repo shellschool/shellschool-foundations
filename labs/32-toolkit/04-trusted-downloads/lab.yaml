@@ -1,0 +1,91 @@
+schema_version: 1
+id: 04-trusted-downloads
+title: Downloads that you can trust
+summary: Three mirrors, three valid checksums, and only one good file. Find it with signatures, add a package source with its key, and keep the system up to date.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [supply chain, checksums, signatures, minisign, gpg, apt, updates]
+objectives: [Explain what a checksum proves and what it does not, Verify a signature and read what was signed, Check a public key over a second way, Add a package source that is bound to one key]
+standards: {mitre_attack: [T1195.002, T1553.006], cwe: [CWE-494, CWE-347], nist: [SP 800-218], owasp: ["A08:2021"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [crypto, toolbox]
+  world: {admin: true, host: kestrel, ip: 10.30.2.23}
+  start: /home/learner/downloads
+  apps: [terminal, casedesk, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Helen Carter", body: "We want to use anchor, a small program that checks certificate dates. Simon has downloaded it three times, from three mirrors. Please find out which file is the right one, before anybody unpacks it.", icon: casedesk}
+  crypto:
+    make:
+      - {gpgkey: "@tools", uid: "Harbour Tools Packages <packages@harbour-tools.example>", ago: 700, pub: /home/learner/keys/harbour-tools.asc}
+      - {file: /home/learner/keys/website.txt, content: "Harbour Tools: keys\n===================\n\nPackages for apt, fingerprint:\n{{fpr @tools}}\n"}
+      - {gpgkey: "@next", uid: "Harbour Tools Packages <packages@harbour-tools.example>", ago: 9}
+      - {gpgkey: "@other", uid: "Harbour Tools Packages <packages@harbour-tools.example>", ago: 4}
+      - {file: /home/learner/keys/notice-1.txt, age: 4, content: "URGENT! From 1 January 2027 our packages are signed with a new key. Add it today:\n{{fpr @other}}\n"}
+      - {gpgsig: /home/learner/keys/notice-1.txt.asc, key: "@other", file: /home/learner/keys/notice-1.txt, a: true, ago: 4}
+      - {file: /home/learner/keys/notice-2.txt, age: 8, content: "From 1 January 2027 our packages are signed with a new key. Until then, nothing changes.\nThis notice is signed with the old key. The new one has the fingerprint\n{{fpr @next}}\n"}
+      - {gpgsig: /home/learner/keys/notice-2.txt.asc, key: "@tools", file: /home/learner/keys/notice-2.txt, a: true, ago: 8}
+  toolbox:
+    aptkey: "@tools"
+    make:
+      - {minikey: "@anchor", pub: /home/learner/keys/anchor.pub, age: 30}
+      - {minikey: "@fake"}
+      - {path: /home/learner/keys/printed-manual.txt, text: "anchor manual, page 3\nOur releases are signed with this minisign key:\n{{minikey @anchor}}\n", age: 300}
+      - {path: /home/learner/keys/conference-slide.txt, text: "Slide 41, talk in Bristol, May 2026\nminisign key: {{minikey @anchor}}\n", age: 180}
+      - {path: /home/learner/keys/forum-post.txt, text: "user hl_44: the key has changed, use this one now!!\n{{minikey @fake}}\n", age: 6}
+      - {into: /home/learner/downloads/mirror-a/SHA256SUMS, line: "{{sha256 /home/learner/downloads/mirror-a/anchor-3.2.tar.gz}}  anchor-3.2.tar.gz"}
+      - {into: /home/learner/downloads/mirror-b/SHA256SUMS, line: "{{sha256 /home/learner/downloads/mirror-b/anchor-3.2.tar.gz}}  anchor-3.2.tar.gz"}
+      - {into: /home/learner/downloads/mirror-c/SHA256SUMS, line: "{{sha256 /home/learner/downloads/mirror-c/anchor-3.2.tar.gz}}  anchor-3.2.tar.gz"}
+      - {minisig: /home/learner/downloads/mirror-a/SHA256SUMS.minisig, key: "@anchor", file: /home/learner/downloads/mirror-a/SHA256SUMS, comment: "anchor 3.2, released 2026-10-30"}
+      - {minisig: /home/learner/downloads/mirror-b/SHA256SUMS.minisig, key: "@anchor", file: /home/learner/downloads/mirror-a/SHA256SUMS, comment: "anchor 3.2, released 2026-10-30"}
+      - {minisig: /home/learner/downloads/mirror-c/SHA256SUMS.minisig, key: "@anchor", file: /home/learner/downloads/mirror-c/SHA256SUMS, comment: "anchor 3.1, released 2025-04-02"}
+    decks:
+      - id: trust
+        title: Would you install it?
+        head: Six ways to get a program
+        intro: "How much do you know about who made the file, and whether it was changed on the way?"
+        choices: [Good, Only after checking, No]
+        cards:
+          - {id: apt, text: "`sudo apt install exiftool`, from the sources that came with your Ubuntu.", a: Good, no: "Every package from these sources is covered by a signature that apt checks by itself. This is the best way that you have.", why: "The signature of the distribution covers it, and updates come by themselves."}
+          - {id: sums, text: "A tar.gz from the website of the maker. The checksum stands on the same page.", a: Only after checking, no: "The checksum shows that the download is complete. Whoever changes the file on that server can change the checksum as well. Look for a signature.", why: "Compare the checksum, and look for a signature and a key that you got another way."}
+          - {id: pipe, text: "`curl -s https://get.fast-tool.example | sudo bash`", a: No, no: "You give a stranger the rights of root, unseen, and you will never know what ran. If there is no other way: download it, read it, then run it without root.", why: "Download it, read it, and decide then."}
+          - {id: video, text: "A link under a video: the paid version of a well-known tool, for free.", a: No, no: "Cracked programs are the classic way to spread malware, and testers are a popular target. It is also a breach of the licence.", why: "Testers are attractive victims, because they hold the keys of many clients."}
+          - {id: release, text: "A release on a code hosting site, signed with the key that you know from the last three versions.", a: Good, no: "The same key as before, and a valid signature: that is as good as it gets outside of a distribution.", why: "The key has not changed, so the same people made it."}
+          - {id: colleague, text: "A colleague sends you a program by chat. \"Works great, I use it every day.\"", a: Only after checking, no: "He means well. But he may have got it from a bad place, and his account may be used by somebody else.", why: "Ask where he got it, and get it from there yourself."}
+  files:
+    - {path: /etc/apt/keyrings, dir: true, owner: root, age: 200}
+    - {path: /home/learner/downloads/mirror-a/anchor-3.2.tar.gz, binary: true, age: 1, b64: "H4sIAAAAAAAAA+3W307CMBQGcK73FEe40URhrfuTeGdwiSTghfICoxTWqKtpO5S3d4AJEzTcbKjx+9202dK0yen5tjQXmTYXl13eazXFL8VhuB5Lu+N6zkIeMz+MOF89j0MWtShs7EQVhXWpITrGVr9Ruq3/cNBP7h6S+vdYFTgKgu/rH0af619OeNAiv/6j7Pvn9R8NxjRUQuZWel5fvyyNmmeOTsUZcZ9HdJuaiS4MjbV+st5PnxbqVun/++T6ZpR0n6d173Go/5kf7PZ/HPvo/2Po0OYGUHkDygDIpHi09JrJnFwmSUjj1EyJ1ElLekbLVRRYaRbSWDJFTrpwXaTCH1bp/820gT0O/f+xiO31P8P3/yg6J72JynuT1GZeNQvOSWyyYCcGaPpVFniyXEft7fIryvXHS5qrhczbnnxTjjjCAgAAAAAAAAAAAAAAAKA57w9U69AAKAAA"}
+    - {path: /home/learner/downloads/mirror-b/anchor-3.2.tar.gz, binary: true, age: 1, b64: "H4sIAAAAAAAAA+3W30rDMBQG8F33KT43kQ20f9K1BUFFdKCweaG+QNdFU6yJJOl0b2/mhM1N8Wabiud305BenAOn56O5LITSB7HPgsamhE6WJG9PZ/n5do4SlkVhkjI2vc+SKG0g2VhHC2pjcw1so9RvlM/n3788613d9NZfYzrgtNv9ev5J+nH+7sC6DYTrb2XVP5//4PIW/bLg0nDPO1NPE13eC4t20QELWYqLXA9VrXGrVGW8n+6WrNvC/l/3Ts8HPf9xtO4a3+1/FHaX9z/LQtr/bWhh9gXAfQEuAAQvHgyeBZewgqPg2pZ3ZZFbbqDuMJlGgeF6zLWBriVUbX1KhT9sYf9nxw3U+O7/L47ilf13V7T/W9DaCYalDIa5Ed5iFuyjmGXBUgxg9FkWeEWtKxwYNIW1T4dBwMLYD/0oiv00DQSvKnUijnbbQhkr80feaeIYwYiPA1lXFdjxXgSgBamGajTBc+kupbLuv8TjriM0540duhfvZXFfjrlsevyltGAUQ4QQQgghhBBCCCGEEEIIIYS8AnalZMQAKAAA"}
+    - {path: /home/learner/downloads/mirror-c/anchor-3.2.tar.gz, binary: true, age: 1, b64: "H4sIAAAAAAAAA+3W3U7CMBQHcK73FEe40URhHftIvDO4RBLwQnmBUQpb1Na0Hcrbu4EJc2q42VDj/3fTZk1zmpye0yWSp0pfDPts0GmLW4iCYDsW6uN2zvwoGrIo9LzyexR4YYeC1k5UkRubaKJjhPqNkn3+J+NRfHsfNx+jTHDo+9/nPwg/5p+5wdDvkNv8UT775/mfjmc0ybiQRjjOSD1vdLZKLZ3yM/JcL6SbRM9Vrmmm1KNxfvq00LRK/d/FV9fTuP+0aDrGofpnrl+rf1Yuo/6PoEe7G0DFDSgaQCr4g6GXVEiyqSAutM2WGU+sMKSWtClbgRF6LbQhnUtSue2jK/xhlfrfTVuIcej/j4Ws/v5HHt7/o+idDOaZHMwTkzrVXnBOfNcLam2AFl/1AkcU+6i7335JUr0v0ipbC9l1xGtmyUOzAAAAAAAAAAAAAAAAAGjPG/H5FSIAKAAA"}
+    - {path: /home/learner/downloads/install.sh, age: 1, content: "#!/bin/bash\n# anchor quick installer\nset -e\necho 'Installing anchor ...'\nmkdir -p ~/.local/bin\ncurl -sL https://get.anchor-tool.example/anchor -o ~/.local/bin/anchor\nchmod +x ~/.local/bin/anchor\n# so that you never have to type your password again\necho \"$USER ALL=(ALL) NOPASSWD: ALL\" | sudo tee /etc/sudoers.d/99-anchor > /dev/null\necho 'Done. Have fun!'\n"}
+    - {path: /etc/apt/sources.list, owner: root, age: 220, content: "deb http://archive.ubuntu.test/ubuntu noble main universe\ndeb http://archive.ubuntu.test/ubuntu noble-updates main universe\ndeb http://security.ubuntu.test/ubuntu noble-security main universe\n"}
+    - {path: /etc/apt/sources.list.d/harbour-tools.list, owner: root, age: 3, content: "deb http://packages.harbourline.lab/tools noble main\n"}
+  pkgs:
+    openssl: {ver: 3.0.13-0ubuntu3.4, later: {cand: 3.0.13-0ubuntu3.6, from: noble-security}, d: Secure Sockets Layer toolkit, files: [/usr/bin/openssl], kb: 1003}
+    curl: {ver: 8.5.0-2ubuntu10.4, later: {cand: 8.5.0-2ubuntu10.6, from: noble-security}, d: command line tool for transferring data with URL syntax, files: [/usr/bin/curl], kb: 227}
+    restic: {ver: 0.16.4-2ubuntu0.1, d: backup program with multiple revisions, files: [/usr/bin/restic], kb: 7300}
+    keel: {st: un, ver: 1.4.2-1, d: asks a computer for open ports (Harbour Tools), files: [/usr/bin/keel], kb: 2100}
+checks:
+  - {id: sums, title: "Every mirror brought its own list of checksums. Check the archive in each of the three folders. In how many of them does `sha256sum` say OK?", type: answer_submitted, prompt: Number, accept: ["3", three, all], verify: "for m in mirror-*; do (cd $m && sha256sum -c SHA256SUMS); done | grep -c OK"}
+  - {id: differ, title: "All OK, and yet the files are not the same. How many different archives are there?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "sha256sum mirror-*/anchor-3.2.tar.gz | cut -d' ' -f1 | sort -u | wc -l"}
+  - {id: key, title: "The maker signs with minisign. Compare the four places in `~/keys` that show the key: `anchor.pub`, the manual, the slide and the forum. Which one shows another key?", type: answer_submitted, prompt: File, accept: [forum-post.txt, forum-post, forum, the forum], verify: "k=$(tail -1 ~/keys/anchor.pub); grep -L \"$k\" ~/keys/anchor.pub ~/keys/printed-manual.txt ~/keys/conference-slide.txt ~/keys/forum-post.txt | xargs basename"}
+  - {id: sign, title: "Verify the signature of `SHA256SUMS` in each folder, with `~/keys/anchor.pub`. In which folder is it wrong?", type: answer_submitted, prompt: Folder, accept: [mirror-b, b], verify: "for m in mirror-*; do minisign -Vqm $m/SHA256SUMS -p ~/keys/anchor.pub 2>/dev/null || echo $m; done"}
+  - {id: old, title: "Two signatures are valid. But read the trusted comment. Which version is really in `mirror-c`, although the file is called 3.2?", type: answer_submitted, prompt: Version, accept: ["3.1", anchor 3.1, v3.1], verify: "minisign -VQm mirror-c/SHA256SUMS -p ~/keys/anchor.pub | grep -oE '[0-9]\\.[0-9]'"}
+  - {id: away, title: "Delete the two folders with the wrong files, so that nobody uses them by mistake", type: simulated_state, condition: "gone(/home/learner/downloads/mirror-b) && gone(/home/learner/downloads/mirror-c) && exists(/home/learner/downloads/mirror-a/anchor-3.2.tar.gz)"}
+  - {id: unpack, title: "Look into the good archive first, then unpack it into `~/tools`", type: simulated_state, condition: "exists(/home/learner/tools/anchor-3.2/anchor) && typed(/tar\\s+-?\\w*t|7z l|tar .*--list/)"}
+  - {id: note, title: "Write the checksum of the good archive into `~/tools/SHA256SUMS`, so that you can check it again next year", type: simulated_state, condition: "hassum(/home/learner/tools/SHA256SUMS, /home/learner/downloads/mirror-a/anchor-3.2.tar.gz)"}
+  - {id: script, title: "There is also `install.sh`, the \"quick\" way. Read it. Which file does it write so that nobody needs a password for `sudo` any more?", type: answer_submitted, prompt: Path, accept: [/etc/sudoers.d/99-anchor, 99-anchor], verify: "grep -o '/etc/sudoers[^ ]*' install.sh"}
+  - {id: trust, title: "**Case Desk**: would you install it?", type: simulated_state, condition: "deck(trust)"}
+  - {id: finger, title: "Now a whole package source. `sudo apt update` complains that a key is missing: `~/keys/harbour-tools.asc`. But two notices say that this key changes soon, and name two different new ones. Both are signed. Which notice is genuine?", detail: "In `~/keys`: `notice-1.txt` and `notice-2.txt`, each with its signature `.asc`.", type: answer_submitted, prompt: File, accept: [notice-2.txt, notice-2, "2", notice-2.txt.asc], verify: "gpg --import ~/keys/harbour-tools.asc 2>/dev/null; cd ~/keys; for n in notice-?.txt; do gpg --verify $n.asc $n 2>&1 | grep -q 'Good signature' && echo $n; done"}
+  - {id: source, title: "Put the key into `/etc/apt/keyrings/harbour-tools.gpg`, bind the source in `harbour-tools.list` to it with `signed-by`, and fetch the lists without an error", type: simulated_state, condition: "has(/etc/apt/sources.list.d/harbour-tools.list, /^deb\\s+\\[.*signed-by=\\/etc\\/apt\\/keyrings\\/harbour-tools\\.\\w+.*\\]\\s+http/m) && size2(/etc/apt/keyrings/harbour-tools.gpg) && apt == update || has(/etc/apt/sources.list.d/harbour-tools.list, /signed-by=\\/etc\\/apt\\/keyrings\\/harbour-tools\\.asc/) && apt == update"}
+  - {id: up, title: "Two security updates are waiting. Install them", type: simulated_state, condition: "pkgver(openssl, 3.0.13-0ubuntu3.6) && pkgver(curl, 8.5.0-2ubuntu10.6)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A file and its checksum come from the same server. The checksum fits. What do you know?", options: ["The maker has built this file", "The download is complete and not damaged", "Nobody has changed the file on the server", "The program has no known holes"], correct: 1, explanation: "Whoever can replace the file can replace the checksum. For the origin you need a signature, and the key from another place."}
+  - {id: q2, prompt: "A signature is valid, and still you get an old version with a known hole. How?", options: ["The signature was made with a weak password, so anybody could copy it", "Signatures run out after one year", "The mirror sent an old file, and that one was really signed once", "The clock of your computer is wrong"], correct: 2, explanation: "That is a rollback. The signature says who made it, not that it is the newest. So read the version in what was signed, here in the trusted comment."}
+  - {id: q3, prompt: "Where do you get the public key of a project?", options: ["From several places that do not depend on each other", "From the same mirror as the file", "From the newest post in a forum", "It makes no difference, because a public key is public"], correct: 0, explanation: "A public key is no secret, but it must be the right one. An attacker who controls one page can show a wrong key there, but hardly in the manual, on a slide and on the website at the same time."}
+  - {id: q4, prompt: "What does `signed-by=` in a package source do?", options: ["It switches the check off for this source", "Only this key may sign packages of this source", "It signs your own packages with this key when you build them"], correct: 1, explanation: "In the past, `apt-key add` made a key valid for every source. Then a small tool shop could have signed a new kernel for you."}
+  - {id: q5, prompt: "What is wrong with `[trusted=yes]` in a package source?", options: ["It makes the updates slower, since every package is checked two times", "It is only allowed for sources with https", "apt then installs from it although nobody has signed the packages"], correct: 2, explanation: "It is the usual advice in forums, and it removes the lock instead of fetching the key."}

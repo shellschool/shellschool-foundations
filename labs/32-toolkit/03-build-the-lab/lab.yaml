@@ -1,0 +1,60 @@
+schema_version: 1
+id: 03-build-the-lab
+title: Building the lab
+summary: Clone an attack machine from a golden image, lock the target into its network, prove both, and write a script that resets everything in seconds.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [virtual machines, golden image, linked clone, snapshots, host-only network, automation]
+objectives: [Build machines from one golden image, Prove who can reach whom, Take snapshots before every exercise, Reset a whole lab with one script]
+standards: {nist: [SP 800-125], cis: [Control 4]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [vmm, toolbox]
+  world: {admin: true, host: kestrel, ip: 10.30.2.23}
+  start: /home/learner/lab
+  apps: [terminal, slipway, vmwin, editor, files, guide]
+  open: [slipway, terminal]
+  banner: false
+  notify: {title: "From Simon Grant", body: "I have put a golden image and an old web server on your computer. Build yourself an attack machine from the image. And look at the network of web-old before you start it, please.", icon: slipway}
+  files:
+    - {path: /home/learner/lab/README.md, age: 2, content: "# Lab on kestrel\n\nbase-linux   golden image. Never work in it, only clone it.\nweb-old      practice target, website with holes\nweb-older    target of last year\n\nUser and password in all of them: learner / shellschool\n"}
+  toolbox: {webfile: {web-old: /srv/www/index.html}, leases: {web-old: 192.168.56.110}}
+  vmm:
+    hw: {threads: 16, mem: 32768, own: 4096, disk: 400}
+    machines:
+      - {name: base-linux, os: ubuntu, cpu: 1, mem: 2048, disk: 40, mode: nat, state: "off", note: "Golden image. Do not start, clone it.", snaps: [{name: fresh-2026-11-02, note: "Installed, updated, tools of the team", age: 16}]}
+      - name: web-old
+        os: ubuntu
+        cpu: 1
+        mem: 1024
+        disk: 20
+        mode: bridged
+        state: "off"
+        note: "Practice target. Weak on purpose."
+        files:
+          - {path: /srv/www/index.html, content: "<h1>Harbour Museum</h1>\n<p>Practice target. The word of the day is LIGHTSHIP.</p>\n"}
+          - {path: /srv/www/guestbook.txt, content: "Nice museum!\n"}
+      - {name: web-older, os: ubuntu, cpu: 1, mem: 1024, disk: 30, mode: intnet, net: old-net, state: "off", note: "Target of last year", grown: 6, snaps: [{name: clean, note: "Start of the course", age: 420}, {name: before-easter, note: "?", age: 230}, {name: test-2, note: "?", age: 190}]}
+checks:
+  - {id: golden, title: "`base-linux` is the golden image. What is the name of its snapshot?", type: answer_submitted, prompt: Snapshot, accept: [fresh-2026-11-02], verify: "slipway snapshot base-linux list | awk '/Name/{print $2}'"}
+  - {id: clone, title: "Make a **linked clone** of `base-linux` from this snapshot, called `attack01`", detail: "Slipway: right click on base-linux, Clone. In the terminal: `slipway clonevm`.", type: simulated_state, condition: "vmLike(attack01, linked, /base-linux/)"}
+  - {id: size, title: "Give `attack01` 4096 MB of memory and 2 processors", type: simulated_state, condition: "vmis(attack01, mem, 4096) && vmis(attack01, cpu, 2)"}
+  - {id: cards, title: "Give it two network cards: the first one **host-only**, the second one **NAT**", type: simulated_state, condition: "vmLike(attack01, nics.0.mode, /hostonly/) && vmLike(attack01, nics.1.mode, /nat/)"}
+  - {id: lock, title: "`web-old` stands in the network of the office, because its card is bridged. Attach it to the host-only network, before anybody starts it", type: simulated_state, condition: "vmLike(web-old, nics.0.mode, /hostonly/) && vmis(web-old, nics.length, 1)"}
+  - {id: start, title: "Start both machines, without a window", type: simulated_state, condition: "vmup(attack01) && vmup(web-old) && vmLike(web-old, nics.0.mode, /hostonly/)"}
+  - {id: name, title: "The clone is a twin of `base-linux`. Sign in with ssh, give it the host name `attack01` as in module 7, and then SSH **host keys** of its own", detail: "Its address: `slipway guestproperty get attack01 /VirtualBox/GuestInfo/Net/0/V4/IP`. User `learner`, password `shellschool`. In the clone: delete `/etc/ssh/ssh_host_*`, then `sudo ssh-keygen -A`.", type: simulated_state, condition: "vmhost(attack01, attack01) && ownkeys(attack01, base-linux)"}
+  - {id: word, title: "Now from **inside** `attack01`: read the page of `web-old` with `curl`. What is the word of the day?", type: answer_submitted, prompt: Word, accept: [LIGHTSHIP]}
+  - {id: noway, title: "And the proof for the other direction: sign in to `web-old`, and try to reach `web01` of the office (`10.20.4.20`) or the internet (`192.0.2.80`) with `ping -c 1`", type: simulated_state, condition: "tried(/ping .*(192\\.0\\.2\\.80|10\\.20\\.4\\.20)/) && cannotreach(web-old, internet) && cannotreach(web-old, office) && canreach(attack01, web-old)"}
+  - {id: clean, title: "Everything works. Take a snapshot of **both** machines, called `clean`", type: simulated_state, condition: "vmsnap(attack01, clean) && vmsnap(web-old, clean) && vmLike(web-old, nics.0.mode, /hostonly/)"}
+  - {id: reset, title: "Write a script `~/lab/reset-lab.sh`: for both machines, switch off, go back to `clean`, and start again. Then run it", detail: "A good test: delete `/srv/www` in `web-old` first. After the script, the page must be back.", type: simulated_state, condition: "has(/home/learner/lab/reset-lab.sh, /snapshot\\s+.*restore\\s+[\"']?clean/) && has(/home/learner/lab/reset-lab.sh, /poweroff|acpipowerbutton/) && invm(web-old, /srv/www/index.html) && vmup(web-old) && vmup(attack01) && oncurrent(attack01, clean) && oncurrent(web-old, clean)"}
+  - {id: tidy, title: "`web-older` keeps two snapshots that nobody can explain. Delete them, and keep `clean`", type: simulated_state, condition: "vmsnap(web-older, clean) && vmsnaps(web-older, 1)"}
+  - {id: prep, title: "Make the golden image better, so that no future clone is a twin. Start `base-linux`, and in its window delete `/etc/ssh/ssh_host_*` and empty `/etc/machine-id`. Switch it off, and take the snapshot `fresh-2026-11-18`", type: simulated_state, condition: "vmsnap(base-linux, fresh-2026-11-18) && noinvm(base-linux, /etc/ssh/ssh_host_ed25519_key) && vmfileLike(base-linux, /etc/machine-id, /^\\s*$/) && !vmup(base-linux)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is a golden image?", options: ["A copy of the most important machine, kept for emergencies only", "A clean, updated machine from which all others are cloned", "The first snapshot of every single machine"], correct: 1, explanation: "Nobody works in it. When something new is needed for everybody, the image is updated once, and new clones have it."}
+  - {id: q2, prompt: "What happens to a linked clone when somebody deletes the golden image?", options: ["It becomes a full clone", "It goes on working, but every start takes a bit longer", "It is broken, since most of its disk is gone", "It loses its network cards"], correct: 2, explanation: "A linked clone keeps only the differences. That is why it is small and quick to make, and why it needs its parent. For something that must live on its own, make a full clone."}
+  - {id: q3, prompt: "When do you take the snapshot `clean`?", options: ["After the machine works, and before the exercise", "At the end of the exercise, together with all your results", "Every hour, as a backup"], correct: 0, explanation: "It is the point to which you come back again and again. The results of an exercise belong into your notes, not into a snapshot."}
+  - {id: q4, prompt: "Why do you test that `web-old` cannot reach the office, although the settings say so?", options: ["Because Slipway often shows settings that belong to another machine", "The ping switches the firewall on", "A second adapter may have been forgotten, and only a test shows it"], correct: 2, explanation: "Trust in a wall comes from knocking on it. The same is true for firewalls, backups and alarms."}
+  - {id: q5, prompt: "Two clones of the same image have the same SSH host key. Why is that bad?", options: ["Whoever has one of them can pretend to be the other", "They cannot be started at the same time on one computer", "The disks of both are readable without a password"], correct: 0, explanation: "The host key is the identity card of a computer. After cloning, delete `/etc/ssh/ssh_host_*` and make new ones with `ssh-keygen -A`."}

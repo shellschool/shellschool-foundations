@@ -1,0 +1,80 @@
+schema_version: 1
+id: 15-keeping-up
+title: Keeping up
+summary: Choose few and good sources, find out in minutes if a piece of news concerns you, let a script watch your tools, and make a plan for what comes after Foundations.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [advisories, news, cve, kev, epss, learning plan, automation]
+objectives: [Choose sources that are worth the time, Compare advisories with your own inventory, Let the computer look for new versions, Make a learning plan that lasts]
+standards: {nist: [SP 800-40r4, SP 800-150], cis: [Control 7]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [toolbox]
+  world: {admin: true, host: kestrel, ip: 10.30.2.23}
+  start: /home/learner/feeds
+  apps: [lookout, trackmap, terminal, editor, files, guide]
+  open: [lookout]
+  banner: false
+  notify: {title: "From Helen Carter", body: "You asked how I keep up with everything. I do not. I follow four sources, and a script does the rest. Set it up for yourself. And then tell me which direction you want to take after Foundations.", icon: lookout}
+  toolbox:
+    installed: ["pipx tidescan==2.2.0", "pipx logmoor==1.2.0", "go boatyard.example/harbour/keel@v1.4.2"]
+    scripts:
+      - id: watch
+        path: /home/learner/feeds/watch.sh
+        cwd: /home/learner/feeds
+        cases:
+          - {id: found, run: "bash watch.sh samples/have.txt samples/latest.txt", code: 0, out: "crane 1.0.*1.2"}
+          - {id: same, run: "bash watch.sh samples/have.txt samples/latest.txt | grep -c pilot", code: bad}
+          - {id: name, run: "bash watch.sh samples/have.txt samples/latest.txt | grep -c 'crane-extra'", code: bad}
+          - {id: none, run: "bash watch.sh samples/same.txt samples/latest.txt | wc -l", code: 0, out: "^0$"}
+    feeds:
+      intro: "Every source costs time, each day. Which four are worth it for somebody who tests systems with the tools of our team?"
+      sources:
+        - {id: cert, name: "National cyber centre: warnings", kind: Newsletter, rate: "about 3 in a week", good: true, about: "Official warnings with the systems concerned, what to do, and sources."}
+        - {id: tools, name: "Harbour Tools: releases and advisories", kind: Feed, rate: "about 2 in a month", good: true, about: "The makers of `tidescan`, `keel` and `sluice` report new versions and holes in their own programs."}
+        - {id: kev, name: "List of exploited weaknesses", kind: Feed, rate: "about 4 in a week", good: true, about: "Only holes that attackers are really using at this moment, with a date by which they should be closed."}
+        - {id: week, name: "The Quay Weekly", kind: Newsletter, rate: "once in a week", good: true, about: "One editor reads a hundred articles and recommends ten, with two sentences each and links to the original."}
+        - {id: zero, name: "ZERODAY ALERT!!! 24/7", kind: Channel, rate: "about 60 in a day", about: "Everything, at once, in capital letters. Sources are rarely named."}
+        - {id: shop, name: "Blog of a firm that sells firewalls", kind: Blog, rate: "about 5 in a day", about: "Every article ends with the same product."}
+        - {id: raw, name: "All new CVE entries", kind: Feed, rate: "more than 100 in a day", about: "Every new entry in the world, for every product, unsorted. Good for programs, not for people."}
+      items:
+        - {id: i1, src: tools, at: "2026-11-16", title: "Advisory HTSA-2026-07: tidescan", want: now, body: "In tidescan 2.0.0 to 2.3.0, a web server that is being tested can write a file outside of the results folder. Severity: high.\nPlease update to 2.3.1 or newer.", no: "Look at `pipx list` on kestrel: which version of tidescan do you have? A server that you test could attack **you**.", why: "You have 2.2.0. The systems that you test can hit back, so this one is for today."}
+        - {id: i2, src: kev, at: "2026-11-17", title: "Quayside 2.1.0 to 2.1.4: used in attacks", want: now, body: "Attackers use a hole in the web program Quayside to read files of the server. To be closed by 30 November.\nDo you know somebody who runs it?", no: "You have seen this name before. In lab 7, the test system of a client answered with `X-Powered-By: Quayside 2.1.4`.", why: "Northpier runs Quayside 2.1.4. Not your computer, but your client. Tell Helen today."}
+        - {id: i3, src: tools, at: "2026-11-12", title: "tidescan 3.0.0 is here", want: week, body: "New output format, new names of options, twice as fast. Results of version 2 cannot be compared with those of version 3.", no: "It is no emergency, and it is not nothing either. New options and a new format: the whole team should change together, between two jobs.", why: "Plan it with the team, between two jobs."}
+        - {id: i4, src: week, at: "2026-11-15", title: "How a port in the north found its attackers after 200 days", want: read, body: "A long report by the people who did it: which logs helped, which were missing, and what they would do differently today.", no: "It needs no action, but you can learn a lot from it. Take half an hour for it this weekend.", why: "Reports from real incidents are the best school."}
+        - {id: i5, src: cert, at: "2026-11-17", title: "Warning: hole in FormMill, a system for paper mills", want: skip, body: "Severity 9.8 of 10. FormMill before version 7.2 lets strangers in without a password. There is an update.", no: "9.8 is a high number. But neither you nor one of your clients has this program. A number says how bad it is, not whether it concerns you.", why: "Very bad, and not yours. Next."}
+        - {id: i6, src: week, at: "2026-11-15", title: "New edition of the testing guide for websites", want: read, body: "The free guide by volunteers has new chapters about interfaces and about sign-in with other accounts.", no: "It is no emergency, and it is one of the basic books of your job.", why: "Put it onto your reading list."}
+        - {id: i7, src: zero, at: "2026-11-18", title: "!!! ALL TERMINALS HACKED !!! tmux HOLE !!! SHARE NOW", want: skip, body: "HUGE!!! Everybody who uses tmux is affected!!!!! No details yet. Stay tuned.", no: "No version, no source, no details. In the data you will see that it is about versions before 3.3, and you have 3.4.", why: "No source, no version. That is noise."}
+        - {id: i8, src: shop, at: "2026-11-18", title: "Seven reasons why your old firewall is a danger", want: skip, body: "Reason 7 will surprise you: only the new WallMaster protects you completely.", no: "That is an advertisement.", why: "An advertisement."}
+  files:
+    - {path: /home/learner/feeds/inventory.txt, age: 60, content: "tidescan 2.2.0\nkeel 1.4.2\nsluice 5.2\ntmux 3.4\nlogmoor 1.2.0\n"}
+    - {path: /home/learner/feeds/advisories.json, age: 1, content: "[\n {\n  \"id\": \"HTSA-2026-07\",\n  \"package\": \"tidescan\",\n  \"summary\": \"A web server can write a file outside of the results folder\",\n  \"introduced\": \"2.0.0\",\n  \"fixed\": \"2.3.1\",\n  \"severity\": \"high\"\n },\n {\n  \"id\": \"HTSA-2026-06\",\n  \"package\": \"keel\",\n  \"summary\": \"Crash when a port list is empty\",\n  \"introduced\": \"1.3.0\",\n  \"fixed\": \"1.4.1\",\n  \"severity\": \"low\"\n },\n {\n  \"id\": \"HTSA-2026-05\",\n  \"package\": \"mooring\",\n  \"summary\": \"Names of servers are sent to a statistics page\",\n  \"introduced\": \"0.1.0\",\n  \"fixed\": \"0.9.2\",\n  \"severity\": \"medium\"\n },\n {\n  \"id\": \"HTSA-2026-04\",\n  \"package\": \"sluice\",\n  \"summary\": \"The history of the proxy can be read by other users of the computer\",\n  \"introduced\": \"4.0\",\n  \"fixed\": \"5.1\",\n  \"severity\": \"medium\"\n }\n]\n"}
+    - {path: /home/learner/feeds/weaknesses.json, age: 0, content: "[\n {\n  \"id\": \"DEMO-2026-0412\",\n  \"product\": \"Quayside\",\n  \"versions\": \"2.1.0 to 2.1.4\",\n  \"cvss\": 8.8,\n  \"epss\": 0.71,\n  \"exploited\": true,\n  \"due\": \"2026-11-30\"\n },\n {\n  \"id\": \"DEMO-2026-0398\",\n  \"product\": \"FormMill\",\n  \"versions\": \"before 7.2\",\n  \"cvss\": 9.8,\n  \"epss\": 0.03,\n  \"exploited\": false,\n  \"due\": null\n },\n {\n  \"id\": \"DEMO-2026-0377\",\n  \"product\": \"tmux\",\n  \"versions\": \"before 3.3\",\n  \"cvss\": 7.8,\n  \"epss\": 0.01,\n  \"exploited\": false,\n  \"due\": null\n },\n {\n  \"id\": \"DEMO-2026-0355\",\n  \"product\": \"BerthCam\",\n  \"versions\": \"all\",\n  \"cvss\": 9.1,\n  \"epss\": 0.88,\n  \"exploited\": true,\n  \"due\": \"2026-11-10\"\n },\n {\n  \"id\": \"DEMO-2026-0340\",\n  \"product\": \"openssl\",\n  \"versions\": \"3.0.0 to 3.0.13-3ubuntu3.5\",\n  \"cvss\": 5.9,\n  \"epss\": 0.02,\n  \"exploited\": false,\n  \"due\": null\n }\n]\n"}
+    - {path: /home/learner/feeds/releases.xml, age: 1, content: "<?xml version=\"1.0\"?>\n<rss version=\"2.0\">\n<channel>\n<title>Harbour Tools: releases</title>\n<item><title>keel v1.5.0</title><pubDate>Mon, 16 Nov 2026 10:00:00 +0000</pubDate></item>\n<item><title>tidescan 3.0.0</title><pubDate>Thu, 12 Nov 2026 09:00:00 +0000</pubDate></item>\n<item><title>keel v1.4.2</title><pubDate>Wed, 30 Sep 2026 10:00:00 +0000</pubDate></item>\n<item><title>tidescan 2.3.1</title><pubDate>Mon, 12 Oct 2026 09:00:00 +0000</pubDate></item>\n<item><title>logmoor 1.2.0</title><pubDate>Fri, 03 Jul 2026 09:00:00 +0000</pubDate></item>\n</channel>\n</rss>\n"}
+    - {path: /home/learner/feeds/latest.txt, age: 0, content: "keel 1.5.0\nlogmoor 1.2.0\nsluice 5.2\ntidescan 3.0.0\ntmux 3.4\n"}
+    - {path: /home/learner/feeds/samples/have.txt, age: 9, content: "crane 1.0\npilot 2.4\n"}
+    - {path: /home/learner/feeds/samples/same.txt, age: 9, content: "pilot 2.4\n"}
+    - {path: /home/learner/feeds/samples/latest.txt, age: 9, content: "crane 1.2\ncrane-extra 9.0\npilot 2.4\n"}
+    - {path: /home/learner/feeds/watch.sh, mode: "755", age: 5, content: "#!/bin/bash\n# watch.sh: is there a newer version of what I have?\n# Use: watch.sh HAVE LATEST     both files: name, space, version\nwhile read -r name have; do\n  latest=$(grep \"$name\" \"$2\" | cut -d' ' -f2)\n  echo \"$name $have -> $latest\"\ndone < \"$1\"\n"}
+checks:
+  - {id: hours, title: "A colleague follows 14 sources, each with 20 articles a day. He needs one minute for each. How many hours is that in a week with 5 days? Round to a whole number", type: answer_submitted, prompt: Hours, accept: ["23", "23 hours", "23.3", "23.33"], verify: "echo $((14 * 20 * 5 / 60))"}
+  - {id: src, title: "**Lookout**, tab Sources: follow the four sources that are worth your time, and nobody else", type: simulated_state, condition: "feed.sources == ok"}
+  - {id: triage, title: "Now the articles of these four. Decide for each one: today, this week, worth reading, or not for you", detail: "`inventory.txt` says what you use, and `pipx list` too. One product you know from the test system of Northpier, in lab 7.", type: simulated_state, condition: "feedok()"}
+  - {id: adv, title: "Do the same with data. `advisories.json` has four advisories of Harbour Tools. Which program of your `inventory.txt` is older than the repaired version?", type: answer_submitted, prompt: Program, accept: [tidescan], verify: "jq -r '.[] | .package + \" \" + .fixed' advisories.json | while read -r p f; do h=$(awk -v p=$p '$1==p{print $2}' inventory.txt); [ -n \"$h\" ] && [ \"$h\" != \"$f\" ] && [ \"$(printf '%s\\n%s\\n' $h $f | sort -V | head -1)\" = \"$h\" ] && echo $p; done"}
+  - {id: update, title: "Close the hole on kestrel: bring it to version 2.3.1, pinned as before", type: simulated_state, condition: "pipx(tidescan, 2.3.1) && pinnedpipx(tidescan)"}
+  - {id: kev, title: "`weaknesses.json` holds five holes. Two are exploited at this moment. Which **product** of these two does your client Northpier use?", type: answer_submitted, prompt: Product, accept: [Quayside, Quayside 2.1.4], verify: "jq -r '.[] | select(.exploited) | .product' weaknesses.json | head -1"}
+  - {id: rss, title: "`releases.xml` is the feed of Harbour Tools. Which version of `keel` is the newest in it?", type: answer_submitted, prompt: Version, accept: [v1.5.0, "1.5.0", keel v1.5.0], verify: "grep -oE 'keel v[0-9.]+' releases.xml | sort -V | tail -1 | cut -d' ' -f2"}
+  - {id: watch, title: "`watch.sh` compares two lists, but it prints everything, and it mixes up names that begin in the same way. Repair it: only a line for each program with **another** version", detail: "Try it: `bash watch.sh samples/have.txt samples/latest.txt` should print only `crane 1.0 -> 1.2`.", type: simulated_state, condition: "script.watch == ok"}
+  - {id: cron, title: "Let it run every Monday at 08:30 with `inventory.txt` and `latest.txt`, and write the result into `news.txt`", type: simulated_state, condition: "crontab(learner, /^30 0?8 \\* \\* (1|mon)\\s+.*watch\\.sh.*inventory\\.txt.*latest\\.txt.*news\\.txt/mi)"}
+  - {id: carry, title: "After Foundations come the tracks. Open the **Track Map**, and look at `Detection Engineering`. How many modules of Foundations carry it?", type: answer_submitted, prompt: Number, accept: ["6", six]}
+  - {id: plan, title: "Choose the track that **you** want, and make a plan for the first month that holds", type: simulated_state, condition: "path.saved == ok && exists(/home/learner/learning-plan.md)"}
+  - {id: diary, title: "Start a diary of learning, `~/learning-log.md`: the date of today, one thing that you have understood, and one **question** that is still open", type: simulated_state, condition: "has(/home/learner/learning-log.md, /2026-11-18[\\s\\S]*\\w{3,}[\\s\\S]*\\?/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A hole has a severity of 9.8. What do you ask first?", options: ["Do I or my clients use this product, in this version?", "Who has found it?", "Is there a video about it?"], correct: 0, explanation: "A 9.8 in a program that nobody of you has is less urgent than a 7 in the tool that you start every day."}
+  - {id: q2, prompt: "What is special about a list of exploited weaknesses, like the KEV catalogue of CISA?", options: ["It holds all holes with a severity above 9, for all products", "It names only holes that are really used in attacks", "It is only for authorities in the United States", "It guesses what will be attacked next year"], correct: 1, explanation: "Only a small part of all known holes is ever used. The list says what happens now. EPSS is the one that guesses: how likely is an attack within the next 30 days?"}
+  - {id: q3, prompt: "Why must a tester keep his own tools up to date?", options: ["Because old tools find more, and a report with fewer findings is shorter", "Because clients like new version numbers", "The systems under test send data to them, and may attack them"], correct: 2, explanation: "A scanner reads what a stranger's server sends. If the scanner has a hole, the server can attack the tester."}
+  - {id: q4, prompt: "Which sentence is a good step in a learning plan?", options: ["Get better at security", "Learn everything about networks by Friday, with four books and all videos that I can find", "By Friday, build a target with one weak password, find it, and write half a page about it"], correct: 2, explanation: "It has a date, something to do with your hands, and a result that you can show."}
+  - {id: q5, prompt: "What helps most to remember something for a long time?", options: ["Reading the same chapter five times on one evening", "Doing it again without help, some days later", "Marking the text in three colours"], correct: 1, explanation: "Fetching it out of your memory makes it stay, and the pause makes it harder and better. That is why there are quizzes at the end of each lab."}

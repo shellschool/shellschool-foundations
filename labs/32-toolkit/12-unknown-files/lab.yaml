@@ -1,0 +1,64 @@
+schema_version: 1
+id: 12-unknown-files
+title: Handling unknown files safely
+summary: Prepare a machine without a way out, bring a suspicious file into it in a locked archive, read it without starting it, and pass the result on so that nobody can click on it.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [malware handling, quarantine, eicar, 7z, clamav, isolation, defang]
+objectives: [Prepare an isolated machine for unknown files, Transport a sample so that nobody starts it by accident, Test a virus scanner without malware, Pass on addresses and hashes in a safe form]
+standards: {mitre_attack: [T1027.013, T1204.002, T1547], nist: [SP 800-83r1], cis: [Control 10]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [vmm, toolbox]
+  world: {admin: true, host: kestrel, ip: 10.30.2.23}
+  start: /home/learner/samples
+  apps: [terminal, slipway, vmwin, editor, files, guide]
+  open: [slipway, terminal]
+  banner: false
+  notify: {title: "From Helen Carter", body: "Northpier got a mail with an 'invoice viewer'. One employee has sent it to us, locked in an archive. Please find out what it does. Read it, do not run it, and never open it on kestrel.", icon: slipway}
+  toolbox:
+    leases: {quarantine: 192.168.56.120}
+    make:
+      - {eicar: /home/learner/samples/test/eicar.com, age: 3}
+      - sevenz: /home/learner/samples/invoice-viewer.7z
+        pass: infected
+        hide: true
+        files:
+          readme.txt: "Invoice Viewer 2.0\nPlease start invoice-viewer.sh to see your invoice.\n"
+          invoice-viewer.sh: "#!/bin/bash\n# Training sample for Shell School. Every harmful line is only a text in a variable: nothing here works.\necho \"Loading your invoice ...\"\nserver=\"203.0.113.99\"\nlink=\"http://203.0.113.99/gate/upload\"\n# it wants to send these away:\nwanted=\"$HOME/.ssh $HOME/.password-store $HOME/Documents\"\n# and it wants to come back at every login:\nstart_again=\"$HOME/.config/autostart/invoice.desktop\"\necho \"This invoice is damaged. Please try again later.\"\n"
+          logo.png: "\x7fELF\x02\x01\x01\0\0\0\0\0\0\0\0\0\x03\0\x3e\0Training sample for Shell School: this file has no code and cannot run.\0\0\x01\x02GET /next HTTP/1.1\0Host: files.paper-gull.example\0User-Agent: PaperGull/2\0\x05\x06\x07/tmp/.gull.lock\0\x01\x02\x03\0"
+      - path: /home/learner/samples/known.txt
+        age: 1
+        text: "# Samples that other firms have seen. SHA-256, name, first seen\n5be2c1f0a94d7788e01b3c6f2a9d4e5577c0b1a2938475665748392010fedcba  Tide Viewer  2026-10-02\n{{sha256 /home/learner/samples/invoice-viewer.7z}}  Paper Gull  2026-11-16\n0f1e2d3c4b5a69788796a5b4c3d2e1f00112233445566778899aabbccddeeff0  Free Berth  2026-06-21\n"
+  files:
+    - {path: /home/learner/share, dir: true}
+    - {path: /home/learner/samples/LOG.md, age: 30, content: "# Samples\n\n| Date | File | SHA-256 (first 16) | From |\n|---|---|---|---|\n| 2026-10-19 | tide-viewer.7z | 9b1c44f0a27e61d3 | Harbourline |\n"}
+    - {path: /home/learner/samples/test/holiday.txt, age: 9, content: "Nothing to see here.\n"}
+  vmm:
+    hw: {threads: 16, mem: 32768, own: 4096, disk: 400}
+    machines:
+      - {name: quarantine, os: ubuntu, cpu: 2, mem: 2048, disk: 25, mode: nat, state: "off", share: /home/learner/share, clip: both, note: "For files that nobody trusts"}
+checks:
+  - {id: eicar, title: "`test/eicar.com` is the test file for virus scanners. Its SHA-256 is known all over the world. What are the first 8 characters?", type: answer_submitted, prompt: First 8 characters, accept: [275a021b], verify: "sha256sum test/eicar.com | cut -c1-8"}
+  - {id: clam, title: "Let `clamscan` look at the folder `test`. Under which name does it know the file?", type: answer_submitted, prompt: Name, accept: [Eicar-Test-Signature, "Eicar-Test-Signature FOUND", Eicar-Signature, "Eicar-Signature FOUND", Win.Test.EICAR_HDB-1], verify: "clamscan --no-summary test | awk '/FOUND/{print $2}'"}
+  - {id: blind, title: "Now `clamscan invoice-viewer.7z`. It says OK, because it cannot look inside. Let it report encrypted archives at least", type: simulated_state, condition: "said(/clamscan .*--alert-encrypted/, /Encrypted\\.7Zip FOUND/)"}
+  - {id: list, title: "Files like this are locked with the usual password `infected`. **List** the content, without unpacking. What is the name of the script?", type: answer_submitted, prompt: File, accept: [invoice-viewer.sh], verify: "7z l -pinfected invoice-viewer.7z | grep -o '[a-z-]*\\.sh'"}
+  - {id: log, title: "Write the archive into `LOG.md`: date, file, the first 16 characters of its SHA-256, and from whom", type: simulated_state, condition: "hasshort(/home/learner/samples/LOG.md, /home/learner/samples/invoice-viewer.7z, 16) && has(/home/learner/samples/LOG.md, /^\\|?\\s*2026-11-18\\s*\\|\\s*invoice-viewer\\.7z\\s*\\|/m)"}
+  - {id: known, title: "Has somebody else seen it already? `known.txt` is a list that firms share: hashes and names, no files. Under which name does it know the archive?", type: answer_submitted, prompt: Name, accept: [Paper Gull, PaperGull], verify: "grep $(sha256sum invoice-viewer.7z | cut -d' ' -f1) known.txt | cut -d' ' -f3,4"}
+  - {id: room, title: "Prepare `quarantine` as you learned it in module 7: host-only card, no shared folder, no shared clipboard. Start it, and take the snapshot `empty`", type: simulated_state, condition: "vmsnap(quarantine, empty) && vmis(quarantine, share, null) && vmis(quarantine, clip, off) && vmLike(quarantine, nics.0.mode, /hostonly/)"}
+  - {id: bring, title: "Bring the **locked** archive into the machine with `scp`, to `192.168.56.120`. Then pull the cable: `quarantine` must not even reach kestrel any more", type: simulated_state, condition: "invm(quarantine, /home/learner/invoice-viewer.7z) && gone(/home/learner/samples/invoice-viewer.sh) && cannotreach(quarantine, host) && cannotreach(quarantine, internet) && vmup(quarantine)"}
+  - {id: unpack, title: "In the window of `quarantine`, unpack the archive", detail: "Slipway, quarantine, Show. The keyboard is the only way in now.", type: simulated_state, condition: "invm(quarantine, /home/learner/invoice-viewer.sh) && cannotreach(quarantine, host)"}
+  - {id: kind, title: "There is also a `logo.png`. Stay in the window of `quarantine`, and ask `file` what it really is. Which kind of file? (three letters)", type: answer_submitted, prompt: Three letters, accept: [ELF, "ELF 64-bit", "/^ELF\\b/i"]}
+  - {id: texts, title: "A program like this cannot be read like a script. But `strings` prints every readable text in it. With which server does it want to talk?", type: answer_submitted, prompt: Name of the server, accept: [files.paper-gull.example, "http://files.paper-gull.example", paper-gull.example]}
+  - {id: tell, title: "Now read the script `invoice-viewer.sh` in the window. Then write `result.md` on kestrel for the client: **both** servers, defanged, so that nobody can click on them, and what the script wants to steal", detail: "For example `hxxp://192[.]0[.]2[.]1/` and `www.shop[.]example`.", type: simulated_state, condition: "has(/home/learner/samples/result.md, /203\\[\\.\\]0(\\[\\.\\]|\\.)113(\\[\\.\\]|\\.)99/) && has(/home/learner/samples/result.md, /paper-gull\\[\\.\\]example/) && has(/home/learner/samples/result.md, /\\.ssh|\\.password-store|keys|password/i) && !has(/home/learner/samples/result.md, /203\\.0\\.113\\.99|paper-gull\\.example/)"}
+  - {id: sign, title: "Make a signature of your own for the archive, `own.hsb`, and let `clamscan` find it with `-d`", type: simulated_state, condition: "said(/clamscan .*-d ?\\S*own\\.hsb/, /invoice-viewer\\.7z\\S* FOUND/)"}
+  - {id: reset, title: "Throw everything away: bring `quarantine` back to `empty`", type: simulated_state, after: tell, condition: "oncurrent(quarantine, empty) && noinvm(quarantine, /home/learner/invoice-viewer.sh) && noinvm(quarantine, /home/learner/invoice-viewer.7z)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the EICAR file?", options: ["A small virus from the 1990s that does little harm on modern computers", "A harmless text that every virus scanner reports, for tests", "A list of all known viruses"], correct: 1, explanation: "68 characters that everybody has agreed on. So you never need real malware to test an alarm."}
+  - {id: q2, prompt: "Everybody knows the password `infected`. What is it good for, then?", options: ["Nothing, it is an old mistake that nobody has corrected in all these years", "It keeps the content secret from the attacker", "Nobody can start the file by accident, and filters leave it alone"], correct: 2, explanation: "It is a safety catch, not a secret. If the file contains data of the client, choose a real password."}
+  - {id: q3, prompt: "A scanner says OK for an encrypted archive. What does that mean?", options: ["It could not look inside, and did not find anything outside", "The files in it are clean, because the scanner knows this common password", "The password was wrong"], correct: 0, explanation: "That is why attackers like to send locked archives with the password in the mail. Many firms stop such mails."}
+  - {id: q4, prompt: "Why do you write `203[.]0[.]113[.]99`?", options: ["It is the new way to write addresses, so that they fit together with IPv6 in one list", "So that no program makes a link out of it, and nobody visits it by accident", "Because brackets hide it from the attacker"], correct: 1, explanation: "A visit could infect somebody, and it would tell the attacker that you are looking. The word for it is defanging."}
+  - {id: q5, prompt: "You upload an unknown file of a client to a public scanning service. What can go wrong?", options: ["The service is slower than your own scanner", "The service may repair the file, and then the evidence is changed for ever", "Others can download it, with everything inside, and the attacker may notice"], correct: 2, explanation: "Search for the hash first, that gives nothing away. Upload only what you may give to the whole world."}

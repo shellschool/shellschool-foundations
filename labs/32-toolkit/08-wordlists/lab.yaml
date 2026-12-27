@@ -1,0 +1,66 @@
+schema_version: 1
+id: 08-wordlists
+title: Word lists and own scripts
+summary: Clean and merge word lists, fit them to a client, throw out what nobody may own, and put your own scripts into a repository that you could show to anybody.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [word lists, bash, shellcheck, git, licences, secrets]
+objectives: [Clean a word list and remove double lines, Make a list smaller so that it fits the target, Recognise data that you must not keep, Write a script that survives strange file names, Keep a repository without secrets]
+standards: {mitre_attack: [T1595.003, T1110.003], cwe: [CWE-798, CWE-78], owasp: ["A07:2021"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [git, toolbox]
+  world: {admin: true, host: kestrel, ip: 10.30.2.23}
+  start: /home/learner/words
+  apps: [terminal, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Simon Grant", body: "Here are my word lists. They grew over the years, so there is some dirt in them. Make one good list out of them, and please start a repository for our scripts. I want to be able to give it to a new colleague without being ashamed.", icon: files}
+  git: {config: {user.name: Learner, user.email: learner@saltmarsh.example, init.defaultBranch: main}}
+  toolbox:
+    scripts:
+      - id: mklist
+        path: /home/learner/toolkit/bin/mklist
+        cwd: /home/learner/toolkit
+        cases:
+          - {id: plain, run: "bin/mklist /tmp/mk1.txt samples/more.txt && cat /tmp/mk1.txt | tr '\n' ' '", code: 0, out: "^ferry tide $"}
+          - {id: space, run: "bin/mklist /tmp/mk2.txt 'samples/my words.txt' samples/more.txt && grep -c berth /tmp/mk2.txt", code: 0, out: "^1$"}
+          - {id: empty, run: "bin/mklist /tmp/mk3.txt 'samples/my words.txt' && grep -c '^$' /tmp/mk3.txt", code: bad}
+          - {id: comment, run: "bin/mklist /tmp/mk4.txt 'samples/my words.txt' && grep -c '#' /tmp/mk4.txt", code: bad}
+          - {id: outspace, run: "bin/mklist '/tmp/mk 5.txt' samples/more.txt && cat '/tmp/mk 5.txt' | wc -l", code: 0, out: "^2$"}
+  files:
+    - {path: "/home/learner/words/lists/common.txt", age: 30, content: "# common names of folders\n# source: harbour-tools.example/lists, licence MIT\nadmin\nlogin\napi\nbackup\nimages\ncss\njs\nassets\nstatic\nupload\nuploads\nfiles\ndocs\nhelp\nabout\ncontact\nsearch\nnews\nblog\nforum\nshop\ncart\ncheckout\naccount\nprofile\nsettings\nstatus\nhealth\nmetrics\ntest\nadmin\ntest\n# old and new\ntests\nold\nnew\ntmp\ntemp\nprivate\npublic\ndata\nexport\nimport\nreport\nreports\ninvoice\ninvoices\norders\norder\nusers\nuser\nstaff\noffice\nintranet\nmail\nwebmail\ncalendar\nmap\nmaps\ntimetable\nschedule\ntickets\nlogin\nreports\n"}
+    - {path: "/home/learner/words/lists/harbour.txt", age: 30, content: "berth\r\nberths\r\nmanifest\r\nmanifests\r\ncrane\r\ncranes\r\ntide\r\ntides\r\nferry\r\nferries\r\nbooking\r\nbookings\r\ntimetable\r\nschedule\r\ndepot\r\ndepots\r\ncontainer\r\ncontainers\r\ncustoms\r\nquay\r\nharbour\r\npilot\r\nlogin\r\nadmin\r\noffice\r\nstaff\r\nreports\r\n"}
+    - {path: "/home/learner/words/lists/developers.txt", age: 30, content: ".git\n.env\n.htaccess\nrobots.txt\nsitemap.xml\nserver-status\nphpinfo.php\nconfig\nconfig.php\nconfig.old\n\nbackup.zip\ndump.sql\napi\nv1\nv2\nswagger\ngraphql\ndebug\n\nconsole\nadmin\nlogin\ntest\nstatic\nassets\n"}
+    - {path: "/home/learner/words/passwords/seen-often.txt", age: 30, content: "summer2026\nwelcome1\nharbour1\npassword1\nletmein\nnorthpier\nferry2026\nqwertyuiop\nbookings!\nSummer2026!\ncaptain-morrow\n123456789\nwelcome1\nsummer2026\nnorthpier2026\niloveferries\nlighthouse\ndragon\nfootball\nsunshine\nmonkey\nseagull-on-the-roof\nisleofmarrow\nwelcome2026!\nharbour1\nferrytickets\nautumn2026\nchangeme\nchangeme123\nNorthpier#1\nblue-boat-sails-early\ntidetable\nadmin1234\nnorthpier\nletmein\n"}
+    - {path: "/home/learner/words/passwords/export-2025.txt", age: 30, content: "anna.w@mail.example:Kettle-and-Sea9\nb.hughes@mail.example:rover2019\ncarol.t@post.example:Willow!44\ndan.price@mail.example:harbour1\nelsie.m@post.example:elsie1951\nfrank.b@mail.example:tuesday-tuesday\n"}
+    - {path: "/home/learner/words/lists/SOURCES.md", age: 30, content: "# Where do the lists come from?\n\n| File | Source | Licence |\n|---|---|---|\n| common.txt | harbour-tools.example/lists | MIT |\n| harbour.txt | our own, from the website of a port | own |\n| developers.txt | boatyard.example/larsson/dev-words | CC BY-SA 4.0 |\n| university-list.txt (not here yet) | uni-westmoor.example | research only, no commercial use |\n"}
+    - {path: "/home/learner/toolkit/README.md", age: 30, content: "# Toolkit of the team\n\nScripts in bin, lists in lists. Nothing of a client, no passwords, no keys.\n"}
+    - {path: "/home/learner/toolkit/bin/notify.sh", age: 30, content: "#!/bin/bash\n# Tells the team chat that a scan has finished\nchat_token=\"byp_7Kq2mXv9RtLw4ZpNc8Hs1YbGd6Fj3UaEo5Ti\"\ncurl -s -H \"Authorization: Bearer $chat_token\" -d \"text=$1\" https://chat.saltmarsh.example/send\n", mode: "755"}
+    - {path: "/home/learner/toolkit/bin/mklist", age: 30, content: "#!/bin/bash\n# mklist: makes one clean word list out of several\n# Use: mklist OUTPUT INPUT...\nout=$1\nshift\ncat $@ | tr -d \"\\r\" | sort -u > $out\n", mode: "755"}
+    - {path: "/home/learner/toolkit/samples/my words.txt", age: 30, content: "berth\nferry\n\n# a comment\nberth\n"}
+    - {path: "/home/learner/toolkit/samples/more.txt", age: 30, content: "tide\r\nferry\r\n"}
+checks:
+  - {id: total, title: "Three lists lie in `lists`. How many lines do `common.txt`, `harbour.txt` and `developers.txt` have together?", type: answer_submitted, prompt: Number, accept: ["119"], verify: "cat lists/*.txt | wc -l"}
+  - {id: crlf, title: "One of the three comes from a Windows computer: its lines end differently. Which file is it?", type: answer_submitted, prompt: File, accept: [harbour.txt, lists/harbour.txt, harbour], verify: "file lists/*.txt | grep CRLF | cut -d: -f1 | xargs basename"}
+  - {id: fix, title: "Repair it, so that the lines end like in the other two", type: simulated_state, condition: "has(/home/learner/words/lists/harbour.txt, /^berth\nberths\n/) && !has(/home/learner/words/lists/harbour.txt, /\r/)"}
+  - {id: merge, title: "Make one list `web.txt` out of the three: sorted, every word once, no comments, no empty lines", type: simulated_state, condition: "wordsok(/home/learner/words/web.txt, 1, 40, 97) && !has(/home/learner/words/web.txt, /#/)"}
+  - {id: time, title: "`README`s on the internet recommend lists with 220,000 words. Your client allows 20 requests in a second. How many hours would that take? Round to a whole number", type: answer_submitted, prompt: Hours, accept: ["3", "3 hours", "3h", "3.05", "3.1"], verify: "echo $(( (220000 / 20 + 1800) / 3600 ))"}
+  - {id: policy, title: "The client asks for passwords with **10 characters or more**. Take only those from `passwords/seen-often.txt`, each one once, and write them to `policy10.txt`", type: simulated_state, condition: "wordsok(/home/learner/words/policy10.txt, 10, 64, 15)"}
+  - {id: order, title: "`seen-often.txt` is sorted by how often a password was seen, so its order is valuable. Remove the double lines **without** changing the order, into `top.txt`", type: simulated_state, condition: "wordsok(/home/learner/words/top.txt, 1, 64, 30) && has(/home/learner/words/top.txt, /^summer2026\nwelcome1\nharbour1\npassword1\n/)"}
+  - {id: leak, title: "One file in `passwords` contains real people: addresses with passwords. Which file must you not keep?", type: answer_submitted, prompt: File, accept: [export-2025.txt, passwords/export-2025.txt, export-2025], verify: "grep -l '@' passwords/* | xargs basename"}
+  - {id: gone, title: "Delete it", type: simulated_state, condition: "gone(/home/learner/words/passwords/export-2025.txt) && exists(/home/learner/words/passwords/seen-often.txt)"}
+  - {id: licence, title: "`lists/SOURCES.md` names a list that may not be used for paid work. Which one?", type: answer_submitted, prompt: File, accept: [university-list.txt, university-list], verify: "grep -o 'university-list.txt' lists/SOURCES.md"}
+  - {id: script, title: "Now the folder `~/toolkit`. The script `bin/mklist` breaks when a file name has a space, and it keeps comments and empty lines. Repair it", detail: "`shellcheck bin/mklist` shows where. Try it: `bin/mklist /tmp/x.txt samples/*`", type: simulated_state, condition: "script.mklist == ok"}
+  - {id: scan, title: "Before anything goes into a repository: look for secrets with `gitleaks`. In which file is one?", type: answer_submitted, prompt: File, accept: [bin/notify.sh, notify.sh, toolkit/bin/notify.sh], verify: "cd ~/toolkit && gitleaks dir . -v --no-banner 2>/dev/null | awk '/^File/{print $2}'"}
+  - {id: clean, title: "Take the token out of the script: it shall come from the environment, as `$CHAT_TOKEN`", type: simulated_state, condition: "noleak(/home/learner/toolkit) && has(/home/learner/toolkit/bin/notify.sh, /\\$\\{?CHAT_TOKEN/)"}
+  - {id: repo, title: "Make `~/toolkit` a Git repository, with a `.gitignore` that keeps `*.log` and the folder `loot/` out, copy `web.txt` into `lists/`, and commit everything", type: simulated_state, condition: "repo(/home/learner/toolkit) && intree(/home/learner/toolkit, HEAD, .gitignore) && intree(/home/learner/toolkit, HEAD, bin/mklist) && intree(/home/learner/toolkit, HEAD, lists/web.txt) && has(/home/learner/toolkit/.gitignore, /\\*\\.log/) && has(/home/learner/toolkit/.gitignore, /loot/) && cleanhistLike(/home/learner/toolkit, /byp_7Kq2/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why is a small list that fits the client often better than a huge one?", options: ["Huge lists are forbidden in most countries, also with a permission of the client", "It finds the likely names sooner, and it puts less load on the target", "Small lists cannot contain mistakes"], correct: 1, explanation: "A ferry company has `timetable` and `berths`. With 20 requests in a second, 220,000 words need three hours, and most of them never fit anywhere."}
+  - {id: q2, prompt: "What does `sort -u` destroy in a password list?", options: ["Passwords with special characters, because `sort` cannot order them", "The line ends", "The order: the most frequent passwords no longer come first", "Passwords longer than 20 characters"], correct: 2, explanation: "When only three tries are allowed before an account is locked, the order is everything. `awk '!seen[$0]++'` removes double lines and keeps the order."}
+  - {id: q3, prompt: "You find a file with real addresses and passwords from a leak in your collection. What do you do with it?", options: ["Delete it, because you have no right to own these data", "Keep it encrypted, for difficult cases", "Test if the passwords still work, and then warn the people concerned", "Put it into the private repository of the team"], correct: 0, explanation: "These are personal data of people who never agreed. Trying the passwords would even be a crime. Lists of passwords **without** owners are what you need for a test."}
+  - {id: q4, prompt: "Why do you write `\"$@\"` and not `$@` in a script?", options: ["It runs faster with quotation marks", "With quotation marks, names with spaces stay in one piece", "Without quotation marks, only the first name is used at all"], correct: 1, explanation: "`my words.txt` would become two names: `my` and `words.txt`. shellcheck warns about it with the number SC2068."}
+  - {id: q5, prompt: "A token was in a script, and you have already committed and pushed it. Is it enough to delete the line and commit again?", options: ["Yes, the new commit replaces the old one", "Yes, if the repository is private and only your own team can read it", "No. It stays in the history, and it must be revoked first of all"], correct: 2, explanation: "You did that in module 26: revoke, then clean the history. It is much cheaper to look before the first commit."}

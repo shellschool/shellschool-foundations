@@ -1,0 +1,69 @@
+schema_version: 1
+id: 10-secrets
+title: Passwords, keys and tokens
+summary: Get the secrets out of your notes and into a password manager, make one SSH key for each client, and throw old keys away.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [password manager, pass, ssh, tokens, totp, secrets]
+objectives: [Keep every password in one encrypted store, Use one protected SSH key for each client, Find secrets in notes and know what a scanner misses, Recognise a token that can do too much]
+standards: {mitre_attack: [T1552.001, T1552.004], cwe: [CWE-256, CWE-312, CWE-798], nist: [SP 800-63B], cis: [Control 5, Control 6]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [crypto, toolbox]
+  world: {admin: true, host: kestrel, ip: 10.30.2.23}
+  start: /home/learner
+  apps: [terminal, casedesk, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Helen Carter", body: "If your laptop were stolen tonight: which passwords of our clients would be on it, in plain text? Please find out before a thief does. The notes are a good place to begin.", icon: casedesk}
+  crypto: {make: [{gpgkey: "@me", uid: "Learner <learner@saltmarsh.example>", ago: 60}]}
+  remotes:
+    jump01: {ip: 10.30.7.5, files: [{path: /home/tester, dir: true, owner: tester}], users: {tester: {uid: 1201, password: shellschool, home: /home/tester, keep: true}}}
+  toolbox:
+    mykey: "@me"
+    decks:
+      - id: place
+        title: Where does it belong?
+        head: Seven secrets
+        intro: "Everything that opens a door is a secret. Where is its place?"
+        choices: [Password manager, On a piece of paper in a safe, Nowhere. Delete it]
+        cards:
+          - {id: portal, text: "The password for the test portal of a client. The job runs for two more weeks.", a: Password manager, no: "You need it every day, and it must be encrypted. In the manager it lies in the folder of this client, and is deleted with it.", why: "In the folder of the client, so that it goes when he goes."}
+          - {id: master, text: "The passphrase of the password manager itself.", a: On a piece of paper in a safe, no: "You cannot lock the key into the box that it opens. Learn it by heart, and keep a copy where a burglar of your computer does not come.", why: "In your head, and for an emergency on paper, in another place than the computer."}
+          - {id: old, text: "The SSH key for a client whose test ended in spring.", a: Nowhere. Delete it, no: "It opens a door that you may no longer use. Delete it, and remind the client to remove the public part.", why: "And tell the client which public key he can remove."}
+          - {id: codes, text: "The recovery codes for the second factor of your mail account.", a: On a piece of paper in a safe, no: "If your phone and your laptop are both gone, they must still be somewhere. Not on the laptop.", why: "They are for the day on which everything else is gone."}
+          - {id: chat, text: "A password that a colleague has sent you in the chat.", a: Password manager, no: "You need it, so store it properly. Then ask him to change it, because the chat remembers it for years.", why: "Store it, let it be changed, and next time use a safe way."}
+          - {id: test, text: "The password of the test account that you made for yourself at a client, after the report was accepted.", a: Nowhere. Delete it, no: "The account has to go first, and then the password. A forgotten test account is a real hole.", why: "First the account at the client, then the entry."}
+          - {id: token, text: "A token for the interface of your own ticket system. A script needs it every night.", a: Password manager, no: "Not in the script, and not in a file beside it. The script can ask the manager or the keyring of the system.", why: "The script fetches it when it runs."}
+  files:
+    - {path: /home/learner/notes/northpier.md, age: 1, content: "# Northpier\n\n- test system: https://stage.northpier.example/\n- account: agent-a\n- password = \"Marsh-Gull-61-Kelp\"\n- the wifi in the office is called NP-Guest, and the word for it is seagull-7-teacup\n- berth plan comes on Friday\n"}
+    - {path: /home/learner/notes/tickets.md, age: 9, content: "# Our ticket system\n\ncurl -H \"Authorization: Bearer byp_4Rn8wQz2LkXv7TmHc5Yb9GdPs3Ja6Fe1UoNi\" https://tickets.saltmarsh.example/api\n"}
+    - {path: /home/learner/notes/reading.md, age: 30, content: "# To read\n\n- the new edition of the testing guide\n- tidetables, for the weekend\n"}
+    - {path: /home/learner/notes/tokens.csv, age: 3, content: "name,rights,expires,last_used\nlaptop-sync,read: notes,2026-12-31,2026-11-17\nci-build,write: one repository,2027-01-15,2026-11-18\nsimon-test,everything,never,2025-02-11\nreport-bot,read: templates,2026-12-01,2026-11-16\n"}
+    - {path: /home/learner/.ssh, dir: true, mode: "700"}
+    - {path: /home/learner/.ssh/westmoor, mode: "600", age: 200, content: "-----BEGIN OPENSSH PRIVATE KEY-----\neyJzaW11bGF0ZWQiOnRydWUsInR5cGUiOiJlZDI1NTE5IiwiYmxvYiI6IkFBQUFDM056YU\nMxbFpESTFOVEU1QUFBQUlXZXN0bW9vcktleU9mU3ByaW5nMjAyNkFBQUFBQUFBQUFBQUFB\nQUFBQUFBIiwiY29tbWVudCI6ImxlYXJuZXIgd2VzdG1vb3IgMjAyNi0wMyIsImxvY2siOm\n51bGx9\n-----END OPENSSH PRIVATE KEY-----\n"}
+    - {path: /home/learner/.ssh/westmoor.pub, age: 200, content: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIWestmoorKeyOfSpring2026AAAAAAAAAAAAAAAAAAAA learner westmoor 2026-03\n"}
+checks:
+  - {id: scan, title: "Let `gitleaks` look through the folder `~/notes`. How many secrets does it find?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "gitleaks dir notes -v --no-banner 2>/dev/null | grep -c ^Finding"}
+  - {id: miss, title: "It has missed one, because it does not look like a secret. Read `northpier.md` yourself. Which one?", type: answer_submitted, prompt: The secret, accept: [seagull-7-teacup]}
+  - {id: init, title: "Set up the password store: `pass init`, with the address of your gpg key, `learner@saltmarsh.example`", type: simulated_state, condition: "has(/home/learner/.password-store/.gpg-id, /learner@saltmarsh\\.example/)"}
+  - {id: insert, title: "Put the password of the test portal into the store, as `northpier/portal`", detail: "`pass insert` asks for it twice. It is in the notes, without the quotation marks.", type: simulated_state, condition: "passLike(northpier/portal, /^Marsh-Gull-61-Kelp\\n/)"}
+  - {id: gen, title: "Let `pass` invent a new password with 24 characters for `northpier/report-archive`", type: simulated_state, condition: "passLike(northpier/report-archive, /^\\S{24}\\n/)"}
+  - {id: clean, title: "Now take the secrets out of the two notes. Write instead where they are, for example `password: pass northpier/portal`", type: simulated_state, condition: "noleak(/home/learner/notes) && !has(/home/learner/notes/northpier.md, /Marsh-Gull/) && !has(/home/learner/notes/northpier.md, /seagull-7/) && !has(/home/learner/notes/tickets.md, /byp_/) && has(/home/learner/notes/northpier.md, /pass northpier\\/portal/)"}
+  - {id: key, title: "Make an SSH key for this client only: type ed25519, file `~/.ssh/northpier`, with a passphrase", type: simulated_state, condition: "keylocked(/home/learner/.ssh/northpier) && has(/home/learner/.ssh/northpier.pub, /^ssh-ed25519 /)"}
+  - {id: conf, title: "Write an entry `northpier-jump` into `~/.ssh/config`: host `jump01`, user `tester`, this key, and only this key", type: simulated_state, condition: "has(/home/learner/.ssh/config, /Host\\s+northpier-jump\\b[\\s\\S]*HostName\\s+jump01/i) && has(/home/learner/.ssh/config, /User\\s+tester/i) && has(/home/learner/.ssh/config, /IdentityFile\\s+(~|\\/home\\/learner)\\/\\.ssh\\/northpier\\b/i) && has(/home/learner/.ssh/config, /IdentitiesOnly\\s+yes/i)"}
+  - {id: login, title: "Bring the public key to the server, and sign in with `ssh northpier-jump`, without the password of the server", detail: "`ssh-copy-id`. The password of tester is `shellschool`.", type: simulated_state, condition: "ssh-auth == publickey"}
+  - {id: limit, title: "The key may do more than you need. On `jump01`, put `restrict,pty` and a space in front of it in `~/.ssh/authorized_keys`. Then sign in once more", type: simulated_state, condition: "hostLike(jump01, /home/tester/.ssh/authorized_keys, /^restrict,(from=\"[^\"]*\",)?pty(,from=\"[^\"]*\")? ssh-ed25519 \\S+/m) && laterLike(/^(?!(cat|less|ls|grep|tail|head)\\b).*authorized_keys/ >> /^ssh .*northpier-jump/) && ssh-auth == publickey"}
+  - {id: agent, title: "Typing the passphrase every time is tiring. Start the agent and give it the key, but only for one hour", type: simulated_state, condition: "typed(/ssh-add .*-t ?(1h|3600|60m).*northpier/)"}
+  - {id: old, title: "In `~/.ssh` lies a key of a job that is over. Whose? Delete both parts of it", type: simulated_state, condition: "gone(/home/learner/.ssh/westmoor) && gone(/home/learner/.ssh/westmoor.pub) && exists(/home/learner/.ssh/northpier)"}
+  - {id: token, title: "`~/notes/tokens.csv` lists the tokens of the team. One of them can do everything, never ends, and nobody has used it since last year. Which one do you revoke?", type: answer_submitted, prompt: Name, accept: [simon-test], verify: "awk -F, '$3==\"never\"{print $1}' notes/tokens.csv"}
+  - {id: place, title: "**Case Desk**: where do these seven secrets belong?", type: simulated_state, condition: "deck(place)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the main advantage of a password manager?", options: ["You can use the same strong password everywhere, and never have to change it", "Every account gets its own long password, and you remember only one", "Passwords no longer have to be secret", "It changes all passwords every day"], correct: 1, explanation: "If one site loses its passwords, only this one is affected. Nobody can remember fifty long passwords, so people without a manager repeat them."}
+  - {id: q2, prompt: "Why does an SSH key need a passphrase?", options: ["Without one, the server refuses it", "It makes the connection to the server safer against listeners", "Whoever copies the file still cannot use it"], correct: 2, explanation: "The file alone opens nothing. That matters on the day on which the laptop is gone, or a backup lies in the wrong place."}
+  - {id: q3, prompt: "Why one key for each client, and not one for all?", options: ["You can remove one client without touching the others", "Servers accept a key only once", "Many servers accept a key only once, and then it is used up"], correct: 0, explanation: "The public key on two servers is the same text, so two clients could find out that they have the same tester. And at the end of a job you delete exactly one key."}
+  - {id: q4, prompt: "A scanner finds nothing in your notes. Is everything fine?", options: ["Yes, that is what it is made for", "Yes, as long as you use the newest version of the scanner and all of its rules", "No, it knows only patterns. A sentence with a password in it looks harmless"], correct: 2, explanation: "\"The word for the wifi is ...\" has no equal sign and no known form. The better rule: no secret ever gets into a note."}
+  - {id: q5, prompt: "Which token would you like to find on a lost laptop?", options: ["One for one repository, which ends next week", "One with all rights, but with a complicated name", "One without an end date, protected by a good file name"], correct: 0, explanation: "Few rights and a short life make the damage small. Both are decided when the token is made, not when the laptop is lost."}

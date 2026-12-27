@@ -157,13 +157,14 @@ export class VFS {
     for (const [k, v] of n.c) d.c.set(k, this.clone(v, who, keep));
     return d;
   }
-  copy(from, to, who, keep = false) {
-    const src = this.get(from, { who });
+  copy(from, to, who, keep = false, follow = true) {
+    const src = this.get(from, { who, follow });
+    const there = src.t === 'd' ? this.tryGet(to, { who }) : null; if (there?.t === 'd' && there !== src) { for (const k of [...src.c.keys()]) this.copy(from.replace(/\/$/, '') + '/' + k, to.replace(/\/$/, '') + '/' + k, who, keep, false); return; } // a folder that is there already keeps its other files
     const copy = this.clone(src, who, keep);
     const ex = this.tryGet(to, { who });
     if (ex && ex.t === 'f' && src.t === 'f') {
       if (!this.can(ex, 'w', who)) throw new FSErr('EACCES', to);
-      ex.data = copy.data; ex.bin = copy.bin; ex.m = keep ? src.m : this.now();
+      ex.data = copy.data; ex.bin = copy.bin; ex.m = keep ? src.m : this.now(); if (keep) ex.mode = src.mode;
     } else {
       const { dir, name } = this.parentOf(to, who);
       dir.c.set(name, copy); dir.m = this.now();

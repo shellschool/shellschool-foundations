@@ -1,0 +1,66 @@
+schema_version: 1
+id: 07-browser
+title: A browser for testing
+summary: Separate your private life from the client with profiles, put a proxy in between, trust its certificate only where you must, and choose extensions with care.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [browser, profiles, proxy, certificates, extensions, privacy]
+objectives: [Use one browser profile for each client, Send the traffic of one profile through a proxy, Explain what it means to trust the authority of a proxy, Judge an extension by its permissions]
+standards: {mitre_attack: [T1176, T1553.004, T1539], owasp: ["A07:2021"], cis: [Control 9]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, toolbox]
+  world: {admin: true, host: kestrel, ip: 10.30.2.23}
+  start: /home/learner
+  apps: [profiles, tide, sluice, terminal, files, guide]
+  open: [profiles]
+  banner: false
+  notify: {title: "From Helen Carter", body: "In the last report there was a screenshot with the private mail of Simon in the next tab. Never again. Please set up a browser profile for Northpier, and check what the old profile still trusts.", icon: profiles}
+  web:
+    ca: {/home/learner/sluice-ca.crt: sluice}
+    start: https://stage.northpier.example/
+    links: [["Northpier, test system", "https://stage.northpier.example/"]]
+    sites:
+      - host: stage.northpier.example
+        ip: 198.51.100.80
+        tls: true
+        routes:
+          - {path: /, headers: {X-Powered-By: "Quayside 2.1.4", Set-Cookie: "np_visit=7f3a; Path=/; Secure"}, body: "<!doctype html><html><head><title>Northpier Ferries (test)</title><script src=\"https://stats.other-firm.example/count.js\"></script></head><body style=\"font-family:sans-serif;margin:2rem\"><h1>Northpier Ferries</h1><p>Test system. Bookings made here are not real.</p><p><a href=\"/times\">Departure times</a></p></body></html>"}
+          - {path: /times, body: "<!doctype html><html><head><title>Times</title></head><body style=\"font-family:sans-serif;margin:2rem\"><h1>Departure times</h1><ul><li>08:10 Isle of Marrow</li><li>12:40 Isle of Marrow</li></ul><p><a href=\"/\">Back</a></p></body></html>"}
+          - {path: /robots.txt, headers: {Content-Type: text/plain}, body: "User-agent: *\nDisallow: /office/\n"}
+      - host: stats.other-firm.example
+        ip: 203.0.113.140
+        tls: true
+        routes: [{path: /count.js, headers: {Content-Type: text/javascript}, body: "/* counts visitors */\n"}]
+  toolbox:
+    browser:
+      profiles:
+        - {name: default, default: true, addons: [coupon, blocker], trust: [Sluice Interception CA], cookies: [{name: mail_sid, value: a81f, domain: mail.saltmarsh.example}, {name: bank_id, value: c02e, domain: www.harbour-bank.example}, {name: shop, value: 9d1, domain: shop.tea-and-books.example}, {name: np_admin, value: 55ab, domain: www.northpier.example}]}
+      addons:
+        - {id: headers, name: Header Lamp, by: Harbour Tools, users: "41,000", date: "October 2026", about: "Shows the answer headers of the page that you are looking at, when you click on it.", perms: ["Access the page in the current tab, only when you click the button"]}
+        - {id: blocker, name: Quiet Pages, by: "Quiet Pages project", users: "2,100,000", date: "November 2026", about: "Blocks advertising and trackers. Open source, checked by the store of the browser.", perms: ["Block content on any page", "Access your data for all websites"]}
+        - {id: helper, name: "Pentest Helper ALL IN ONE", by: qx81, users: "312", date: "last Saturday", about: "Every tool in one button!!! Payloads, cookies, passwords. Free forever.", perms: ["Access your data for all websites", "Read and change the clipboard", "Read all cookies", "Exchange messages with programs other than the browser"]}
+        - {id: coupon, name: Coupon Finder, by: "Bargain Media Ltd", users: "900,000", date: "2024, sold to a new owner in 2025", about: "Finds discounts while you shop.", perms: ["Access your data for all websites", "Read your browsing history", "Send data to the maker"]}
+checks:
+  - {id: count, title: "Look at the profile `default` in **Tidebrowser Profiles**. How many cookies does it carry around?", type: answer_submitted, prompt: Number, accept: ["4", four]}
+  - {id: new, title: "Create a profile with the name `northpier`, and launch it in the browser", type: simulated_state, condition: "profile(northpier) && profile.on == northpier"}
+  - {id: calm, title: "Switch off for `northpier`: saving passwords, and sending technical data to the maker of the browser", type: simulated_state, condition: "profileLike(northpier, /passwords=off .*telemetry=off/)"}
+  - {id: proxy, title: "Send this profile through **Sluice**, the proxy on this computer. The address stands in the settings of Sluice", detail: "Network settings of the profile, Manual proxy configuration.", type: simulated_state, condition: "profileLike(northpier, /\\(works\\)/)"}
+  - {id: warn, title: "Open `https://stage.northpier.example/` in Tidebrowser. It warns you. Which authority has signed the certificate?", type: answer_submitted, prompt: Name of the authority, accept: [Sluice Interception CA, Sluice Interception, Sluice]}
+  - {id: ca, title: "That is your own proxy. Import `~/sluice-ca.crt` as an authority, but only into the profile `northpier`", type: simulated_state, condition: "profileLike(northpier, /trust=\\[Sluice Interception CA\\]/)"}
+  - {id: load, title: "Load the page again. This time it opens without a warning, and Sluice sees it", type: simulated_state, condition: "profileLike(northpier, /trust=\\[Sluice/) && sinceLike(ca, /^browser\\+sluice GET https:\\/\\/stage\\.northpier\\.example\\/ 200/)"}
+  - {id: soft, title: "In Sluice, look into the history and the answer of the start page. Which program and version does the server name in `X-Powered-By`?", type: answer_submitted, prompt: Name and version, accept: [Quayside 2.1.4, quayside/2.1.4], verify: "curl -sk -I https://stage.northpier.example/ | grep -i powered | cut -d' ' -f2- | tr -d '\\r'"}
+  - {id: foreign, title: "The history shows a second host, which does not belong to Northpier and is not in the scope. Which one?", type: answer_submitted, prompt: Host, accept: [stats.other-firm.example, "https://stats.other-firm.example"]}
+  - {id: curl, title: "Programs can use the proxy as well. Send one request with `curl` through Sluice, and let `curl` trust `~/sluice-ca.crt` for it", type: simulated_state, condition: "sentLike(/^curl\\+sluice \\w+ https:\\/\\/stage\\.northpier\\.example\\S* 200/) && typed(/--cacert/)"}
+  - {id: ext, title: "Extensions for `northpier`: install the one that shows headers and sees only the page on which you click it. Nothing else", type: simulated_state, condition: "profileLike(northpier, /addons=\\[headers\\]/)"}
+  - {id: old, title: "Now the profile `default`: two things there are dangerous. Remove the extension that sells what it sees, and the authority of the proxy", type: simulated_state, condition: "profileLike(default, /trust=\\[\\] addons=\\[(?!.*coupon)/)"}
+  - {id: end, title: "The job is done. Launch `default` again, and remove the profile `northpier` with everything in it", type: simulated_state, condition: "noprofile(northpier) && profile.on == default"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why one browser profile for each client?", options: ["Because a browser can only open ten tabs", "Cookies and certificates of one client never meet those of another", "Because the proxy can only work for one client, and has to be restarted", "Because it makes pages load faster"], correct: 1, explanation: "And at the end of the job you delete one profile, and nothing is left. A private window is not enough: it shares extensions and certificates in many browsers."}
+  - {id: q2, prompt: "What does it mean when your browser trusts the authority of a proxy?", options: ["Whoever has the key of this authority can pretend to be any website to you", "The proxy may read and change all files in your home folder, until you remove it", "All websites are encrypted twice"], correct: 0, explanation: "That is exactly what the proxy needs to do for you. So trust it only in the profile for testing, and use an authority that was made on your own computer and nowhere else."}
+  - {id: q3, prompt: "An extension asks for `Access your data for all websites`. What can it do?", options: ["Only block advertising", "See the addresses of all pages that you visit, but not what is in them or what you type", "Nothing, before you click on it", "Read and change everything on every page, also in your mail and your bank"], correct: 3, explanation: "Some good extensions need this right. That is why the maker matters so much, and why extensions that change owners are a risk."}
+  - {id: q4, prompt: "Your proxy shows requests to a host that is not in the scope, because a page loads a script from it. What do you do?", options: ["Test it as well, since the client uses it on his page", "Leave it alone, and set the scope in the proxy", "Block the whole page"], correct: 1, explanation: "A browser loads things from everywhere. The proxy must not send its tests there. A scope filter in the proxy is the guard from lab 1 for the browser."}
+  - {id: q5, prompt: "The browser shows a certificate warning while the proxy is running. What is the wrong reaction?", options: ["Look who has signed the certificate", "Import the authority of your own proxy into this profile", "Get used to clicking warnings away"], correct: 2, explanation: "One day the warning will be real. When everything is set up properly, there is none, and each new one deserves your attention."}

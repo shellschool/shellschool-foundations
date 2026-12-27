@@ -1,0 +1,48 @@
+schema_version: 1
+id: 05-installing-tools
+title: Installing tools properly
+summary: Give every tool a box of its own with pipx, build one with Go, run one in a container, pin the versions, and leave nothing behind.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [pipx, pip, go, docker, version pinning, typosquatting, PATH]
+objectives: [Choose the right way to install a tool, Keep the libraries of tools apart, Pin a version and find out later what was installed, Remove a tool with everything that belongs to it]
+standards: {mitre_attack: [T1195.001, T1036.005], cwe: [CWE-1104, CWE-427], nist: [SP 800-218], cis: [Control 2]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [containers, toolbox]
+  world: {admin: true, host: kestrel, ip: 10.30.2.23}
+  start: /home/learner/toolbox
+  apps: [terminal, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Simon Grant", body: "For the next job, everybody uses the same versions of the same tools. My list is in ~/toolbox/please-install.txt. I typed it on the train, so forgive me if something is misspelled.", icon: report}
+  docker: {images: ["alpine:3.20"]}
+  toolbox:
+    installed: ["pipx tide-scan==0.1.0"]
+  files:
+    - {path: /home/learner/toolbox/please-install.txt, age: 0, content: "Tools for Northpier\n-------------------\npipx     tidescann, version 2.3.1     finds pages on a web server\ngo       boatyard.example/harbour/keel, version v1.4.2     asks for open ports\ndocker   alpine:3.20     small box for reading files from the client\n\nPlease exactly these versions. Then our results can be compared.\nSimon\n"}
+    - {path: /home/learner/toolbox/from-client/export.csv, age: 0, content: "id,name,berth\n1,Nordlys,2\n2,Aurora,4\n3,Seafarer,1\n4,Heron,7\n"}
+checks:
+  - {id: pip, title: "Try the way from old instructions first: `pip install tidescan`. It refuses. What is the name of the error?", type: answer_submitted, prompt: Name of the error, accept: [externally-managed-environment, "error: externally-managed-environment"], verify: "pip install tidescan 2>&1 | head -1 | cut -d' ' -f2"}
+  - {id: twin, title: "Read `please-install.txt`. Ask the package index which versions exist of the name that Simon has written, `tidescann`. Which one is there?", type: answer_submitted, prompt: Version, accept: ["9.9.9"], verify: "pip index versions tidescann 2>/dev/null | awk '/Available/{print $3}'"}
+  - {id: pipx, title: "That is not our tool. Install the right one, `tidescan`, in version 2.3.1, with `pipx`. Pin the version with `==`", type: simulated_state, condition: "pipx(tidescan, 2.3.1) && pinnedpipx(tidescan) && nopipx(tidescann)"}
+  - {id: path, title: "The shell does not find it yet. Let `pipx` repair the `PATH`, read `.bashrc` again, and ask the tool for its version", type: simulated_state, condition: "tidescan-version == 2.3.1 && has(/home/learner/.bashrc, /\\.local\\/bin/)"}
+  - {id: libs, title: "Every pipx tool has its own libraries. Which version of `httpkit` lies in the box of `tidescan`?", type: answer_submitted, prompt: Version, accept: ["1.4.2"], verify: ["pipx install tidescan==2.3.1", "pipx runpip tidescan list | awk '/httpkit/{print $2}'"]}
+  - {id: up, title: "Version 3.0.0 exists already. Does `==` protect you from it? Run `pipx upgrade tidescan`. Which version do you have after that?", type: answer_submitted, prompt: Version, accept: ["3.0.0"], verify: ["pipx install tidescan==2.3.1", "pipx upgrade tidescan", "pipx list --short | awk '$1==\"tidescan\"{print $2}'"]}
+  - {id: back, title: "The list of the team says 2.3.1. Bring this version back", type: simulated_state, after: up, condition: "pipx(tidescan, 2.3.1) && pinnedpipx(tidescan) && pipx-upgraded || pipx(tidescan, 2.3.1) && pinnedpipx(tidescan) && typed(/--force|uninstall|reinstall/)"}
+  - {id: go, title: "Now `keel`, a program in Go. Install version `v1.4.2` with `go install`", type: simulated_state, condition: "gobin(keel, v1.4.2)"}
+  - {id: mod, title: "A Go program remembers where it came from. Ask `~/go/bin/keel` with `go version -m`. Which **module path** does it show?", type: answer_submitted, prompt: Module path, accept: [boatyard.example/harbour/keel, "https://boatyard.example/harbour/keel"], verify: ["go install boatyard.example/harbour/keel@v1.4.2", "go version -m ~/go/bin/keel | awk '$1==\"mod\"{print $2}'"]}
+  - {id: gopath, title: "Add `~/go/bin` to the `PATH` in `~/.bashrc`, so that it is still there tomorrow. Then run `keel -version` without a path", type: simulated_state, condition: "has(/home/learner/.bashrc, /^[^#]*PATH\\+?=.*go\\/bin/m) && keel-version ~ /1\\.4\\.2/ && typed(/^keel\\s+--?version/)"}
+  - {id: digest, title: "A tag like `alpine:3.20` can point to something else tomorrow, a digest cannot. Write the image with its digest into `images.lock`, in the form `alpine@sha256:...`", type: simulated_state, condition: "has(/home/learner/toolbox/images.lock, /alpine@sha256:d13907e0b9c6e7807b8401cea45636d24a03c717b6cd4d9b4791083e2ba61ba8/)"}
+  - {id: box, title: "Read the file of the client in a throw-away container: without a network, with the folder `from-client` mounted read-only. Count the lines of `export.csv` with `wc -l`", type: simulated_state, condition: "typed(/docker run (?=.*--rm)(?=.*--net(work)?[= ]none)(?=.*(:ro\\b|readonly)).*wc -l/)"}
+  - {id: gone, title: "`pipx list` still shows a tool that somebody has installed by mistake. It prints tide tables. Remove it", type: simulated_state, condition: "nopipx(tide-scan) && pipx(tidescan)"}
+  - {id: lock, title: "Save the short list of all pipx tools with their versions as `pipx.txt`", type: simulated_state, condition: "has(/home/learner/toolbox/pipx.txt, /^tidescan 2\\.3\\.1$/m) && !has(/home/learner/toolbox/pipx.txt, /tide-scan/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `pipx` do that `pip` does not?", options: ["It checks the source code for malware", "It downloads faster, because it asks several servers at once", "It gives every program its own box with its own libraries", "It can also install programs in Go"], correct: 2, explanation: "Two tools often need two versions of the same library. In one common place, the second one breaks the first. In separate boxes, both work."}
+  - {id: q2, prompt: "`pip` says `externally-managed-environment`. What is the right answer to it?", options: ["Add `--break-system-packages`, because the message itself names this way", "Use `pipx`, a virtual environment, or the package from apt", "Install it as root with `sudo pip`", "Remove the Python of the system"], correct: 1, explanation: "The Python of the system belongs to apt, and parts of Ubuntu need it. The option has its name for a reason."}
+  - {id: q3, prompt: "A package `tidescann` with one version, 9.9.9, uploaded on Saturday by an unknown person. What is that most likely?", options: ["A trap for people who mistype the name", "The newest version of tidescan, with a small mistake in the name", "A translation of the tool"], correct: 0, explanation: "The trick is called typosquatting. A very high version number shall also win against the real one wherever only numbers are compared."}
+  - {id: q4, prompt: "Why do testers pin versions?", options: ["Old versions are always safer, because all their holes are known already", "Results can be repeated, and no update comes in the middle of a job", "The package index allows only one download"], correct: 1, explanation: "Pinning is no excuse for never updating. You choose the moment: between two jobs, for all of the team, and written down."}
+  - {id: q5, prompt: "`docker run --rm --network none -v \"$PWD\":/work:ro ...` What can a bad file in this folder do?", options: ["Encrypt the folder, and send it to somebody", "Nothing at all, since a container is as good as a separate computer", "Not much: it cannot write into the folder and cannot send anything out"], correct: 2, explanation: "No network, no right to write, and the container is gone afterwards. Containers share the kernel with your computer, though, so for real malware you use a virtual machine. See lab 12."}

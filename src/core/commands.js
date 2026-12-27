@@ -128,7 +128,7 @@ cmds.stat = (c) => {
     c.out(`  File: ${a}${n.t === 'l' ? ' -> ' + n.target : ''}\n  Size: ${String(s).padEnd(10)}\tBlocks: ${String(Math.ceil(s / 4096) * 8).padEnd(10)} IO Block: 4096   ${kind}\nDevice: 252,1\tInode: ${n.ino}      Links: ${n.links ?? 2}\nAccess: (${n.mode.toString(8).padStart(4, '0')}/${modeStr(n)})  Uid: (${String(uid).padStart(5)}/${n.u.padStart(8)})   Gid: (${String(gid).padStart(5)}/${n.g.padStart(8)})\nAccess: ${T}\nModify: ${T}\nChange: ${T}\n Birth: ${T}\n`); }
   return code;
 };
-const SIG = [[/^\x7fELF/, 'ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, stripped'], [/^MZ/, 'PE32+ executable (GUI) x86-64, for MS Windows, 6 sections'], [/^\x89PNG/, 'PNG image data, 1280 x 720, 8-bit/color RGBA, non-interlaced'], [/^\xff\xd8\xff/, 'JPEG image data, JFIF standard 1.01, aspect ratio, density 72x72, segment length 16, baseline, precision 8, 1600x1200, components 3'], [/^GIF8/, 'GIF image data, version 89a, 480 x 270'], [/^%PDF-(\d\.\d)/, (m) => `PDF document, version ${m[1]}`], [/^PK\x03\x04/, 'Zip archive data, at least v2.0 to extract, compression method=store'], [/^\x1f\x8b/, 'gzip compressed data, from Unix'], [/^SQLite format 3/, 'SQLite 3.x database']];
+const SIG = [[/^7z\xbc\xaf\x27\x1c/, '7-zip archive data, version 0.4'], [/^X5O!P%@AP\[4\\PZX54/, 'EICAR virus test files'], [/^\x7fELF/, 'ELF 64-bit LSB pie executable, x86-64, version 1 (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, for GNU/Linux 3.2.0, stripped'], [/^MZ/, 'PE32+ executable (GUI) x86-64, for MS Windows, 6 sections'], [/^\x89PNG/, 'PNG image data, 1280 x 720, 8-bit/color RGBA, non-interlaced'], [/^\xff\xd8\xff/, 'JPEG image data, JFIF standard 1.01, aspect ratio, density 72x72, segment length 16, baseline, precision 8, 1600x1200, components 3'], [/^GIF8/, 'GIF image data, version 89a, 480 x 270'], [/^%PDF-(\d\.\d)/, (m) => `PDF document, version ${m[1]}`], [/^PK\x03\x04/, 'Zip archive data, at least v2.0 to extract, compression method=store'], [/^\x1f\x8b/, 'gzip compressed data, from Unix'], [/^SQLite format 3/, 'SQLite 3.x database']];
 export function fileType(n) {
   if (n.t === 'd') return n.mode & 0o1000 ? 'sticky, directory' : 'directory'; if (n.t === 'l') return `symbolic link to ${n.target}`; const d = n.dyn ? n.dyn() : n.data; if (!d.length) return 'empty';
   for (const [re, t] of SIG) { const m = re.exec(d); if (m) return typeof t === 'function' ? t(m) : t; }
@@ -168,26 +168,33 @@ cmds.rm = async (c) => {
 };
 cmds.unlink = (c) => { need(c, c.args); c.vfs.remove(c.abs(c.args[0]), c.who); };
 function transfer(c, fn, verb) {
-  const mv = c.name === 'mv'; const [o, r0] = opts(c, mv ? 'finvut:' : 'rRapfinvut:', { recursive: 'r', archive: 'a', force: 'f', interactive: 'i', 'no-clobber': 'n', verbose: 'v', preserve: 'p', update: 'u', 'target-directory:': 't' });
-  const r = o.t ? [...r0, o.t] : r0; need(c, r, 2); const to = r.at(-1), src = r.slice(0, -1), tp = c.abs(to); const tn = c.vfs.tryGet(tp, { who: c.who }); let code = 0;
+  const mv = c.name === 'mv'; const [o, r0] = opts(c, mv ? 'finvuTt:' : 'rRapfinvudTt:', { recursive: 'r', archive: 'a', force: 'f', interactive: 'i', 'no-clobber': 'n', verbose: 'v', preserve: 'p', update: 'u', 'no-dereference': 'd', 'no-target-directory': 'T', 'target-directory:': 't' });
+  const r = o.t ? [...r0, o.t] : r0; need(c, r, 2); const to = r.at(-1), src = r.slice(0, -1), tp = c.abs(to); const tn = o.T ? null : c.vfs.tryGet(tp, { who: c.who }); const deep = !mv && (o.r || o.R || o.a); let code = 0; const no = (t) => { c.err(`${c.name}: ${t}\n`); code = 1; };
   if (src.length > 1 && tn?.t !== 'd') { c.err(`${c.name}: target '${to}'${tn ? ' is not a directory' : ': No such file or directory'}\n`); return 1; }
+  const sub = (a, k) => a.replace(/\/$/, '') + '/' + k, dot = (a) => /(^|\/)\.\/?$/.test(a), said = (a, label) => { if (o.v) c.out(mv ? `renamed '${a}' -> '${label}'\n` : `'${a}' -> '${label}'\n`); };
+  const tell = (n, a, label) => { said(a, label); if (o.v && !mv && n.t === 'd') for (const [k, x] of n.c) tell(x, sub(a, k), sub(label, k)); };
+  const one = async (n, p, dest, a, label) => { // like GNU cp, a folder that is there already keeps its other files
+    const ex = c.vfs.tryGet(dest, { who: c.who }), into = !mv && n.t === 'd' && ex?.t === 'd'; if (ex && ex === n) return no(`'${a}' and '${label}' are the same file`);
+    if (ex && n.t === 'd' && ex.t !== 'd') return no(`cannot overwrite non-directory '${label}' with directory '${a}'`); if (ex?.t === 'd' && n.t !== 'd') return no(`cannot overwrite directory '${label}' with non-directory`);
+    if (into) { if (!c.vfs.can(n, 'r', c.who)) return no(`cannot access '${a}': Permission denied`); for (const [k, x] of [...n.c]) await safe(x, sub(p, k), sub(dest, k), sub(a, k), sub(label, k)); return; }
+    if (ex && (o.n || (o.u && ex.m >= n.m))) return; if (ex && o.i && !/^y/i.test(await c.term.ask(`${c.name}: overwrite '${label}'? `))) return;
+    if (!mv) c.sh.note('read', p); fn(p, dest, o, n.t !== 'l'); tell(n, a, label); };
+  const safe = async (n, p, dest, a, label) => { try { await one(n, p, dest, a, label); } catch (e) { if (!(e instanceof FSErr)) throw e; const src404 = !c.vfs.tryGet(p, { who: c.who, follow: false }); no(e.code === 'EACCES' && !src404 && !mv && !c.vfs.can(c.vfs.get(p, { follow: false }), 'r', c.who) ? `cannot open '${a}' for reading: Permission denied` : src404 ? `cannot stat '${a}': ${e.message}` : mv ? `cannot move '${a}' to '${label}': ${e.message}` : `cannot create regular file '${label}': ${e.message}`); } };
   return (async () => {
     for (const a of src) {
-      const p = c.abs(a); let dest = tp, label = to;
-      try {
-        const n = c.vfs.get(p, { who: c.who, follow: !mv }); if (tn?.t === 'd') { dest = normalize(basename(p), tp); label = to.replace(/\/$/, '') + '/' + basename(p); } else if (to.endsWith('/')) throw Object.assign(new FSErr('ENOTDIR'), { cr: true });
-        if (n.t === 'd' && !mv && !(o.r || o.R || o.a)) { c.err(`cp: -r not specified; omitting directory '${a}'\n`); code = 1; continue; }
-        if (p === dest) { c.err(`${c.name}: '${a}' and '${label}' are the same file\n`); code = 1; continue; }
-        if (n.t === 'd' && (dest + '/').startsWith(p + '/')) { c.err(`${c.name}: cannot ${mv ? 'move' : 'copy'} ${mv ? `'${a}' to a subdirectory of itself, '${label}'` : `a directory, '${a}', into itself, '${label}'`}\n`); code = 1; continue; }
-        const ex = c.vfs.tryGet(dest, { who: c.who }); if (ex) { if (o.n) continue; if (o.i && !/^y/i.test(await c.term.ask(`${c.name}: overwrite '${label}'? `))) continue; if (ex.t === 'd' && n.t !== 'd') { c.err(`${c.name}: cannot overwrite directory '${label}' with non-directory\n`); code = 1; continue; } }
-        if (!mv) c.sh.note('read', p);
-        fn(p, dest, o); if (o.v) c.out(mv ? `renamed '${a}' -> '${label}'\n` : `'${a}' -> '${label}'\n`);
-      } catch (e) { if (!(e instanceof FSErr)) throw e; const src404 = !c.vfs.tryGet(p, { who: c.who, follow: false }); c.err(e.code === 'EACCES' && !src404 && !mv && !c.vfs.can(c.vfs.get(p), 'r', c.who) ? `cp: cannot open '${a}' for reading: Permission denied\n` : src404 ? `${c.name}: cannot stat '${a}': ${e.message}\n` : mv ? `mv: cannot move '${a}' to '${label}': ${e.message}\n` : `cp: cannot create regular file '${label}': ${e.message}\n`); code = 1; }
+      const p = c.abs(a); let dest = tp, label = to; let n;
+      try { n = c.vfs.get(p, { who: c.who, follow: !mv && (!(deep || o.d) || a.endsWith('/') || dot(a)) }); } catch (e) { if (!(e instanceof FSErr)) throw e; no(`cannot stat '${a}': ${e.message}`); continue; }
+      if (tn?.t === 'd') { const same = !mv && n.t === 'd' && dot(a); /* cp -r dir/. target: what is in the folder, not the folder */ dest = same ? tp : normalize(basename(p), tp); label = sub(to, dot(a) ? '.' : basename(p)); } else if (to.endsWith('/') && n.t !== 'd') { no(mv ? `cannot move '${a}' to '${label}': Not a directory` : `cannot create regular file '${label}': Not a directory`); continue; }
+      if (n.t === 'd' && !mv && !deep) { no(`-r not specified; omitting directory '${a}'`); continue; }
+      if (mv && dot(a)) { no(`cannot move '${a}' to '${label}': Device or resource busy`); continue; }
+      if (p === dest) { no(`'${a}' and '${label}' are the same file`); continue; }
+      if (n.t === 'd' && (dest + '/').startsWith(p + '/')) { no(`cannot ${mv ? 'move' : 'copy'} ${mv ? `'${a}' to a subdirectory of itself, '${label}'` : `a directory, '${a}', into itself, '${label}'`}`); continue; }
+      await safe(n, p, dest, a, label);
     }
     return code;
   })();
 }
-cmds.cp = (c) => transfer(c, (a, b, o) => c.vfs.copy(a, b, c.who, !!(o.p || o.a)));
+cmds.cp = (c) => transfer(c, (a, b, o, follow) => c.vfs.copy(a, b, c.who, !!(o.p || o.a), follow));
 cmds.mv = (c) => transfer(c, (a, b) => c.vfs.move(a, b, c.who));
 cmds.ln = (c) => { const [o, r] = opts(c, 'sfv', { symbolic: 's', force: 'f' }); need(c, r); const t = r[0]; let l = r[1] ?? basename(t); if (c.vfs.tryGet(c.abs(l), { who: c.who })?.t === 'd') l = l.replace(/\/$/, '') + '/' + basename(t); try { if (o.f && c.vfs.tryGet(c.abs(l), { follow: false })) c.vfs.remove(c.abs(l), c.who); c.vfs.link(o.s ? t : c.abs(t), c.abs(l), c.who, { hard: !o.s }); if (o.v) c.out(`'${l}' ${o.s ? '->' : '=>'} '${t}'\n`); } catch (e) { c.err(e.code === 'EPERM' ? `ln: ${t}: hard link not allowed for directory\n` : `ln: failed to ${e.code === 'ENOENT' ? 'access' : 'create ' + (o.s ? 'symbolic' : 'hard') + ' link'} '${e.code === 'ENOENT' ? t : l}': ${e.message}\n`); return 1; } };
 cmds.readlink = (c) => { const [o, r] = opts(c, 'fn'); const p = c.abs(r[0] ?? ''); const n = c.vfs.tryGet(p, { follow: false }); if (o.f) { c.out(c.vfs.real(p) + '\n'); return 0; } if (n?.t !== 'l') return 1; c.out(n.target + '\n'); };
@@ -230,7 +237,7 @@ export function printf(fmt, args) {
 }
 cmds.printf = (c) => { let a = [...c.args], v = null; if (a[0] === '-v') { v = a[1]; a = a.slice(2); if (!v || !/^[A-Za-z_]\w*(\[.*\])?$/.test(v)) { c.err(`bash: printf: \`${v ?? ''}': not a valid identifier\n`); return 1; } } if (a[0] === '--') a.shift(); if (!a.length) { c.err('printf: usage: printf [-v var] format [arguments]\n'); return 2; } const s = printf(a[0], a.slice(1)); if (v) c.sh.set(v, s); else c.out(s); };
 cmds.true = () => 0; cmds[':'] = () => 0; cmds.false = () => 1;
-cmds.export = (c) => { if (c.args[0] === '-n') { for (const k of c.args.slice(1)) c.sh.exported.delete(k.split('=')[0]); return 0; } if (c.args[0] === '-f') { for (const k of c.args.slice(1)) { if (!c.sh.funcs[k]) { c.err(`bash: export: ${k}: not a function\n`); return 1; } c.sh.note('exported-func', k); } return 0; } if (!c.args.length || c.args[0] === '-p') { c.out([...c.sh.exported].sort().map((k) => `declare -x ${k}="${c.sh.vars[k] ?? ''}"\n`).join('')); return; } for (const a of c.args) { const i = a.indexOf('='); const k = i < 0 ? a : a.slice(0, i); if (!/^[A-Za-z_]\w*$/.test(k)) { c.err(`bash: export: \`${a}': not a valid identifier\n`); return 1; } if (i >= 0) c.sh.set(k, a.slice(i + 1)); c.sh.exported.add(k); c.sh.note('exported', k); } };
+cmds.export = (c) => { if (c.args[0] === '-n') { for (const k of c.args.slice(1)) c.sh.exported.delete(k.split('=')[0]); return 0; } if (c.args[0] === '-f') { for (const k of c.args.slice(1)) { if (!c.sh.funcs[k]) { c.err(`bash: export: ${k}: not a function\n`); return 1; } c.sh.note('exported-func', k); } return 0; } if (!c.args.length || c.args[0] === '-p') { c.out([...c.sh.exported].sort().map((k) => `declare -x ${k}="${c.sh.vars[k] ?? ''}"\n`).join('')); return; } for (const a of c.args) { const i = a.indexOf('='), add = i > 0 && a[i - 1] === '+'; const k = i < 0 ? a : a.slice(0, add ? i - 1 : i); if (!/^[A-Za-z_]\w*$/.test(k)) { c.err(`bash: export: \`${a}': not a valid identifier\n`); return 1; } if (i >= 0) c.sh.set(k, (add ? c.sh.vars[k] ?? '' : '') + a.slice(i + 1)); c.sh.exported.add(k); c.sh.note('exported', k); } };
 // declare, typeset, local and readonly share one parser. Attributes: a A i r x l u.
 const dq = (v) => `"${String(v).replace(/(["\\$`])/g, '\\$1')}"`;
 export function declLine(sh, k) { const v = sh.vars[k], at = sh.attr[k] ?? ''; let f = (v instanceof Arr ? (v.assoc ? 'A' : 'a') : '') + [...'ilurx'].filter((x) => at.includes(x) || (x === 'x' && sh.exported.has(k))).join(''); f = f || '-'; if (v === undefined) return `declare -${f} ${k}`; if (v instanceof Arr) return `declare -${f} ${k}=(${v.keys().map((x) => `[${x}]=${dq(v.get(x))}`).join(' ')}${v.assoc && v.m.size ? ' ' : ''})`; return `declare -${f} ${k}=${dq(v)}`; }

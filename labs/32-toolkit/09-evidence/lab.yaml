@@ -1,0 +1,64 @@
+schema_version: 1
+id: 09-evidence
+title: Notes, pictures and proof
+summary: Build a folder that every colleague understands, keep originals untouched, read the hidden data of photos and documents, and find out which command set off an alarm.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [notes, evidence, exif, metadata, hashes, time zones, chain of custody]
+objectives: [Set up the same folders for every engagement, Preserve originals and prove that they are unchanged, Read and remove metadata, Bring times from several sources onto one clock]
+standards: {mitre_attack: [T1592], nist: [SP 800-86, SP 800-115], cwe: [CWE-1230]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [crypto, toolbox]
+  world: {admin: true, host: kestrel, ip: 10.30.2.23}
+  start: /home/learner
+  apps: [terminal, casedesk, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Rachel Moore", body: "Northpier had an alarm yesterday at 16:21, their time. They ask if that was us. And please look at the files in ~/inbox. Simon has collected them, and I am afraid that he has thrown everything together.", icon: casedesk}
+  crypto: {make: [{gpgkey: "@me", uid: "Learner <learner@saltmarsh.example>", ago: 60}]}
+  toolbox:
+    mykey: "@me"
+    make:
+      - {pic: /home/learner/inbox/shot-login.png, png: {w: 1920, h: 1080, text: {Software: "Shotbox 3.2"}, time: "2026-11-17 14:02:11"}, age: 0.8}
+      - {pic: /home/learner/inbox/IMG_2041.jpg, jpg: {w: 4000, h: 3000, exif: {Make: Tidecam, Model: T7 Pro, Orientation: 1, Software: "CameraApp 4.1", ModifyDate: "2026:11:17 16:20:05", Artist: Simon Grant, DateTimeOriginal: "2026:11:17 16:20:05", OffsetTimeOriginal: "+01:00"}, gps: [51.45343, -2.595]}, age: 0.745}
+      - {pic: /home/learner/inbox/report-draft.pdf, pdf: {info: {Title: "Test report Westmoor University", Author: Simon Grant, Creator: "DocWriter 11", CreationDate: "D:20250603093000+01'00'"}, pages: 12}, age: 0.6}
+    decks:
+      - id: ask
+        title: The client asks
+        head: Six questions of a client
+        intro: "The evidence of a test belongs to the client. Your firm keeps what the contract says. What do you answer?"
+        choices: ["Yes, gladly", "Yes, but by a safe way", "No"]
+        cards:
+          - {id: when, text: "\"At what time did you scan our shop, and from which address?\"", a: "Yes, gladly", no: "He needs that to compare it with his own logs. It is what your logs are for.", why: "Time in UTC and your source address, straight from the log."}
+          - {id: raw, text: "\"Can we have the raw output of the scans?\"", a: "Yes, but by a safe way", no: "It is his, but it is also a list of all his weak points. Not as an attachment of a mail.", why: "Encrypted, with the password on another way."}
+          - {id: other, text: "\"How did our competitor do in your test last year?\"", a: "No", no: "Not even that there was a test. Everything about another client stays secret.", why: "Next year, somebody could ask the same about him."}
+          - {id: accounts, text: "\"Which accounts and files have you created in our systems?\"", a: "Yes, gladly", no: "He has a right to know what you left behind, and he needs it to clean up.", why: "That list belongs into your notes from the first day on."}
+          - {id: names, text: "\"Which of our people have clicked on your test mail? Please with names.\"", a: "No", no: "Give numbers, not names, unless the contract and the law say otherwise. People must not be punished for a test.", why: "Numbers help to train. Names help to blame. If a firm insists, that is a question for the contract, the data protection officer and the works council, and not for you."}
+          - {id: proof, text: "\"How do we know that this picture was not changed afterwards?\"", a: "Yes, gladly", no: "That is a fair question, and you have the answer: the hash of the original, written down on the day itself.", why: "Show the signed list of hashes, and let him check it himself."}
+  files:
+    - {path: /home/learner/inbox/scan.txt, age: 0.75, content: "keel 1.4.2, stage.northpier.example\n   22/tcp  open    ssh\n   80/tcp  no answer\n  443/tcp  open    https\n"}
+    - {path: /home/learner/inbox/commands.log, age: 0.7, content: "# kestrel, all times UTC\n2026-11-17T13:58:40Z keel -host stage.northpier.example -ports 22,80,443\n2026-11-17T14:01:55Z curl -s https://stage.northpier.example/login\n2026-11-17T15:20:47Z tidescan -r 60 -w web.txt https://stage.northpier.example/\n2026-11-17T15:33:10Z curl -s https://stage.northpier.example/office/\n2026-11-17T16:21:03Z restic backup /home/learner\n"}
+checks:
+  - {id: tree, title: "Make a home for this job: `~/engagements/2026-11-northpier`, and in it the folders `notes`, `evidence`, `logs` and `report`", type: simulated_state, condition: "isdir(/home/learner/engagements/2026-11-northpier/notes) && isdir(/home/learner/engagements/2026-11-northpier/evidence) && isdir(/home/learner/engagements/2026-11-northpier/logs) && isdir(/home/learner/engagements/2026-11-northpier/report)"}
+  - {id: note, title: "Write the first line of today's notes into `notes/2026-11-18.md`. It begins with the time, like `09:15 UTC`, and says what you do", type: simulated_state, condition: "has(/home/learner/engagements/2026-11-northpier/notes/2026-11-18.md, /^\\W*\\d\\d:\\d\\d(:\\d\\d)? UTC\\W+\\w+.*\\w/m)"}
+  - {id: copy, title: "Copy the two pictures and `scan.txt` from `~/inbox` into `evidence`, so that they keep the time of their last change", type: simulated_state, condition: "sametime(/home/learner/inbox/IMG_2041.jpg, /home/learner/engagements/2026-11-northpier/evidence/IMG_2041.jpg) && sametime(/home/learner/inbox/shot-login.png, /home/learner/engagements/2026-11-northpier/evidence/shot-login.png) && sametime(/home/learner/inbox/scan.txt, /home/learner/engagements/2026-11-northpier/evidence/scan.txt)"}
+  - {id: lock, title: "These are originals now. Take away the right to write from all three, also from yourself", type: simulated_state, condition: "mode(/home/learner/engagements/2026-11-northpier/evidence/IMG_2041.jpg, 444) && mode(/home/learner/engagements/2026-11-northpier/evidence/shot-login.png, 444) && mode(/home/learner/engagements/2026-11-northpier/evidence/scan.txt, 444) || mode(/home/learner/engagements/2026-11-northpier/evidence/IMG_2041.jpg, 440) && mode(/home/learner/engagements/2026-11-northpier/evidence/shot-login.png, 440) && mode(/home/learner/engagements/2026-11-northpier/evidence/scan.txt, 440) || mode(/home/learner/engagements/2026-11-northpier/evidence/IMG_2041.jpg, 400) && mode(/home/learner/engagements/2026-11-northpier/evidence/shot-login.png, 400) && mode(/home/learner/engagements/2026-11-northpier/evidence/scan.txt, 400)"}
+  - {id: sums, title: "Write the SHA-256 of all three into `evidence/SHA256SUMS`", type: simulated_state, condition: "sums(/home/learner/engagements/2026-11-northpier/evidence/SHA256SUMS, /home/learner/engagements/2026-11-northpier/evidence)"}
+  - {id: sign, title: "Sign this list with your gpg key as a readable text. That makes `SHA256SUMS.asc`", type: simulated_state, condition: "has(/home/learner/engagements/2026-11-northpier/evidence/SHA256SUMS.asc, /BEGIN PGP SIGNED MESSAGE[\\s\\S]*IMG_2041\\.jpg[\\s\\S]*BEGIN PGP SIGNATURE/)"}
+  - {id: when, title: "Ask the photo `IMG_2041.jpg` with `exiftool`. At what time was it taken, in **UTC**?", type: answer_submitted, prompt: Hours and minutes, accept: ["15:20", "15:20:05", "15:20 UTC", "15:20:05 UTC"]}
+  - {id: where, title: "The photo also says who took it and where. Which degree of latitude is it? Whole degrees are enough", type: answer_submitted, prompt: Degrees, accept: ["51", "51 N", "51 degrees", "51° N", "51 deg"], verify: "exiftool -n -s3 -GPSLatitude inbox/IMG_2041.jpg | cut -d. -f1"}
+  - {id: strip, title: "For the report, make a copy `report/photo.jpg` that tells nothing about camera, person and place. The original stays as it is", type: simulated_state, condition: "nometa(/home/learner/engagements/2026-11-northpier/report/photo.jpg) && metaLike(/home/learner/engagements/2026-11-northpier/evidence/IMG_2041.jpg, /Artist=Simon/)"}
+  - {id: template, title: "Simon has used an old report as a template. Which other client does `~/inbox/report-draft.pdf` name in its hidden data?", type: answer_submitted, prompt: Client, accept: [Westmoor University, Westmoor, University of Westmoor], verify: "exiftool -s3 -Title inbox/report-draft.pdf | sed 's/Test report //'"}
+  - {id: pdf, title: "Put a cleaned copy of the draft into `report/draft.pdf`, without title, author and program", type: simulated_state, condition: "nometa(/home/learner/engagements/2026-11-northpier/report/draft.pdf) && !metaLike(/home/learner/engagements/2026-11-northpier/report/draft.pdf, /Westmoor/)"}
+  - {id: alarm, title: "The alarm of the client: 16:21 on 17 November, in local time, which is UTC+1. Which of our programs was running then? See `~/inbox/commands.log`", type: answer_submitted, prompt: Program, accept: [tidescan], verify: "grep $(date -u -d '2026-11-17 16:20 +0100' +%Y-%m-%dT%H:%M) inbox/commands.log | awk '{print $2}'"}
+  - {id: ask, title: "**Case Desk**: the client asks six things. What do you answer?", type: simulated_state, condition: "deck(ask)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why do you copy evidence with `cp -p`?", options: ["It makes the copy read-only, so that nobody can change it", "The copy keeps the time of the last change", "It copies faster than `cp` alone", "It encrypts the copy"], correct: 1, explanation: "Without `-p`, the copy carries the time of copying, and a piece of the story is lost. `rsync -a` and `tar` keep it as well."}
+  - {id: q2, prompt: "What does a signed list of hashes prove, months later?", options: ["That the weakness was real, and that the client has seen it", "That nobody has read the files", "That the files are the same as on the day when you signed"], correct: 2, explanation: "The hash binds the content, the signature binds you. If you send the list to the client on the same day, even you cannot change it any more."}
+  - {id: q3, prompt: "A screenshot goes into the report. What do you check first?", options: ["Hidden data, other tabs, names of people, and the clock in the corner", "If it is large and sharp enough to be printed on a full page of the report", "That it was made with an expensive camera"], correct: 0, explanation: "A picture shows more than you meant. Tabs of other clients, a mail that pops up, a real name in a table: all that has been in reports before."}
+  - {id: q4, prompt: "In a photo stands `2026:11:17 16:20:05`, and nothing about a time zone. What do you know?", options: ["The time in UTC, because cameras always write UTC into EXIF", "The time that the camera believed, in an unknown zone", "Nothing at all"], correct: 1, explanation: "EXIF stores local time. Only newer cameras add the offset. And the clock of a camera is often wrong: take a photo of an exact clock at the beginning."}
+  - {id: q5, prompt: "Where does the original of a screenshot belong after you have blacked out something for the report?", options: ["It is deleted, because the new one is better and holds no secrets", "Into the report, as an attachment", "It stays unchanged in the evidence, and only the copy is edited"], correct: 2, explanation: "Never edit an original. The hash would no longer fit, and nobody could check any more what was really there."}

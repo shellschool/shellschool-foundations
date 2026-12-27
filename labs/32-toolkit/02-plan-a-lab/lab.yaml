@@ -1,0 +1,70 @@
+schema_version: 1
+id: 02-plan-a-lab
+title: Planning a home lab
+summary: Choose the computer, calculate memory and disk, give every machine its network, and close the door to the internet before anything is built.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [home lab, virtual machines, isolation, networks, planning]
+objectives: [Calculate what a practice lab needs, Choose the right network for the attack machine and the targets, Find an open door from the internet into a lab, Pick an address range that does not collide with others]
+standards: {nist: [SP 800-125, SP 800-125B], cis: [Control 12]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [toolbox]
+  world: {admin: true, host: kestrel, ip: 10.30.2.23}
+  start: /home/learner/lab
+  apps: [terminal, labplan, casedesk, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Simon Grant", body: "You want a lab at home? Good. Plan it on paper first. I once had a practice target on the internet for a whole weekend, and I was not the only one who practised on it.", icon: labplan}
+  toolbox:
+    plan:
+      file: ~/lab/plan.txt
+      spare: 0
+      host: {name: homelab, mem: 32768, own: 4096, disk: 1000, used: 560, about: "Mini PC with 32 GB of memory. The system itself needs 4096 MB. The disk has 1000 GB, and 560 GB are full of photos, music and backups."}
+      vms:
+        - {id: attack, name: attack01, role: attacker, must: true, mem: 8192, min: 2048, disk: 80, what: "Linux with your tools. It must reach the targets, and it needs updates."}
+        - {id: web, name: web-old, role: target, must: true, mem: 4096, min: 1024, disk: 20, what: "A website with holes, made for practice."}
+        - {id: dc, name: dc01, role: target, must: true, mem: 8192, min: 4096, disk: 60, what: "A Windows Server that knows all the users of an invented firm."}
+        - {id: client, name: pc01, role: target, must: true, mem: 12288, min: 4096, disk: 64, what: "The Windows computer of an invented employee."}
+        - {id: logs, name: logs01, role: helper, mem: 16384, min: 12288, disk: 200, what: "Collects the logs of all machines. Nice to have, for later."}
+    decks:
+      - id: where
+        title: What goes where?
+        head: Seven things and their network
+        intro: "**Lab network** means host-only or internal: machines on this computer see each other, and nobody else sees them. **Home network** means bridged: a neighbour of your television. **NAT** means out to the internet, but nobody comes in."
+        choices: [Lab network only, NAT, Home network, Nowhere in this house]
+        cards:
+          - {id: weak, text: "A practice target with an old web server that has many known holes.", a: Lab network only, no: "Everybody who can reach it can break in. So nobody but your attack machine may reach it.", why: "It is weak on purpose, so it stays locked in."}
+          - {id: upd, text: "The second network card of the attack machine, for updates.", a: NAT, no: "It has to fetch updates from the internet, but nobody from outside has to reach it.", why: "Out is possible, in is not. The first card stays in the lab network."}
+          - {id: nas, text: "The box with the backups of the family photos.", a: Home network, no: "It is not a part of the lab. It stays with the other devices of the house, and the lab must not reach it.", why: "And therefore no practice target may be a neighbour of it."}
+          - {id: sample, text: "A machine in which you want to open an unknown file.", a: Lab network only, no: "An unknown program would use any way out that it finds. Not even NAT is right, because NAT goes out.", why: "Best of all: a network of its own, with nothing else in it. Lab 12 shows how."}
+          - {id: work, text: "The laptop of your firm, with the data of a client on it.", a: Home network, no: "It needs the internet for its work and is not a part of the lab. It must not become a neighbour of the targets.", why: "It belongs to the firm. It may use the network of the house, and nothing of the lab may touch it."}
+          - {id: real, text: "A copy of the website of your client, with real customers in the database.", a: Nowhere in this house, no: "Real data of a client does not belong into a home lab, whatever the network is.", why: "Practise with invented data. Data of clients stays where the contract says."}
+          - {id: share, text: "A practice target that a friend in another town should attack, too.", a: Lab network only, no: "Do not open a port to the internet for a weak machine. Give your friend a copy of the machine instead, or let both computers join the same VPN.", why: "Send a copy of the machine. Then both of you have one, and neither is open to the world."}
+  files:
+    - {path: /home/learner/lab/offers.csv, age: 1, content: "name,price,memory_gb,threads,virtualisation,disk\nold-laptop,120,8,4,yes,hdd\nmini-pc,340,32,16,yes,ssd\nused-server,260,64,24,yes,hdd\ntablet-pro,390,16,8,no,ssd\nworkstation,720,64,32,yes,ssd\noffice-pc,310,16,12,yes,ssd\n"}
+    - {path: /home/learner/lab/machines.csv, age: 1, content: "name,memory_mb,disk_gb\nattack01,4096,80\nweb-old,1024,20\ndc01,4096,60\npc01,4096,64\n"}
+    - {path: /home/learner/lab/router.conf, age: 30, content: "# Rules of the home router: what comes in from the internet\n# outside port -> device, port\nforward 51820 -> 192.168.1.10 51820   # VPN to the house\nforward 32400 -> 192.168.1.20 32400   # films for the holidays\nforward 8080 -> 192.168.1.77 80       # web-old, only for a moment\n\n# devices\ndevice 192.168.1.10 router-vpn\ndevice 192.168.1.20 media-box\ndevice 192.168.1.25 photo-backup\ndevice 192.168.1.77 web-old\n"}
+    - {path: /home/learner/lab/networks.txt, age: 1, content: "In use already\n--------------\nhome network        192.168.1.0/24\nVPN of the firm     10.30.0.0/16\ncontainers          172.17.0.0/16\nclient Northpier    192.168.40.0/22\n\nIdeas for the lab\n-----------------\nA  10.30.99.0/24\nB  192.168.42.0/24\nC  192.168.56.0/24\nD  172.17.8.0/24\n"}
+checks:
+  - {id: offer, title: "Read `offers.csv`. You need 16 GB of memory or more, virtualisation, and an SSD, for 400 at most. Two offers fit. Which one has more memory?", type: answer_submitted, prompt: Offer, accept: [mini-pc, mini pc], verify: "awk -F, 'NR>1 && $3>=16 && $5==\"yes\" && $6==\"ssd\" && $2<=400 {print $3, $1}' offers.csv | sort -rn | head -1 | cut -d' ' -f2"}
+  - {id: sum, title: "How much memory do the four machines in `machines.csv` need together, in MB?", type: answer_submitted, prompt: MB, accept: ["13312", "13312 MB", "13,312"], verify: "awk -F, 'NR>1{s+=$2} END{print s}' machines.csv"}
+  - {id: fit, title: "Open the **Lab Planner**. Switch on the four machines that every exercise needs, and make them fit into the memory", detail: "`logs01` can wait. Each machine shows the least that it needs.", type: simulated_state, condition: "plan.all == ok && plan.mem == ok && plan.min == ok"}
+  - {id: disk, title: "Snapshots need room, too. Keep 50 % of the disks free for them, and look if the disk is still big enough", type: simulated_state, condition: "plan.spare >= 50 && plan.disk == ok && plan.all == ok"}
+  - {id: where, title: "**Case Desk**, `What goes where?`: decide for seven things", type: simulated_state, condition: "deck(where)"}
+  - {id: targets, title: "Back in the planner: give all three targets a network in which nobody but the lab can reach them", type: simulated_state, condition: "plan.tout == ok && plan.all == ok"}
+  - {id: attack, title: "Give the attack machine two cards: one to the targets, and one to the internet for updates", type: simulated_state, condition: "plan.meet == ok && plan.upd == ok && plan.tout == ok"}
+  - {id: save, title: "Everything is green? Save the plan", type: simulated_state, condition: "plan.saved == good"}
+  - {id: door, title: "`router.conf` shows what the router lets in from the internet. Which outside port leads to a practice target?", type: answer_submitted, prompt: Port, accept: ["8080"], verify: "ip=$(awk '/web-old$/ && /^device/{print $2}' router.conf); awk -v i=$ip '$1==\"forward\" && $4==i{print $2}' router.conf"}
+  - {id: shut, title: "Close that door: switch the rule off in `router.conf`. The other two must stay", type: simulated_state, condition: "!has(/home/learner/lab/router.conf, /^\\s*forward\\s+8080/m) && has(/home/learner/lab/router.conf, /^forward 51820/m) && has(/home/learner/lab/router.conf, /^forward 32400/m)"}
+  - {id: range, title: "`networks.txt` has four ideas for the addresses of the lab. Which one collides with nothing?", type: answer_submitted, prompt: "A, B, C or D", accept: [C, "192.168.56.0/24", "C 192.168.56.0/24"]}
+  - {id: days, title: "The trial version of Windows for `pc01` runs for 90 days. You install it today. On which date does it stop?", type: answer_submitted, prompt: "Date, like 2026-12-31", accept: ["2027-02-16", "16 February 2027", "February 16, 2027", "16.02.2027"], verify: "date -d '+90 days' +%F"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why does a practice target need a network without a way out?", options: ["Because a machine with internet would be too slow to practise on", "Because it is weak on purpose, and others would find it", "Because updates would fill its disk"], correct: 1, explanation: "Machines with known holes are found within hours or even minutes when they are open to the internet. And a target that somebody has taken over could attack others from your address."}
+  - {id: q2, prompt: "What is the difference between host-only and bridged?", options: ["Host-only is for one machine, bridged for several", "Bridged needs a cable, host-only uses Wi-Fi", "Host-only stays inside your computer, bridged joins the home network", "Host-only is encrypted between the machines, and bridged is not encrypted"], correct: 2, explanation: "A bridged machine gets an address from your router and is a neighbour of the television and the backup box."}
+  - {id: q3, prompt: "Your computer has 32 GB of memory. The system needs 4 GB. What can you give to running machines?", options: ["32 GB, because memory is shared", "28 GB at most, and a little less is wiser", "16 GB, because half of the memory must always be free"], correct: 1, explanation: "Memory of a running machine is taken from the host. When it runs out, everything becomes slow or a machine is stopped."}
+  - {id: q4, prompt: "The lab uses 192.168.42.0/24, and a client uses 192.168.40.0/22. What can happen?", options: ["Your computer sends packets for the client into your lab", "The lab gets faster, because both of them are private networks", "Nothing, since a router keeps them apart", "The client can read the disks of your lab"], correct: 0, explanation: "192.168.40.0/22 covers 192.168.40.0 to 192.168.43.255. The same addresses exist twice, and the computer chooses one way. At best nothing works. At worst you test the wrong machine."}
+  - {id: q5, prompt: "What do snapshots cost?", options: ["Nothing, they are only a note in a list", "Memory, for as long as the machine exists and is running", "Disk space, and more of it the longer you keep them"], correct: 2, explanation: "From the moment of the snapshot, every change is written into a new file. Plan 30 to 50 percent more disk."}

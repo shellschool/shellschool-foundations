@@ -1,0 +1,53 @@
+schema_version: 1
+id: 06-terminal
+title: The terminal as a workplace
+summary: Split the terminal, leave a job running and come back to it, put times into your history, and record a session so that you can prove what you did.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [tmux, bash history, script, logging, productivity]
+objectives: [Work in several panes and windows, Leave a session and come back without losing anything, Keep a history with date and time, Record a whole session and play it again]
+standards: {nist: [SP 800-115, SP 800-92], cwe: [CWE-214]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [toolbox]
+  world: {admin: true, host: kestrel, ip: 10.30.2.23}
+  start: /home/learner/northpier
+  apps: [terminal, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Helen Carter", body: "Yesterday Simon closed his laptop, and a scan of four hours was gone. Please learn tmux before the same happens to you. And keep a log. The client will ask what we did at 14:10.", icon: terminal}
+  toolbox:
+    system: {keel: 1.4.2}
+    range:
+      home: 203.0.113.87
+      targets:
+        - {host: stage.northpier.example, ip: 198.51.100.80, name: "Northpier Ferries, test system", ports: {443: https, 22: ssh}}
+        - {host: shop.northpier.example, ip: 198.51.100.81, name: "Northpier Ferries, test shop", ports: {443: https}}
+  files:
+    - {path: /home/learner/northpier/probe.sh, mode: "755", age: 0, content: "#!/bin/bash\n# A slow job: stands for a scan that takes hours\nrm -f probe-done.txt\nfor i in $(seq 1 12); do\n  echo \"[$i/12] asking part $i of the list ...\"\n  sleep 0.4\ndone\necho \"finished, 3 of 12 parts have answered\"\necho \"finished\" > probe-done.txt\n"}
+    - {path: /home/learner/northpier/logs, dir: true}
+    - {path: /home/learner/northpier/simon_history, age: 0, content: "#1794921002\ncd northpier\n#1794921031\nguard 198.51.100.80 && keel -host 198.51.100.80 -ports 22,80,443\n#1794924598\nguard 198.51.100.81 && keel -host 198.51.100.81 -ports 22,80,443\n#1794927310\nnano notes.md\n#1794928200\nssh stage.northpier.example\n"}
+checks:
+  - {id: new, title: "Start a tmux session with the name `northpier`", type: simulated_state, condition: "tmux(northpier)"}
+  - {id: split, title: "Split the window into two panes side by side", detail: "Press `Ctrl+b`, let go, then `%`. Or type `tmux split-window -h`.", type: simulated_state, condition: "tmuxLike(northpier, /panes=[2-9] dir=h/)"}
+  - {id: window, title: "Open a second window with the name `notes`", detail: "`Ctrl+b`, then `c`. The name: `Ctrl+b`, then a comma.", type: simulated_state, condition: "tmuxLike(northpier, /notes panes/)"}
+  - {id: job, title: "Start `./probe.sh` in one pane, and leave the session with `Ctrl+b d` while it is working", type: simulated_state, condition: "exists(/home/learner/northpier/probe-done.txt) && tmux.detached == northpier"}
+  - {id: list, title: "You are outside now. List the sessions. How many windows does `northpier` have?", type: answer_submitted, prompt: Number, accept: ["2", two]}
+  - {id: back, title: "Go back into the session. Is your job still there?", type: simulated_state, condition: "tmux.detached == northpier && looked(northpier) && tmuxscreenLike(northpier, /finished, 3 of 12/)"}
+  - {id: scroll, title: "Scroll back in the pane with the job: open the copy mode with `Ctrl+b [`, use the arrow or page keys, and leave it with `q`", type: simulated_state, condition: "tmux.copy"}
+  - {id: conf, title: "Write a file `~/.tmux.conf`: the mouse on, and 50000 lines of memory for each pane. Then let tmux read it", type: simulated_state, condition: "has(/home/learner/.tmux.conf, /^\\s*set(-option)?\\s+-g\\s+mouse\\s+on/m) && tmuxoptLike(mouse, /^on$/) && tmuxoptLike(history-limit, /^50000$/)"}
+  - {id: pipe, title: "Let tmux write everything from this pane into `~/northpier/logs/pane.log`. Then run `keel -host 198.51.100.80`", type: simulated_state, condition: "has(/home/learner/northpier/logs/pane.log, /443\\/tcp/)"}
+  - {id: when, title: "The client asks when Simon has scanned `198.51.100.81`. His history is in `simon_history`, with the time as a number above each command. What time was it, in UTC?", type: answer_submitted, prompt: "Hours and minutes", accept: ["14:09", "14:09:58", "14:09 UTC", "2.09 pm", "2:09 pm"], verify: "date -u -d @$(grep -B1 198.51.100.81 simon_history | head -1 | tr -d '#') +%H:%M"}
+  - {id: times, title: "Give your own history date and time: set `HISTTIMEFORMAT` in `~/.bashrc`, read the file again, and look at `history`", type: simulated_state, condition: "history-times && has(/home/learner/.bashrc, /^[^#]*HISTTIMEFORMAT=/m)"}
+  - {id: secret, title: "A password in a command would now be stored for years. Set `HISTCONTROL=ignorespace` and run a command that begins with a **space**, so that it is not kept", type: simulated_state, condition: "hist-skipped"}
+  - {id: rec, title: "Record a session: start `script` with the log file `logs/day1.log` and a timing file `logs/day1.tm`, run `keel -host 198.51.100.81`, and leave with `exit`", type: simulated_state, condition: "has(/home/learner/northpier/logs/day1.log, /keel -host 198\\.51\\.100\\.81[\\s\\S]*443\\/tcp[\\s\\S]*Script done on/) && has(/home/learner/northpier/logs/day1.tm, /^\\d/)"}
+  - {id: play, title: "Play the recording back with `scriptreplay`", type: simulated_state, condition: "replayed"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Your connection to a server breaks while a scan is running in tmux. What happens to the scan?", options: ["It stops at once", "It goes on, and you find it with `tmux attach`", "It waits until you are back", "It starts again from the beginning, when you sign in"], correct: 1, explanation: "The programs belong to the tmux server on that computer, not to your connection. Without tmux, the shell and everything in it would be ended."}
+  - {id: q2, prompt: "Which keys split a window into left and right?", options: ["`Ctrl+b` and then `%`", "`Ctrl+b` and then `\"`", "`Ctrl+%`", "`Ctrl+b` and then `s`"], correct: 0, explanation: "The percent sign has a line in the middle, which helps to remember it. The quotation mark splits into top and bottom."}
+  - {id: q3, prompt: "Why does a log of a test need the time zone, or better UTC?", options: ["Because tmux can only write UTC", "The client compares it with his own logs, and needs the same clock", "Because a report with local times is not accepted by any court or client"], correct: 1, explanation: "Systems in different countries, and summer time, make local times ambiguous. Agree on one clock, and write it down: 14:10 UTC."}
+  - {id: q4, prompt: "What is in a file that `script` has written?", options: ["Only the commands that you typed", "A video of the screen, which every player for films can show again", "Commands and everything the programs printed, in the order of the terminal"], correct: 2, explanation: "With a timing file you can even play it again at the original speed. It also contains secrets that were printed, so treat it as data of the client."}
+  - {id: q5, prompt: "Which way of giving a password to a program is the worst?", options: ["Typing it when the program asks", "Reading it from a password manager", "Writing it into the command line"], correct: 2, explanation: "It stands in the history, in your log, and for a moment in the list of processes, where other users of the computer can read it."}

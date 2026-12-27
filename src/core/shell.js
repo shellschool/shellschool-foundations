@@ -507,6 +507,9 @@ export class Shell {
     this.cwd = saved.cwd; this.vars = saved.vars; if (ln) this.lineNo = ln;
     return out.replace(/\n+$/, '');
   }
+  tildes(items, eq) { // in an assignment, ~ also stands for the home folder after a colon (and after the = of "export X=~/y")
+    const free = (x, c) => x?.c === c && !x.q; const out = [], at = eq ? items.findIndex((x) => free(x, '=')) : -1; items.forEach((x, i) => { const b = items[i - 1], n = items[i + 1]; if (free(x, '~') && i >= at && (i ? free(b, ':') || (eq && i === at + 1) : free(n, ':')) && (!n || free(n, '/') || free(n, ':')) && this.vars.HOME) out.push(...[...this.vars.HOME].map((c) => ({ c, q: 1 }))); else out.push(x); }); return out;
+  }
   async expandStr(s) { return (await this.expandItems(lex('"' + s.replace(/"/g, '\\"') + '"')[0]?.items ?? [], { split: false })).join(' '); }
   async expandItems(items, { split = true, pattern = false } = {}) {
     const sets = split ? braces(items) : [items]; const fields = [];
@@ -744,8 +747,8 @@ export class Shell {
       const seen = new Set();
       while (ws.length && this.aliases[ws[0].raw] !== undefined && !seen.has(ws[0].raw)) { const a = ws[0].raw; seen.add(a); const t = lex(this.aliases[a]); if (t.some((x) => x.t === 'op')) { const tail = ws.slice(1).map((w) => w.raw).join(' '); this.note('alias-used', a); return this.exec(parse(this.aliases[a] + ' ' + tail), { ...io, noalias: true }); } ws = [...t, ...ws.slice(1)]; if (a !== 'ls' && a !== 'grep') this.note('alias-used', a); }
     }
-    for (const w of ws) { if (w.arrDecl) { if (!DECL.has(words[0])) throw new SyntaxErr("syntax error near unexpected token `('"); words.push(await this.stashArr(w.arrDecl)); continue; } if (words.length && DECL.has(words[0]) && /^[A-Za-z_]\w*(\[[^\]]*\])?\+?=/.test(w.raw)) { words.push(...await this.expandItems(w.items, { split: false })); continue; } words.push(...await this.expandItems(w.items)); }
-    const assigns = [], now = !words.length, before = []; if (now) this.csCode = 0; for (const a of node.assigns) { if (!now) before.push([a.name, this.vars[a.name], this.exported.has(a.name)]); const v = a.arr ? await this.arrVals(a.arr) : (await this.expandItems(a.items, { split: false }))[0]; assigns.push([a, v]); await this.assign(a, v); }
+    for (const w of ws) { if (w.arrDecl) { if (!DECL.has(words[0])) throw new SyntaxErr("syntax error near unexpected token `('"); words.push(await this.stashArr(w.arrDecl)); continue; } if (words.length && DECL.has(words[0]) && /^[A-Za-z_]\w*(\[[^\]]*\])?\+?=/.test(w.raw)) { words.push(...await this.expandItems(this.tildes(w.items, true), { split: false })); continue; } words.push(...await this.expandItems(/^[A-Za-z_]\w*(\[[^\]]*\])?\+?=.*~/s.test(w.raw) ? this.tildes(w.items, true) : w.items)); /* bash: also in "make DIR=~/x" */ }
+    const assigns = [], now = !words.length, before = []; if (now) this.csCode = 0; for (const a of node.assigns) { if (!now) before.push([a.name, this.vars[a.name], this.exported.has(a.name)]); const v = a.arr ? await this.arrVals(a.arr) : (await this.expandItems(this.tildes(a.items), { split: false }))[0]; assigns.push([a, v]); await this.assign(a, v); }
     if (this.flags?.x) { const q = (w) => (w === '' || /[\s'"$*?;|&<>()#~]/.test(w) ? `'${w.replace(/'/g, "'\\''")}'` : w); io.err(`\x1b[2m+ ${[...assigns.map(([a, v]) => `${a.name}${a.add ? '+' : ''}=${Array.isArray(v) ? '(' + v.map((x) => (Array.isArray(x) ? `[${x[0]}]=${q(x[1])}` : q(x))).join(' ') + ')' : q(v ?? '')}`), ...words.map((w) => (w.startsWith('\0ARR') ? this.stash.get(w).name + '=(...)' : q(w)))].join(' ')}\x1b[0m\n`); }
     if (!words.length) { if (assigns.length) this.note('assign', assigns[0][0].name); const cs = this.csCode ?? 0; return this.withRedirs(node, io, async () => cs); } // x=$(command) has the exit code of the command
     const saved = before; for (const [a] of assigns) this.exported.add(a.name);
@@ -788,7 +791,7 @@ export class Shell {
       if (!hit) {
         const near = suggest(name, Object.keys(this.cmds)); this.note('not-found', name);
         if (this.missing.has(name) || PACKAGED[name]) io.err(`Command '${name}' not found, but can be installed with:\nsudo apt install ${PACKAGED[name] ?? name}\n`);
-        else if (near) io.err(`Command '${name}' not found, did you mean:\n  command '${near}' from deb ${PKG_OF[near] ?? 'coreutils'}\nTry: sudo apt install <deb name>\n`);
+        else if (near && near !== name) io.err(`Command '${name}' not found, did you mean:\n  command '${near}' from deb ${PKG_OF[near] ?? 'coreutils'}\nTry: sudo apt install <deb name>\n`);
         else io.err(`${io.sub && this.scriptName ? `${this.scriptName}: line ${this.lineNo ?? 1}: ` : ''}${name}: command not found\n`);
         return 127;
       }
