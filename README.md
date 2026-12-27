@@ -16,6 +16,7 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 4 | Windows 101 | 14 | Ready |
 | 5 | Bash and PowerShell scripting | 12 | Ready |
 | 8 | Networking fundamentals | 16 | Ready |
+| 14 | HTTP in depth | 16 | Ready |
 | 6 | Python for security | | In build |
 | 7 | Virtualisation, containers and cloud | | In build |
 | 9 | TCP, UDP and ports | | In build |
@@ -23,7 +24,6 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 11 | Common protocols | | In build |
 | 12 | Packet analysis | | In build |
 | 13 | Firewalls, VPNs and proxies | | In build |
-| 14 | HTTP in depth | | In build |
 | 15 | Cookies, sessions and tokens | | In build |
 | 16 | HTML, JavaScript and DevTools | | In build |
 | 17 | Web architecture | | In build |
@@ -50,7 +50,7 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 - **Hints** sit beside each task: two to four, from a gentle nudge to the exact steps. After the last one, "Show answer" gives the answer itself and can fill it in or type it. `npm run answers` runs every one of them.
 - **Lesson, mission, quiz**, in this order. A lab counts as 100% when the lesson is read, every task is done and every question is answered.
 - **Write-ups** for every lab are in [writeups](./writeups/README.md). Try the lab first.
-- **Rabbit holes**: 233 optional detours. Every lab keeps its own in `rabbits.yaml` (at least two, and the build refuses a repeated story, clue or link). Each module has one more `rabbits.yaml` for those that work anywhere in it.
+- **Rabbit holes**: 282 optional detours. Every lab keeps its own in `rabbits.yaml` (at least two, and the build refuses a repeated story, clue or link). Each module has one more `rabbits.yaml` for those that work anywhere in it.
 
 The Linux terminal supports 239 commands, with pipes, redirection, variables, scripts, jobs, nano, vim, ssh and more.
 

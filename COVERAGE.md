@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 6 modules, 78 labs, 941 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 7 modules, 94 labs, 1151 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 8 | Evidence |
-|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 92 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 8 | Module 14 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 18 | 19 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 92 | 93 | |
 
 ## 1. How computers work
 
@@ -124,6 +124,27 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 14. Wi-Fi security | Compare WEP WPA2 WPA3 and open networks. Set up an access point securely. Separate guests from the office and from each other. Recognise a false access point | T1557.004, T1040, T1110.002, SP 800-153, SP 800-53 AC-18, Control 12 |
 | 15. Finding network faults | Search for a fault layer by layer. Read the exact error message. Find faults at ports VLANs masks gateways DNS and services. Tell your own fault from a fault of the provider | SP 800-61, NICE T0081, Control 12, Control 17 |
 | 16. Case file: the quiet box | Read a recording as evidence. Follow an unknown device from a MAC address to a socket. Stop it without destroying evidence. Write a short report | T1200, T1018, T1048.003, SP 800-61, SP 800-86, Control 1, Control 13, Control 17 |
+
+## 14. HTTP in depth
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. What happens when you open a page | Say what a browser does between Enter and the finished page. Read the list of requests and the waterfall. Find missing and heavy files. Tell the HTML of the server from the page in the browser | SP 800-44v2, RFC 9110 |
+| 2. URLs, piece by piece | Name every part of a URL. Encode and decode special characters. Resolve relative links like a browser. See who really owns an address | T1566.002, T1036, RFC 3986, CWE-172 |
+| 3. The request, letter by letter | Write a correct HTTP/1.1 request without a browser. Say what the request line and the headers do. Explain why one address can hold many sites. Understand how a server finds the end of a message | RFC 9112, RFC 9110, CWE-444 |
+| 4. Methods, the verbs of the web | Choose the right method for a job. Explain safe and idempotent. Create, change and delete data with curl. Say why a link must never delete anything | RFC 9110, RFC 5789, CWE-650 |
+| 5. Responses and status codes | Say what the five classes of status codes mean. Tell 401 from 403 and 404 from 410. Decide whether the client or the server has to act. Find the cause of a 500 in the log | RFC 9110, RFC 6585, CWE-209 |
+| 6. Headers, the small print | Read and write headers with curl. Ask for a language and a format. Explain why no header from a client can be trusted. Repair a proxy that passes a forged address on | RFC 9110, RFC 7239, CWE-348, CWE-290, CWE-497 |
+| 7. Bodies: forms, JSON and uploads | Send a form and JSON and a file with curl. Read a multipart body. Explain 413, 415 and 422. Find a wrong character set | RFC 9110, RFC 7578, RFC 8259, CWE-434, CWE-20 |
+| 8. Caching: copies that make trouble | Say how long a copy may live and why. Use ETag and 304. Explain the difference between a private and a shared cache. Repair a server that lets private pages be stored | RFC 9111, RFC 9110, CWE-524, CWE-525 |
+| 9. Redirects: please go over there | Follow a chain of redirects step by step. Choose between 301 302 303 307 and 308. Find the cause of a redirect loop. Close an open redirect | RFC 9110, CWE-601 |
+| 10. Big files: pieces and compression | Load a part of a file. Continue a broken download. Check a file with its checksum. Explain compression and chunked transfer | RFC 9110, RFC 9112, RFC 1952, CWE-409, CWE-354 |
+| 11. From HTTP/1.1 to HTTP/3 | Say what changed between the versions and what did not. Find out which version a connection uses. Explain queues and multiplexing and lost packets. Read a list of HTTP/2 frames | RFC 9112, RFC 9113, RFC 9114, RFC 9000, RFC 7301 |
+| 12. HTTPS, and who you are talking to | Read a certificate in the browser and with openssl. Tell five kinds of certificate errors apart. Make a computer trust an authority of its own company. Explain what HSTS protects | RFC 8446, RFC 6797, RFC 5280, SP 800-52r2, CWE-295, CWE-319 |
+| 13. Security headers | Say which attack each security header stops. Write a simple Content Security Policy. Set headers in nginx for every page and every status. Test the result | A02:2025, RFC 6797, CWE-1021, CWE-79, CWE-693, CWE-200 |
+| 14. curl, the web in one line | Sign in to an API with a token. Carry cookies from one command to the next. Print only the facts you need. Write a script that checks pages and says what is wrong | RFC 6750, RFC 9110, CWE-522, CWE-639 |
+| 15. The proxy that stops everything | Send the browser through an intercepting proxy. Hold and change a request. Repeat a request with other values. Explain why a server must check everything itself | A01:2025, A06:2025, CWE-602, CWE-472, CWE-639, SP 800-115 |
+| 16. Case file: the quiet robot | Read a web log with awk and sort. Unmask a robot that lies about its name. Find out what a visitor took, and what he guessed. Slow down guessing with nginx. Write a short report | T1110.004, T1595.003, SP 800-92, SP 800-61r3, CWE-639, CWE-307 |
 
 ## Commands in the Linux terminal
 

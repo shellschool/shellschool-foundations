@@ -97,3 +97,22 @@ The complete solution of every lab: each task, why it works, the commands and th
 14. [Wi-Fi security](./08-networking/14-wifi-security.md)
 15. [Finding network faults](./08-networking/15-troubleshooting.md)
 16. [Case file: the quiet box](./08-networking/16-case-file.md)
+
+## 14. HTTP in depth
+
+1. [What happens when you open a page](./14-http/01-opening-a-page.md)
+2. [URLs, piece by piece](./14-http/02-urls.md)
+3. [The request, letter by letter](./14-http/03-the-request.md)
+4. [Methods, the verbs of the web](./14-http/04-methods.md)
+5. [Responses and status codes](./14-http/05-responses.md)
+6. [Headers, the small print](./14-http/06-headers.md)
+7. [Bodies: forms, JSON and uploads](./14-http/07-bodies.md)
+8. [Caching: copies that make trouble](./14-http/08-caching.md)
+9. [Redirects: please go over there](./14-http/09-redirects.md)
+10. [Big files: pieces and compression](./14-http/10-transfer.md)
+11. [From HTTP/1.1 to HTTP/3](./14-http/11-versions.md)
+12. [HTTPS, and who you are talking to](./14-http/12-https.md)
+13. [Security headers](./14-http/13-security-headers.md)
+14. [curl, the web in one line](./14-http/14-curl.md)
+15. [The proxy that stops everything](./14-http/15-the-proxy.md)
+16. [Case file: the quiet robot](./14-http/16-the-quiet-robot.md)
