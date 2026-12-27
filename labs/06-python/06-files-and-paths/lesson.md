@@ -91,7 +91,7 @@ Many programs keep their settings as `key = value`, with comments after `#`. Rea
 A file holds bytes. An **encoding** says which bytes stand for which letter. Today it is nearly always **UTF-8**. Old files from Windows or from machines may use **latin-1**, also called ISO 8859-1. Then you see:
 
 ```
-UnicodeDecodeError: 'utf-8' codec can't decode byte 0xf6 in position 10: invalid start byte
+UnicodeDecodeError: 'utf-8' codec can't decode byte 0xeb in position 11: invalid continuation byte
 ```
 
 | You write | Use it when |
@@ -130,7 +130,7 @@ Do not compare with `startswith` on text: `/srv/files-secret` begins with `/srv/
 5. `journal.py`: mode `"a"`, and `+ "\n"`
 6. `conf.py`: skip comments, `split("=", 1)`, strip both parts
 7. `show.py`: `if not path.exists(): sys.exit(...)`
-8. `open("logs/crew.txt", encoding="latin-1").read()`: Jörg Müller
+8. `open("logs/crew.txt", encoding="latin-1").read()`: Zoë Barker
 9. `biggest.py`: `rglob("*")`, `is_file()`, and `max` with `st_size`
 10. `lower.py`: `path.rename(path.with_suffix(".log"))`, then run it on `archive`
 11. `python3 serve.py ../private/salaries.txt`

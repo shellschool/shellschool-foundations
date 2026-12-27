@@ -30,12 +30,12 @@ desktop:
         # Who brings the coffee? The lowest number does
         import random
 
-        for name in ["Mira", "Marcus", "Lena"]:
+        for name in ["Mary", "Martin", "Lily"]:
             print(name, "rolled", random.randint(1, 6))
     - path: /home/learner/game/random.py
       age: 0.5
       content: |
-        # Some random notes, saved by Marcus on Tuesday evening
+        # Some random notes, saved by Martin on Tuesday evening
         ideas = ["buy a bigger coffee machine", "paint crane 2 green"]
     - path: /home/learner/use.py
       age: 5
@@ -43,7 +43,7 @@ desktop:
         # Uses the package tools, which does not exist yet
         from tools.clean import tidy
 
-        print(tidy("  Mira.OKAFOR@Harbourline.LAB "))
+        print(tidy("  Mary.OAKLEY@Harbourline.LAB "))
     - {path: /home/learner/app/requirements.txt, age: 3, content: "requests==2.32.3\ncolourama==0.4.6\n"}
     - path: /home/learner/app/report.py
       age: 3
@@ -71,18 +71,18 @@ desktop:
           - {name: 20 characters, args: ["20"], has: ["/^[A-Za-z0-9]{20}\\s*$/"], want: "20 letters and digits, and nothing else"}
           - {name: 32 characters, args: ["32"], has: ["/^[A-Za-z0-9]{32}\\s*$/"], want: "32 letters and digits, and nothing else"}
           - {name: letters and digits, args: ["400"], has: ["/[a-z]/", "/[0-9]/"], want: "letters and digits, mixed"}
-      dice: {file: game/dice.py, title: "Rolls a number for everybody", cases: [{name: three people, has: ["/Mira rolled [1-6]\\s*\\nMarcus rolled [1-6]\\s*\\nLena rolled [1-6]/"], want: "three names, each with a number from 1 to 6", code: 0}]}
+      dice: {file: game/dice.py, title: "Rolls a number for everybody", cases: [{name: three people, has: ["/Mary rolled [1-6]\\s*\\nMartin rolled [1-6]\\s*\\nLily rolled [1-6]/"], want: "three names, each with a number from 1 to 6", code: 0}]}
       use:
         file: use.py
         title: "Works with your package tools"
         cases:
-          - {name: cleans the address, has: ["/^mira\\.okafor@harbourline\\.lab\\s*$/"], code: 0}
+          - {name: cleans the address, has: ["/^mary\\.oakley@harbourline\\.lab\\s*$/"], code: 0}
           - {name: cleans other text too, files: {use.py: "from tools.clean import tidy\nprint('[' + tidy('\\t OPS Team \\n') + ']')\n"}, has: ["[ops team]"], say: "tidy() removes the space around a text and gives it back in small letters."}
 checks:
   - {id: file, title: "Modules are files. In which file does Python find the module `random`? Print `random.__file__`", type: answer_submitted, prompt: Path, accept: [/usr/lib/python3.12/random.py], verify: "python3 -c 'import random; print(random.__file__)'"}
   - {id: seed, title: "Run `pin.py` a few times. Which PIN does every new colleague get?", type: answer_submitted, prompt: PIN, accept: ["7987"], verify: "python3 pin.py | grep -oE '[0-9]+'"}
   - {id: newpass, title: "Write `newpass.py LENGTH`: it prints a password of letters and digits, made with the module `secrets`", type: simulated_state, condition: "passes(newpass) && pyLike(newpass.py, /secrets\\./) && !pyLike(newpass.py, /random\\.(choice|randint|sample)/)"}
-  - {id: shadow, title: "`game/dice.py` worked yesterday. Today it says that `random` has no `randint`. Find the reason and remove it", detail: "Keep the notes of Marcus, under another name.", type: simulated_state, condition: "passes(dice) && gone(/home/learner/game/random.py)"}
+  - {id: shadow, title: "`game/dice.py` worked yesterday. Today it says that `random` has no `randint`. Find the reason and remove it", detail: "Keep the notes of Martin, under another name.", type: simulated_state, condition: "passes(dice) && gone(/home/learner/game/random.py)"}
   - {id: use, title: "Make a package `tools` with a module `clean.py`. Its function `tidy(text)` removes the space around a text and gives back small letters. Then run `use.py`", type: simulated_state, condition: passes(use)}
   - {id: managed, title: "Try to install `requests` for the whole server with `pip3 install requests`, and read why it refuses", type: simulated_state, condition: pip-managed}
   - {id: venv, title: "Go into the folder `app` and make a virtual environment there with the name `.venv`", type: simulated_state, condition: exists(/home/learner/app/.venv/bin/python)}

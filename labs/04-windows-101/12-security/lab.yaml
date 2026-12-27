@@ -21,8 +21,8 @@ desktop:
     - {id: KB890830, title: Malicious Software Removal Tool, about: "Monthly check for common malware.", kind: Update}
   files:
     - {path: 'C:\Users\Public\Music\free-codec.exe', exe: 49, strings: ["SHELLSCHOOL-TEST-THREAT:Trojan:Win32/LabCodec.A", "harmless lab sample"], age: 12}
-    - {path: 'C:\Users\mira\Documents\hello.ps1', content: "Write-Output \"Hello from a script on $env:COMPUTERNAME\"\n", age: 3}
-    - {path: 'C:\Users\mira\Downloads\tide-report.ps1', content: "# Shows the next tides. Written by Priya, ask her before you change it.\n$t = '06:12 high', '12:25 low', '18:40 high'\n$t | ForEach-Object { \"Tide: $_\" }\n", zone: "https://intranet.harbourline.lab/tools/tide-report.ps1", age: 1}
+    - {path: 'C:\Users\mary\Documents\hello.ps1', content: "Write-Output \"Hello from a script on $env:COMPUTERNAME\"\n", age: 3}
+    - {path: 'C:\Users\mary\Downloads\tide-report.ps1', content: "# Shows the next tides. Written by Paige, ask her before you change it.\n$t = '06:12 high', '12:25 low', '18:40 high'\n$t | ForEach-Object { \"Tide: $_\" }\n", zone: "https://intranet.harbourline.lab/tools/tide-report.ps1", age: 1}
 checks:
   - {id: stat, title: "Is the real-time protection of Defender switched on?", type: answer_submitted, prompt: Yes or no, accept: ["no", "false", "off"], verify: "[psadmin] (Get-MpComputerStatus).RealTimeProtectionEnabled"}
   - {id: on, title: "Switch it on", type: simulated_state, condition: rtp(on)}
@@ -33,9 +33,9 @@ checks:
   - {id: upd, title: "Install the updates that are waiting", detail: "In the window **Windows Security**, under Windows Update.", type: simulated_state, condition: updated_()}
   - {id: smb, title: "The old protocol SMB 1 is still on. Switch it off", type: simulated_state, condition: smb1off()}
   - {id: bit, title: "This laptop travels a lot. Encrypt drive C:", type: simulated_state, condition: encrypted(C)}
-  - {id: pol, title: "Run `C:\\Users\\mira\\Documents\\hello.ps1` in the normal window. Which error comes?", detail: "The last line of the error.", type: answer_submitted, prompt: FullyQualifiedErrorId, accept: [unauthorizedaccess, unauthorized access]}
+  - {id: pol, title: "Run `C:\\Users\\mary\\Documents\\hello.ps1` in the normal window. Which error comes?", detail: "The last line of the error.", type: answer_submitted, prompt: FullyQualifiedErrorId, accept: [unauthorizedaccess, unauthorized access]}
   - {id: rs, title: "Allow your own scripts, for your account only: `RemoteSigned`", type: simulated_state, condition: "expol(CurrentUser, RemoteSigned)"}
-  - {id: unb, title: "`tide-report.ps1` in Downloads is still blocked. Read it first, then unblock it and run it", type: simulated_state, condition: "read(/C/Users/mira/Downloads/tide-report.ps1) && nostream(C:\\Users\\mira\\Downloads\\tide-report.ps1, Zone.Identifier) && script == /C/Users/mira/Downloads/tide-report.ps1"}
+  - {id: unb, title: "`tide-report.ps1` in Downloads is still blocked. Read it first, then unblock it and run it", type: simulated_state, condition: "read(/C/Users/mary/Downloads/tide-report.ps1) && nostream(C:\\Users\\mary\\Downloads\\tide-report.ps1, Zone.Identifier) && script == /C/Users/mary/Downloads/tide-report.ps1"}
   - {id: lock, title: "Let the screen saver ask for the password: set `ScreenSaverIsSecure` to 1", detail: "Key: `HKCU:\\Control Panel\\Desktop`, in the normal window.", type: simulated_state, condition: "reg(HKCU\\Control Panel\\Desktop, ScreenSaverIsSecure, 1)"}
 flags: []
 quiz:

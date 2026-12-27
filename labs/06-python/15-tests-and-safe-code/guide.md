@@ -143,7 +143,7 @@ You do not need a calculator that can do everything. You need a sum. Take the te
 ## door > Dangerous functions
 Use `assert` for what can never happen, and `if` for rules. An `if` cannot be switched off from outside. Search old programs for `assert` in the neighbourhood of words like user, admin and password. You will find some.
 ? The same question with `if`, turned round: who is **not** on the list?
-? `if name not in ("mira", "priya"):`, then stop with `sys.exit("not allowed")` or `raise PermissionError(...)`.
+? `if name not in ("mary", "paige"):`, then stop with `sys.exit("not allowed")` or `raise PermissionError(...)`.
 ? Replace the line with `assert` by these two lines, indented like it.
 ! cat > door.py << 'EOF'
 ! # Opens the server room. Usage: python3 door.py NAME
@@ -151,7 +151,7 @@ Use `assert` for what can never happen, and `if` for rules. An `if` cannot be sw
 ! 
 ! 
 ! def open_door(name):
-!     if name not in ("mira", "priya"):
+!     if name not in ("mary", "paige"):
 !         sys.exit("not allowed")
 !     print("The door opens for", name)
 ! 

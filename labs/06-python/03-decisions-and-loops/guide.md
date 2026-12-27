@@ -27,12 +27,12 @@ The official ranges of ports are a good first decision. Python takes the first c
 ~ if pyLike(port.py, /=\s*input\([^\n]*\)\s*$/m) && !pyLike(port.py, /int\(/): `input()` gives text. Compare numbers: `int(input("Port: "))`.
 ## login > Decide with if
 This mistake has let the wrong people into real systems. The line reads well in English, but Python takes `"root"` as a question of its own, and a text that is not empty counts as true.
-? Run it with the name mira. What does it say?
+? Run it with the name mary. What does it say?
 ? On the right side of `or` there must be a complete question: is the user root?
 ? Line 3 becomes `if user == "admin" or user == "root":`.
-! echo mira | python3 login.py
+! echo mary | python3 login.py
 ! sed -i 's/or "root"/or user == "root"/' login.py
-! echo mira | python3 login.py
+! echo mary | python3 login.py
 ~ if pyLike(login.py, /and\s+user\s*==/): Nobody is called admin and root at the same time. You need `or`.
 ~ if failed(login, root): root is a powerful account too. Both names belong into the condition.
 # Repeat
@@ -72,7 +72,7 @@ You do not know how many lines will come, so `for` with a number does not fit. A
 !         failed += 1
 ! print("Failed logins:", failed)
 ! EOF
-! printf 'Failed password for root\nAccepted password for mira\n\n' | python3 count.py
+! printf 'Failed password for root\nAccepted password for mary\n\n' | python3 count.py
 ~ if failed(count, none at all) && !failed(count, two of three): It should print 0 when nothing failed. Is the counter set before the loop, and the print after it?
 ~ if pyLike(count.py, /^\s+print\(["']Failed logins/m): The print line is inside the loop. Without spaces in front, it runs once at the end.
 ~ if pyLike(count.py, /while True:\s*\n\s+failed = 0/): The counter goes back to 0 in every round. Set it before the loop.

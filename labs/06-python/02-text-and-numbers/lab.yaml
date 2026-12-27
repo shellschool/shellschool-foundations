@@ -22,7 +22,7 @@ desktop:
         # Some texts from our servers. Load them into the prompt with: python3 -i samples.py
         token = "hl_live_7QxM2vRt9KpLw"
         banner = "SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.6"
-        messy = "   Mira.OKAFOR@Harbourline.LAB \n"
+        messy = "   Mary.OAKLEY@Harbourline.LAB \n"
     - path: /home/learner/containers.py
       age: 9
       content: |
@@ -63,7 +63,7 @@ desktop:
           print("Domain:", domain)
         cases:
           - {name: a clean address, stdin: "ops@harbourline.lab\n", has: ["/User: *ops$/m", "/Domain: *harbourline\\.lab$/m"]}
-          - {name: capitals and spaces, stdin: "  Mira.OKAFOR@Harbourline.LAB \n", has: ["/User: *mira\\.okafor$/", "/Domain: *harbourline\\.lab$/"], say: "People type spaces and capitals. Clean the address before you cut it."}
+          - {name: capitals and spaces, stdin: "  Mary.OAKLEY@Harbourline.LAB \n", has: ["/User: *mary\\.oakley$/", "/Domain: *harbourline\\.lab$/"], say: "People type spaces and capitals. Clean the address before you cut it."}
       disk:
         file: disk.py
         title: "Says how full a disk is, with one digit after the point"
@@ -92,7 +92,7 @@ checks:
   - {id: rest, title: "A log has 10000 lines. You cut it into files of 750 lines. How many lines are in the last, incomplete file?", type: answer_submitted, prompt: Lines, accept: ["250"], verify: "python3 -c 'print(10000 % 750)'"}
   - {id: long, title: "Load `samples.py` with `python3 -i samples.py`. How many characters does `token` have?", type: answer_submitted, prompt: Characters, accept: ["21"], verify: "python3 -c 'from samples import *; print(len(token))'"}
   - {id: cut, title: "Cut `OpenSSH_8.9p1` out of `banner`, at the same prompt", detail: "With a slice, with split(), or with both. Do not type the version yourself.", type: simulated_state, condition: "replOutLike(/^'?OpenSSH_8\\.9p1'?\\s*$/) && replLike(/banner/)"}
-  - {id: clean, title: "Make a clean address out of `messy`: no spaces around it, only small letters", type: simulated_state, condition: "replOutLike(/^'?mira\\.okafor@harbourline\\.lab'?\\n$/) && replLike(/messy/)"}
+  - {id: clean, title: "Make a clean address out of `messy`: no spaces around it, only small letters", type: simulated_state, condition: "replOutLike(/^'?mary\\.oakley@harbourline\\.lab'?\\n$/) && replLike(/messy/)"}
   - {id: esc, title: "How many characters does Python count in `\"C:\\new\"`?", type: answer_submitted, prompt: Characters, accept: ["5", five], verify: "python3 -c 'print(len(\"C:\\new\"))'"}
   - {id: yard, title: "`containers.py` stops with an error. Repair it", detail: "Run it and type 30. Then read the last line of the message.", type: simulated_state, condition: passes(yard)}
   - {id: mask, title: "Write `mask.py`: it asks for a secret and prints its first 4 characters, three dots, and how long it is", detail: "For example: hl_l... (21 characters)", type: simulated_state, condition: passes(mask)}

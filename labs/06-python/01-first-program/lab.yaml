@@ -25,8 +25,8 @@ desktop:
         title: "Asks for a name and greets that person"
         solution: "name = input(\"What is your name? \")\nprint(\"Welcome aboard,\", name)\n"
         cases:
-          - {name: greets Mira, stdin: "Mira\n", has: ["Welcome aboard", Mira]}
-          - {name: greets Lena Brandt, stdin: "Lena Brandt\n", has: [Lena Brandt], say: "The program has to use what the person types, not a fixed name."}
+          - {name: greets Mary, stdin: "Mary\n", has: ["Welcome aboard", Mary]}
+          - {name: greets Lily Bright, stdin: "Lily Bright\n", has: [Lily Bright], say: "The program has to use what the person types, not a fixed name."}
       berth: {file: berth.py, title: "Runs to its end without an error", cases: [{name: prints both lines, has: ["Next ship: Northwind", "Berth: 4"], code: 0}]}
 checks:
   - {id: ver, title: "Which version of Python is on this server?", type: answer_submitted, prompt: Version, accept: ["3.12.3", "Python 3.12.3"], verify: "python3 --version"}

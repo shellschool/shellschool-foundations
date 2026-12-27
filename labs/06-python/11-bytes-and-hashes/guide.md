@@ -1,11 +1,11 @@
 # Bytes and encodings
 ## count > Text and bytes
-For people, `Müller` has 6 letters. On the disk it is longer, because UTF-8 needs two bytes for ü. Forms that count letters and databases that count bytes disagree about this, and names get cut off.
+For people, `Chloë` has 5 letters. On the disk it is longer, because UTF-8 needs two bytes for ë. Forms that count letters and databases that count bytes disagree about this, and names get cut off.
 ? A text has a method that turns it into bytes.
-? `"Müller".encode()` shows them. `len()` counts them.
-? `len("Müller".encode())` is **7**: five plain letters and two bytes for ü. You can type ü as `\u00fc` if your keyboard has none.
-~ ans 6: These are the letters. How many bytes? Use `encode()`.
-~ ans 12: That would be two bytes for every letter. UTF-8 needs two only for ü.
+? `"Chloë".encode()` shows them. `len()` counts them.
+? `len("Chloë".encode())` is **6**: four plain letters and two bytes for ë. You can type ë as `\u00eb` if your keyboard has none.
+~ ans 5: These are the letters. How many bytes? Use `encode()`.
+~ ans 10: That would be two bytes for every letter. UTF-8 needs two only for ë.
 ## hex > Hex
 Two hex digits are one byte. Tools for networks, disks and malware all show data like this. With some practice you will see at a glance that `48 61 72 62` could be text: small letters lie between 61 and 7a.
 ? `cat notes.txt` shows the numbers. In Python, `bytes` has a function for them.

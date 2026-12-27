@@ -40,7 +40,7 @@ Add the numbers in each block: `rwx` 7, `rw-` 6, `r-x` 5, `r--` 4.
 |---|---|
 | `chmod 640 f` | Set the mode with numbers |
 | `chmod u+x,o-r f` | Change it with letters: `u` owner, `g` group, `o` others, `a` all |
-| `chown priya:analysts f` | Change owner and group. Needs root. `-R` for a whole folder |
+| `chown paige:analysts f` | Change owner and group. Needs root. `-R` for a whole folder |
 | `chgrp analysts f` | Change only the group |
 | `umask 077` | Which rights to leave out on new files |
 | `passwd` | Change a password |

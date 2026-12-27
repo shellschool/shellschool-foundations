@@ -166,7 +166,7 @@ Now you turn the question round: not "which ports has this computer?" but "which
 !             print(ip)
 ! EOF
 ! python3 sweep.py 22
-~ if failed(sweep, port 80 without the printer): The printer is on your list, and Lena is already on her way to it. Leave out 10.20.4.71.
+~ if failed(sweep, port 80 without the printer): The printer is on your list, and Lily is already on her way to it. Leave out 10.20.4.71.
 ~ if pyerrLike(/str, bytes or bytearray expected, not IPv4Address/) && failed(sweep): A socket wants text: `str(ip)`.
 ~ if pyerrLike(/'generator' object/) && failed(sweep): You need the addresses twice. Make a list of them first.
 ## ftp > Many at the same time

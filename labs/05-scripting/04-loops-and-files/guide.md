@@ -67,7 +67,7 @@ Without `-r`, `read` treats a backslash as an escape: `\\` becomes one backslash
 `/etc/passwd` has seven fields split by colons. With `IFS=:` and seven names, `read` puts each field in its own variable. `_` takes the fields you do not need, and the last name gets the shell.
 ? Read with `while IFS=: read -r user _ _ _ _ _ shell; do ... done < /etc/passwd`.
 ? Inside the loop: `[[ $shell == */nologin ]] && continue`, then `echo "$user"`.
-? `while IFS=: read -r user _ _ _ _ _ shell; do [[ $shell == */nologin ]] && continue; echo "$user"; done < /etc/passwd` prints root, learner, ops, priya, marcus and deploy.
+? `while IFS=: read -r user _ _ _ _ _ shell; do [[ $shell == */nologin ]] && continue; echo "$user"; done < /etc/passwd` prints root, learner, ops, paige, martin and deploy.
 ! while IFS=: read -r user _ _ _ _ _ shell; do [[ $shell == */nologin ]] && continue; echo "$user"; done < /etc/passwd
 ~ cmd /read -r user \w+ \w+\s*;/: With only a few names, the last one gets the rest of the line. Give `read` seven names, one per field.
 ~ cmd /^(grep|cut|awk)\b/: That works too, but this task is about splitting with `read`. Try `while IFS=: read -r ...`.
@@ -86,7 +86,7 @@ Each part of a pipe runs in its own subshell, a copy of your shell. The loop cou
 ? Look at the script with `cat scripts/count-shells.sh`. Where is `count` set, and where is it read?
 ? It prints **0** users with bash, although five accounts use bash.
 ~ ans 5: That is the right count, but not what the script prints. Run `scripts/count-shells.sh`.
-~ ans 6: Six accounts can log in, but marcus uses zsh. And the script prints something else anyway. Run it.
+~ ans 6: Six accounts can log in, but martin uses zsh. And the script prints something else anyway. Run it.
 ## fix > Reading the output of a command
 `done < <(cmd)` feeds the loop from a process substitution. The loop runs in your shell, not in a copy, so the counter keeps its value after `done`.
 ? Take the grep away from the start, and put it after `done` as `< <(grep ...)`.

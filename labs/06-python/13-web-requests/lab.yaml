@@ -20,7 +20,7 @@ desktop:
     - path: /home/learner/targets.txt
       age: 1
       content: |
-        Web services that you may use today (permission: Mira Okafor)
+        Web services that you may use today (permission: Mary Oakley)
 
         http://web01.harbourline.lab        the website, short name web01
         http://web01:8080                   a second service, nobody knows what it is
@@ -42,7 +42,7 @@ desktop:
               "GET /robots.txt": {type: text/plain, body: "User-agent: *\nDisallow: /old-admin\nDisallow: /reports\nDisallow: /crew\n"}
               "GET /login": {body: "<!doctype html>\n<h1>Log in</h1>\n<form method=\"post\" action=\"/login\">\n<input name=\"user\"><input name=\"password\" type=\"password\"><button>Log in</button>\n</form>\n"}
               "POST /login": {form: {user: learner, password: harbour-tour}, ok: {headers: {Set-Cookie: "sid=7f3a91c0; HttpOnly; Path=/"}, body: "<h1>Welcome</h1>\n"}, bad: {status: 401, body: "<h1>Wrong user name or password</h1>\n"}}
-              "GET /crew": {cookie: "sid=7f3a91c0", body: "<h1>Crew on duty</h1>\n<p>Night watch: Lena Brandt</p>\n"}
+              "GET /crew": {cookie: "sid=7f3a91c0", body: "<h1>Crew on duty</h1>\n<p>Night watch: Lily Bright</p>\n"}
     tests:
       status:
         file: status.py
@@ -164,8 +164,8 @@ desktop:
               page = web.get("http://web01/crew", timeout=5)
           print(re.sub(r"<[^>]+>", "", page.text).strip())
         cases:
-          - {name: with the training account, args: [learner, harbour-tour], has: [Lena Brandt], code: 0}
-          - {name: with a wrong password, args: [learner, letmein], not: [Lena], code: fail, noerr: true, err: "/login failed/", want: "login failed, and an error code"}
+          - {name: with the training account, args: [learner, harbour-tour], has: [Lily Bright], code: 0}
+          - {name: with a wrong password, args: [learner, letmein], not: [Lily], code: fail, noerr: true, err: "/login failed/", want: "login failed, and an error code"}
       headers:
         file: headers.py
         title: "headers.py URL names the protective headers that are missing"

@@ -128,7 +128,7 @@ For new systems, OWASP recommends Argon2id, or PBKDF2 with 600,000 rounds. `hash
 Guess passwords only for accounts that belong to you, or with written permission. The account in this lab was made for training.
 
 ## Walkthrough
-1. `len("Müller".encode())` is 7
+1. `len("Chloë".encode())` is 6
 2. `bytes.fromhex("48 61 ...").decode()`: Harbour ShipSync
 3. `base64.b64decode("cHJp...")`: `printer:paper-jam-88`
 4. Three times `base64.b64decode`: green-flash

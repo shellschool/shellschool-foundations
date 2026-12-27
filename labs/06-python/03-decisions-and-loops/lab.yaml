@@ -86,7 +86,7 @@ desktop:
         cases:
           - {name: admin, stdin: "admin\n", has: [look closer], not: [fine]}
           - {name: root, stdin: "root\n", has: [look closer], not: [fine]}
-          - {name: mira, stdin: "mira\n", has: [fine], not: [look closer], say: "Mira is a normal account."}
+          - {name: mary, stdin: "mary\n", has: [fine], not: [look closer], say: "Mary is a normal account."}
       hosts:
         file: hosts.py
         title: "Prints the addresses from the first to the last host"
@@ -111,8 +111,8 @@ desktop:
                   failed += 1
           print("Failed logins:", failed)
         cases:
-          - {name: two of three, stdin: "Failed password for root\nAccepted password for mira\nFailed password for admin\n\n", has: ["/Failed logins: *2\\b/"]}
-          - {name: none at all, stdin: "Accepted password for mira\n\n", has: ["/Failed logins: *0\\b/"], say: "When nothing failed, the program should say 0 and not crash."}
+          - {name: two of three, stdin: "Failed password for root\nAccepted password for mary\nFailed password for admin\n\n", has: ["/Failed logins: *2\\b/"]}
+          - {name: none at all, stdin: "Accepted password for mary\n\n", has: ["/Failed logins: *0\\b/"], say: "When nothing failed, the program should say 0 and not crash."}
           - {name: stops at the empty line, stdin: "Failed password for root\n\nFailed password for root\n", has: ["/Failed logins: *1\\b/"], say: "The empty line ends the counting."}
       beacon:
         file: beacon.py
@@ -157,7 +157,7 @@ desktop:
 checks:
   - {id: cmp, title: "Ask Python: is `\"10\" < \"9\"`? Mind the quotes", type: answer_submitted, prompt: True or False, accept: ["True"], verify: "python3 -c 'print(\"10\" < \"9\")'"}
   - {id: port, title: "Write `port.py`: it asks for a port and prints `well-known` (0 to 1023), `registered` (1024 to 49151), `dynamic` (49152 to 65535) or `not a port`", type: simulated_state, condition: passes(port)}
-  - {id: login, title: "`login.py` should look closer at admin and root only. Try it with `mira`, then repair it", type: simulated_state, condition: passes(login)}
+  - {id: login, title: "`login.py` should look closer at admin and root only. Try it with `mary`, then repair it", type: simulated_state, condition: passes(login)}
   - {id: rng, title: "How many numbers are in `range(1, 1024)`?", type: answer_submitted, prompt: Numbers, accept: ["1023"], verify: "python3 -c 'print(len(range(1, 1024)))'"}
   - {id: hosts, title: "Write `hosts.py`: it asks for the first and the last host number and prints every address, for example `10.20.4.1` to `10.20.4.5`", type: simulated_state, condition: passes(hosts)}
   - {id: count, title: "Write `count.py`: it reads lines until an empty line comes, then prints `Failed logins:` and how many lines had the word `Failed`", type: simulated_state, condition: passes(count)}
