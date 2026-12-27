@@ -1,0 +1,43 @@
+schema_version: 1
+id: 10-indexes
+title: Indexes and query plans
+summary: Find out why a query is slow, and make it a hundred times faster with one line. Read the plan of the server, choose the right index, and remove the ones that only cost.
+track: core
+difficulty: advanced
+estimated_minutes: 45
+tags: [sql, index, explain, performance]
+objectives: [Read a query plan, Speed up a query with an index, Tell when an index does not help, Use partial and combined and unique indexes, Find indexes that nobody uses]
+standards: {nist: [SP 800-53 SC-5], cwe: [CWE-400]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sql]
+  world: {host: db01, ip: 10.20.4.30}
+  apps: [terminal, tablewright, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "The security dashboard takes forever", body: "Priya: the events table has grown to 50,000 rows, and soon it will be millions. Every search reads all of it. Please find out what is wrong.", icon: report}
+  sql:
+    db: harbour
+    sets: [core, events]
+    run: "CREATE INDEX events_bytes_idx ON events (bytes); CREATE INDEX events_at_idx ON events (at); SELECT count(*) FROM events WHERE at > '2026-11-17 23:00:00+00'; ANALYZE events;"
+checks:
+  - {id: plan, title: "Open `harbour`. Show how the server would run `SELECT * FROM events WHERE device = 'dev-042';`, without running it", type: simulated_state, condition: "printed(/Seq Scan on events/) || tw.plan ~ /Seq Scan on events/"}
+  - {id: waste, title: "Now really run it with `EXPLAIN ANALYZE`. How many rows were read and thrown away?", type: answer_submitted, prompt: Number, accept: ["49900", "49,900", "49.900"], verify: "psql -At harbour -c \"EXPLAIN ANALYZE SELECT * FROM events WHERE device = 'dev-042'\" | grep Removed | grep -o '[0-9]*'"}
+  - {id: make, title: "Make an index on the column `device` of `events`", type: simulated_state, condition: "sql(SELECT count(*) > 0 FROM pg_indexes WHERE tablename = 'events' AND indexdef LIKE '%(device)')"}
+  - {id: again, title: "Show the plan of the same query again. The server must use your index now", type: simulated_state, condition: "printed(/Index Scan (on|using) \\S+[^\\n]*(\\n[^\\n]*){0,2}\\(device = 'dev-042'/) || tw.plan ~ /Index Scan (on|using) /"}
+  - {id: key, title: "Look at the plan for `WHERE id = 4711`. Nobody made an index for it by hand. What is its name?", type: answer_submitted, prompt: Name of the index, accept: [events_pkey], verify: "psql -At harbour -c 'EXPLAIN SELECT * FROM events WHERE id = 4711' | head -1 | grep -o 'events_pkey'"}
+  - {id: useless, title: "Make an index on `kind`, then look at the plan for `kind = 'heartbeat'`. Which scan does the server use?", type: answer_submitted, prompt: Name of the scan, accept: [Seq Scan, sequential scan, seqscan, seq], verify: "psql -At harbour -c \"CREATE INDEX ON events (kind); EXPLAIN SELECT * FROM events WHERE kind = 'heartbeat'\" | grep -o 'Seq Scan'"}
+  - {id: part, title: "Alarms are rare and important. Make an index on `at` that contains only the rows with `kind = 'alarm'`", type: simulated_state, condition: "sql(SELECT count(*) > 0 FROM pg_indexes WHERE tablename = 'events' AND indexdef LIKE '%(at) WHERE (kind = %alarm%')"}
+  - {id: comb, title: "The dashboard shows the 5 newest events of one user. Make one index that fits: first `user_name`, then `at`", type: simulated_state, condition: "sql(SELECT count(*) > 0 FROM pg_indexes WHERE tablename = 'events' AND indexdef ~ '\\(user_name, at( DESC)?\\)')"}
+  - {id: comb2, title: "Prove it: show the plan for the 5 newest events of `priya`. There must be no `Sort` in it", type: simulated_state, condition: "printed(/Limit[^\\n]*\\n\\s*->\\s+Index Scan[^\\n]*\\n\\s*Index Cond: \\(user_name = 'priya'/) || tw.plan ~ /^Limit[^\\n]*\\n\\s*->\\s+Index Scan/"}
+  - {id: fn, title: "`WHERE lower(user_name) = 'mira'` does not use that index. Make one that fits to it", type: simulated_state, condition: "sql(SELECT count(*) > 0 FROM pg_indexes WHERE tablename = 'events' AND indexdef LIKE '%(lower(user_name)%')"}
+  - {id: uniq, title: "No two customers may have the same email address, whether it is written big or small. Let an index enforce it", type: simulated_state, condition: "sql(SELECT count(*) > 0 FROM pg_indexes WHERE tablename = 'customers' AND indexdef LIKE 'CREATE UNIQUE INDEX%(lower(email)%')"}
+  - {id: drop, title: "One index of `events` was there before you came, and no query has ever used it. Find it in `pg_stat_user_indexes` and remove it", type: simulated_state, condition: "sql(SELECT to_regclass('events_bytes_idx') IS NULL AND to_regclass('events_at_idx') IS NOT NULL AND to_regclass('events_pkey') IS NOT NULL)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is an index?", options: ["A copy of the whole table", "A second, sorted structure that says where each value is", "A rule about who may read"], correct: 1, explanation: "Like the index at the end of a book: sorted words with page numbers. The book itself stays as it is."}
+  - {id: q2, prompt: "What does every index cost?", options: ["Nothing", "Space, and work at every INSERT, UPDATE and DELETE", "A licence"], correct: 1, explanation: "All indexes of a table must be kept up to date. Ten indexes that nobody uses make every insert slower."}
+  - {id: q3, prompt: "There is an index on (user_name, at). Which condition can it NOT help with?", options: ["`user_name = 'mira'`", "`user_name = 'mira' AND at > '2026-11-01'`", "`at > '2026-11-01'` alone"], correct: 2, explanation: "It is sorted by user first, like a phone book by last name. Looking for a first name alone does not work in it."}
+  - {id: q4, prompt: "Why did the server ignore the index for `kind = 'heartbeat'`?", options: ["The index was broken", "Two thirds of all rows fit, so reading the whole table once is cheaper than jumping around", "Texts cannot be indexed"], correct: 1, explanation: "An index helps when few rows fit. The planner knows from its statistics how common a value is."}
+  - {id: q5, prompt: "What does EXPLAIN ANALYZE do that EXPLAIN does not?", options: ["It really runs the statement and measures", "It makes an index", "It only counts tables"], correct: 0, explanation: "So be careful with UPDATE and DELETE: `EXPLAIN ANALYZE DELETE ...` really deletes. Put it between BEGIN and ROLLBACK."}
