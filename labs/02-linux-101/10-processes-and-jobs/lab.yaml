@@ -14,7 +14,7 @@ desktop:
   apps: [terminal, taskmgr, guide]
   open: [terminal]
   procs:
-    - {pid: 3301, user: marcus, name: reindex, cmd: "/opt/tools/reindex --all --forever", cpu: 96.4, mem: 6.1, rss: 244120, vsz: 512000, stat: R, time: "211:07", start: "Nov17", stubborn: true}
+    - {pid: 3301, user: marble, name: reindex, cmd: "/opt/tools/reindex --all --forever", cpu: 96.4, mem: 6.1, rss: 244120, vsz: 512000, stat: R, time: "211:07", start: "Nov17", stubborn: true}
     - {pid: 3410, user: learner, name: oldsync, cmd: "/home/learner/bin/oldsync --depot north", start: "Nov12", rss: 5100}
     - {pid: 3411, user: learner, name: oldsync, cmd: "/home/learner/bin/oldsync --depot south", start: "Nov12", rss: 5100}
     - {pid: 3412, user: learner, name: oldsync, cmd: "/home/learner/bin/oldsync --depot east", start: "Nov12", rss: 5100}
@@ -22,7 +22,7 @@ checks:
   - {id: ps, title: "What is the process ID of the nginx master process?", detail: "`ps aux | grep nginx`", type: answer_submitted, prompt: PID, accept: ["934"], verify: "ps aux | grep '[n]ginx: master' | awk '{print $2}'"}
   - {id: tree, title: Draw the tree of processes, type: simulated_state, condition: "ran(pstree) || typed(/^ps .*(f|--forest)/)"}
   - {id: top, title: "Something is using almost a whole CPU core. What is it called?", type: answer_submitted, prompt: Process name, accept: [reindex, "/opt/tools/reindex"], verify: "ps aux --sort=-%cpu | awk 'NR==2{print $11}'"}
-  - {id: who, title: Which user started it?, type: answer_submitted, prompt: User, accept: [marcus]}
+  - {id: who, title: Which user started it?, type: answer_submitted, prompt: User, accept: [marble]}
   - {id: kill9, title: "Stop it. A polite request will not be enough", detail: "It belongs to somebody else, so use `sudo`. Try `kill` first, then `kill -9`.", type: simulated_state, condition: noproc(reindex)}
   - {id: pkill, title: "Three copies of `oldsync` are left over from last week. Stop all of them with one command", detail: "`pkill` or `killall` works by name.", type: simulated_state, condition: "noproc(oldsync) && typed(/^(pkill|killall) /)"}
   - {id: bg, title: "Start `sleep 300` in the background, then list your jobs", detail: "`&` at the end, then `jobs`.", type: simulated_state, condition: job-bg && ran(jobs)}

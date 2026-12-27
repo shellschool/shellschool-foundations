@@ -130,7 +130,7 @@ Do not compare with `startswith` on text: `/srv/files-secret` begins with `/srv/
 5. `journal.py`: mode `"a"`, and `+ "\n"`
 6. `conf.py`: skip comments, `split("=", 1)`, strip both parts
 7. `show.py`: `if not path.exists(): sys.exit(...)`
-8. `open("logs/crew.txt", encoding="latin-1").read()`: Jörg Müller
+8. `open("logs/crew.txt", encoding="latin-1").read()`: Nöbbel Flürk
 9. `biggest.py`: `rglob("*")`, `is_file()`, and `max` with `st_size`
 10. `lower.py`: `path.rename(path.with_suffix(".log"))`, then run it on `archive`
 11. `python3 serve.py ../private/salaries.txt`

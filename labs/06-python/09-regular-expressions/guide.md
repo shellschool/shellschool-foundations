@@ -147,7 +147,7 @@ This check guards the ship list. An attacker needs no password, only a domain: h
 ! EOF
 ! echo aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa! | python3 address.py
 ~ if failed(address, bad names) && !failed(address, 60 letters and a !): It is fast now, but it accepts too much. Two points in a row are not allowed, and an empty text neither.
-~ if failed(address, good names): `mira.okafor` must still work: a word, and then any number of times a point and a word.
+~ if failed(address, good names): `miso.oddley` must still work: a word, and then any number of times a point and a word.
 ## search > Five functions
 Your own `grep`. The pattern comes from a person, so it can be broken. A traceback would be rude: catch `re.error`, say what is wrong, and end with code 2. The real `grep` does the same.
 ? `re.compile(sys.argv[1])` checks the pattern before you open the file.

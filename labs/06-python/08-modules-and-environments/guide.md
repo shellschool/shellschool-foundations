@@ -32,7 +32,7 @@ Now do it right. `secrets` asks the operating system for random numbers that nob
 ## shadow > What import does
 The program did not change, and Python did not change. But the folder did. Python looks next to the program first, so a file with the name of a module wins against the real one. Attackers have used this on purpose, too.
 ? Which files are in `game`? Look at their dates.
-? `random.py` in this folder is not the module, but the notes of Marcus.
+? `random.py` in this folder is not the module, but the notes of Marble.
 ? Rename it: `mv game/random.py game/ideas.txt`. Then `python3 game/dice.py`.
 ! python3 game/dice.py
 ! ls -l game

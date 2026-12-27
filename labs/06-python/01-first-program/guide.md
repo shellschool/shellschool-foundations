@@ -68,9 +68,9 @@ A **program** is a text file with lines of Python. In a program you need `print(
 ! name = input("What is your name? ")
 ! print("Welcome aboard,", name)
 ! EOF
-! echo Priya | python3 greet.py
+! echo Prism | python3 greet.py
 ~ if pyLike(greet.py, /print\(.*["']name["']/): `"name"` in quotes prints the word name. Without quotes, Python takes the stored value.
-~ if failed(greet, greets Lena Brandt) && !failed(greet, greets Mira): It works for one name. Use what the person typed, not a fixed name.
+~ if failed(greet, greets Lens Bright) && !failed(greet, greets Miso): It works for one name. Use what the person typed, not a fixed name.
 ~ if failed(greet): Look at Testing in the editor. It shows what your program printed and what was expected.
 # When it breaks
 ## line > When it breaks

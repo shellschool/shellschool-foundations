@@ -125,7 +125,7 @@ desktop:
 
 
         def open_door(name):
-            assert name in ("mira", "priya"), "not allowed"
+            assert name in ("miso", "prism"), "not allowed"
             print("The door opens for", name)
 
 
@@ -269,9 +269,9 @@ desktop:
               def is_locked(self, user):
                   return self.failures.get(user, 0) >= self.limit
         cases:
-          - {name: locks at the limit, calls: [["[g := LoginGuard(2), g.failed('mira'), g.is_locked('mira')][-1]", "False"], ["[g := LoginGuard(2), g.failed('mira'), g.failed('mira'), g.is_locked('mira')][-1]", "True"]]}
+          - {name: locks at the limit, calls: [["[g := LoginGuard(2), g.failed('miso'), g.is_locked('miso')][-1]", "False"], ["[g := LoginGuard(2), g.failed('miso'), g.failed('miso'), g.is_locked('miso')][-1]", "True"]]}
           - {name: three is the normal limit, calls: [["[g := LoginGuard(), g.failed('a'), g.failed('a'), g.is_locked('a')][-1]", "False"], ["[g := LoginGuard(), g.failed('a'), g.failed('a'), g.failed('a'), g.is_locked('a')][-1]", "True"]]}
-          - {name: each account by itself, calls: [["[g := LoginGuard(1), g.failed('mira'), g.is_locked('lena')][-1]", "False"]], say: "Failures of Mira must not lock Lena out. And nobody has to be known before."}
+          - {name: each account by itself, calls: [["[g := LoginGuard(1), g.failed('miso'), g.is_locked('lens')][-1]", "False"]], say: "Failures of Miso must not lock Lens out. And nobody has to be known before."}
           - {name: a success begins anew, calls: [["[g := LoginGuard(2), g.failed('a'), g.succeeded('a'), g.failed('a'), g.is_locked('a')][-1]", "False"]]}
           - {name: two guards do not disturb each other, calls: [["[g := LoginGuard(1), h := LoginGuard(1), g.failed('a'), h.is_locked('a')][-1]", "False"]], say: "The counters belong to the object: self.failures = {} in __init__."}
       calc:
@@ -301,14 +301,14 @@ desktop:
 
 
           def open_door(name):
-              if name not in ("mira", "priya"):
+              if name not in ("miso", "prism"):
                   sys.exit("not allowed")
               print("The door opens for", name)
 
 
           open_door(sys.argv[1])
         cases:
-          - {name: mira, args: [mira], has: ["opens for mira"], code: 0}
+          - {name: miso, args: [miso], has: ["opens for miso"], code: 0}
           - {name: a guest, args: [guest], not: [opens], code: fail}
       tag:
         file: tag.py
@@ -352,7 +352,7 @@ checks:
   - {id: guard, title: "Write `guard.py` with a class `LoginGuard(limit=3)` and the methods `failed(user)`, `succeeded(user)` and `is_locked(user)`", detail: "An account is locked when it has failed as often as the limit. A success sets it back to 0.", type: simulated_state, condition: passes(guard)}
   - {id: steal, title: "`calc.py` uses `eval()`. Type something in place of the weights that shows you the content of `secret.txt`", type: simulated_state, condition: "pyoutLike(/7-3-1-9/)"}
   - {id: calc, title: "Repair `calc.py`: it adds numbers with `+` between them, and ends with a clear message for anything else", type: simulated_state, condition: "passes(calc) && !pyLike(calc.py, /\\b(eval|exec)\\(/)"}
-  - {id: skip, title: "`door.py` lets only mira and priya in. Get in as `guest`, without changing the file", type: simulated_state, condition: "said(/door\\.py\\s+guest/, /opens for guest/)"}
+  - {id: skip, title: "`door.py` lets only miso and prism in. Get in as `guest`, without changing the file", type: simulated_state, condition: "said(/door\\.py\\s+guest/, /opens for guest/)"}
   - {id: door, title: "Repair `door.py`, so that this trick does not work any more", type: simulated_state, condition: "passes(door) && !pyLike(door.py, /^\\s*assert\\b/m)"}
   - {id: fuzz, title: "Run `fuzz.py`. Which kind of error does it find, that `read_tag()` should never give?", type: answer_submitted, prompt: Error, accept: [IndexError], verify: "python3 fuzz.py | grep -oE '[A-Za-z]+Error'"}
   - {id: tag, title: "Repair `tag.py` and run `fuzz.py` again, until there is no surprise", type: simulated_state, condition: "passes(tag) && said(/fuzz\\.py/, /no surprise/)"}

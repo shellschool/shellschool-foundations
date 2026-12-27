@@ -114,9 +114,9 @@ A traceback is for the person who wrote the program. The person who uses it need
 In 1998 nobody at the harbour had heard of UTF-8. The error names the byte that does not fit: `0xf6`. In the encoding latin-1 this byte is a letter. `open()` takes the encoding as a named argument.
 ? Try `open("logs/crew.txt").read()` first and read the last line of the error.
 ? Add an argument: `encoding=` with the name of the old Western European encoding.
-? `open("logs/crew.txt", encoding="latin-1").read()`. On crane 1 works **Jörg Müller** (you may type oe and ue).
+? `open("logs/crew.txt", encoding="latin-1").read()`. On crane 1 works **Nöbbel Flürk** (you may type oe and ue).
 ~ ans j: With the right encoding, you see the complete name. Try `encoding="latin-1"`.
-~ ans zoë dante: That is crane 2. Who is on crane 1?
+~ ans zwoë quill: That is crane 2. Who is on crane 1?
 ## biggest > Paths with pathlib
 A full disk is a common reason why servers stop, and the first question is always: which file is it? `rglob()` walks through a folder and everything below. This is `find`, in one line of Python.
 ? Collect all files first: `Path(sys.argv[1]).rglob("*")`. This gives folders too, so ask for `is_file()`.

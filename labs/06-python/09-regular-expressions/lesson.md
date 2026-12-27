@@ -57,11 +57,11 @@ Example: `\b\d{2}:\d{2}\b` finds `08:15`. An address like 10.20.4.31 is `\b\d{1,
 Round brackets make a **group**. What fits into it can be taken out:
 
 ```python
-hit = re.search(r"user=(\w+) port=(\d+)", "login user=lena port=2222 ok")
+hit = re.search(r"user=(\w+) port=(\d+)", "login user=lens port=2222 ok")
 if hit:
-    hit.group(1)       # 'lena'
-    hit.groups()       # ('lena', '2222')
-    hit.group(0)       # 'user=lena port=2222', the whole hit
+    hit.group(1)       # 'lens'
+    hit.groups()       # ('lens', '2222')
+    hit.group(0)       # 'user=lens port=2222', the whole hit
 ```
 
 - Always ask `if hit:` first. Without a hit, `None.group()` is an error.
@@ -88,7 +88,7 @@ For real web pages, use a real parser like `html.parser`. HTML can be nested, an
 ## Replace
 ```python
 re.sub(r"\d", "#", "crane 12")                    # 'crane ##'
-re.sub(r"(user)=\w+", r"\1=someone", "user=mira") # 'user=someone'
+re.sub(r"(user)=\w+", r"\1=someone", "user=miso") # 'user=someone'
 ```
 
 `\1` in the new text is what the first group has found. With `flags=re.IGNORECASE`, capitals do not matter.

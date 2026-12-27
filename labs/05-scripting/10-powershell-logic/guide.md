@@ -74,9 +74,9 @@ Assign a loop to a variable, and everything it leaves on the output is collected
 !     }
 ! }
 ! $rows | Export-Csv Reports\arrivals.csv -NoTypeInformation
-~ if wLike(C:\Users\mira\Reports\arrivals.csv, /#TYPE/): The first line is `#TYPE ...`. Export again with `-NoTypeInformation`.
-~ if wLike(C:\Users\mira\Reports\arrivals.csv, /night shift|Arrivals at/i): A comment line became a row. Skip lines that start with `#`.
-~ if wLike(C:\Users\mira\Reports\arrivals.csv, /"berth \d"/i): The berth should be only the number. Use `[int]$l.Substring(39)`, or capture the digit with `-match`.
+~ if wLike(C:\Users\miso\Reports\arrivals.csv, /#TYPE/): The first line is `#TYPE ...`. Export again with `-NoTypeInformation`.
+~ if wLike(C:\Users\miso\Reports\arrivals.csv, /night shift|Arrivals at/i): A comment line became a row. Skip lines that start with `#`.
+~ if wLike(C:\Users\miso\Reports\arrivals.csv, /"berth \d"/i): The berth should be only the number. Use `[int]$l.Substring(39)`, or capture the digit with `-match`.
 ~ cmd /\+=\s*\[pscustomobject\]/i: That works, but `+=` copies the whole array each round. Assign the loop instead: `$rows = foreach (...) { ... }`.
 ## group > Sorting, grouping and measuring
 `Import-Csv` turns each line back into an object, with the header as property names. `Group-Object` puts equal values together; the number of groups is the number of different values.
@@ -121,8 +121,8 @@ A report has columns that a reader understands. Convert once, at the start of ea
 !     }
 ! }
 ! $over | Export-Csv Reports\overweight.csv -NoTypeInformation
-~ if wLike(C:\Users\mira\Reports\overweight.csv, /CMAU|TCLU/): Containers within 5 percent are in the file. Compare as numbers: `[double]$c.weighed_t -gt [double]$c.declared_t * 1.05`.
-~ if wLike(C:\Users\mira\Reports\overweight.csv, /#TYPE/): Export again with `-NoTypeInformation`.
+~ if wLike(C:\Users\miso\Reports\overweight.csv, /CMAU|TCLU/): Containers within 5 percent are in the file. Compare as numbers: `[double]$c.weighed_t -gt [double]$c.declared_t * 1.05`.
+~ if wLike(C:\Users\miso\Reports\overweight.csv, /#TYPE/): Export again with `-NoTypeInformation`.
 ## json > CSV and JSON
 `ConvertTo-Json` turns objects into JSON text, the language of web services and most other programs. Unlike CSV, it keeps numbers as numbers. `Set-Content` writes the text to a file.
 ? You already have the objects in `$over`. Pipe them to `ConvertTo-Json`.

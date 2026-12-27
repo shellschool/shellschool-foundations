@@ -138,7 +138,7 @@ desktop:
           - {name: a new salt each time, calls: [["hash_password('blue crane') == hash_password('blue crane')", "False"]], say: "Two people with the same password must not have the same entry."}
           - {name: the password is not in it, calls: [["'crane' in str(hash_password('blue crane'))", "False"]]}
 checks:
-  - {id: count, title: "How many bytes does the name `Müller` need in UTF-8? It has 6 letters", type: answer_submitted, prompt: Bytes, accept: ["7", seven], verify: "python3 -c 'print(len(\"Müller\".encode()))'"}
+  - {id: count, title: "How many bytes does the name `Blümpf` need in UTF-8? It has 6 letters", type: answer_submitted, prompt: Bytes, accept: ["7", seven], verify: "python3 -c 'print(len(\"Blümpf\".encode()))'"}
   - {id: hex, title: "Turn the hex numbers from `notes.txt` into text at the prompt", type: simulated_state, condition: "replOutLike(/^b?'?Harbour ShipSync'?\\s*$/)"}
   - {id: basic, title: "`notes.txt` also has a header from a web request. Decode the Base64 in it. What is the password of the printer?", type: answer_submitted, prompt: Password, accept: ["paper-jam-88"], verify: "python3 -c 'import base64; print(base64.b64decode(\"cHJpbnRlcjpwYXBlci1qYW0tODg=\").decode().split(\":\")[1])'"}
   - {id: layers, title: "`layers.txt` was put into Base64 three times. What is the password of the lighthouse?", type: answer_submitted, prompt: Password, accept: ["green-flash"], verify: "base64 -d layers.txt | base64 -d | base64 -d | sed 's/.*: //'"}

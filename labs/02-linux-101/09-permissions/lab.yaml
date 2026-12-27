@@ -16,15 +16,15 @@ desktop:
   files:
     - {path: /home/learner/report.sh, mode: "644", content: "#!/bin/bash\necho \"Disk use on $(hostname):\"\ndf -h | grep /srv\n"}
     - {path: /home/learner/keys/id_backup, mode: "644", content: "-----BEGIN OPENSSH PRIVATE KEY-----\nthis-is-a-simulated-key-and-opens-nothing\n-----END OPENSSH PRIVATE KEY-----\n"}
-    - {path: /srv/share/payments.csv, owner: priya, group: analysts, mode: "666", content: "date,to,amount\n2026-11-02,crane parts,1200\n"}
+    - {path: /srv/share/payments.csv, owner: prism, group: analysts, mode: "666", content: "date,to,amount\n2026-11-02,crane parts,1200\n"}
     - {path: /srv/www/intranet/upload, dir: true, owner: root, group: root, mode: "755"}
 checks:
-  - {id: id, title: "Which group, shared with priya and marcus, are you in?", detail: "`id` or `groups`, then look in `/etc/group`.", type: answer_submitted, prompt: Group, accept: [analysts]}
+  - {id: id, title: "Which group, shared with prism and marble, are you in?", detail: "`id` or `groups`, then look in `/etc/group`.", type: answer_submitted, prompt: Group, accept: [analysts]}
   - {id: calc, title: "In the Permission Calculator, set: owner reads and writes, group reads, others nothing", type: simulated_state, condition: perm.mode == 640}
   - {id: x, title: "Make `report.sh` executable for you, and run it", detail: "Start it as `./report.sh`.", type: simulated_state, condition: "typed(/^(\\.\\/|~\\/|\\/home\\/learner\\/)report\\.sh/)"}
   - {id: key, title: "`keys/id_backup` is a private key that everyone can read. Make it yours alone", type: simulated_state, condition: "perm(/home/learner/keys/id_backup, rw-------)"}
   - {id: ww, title: "Find the file under `/srv` that anyone can change", detail: "`find /srv -type f -perm -o+w`", type: answer_submitted, prompt: File name, accept: [payments.csv, "/srv/share/payments.csv"], verify: "basename $(find /srv -type f -perm -o+w)"}
-  - {id: fix, title: "Take away write access for others on that file", detail: "It belongs to priya, so you need `sudo`. The password is shellschool.", type: simulated_state, condition: "perm(/srv/share/payments.csv, rw-rw-r--) || perm(/srv/share/payments.csv, rw-rw----) || perm(/srv/share/payments.csv, rw-r-----) || perm(/srv/share/payments.csv, rw-r--r--)"}
+  - {id: fix, title: "Take away write access for others on that file", detail: "It belongs to prism, so you need `sudo`. The password is shellschool.", type: simulated_state, condition: "perm(/srv/share/payments.csv, rw-rw-r--) || perm(/srv/share/payments.csv, rw-rw----) || perm(/srv/share/payments.csv, rw-r-----) || perm(/srv/share/payments.csv, rw-r--r--)"}
   - {id: own, title: "The web server cannot write to `/srv/www/intranet/upload`. Give the folder to user and group `www-data`", type: simulated_state, condition: "owner(/srv/www/intranet/upload, www-data:www-data)"}
   - {id: shadow, title: "Try to read `/etc/shadow` as yourself, then with `sudo`", type: simulated_state, condition: "tried(/^cat \\/etc\\/shadow/) && typed(/^sudo .*\\/etc\\/shadow/)"}
   - {id: suid, title: "How many setuid programs does this computer have?", detail: "They run as their owner, which is root. `-perm -4000`", type: answer_submitted, prompt: Programs, accept: ["3", three], verify: "find / -type f -perm -4000 2>/dev/null | wc -l"}

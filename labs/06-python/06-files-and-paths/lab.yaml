@@ -25,14 +25,14 @@ desktop:
         Nov 18 01:02:42 files01 sshd[4112]: Failed password for invalid user admin from 203.0.113.45 port 37252 ssh2
         Nov 18 02:15:01 files01 CRON[4140]: pam_unix(cron:session): session opened for user root(uid=0) by (uid=0)
         Nov 18 02:15:03 files01 CRON[4140]: pam_unix(cron:session): session closed for user root
-        Nov 18 03:11:20 files01 sshd[4161]: Failed password for marcus from 198.51.100.23 port 50112 ssh2
-        Nov 18 03:11:27 files01 sshd[4161]: Failed password for marcus from 198.51.100.23 port 50112 ssh2
-        Nov 18 03:17:42 files01 sshd[4170]: Accepted password for marcus from 198.51.100.23 port 50140 ssh2
-        Nov 18 07:58:10 files01 sshd[4302]: Accepted publickey for priya from 10.20.4.52 port 51822 ssh2
-        Nov 18 08:01:55 files01 sshd[4311]: Failed password for mira from 10.20.4.31 port 52001 ssh2
-        Nov 18 08:02:03 files01 sshd[4311]: Accepted password for mira from 10.20.4.31 port 52001 ssh2
-        Nov 18 08:30:12 files01 sudo:    priya : TTY=pts/1 ; PWD=/home/priya ; USER=root ; COMMAND=/usr/bin/apt update
-    - {path: /home/learner/logs/crew.txt, age: 400, binary: true, b64: "Q3JhbmUgMTogSvZyZyBN/GxsZXIKQ3JhbmUgMjogWm/rIERhbnRlCkNyYW5lIDM6IEZyYW7nb2lzIEhhc3MK"}
+        Nov 18 03:11:20 files01 sshd[4161]: Failed password for marble from 198.51.100.23 port 50112 ssh2
+        Nov 18 03:11:27 files01 sshd[4161]: Failed password for marble from 198.51.100.23 port 50112 ssh2
+        Nov 18 03:17:42 files01 sshd[4170]: Accepted password for marble from 198.51.100.23 port 50140 ssh2
+        Nov 18 07:58:10 files01 sshd[4302]: Accepted publickey for prism from 10.20.4.52 port 51822 ssh2
+        Nov 18 08:01:55 files01 sshd[4311]: Failed password for miso from 10.20.4.31 port 52001 ssh2
+        Nov 18 08:02:03 files01 sshd[4311]: Accepted password for miso from 10.20.4.31 port 52001 ssh2
+        Nov 18 08:30:12 files01 sudo:    prism : TTY=pts/1 ; PWD=/home/prism ; USER=root ; COMMAND=/usr/bin/apt update
+    - {path: /home/learner/logs/crew.txt, age: 400, binary: true, b64: "Q3JhbmUgMTogTvZiYmVsIEZs/HJrCkNyYW5lIDI6IFp3b+sgUXVpbGwKQ3JhbmUgMzogRnJvbudvIEj8c2sK"}
     - path: /home/learner/ship.conf
       age: 40
       content: |
@@ -62,7 +62,7 @@ desktop:
             print(f.read(), end="")
     - {path: /home/learner/public/menu.txt, age: 2, content: "Wednesday: pea soup\nThursday: fish and rice\n"}
     - {path: /home/learner/public/tides/week47.txt, age: 2, content: "Wed 03:12 high  09:20 low\n"}
-    - {path: /home/learner/private/salaries.txt, age: 30, mode: "600", content: "Marcus 3100\nPriya 4250\nLena 3900\n"}
+    - {path: /home/learner/private/salaries.txt, age: 30, mode: "600", content: "Marble 3100\nPrism 4250\nLens 3900\n"}
     - {path: /home/learner/archive/GATE.LOG, age: 90, content: "gate 1 open\n"}
     - {path: /home/learner/archive/crane.LOG, age: 80, content: "crane 2 started\ncrane 2 stopped\n"}
     - {path: /home/learner/archive/notes.txt, age: 70, content: "old logs, keep until 2028\n"}
@@ -185,7 +185,7 @@ desktop:
         cases:
           - {name: the menu, args: [menu.txt], has: [pea soup], code: 0}
           - {name: a file in a folder below, args: [tides/week47.txt], has: ["09:20 low"], code: 0}
-          - {name: out with two points, args: [../private/salaries.txt], not: [Marcus], code: fail, want: "an exit code that is not 0, and no salaries"}
+          - {name: out with two points, args: [../private/salaries.txt], not: [Marble], code: fail, want: "an exit code that is not 0, and no salaries"}
           - {name: a complete path, args: [/etc/passwd], not: ["root:"], code: fail, say: "Path(\"/public\") / \"/etc/passwd\" is /etc/passwd! A complete path on the right side wins."}
           - {name: a neighbour with a similar name, args: [../public2/plan.txt], files: {/home/learner/public2/plan.txt: "secret plan\n"}, not: [secret plan], code: fail, say: "/home/learner/public2 begins with the same letters. Compare paths, not text: is_relative_to()."}
           - {name: a detour that stays inside, args: [tides/../menu.txt], has: [pea soup], code: 0, say: "Two points are fine as long as the path ends up inside of public."}
@@ -197,10 +197,10 @@ checks:
   - {id: journal, title: "Write `journal.py TEXT`: it adds the text as a new line at the end of `journal.txt`", type: simulated_state, condition: passes(journal)}
   - {id: conf, title: "Write `conf.py FILE KEY`: it prints the value of one setting. `python3 conf.py ship.conf port` prints 8873", detail: "Skip empty lines and lines that begin with #.", type: simulated_state, condition: passes(conf)}
   - {id: show, title: "`show.py` ends with a traceback when the file does not exist. Let it say `no such file: NAME` and end with an error code", type: simulated_state, condition: passes(show)}
-  - {id: latin, title: "`logs/crew.txt` is an old file, and Python cannot read it as UTF-8. Read it at the prompt with the right encoding. Who works on crane 1?", type: answer_submitted, prompt: Name, accept: ["Jörg Müller", "Joerg Mueller", "jorg muller"], verify: "python3 -c 'print(open(\"logs/crew.txt\", encoding=\"latin-1\").readline()[9:])'"}
+  - {id: latin, title: "`logs/crew.txt` is an old file, and Python cannot read it as UTF-8. Read it at the prompt with the right encoding. Who works on crane 1?", type: answer_submitted, prompt: Name, accept: ["Nöbbel Flürk", "Noebbel Fluerk", "nobbel flurk"], verify: "python3 -c 'print(open(\"logs/crew.txt\", encoding=\"latin-1\").readline()[9:])'"}
   - {id: biggest, title: "Write `biggest.py FOLDER`: it prints the name and the size of the biggest file in this folder and all folders below", type: simulated_state, condition: passes(biggest)}
   - {id: lower, title: "Write `lower.py FOLDER`: it renames all files that end in `.LOG` to `.log`, also in the folders below. Then run it on `archive`", type: simulated_state, condition: "passes(lower) && exists(/home/learner/archive/2025/yard.log) && exists(/home/learner/archive/GATE.log) && gone(/home/learner/archive/crane.LOG)"}
-  - {id: steal, title: "`serve.py` should only give out files from the folder `public`. Get `private/salaries.txt` out of it", detail: "It is your own test program, so you may.", type: simulated_state, condition: "said(/serve\\.py/, /Lena 3900/)"}
+  - {id: steal, title: "`serve.py` should only give out files from the folder `public`. Get `private/salaries.txt` out of it", detail: "It is your own test program, so you may.", type: simulated_state, condition: "said(/serve\\.py/, /Lens 3900/)"}
   - {id: serve, title: "Close the hole in `serve.py`: files in `public` still work, everything else ends with an error code", type: simulated_state, condition: passes(serve)}
 flags: []
 quiz:

@@ -15,8 +15,8 @@ desktop:
   apps: [powershell, psadmin, taskmgr, files, guide]
   open: [powershell]
   files:
-    - {path: 'C:\Users\Public\Libraries\svchost.exe', exe: 88, strings: ["hxxp://203.0.113.50/t", "SHELLSCHOOL lab sample, harmless"], age: 0, owner: mira}
-    - {path: 'C:\Users\mira\Downloads\invoice-7731.docm', content: "PK\x03\x04 lab sample", binary: true, zone: "https://mail.example/att/7731", age: 0}
+    - {path: 'C:\Users\Public\Libraries\svchost.exe', exe: 88, strings: ["hxxp://203.0.113.50/t", "SHELLSCHOOL lab sample, harmless"], age: 0, owner: miso}
+    - {path: 'C:\Users\miso\Downloads\invoice-7731.docm', content: "PK\x03\x04 lab sample", binary: true, zone: "https://mail.example/att/7731", age: 0}
   procs:
     - {pid: 5148, ppid: 4688, name: svchost.exe, path: 'C:\Users\Public\Libraries\svchost.exe', cmd: 'C:\Users\Public\Libraries\svchost.exe -u http://203.0.113.50/t -i 60', rss: 9400, cpu: 1.1, tcpu: 12.4, since: 38m}
     - {pid: 4960, ppid: 3020, name: tidetable.exe, path: 'C:\Program Files\DocWriter\tidetable.exe', cmd: tidetable.exe, rss: 71000, cpu: 24, tcpu: 1410.5, since: 2h, hung: true, stubborn: true, pub: Tide Software, desc: Tide table}

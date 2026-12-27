@@ -10,10 +10,10 @@
 A **byte** is a number from 0 to 255. Files, networks and disks know only bytes. Text is something that people agreed on: this number means that letter.
 
 ```
->>> "Zoë".encode()
-b'Zo\xc3\xab'
->>> b'Zo\xc3\xab'.decode()
-'Zoë'
+>>> "Zwö".encode()
+b'Zw\xc3\xb6'
+>>> b'Zw\xc3\xb6'.decode()
+'Zwö'
 ```
 
 | You write | Does |
@@ -26,7 +26,7 @@ b'Zo\xc3\xab'
 | `bytes([72, 105])` | Bytes from numbers: `b'Hi'` |
 | `ord("A")`, `chr(65)` | Letter to number and back |
 
-In UTF-8, a plain letter needs one byte, ä or ë two, and an emoji four. So `len("Zoë")` is 3, and `len("Zoë".encode())` is 4.
+In UTF-8, a plain letter needs one byte, ä or ö two, and an emoji four. So `len("Zwö")` is 3, and `len("Zwö".encode())` is 4.
 
 Python shows bytes that are no letters as `\x` and two hex digits. Text and bytes never mix: `"a" + b"b"` is a `TypeError`.
 
@@ -128,7 +128,7 @@ For new systems, OWASP recommends Argon2id, or PBKDF2 with 600,000 rounds. `hash
 Guess passwords only for accounts that belong to you, or with written permission. The account in this lab was made for training.
 
 ## Walkthrough
-1. `len("Müller".encode())` is 7
+1. `len("Blümpf".encode())` is 7
 2. `bytes.fromhex("48 61 ...").decode()`: Harbour ShipSync
 3. `base64.b64decode("cHJp...")`: `printer:paper-jam-88`
 4. Three times `base64.b64decode`: green-flash

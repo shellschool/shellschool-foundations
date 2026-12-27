@@ -23,7 +23,7 @@ desktop:
         import re
 
         line = "Nov 18 03:11:20 files01 sshd[4161]: Failed password for invalid user admin from 203.0.113.45 port 50112 ssh2"
-        phones = "Priya has 555-0142 and Lena 555-0177. The numbers 55-0142 and 5555-01423 are wrong."
+        phones = "Prism has 555-0142 and Lens 555-0177. The numbers 55-0142 and 5555-01423 are wrong."
         page = '<a href="/schedule">Schedule</a> <a href="/contact">Contact</a> <a href="/tides">Tides</a>'
     - path: /home/learner/logs/auth.log
       age: 0.2
@@ -36,19 +36,19 @@ desktop:
         Nov 18 01:03:05 files01 sshd[4117]: Failed password for invalid user oracle from 203.0.113.45 port 48739 ssh2
         Nov 18 01:03:30 files01 sshd[4119]: Failed password for root from 203.0.113.45 port 45898 ssh2
         Nov 18 01:04:02 files01 sshd[4122]: Failed password for ops from 203.0.113.45 port 45911 ssh2
-        Nov 18 03:11:20 files01 sshd[4161]: Failed password for marcus from 198.51.100.23 port 50112 ssh2
-        Nov 18 03:11:27 files01 sshd[4161]: Failed password for marcus from 198.51.100.23 port 50112 ssh2
-        Nov 18 03:17:42 files01 sshd[4170]: Accepted password for marcus from 198.51.100.23 port 50140 ssh2
-        Nov 18 07:58:10 files01 sshd[4302]: Accepted publickey for priya from 10.20.4.52 port 51822 ssh2
-        Nov 18 08:01:55 files01 sshd[4311]: Failed password for mira from 10.20.4.31 port 52001 ssh2
-        Nov 18 08:02:03 files01 sshd[4311]: Accepted password for mira from 10.20.4.31 port 52001 ssh2
+        Nov 18 03:11:20 files01 sshd[4161]: Failed password for marble from 198.51.100.23 port 50112 ssh2
+        Nov 18 03:11:27 files01 sshd[4161]: Failed password for marble from 198.51.100.23 port 50112 ssh2
+        Nov 18 03:17:42 files01 sshd[4170]: Accepted password for marble from 198.51.100.23 port 50140 ssh2
+        Nov 18 07:58:10 files01 sshd[4302]: Accepted publickey for prism from 10.20.4.52 port 51822 ssh2
+        Nov 18 08:01:55 files01 sshd[4311]: Failed password for miso from 10.20.4.31 port 52001 ssh2
+        Nov 18 08:02:03 files01 sshd[4311]: Accepted password for miso from 10.20.4.31 port 52001 ssh2
     - path: /home/learner/logs/app.log
       age: 0.2
       content: |
         09:01 start, version 2.14.0, config db=ships password=Quay-Lantern-42 host=10.20.4.17
-        09:02 login user=mira token=hl_live_7QxM2vRt9KpLw ok
+        09:02 login user=miso token=hl_live_7QxM2vRt9KpLw ok
         09:02 GET /v2/status?token=hl_live_7QxM2vRt9KpLw&full=1 200
-        09:05 reset user=lena Password=blue-crane-9 done
+        09:05 reset user=lens Password=blue-crane-9 done
     - path: /home/learner/trusted.py
       age: 9
       content: |
@@ -107,8 +107,8 @@ desktop:
                       time, user, address = hit.groups()
                       print(time, user, address)
         cases:
-          - {name: normal and invalid users, args: [t.log], files: {t.log: "Nov 18 01:02:11 files01 sshd[1]: Failed password for root from 192.0.2.7 port 1 ssh2\nNov 18 01:02:42 files01 sshd[2]: Failed password for invalid user admin from 192.0.2.8 port 2 ssh2\nNov 18 01:03:00 files01 sshd[2]: Accepted password for mira from 10.20.4.31 port 2 ssh2\n"}, has: ["/^01:02:11 root 192\\.0\\.2\\.7\\s*\\n01:02:42 admin 192\\.0\\.2\\.8\\s*$/"], want: "01:02:11 root 192.0.2.7\n01:02:42 admin 192.0.2.8"}
-          - {name: the auth log, args: [logs/auth.log], has: ["08:01:55 mira 10.20.4.31", "01:03:05 oracle 203.0.113.45"], not: ["03:17:42", "invalid"]}
+          - {name: normal and invalid users, args: [t.log], files: {t.log: "Nov 18 01:02:11 files01 sshd[1]: Failed password for root from 192.0.2.7 port 1 ssh2\nNov 18 01:02:42 files01 sshd[2]: Failed password for invalid user admin from 192.0.2.8 port 2 ssh2\nNov 18 01:03:00 files01 sshd[2]: Accepted password for miso from 10.20.4.31 port 2 ssh2\n"}, has: ["/^01:02:11 root 192\\.0\\.2\\.7\\s*\\n01:02:42 admin 192\\.0\\.2\\.8\\s*$/"], want: "01:02:11 root 192.0.2.7\n01:02:42 admin 192.0.2.8"}
+          - {name: the auth log, args: [logs/auth.log], has: ["08:01:55 miso 10.20.4.31", "01:03:05 oracle 203.0.113.45"], not: ["03:17:42", "invalid"]}
       redact:
         file: redact.py
         title: "redact.py FILE blacks out passwords and tokens"
@@ -120,7 +120,7 @@ desktop:
               text = f.read()
           print(re.sub(r"(password|token)=[^\s&]+", r"\1=***", text, flags=re.IGNORECASE), end="")
         cases:
-          - {name: the app log, args: [logs/app.log], has: ["password=***", "token=***", "host=10.20.4.17", "user=mira", "09:05"], not: ["Quay", "hl_live", "blue-crane"]}
+          - {name: the app log, args: [logs/app.log], has: ["password=***", "token=***", "host=10.20.4.17", "user=miso", "09:05"], not: ["Quay", "hl_live", "blue-crane"]}
           - {name: in a web address, args: [t.txt], files: {t.txt: "GET /x?token=abc123&full=1 200\n"}, has: ["token=***&full=1 200"], say: "Stop at the & sign: what comes after it is not part of the token."}
           - {name: capitals, args: [t.txt], files: {t.txt: "PASSWORD=Secret1 ok\n"}, not: ["Secret1"], has: ["=*** ok"]}
       defang:
@@ -167,8 +167,8 @@ desktop:
           if __name__ == "__main__":
               print(is_name(input("Name: ")))
         cases:
-          - {name: good names, calls: [["is_name('mira')", "True"], ["is_name('mira.okafor')", "True"]]}
-          - {name: bad names, calls: [["is_name('mira okafor')", "False"], ["is_name('')", "False"], ["is_name('mira..okafor')", "False"]]}
+          - {name: good names, calls: [["is_name('miso')", "True"], ["is_name('miso.oddley')", "True"]]}
+          - {name: bad names, calls: [["is_name('miso oddley')", "False"], ["is_name('')", "False"], ["is_name('miso..oddley')", "False"]]}
           - {name: 60 letters and a !, calls: [["is_name('a' * 60 + '!')", "False"]], say: "One plus inside of another one lets Python try billions of ways to split the letters."}
       search:
         file: search.py
@@ -201,7 +201,7 @@ checks:
   - {id: redact, title: "`logs/app.log` should go to a supplier. Write `redact.py FILE`: it prints the file, and every value after `password=` and `token=` becomes `***`", detail: "In capitals too. Everything else stays as it is.", type: simulated_state, condition: passes(redact)}
   - {id: defang, title: "Write `defang.py` with `defang(text)`: `http://evil.example` becomes `hxxp://evil[.]example`", type: simulated_state, condition: passes(defang)}
   - {id: trusted, title: "`trusted.py` should accept only `web01.harbourline.lab`. It accepts `web01.harbourline.lab.evil.example` as well. Repair it", type: simulated_state, condition: passes(trusted)}
-  - {id: address, title: "Start `address.py` and type 40 times the letter a and a `!`. Then repair the pattern, so that it always finishes", detail: "mira.okafor is good, mira..okafor is not.", type: simulated_state, condition: passes(address)}
+  - {id: address, title: "Start `address.py` and type 40 times the letter a and a `!`. Then repair the pattern, so that it always finishes", detail: "miso.oddley is good, miso..oddley is not.", type: simulated_state, condition: passes(address)}
   - {id: search, title: "Write `search.py PATTERN FILE`: it prints matching lines with their numbers, like `3: text`. A broken pattern gives the message `bad pattern` and the exit code 2", type: simulated_state, condition: passes(search)}
   - {id: tried, title: "How many different accounts did 203.0.113.45 try in `logs/auth.log`? Use your own tools", type: answer_submitted, prompt: Accounts, accept: ["4", four], verify: "grep Failed logs/auth.log | grep 203.0.113.45 | sed 's/.*for //; s/invalid user //; s/ from.*//' | sort -u | wc -l"}
 flags: []
