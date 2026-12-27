@@ -1,0 +1,56 @@
+schema_version: 1
+id: 12-automation
+title: Hooks and workflows
+summary: Let a machine check every commit, first on your own computer and then on the server, and see how a workflow can be tricked into running the words of a stranger.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [git, hooks, workflows, ci, injection]
+objectives: [Write a hook and share it with the team, Write a workflow and read its log, Use secrets without showing them, Recognise and repair script injection, Give a workflow the smallest rights]
+standards: {owasp: [CICD-SEC-4, CICD-SEC-5, CICD-SEC-6], cwe: [CWE-78, CWE-94, CWE-798], nist: [SP 800-218, SP 800-204D], mitre_attack: [T1677]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [git]
+  world: {host: dev01, ip: 10.20.4.31}
+  start: /home/learner/berth-board
+  apps: [terminal, boatyard, editor, gitgraph, files, guide]
+  open: [boatyard, terminal]
+  banner: false
+  notify: {title: "From: Priya Raman", body: "We have a test script, and everybody forgets to run it. Please let the machine do it. While you are there: look at our two old workflows. I have a bad feeling about them.", icon: boatyard}
+  git:
+    ssh: true
+    tab: hist
+    hub:
+      at: /harbourline/berth-board/actions
+      repos:
+        - name: harbourline/berth-board
+          desc: Which ship lies at which berth of Harbourline
+          collab: {mira: admin, priya: write, marcus: write, learner: admin}
+          steps:
+            - {c: "Add the berth list", by: mira, days: 60, f: {berths.csv: "berth,ship,since\n1,Albatross,2026-09-01\n2,Sandpiper,2026-10-19\n3,Kestrel,2026-11-13\n", README.md: "# Berth board\n\nRun `./test.sh` before you commit. Please!\n"}}
+            - {c: "Add a test for the berth list", by: priya, days: 40, f: {test.sh: {mode: "100644", data: "#!/usr/bin/env bash\n# every line of the list needs three fields, and a berth only once\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\nbad=$(awk -F, 'NF != 3' berths.csv)\nif [ -n \"$bad\" ]; then echo \"FAIL: not three fields: $bad\"; exit 1; fi\ndup=$(cut -d, -f1 berths.csv | sort | uniq -d)\nif [ -n \"$dup\" ]; then echo \"FAIL: listed twice: $dup\"; exit 1; fi\necho \"all good\"\n"}}}
+            - {c: "Tell the display about new versions", by: marcus, days: 30, f: {.boatyard/workflows/announce.yml: "name: Announce\non:\n  push:\n    branches: [main]\njobs:\n  announce:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - name: Tell the display\n        env:\n          BOARD_KEY: \"tp_live_hK3v9QmZ7xWb2LrT5yNc8PdA\"\n        run: |\n          echo \"Sending with the key $BOARD_KEY\"\n          echo \"new version: $(git log -1 --format=%s)\"\n"}}
+            - {c: "Greet everybody who opens an issue", by: marcus, days: 29, f: {.boatyard/workflows/greet.yml: "name: Greet\non:\n  issues:\njobs:\n  greet:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Say hello\n        run: |\n          echo \"Thank you for the issue: ${{ boatyard.event.issue.title }}\"\n"}}
+    repos:
+      - {path: /home/learner/berth-board, clone: "hub:harbourline/berth-board", url: "git@boatyard.example:harbourline/berth-board.git"}
+checks:
+  - {id: hook, title: "Write the hook `.git/hooks/pre-commit` that runs `bash test.sh`, and make it executable", type: simulated_state, condition: "has(/home/learner/berth-board/.git/hooks/pre-commit, /^#!.*sh[\\s\\S]*test\\.sh/) && canrun(/home/learner/berth-board/.git/hooks/pre-commit)"}
+  - {id: stop, title: "Prove that it works: add a second line for berth 3 to `berths.csv`, and try to commit it", type: simulated_state, condition: "git-hook-stop == pre-commit"}
+  - {id: skip, title: "Hooks are only a help. With which option does `git commit` skip this hook?", detail: "Do not leave the bad line in the file afterwards: `git restore --staged --worktree berths.csv`.", type: answer_submitted, prompt: Option, accept: [--no-verify, "-n", no-verify]}
+  - {id: share, title: "`.git` is not part of the repository, so your colleagues do not get the hook. Move it to a tracked folder `.githooks`, tell Git to look there, and commit it", type: simulated_state, condition: "gitconfLike(/home/learner/berth-board, core.hookspath, /\\.githooks/) && intree(/home/learner/berth-board, HEAD, .githooks/pre-commit)"}
+  - {id: flow, title: "Now the server. On a branch `ci`, write the workflow `.boatyard/workflows/test.yml` that runs `./test.sh` for every push and every pull request. Push the branch", type: simulated_state, condition: "fileLike(hub:harbourline/berth-board, ci, .boatyard/workflows/test.yml, /jobs:[\\s\\S]*test\\.sh/) && runs(harbourline/berth-board, ci)"}
+  - {id: code, title: "Open the run under Actions. It has failed, although the test is fine. With which exit code?", type: answer_submitted, prompt: Number, accept: ["126"]}
+  - {id: exec, title: "The server cannot execute the file. Give `test.sh` the executable bit, in Git too, and push until the run is green", type: simulated_state, condition: "run(harbourline/berth-board, ci, success)"}
+  - {id: sec, title: "`announce.yml` contains a real key, and its log prints it. Save the key on Boatyard as the secret `BOARD_KEY`, and use the secret in the file. Push to `ci`", type: simulated_state, condition: "secret(harbourline/berth-board, BOARD_KEY) && fileLike(hub:harbourline/berth-board, ci, .boatyard/workflows/announce.yml, /\\$\\{\\{\\s*secrets\\.BOARD_KEY\\s*\\}\\}/) && !fileLike(hub:harbourline/berth-board, ci, .boatyard/workflows/announce.yml, /tp_live_/)"}
+  - {id: inj, title: "`greet.yml` puts the title of an issue directly into a command. Try what that means: open an issue whose title makes the server run `id`", detail: "This is your own repository, so you may. Look at the lesson for a harmless title.", type: simulated_state, condition: "runlogLike(harbourline/berth-board, Greet, /uid=\\d+\\(runner\\)/)"}
+  - {id: safe, title: "Repair `greet.yml` on `ci`: hand the title over in an environment variable, and use it in quotes", type: simulated_state, condition: "fileLike(hub:harbourline/berth-board, ci, .boatyard/workflows/greet.yml, /env:\\s*\\n\\s+(\\w+):\\s*[\"']?\\$\\{\\{\\s*boatyard\\.event\\.issue\\.title\\s*\\}\\}[\\s\\S]*\\\"[^\\\"\\n]*\\$\\{?\\1/) && !fileLike(hub:harbourline/berth-board, ci, .boatyard/workflows/greet.yml, /(echo|printf)[^\\n]*\\$\\{\\{/)"}
+  - {id: perm, title: "Give the test workflow only the right to read: `permissions` with `contents: read`", type: simulated_state, condition: "fileLike(hub:harbourline/berth-board, ci, .boatyard/workflows/test.yml, /^\\s*permissions:\\s*(\\{\\s*contents:\\s*read\\s*\\}|\\n\\s+contents:\\s*read\\b)/m) && !fileLike(hub:harbourline/berth-board, ci, .boatyard/workflows/test.yml, /:\\s*write/)"}
+  - {id: main, title: "Bring everything into `main` with a pull request. Its check is green", type: simulated_state, condition: "fileLike(hub:harbourline/berth-board, main, .boatyard/workflows/test.yml, /test\\.sh/) && !fileLike(hub:harbourline/berth-board, main, .boatyard/workflows/announce.yml, /tp_live_/) && pull(harbourline/berth-board, ci, merged)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why are hooks on your computer not a security control?", options: ["They are too slow", "Everybody can skip or delete them on their own computer", They work only on Linux, They cost money], correct: 1, explanation: "They help honest people to avoid mistakes. What must be enforced belongs on the server: required checks and branch rules."}
+  - {id: q2, prompt: "On GitHub, where do workflow files live?", options: ["`.git/workflows`", "`.github/workflows`", "`/etc/workflows`", "`workflows.txt`"], correct: 1, explanation: "Here it is `.boatyard/workflows`. On GitLab, one file `.gitlab-ci.yml` in the main folder does the job."}
+  - {id: q3, prompt: "Why is `echo \"${{ boatyard.event.issue.title }}\"` dangerous?", options: ["The title is put into the script before the shell reads it, so a title can contain commands", "echo is slow", "Titles can be too long", "It is not dangerous"], correct: 0, explanation: "Everybody can choose a title. In an environment variable, the same text is only data."}
+  - {id: q4, prompt: "The log shows `***` where the secret was. Is it protected now?", options: ["Completely", "Only against accidents. A script can print it in another form, for example backwards", "Yes, for 30 days", "No, `***` is the secret"], correct: 1, explanation: "Masking replaces the exact text. Whoever can change a workflow can get every secret that it may read. So protect changes of workflows."}
+  - {id: q5, prompt: "A stranger opens a pull request from a fork. The workflow of the pull request gets no secrets. Why?", options: [An error of the site, "Because the code in it is from the stranger, and could simply send the secrets away", To save memory, Because forks are private], correct: 1, explanation: "The pull request can change the scripts that the workflow runs. That is also why the first run of a new contributor often needs an approval."}

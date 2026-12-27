@@ -1,0 +1,21 @@
+- id: git-wtf
+  title: "How good was that commit?"
+  story: "Hooks can do silly things too. A small tool called lolcommits takes a picture with the webcam at every commit and writes the message on it, in big white letters. After a year, you have a film of yourself, tired, happy, and very surprised at three in the morning."
+  clue: "Write a hook that runs after the commit, and commit something."
+  when: "typed(/post-commit/)"
+  try: ["printf '#!/bin/sh\\necho smile\\n' > .git/hooks/post-commit"]
+  link: ["lolcommits", "https://lolcommits.github.io/"]
+- id: git-mining
+  title: "Free computers for everybody"
+  story: "When code hosting sites began to offer free runners, people opened pull requests to strangers whose only change was a workflow that mined cryptocurrency. In 2021, this became so common that sites now ask before they run the first workflow of a new contributor."
+  clue: "Put a loop without end, or the word mine, into a command. Better only as an echo."
+  when: "typed(/\\becho\\b.*\\b(mine|mining|bitcoin|crypto)\\b/i)"
+  try: ["echo mining bitcoin"]
+  link: ["Helping maintainers combat bad actors", "https://github.blog/2021-04-22-github-actions-update-helping-maintainers-combat-bad-actors/"]
+- id: git-branchname
+  title: "A branch called rm"
+  story: "Names of branches can contain dollar signs, brackets and semicolons. In 2024, somebody opened a pull request to a well-known machine learning library. The attack was in the name of the branch. The workflow put it into a command, and later two poisoned versions of the library were published."
+  clue: "Make a branch with a dollar sign or a semicolon in its name. Use single quotes."
+  when: "typed(/^git (branch|switch -c|checkout -b) '[^']*[$;`]/)"
+  try: ["git branch 'x;id'"]
+  link: ["What happened to Ultralytics", "https://blog.pypi.org/posts/2024-12-11-ultralytics-attack-analysis/"]
