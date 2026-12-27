@@ -1,5 +1,5 @@
 // Tasks of "HTTP in depth" that are done in windows and not by typing a command
-import { report } from '../auto.mjs';
+import { report, typeIn } from '../auto.mjs';
 const T = '.app-tide', still = (u) => u.p.waitForFunction(() => { const t = __lab.machine.web.ui.tide?.tab; return t && !t.busy; }, null, { timeout: 20000 });
 export const go = async (u, url) => { await u.app('tide'); await u.p.fill(`${T} .td-addr`, url); await u.p.press(`${T} .td-addr`, 'Enter'); await u.sleep(80); await still(u); await u.sleep(120); };
 export const dev = async (u, panel = 'net') => { await u.app('tide'); if (await u.p.locator(`${T} .td-dock`).isHidden()) await u.p.click(`${T} .td-dt`); await u.p.click(`${T} .dv-tabs [data-k=${panel}]`); await u.sleep(150); };
@@ -18,6 +18,7 @@ const hardReload = async (u) => { await u.p.click(`${T} .td-bar [aria-label=Menu
 const signIn = async (u, base, name = 'mira', pass = 'Lantern-Quay-7') => { await go(u, base + '/login'); const F = inPage(u); await F.locator('[name=user]').fill(name); await F.locator('[name=password]').fill(pass); await F.locator('button').last().click(); await u.sleep(250); await still(u); await u.sleep(200); };
 // What such a task leaves behind for the next ones, for the test without a browser window
 export const WITHOUT = {
+  '13-security-headers/csp': async (net, type, c) => { for (const x of c.answer.cmds) await type(x); },
   '08-caching/sign': async (net) => { await net.agent.fetch({ url: 'https://edge.harbourline.lab/login', method: 'POST', body: 'user=mira&password=Lantern-Quay-7', headers: [['Content-Type', 'application/x-www-form-urlencoded']], dest: 'document' }); },
 };
 const SHOP = 'https://shop.harbourline.lab';
@@ -35,5 +36,7 @@ export default {
   '11-versions/second': async (u) => { await go(u, 'https://wall.harbourline.lab/'); await reload(u); }, '11-versions/queue': async (u) => { await dev(u); await go(u, 'https://oldwall.harbourline.lab/'); await row(u, '/tile/24.svg', 'timing'); },
   '11-versions/far': async (u) => { await raceWith(u, { 'Distance (round trip)': 200 }); },
   '12-https/lock': async (u) => { await go(u, SHOP + '/'); await u.p.click(`${T} .td-lock`); }, '12-https/old': (u) => go(u, 'https://vault.harbourline.lab/'),
+  '13-security-headers/leak': async (u) => { await go(u, SHOP + '/search?q=surprise+for+Lena'); await go(u, 'https://prizes.example/seen'); }, '13-security-headers/inject': async (u) => { await go(u, SHOP + '/search?q=<script>alert(1)</script>'); await u.p.locator(`${T} .td-dlg button`).last().click(); },
+  '13-security-headers/csp': async (u, c, p) => { await u.app('terminal'); for (const x of c.answer.cmds) await typeIn(p, 'terminal', x); await go(u, SHOP + '/'); },
 };
 void [report, menu, lens, bench, inPage];

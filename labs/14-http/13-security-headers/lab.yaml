@@ -1,0 +1,73 @@
+schema_version: 1
+id: 13-security-headers
+title: Security headers
+summary: A stranger's page shows your shop in a frame, reads what customers search for, and runs a script on every page. Six lines on the server put an end to it. Add them, and avoid the trap that catches almost everybody.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [http, csp, clickjacking, referrer-policy, hsts, nosniff, nginx]
+objectives: [Say which attack each security header stops, Write a simple Content Security Policy, Set headers in nginx for every page and every status, Test the result]
+standards: {owasp: [A02:2025], rfc: [RFC 6797], cwe: [CWE-1021, CWE-79, CWE-693, CWE-200]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: web01, ip: 10.20.4.20}
+  kits: [web]
+  apps: [tide, terminal, bench, editor, files, guide]
+  open: [tide, terminal]
+  banner: false
+  notify: {title: "From Priya: who are these people?", body: "We work with prizes.example, a small advertising firm. Marcus put their counter on every page of the shop and changed something so that their numbers are better. Now customers say that they know too much. Look at what they can do, and close it. You are on web01, the sudo password is shellschool.", icon: tide}
+  web:
+    sites:
+      - use: shop
+        stranger: true
+        oldSearch: true
+        nginx: |
+          server {
+              listen 80;
+              server_name shop.harbourline.lab;
+              return 301 https://$host$request_uri;
+          }
+
+          server {
+              listen 443 ssl;
+              server_name shop.harbourline.lab;
+              ssl_certificate /etc/ssl/certs/shop.pem;
+              ssl_certificate_key /etc/ssl/private/shop.key;
+
+              # better numbers for prizes.example (marcus)
+              add_header Referrer-Policy unsafe-url;
+
+              location / {
+                  proxy_pass http://127.0.0.1:3000;
+              }
+
+              location /static/ {
+                  expires 1h;
+                  add_header X-Served-By web01;
+                  proxy_pass http://127.0.0.1:3000;
+              }
+          }
+      - prizes
+    bench: {host: shop.harbourline.lab, port: 443}
+checks:
+  - {id: policy, title: "Read the headers of `https://shop.harbourline.lab/`. Which value has the `Referrer-Policy`?", type: answer_submitted, prompt: Value, accept: [unsafe-url], verify: "curl -sI https://shop.harbourline.lab/ | tr -d '\\r' | awk -F': ' 'tolower($1)==\"referrer-policy\"{print $2}'"}
+  - {id: leak, title: "Search for something in the shop, in Tidebrowser. Then open `https://prizes.example/seen`: this is what the stranger has written down", type: simulated_state, condition: "sentLike(/^browser GET https:\\/\\/prizes\\.example\\/seen 200/) && store(prizes, seen ~ /search?q=)"}
+  - {id: inject, title: "The search writes your words into the page without care. Search for `<script>alert(1)</script>`", type: simulated_state, condition: "tide.alert"}
+  - {id: frame, title: "Open `https://prizes.example/`. Your shop sits in the middle of a stranger's page. Which page of the shop is it?", detail: "The heading inside the frame", type: answer_submitted, prompt: Heading, accept: [Sign in, "sign-in", login]}
+  - {id: ref, title: "First repair, in `/etc/nginx/sites-available/shop`: change the `Referrer-Policy` to `strict-origin-when-cross-origin`, and reload nginx", detail: "Ask for a page afterwards, so that everybody can see it", type: simulated_state, condition: "rawLike(/=>\\n[\\s\\S]*\\nreferrer-policy: ?(strict-origin-when-cross-origin|strict-origin|no-referrer|same-origin)\\n/i)"}
+  - {id: xfo, title: "Second repair: forbid every other site to show the shop in a frame, with `X-Frame-Options`", type: simulated_state, condition: "rawLike(/=>\\n[\\s\\S]*\\nx-frame-options: ?(deny|sameorigin)\\n/i)"}
+  - {id: csp, title: "Third repair: a `Content-Security-Policy` that allows only our own files. Reload the shop in Tidebrowser, and see the counter of the stranger **blocked**", detail: "`default-src 'self'; frame-ancestors 'none'`", type: simulated_state, condition: "rawLike(/=>\\n[\\s\\S]*\\ncontent-security-policy: ?(?![^\\n]*unsafe-inline)[^\\n]*(default|script)-src 'self'/i) && csp.blocked"}
+  - {id: sniff, title: "Fourth repair: tell browsers never to guess the type of a file", type: simulated_state, condition: "rawLike(/=>\\n[\\s\\S]*\\nx-content-type-options: ?nosniff\\n/i)"}
+  - {id: trap, title: "Now look at `https://shop.harbourline.lab/static/app.css`. All your headers are missing there! Which directive inside `location /static/` switches the others off?", type: answer_submitted, prompt: Directive, accept: [add_header, "add_header X-Served-By", "add_header X-Served-By web01", "add_header X-Served-By web01;"], verify: "sed -n '/location .static/,/}/p' /etc/nginx/sites-available/shop | grep -o 'add_header'"}
+  - {id: static, title: "Repair it, so that `/static/app.css` has your headers, too", type: simulated_state, condition: "rawLike(/ \\/static\\/app\\.css [\\s\\S]*=>\\nHTTP\\/\\S+ (200|304)[\\s\\S]*\\nx-content-type-options: ?nosniff/i)"}
+  - {id: errors, title: "Ask for a page that does not exist. An error page must have the headers as well. Make it so", detail: "One word at the end of each line", type: simulated_state, condition: "rawLike(/=>\\nHTTP\\/\\S+ 404[\\s\\S]*\\nx-content-type-options: ?nosniff/i)"}
+  - {id: hsts, title: "Fifth: let browsers use only https with this site, for one year", type: simulated_state, condition: "rawLike(/=>\\n[\\s\\S]*\\nstrict-transport-security: ?\"?max-age=(3[1-9]\\d{6}|[4-9]\\d{7})\\b/i)"}
+  - {id: tokens, title: "Last: the header `Server` tells the exact version. Take the number away", type: simulated_state, condition: "rawLike(/=>\\n[\\s\\S]*\\nserver: ?nginx\\n/i)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `frame-ancestors 'none'` prevent?", options: [Pictures in the page, "That another site shows this page inside its own", Large windows, Links to other sites], correct: 1, explanation: "Otherwise a stranger can lay your page invisibly over his button, and you click something that you never saw. This is called clickjacking."}
+  - {id: q2, prompt: "A page has `default-src 'self'`. An attacker manages to write `<script>alert(1)</script>` into it. What happens?", options: ["The browser does not run it, because scripts inside the page are not allowed", The browser deletes the page, The script runs, The server is switched off], correct: 0, explanation: "`'self'` allows files of the own site, but no script that stands directly in the HTML. The mistake in the page still has to be repaired."}
+  - {id: q3, prompt: Which header stops a browser from treating an uploaded text as a web page?, options: [Referrer-Policy, Strict-Transport-Security, Server, "X-Content-Type-Options: nosniff"], correct: 3, explanation: "Without it, some browsers look into the file and guess. With it, they believe the Content-Type."}
+  - {id: q4, prompt: "In nginx, you set five headers in `server`. One `location` has its own `add_header`. Which headers do pages in this location get?", options: [All six, The five from server, "Only its own one", None], correct: 2, explanation: "add_header is inherited only if the inner block has none of its own. This has been a trap for many years."}
+  - {id: q5, prompt: "You want a strict CSP for an old shop, and you fear that something breaks. What do you do first?", options: ["Send it as Content-Security-Policy-Report-Only and look at the reports", Switch it on at night, Allow everything with *, Do without it], correct: 0, explanation: "In this mode the browser blocks nothing, and only tells what it would have blocked. When it is quiet, you switch to the real header."}
