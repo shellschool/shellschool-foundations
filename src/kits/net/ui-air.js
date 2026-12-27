@@ -1,6 +1,6 @@
 // Wi-Fi Analyser: which networks are in the air, on which channels, and how strong they are at the place of one device.
 // Notes for lab.yaml: air.seen, air.band == 5, air.net == SSID, air.at == DEVICE
-import { h, s, clear } from '../../ui/dom.js'; import { line } from '../../ui/icons.js'; import { WSEC, wifiRate } from './sim.js'; import { overlap } from './net.js';
+import { h, s, clear } from '../../ui/dom.js'; import { aboveDock } from './ui-bits.js'; import { line } from '../../ui/icons.js'; import { WSEC, wifiRate } from './sim.js'; import { overlap } from './net.js';
 const HUE = ['a0', 'a1', 'a2', 'a3', 'a4', 'a5']; const word = (d) => (d >= -55 ? 'excellent' : d >= -67 ? 'good' : d >= -75 ? 'weak' : 'very weak');
 export default {
   title: 'Wi-Fi Analyser', w: 820, h: 600, min: [340, 380], desc: 'wireless channels signal networks access points',
@@ -16,6 +16,6 @@ export default {
     };
     const card = (x) => { const R = net.rivals(x.ap, x.s); const rate = Math.max(1, Math.round(wifiRate(x.dbm, x.s.width) * net.share(x))); return [h('b', {}, x.s.hidden ? 'Hidden network' : x.s.ssid), h('dl', {}, h('dt', {}, 'Signal'), h('dd', {}, `${x.dbm} dBm, ${word(x.dbm)}`), h('dt', {}, 'Channel'), h('dd', {}, `${x.s.chan}, ${x.s.width} MHz wide`), h('dt', {}, 'Possible speed here'), h('dd', {}, `about ${rate} Mbit/s`), h('dt', {}, 'Shares the air with'), h('dd', { class: R.length ? 'badc' : '' }, R.length ? R.map((r) => `${r.s.ssid} (channel ${r.s.chan}${overlap(r.s, x.s) < 1 ? ', overlapping' : ', same channel'})`).join(', ') : 'nobody'), h('dt', {}, 'WPS'), h('dd', { class: x.s.wps ? 'badc' : '' }, x.s.wps ? 'on' : 'off'))]; };
     const pick = (x) => { cur = x.s.bssid; S?.set('air.net', x.s.ssid); S?.set('air.bssid', x.s.bssid); draw(); }; let t = 0; const off = net.on((k) => { if (k !== 'change' || t || dead) return; t = setTimeout(() => { t = 0; draw(); }, 200); });
-    el.append(h('div.ai', {}, h('div.nl-bar', {}, who, seg, h('span.dim.ai-b', {}, 'Signal strength in dBm. Closer to 0 is stronger.')), graph, h('div.ai-w', {}, list, info))); draw(); return { api: { pick: (b) => { const x = net.scan(net.node(at)).find((q) => q.s.bssid === b || q.s.ssid === b); if (x) pick(x); } }, close: () => { dead = true; off(); clearTimeout(t); } };
+    el.append(h('div.ai', {}, h('div.nl-bar', {}, who, seg, h('span.dim.ai-b', {}, 'Signal strength in dBm. Closer to 0 is stronger.')), graph, h('div.ai-w', {}, list, info))); draw(); return { mounted: aboveDock(ctx), api: { pick: (b) => { const x = net.scan(net.node(at)).find((q) => q.s.bssid === b || q.s.ssid === b); if (x) pick(x); } }, close: () => { dead = true; off(); clearTimeout(t); } };
   },
 };

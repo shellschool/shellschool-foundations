@@ -1,7 +1,7 @@
 // Subnet Bench: an address as 32 switches, networks cut into pieces, a plan for real rooms, and endless practice.
 // In lab.yaml: net: { bench: { tabs: [calc, split, plan, drill], ip: 10.20.4.77/24, base: 10.20.4.0/24, kinds: [mask, net], plan: { base: 10.20.8.0/22, tight: true, needs: [{ id, name, hosts }] } } }
 // Notes for lab.yaml: sub.ip == 10.20.4.77/26, sub.len, sub.net, sub.same == yes, split.list == 25,26,26, split.count, plan.ok, plan.used, drill.right >= 10, drill.streak, drill.net >= 2 (right answers of one kind)
-import { h, clear, anim } from '../../ui/dom.js'; import { line } from '../../ui/icons.js'; import { play } from '../../ui/sound.js';
+import { aboveDock } from './ui-bits.js'; import { h, clear, anim } from '../../ui/dom.js'; import { line } from '../../ui/icons.js'; import { play } from '../../ui/sound.js';
 import { info, bin, kind, cls, need, ip, ips, cidr, mask, maskLen, netOf, bcastOf, within } from './subnet.js';
 const n1 = (n) => n.toLocaleString('en-GB'); const pick = (L) => L[Math.floor(Math.random() * L.length)], rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)); const b8 = (n) => n.toString(2).padStart(8, '0');
 export const KINDS = { bin: 'Number to binary', dec: 'Binary to number', mask: 'Prefix to mask', len: 'Mask to prefix', size: 'How many fit?', need: 'How large?', net: 'Network address', bcast: 'Broadcast address', first: 'First address', last: 'Last address', same: 'Same network?', next: 'Next network' };
