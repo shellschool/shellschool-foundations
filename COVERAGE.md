@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 5 modules, 62 labs, 729 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 6 modules, 78 labs, 941 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Evidence |
-|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 8 | Evidence |
+|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 92 | |
 
 ## 1. How computers work
 
@@ -103,6 +103,27 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 10. PowerShell logic, loops and objects | Compare and filter with the right operator and know when case matters. Decide with if and switch and repeat with every kind of loop. Count with hash tables and build objects in a loop. Sort group and measure objects. Save results as CSV and JSON that others can trust | T1059.001, NICE K0068, SP 800-53 AU-6 |
 | 11. Advanced functions and errors | Build an advanced function with typed and checked parameters. Take input from the pipeline with begin process and end. Return objects that other commands can sort and filter. Tell terminating from non-terminating errors and catch them on purpose. Run slow work as a background job | T1059.001, T1046, T1021.006, NICE K0068, SP 800-53 SI-11 |
 | 12. Case file: the morning audit | Turn a list of manual checks into one script that others can run. Collect findings as objects and export them. Keep a script running when one check fails and say so. Signal the result with an exit code and run it on a schedule | T1078.003, T1098, T1547.001, T1053.005, T1110, T1562.001, SP 800-137, SP 800-53 CA-7 |
+
+## 8. Networking fundamentals
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. What is a network? | Name the parts of a small network. Watch a packet travel from device to device. Tell a LAN from a WAN. Explain what a client and a server are | NICE K0001, Control 12 |
+| 2. Cables, Wi-Fi and hardware | Find a bad cable with a tester and from the command line. Choose the right cable for a distance and a speed. Read signal strength and channels of a Wi-Fi network. Name the boxes in a network cabinet | NICE K0050, Control 12 |
+| 3. Build a network | Connect devices to a switch. Set addresses by hand and with DHCP. Recognise two devices with the same address. Explain what happens when switches form a loop | NICE K0001, Control 1, Control 12 |
+| 4. MAC addresses and switches | Read a MAC address and find its maker. Explain how a switch learns. Use the command line of a switch. Protect unused and public ports | T1200, SP 800-53 AC-4, Control 12, Control 13 |
+| 5. Layers and packets | Name the layers and what each one does. Record traffic and read it in a packet analyser. Use display filters. Explain which addresses change on the way | T1040, SP 800-86, NICE K0221 |
+| 6. IPv4 addresses and binary | Convert numbers between decimal and binary. Read an IPv4 address as 32 bits. Tell private from public addresses. Recognise special addresses. Read the NAT table of a router | NICE K0221, Control 12 |
+| 7. Masks and CIDR | Read a prefix and write it as a mask. Decide if two addresses are in the same network. Find network address and broadcast. Recognise the faults that a wrong mask causes | NICE K0221, Control 12 |
+| 8. Subnetting in practice | Cut a network into equal and unequal parts. Find network and broadcast without a calculator. Plan networks of the right size. Bring a plan onto a router | SP 800-41r1, NICE K0221, Control 12 |
+| 9. ARP, from IP to MAC | Explain how ARP finds a MAC address. Read the ARP cache on Linux and Windows. Recognise ARP spoofing. Protect a network against it | T1557.002, SP 800-53 SC-7, Control 12, Control 13 |
+| 10. Routers and the way between networks | Read a routing table on Linux and on a router. Set up the interfaces of a router. Write static routes and a default route. Explain why the way back matters | SP 800-53 SC-7, NICE K0221, Control 12 |
+| 11. ICMP, ping and traceroute | Read ping and traceroute output on Linux and Windows. Explain types, codes and the TTL. Tell apart: no answer, unreachable and refused. Find and repair an MTU fault | T1018, T1095, SP 800-41, SP 800-53 SC-7, Control 12, Control 13 |
+| 12. IPv6 without fear | Read, shorten and classify IPv6 addresses. Explain how a computer gets its address by itself. Switch IPv6 on at a router, and test it. Find and stop a false router | T1557, SP 800-119, SP 800-53 SC-7, Control 12, Control 13 |
+| 13. VLANs, many networks on one switch | Explain why networks are separated. Create VLANs and assign ports. Connect switches with a trunk, and read a tag. Let a router connect VLANs | SP 800-53 SC-7, SP 800-53 AC-4, Control 12, Control 13 |
+| 14. Wi-Fi security | Compare WEP WPA2 WPA3 and open networks. Set up an access point securely. Separate guests from the office and from each other. Recognise a false access point | T1557.004, T1040, T1110.002, SP 800-153, SP 800-53 AC-18, Control 12 |
+| 15. Finding network faults | Search for a fault layer by layer. Read the exact error message. Find faults at ports VLANs masks gateways DNS and services. Tell your own fault from a fault of the provider | SP 800-61, NICE T0081, Control 12, Control 17 |
+| 16. Case file: the quiet box | Read a recording as evidence. Follow an unknown device from a MAC address to a socket. Stop it without destroying evidence. Write a short report | T1200, T1018, T1048.003, SP 800-61, SP 800-86, Control 1, Control 13, Control 17 |
 
 ## Commands in the Linux terminal
 
