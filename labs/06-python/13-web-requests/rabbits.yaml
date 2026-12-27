@@ -1,0 +1,21 @@
+- id: py-robotsfile
+  title: "A note for robots and humans"
+  story: "In 1994 a badly written robot brought down the website of Martijn Koster. So he proposed a small text file that tells robots where not to go. No law, no lock, only manners. For 28 years it was not even an official standard. Some companies answer with a second file: humans.txt."
+  clue: "Ask web01 for the file that is meant for people, and not for robots."
+  when: "fetched(web01, /humans.txt) || fetched(api, /humans.txt) || tried(/humans\\.txt/) || replLike(/humans\\.txt/)"
+  try: ["curl http://web01/humans.txt"]
+  link: ["RFC 9309: the robots exclusion protocol", "https://www.rfc-editor.org/rfc/rfc9309"]
+- id: py-urllib
+  title: "One, two, three, and none of them"
+  story: "Python had urllib, then urllib2, and later the package urllib3, which is not part of Python. In 2011 Kenneth Reitz was tired of it and wrote requests, HTTP for Humans. Today it is downloaded more than ten million times a day. And below its surface works: urllib3."
+  clue: "Ask for a page without requests, only with what Python has on board."
+  when: "replLike(/urlopen\\(|import urllib\\.request/) || tried(/urlopen\\(/)"
+  try: ["python3 -c 'from urllib.request import urlopen; print(urlopen(\"http://web01/\").status)'"]
+  link: ["requests on PyPI", "https://pypi.org/project/requests/"]
+- id: py-402
+  title: "The code that waits for its money"
+  story: "Status 404 is famous, and nobody knows its neighbour 402: Payment Required. The authors of HTTP expected that people would soon pay small sums for single pages, and kept a number free for it. The digital coins never came. After 30 years the standard still says: reserved for future use."
+  clue: "Ask Python for the name of number 402: `http.HTTPStatus(402)`, after `import http`."
+  when: "replLike(/\\b402\\b/) || tried(/\\b402\\b/)"
+  try: ["python3 -c 'import http; print(http.HTTPStatus(402).phrase)'"]
+  link: ["402 Payment Required", "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status/402"]

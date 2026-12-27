@@ -1,5 +1,6 @@
 // The network that the Python labs can reach: the computers of Harbourline, and nothing else. One model for sockets, HTTP and the command curl.
 //   desktop.python.net: { web01: { ip, ports: { 22: { banner }, 80: { http: { 'GET /path': { status, headers, type, body, json } } }, 9000: { echo: true } }, drop: [8443], down: true } }
+// Keys of an answer: auth (value of Authorization), cookie (needed for this page), form + ok + bad (a login form), echoJson, delay (ms).
 // A port that is not listed is closed (refused). `drop`: a firewall throws the packets away, so the caller waits until its timeout.
 const HTML = (t, b) => `<!doctype html>\n<html>\n<head><title>${t}</title></head>\n<body>\n<h1>${t}</h1>\n${b}\n</body>\n</html>\n`;
 export const REASON = { 200: 'OK', 201: 'Created', 204: 'No Content', 301: 'Moved Permanently', 302: 'Found', 304: 'Not Modified', 400: 'Bad Request', 401: 'Unauthorized', 403: 'Forbidden', 404: 'Not Found', 405: 'Method Not Allowed', 418: "I'm a Teapot", 429: 'Too Many Requests', 500: 'Internal Server Error', 502: 'Bad Gateway', 503: 'Service Unavailable' };
@@ -12,9 +13,10 @@ const DEFAULT = {
   backup01: { ip: '10.20.4.60', ports: { 22: { banner: 'SSH-2.0-OpenSSH_8.9p1 Ubuntu-3ubuntu0.6\r\n' }, 873: { banner: '@RSYNCD: 31.0\n' }, 21: { banner: '220 backup01 FTP server ready\r\n', ftp: true } } },
   printer: { ip: '10.20.4.71', ports: { 80: { http: { 'GET /': { headers: { Server: 'PrintWeb/1.3' }, body: HTML('Office printer', '<p>Toner: 12%</p>') } } }, 9100: {} } }, laptop7: { ip: '10.20.4.88', down: true },
 };
+const join = (a = {}, b = {}) => { const o = { ...a }; for (const [p, s] of Object.entries(b)) o[p] = a[p]?.http && s?.http && typeof s.http !== 'function' ? { ...a[p], ...s, http: { ...a[p].http, ...s.http } } : s; return o; };
 export class Lan {
   constructor(m, extra = {}) {
-    this.m = m; this.log = []; this.hosts = {}; for (const [n, h] of Object.entries(DEFAULT)) this.hosts[n] = structuredClone(h); for (const [n, h] of Object.entries(extra)) this.hosts[n] = this.hosts[n] && !h.replace ? { ...this.hosts[n], ...h, ports: { ...this.hosts[n].ports, ...h.ports } } : h; this.local = { ip: '127.0.0.1', ports: { 22: this.hosts.files01.ports[22], 631: {} } }; this.eph = 40112;
+    this.m = m; this.log = []; this.hosts = {}; for (const [n, h] of Object.entries(DEFAULT)) this.hosts[n] = structuredClone(h); for (const [n, h] of Object.entries(extra)) this.hosts[n] = this.hosts[n] && !h.replace ? { ...this.hosts[n], ...h, ports: join(this.hosts[n].ports, h.ports) } : h; this.local = { ip: '127.0.0.1', ports: { 22: this.hosts.files01.ports[22], 631: {} } }; this.eph = 40112;
     const net = m?.net; if (net) { net.http ??= {}; for (const [n, h] of Object.entries(this.hosts)) { for (const x of [n, n + '.harbourline.lab']) { net.dns[x] = h.ip; if (!h.down && !net.up.includes(h.ip)) net.up.push(h.ip); } for (const [p, s] of Object.entries(h.ports ?? {})) for (const [k, r] of Object.entries(s.http ?? {})) if (k.startsWith('GET ')) for (const x of [n + '.harbourline.lab', n, h.ip]) net.http[`${s.tls ? 'https' : 'http'}://${x}${p === '80' || p === '443' ? '' : ':' + p}${k.slice(4)}`] ??= { status: r.auth ? 401 : r.status ?? 200, headers: r.headers, type: r.json ? 'application/json' : r.type ?? 'text/html', body: r.auth ? '{"error": "a token is needed"}\n' : this.text(r) }; } }
   }
   text(r) { return r.json !== undefined ? JSON.stringify(r.json) + '\n' : r.body ?? ''; }
@@ -29,6 +31,7 @@ export class Lan {
     if (!s?.http) return null; if (typeof s.http === 'function') return done(s.http(q, this)); const m = q.method === 'HEAD' ? 'GET' : q.method; const r = s.http[`${m} ${path}`] ?? s.http[`${m} ${p}`]; void qs;
     if (!r) { const other = Object.keys(s.http).filter((k) => k.split(' ')[1] === p).map((k) => k.split(' ')[0]); if (other.length) return done({ status: 405, body: HTML('405 Method Not Allowed', '<hr>nginx/1.24.0 (Ubuntu)') }, { Allow: other.join(', ') }); return done({ status: 404, body: HTML('404 Not Found', '<hr>nginx/1.24.0 (Ubuntu)') }); }
     const hd = (n) => q.headers?.find(([k]) => k.toLowerCase() === n)?.[1]; if (r.auth && hd('authorization') !== r.auth) return done({ status: 401, json: { error: 'a token is needed' } }, { 'WWW-Authenticate': 'Bearer' });
+    if (r.cookie && !(hd('cookie') ?? '').split('; ').includes(r.cookie)) return done(r.no ?? { status: 403, body: HTML('403 Forbidden', '<p>Please log in first.</p>') });
     if (r.form) { const f = Object.fromEntries(new URLSearchParams(q.body ?? '')); const ok = Object.entries(r.form).every(([k, v]) => f[k] === v); return done(ok ? r.ok : r.bad); } if (r.echoJson) { let j; try { j = JSON.parse(q.body); } catch { return done({ status: 400, json: { error: 'the body is not valid JSON' } }); } return done({ status: r.status, json: { id: 1042, ...j } }); } return done(r);
   }
 }

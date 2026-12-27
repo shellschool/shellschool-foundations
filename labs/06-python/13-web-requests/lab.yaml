@@ -1,0 +1,210 @@
+schema_version: 1
+id: 13-web-requests
+title: Web requests
+summary: Let Python use the web for you. Ask APIs, follow links, log in, keep tokens out of your code, and check whether a website sends the headers that protect its visitors.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [python, http, requests, api, json, tokens, security headers]
+objectives: [Send requests and read answers, Use an API with a token, Log in and keep a session, Handle everything that can go wrong on the way]
+standards: {nist: [SP 800-115], cwe: [CWE-798, CWE-693], owasp: ["A05:2021", "A07:2021"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [python]
+  apps: [terminal, pyedit, files, guide]
+  open: [terminal, pyedit]
+  banner: false
+  files:
+    - {path: /home/learner/token.txt, age: 1, mode: "600", content: "lab-token-5531\n"}
+    - path: /home/learner/targets.txt
+      age: 1
+      content: |
+        Web services that you may use today (permission: Mira Okafor)
+
+        http://web01.harbourline.lab        the website, short name web01
+        http://web01:8080                   a second service, nobody knows what it is
+        http://api.harbourline.lab          the API, short name api
+            GET  /v2/status                 state of the depots
+            GET  /v2/whoami                 who am I? needs a token
+            POST /v2/tickets                makes a ticket from JSON like {"title": "..."}
+
+        Training account for http://web01/login: user learner, password harbour-tour
+  python:
+    open: targets.txt
+    net:
+      web01:
+        ports:
+          80:
+            http:
+              "GET /": {headers: {X-Content-Type-Options: nosniff}, body: "<!doctype html>\n<html>\n<head><title>Harbourline Logistics</title></head>\n<body>\n<h1>Harbourline Logistics</h1>\n<p>We move your cargo.</p>\n<ul>\n<li><a href=\"/schedule\">Schedule</a></li>\n<li><a href=\"/contact\">Contact</a></li>\n<li><a href=\"http://api.harbourline.lab/v2/status\">Status</a></li>\n</ul>\n<!-- TODO: remove /old-admin before the launch -->\n</body>\n</html>\n"}
+              "GET /schedule": {body: "<!doctype html>\n<h1>Schedule</h1>\n<p>Northwind 14:20 berth 4, Petrel 16:05 berth 2</p>\n<a href=\"/\">Home</a>\n"}
+              "GET /robots.txt": {type: text/plain, body: "User-agent: *\nDisallow: /old-admin\nDisallow: /reports\nDisallow: /crew\n"}
+              "GET /login": {body: "<!doctype html>\n<h1>Log in</h1>\n<form method=\"post\" action=\"/login\">\n<input name=\"user\"><input name=\"password\" type=\"password\"><button>Log in</button>\n</form>\n"}
+              "POST /login": {form: {user: learner, password: harbour-tour}, ok: {headers: {Set-Cookie: "sid=7f3a91c0; HttpOnly; Path=/"}, body: "<h1>Welcome</h1>\n"}, bad: {status: 401, body: "<h1>Wrong user name or password</h1>\n"}}
+              "GET /crew": {cookie: "sid=7f3a91c0", body: "<h1>Crew on duty</h1>\n<p>Night watch: Lena Brandt</p>\n"}
+    tests:
+      status:
+        file: status.py
+        title: "status.py URL prints the status, or one clear sentence"
+        solution: |
+          import sys
+
+          import requests
+
+          try:
+              answer = requests.get(sys.argv[1], timeout=3)
+          except requests.Timeout:
+              sys.exit("no answer in time")
+          except requests.ConnectionError:
+              sys.exit("cannot connect")
+          print(answer.status_code, answer.reason)
+        cases:
+          - {name: a page that exists, args: [http://web01/schedule], has: ["/^200 OK\\s*$/"], want: 200 OK, code: 0}
+          - {name: a page that is missing, args: [http://web01/nowhere], has: ["/^404 Not Found\\s*$/"], want: 404 Not Found, say: "404 is an answer, not a failure of the connection."}
+          - {name: a slow page, args: [http://web01/slow], err: "/no answer in time/", code: fail, noerr: true, want: "no answer in time", say: "This page takes 6 seconds. Wait 3 at most."}
+          - {name: a closed port, args: ["http://web01:81/"], err: "/cannot connect/", code: fail, noerr: true, want: "cannot connect"}
+      links:
+        file: links.py
+        title: "links.py URL prints all links of a page, complete"
+        solution: |
+          import re
+          import sys
+          from urllib.parse import urljoin
+
+          import requests
+
+          page = requests.get(sys.argv[1], timeout=5)
+          page.raise_for_status()
+          for target in re.findall(r'href="([^"]+)"', page.text):
+              print(urljoin(page.url, target))
+        cases:
+          - {name: the start page, args: [http://web01/], has: ["/^http:\\/\\/web01\\/schedule\\s*\\nhttp:\\/\\/web01\\/contact\\s*\\nhttp:\\/\\/api\\.harbourline\\.lab\\/v2\\/status\\s*$/"], want: "http://web01/schedule\nhttp://web01/contact\nhttp://api.harbourline.lab/v2/status"}
+          - {name: links without a slash, args: [http://web01/docs/start], net: {web01: {ports: {80: {http: {"GET /docs/start": {body: "<a href=\"more\">x</a> <a href=\"../crew\">y</a>"}}}}}}, has: ["http://web01/docs/more", "http://web01/crew"], say: "urljoin() knows the rules for links like more and ../crew."}
+      robots:
+        file: robots.py
+        title: "robots.py HOST checks what a site does not want to be found"
+        solution: |
+          import sys
+
+          import requests
+
+          base = f"http://{sys.argv[1]}"
+          text = requests.get(base + "/robots.txt", timeout=5).text
+          for line in text.splitlines():
+              name, _, path = line.partition(":")
+              if name.strip().lower() == "disallow" and path.strip():
+                  answer = requests.get(base + path.strip(), timeout=5)
+                  print(path.strip(), answer.status_code)
+        cases:
+          - {name: web01, args: [web01], has: ["/^\\/old-admin 403\\s*\\n\\/reports 404\\s*\\n\\/crew 403\\s*$/"], want: "/old-admin 403\n/reports 404\n/crew 403"}
+          - {name: another site, args: [api], net: {api: {ports: {80: {http: {"GET /robots.txt": {type: text/plain, body: "User-agent: *\nAllow: /v2\nDisallow:\nDisallow: /v2/status\n"}}}}}}, has: ["/^\\/v2\\/status 200\\s*$/"], want: "/v2/status 200", say: "Only lines with Disallow count, and an empty one means nothing."}
+      whoami:
+        file: whoami.py
+        title: "whoami.py takes the token from the environment"
+        solution: |
+          import os
+          import sys
+
+          import requests
+
+          token = os.environ.get("SHIP_TOKEN")
+          if not token:
+              sys.exit("Please set SHIP_TOKEN")
+
+          answer = requests.get(
+              "http://api/v2/whoami",
+              headers={"Authorization": f"Bearer {token}"},
+              timeout=5,
+          )
+          if answer.status_code == 401:
+              sys.exit("The token is not valid")
+          me = answer.json()
+          print(me["user"], me["role"])
+        cases:
+          - {name: with the right token, env: {SHIP_TOKEN: lab-token-5531}, has: ["/^learner read-only\\s*$/"], want: learner read-only}
+          - {name: without a token, code: fail, noerr: true, err: "/SHIP_TOKEN/", want: "a sentence that names SHIP_TOKEN, and an error code"}
+          - {name: with a wrong token, env: {SHIP_TOKEN: nonsense}, code: fail, noerr: true, not: [learner], want: "a clear sentence and an error code, no traceback"}
+      ticket:
+        file: ticket.py
+        title: "ticket.py TITLE makes a ticket"
+        solution: |
+          import sys
+
+          import requests
+
+          answer = requests.post(
+              "http://api/v2/tickets",
+              json={"title": sys.argv[1]},
+              timeout=5,
+          )
+          answer.raise_for_status()
+          ticket = answer.json()
+          print(ticket["id"], ticket["title"])
+        cases:
+          - {name: a ticket, args: ["Close port 5432"], has: ["/^1042 Close port 5432\\s*$/"], want: 1042 Close port 5432}
+          - {name: quotes in the title, args: ["He said \"no\""], has: ["He said \"no\""], say: "With json= the module writes correct JSON. Do not glue the text yourself."}
+      crew:
+        file: crew.py
+        title: "crew.py logs in and reads the page behind"
+        solution: |
+          import re
+          import sys
+
+          import requests
+
+          with requests.Session() as web:
+              answer = web.post(
+                  "http://web01/login",
+                  data={"user": sys.argv[1], "password": sys.argv[2]},
+                  timeout=5,
+              )
+              if not answer.ok:
+                  sys.exit("login failed")
+              page = web.get("http://web01/crew", timeout=5)
+          print(re.sub(r"<[^>]+>", "", page.text).strip())
+        cases:
+          - {name: with the training account, args: [learner, harbour-tour], has: [Lena Brandt], code: 0}
+          - {name: with a wrong password, args: [learner, letmein], not: [Lena], code: fail, noerr: true, err: "/login failed/", want: "login failed, and an error code"}
+      headers:
+        file: headers.py
+        title: "headers.py URL names the protective headers that are missing"
+        solution: |
+          import sys
+
+          import requests
+
+          WANTED = [
+              "Strict-Transport-Security",
+              "Content-Security-Policy",
+              "X-Content-Type-Options",
+              "Referrer-Policy",
+          ]
+
+          answer = requests.get(sys.argv[1], timeout=5)
+          for name in WANTED:
+              if name not in answer.headers:
+                  print("missing:", name)
+        cases:
+          - {name: a page with none, args: [http://api/v2/status], has: ["/missing: Strict-Transport-Security\\s*\\nmissing: Content-Security-Policy\\s*\\nmissing: X-Content-Type-Options\\s*\\nmissing: Referrer-Policy\\s*$/"], want: "all four are missing, in the order of the task"}
+          - {name: small letters, args: [http://web01/x], net: {web01: {ports: {80: {http: {"GET /x": {headers: {content-security-policy: "default-src 'self'", referrer-policy: no-referrer, x-content-type-options: nosniff}, body: ok}}}}}}, has: ["/^missing: Strict-Transport-Security\\s*$/"], want: "missing: Strict-Transport-Security", say: "Header names may be written with small letters. answer.headers does not care, a normal dictionary does."}
+checks:
+  - {id: code, title: "Ask for `http://web01/old-admin` with `requests` at the prompt. Which status code do you get?", type: answer_submitted, prompt: Status, accept: ["403", "403 Forbidden"], verify: "python3 -c 'import requests; print(requests.get(\"http://web01/old-admin\").status_code)'"}
+  - {id: server, title: "What runs on `http://web01:8080/`? The header `Server` of its answer knows", type: answer_submitted, prompt: Server, accept: ["ShipSync/2.8.1", ShipSync, "ShipSync 2.8.1"], verify: "python3 -c 'import requests; print(requests.get(\"http://web01:8080/\").headers[\"Server\"])'"}
+  - {id: json, title: "`http://api/v2/status` answers with JSON. Which depot is not `up`?", type: answer_submitted, prompt: Depot, accept: [east], verify: "python3 -c 'import requests; print([k for k, v in requests.get(\"http://api/v2/status\").json()[\"depots\"].items() if v != \"up\"][0])'"}
+  - {id: status, title: "Write `status.py URL`: it prints code and reason, like `200 OK`. After 3 seconds it gives up with `no answer in time`, and without a connection it says `cannot connect`", type: simulated_state, condition: passes(status)}
+  - {id: links, title: "Write `links.py URL`: it prints all links of a page as complete addresses", type: simulated_state, condition: passes(links)}
+  - {id: robots, title: "Write `robots.py HOST`: it reads `/robots.txt`, asks for every path behind `Disallow:`, and prints path and status, like `/old-admin 403`", type: simulated_state, condition: passes(robots)}
+  - {id: role, title: "`http://api/v2/whoami` wants a token. Send the one from `token.txt` in the header `Authorization`. Which role do you have?", type: answer_submitted, prompt: Role, accept: [read-only, read only], verify: "python3 -c 'import requests; print(requests.get(\"http://api/v2/whoami\", headers={\"Authorization\": \"Bearer lab-token-5531\"}).json()[\"role\"])'"}
+  - {id: whoami, title: "Write `whoami.py`: it takes the token from the environment variable `SHIP_TOKEN` and prints user and role", detail: "Without the variable, or with a wrong token, it says so and ends with an error code. The token must not be in the program.", type: simulated_state, condition: "passes(whoami) && !pyLike(whoami.py, /lab-token/)"}
+  - {id: ticket, title: "Write `ticket.py TITLE`: it sends a new ticket as JSON to `http://api/v2/tickets` and prints number and title from the answer", type: simulated_state, condition: passes(ticket)}
+  - {id: crew, title: "Write `crew.py USER PASSWORD`: it logs in at `http://web01/login` and prints the text of `http://web01/crew`", detail: "The fields of the form are user and password. When the login fails, it says login failed.", type: simulated_state, condition: passes(crew)}
+  - {id: headers, title: "Write `headers.py URL`: it prints `missing: NAME` for each of these headers that the answer does not have", detail: "Strict-Transport-Security, Content-Security-Policy, X-Content-Type-Options, Referrer-Policy. In this order.", type: simulated_state, condition: passes(headers)}
+  - {id: how, title: "Check the start page `http://web01/`. How many of the four are missing there?", type: answer_submitted, prompt: Missing, accept: ["3", three], verify: "python3 -c 'import requests; h = requests.get(\"http://web01/\").headers; print(sum(x not in h for x in [\"Strict-Transport-Security\", \"Content-Security-Policy\", \"X-Content-Type-Options\", \"Referrer-Policy\"]))'"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why should every request have a `timeout`?", options: ["The server demands it", "Without it, requests waits without an end when a server is silent", "It makes the answer smaller"], correct: 1, explanation: "`requests` has no limit of its own. A tool that runs at night would hang until somebody notices."}
+  - {id: q2, prompt: "What is the difference between `data=` and `json=` in `requests.post`?", options: ["`data=` sends fields like a web form, `json=` sends JSON", "`json=` is only for files", "There is none", "`data=` is encrypted"], correct: 0, explanation: "Forms on web pages usually want `data=`. APIs mostly want `json=`. The right Content-Type header comes with it."}
+  - {id: q3, prompt: "A token stands in your program, and the program is on GitHub. What do you do first?", options: ["Delete the line", "Make the repository private", "Rename the variable", "Declare the token invalid and make a new one"], correct: 3, explanation: "Robots find such tokens within minutes, and the history keeps the old line. Only a new token helps."}
+  - {id: q4, prompt: "What does robots.txt protect?", options: ["All paths in it", "Nothing. It is a request to search engines, and everybody can read it", "Only passwords"], correct: 1, explanation: "It can even point to interesting places. What nobody may see needs a real check on the server."}
+  - {id: q5, prompt: "Status 401 or 403: what is the difference?", options: ["401 is an error of the server", "Both mean that the page is missing", "401: I do not know who you are. 403: I know enough, and you may not"], correct: 2, explanation: "With 401, log in or send a token. With 403, another account may help, or nothing."}

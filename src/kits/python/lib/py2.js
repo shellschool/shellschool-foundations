@@ -1723,6 +1723,66 @@ def build_opener(*h):
         def open(self, u, data=None, timeout=None): return urlopen(u, data, timeout)
     return O()
 `;
+P['html.parser'] = String.raw`
+import re as _re
+from html import unescape as _un
+_tag = _re.compile(r"<(/?)([a-zA-Z][^\s/>]*)((?:[^>\"']|\"[^\"]*\"|'[^']*')*)>")
+_attr = _re.compile(r"([^\s=/\"'>]+)(?:\s*=\s*(\"[^\"]*\"|'[^']*'|[^\s\"'>]+))?")
+class HTMLParser:
+    """Find tags and other markup and call handler functions."""
+    CDATA_CONTENT_ELEMENTS = ("script", "style")
+    def __init__(self, *, convert_charrefs=True): self.convert_charrefs = convert_charrefs; self.reset()
+    def reset(self): self.rawdata = ""; self._line = 1; self._off = 0; self._raw = None; self._last = ""
+    def getpos(self): return self._line, self._off
+    def get_starttag_text(self): return self._last
+    def close(self): self._go(True)
+    def feed(self, data): self.rawdata += data; self._go(False)
+    def _text(self, s):
+        if s: self.handle_data(s if self._raw or not self.convert_charrefs else _un(s))
+    def _move(self, s):
+        n = s.count("\n")
+        if n: self._line += n; self._off = len(s) - s.rfind("\n") - 1
+        else: self._off += len(s)
+    def _go(self, end):
+        d = self.rawdata; i = 0
+        while i < len(d):
+            j = d.find("</" + self._raw, i) if self._raw else d.find("<", i)
+            if j < 0:
+                if end or not self._raw: self._text(d[i:]); self._move(d[i:]); i = len(d)
+                break
+            self._text(d[i:j]); self._move(d[i:j]); i = j
+            if d.startswith("<!--", i):
+                k = d.find("-->", i + 4)
+                if k < 0: break
+                self.handle_comment(d[i + 4:k]); k += 3
+            elif d.startswith("<!", i) or d.startswith("<?", i):
+                k = d.find(">", i)
+                if k < 0: break
+                (self.handle_decl if d[i + 1] == "!" else self.handle_pi)(d[i + 2:k]); k += 1
+            else:
+                m = _tag.match(d, i)
+                if not m:
+                    if d.find(">", i) < 0 and not end and _re.match(r"</?[a-zA-Z]", d[i:]): break
+                    self._text("<"); k = i + 1
+                else:
+                    k = m.end(); name = m[2].lower()
+                    if m[1]: self._raw = None; self.handle_endtag(name)
+                    else:
+                        self._last = m[0]; rest = m[3]; at = [(a.lower(), None if v is None or v == "" and "=" not in rest else _un(v[1:-1] if v[:1] in "\"'" and v else v)) for a, v in ((x[1], x[2]) for x in _attr.finditer(rest))]
+                        if rest.rstrip().endswith("/"): self.handle_startendtag(name, at)
+                        else:
+                            self.handle_starttag(name, at)
+                            if name in self.CDATA_CONTENT_ELEMENTS: self._raw = name
+            self._move(d[i:k]); i = k
+        self.rawdata = d[i:]
+    def handle_startendtag(self, tag, attrs): self.handle_starttag(tag, attrs); self.handle_endtag(tag)
+    def handle_starttag(self, tag, attrs): pass
+    def handle_endtag(self, tag): pass
+    def handle_data(self, data): pass
+    def handle_comment(self, data): pass
+    def handle_decl(self, decl): pass
+    def handle_pi(self, data): pass
+`;
 P.requests = String.raw`
 import json as _json, time as _time, datetime as _dt
 from http.client import _call, HTTPException as _HE
@@ -1758,6 +1818,9 @@ class CaseInsensitiveDict:
     def __iter__(self): return iter(self.keys())
     def __len__(self): return len(self._d)
     def __repr__(self): return repr(dict(self._d.values()))
+class PreparedRequest:
+    def __init__(self, method, url, headers, body): self.method = method; self.url = url; self.headers = headers; self.body = body
+    def __repr__(self): return f"<PreparedRequest [{self.method}]>"
 class Response:
     def __init__(self, status, reason, headers, body, url): self.status_code = status; self.reason = reason; self.headers = CaseInsensitiveDict(headers); self.content = body; self.url = url; self.history = []; self.encoding = "utf-8" if "utf-8" in self.headers.get("Content-Type", "") else "ISO-8859-1" if "text" in self.headers.get("Content-Type", "") else None; self.elapsed = _dt.timedelta(0); self.request = None; self.cookies = {}
     @property
@@ -1804,7 +1867,7 @@ class Session:
             except OSError as e:
                 w = f"NameResolutionError(\"{obj}: Failed to resolve {u.hostname!r} ({e})\")" if type(e).__name__ == "gaierror" else f"NewConnectionError('{obj}: Failed to establish a new connection: {e}')"
                 raise ConnectionError(f"{pool}: Max retries exceeded with url: {path} (Caused by {w})")
-            r = Response(s, reason, hs, b, target); r.elapsed = _dt.timedelta(seconds=_time.perf_counter() - t0); c = r.headers.get("Set-Cookie")
+            r = Response(s, reason, hs, b, target); r.request = PreparedRequest(method, target, CaseInsensitiveDict(list(h.items())), body); r.elapsed = _dt.timedelta(seconds=_time.perf_counter() - t0); c = r.headers.get("Set-Cookie")
             if c: k, _, v = c.split(";")[0].partition("="); self.cookies[k] = v; r.cookies = {k: v}
             if r.is_redirect and allow_redirects:
                 if len(hist) >= 30: raise TooManyRedirects("Exceeded 30 redirects.")
