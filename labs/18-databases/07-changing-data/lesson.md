@@ -40,7 +40,7 @@ A row that others point to is protected by the **foreign key**. The server refus
 ## The habit that saves you
 1. **Look first.** Write a `SELECT` with the condition. Are these the rows that you want to change?
 2. **Open a transaction** with `BEGIN;`. The prompt shows a star: `harbour=*>`.
-3. **Run the change** and read the number. You expected 1 and it says `UPDATE 23`? Stop.
+3. **Run the change** and read the number. You expected 1 and it says `UPDATE 20`? Stop.
 4. **Check** with another `SELECT`. You see the new state, all others still see the old one.
 5. `COMMIT;` keeps it, `ROLLBACK;` throws it away.
 
@@ -48,7 +48,7 @@ A row that others point to is protected by the **foreign key**. The server refus
 harbour=> BEGIN;
 BEGIN
 harbour=*> UPDATE customers SET active = false;
-UPDATE 23
+UPDATE 20
 harbour=*> ROLLBACK;
 ROLLBACK
 ```

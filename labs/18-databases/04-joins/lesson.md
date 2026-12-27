@@ -59,7 +59,7 @@ JOIN ports d ON d.code = s.destination
 | `FULL JOIN` | all rows of both sides |
 | `CROSS JOIN` | every row with every row. 19 customers and 9 ships give 171 rows |
 
-An **inner join drops rows without a word.** A shipment that waits for a ship has no `ship_id`, so it is missing in a list that joins `ships`. If your total suddenly gets smaller, this is the first thing to check: count before the join and after it.
+An **inner join drops rows without a word.** A shipment without a ship in the table has no `ship_id`, so it is missing in a list that joins `ships`. If your total suddenly gets smaller, this is the first thing to check: count before the join and after it.
 
 Two traps with `LEFT JOIN`:
 - "Left" is the table that you named first.

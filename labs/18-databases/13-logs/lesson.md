@@ -13,27 +13,27 @@ Sooner or later somebody asks: who was that? A database can tell you, but only i
 On Ubuntu and Debian: `/var/log/postgresql/postgresql-16-main.log`. Members of the Linux group `adm` may read it. `pg_lsclusters` shows the path.
 
 ```
-2026-11-17 09:12:00.031 UTC [29866] learner@harbour FATAL:  password authentication failed for user "learner"
-2026-11-17 09:12:00.031 UTC [29866] learner@harbour DETAIL:  Password does not match for user "learner".
+2026-11-17 09:12:00.031 UTC [30002] learner@harbour FATAL:  password authentication failed for user "learner"
+2026-11-17 09:12:00.031 UTC [30002] learner@harbour DETAIL:  Connection matched file "/etc/postgresql/16/main/pg_hba.conf" line 18: ...
 ```
 | Part | Meaning |
 |---|---|
 | `2026-11-17 09:12:00.031 UTC` | time. Mind the time zone |
-| `[29866]` | number of the server process. **One session, one number** |
+| `[30002]` | number of the server process. **One session, one number** |
 | `learner@harbour` | role and database. `[unknown]@[unknown]` before the login |
 | `FATAL`, `ERROR`, `LOG` | how bad it is |
 | `DETAIL`, `STATEMENT` | belong to the line above |
 
-The detail with the reason stands only in the log. The person at the other end sees nothing but "authentication failed". That is on purpose. An attacker must not learn which names exist.
+A detail such as `Role "root" does not exist.` stands only in the log. The person at the other end sees nothing but "authentication failed". That is on purpose. An attacker must not learn which names exist.
 
 ## Following a session
-The address stands only in the first line of a session, `connection received: host=...`. All later lines have the process number. So work in two steps:
+The address stands only in the first line of a session, `connection received: host=...`. All later lines have the process number. A login that worked writes three lines: `connection received` (from where), `connection authenticated` (how they proved who they are) and `connection authorized` (role and database). So work in two steps:
 
 ```
 grep 'connection received: host=203.0.113.77' FILE      # gives the numbers
-grep '\[29930\]' FILE                                   # everything from one session
+grep '\[30005\]' FILE                                   # everything from one session
 ```
-Good tools from the Linux modules: `grep -A1` also prints the line after a hit, `grep -B1` the line before. `sort | uniq -c | sort -rn` counts equal lines.
+Good tools from the Linux modules: `grep -A2` also prints the two lines after a hit, `grep -B1` the line before. `sort | uniq -c | sort -rn` counts equal lines.
 
 What to look for:
 - many `password authentication failed` from one address: **guessing**
@@ -86,7 +86,7 @@ In real systems, a **trigger** does this: a small function that the server runs 
 ## Walkthrough
 1. `grep -c 'password authentication failed' FILE`
 2. `grep -B1 'authentication failed' FILE`, and count the addresses.
-3. `grep -A1 'host=198.51.100.201' FILE | grep authorized`
+3. `grep -A2 'host=198.51.100.201' FILE | grep authorized`
 4. Take the process number of that session, and search for it.
 5. The same lines show what failed.
 6. `cp`, then `sha256sum`

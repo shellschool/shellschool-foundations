@@ -21,7 +21,7 @@ sql = "SELECT name, price FROM products WHERE hidden = false AND name ILIKE '%" 
 | `mug` | `... name ILIKE '%mug%'` |
 | `captain's` | `... name ILIKE '%captain's%'` |
 
-In the second line, the text ends after `captain`. The rest, `s%'`, makes no sense, and the server reports an *unterminated quoted string*. An honest customer has just found a hole.
+In the second line, the text ends after `captain`. The rest, `s%'`, makes no sense, and the server reports a *syntax error at or near "s"*. An honest customer has just found a hole.
 
 An error like that is a signal: **my input is read as SQL**. If a stranger can break the statement, he can also build it further.
 

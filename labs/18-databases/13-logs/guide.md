@@ -1,6 +1,6 @@
 # What happened last night?
 ## count > The server log
-Begin with a number, not with reading 550 lines. Everybody mistypes a password now and then. Two or three failures a day are normal. The count tells you whether this day was normal.
+Begin with a number, not with reading 590 lines. Everybody mistypes a password now and then. Two or three failures a day are normal. The count tells you whether this day was normal.
 ? `grep` finds lines, and one option makes it count them.
 ? The text is `password authentication failed`. The path of the file stands in the task.
 ? `grep -c 'password authentication failed' /var/log/postgresql/postgresql-16-main.log` shows **49**.
@@ -17,11 +17,11 @@ The line with the failure has no address. It stands one line before, where the c
 ~ ans 203.0.113.77: That one tried five times and gave up. Somebody else was more patient.
 ~ ans 10.20.4.20: That is our own web server. It connects often, and it works.
 ## acc > Following a session
-Many failures and then a success from the same address: the password was guessed. The line `connection authorized` follows directly after `connection received`, so `grep -A1` brings both. From here on, the account counts as stolen.
-? Look for the lines with this address, and always for the line after it.
+Many failures and then a success from the same address: the password was guessed. The line `connection authorized` follows two lines after `connection received`, so `grep -A2` brings it. From here on, the account counts as stolen.
+? Look for the lines with this address, and always for the two lines after it.
 ? Among them, one line contains `connection authorized`. It names the user.
-? `grep -A1 'host=198.51.100.201' FILE | grep authorized` shows user=**shopapp**.
-! grep -A1 'host=198.51.100.201' /var/log/postgresql/postgresql-16-main.log | grep authorized
+? `grep -A2 'host=198.51.100.201' FILE | grep authorized` shows user=**shopapp**.
+! grep -A2 'host=198.51.100.201' /var/log/postgresql/postgresql-16-main.log | grep authorized
 ~ ans postgres: They tried it, but `postgres` has no password, so nobody can log in with one. Look for `connection authorized`.
 ~ ans admin: There is no such role here. Which login **worked**? Look for `authorized`.
 ## took > Following a session

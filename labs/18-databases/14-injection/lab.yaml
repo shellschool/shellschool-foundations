@@ -26,14 +26,14 @@ desktop:
     conf: {log_statement: "all"}
 checks:
   - {id: use, title: "Search the shop for `mug`, and look at the statement on the right", type: simulated_state, condition: "shop.search == mug"}
-  - {id: crash, title: "Search for `captain's`. What does the database complain about? It is an unterminated... what?", type: answer_submitted, prompt: Two words from the error, accept: [quoted string, string, "unterminated quoted string"]}
+  - {id: crash, title: "Search for `captain's`. The database reports a syntax error at or near which letter?", type: answer_submitted, prompt: One letter, accept: [s, "\"s\"", "'s'"]}
   - {id: hide, title: "The shop has products that are not for sale. Make the search show **all** products", type: simulated_state, condition: "shop.hidden"}
   - {id: admin, title: "Sign in as `shopadmin` without knowing the password", type: simulated_state, condition: "shop.admin"}
   - {id: mails, title: "Make the search list the email addresses from the table `accounts`", type: simulated_state, condition: "shop.mails"}
   - {id: log, title: "Find that last statement in the server log. Which word joined the second query to the first one?", type: answer_submitted, prompt: One word, accept: [UNION, UNION ALL]}
   - {id: prep, title: "In psql: prepare a statement `find` with one parameter that searches the names of the products, and execute it with `%captain's%`", type: simulated_state, condition: "ranLike(/prepare\\s+find\\b[^]*\\$1/i) && ranLike(/execute\\s+find\\s*\\(\\s*'%captain''s%'\\s*\\)/i)"}
   - {id: fix1, title: "Repair `search` in `/srv/shop/queries.py`: the text of the visitor must travel separately from the statement", type: simulated_state, condition: "shop(search)"}
-  - {id: fix2, title: "Repair `product`. A number has no quotes, and is just as dangerous", type: simulated_state, condition: "shop(product)"}
+  - {id: fix2, title: "Repair `product`. A number has no quotes, and is as dangerous as a text", type: simulated_state, condition: "shop(product)"}
   - {id: fix3, title: "Repair `login` as well", type: simulated_state, condition: "shop(login)"}
   - {id: again, title: "Try your own trick once more on the sign-in page. It must fail now", type: simulated_state, condition: "shop.blocked == login"}
   - {id: least, title: "The second net: the shop only reads. Take every other right on `products` and `accounts` away from `shopapp`", type: simulated_state, condition: "sql(SELECT has_table_privilege('shopapp', 'products', 'SELECT') AND has_table_privilege('shopapp', 'accounts', 'SELECT') AND NOT has_table_privilege('shopapp', 'products', 'INSERT,UPDATE,DELETE,TRUNCATE') AND NOT has_table_privilege('shopapp', 'accounts', 'INSERT,UPDATE,DELETE,TRUNCATE'))"}

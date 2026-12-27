@@ -7,7 +7,7 @@ difficulty: intermediate
 estimated_minutes: 50
 tags: [postgresql, logging, incident, audit]
 objectives: [Read the log of a database server, Follow an attack from the first try to the last statement, Stop a running session and an account, Choose what the server should write down, Keep a history of changes in a table]
-standards: {mitre_attack: [T1110.001, T1078, T1213], nist: [SP 800-92, SP 800-61r2, SP 800-53 AU-2], cis: [Control 8], cwe: [CWE-778]}
+standards: {mitre_attack: [T1110.001, T1078, T1213], nist: [SP 800-92, SP 800-61r3, SP 800-53 AU-2], cis: [Control 8], cwe: [CWE-778]}
 lesson: lesson.md
 desktop:
   machine: linux
@@ -25,12 +25,31 @@ desktop:
     admin: "GRANT SELECT ON customers TO shopapp; GRANT SELECT, INSERT ON shipments TO shopapp"
     conf: {log_connections: "on", log_disconnections: "on", log_min_duration_statement: "1000", listen_addresses: "*"}
     log: night
+    hba: |
+      # PostgreSQL Client Authentication Configuration File
+      # ===================================================
+      #
+      # The first line that fits the connection type, database, user and address
+      # decides how a client has to prove who it is. No line fits: access refused.
+      #
+      # TYPE  DATABASE        USER            ADDRESS                 METHOD
+
+      # Database administrative login by Unix domain socket
+      local   all             postgres                                peer
+
+      # "local" is for Unix domain socket connections only
+      local   all             all                                     peer
+      # IPv4 local connections:
+      host    all             all             127.0.0.1/32            scram-sha-256
+      # IPv6 local connections:
+      host    all             all             ::1/128                 scram-sha-256
+      host    all             all             0.0.0.0/0               scram-sha-256
     ghosts:
-      - {user: shopapp, app: psql, addr: 198.51.100.201, minutes: 412, sql: ["SELECT count(*) FROM shipments"]}
+      - {user: shopapp, app: psql, addr: 198.51.100.201, pid: 30096, port: 57962, since: "2026-11-18T02:21:36.578Z", sql: ["SELECT count(*) FROM shipments"]}
 checks:
   - {id: count, title: "How many times did a password fail? Count in `/var/log/postgresql/postgresql-16-main.log`", type: answer_submitted, prompt: Number, accept: ["49"], verify: "grep -c 'password authentication failed' /var/log/postgresql/postgresql-16-main.log"}
   - {id: addr, title: "From which address did an outsider try the most passwords?", type: answer_submitted, prompt: Address, accept: [198.51.100.201], verify: "grep -B1 'authentication failed' /var/log/postgresql/postgresql-16-main.log | grep -o 'host=[0-9.]*' | sort | uniq -c | sort -rn | head -1 | cut -d= -f2"}
-  - {id: acc, title: "One account was opened from that address in the end. Which one?", type: answer_submitted, prompt: Account, accept: [shopapp], verify: "grep -A1 'host=198.51.100.201' /var/log/postgresql/postgresql-16-main.log | grep -o 'authorized: user=[a-z]*' | cut -d= -f2 | sort -u"}
+  - {id: acc, title: "One account was opened from that address in the end. Which one?", type: answer_submitted, prompt: Account, accept: [shopapp], verify: "grep -A2 'host=198.51.100.201' /var/log/postgresql/postgresql-16-main.log | grep -o 'authorized: user=[a-z]*' | cut -d= -f2 | sort -u"}
   - {id: took, title: "What did they copy out of the database? Name the table", type: answer_submitted, prompt: Table, accept: [customers], verify: "grep -o 'COPY [a-z]*' /var/log/postgresql/postgresql-16-main.log | cut -d' ' -f2"}
   - {id: tried, title: "They tried to delete a table as well, and failed. Which one?", type: answer_submitted, prompt: Table, accept: [shipments], verify: "grep -o 'DROP TABLE [a-z]*' /var/log/postgresql/postgresql-16-main.log | cut -d' ' -f3"}
   - {id: save, title: "Save evidence: copy the log to `~/evidence.log`, and write its SHA-256 checksum into `~/evidence.sha256`", type: simulated_state, condition: "has(/home/learner/evidence.log, /198\\.51\\.100\\.201/) && has(/home/learner/evidence.sha256, /^[0-9a-f]{64}\\s/)"}
@@ -38,7 +57,7 @@ checks:
   - {id: lock, title: "Stop the account from logging in, until the shop has a new password", type: simulated_state, condition: "sql(SELECT NOT rolcanlogin FROM pg_roles WHERE rolname = 'shopapp')"}
   - {id: more, title: "Change the settings of the server: write down every statement that changes data or structure (`log_statement`)", type: simulated_state, condition: "sql(SELECT setting IN ('mod', 'all') FROM pg_settings WHERE name = 'log_statement')"}
   - {id: slow, title: "Statements that take longer than 200 milliseconds shall be in the log as well", type: simulated_state, condition: "sql(SELECT setting IN ('200', '200ms') FROM pg_settings WHERE name = 'log_min_duration_statement')"}
-  - {id: see, title: "Test it: change the `price` of the shipment `HB-26-0150` to 1900, and find your statement in the log", type: simulated_state, condition: "sql(SELECT price = 1900 FROM shipments WHERE ref = 'HB-26-0150') && has(/var/log/postgresql/postgresql-16-main.log, /LOG:  statement: UPDATE shipments/i) && ran(grep) || sql(SELECT price = 1900 FROM shipments WHERE ref = 'HB-26-0150') && has(/var/log/postgresql/postgresql-16-main.log, /LOG:  statement: UPDATE shipments/i) && ran(tail)"}
+  - {id: see, title: "Test it: change the `price` of the shipment `HB-26-0150` to 1900, and find your statement in the log", type: simulated_state, condition: "sql(SELECT price = 1900 FROM shipments WHERE ref = 'HB-26-0150') && printed(/UPDATE[^\\n]*shipments[^\\n]*1900/i)"}
   - {id: hist, title: "Lower the price of `HB-26-0149` to 350, and let the **same** statement write a line into the table `price_log`", type: simulated_state, condition: "sql(SELECT count(*) = 1 FROM price_log WHERE ref = 'HB-26-0149' AND new_price = 350) && sql(SELECT price = 350 FROM shipments WHERE ref = 'HB-26-0149') && ranLike(/with[^]*update[^]*returning[^]*insert\\s+into\\s+price_log/i)"}
 flags: []
 quiz:

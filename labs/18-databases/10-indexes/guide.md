@@ -41,7 +41,7 @@ A primary key must be unique. To check that quickly, the server needs an index, 
 ~ ans events: That is the table. The name of the index stands between `using` and `on`.
 ~ ans Index Scan: That is the kind of scan. The name comes after the word `using`.
 ## useless > When an index does not help
-Two thirds of all events are heartbeats. To fetch them through the index, the server would jump to nearly every page of the table, and read the index as well. It knows from its statistics how common each value is, and simply reads everything.
+Two thirds of all events are heartbeats. To fetch them through the index, the server would jump to nearly every page of the table, and read the index as well. It knows from its statistics how common each value is, and reads everything.
 ? Make the index, then ask for the plan of the most common value.
 ? `CREATE INDEX ON events (kind);` and `EXPLAIN SELECT * FROM events WHERE kind = 'heartbeat';`
 ? It is still a **Seq Scan**. Try `kind = 'alarm'` as well: there the index is used.

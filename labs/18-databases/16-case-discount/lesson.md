@@ -74,5 +74,5 @@ Short, and only facts that you can prove:
 
 ## Further reading
 - [UPDATE with FROM](https://www.postgresql.org/docs/16/sql-update.html)
-- [NIST SP 800-61, handling computer security incidents](https://csrc.nist.gov/pubs/sp/800/61/r2/final)
+- [NIST SP 800-61 Rev. 3, responding to incidents](https://csrc.nist.gov/pubs/sp/800/61/r3/final)
 - [MITRE ATT&CK T1565.001: stored data manipulation](https://attack.mitre.org/techniques/T1565/001/)

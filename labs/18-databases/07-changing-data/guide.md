@@ -33,7 +33,7 @@ Look first, then change. A `SELECT` with the same condition shows you what will 
 ? `UPDATE customers SET email = 'rolha@portocork.example' WHERE id = 5;`
 ! SELECT id, name, email FROM customers WHERE name = 'Porto Cork';
 ! UPDATE customers SET email = 'rolha@portocork.example' WHERE id = 5;
-~ cmd /update customers set email[^;]*'\s*;/i: Without a `WHERE`, **every** customer has this address now. Press Reset at the top of the lab to start over with fresh data.
+~ cmd /update customers set email\s*=\s*'[^']*'\s*;/i: Without a `WHERE`, **every** customer has this address now. Press Reset at the top of the lab to start over with fresh data.
 ~ cmd /^\s*update[^;]*"rolha/i: The address is a text, so it needs single quotes.
 ~ cmd /set email\s+=?\s*rolha/i: Put the address into single quotes.
 ## calc > Changing and removing

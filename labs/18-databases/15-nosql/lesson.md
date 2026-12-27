@@ -65,7 +65,7 @@ Operators start with a dollar sign. A second pair of brackets chooses the fields
 
 After `find` you can go on with a dot: `.sort({ name: 1 })`, `.limit(5)`. `db.devices.countDocuments({ ... })` counts.
 
-A wrong name of a collection is **not** an error. `db.devics.find()` simply finds nothing. Keep that in mind when a search comes back empty.
+A wrong name of a collection is **not** an error. `db.devics.find()` finds nothing. Keep that in mind when a search comes back empty.
 
 ## Groups
 `aggregate` takes a list of steps, like a pipe in the shell:

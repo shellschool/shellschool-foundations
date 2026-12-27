@@ -12,7 +12,7 @@
 //       me: SUPERUSER            attributes of the role of the learner (a normal role by default). me: false makes no role
 //       owner: harbour_owner     who owns the database (default: the learner)
 //       conf: {log_statement: all}   hba: text of pg_hba.conf
-//       ghosts: [{user, app, addr, minutes, sql: [...]}]   sessions of other people     dumps: [{path, at, cut: 0.6, sql}]   backup files that exist
+//       ghosts: [{user, app, addr, minutes or since and pid, sql: [...]}]   sessions of other people     dumps: [{path, at, cut: 0.6, sql}]   backup files that exist
 //       log: night               a prepared server log (nightlog.js), or your own text
 //     shop: true                 the web shop, see shop.js     kelp: {...}   see kelp.js
 //
@@ -22,6 +22,7 @@
 //   sql(SELECT ...)          the first value of this query is true. It runs as postgres in the practice database
 //   sqlin(db: SELECT ...)    the same in another database
 //   ranLike(/re/)            a statement that worked fits      failedLike(/re/)   a statement that failed: "statement => error"
+//   wideLike(/re/)          rows were shown in the expanded view of psql (\x or \gx), and the statement fits
 //   metaLike(/re/)           a backslash command, for example metaLike(/^\\dt/)
 //   inLike(tablewright, /re/)   a statement that worked in this program: psql or tablewright
 //   sess(name)               somebody has an open session: psql, tablewright
@@ -46,5 +47,5 @@ const re = (x) => { const i = x.lastIndexOf('/'); return new RegExp(x.slice(1, i
 export const atoms = {
   ...kelpAtoms,
   result: result(''), resultCols: result('n:'), sql: (m, q, st) => { const S = bind(m, st); const r = S && want(S, q.trim()); return r?.rows[0]?.[0] === 't'; }, sqlin: (m, t, st) => { const S = bind(m, st); const [, db, q] = /^\s*([\w-]+)\s*:\s*([^]*)$/.exec(t) ?? []; return !!S && want(S, q, db)?.rows[0]?.[0] === 't'; },
-  ranLike: (m, x, st) => !!bind(m, st)?.feed.some((f) => f.k !== 'error' && re(x).test(f.q)), failedLike: (m, x, st) => !!bind(m, st)?.feed.some((f) => f.k === 'error' && re(x).test(`${f.q} => ${f.e.message}`)), inLike: (m, x, st) => { const [, tool, r] = /^\s*(\w+)\s*,\s*([^]*)$/.exec(x); return !!bind(m, st)?.feed.some((f) => f.k !== 'error' && (f.tool ?? 'psql') === tool && re(r).test(f.q)); }, metaLike: (m, x, st) => !!bind(m, st)?.metas?.some((f) => re(x).test(f)), shop: (m, n, st) => { const S = bind(m, st); if (!m.shop) return false; const f = m.vfs.tryGet('/srv/shop/queries.py')?.data; const k = n.trim(); const c = (m.shop.memo ??= {})[k]; if (c && c.f === f) return c.v; const v = !!S && m.shop.safe(k); m.shop.memo[k] = { f, v }; return v; }, sess: (m, n, st) => !!bind(m, st)?.c.sessions.some((s) => s.app === n && !s.fake),
+  wideLike: (m, x, st) => !!bind(m, st)?.feed.some((f) => f.wide && re(x).test(f.q)), ranLike: (m, x, st) => !!bind(m, st)?.feed.some((f) => f.k !== 'error' && re(x).test(f.q)), failedLike: (m, x, st) => !!bind(m, st)?.feed.some((f) => f.k === 'error' && re(x).test(`${f.q} => ${f.e.message}`)), inLike: (m, x, st) => { const [, tool, r] = /^\s*(\w+)\s*,\s*([^]*)$/.exec(x); return !!bind(m, st)?.feed.some((f) => f.k !== 'error' && (f.tool ?? 'psql') === tool && re(r).test(f.q)); }, metaLike: (m, x, st) => !!bind(m, st)?.metas?.some((f) => re(x).test(f)), shop: (m, n, st) => { const S = bind(m, st); if (!m.shop) return false; const f = m.vfs.tryGet('/srv/shop/queries.py')?.data; const k = n.trim(); const c = (m.shop.memo ??= {})[k]; if (c && c.f === f) return c.v; const v = !!S && m.shop.safe(k); m.shop.memo[k] = { f, v }; return v; }, sess: (m, n, st) => !!bind(m, st)?.c.sessions.some((s) => s.app === n && !s.fake),
 };

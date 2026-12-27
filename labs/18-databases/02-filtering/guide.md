@@ -78,7 +78,7 @@ The quote ends a text. If the text itself has a quote, write it twice, and the s
 # The missing value
 ## nul > NULL, the missing value
 **NULL** means that there is no value. You cannot compare with it, because nobody knows what it is. `= NULL` is never true, so it finds nothing and does not even complain. The right words are `IS NULL`.
-? The column is `ship_id`. It is empty for shipments that wait for a ship.
+? The column is `ship_id`. It is empty when no ship was entered.
 ? Not `=`, but `IS`.
 ? `SELECT count(*) FROM shipments WHERE ship_id IS NULL;` shows **12**.
 ! SELECT count(*) FROM shipments WHERE ship_id IS NULL;

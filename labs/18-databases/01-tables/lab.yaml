@@ -28,7 +28,7 @@ checks:
   - {id: lim, title: "Look at the first 5 rows of `shipments`, not at all of them", type: simulated_state, condition: "ranLike(/from\\s+(public\\.)?shipments\\b[^;]*limit\\s+5\\b/i) || ranLike(/from\\s+(public\\.)?shipments\\b[^;]*fetch\\s+first\\s+5\\b/i)"}
   - {id: multi, title: "Write one statement over several lines: the `name` and `country` of all customers", type: simulated_state, condition: "result(SELECT name, country FROM customers) && ranLike(/\\n[^]*customers/i)"}
   - {id: err, title: "Run `SELECT nam FROM ships;`. Which column does the server suggest?", type: answer_submitted, prompt: Column, accept: [ships.name, name], verify: "psql harbour -c 'SELECT nam FROM ships' 2>&1 | grep -o 'ships.name'"}
-  - {id: wide, title: "Show customer rows in the expanded view, one line per column", type: simulated_state, condition: "metaLike(/^\\\\x/) && ranLike(/customers/i) || metaLike(/^\\\\gx/)"}
+  - {id: wide, title: "Show customer rows in the expanded view, one line per column", type: simulated_state, condition: "wideLike(/customers/i)"}
   - {id: tw, title: "Open Tablewright, and open the table `customers` there", type: simulated_state, condition: "tw.table == customers"}
   - {id: twq, title: "Run a query in Tablewright: the name and the capacity of all ships", type: simulated_state, condition: "inLike(tablewright, /ships/i) && result(SELECT name, capacity FROM ships)"}
 flags: []

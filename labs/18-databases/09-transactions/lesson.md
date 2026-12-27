@@ -52,7 +52,7 @@ How much a transaction notices of the commits of others is its **isolation level
 `BEGIN ISOLATION LEVEL REPEATABLE READ;` is right for a report with several queries that must fit together, and for a backup. The price: if you want to change a row that somebody else has changed in the meantime, you get an error and must start again.
 
 ## Locks
-Two sessions cannot change the same row at the same time. The first one **locks** it, the second one **waits** until the first commits or rolls back. The window of the second one just stands there. No message.
+Two sessions cannot change the same row at the same time. The first one **locks** it, the second one **waits** until the first commits or rolls back. The window of the second one stands there. No message.
 
 `pg_stat_activity` is a view with one row for each session:
 

@@ -7,7 +7,7 @@ difficulty: advanced
 estimated_minutes: 60
 tags: [sql, incident-response, injection, least-privilege]
 objectives: [Find changed data by comparing tables, Connect a database log with a web server log, Repair data without destroying correct changes, Take away the rights that made it possible, Write a short report]
-standards: {mitre_attack: [T1190, T1565.001, T1136], nist: [SP 800-61r2, SP 800-53 AC-6], cwe: [CWE-89, CWE-250], owasp: ["A03:2021", "A01:2021"]}
+standards: {mitre_attack: [T1190, T1565.001], nist: [SP 800-61r3, SP 800-53 AC-6], cwe: [CWE-89, CWE-250], owasp: ["A03:2021", "A01:2021"]}
 lesson: lesson.md
 desktop:
   machine: linux
@@ -55,7 +55,7 @@ desktop:
       2026-11-16 11:21:40.902 UTC [28342] learner@harbour ERROR:  relation "invoice" does not exist at character 15
       2026-11-16 11:21:40.902 UTC [28342] learner@harbour STATEMENT:  SELECT * FROM invoice;
       2026-11-16 14:30:17.480 UTC [28391] learner@harbour LOG:  statement: INSERT INTO shipments (ref, customer_id, origin, destination, cargo, weight_kg, price, status, booked_on) VALUES ('HB-26-0149', 2, 'NLRTM', 'NOOSL', 'timber', 1580, 388.43, 'booked', '2026-11-16');
-      2026-11-16 23:38:40.207 UTC [29977] webreport@harbour ERROR:  unterminated quoted string at or near "'" at character 48
+      2026-11-16 23:38:40.207 UTC [29977] webreport@harbour ERROR:  unterminated quoted string at or near "'''" at character 47
       2026-11-16 23:38:40.207 UTC [29977] webreport@harbour STATEMENT:  SELECT ref, status FROM shipments WHERE ref = '''
       2026-11-16 23:47:12.031 UTC [29981] webreport@harbour LOG:  statement: SELECT ref, status FROM shipments WHERE ref = ''; UPDATE invoices SET amount = round(amount * 0.6, 2) WHERE paid_on IS NULL AND shipment_id IN (SELECT id FROM shipments WHERE customer_id = 16); --'
       2026-11-16 23:52:40.550 UTC [29984] webreport@harbour LOG:  statement: SELECT ref, status FROM shipments WHERE ref = ''; INSERT INTO customers (name, city, country, email, since, credit_limit) VALUES ('Nordlicht Handel', 'Hamburg', 'Germany', 'pay@nordlicht.example', '2024-05-06', 80000); --'

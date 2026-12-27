@@ -6,12 +6,11 @@ On the left is the shop, as every visitor sees it. On the right you see what no 
 ? Type `mug` in the field and press Search. On the right, your word stands between two `%` signs, inside the quotes.
 ~ if shop.search: That search ran. Now try exactly the word `mug`.
 ## crash > Data becomes command
-The customer means a chocolate. The database sees a quote, and for it, the text is over. Then comes an `s` that makes no sense, and a quote that opens a new text without an end. The page shows only that something went wrong. The details are on the right.
+The customer means a chocolate. The database sees a quote, and for it, the text is over. Then comes an `s` that makes no sense, and the database stops right there. The page shows only that something went wrong. The details are on the right.
 ? Search for the word with the quote in it, and read the answer on the right side.
-? The error stands under **Answer**. It speaks about something that has no end.
-? The database says: unterminated **quoted string** at or near a quote.
-~ ans syntax: Look at the first line after `ERROR`. What is unterminated?
-~ ans quote: Nearly. The error says: unterminated quoted ...
+? The error stands under **Answer**. It names the place where the database stopped understanding.
+? The database says: syntax error at or near **s**.
+~ ans quote: That is what you typed. Which letter does the error name?
 ## hide > What an attacker does with it
 End the text with a quote, add a condition that is always true, and turn the rest into a comment. The rule `hidden = false` is still there. But `AND` binds more strongly than `OR`, so it does not matter any more.
 ? What do you have to type so that the condition is true for every row?
@@ -66,6 +65,7 @@ There is no quote here, so nobody thinks of injection. Try `4 OR 1=1` as a numbe
 ? `sql = "SELECT name, category, price, stock FROM products WHERE hidden = false AND id = %s"` and `return db.execute(sql, (number,))`
 ~ if has(/srv/shop/queries.py, /\(sql, \(number\)\)/): `(number)` is only a number in brackets. The comma makes a list with one value: `(number,)`.
 ~ if has(/srv/shop/queries.py, /id = '%s'|id = '\{number\}'/): Quotes do not help, the visitor can end them again. Use `%s` alone, and a second argument.
+~ if has(/srv/shop/queries.py, /\{int\(number\)\}/): That stops this trick, but the statement is still glued together. Use `%s` and a second argument.
 ## fix3 > The cure: parameters
 Look closely. There is a `%s` already, but with a `%` operator behind the text. That is Python filling in the text itself, **before** the database sees it. The safe form has a comma: the values go to `execute`.
 ? The two `%s` can stay, without the quotes. The `% (name, secret)` behind the text must go.

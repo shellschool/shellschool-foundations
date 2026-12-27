@@ -46,7 +46,7 @@ Always look in both directions. Somebody who works here without a badge has to c
 ? The staff comes first now, then `EXCEPT`, then the holders.
 ? `SELECT first_name || ' ' || last_name FROM staff EXCEPT SELECT holder FROM badges;` shows **Nell Quinn**.
 ! SELECT first_name || ' ' || last_name FROM staff EXCEPT SELECT holder FROM badges;
-~ ans Peter Webb: She has a badge and does not work here. Now you need somebody who works here and has no badge.
+~ ans Peter Webb: He has a badge and does not work here. Now you need somebody who works here and has no badge.
 ## union > Comparing two lists
 `UNION ALL` puts one result under the other. `UNION` does the same, but it removes rows that are there twice, which costs time and sometimes hides something. If you want all rows, say `ALL`.
 ? Two short queries, and two words between them.

@@ -21,6 +21,7 @@ desktop:
     db: harbour
     sets: [core, staff, invoices]
     me: CREATEDB
+    roles: ["CREATE ROLE shopapp LOGIN PASSWORD 'tide-and-timber'"]
     run: "INSERT INTO invoices (shipment_id, amount, issued_on, due_on) VALUES (149, 388.43, '2026-11-17', '2026-12-17')"
     dumps:
       - {path: /var/backups/db/harbour-2026-11-14.dump, at: "2026-11-14T02:30:04Z", sql: "DELETE FROM invoices WHERE issued_on > '2026-11-12'"}

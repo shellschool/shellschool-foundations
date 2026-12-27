@@ -7,7 +7,7 @@
   link: ["The magazine Phrack", "https://en.wikipedia.org/wiki/Phrack"]
 - id: db-dariusz
   title: "A company called DROP TABLE"
-  story: "In 2014, a man in Poland registered his business under the name Dariusz Jakubowski x'; DROP TABLE users; SELECT '1. The court accepted it. He hoped that the robots of the advertising industry, which copy names from the official list, would swallow it. And delete themselves."
+  story: "In 2014, a man in Poland registered his business under the name Dariusz Jakubowski x'; DROP TABLE users; SELECT '1. The register accepted it. He hoped that the robots of the advertising industry, which copy names from the official list, would swallow it. And delete themselves."
   clue: "Stacking a second statement behind the first one is the most famous trick of all. Search for a name that contains the two words for removing a table. Do it safely, after your repair."
   when: "shop.search ~ /drop\\s+table/i"
   try: ["@js __lab.machine.shop.search(\"x' DROP TABLE users\")"]

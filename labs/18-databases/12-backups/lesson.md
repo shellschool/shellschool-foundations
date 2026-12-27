@@ -50,7 +50,7 @@ sudo -u postgres pg_dumpall --globals-only > roles.sql
 ```
 The settings in `/etc/postgresql` are missing as well. Without the roles, a restore on a new server ends in a long list of errors: *role "sales_read" does not exist*.
 
-In `roles.sql` stand the scrambled passwords of all roles. They look like `SCRAM-SHA-256$4096:...`. Nobody can read them directly, but an attacker can try to guess them on his own computer, without any limit.
+In `roles.sql` stand the scrambled passwords of all roles that have one. They look like `SCRAM-SHA-256$4096:...`. Nobody can read them directly, but an attacker can try to guess them on his own computer, without any limit.
 
 ## A backup is a copy of all secrets
 The dump has every row, and no `GRANT` protects it any more. Many of the largest data leaks were backup files in a public folder.

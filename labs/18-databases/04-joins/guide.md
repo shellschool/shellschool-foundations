@@ -58,7 +58,7 @@ A shipment points to `ports` two times. Join the table two times as well, under 
 An inner join keeps only pairs. A shipment without a ship has no partner, so it is gone, without a warning. Count before and after a join. If the numbers differ, know why.
 ? Use `count(*)` and join shipments with ships.
 ? `SELECT count(*) FROM shipments s JOIN ships x ON x.id = s.ship_id;`
-? The query shows **138**. The other 12 have no ship.
+? The query shows **138**. The other 12 have no ship in the table.
 ! SELECT count(*) FROM shipments s JOIN ships x ON x.id = s.ship_id;
 ~ ans 12: That is how many are missing. The question asks how many are left.
 ~ ans 150: That is the number without the join.
@@ -97,7 +97,7 @@ Without a condition, every row meets every other row. 19 times 9 is harmless. Wi
 ## view > Saving a query as a view
 A **view** is a query with a name. Others can read it like a table and do not have to know the join. It stores no rows, so it is always up to date. The customer and the ship both have a column `name`, and a view needs different names.
 ? Write the query first and check that it has 12 rows. Then put `CREATE VIEW open_shipments AS` in front.
-? Three shipments have no ship yet, so you need a `LEFT JOIN` for the ships. Give the names an alias: `c.name AS customer`.
+? Three of these 12 have no ship yet, so you need a `LEFT JOIN` for the ships. Give the names an alias: `c.name AS customer`.
 ? `CREATE VIEW open_shipments AS SELECT s.ref, c.name AS customer, x.name AS ship FROM shipments s JOIN customers c ON c.id = s.customer_id LEFT JOIN ships x ON x.id = s.ship_id WHERE s.status NOT IN ('delivered', 'cancelled');`
 ! CREATE VIEW open_shipments AS SELECT s.ref, c.name AS customer, x.name AS ship
 ! FROM shipments s JOIN customers c ON c.id = s.customer_id
@@ -105,5 +105,6 @@ A **view** is a query with a name. Others can read it like a table and do not ha
 ! WHERE s.status NOT IN ('delivered', 'cancelled');
 ! SELECT * FROM open_shipments;
 ~ if sql(SELECT count(*) = 9 FROM open_shipments): The view has 9 rows. The three shipments without a ship are missing. Use a `LEFT JOIN`, and `CREATE OR REPLACE VIEW` to change it.
+~ if sql(SELECT count(*) = 12 FROM open_shipments): The view has 12 rows, but it must show the `ref`, the **name** of the customer and the **name** of the ship. Join the two tables, and use `CREATE OR REPLACE VIEW` or `DROP VIEW` first.
 ~ if failedLike(/specified more than once/): Two columns have the same name. Give them aliases: `c.name AS customer`, `x.name AS ship`.
 ~ if sql(SELECT count(*) = 150 FROM open_shipments): That view has all shipments. Add the condition on the status.
