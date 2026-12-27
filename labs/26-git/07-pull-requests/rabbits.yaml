@@ -18,4 +18,4 @@
   clue: "Switch to the branch of the pull request that is not from you, and look at who wrote its newest commit."
   when: "typed(/^git (log|show)\\b.*pr-5/)"
   try: ["git fetch origin pull/5/head:pr-5", "git log -1 pr-5"]
-  link: ["The report of the Linux Foundation board", "https://lore.kernel.org/lkml/202105051005.49BFABCE@keescook/"]
+  link: ["The report of the Technical Advisory Board", "https://lore.kernel.org/lkml/202105051005.49BFABCE@keescook/"]

@@ -14,7 +14,7 @@
   link: ["Clifford Stoll and The Cuckoo's Egg", "https://en.wikipedia.org/wiki/The_Cuckoo%27s_Egg_(book)"]
 - id: git-end
   title: "One command for everything"
-  story: "You have reached the end of the Git module. Linus Torvalds once said that he wrote Git in about ten days for himself, and stopped being its maintainer after four months. Junio Hamano took over in July 2005 and is still at it. Say thank you to a maintainer today."
+  story: "You have reached the end of the Git module. Linus Torvalds once said that he wrote Git in about ten days for himself, and stopped being its maintainer after about four months. Junio Hamano took over in the summer of 2005 and is still at it. Say thank you to a maintainer today."
   clue: "Look at the graph of all branches once more, with one line for each commit."
   when: "typed(/^git log (?=.*--graph)(?=.*--all)(?=.*--oneline)/)"
   try: ["git log --graph --all --oneline"]

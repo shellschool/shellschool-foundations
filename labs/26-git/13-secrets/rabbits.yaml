@@ -14,7 +14,7 @@
   link: ["How it was reported", "https://www.bleepingcomputer.com/news/security/toyota-discloses-data-leak-after-access-key-exposed-on-github/"]
 - id: git-bfg
   title: "The big gun"
-  story: "Before filter-repo, there was a tool with a wonderful name: the BFG Repo-Cleaner, after an oversized weapon in the game Doom. It could do less than Git's own filter-branch, but was up to 720 times faster. The two letters in the middle are explained politely as Big File Git."
+  story: "Before filter-repo, there was a tool with a wonderful name: the BFG Repo-Cleaner, after an oversized weapon in the game Doom. It could do less than Git's own filter-branch, but was up to 720 times faster. You start it with one option and a list of words to remove."
   clue: "Try the old command that Git brings along for this job. Its name ends in branch."
   when: "tried(/^git filter-branch/)"
   try: ["git filter-branch"]

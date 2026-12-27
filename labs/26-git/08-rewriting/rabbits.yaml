@@ -1,6 +1,6 @@
 - id: git-lease
   title: "Force, but polite"
-  story: "In 2013, a developer at a Jenkins company ran a script that force-pushed old versions over 186 repositories of the project. The hosting site found the lost commits in its logs and brought them back. In the same year, Git learned the option --force-with-lease."
+  story: "In 2013, a developer at a Jenkins company ran a script that force-pushed old versions over 186 repositories of the project. With the help of the hosting site, the lost commits were found and brought back. In the same year, Git learned the option --force-with-lease."
   clue: "Look at what a push would do, without doing it. The option is called dry-run."
   when: "typed(/^git push .*(--dry-run|-\\w*n\\b)/)"
   try: ["git push --dry-run --force-with-lease"]

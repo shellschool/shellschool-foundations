@@ -14,7 +14,7 @@
   link: ["Helping maintainers combat bad actors", "https://github.blog/2021-04-22-github-actions-update-helping-maintainers-combat-bad-actors/"]
 - id: git-branchname
   title: "A branch called rm"
-  story: "Names of branches can contain dollar signs, brackets and semicolons. In 2024, somebody opened a pull request to a well-known machine learning library. The attack was in the name of the branch. The workflow put it into a command, and later two poisoned versions of the library were published."
+  story: "Names of branches can contain dollar signs, brackets and semicolons. In 2024, somebody opened a pull request to a well-known machine learning library. The attack was in the name of the branch. The workflow put it into a command. In the end, four poisoned versions of the library were published."
   clue: "Make a branch with a dollar sign or a semicolon in its name. Use single quotes."
   when: "typed(/^git (branch|switch -c|checkout -b) '[^']*[$;`]/)"
   try: ["git branch 'x;id'"]
