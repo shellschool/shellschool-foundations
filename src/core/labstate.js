@@ -34,7 +34,7 @@ export class LabState {
     const norm = (x) => (c.exact_case ? String(x).trim() : String(x).trim().toLowerCase()).replace(/\s+/g, ' ').replace(/^["'`]|["'`.]$/g, ''); let ok;
     if (c.type === 'flag_submitted') { const f = this.lab.flags.find((x) => x.id === c.flag_id); ok = text.trim() === f.value; }
     else { const v = norm(text); ok = c.accept.some((a) => (/^\/.*\/[a-z]*$/.test(a) ? new RegExp(a.slice(1, a.lastIndexOf('/')), 'i').test(v) : norm(a) === v)); }
-    if (ok) this.finish(c); else { const nt = norm(text); this.lastTip = (c.near ?? []).find((n) => n.k === 'ans' && norm(n.v) === nt)?.html ?? null; } return ok;
+    if (ok) this.finish(c); else { const nt = norm(text); this.lastTip = (c.near ?? []).find((n) => n.k === 'ans' && (norm(n.v) === nt || (/^\/(.+\/i|.*[\\^$|?*].*\/)$/.test(n.v) && new RegExp(n.v.slice(1, n.v.lastIndexOf('/')), 'i').test(nt))))?.html ?? null; } return ok;
   }
   test(expr) { return split(expr, ' || ').some((o) => split(o, ' && ').every((a) => this.atom(a.trim()))); }
   atom(a) {

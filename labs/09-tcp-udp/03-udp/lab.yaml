@@ -1,0 +1,61 @@
+schema_version: 1
+id: 03-udp
+title: UDP, send and forget
+summary: No greeting, no receipt, no goodbye. See how little UDP does, why that is a strength, what happens to lost datagrams, and how old UDP services become a weapon.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [udp, datagram, header, packet loss, amplification]
+objectives: [Read a UDP header field by field, Decide when UDP is the better choice, Test a UDP port without being fooled, Explain amplification attacks and close the services behind them]
+standards: {mitre_attack: [T1498.002], nist: [SP 800-189], cis: [Control 4, Control 12]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, packets, radio1, old1, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Holes in the map", body: "Tyler: the buoy in front of the harbour sends its position every few seconds, but on our map it jumps. Some positions are missing. Where do they get lost, and why does nobody complain?", icon: report}
+  files:
+    - {path: /srv/captures/README.txt, content: "Two recordings of the same minute, made by ops.\nbuoy-sent.pcap   at the buoy itself: everything that leaves it\nbuoy-got.pcap    at the network card of radio1: everything that arrives\n", owner: root, age: 0}
+  net:
+    me: pc1
+    title: The positions of the buoy
+    about: The buoy reaches the office over an old radio link.
+    lock: true
+    ports: true
+    captures:
+      - &rec
+        path: /srv/captures/buoy-sent.pcap
+        on: "buoy1:eth0"
+        seed: 12
+        at: "2026-11-18T07:30:00Z"
+        run: ["udp buoy1 10.20.4.35 4001 pos 1 54.3301 10.1522", "wait 3", "udp buoy1 10.20.4.35 4001 pos 2 54.3302 10.1524", "wait 3", "udp buoy1 10.20.4.35 4001 pos 3 54.3302 10.1527", "wait 3", "udp buoy1 10.20.4.35 4001 pos 4 54.3303 10.1529", "wait 3", "udp buoy1 10.20.4.35 4001 pos 5 54.3305 10.1530", "wait 3", "udp buoy1 10.20.4.35 4001 pos 6 54.3306 10.1533", "wait 3", "udp buoy1 10.20.4.35 4001 pos 7 54.3306 10.1536", "wait 3", "udp buoy1 10.20.4.35 4001 pos 8 54.3308 10.1537", "wait 3", "udp buoy1 10.20.4.35 4001 pos 9 54.3309 10.1540", "wait 3", "udp buoy1 10.20.4.35 4001 pos 10 54.3309 10.1543", "wait 3", "udp buoy1 10.20.4.35 4001 pos 11 54.3310 10.1545", "wait 3", "udp buoy1 10.20.4.35 4001 pos 12 54.3312 10.1547", "wait 3", "udp buoy1 10.20.4.35 4001 pos 13 54.3313 10.1550", "wait 3", "udp buoy1 10.20.4.35 4001 pos 14 54.3313 10.1552", "wait 3", "udp buoy1 10.20.4.35 4001 pos 15 54.3315 10.1555", "wait 3", "udp buoy1 10.20.4.35 4001 pos 16 54.3316 10.1556", "wait 3", "udp buoy1 10.20.4.35 4001 pos 17 54.3316 10.1559", "wait 3", "udp buoy1 10.20.4.35 4001 pos 18 54.3318 10.1561", "wait 3", "udp buoy1 10.20.4.35 4001 pos 19 54.3319 10.1564", "wait 3", "udp buoy1 10.20.4.35 4001 pos 20 54.3320 10.1566", "wait 3"]
+      - {<<: *rec, path: /srv/captures/buoy-got.pcap, on: "radio1:eth0"}
+    devices:
+      pc1: {type: pc, at: [90, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {radio1: 10.20.4.35, old1: 10.20.4.36, buoy1: 10.20.4.90}}
+      radio1: {type: server, at: [90, 320], ip: 10.20.4.35/24, gw: 10.20.4.1, info: "Receives the positions of ships and buoys", services: {ssh: true, 5000: {reply: "position received\n", name: aisd}, 5000/udp: {reply: "position received\n", name: aisd}, 4001/udp: {name: aisd}}, input: {policy: allow, rules: [{action: deny, from: any, proto: udp, port: 5002}]}}
+      old1: {type: server, at: [290, 390], ip: 10.20.4.36/24, gw: 10.20.4.1, info: "The old print server. Nobody has looked at it for years", services: {ssh: true, 19/udp: {chargen: 444, name: chargend}}, linux: {world: {admin: true}, stopped: [nginx, harbour-sync], files: [{path: /etc/systemd/system/chargen.service, owner: root, content: "[Unit]\nDescription=Character generator for printer tests\n\n[Service]\nExecStart=/opt/print/chargend --udp 19\n\n[Install]\nWantedBy=multi-user.target\n", age: 900}, {path: /opt/print/chargend, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE12%"}], services: [{unit: chargen, state: active, since: 40d, enabled: true, id: chargend, ports: [{port: 19, proto: udp}]}]}}
+      sw1: {type: switch, at: [270, 200]}
+      sw2: {type: switch, at: [470, 200], info: "The box on the pier"}
+      buoy1: {type: camera, at: [640, 200], label: buoy, ip: 10.20.4.90/24, gw: 10.20.4.1, services: {rtsp: false}, info: "The buoy. It sends its position with UDP"}
+    cables: ["pc1 sw1", "radio1 sw1", "old1 sw1", ["sw1:8", "sw2:8", {cat: "6", len: 95, loss: 0.09}], "buoy1 sw2"]
+checks:
+  - {id: send, title: "Record on `eth0` in the Packet Viewer, send one line to `radio1` with `echo \"pier 4\" | nc -u -w 1 radio1 5000`, and open the datagram that went out", type: simulated_state, condition: "frame.UDP && sent(udp dst port 5000 and src host 10.20.4.21)"}
+  - {id: len, title: "Open the line User Datagram Protocol. Which value has the field **Length**?", type: answer_submitted, prompt: Bytes, accept: ["15", "15 bytes"]}
+  - {id: head, title: "Your line `pier 4` has 7 bytes, with the line end. How many bytes has the UDP header?", type: answer_submitted, prompt: Bytes, accept: ["8", "8 bytes", eight]}
+  - {id: compare, title: "Send the same line with **TCP**, then compare: Statistics > Conversations, the tabs TCP and UDP", detail: "`echo \"pier 4\" | nc -N radio1 5000`", type: simulated_state, condition: "sent(tcp dst port 5000) && pk.conv == tcp && pk.stats == conversations"}
+  - {id: knock, title: "Test the UDP ports 5000 to 5003 of `radio1`: `nc -zvu radio1 5000-5003`. How many does nc report as succeeded?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "nc -zvu radio1 5000-5003 2>&1 | grep -c succeeded"}
+  - {id: truth, title: "nc cannot know better. Look on `radio1` itself: which of the two ports has **no** program behind it?", detail: "`ss -uln` in the window radio1", type: answer_submitted, prompt: Port, accept: ["5002"]}
+  - {id: sent, title: "Now the buoy. How many datagrams are in `/srv/captures/buoy-sent.pcap`, the recording at the buoy?", type: answer_submitted, prompt: Number, accept: ["20", twenty], verify: "tcpdump -n -r /srv/captures/buoy-sent.pcap udp 2>/dev/null | grep -c 'length'"}
+  - {id: got, title: "And how many of them have arrived, in `buoy-got.pcap`?", type: answer_submitted, prompt: Number, accept: ["16", sixteen], verify: "tcpdump -n -r /srv/captures/buoy-got.pcap udp 2>/dev/null | grep -c 'length'"}
+  - {id: first, title: "The positions are numbered: `pos 1`, `pos 2`... Which number is the first that is missing on the side of `radio1`?", type: answer_submitted, prompt: Number, accept: ["13"], verify: "seq 20 | while read n; do tcpdump -A -r /srv/captures/buoy-got.pcap udp 2>/dev/null | grep -q \"pos $n \" || echo $n; done | head -1"}
+  - {id: again, title: "How many of the lost ones did the buoy send a second time?", type: answer_submitted, prompt: Number, accept: ["0", zero, none, "none of them"]}
+  - {id: loud, title: "`old1` has an ancient UDP service on port 19. Send it **one** character. How many bytes come back?", detail: "`echo -n x | nc -u -w 1 old1 19 | wc -c`", type: answer_submitted, prompt: Bytes, accept: ["444", "444 bytes"], verify: "echo -n x | nc -u -w 1 old1 19 | wc -c"}
+  - {id: close, title: "Nobody needs this service. Switch it off on `old1` for good: its unit is called `chargen`", detail: "sudo password there: `shellschool`", type: simulated_state, condition: "noudp(pc1, old1, 19) && unitoff(old1, chargen)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does a UDP header contain?", options: ["Sequence numbers and flags", "The IP addresses of both sides", "The name of the program and the time", "Two ports, a length and a checksum"], correct: 3, explanation: "Four fields of 2 bytes each, 8 bytes in total. The addresses are in the IP header."}
+  - {id: q2, prompt: "Why do video calls use UDP?", options: ["Because it is encrypted", "A late picture is useless, so waiting for a repetition makes no sense", "UDP has larger packets, so the picture is sharper and arrives in one piece", "TCP cannot carry pictures"], correct: 1, explanation: "A small gap is better than a call that stops and waits."}
+  - {id: q3, prompt: "You send a datagram to a UDP port, and nothing comes back. What does that mean?", options: ["The port is open, or a firewall dropped it, or the program chose not to answer", "The port is closed", "The computer is off", "The port is closed, because an open port always answers with at least one empty datagram"], correct: 0, explanation: "A closed port usually answers with ICMP Port Unreachable. Silence can mean many things."}
+  - {id: q4, prompt: "Why are open UDP services popular for amplification attacks?", options: ["They have weak passwords", "They run as root", "The sender address can be forged, and the answer is larger than the question", "They answer faster than TCP services, so an attacker needs less time for the same attack"], correct: 2, explanation: "The attacker writes the address of the victim as the sender. There is no handshake that would uncover the lie."}
+  - {id: q5, prompt: "Who notices that a UDP datagram was lost?", options: ["The router that threw it away sends a message to both sides", "UDP, after 1 second", "The switch", "Nobody, unless the program itself keeps count"], correct: 3, explanation: "Programs number their datagrams or expect an answer, if they care."}

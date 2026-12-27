@@ -15,7 +15,7 @@ export function lab(desktop, L = { checks: [] }) {
   const linux = (mm) => { const sh = new Shell({ ...mm, user: mm.user, cmds, missing: mm.missing ?? [] }); sh.note = (...a) => st.note(...a); return sh; };
   const run = async (line, app = 'terminal') => { await net.ready; let out = ''; const add = (s) => { out += s; }; let s = T[app]; const n = app === 'terminal' ? m.netme : net.node(app); if (!n) throw new Error(`no device ${app}`);
     if (!s) { if (isLinux(n)) { if (!n.machine) linuxMachine(net, n, { banner: false, ...(net.cfg.devices?.[app]?.linux ?? {}) }); s = T[app] = linux(app === 'terminal' ? m : n.machine()); s.linux = true; } else s = T[app] = (n.os === 'windows' ? winLang(n) : isCli(n) ? cliLang(n) : devLang(n)).start(term(add), (...a) => st.note(...a)); } s.term = term(add); if (app === 'terminal') m.sh = s;
-    try { await s.run(line); } catch (e) { if (e instanceof SyntaxErr) add('bash: ' + e.message + '\n'); else if (e instanceof Incomplete) add('<more>'); else throw e; } st.note('line', line, s.code); await 0; return strip(out); };
+    try { await s.run(line); } catch (e) { if (e instanceof SyntaxErr) add('bash: ' + e.message + '\n'); else if (e instanceof Incomplete) add('<more>'); else throw e; } st.note('line', line, s.code, strip(out)); await 0; return strip(out); };
   return { m, net, st, run, answers, idle: (us = 3e6) => net.sim.run(net.sim.now + us, 3e5) };
 }
 export const load = (f) => { const L = { checks: [], ...yaml.load(readFileSync(f, 'utf8')) }; return { ...lab(L.desktop, L), L }; };

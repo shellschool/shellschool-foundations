@@ -1,0 +1,92 @@
+schema_version: 1
+id: 14-case-file
+title: "Case file: the helpful port"
+summary: A competitor knows the new prices before the customers do. Nobody broke in, and nothing is missing. Read the recording of one night, find the door that was open, close it, and write the report.
+track: core
+difficulty: advanced
+estimated_minutes: 60
+tags: [investigation, port scan, listening services, evidence, firewall, incident response]
+objectives: [Read a port scan and a theft in one recording, Follow a port to a program and to a person, "Save evidence, then close the door completely", Write a short report]
+standards: {mitre_attack: [T1595.001, T1046], nist: [SP 800-61, SP 800-86], cis: [Control 4, Control 13, Control 17]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [packets, terminal, files01, report, netlab, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Mary needs you", body: "Two customers have the same question: why does the competitor know our prices for 2027? They will only be published tomorrow. The file lies on files01. The firewall team recorded the traffic of last night for us. Please find out what happened.", icon: report}
+  files:
+    - {path: /home/learner/files01.txt, age: 0, content: "files01, 192.0.2.20, the file server for customers\n================================================\nServices that belong to this server (Martin, October 2026)\n\n  Port       Program   For\n  22/tcp     sshd      administration\n  443/tcp    nginx     the portal for customers\n  123/udp    chronyd   the clock\n\nEverything else has no business here.\n\nThe recording: /srv/captures/night.pcap, made on the network card of files01\nin the night to Wednesday, 18 November 2026.\n"}
+  net:
+    me: pc1
+    title: The office and the server for customers
+    about: files01 stands in the data centre of the provider, with a public address.
+    lock: true
+    ports: true
+    captures:
+      - path: /srv/captures/night.pcap
+        on: files01:eth0
+        at: "2026-11-18T01:12:00Z"
+        devices:
+          cust1: {type: laptop, ip: 203.0.113.140/25, gw: 203.0.113.129, hosts: {files.harbourline.lab: 192.0.2.20}}
+          scan1: {type: laptop, ip: 198.51.100.23/28, gw: 198.51.100.17}
+          take1: {type: laptop, ip: 198.51.100.24/28, gw: 198.51.100.17}
+          swx: {type: switch}
+          isp: {type: internet, ifs: {eth0: {ip: 192.0.2.1/24}, eth1: {ip: 203.0.113.129/25}, eth2: {ip: 198.51.100.17/28}}, hosts: {}}
+          files01: {type: server, ip: 192.0.2.20/24, gw: 192.0.2.1, services: {ssh: true, https: {body: "Customer portal\n"}, 8081: {server: "SimpleHTTP/0.6 Python/3.12.3", paths: {/: "<title>Directory listing for /</title>\n<li><a href=\"rates-2027.csv\">rates-2027.csv</a></li>\n<li><a href=\"todo.txt\">todo.txt</a></li>\n", /rates-2027.csv: {type: text/csv, body: &rates "route;container20;container40;valid from\nNorth Sea;410;720;2027-01-01\nBaltic;455;798;2027-01-01\nBiscay;530;905;2027-01-01\nMediterranean;640;1090;2027-01-01\nIceland;715;1240;2027-01-01\n"}}}}, input: {policy: deny, rules: [{action: allow, from: any, proto: tcp, port: 22}, {action: allow, from: any, proto: tcp, port: 443}, {action: allow, from: any, proto: tcp, port: 8081}]}}
+        cables: [["isp:eth0", "files01:eth0", {wan: 9000}], "cust1 isp:eth1", "isp:eth2 swx:8", "scan1 swx:1", "take1 swx:2"]
+        run:
+          - "[cust1] curl https://files.harbourline.lab/"
+          - "wait 31"
+          - "[scan1] nmap -sS -Pn -n -p 21,22,23,25,53,80,110,143,443,445,1433,3000,3306,3389,5432,5900,6379,8000,8080,8081,8443,8888,9000,9200 192.0.2.20"
+          - "wait 22"
+          - "[cust1] curl https://files.harbourline.lab/"
+          - "wait 74"
+          - "[take1] curl http://192.0.2.20:8081/"
+          - "wait 12"
+          - "[take1] curl http://192.0.2.20:8081/rates-2027.csv"
+          - "wait 45"
+          - "[cust1] curl https://files.harbourline.lab/"
+          - "wait 1"
+    holds:
+      - {host: 198.51.100.24, to: 192.0.2.20, port: 8081, n: 1, every: 1}
+    devices:
+      pc1: {type: pc, at: [90, 200], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {files01: 192.0.2.20, files.harbourline.lab: 192.0.2.20}}
+      sw1: {type: switch, at: [220, 200]}
+      r1: {type: router, at: [360, 200], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: eth1, info: "The router of the office"}
+      files01: {type: server, at: [540, 370], ip: 192.0.2.20/24, gw: 192.0.2.1, info: "The file server for customers", beacon: {to: 192.0.2.1, every: 60}, services: {ssh: true, https: {body: "Customer portal\n"}, 8081: {server: "SimpleHTTP/0.6 Python/3.12.3", paths: {/: "<title>Directory listing for /</title>\n<li><a href=\"rates-2027.csv\">rates-2027.csv</a></li>\n<li><a href=\"todo.txt\">todo.txt</a></li>\n", /rates-2027.csv: {type: text/csv, body: *rates}, /todo.txt: "show the folder to the customer on Friday\nswitch it off again\n"}}, 69/udp: {name: tftpd}, 123/udp: {name: chronyd}}, linux: {world: {admin: true}, stopped: [harbour-sync], fw: [22/tcp, 443/tcp, 8081/tcp], users: [{name: tyler, full: Tyler, uid: 1004}], procs: [{pid: 2841, user: tyler, cmd: "python3 -m http.server 8081", name: python3, start: Nov12, listen: {port: 8081}}], files: [{path: /home/tyler/export/todo.txt, owner: tyler, age: 6, content: "show the folder to the customer on Friday\nswitch it off again\n"}, {path: /home/tyler/export/rates-2027.csv, owner: tyler, age: 6, content: *rates}]}}
+      isp: {type: internet, at: [540, 200], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}, eth1: {ip: 192.0.2.1/24}}, hosts: {198.51.100.24: {name: taker.example, ms: 28}}}
+    cables: ["pc1 sw1", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}], ["isp:eth1", "files01:eth0", {cat: fibre, len: 900, wan: 9000}]]
+report:
+  title: Incident report, case 0052
+  intro: Short and exact. Write only what the evidence shows.
+  fields:
+    - {label: "At what time did somebody scan files01? (UTC)", placeholder: "01:..", accept: ["/^0?1:12/", "/^0?1\\.12/"], wrong: "Look at the time of the first SYN from the scanner. tcpdump shows the time of day."}
+    - {label: "From which address was the price list fetched?", placeholder: IP address, accept: ["198.51.100.24"], wrong: "Not the scanner. Look at who sent the GET request."}
+    - {label: "Through which port?", placeholder: "port/protocol", accept: ["8081/tcp", "8081", "tcp 8081", "tcp/8081", "8081 tcp"], wrong: "Look at the destination port of the GET request."}
+    - {label: "What was the cause?", options: ["A stolen password of Tyler", "A test program, open to the whole internet, that nobody switched off again", "A hole in nginx", "A virus on files01"], accept: ["A test program, open to the whole internet, that nobody switched off again"], wrong: "Did anybody need a password or a trick to get the file?"}
+    - {label: "What do we know about the two addresses?", options: ["They belong to the competitor", "They belong to two different attackers", "They are neighbours in the same small network. More is not proven", "They are forged"], accept: ["They are neighbours in the same small network. More is not proven"], wrong: "A report contains only what you can prove. And a forged address never finishes a handshake."}
+    - {label: "What does Mary have to know today?", options: ["The prices must be treated as known outside, whatever we close now", "Nothing, the port is closed", "Only the name of the person who is guilty", "That the customers told lies"], accept: ["The prices must be treated as known outside, whatever we close now"], wrong: "Closing the door does not bring the file back."}
+    - {label: "What would have prevented it?", options: ["A higher port number", "A longer password for the portal", "Comparing the listening ports with the list regularly, and opening nothing without an end date", "Switching the server off at night"], accept: ["Comparing the listening ports with the list regularly, and opening nothing without an end date"], wrong: "The program ran for six days. Who could have noticed it, and how?"}
+  success: "Case closed. Mary publishes the prices today, one day early. Tyler has written the new rule himself: no test without an end date."
+checks:
+  - {id: open, title: "Read `~/files01.txt`. Then open the recording `/srv/captures/night.pcap` in the Packet Viewer, or read it with tcpdump", type: simulated_state, condition: "pk.file == /srv/captures/night.pcap || typed(/tcpdump .*night\\.pcap/)"}
+  - {id: scan, title: "Somebody knocked at many ports within a second. From which address?", type: answer_submitted, prompt: IP address, accept: ["198.51.100.23"], verify: "tcpdump -n -r /srv/captures/night.pcap 'tcp[tcpflags] == tcp-syn' 2>/dev/null | awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | sort -rn | head -1 | awk '{print $2}'"}
+  - {id: found, title: "How many ports did this scan find **open**?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "tcpdump -n -r /srv/captures/night.pcap 'dst host 198.51.100.23' 2>/dev/null | grep -c 'S\\.'"}
+  - {id: odd, title: "Compare them with the list in `~/files01.txt`. Which open port does not belong on this server?", type: answer_submitted, prompt: Port, accept: ["8081", "8081/tcp", "tcp 8081"]}
+  - {id: taker, title: "A minute and a half later, somebody came straight to this port. From which address?", type: answer_submitted, prompt: IP address, accept: ["198.51.100.24"]}
+  - {id: file, title: "Which file did this visitor take with him?", type: answer_submitted, prompt: Name of the file, accept: [rates-2027.csv, /rates-2027.csv], verify: "tcpdump -A -n -r /srv/captures/night.pcap port 8081 2>/dev/null | grep -o 'GET /[^ ]*' | tail -1 | cut -d/ -f2"}
+  - {id: program, title: "Now the server itself. Which program listens on this port on `files01`, today, still?", detail: "The password for sudo is `shellschool`", type: answer_submitted, prompt: Program, accept: [python3, python, "python3 -m http.server", "python3 -m http.server 8081"]}
+  - {id: person, title: "Under whose account does it run?", type: answer_submitted, prompt: Account, accept: [tyler]}
+  - {id: other, title: "Your list has another gap: a **UDP** service on `files01` is not in it either. Which port?", type: answer_submitted, prompt: Port, accept: ["69", "69/udp", "udp 69"]}
+  - {id: save, title: "Somebody is connected at this moment. Save the evidence before you touch anything: write the output of `sudo ss -tanp` into the file `evidence.txt` in your home folder on `files01`", type: simulated_state, condition: "fileLike(files01:/home/learner/evidence.txt, /198\\.51\\.100\\.24/) && fileLike(files01:/home/learner/evidence.txt, /8081/)"}
+  - {id: close, title: "Now close the door completely: end the program, and delete its rule in the firewall", type: simulated_state, condition: "nolisten(files01, 8081) && !devLike(files01, /\"port\":\"8081\"/) && !conn(files01, 198.51.100.24, 8081) && reach(pc1, files01, 443) && noreach(pc1, files01, 8081)"}
+  - {id: look, title: "Check it from outside, with your own scan of the ports 22, 443 and 8081. Which state does nmap show for 8081 now?", type: answer_submitted, prompt: State, accept: [filtered]}
+  - {id: rep, title: Submit the incident report, type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "Port 8081 was open for six days before the scan. Why did it take a scan to find it?", options: ["Port 8081 is secret", "It was not hidden at all, somebody only had to ask", "Python had announced it to the scanner", "The firewall reports every new rule to the scanners"], correct: 1, explanation: "Scanners knock at every address on the internet, all day. A port that is open will be found, usually within hours."}
+  - {id: q2, prompt: "Why save the output of `ss` before you end the program?", options: ["ss works only once", "The connections and the process are gone afterwards", "Otherwise the firewall deletes the log", "It makes the server faster"], correct: 1, explanation: "Sockets live in memory. When the program ends, nobody can say any more who was connected."}
+  - {id: q3, prompt: "In the recording, 21 ports gave no answer at all. What does that show?", options: ["The server was switched off for a moment", "These ports were open", "The scanner made a mistake", "A firewall dropped the packets"], correct: 3, explanation: "A closed port answers with RST. Silence, and the scanner asks a second time, means: filtered."}
+  - {id: q4, prompt: "You end the program, but leave the firewall rule for 8081. What is the danger?", options: ["None at all", "The rule opens port 443 as well", "The next program that uses this port is open to the internet at once", "ufw stops working"], correct: 2, explanation: "A rule without a service is a door that waits for somebody to build a room behind it."}
+  - {id: q5, prompt: "The portal on 443 could not be read in the recording, port 8081 could. Why?", options: ["443 uses TLS, 8081 spoke plain HTTP", "8081 is above 1024", "The recording was damaged at these places, and the packets had to be guessed", "Only customers may record port 443, everybody else sees nothing but random numbers"], correct: 0, explanation: "This time it helped you. But everybody on the way could have read the prices too."}

@@ -1,0 +1,50 @@
+schema_version: 1
+id: 06-closing
+title: "Goodbye: how connections end"
+summary: A proper goodbye takes up to four segments, a rude one takes a single one. Learn the states that ss shows, and repair a program that never says goodbye at all.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [tcp, fin, rst, time-wait, close-wait, ss]
+objectives: [Follow the orderly end of a connection, "Tell FIN and RST apart", Read the TCP states in ss, Find and repair a connection leak]
+standards: {mitre_attack: [T1499.002], nist: [SP 800-123], cwe: [CWE-772], cis: [Control 13]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, packets, app01, web01, pc2, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Every Thursday", body: "Jason: the manifest service on app01 dies about once a week. After a restart it works, until the next time. The log says: too many open files. But it opens no files! Can you look at its connections?", icon: report}
+  net:
+    me: pc1
+    title: The service that never hangs up
+    about: pc2 and the scanners use the manifest service on app01 all day.
+    lock: true
+    ports: true
+    devices:
+      pc1: {type: pc, at: [90, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {web01: 10.20.4.20, app01: 10.20.4.33}}
+      pc2: {type: pc, at: [90, 310], ip: 10.20.4.22/24, gw: 10.20.4.1, info: "The computer of Jason. It asks app01 for manifests all the time", hosts: {web01: 10.20.4.20, app01: 10.20.4.33}, visits: [{to: 10.20.4.33, port: 9000, every: 12, burst: 7, hold: 1, name: manifest-get}]}
+      web01: {type: server, at: [440, 90], ip: 10.20.4.20/24, gw: 10.20.4.1, info: "The web server, with the chat on port 7000", hosts: {pc1: 10.20.4.21}, services: {http: {body: "Harbourline intranet\n"}, ssh: true, 7000: {banner: "Welcome to the pier chat.\r\n", reply: "(sent to everybody)\r\n", name: chatd}}}
+      app01: {type: server, at: [440, 310], ip: 10.20.4.33/24, gw: 10.20.4.1, info: "The server with the manifest service on port 9000", hosts: {pc2: 10.20.4.22, pc1: 10.20.4.21}, services: {ssh: true, 9000: {banner: "MANIFEST 47 Ardent Tern, 212 containers\r\n", leak: {file: /etc/manifestd.conf, re: "^ *close_after_send *= *yes", not: true}, name: manifestd}}, linux: {world: {admin: true}, stopped: [nginx, harbour-sync], files: [{path: /etc/manifestd.conf, owner: root, age: 90, content: "# manifestd, the manifest service of ShipSync\nport = 9000\n\n# Hang up when the client has hung up?\n# (switched off for a test in August. Please switch on again!)\nclose_after_send = no\n\n# How many connections at once\nmax_open_files = 1024\n"}, {path: /etc/systemd/system/manifestd.service, owner: root, age: 90, content: "[Unit]\nDescription=ShipSync manifest service\nAfter=network.target\n\n[Service]\nExecStart=/opt/shipsync/manifestd --config /etc/manifestd.conf\nRestart=on-failure\n\n[Install]\nWantedBy=multi-user.target\n"}, {path: /opt/shipsync/manifestd, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE12%"}], services: [{unit: manifestd, state: active, since: 6d, enabled: true, id: manifestd, ports: [{port: 9000}]}], journal: [{id: manifestd, unit: manifestd, pid: 4410, pri: 3, ago: 7d, msg: "accept4: too many open files"}]}}
+      sw1: {type: switch, at: [265, 200]}
+    cables: ["pc1 sw1", "pc2 sw1", "web01 sw1", "app01 sw1"]
+checks:
+  - {id: fin, title: "Record on `eth0`, load `http://web01/` with curl, and click the first segment with **FIN**", type: simulated_state, condition: "seg.FIN && sent(tcp dst port 80)"}
+  - {id: who, title: "Which address sent the first FIN?", type: answer_submitted, prompt: IP address, accept: ["10.20.4.21"]}
+  - {id: many, title: "From this first FIN to the very last segment: how many segments did the goodbye take?", type: answer_submitted, prompt: Number, accept: ["3", three]}
+  - {id: state, title: "The connection is over, but your computer still remembers it. Which state does `ss -tan` show?", detail: "If the list is empty, load the page again: it is kept for a limited time only", type: answer_submitted, prompt: State, accept: ["TIME-WAIT", "TIME_WAIT", "time wait"], verify: "curl -s http://web01/ > /dev/null; ss -tan dst web01 | awk 'NR==2{print $1}'"}
+  - {id: long, title: "`ss -tano` also shows the timer. How many seconds does Linux keep a connection in this state, from the beginning?", detail: "Load the page and look at once. The full minute has just begun to run down", type: answer_submitted, prompt: Seconds, accept: ["60", "60 s", "60 seconds", "1 minute", "1 min"]}
+  - {id: chat, title: "Open the chat `nc web01 7000` in your terminal. Then cut it from the outside: on `web01`, kill the connection with `sudo ss -K dst 10.20.4.21`", type: simulated_state, condition: "ss-kill >= 1"}
+  - {id: rude, title: "Look at how this one ended in the Packet Viewer, and click the last segment of the chat. Which flag did `web01` send, next to ACK?", type: answer_submitted, prompt: Three letters, accept: [RST, reset, "RST, ACK"]}
+  - {id: stuck, title: "Now to Jason. On `app01`, many connections of port 9000 hang in the same state. Which one?", detail: "`ss -tan` in the window app01", type: answer_submitted, prompt: State, accept: ["CLOSE-WAIT", "CLOSE_WAIT", "close wait"]}
+  - {id: program, title: "Which program holds them?", detail: "`sudo ss -tanp state close-wait`. The password is `shellschool`", type: answer_submitted, prompt: Name, accept: [manifestd]}
+  - {id: other, title: "And how do the newest of the same connections look from the other end, on `pc2`?", detail: "`ss -tan dst app01` in the window pc2", type: answer_submitted, prompt: State, accept: ["FIN-WAIT-2", "FIN_WAIT_2", "FIN_WAIT2", "fin wait 2"]}
+  - {id: cause, title: "Read `/etc/manifestd.conf` on `app01`. Which setting must become `yes`?", type: answer_submitted, prompt: Setting, accept: [close_after_send, "close_after_send = yes", "close_after_send=yes"]}
+  - {id: repair, title: "Repair it: change the setting, and restart the service `manifestd`", type: simulated_state, condition: "fileLike(app01:/etc/manifestd.conf, /^ *close_after_send *= *yes/m) && listen(app01, 9000) && !conn(app01, pc2, *, CLOSE-WAIT)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does a FIN say?", options: ["Forget everything, this connection never existed", "I have no more data to send", "Please send faster", "The last segment was damaged, send it again"], correct: 1, explanation: "Each side closes its own direction. The other side may still send."}
+  - {id: q2, prompt: "A server has 900 connections in CLOSE-WAIT. Where is the fault?", options: ["In the program on this server: it does not close", "At the clients, because they do not hang up", "In the firewall", "Nowhere, this state is normal and goes away after a minute"], correct: 0, explanation: "CLOSE-WAIT means: the other side has said goodbye, and the system waits until the local program closes. Only the program can end this."}
+  - {id: q3, prompt: "Why is a connection kept in TIME-WAIT for a while?", options: ["To give the user time to come back", "So that old segments cannot disturb a new connection, and a lost last ACK can be sent again", "Because the program has to write all its files to the disk before the kernel may close a connection", "To count the visitors"], correct: 1, explanation: "Many of them on a busy computer are normal, and harmless in most cases."}
+  - {id: q4, prompt: "Which of these ends a connection at once, and throws away data on the way?", options: ["FIN", "PSH", "RST", "SYN"], correct: 2, explanation: "Reset means: stop now. No answer is expected."}
+  - {id: q5, prompt: "Which side of a connection ends up in TIME-WAIT?", options: ["Always the server", "Always the client", "The one with the lower port", "The one that closes first"], correct: 3, explanation: "That is often the client, but a web server that hangs up first has the same."}

@@ -1,0 +1,79 @@
+schema_version: 1
+id: 13-quic
+title: "QUIC: why UDP is back"
+summary: The new booking server stands on another continent, and every round trip hurts. Try the transport that every large browser speaks today, read its packets, and open the firewall for it.
+track: core
+difficulty: advanced
+estimated_minutes: 55
+tags: [quic, http3, tls, udp 443, connection id, firewall]
+objectives: [Count the round trips before the first byte, Explain why QUIC uses UDP and what it adds, "Say what somebody on the way can read, and what not", Follow a connection that changes its address, Decide about UDP 443 in a firewall]
+standards: {nist: [SP 800-52, "SP 800-53 SC-7"], cis: [Control 13]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, web01, mary1, packets, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Paige: too far away?", body: "The booking page now lives in a data centre overseas, 100 milliseconds away. Owen says that it opens slowly. The provider says: switch on QUIC. Is it worth it, and what does it mean for our firewalls?", icon: report}
+  net:
+    me: pc1
+    title: The booking server overseas
+    about: The line between the internet and web01 needs 50 ms in each direction.
+    lock: true
+    ports: true
+    captures:
+      - path: /home/learner/walk.pcap
+        owner: learner
+        on: web01:eth0
+        at: "2026-11-17T16:20:00Z"
+        devices:
+          phone1: {type: laptop, ip: 203.0.113.130/28, gw: 203.0.113.129}
+          isp: {type: internet, ifs: {eth0: {ip: 192.0.2.1/24}, eth1: {ip: [203.0.113.129/28, 198.51.100.129/28]}}, hosts: {}}
+          web01: {type: server, ip: 192.0.2.20/24, gw: 192.0.2.1, services: {ssh: true, https: {h3: true, paths: {/: "Harbourline booking: 41 places are free\n", /map.svg: {size: 9000}}}}}
+        cables: [["isp:eth0", "web01:eth0", {wan: 50000}], ["phone1:eth0", "isp:eth1", {wan: 8000}]]
+        run:
+          - "talk shell phone1 192.0.2.20 22"
+          - "say shell SSH-2.0-OpenSSH_9.6"
+          - "quic page phone1 192.0.2.20 booking.harbourline.lab"
+          - "ask page /"
+          - "wait 4"
+          - "[phone1] ip addr flush dev eth0"
+          - "[phone1] ip addr add 198.51.100.140/28 dev eth0"
+          - "[phone1] ip route add default via 198.51.100.129"
+          - "wait 1"
+          - "move page"
+          - "ask page /map.svg"
+          - "answer shell you-have-new-mail"
+          - "wait 6"
+          - "ask page /"
+          - "bye page"
+          - "wait 8"
+    devices:
+      pc1: {type: pc, at: [80, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {booking.harbourline.lab: 192.0.2.20, web01: 192.0.2.20}}
+      sw1: {type: switch, at: [200, 90]}
+      r1: {type: router, at: [320, 90], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: eth1, info: "The router of the office"}
+      mary1: {type: laptop, at: [80, 320], ip: 10.50.0.14/24, gw: 10.50.0.1, info: "Mary's laptop. She visits a customer today", hosts: {booking.harbourline.lab: 192.0.2.20, web01: 192.0.2.20}}
+      cust1: {type: firewall, at: [280, 320], ifs: {eth0: {ip: 10.50.0.1/24}, eth1: {ip: 203.0.113.6/30}}, gw: 203.0.113.5, nat: eth1, info: "The firewall of the customer", policy: allow, rules: [{action: deny, from: any, to: any, proto: udp, port: 443}]}
+      isp: {type: internet, at: [470, 200], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}, eth1: {ip: 203.0.113.5/30}, eth2: {ip: 192.0.2.1/24}}, hosts: {}}
+      web01: {type: server, at: [650, 200], ip: 192.0.2.20/24, gw: 192.0.2.1, info: "The booking server, overseas", beacon: {to: 192.0.2.1, every: 60}, services: {ssh: true, https: {server: nginx/1.26.2, h3: true, body: "Harbourline booking: 41 places are free\n"}}, linux: {world: {admin: true}, fw: [22/tcp, 443/tcp]}}
+    cables: ["pc1 sw1", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}], "mary1 cust1:eth0", ["cust1:eth1", "isp:eth1", {cat: fibre, len: 700}], ["isp:eth2", "web01:eth0", {cat: fibre, len: 900, wan: 50000}]]
+checks:
+  - {id: two, title: "Load `https://booking.harbourline.lab/` with `curl`, and let it print `time_connect` and `time_appconnect`. After how many round trips of 100 ms could curl send its request?", detail: "The whole command is in the lesson, under Counting round trips", type: answer_submitted, prompt: Number, accept: ["2", two]}
+  - {id: only, title: "Now the same page over QUIC, and over nothing else: `--http3-only`. Be patient. Which error does curl report?", type: answer_submitted, prompt: Error, accept: ["Connection timed out", "timed out", timeout, "28", "/connection timed out/"]}
+  - {id: waits, title: "Is the server ready for it? Look on `web01` who listens on UDP. Which program waits on port 443?", detail: "`sudo ss -ulnp`", type: answer_submitted, prompt: Program, accept: [nginx]}
+  - {id: open, title: "The program is ready, the firewall of `web01` is not. Read its rules, and let QUIC in", type: simulated_state, condition: "devLike(web01, /\"proto\":\"[ua][dn][py]\",\"from\":\"any\",\"to\":\"any\",\"port\":\"443\",\"action\":\"allow\"/)"}
+  - {id: one, title: "Load the page with `--http3-only` and the two times again. After how many round trips is curl ready now?", type: answer_submitted, prompt: Number, accept: ["1", one]}
+  - {id: size, title: "Record such a request in the Packet Viewer. How many bytes of UDP payload has the very first QUIC packet?", detail: "The line `UDP payload` in the packet", type: answer_submitted, prompt: Bytes, accept: ["1200"]}
+  - {id: name, title: "What can somebody on the way read? In this first packet stands a name in clear text. Which one?", type: answer_submitted, prompt: Name, accept: [booking.harbourline.lab]}
+  - {id: hidden, title: "And the page itself? What does the viewer call the packets that carry it?", type: answer_submitted, prompt: "Two words", accept: ["Protected Payload", "Protected Payload (KP0)", kp0]}
+  - {id: walk, title: "Open `walk.pcap`, recorded on web01. Owen sat in a cafe when its internet line failed, and the router there changed to the backup line. From which address did his phone arrive **after** that?", type: answer_submitted, prompt: IP address, accept: ["198.51.100.140"]}
+  - {id: cid, title: "The address changed, the page went on. By which number did the server recognise him? Write the `Destination Connection ID` in the packets of the phone", type: answer_submitted, prompt: Connection ID, accept: ["93aa03cbaf968327", "/^(93:?aa:?03:?cb:?af:?96:?83:?27)$/"]}
+  - {id: shell, title: "Owen had an SSH session open as well, over TCP. What does web01 send to the **old** address, again and again?", detail: "Filter: `tcp`", type: answer_submitted, prompt: "[TCP ...]", accept: [Retransmission, "TCP Retransmission", "[TCP Retransmission]", retransmissions]}
+  - {id: back, title: "Mary visits a customer whose firewall blocks UDP 443. On `mary1`, load the page with `--http3`. In which version of HTTP does it arrive all the same?", detail: "`-w '%{http_version}\\n'`", type: answer_submitted, prompt: Version, accept: ["2", "HTTP/2", h2, "2.0"]}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why does QUIC run on UDP, and not directly on IP?", options: ["UDP is encrypted", "Routers and firewalls everywhere already let UDP through, but throw away what they do not know", "UDP makes sure that nothing is lost", "IP has no room for port numbers above 1024"], correct: 1, explanation: "A new protocol number next to TCP and UDP would get stuck in millions of home routers. In UDP it passes, and does the rest itself."}
+  - {id: q2, prompt: "Who takes care of lost packets in QUIC?", options: ["Nobody", "UDP", "The router that has lost them", "QUIC itself"], correct: 3, explanation: "UDP promises nothing. Acknowledgements, repeats and congestion control are part of QUIC."}
+  - {id: q3, prompt: "What can the owner of a cafe see when you load a page over QUIC?", options: ["The address of the server, and usually its name", "The page", "Your password", "Nothing at all, not even that you are online"], correct: 0, explanation: "Addresses must be readable for routers. The name stands in the first packet, which everybody can open."}
+  - {id: q4, prompt: "A company blocks UDP 443 at its firewall. What happens to the people there who use websites?", options: ["Websites with QUIC cannot be opened any more", "Their browser shows a warning about the certificate", "They usually notice nothing, the browser uses TCP", "They need another browser"], correct: 2, explanation: "The browser tries both and keeps what works. It only takes a little longer."}
+  - {id: q5, prompt: "Why must the first packet of a client be so large?", options: ["To test the speed of the line", "Because the certificate of the client is inside, and certificates are often more than a thousand bytes long", "UDP cannot send short packets", "So that a server never sends much more than it has received, to an address that may be forged"], correct: 3, explanation: "Until the address is proven, a server may send at most three times as much. Together with the large first packet, that makes QUIC useless as an amplifier."}

@@ -22,21 +22,25 @@
 //       bench: { tabs, ip, base, kinds, plan }     settings of the Subnet Bench, see ui-subnets.js
 //       captures: [{ path, on, at, run }]          .pcap files that are recorded before the lab begins, from a script. See captures.js and "For later modules"
 //       events: [{ after: check-id, on: lap9, off, cut: "a b", connect: ["a b"], fault: { "a b": noisy } }]     something changes in the network after a task is done
+//       floods, holds: overload of a server, simulated, started after a task. See events.js
 //       attacks: [{ node: guest1, a: 10.20.4.21, b: 10.20.4.1, after: gateway }]   this device tells a and b lies with ARP, from the start or after the task with this id is done
 // Device types (TYPES in net.js): pc laptop server printer camera phone  switch hub ap  router firewall internet. Keys for all: type, at, label, info, locked, power: false (off at the start), ghost: true (works, but is not drawn on the map and has no window)
 //   with an IP address: ip (one or a list), gw, dns, ip6, gw6, dhcp: true, mac, mtu, max (Mbit/s), force, duplex, up: false, routes: ["10.20.7.0/24 via 10.20.0.2"], arp: { ip: mac }, hosts: { name: ip },
 //     ifs: { eth0: { ip, ... }, eth0.20: { ip } } for several cards or VLAN interfaces, os: linux | windows | router | iot, user, ping: false (does not answer), linux: { files, ... } like the desktop of a lab,
+//     visits: [{ to, port, every: 15, burst: 6, send: text, hold: 3 }] (uses a service again and again, so that ss has something to show),
 //     beacon: { to, every: 60 } (pings an address for ever, every so many seconds), services: { http: { body } or { paths: { "/": ... } }, ssh: true, dns: true, 5000/udp: { echo: true }, 23: { banner } }, zone: { name: ip } (DNS), dhcpd: { pool: [a, b], gw, dns, lease, fixed: { mac: ip } },
 //     wifi: { ssid, pass } (then the card is wlan0), nat: eth1 or { out, fwd: [{ proto, port, to, tport }] }, forward: true, rules + policy (firewall), input: { rules, policy } (own firewall), v6: false
+//     services: https: { body or paths, h3: true }: TLS 1.3, and QUIC on UDP 443 as well (quic.js). https: true is only an open port. The content is unreadable in a recording, the name of the server is not.
+//     linux: { fw: [22/tcp, 443/tcp] }: ufw is switched on from the start and allows only these
 //   switch: ports, vlans: { 10: office }, access: { 1: 10 }, trunk: [[8, [10, 20], 1]], shut: [5], stp: false, dai: { trust: [8] }, snoop: { trust: [8] }, raguard: [6], bind: [[ip, mac, port]], portsec: { 1: { max: 1 } }, mirror, desc, age, statics
 //   ap: ssids: [{ ssid, sec: open | wep | wpa | wpa2 | wpa3 | wpa2/wpa3 | owe, pass, chan, width, vlan, wps, hidden, isolate }], tx, rogue. Its cable is eth0
 //   internet: hosts: { 198.51.100.10: { name, ms, services, zone, ip6 } }, path: [router addresses on the way], ifs
 // With "machine: linux" and "kits: [net]" an existing Linux server (world: { admin: true }) takes its place in the network as net.me. systemctl, netplan and ufw then work on the real packets.
 //
-// Windows: netlab (draw, watch and repair the network), packets (captures, layer by layer), subnets (addresses, masks, splitting, practice), air (Wi-Fi channels), <device name> (command line).
+// Windows: netlab (draw, watch and repair the network), packets (captures, layer by layer), subnets (addresses, masks, splitting, practice), air (Wi-Fi channels), ports (Port Trainer), <device name> (command line).
 // Notes that the windows send, for conditions in lab.yaml: see the end of each ui-*.js. Conditions about the network: atoms.js, for example reach(pc1, pc2), pinged(pc1, sw1), addr(pc1, 10.20.4.21/24), sent(arp).
 // Engine: bytes.js (formats), sim.js (time, cables, switch, hub, access point), host.js (ARP, IP, ICMP, UDP, routing, NAT), tcp.js, services.js (web, DNS, DHCP...), filter.js (firewall), net.js (the whole network, Wi-Fi, internet),
-//   dissect.js (frames for people, tcpdump lines), wire.js + dfilter.js (the tree and the display filters of the Packet Viewer), subnet.js (calculations), pace.js (the clock between simulation and learner), commands.js (Linux), cli.js (switch and router: user, privileged and configuration mode), consoles.js (Windows, and a simple one for firewalls), machines.js (computers for the desktop).
+//   dissect.js (frames for people, tcpdump lines), wire.js + dfilter.js (the tree and the display filters of the Packet Viewer), subnet.js (calculations), pace.js (the clock between simulation and learner), commands.js (Linux), socks.js (ss, netstat, nstat, sysctl, /etc/services), netcat.js, nmap.js, ui-flow.js (Flow Graph, stream graphs, conversations), cli.js (switch and router: user, privileged and configuration mode), consoles.js (Windows, and a simple one for firewalls), machines.js (computers for the desktop).
 //
 // ---------------------------------------------------------------- For later modules ----------------------------------------------------------------
 // Everything below goes into "desktop: { machine: net, net: { me: pc1, devices: {...}, cables: [...] } }". To try something without a browser (all commands, all conditions, 0.2 seconds):
@@ -52,7 +56,11 @@
 //
 // 2. SERVICES. Key: http https ssh dns dhcp telnet ftp smtp mysql postgres print rdp smb ntp mqtt rtsp, or "PORT" / "PORT/udp" for anything else.
 //      services: { http: { paths: { "/": "start\n", "/plans/": "berths.csv\n" } }, ssh: true, 2525: { banner: "220 mail ready\r\n", reply: "250 OK\r\n" }, 5000/udp: { echo: true }, 9000: false }
-//    Values: true, or { body | paths (web), banner (sent at once), reply (to everything), echo, close: true (after the reply), name (the program in ss -p), addr (listens only on this address), port }.
+//    Values: true, or { body | paths (web; a path may be { size: 200000 } for a file of so many bytes), banner (sent at once; %PEER% becomes the address and port of the client), reply (to everything), echo, close: true (after the reply), name (the program in ss -p), addr (listens only on this address), port,
+//             backlog (length of the accept queue), max (so many connections are served at once, more wait in the queue: Recv-Q of ss -l), idle: 30 (seconds until a silent connection is closed), slow: 20000 (reads so many bytes per second: the window closes), leak: true (never closes its side: CLOSE-WAIT) }.
+//    dialog: { "^EHLO": "250 hello\r\n", "^QUIT": "!221 bye\r\n", "*": "502 what?\r\n" } answers line by line (! hangs up). A mail that is sent like this can be tested with mailLike(mail01, /re/).
+//    Kernel settings of a host: ctl: { net.ipv4.tcp_syncookies: 0, net.ipv4.tcp_max_syn_backlog: 64 } (all: CTL in tcp.js, changed by the learner with sysctl). Counters: nstat, netstat -s. On a full server (world: admin) connections write into auth.log, access.log and ufw.log.
+//    A file moves with "nc -l 5000 > f" and "nc -N host 5000 < f". Loss, delay and speed of a cable: { loss: 0.02, wan: 20000 (microseconds, one way) }.
 //    A protocol with rules of its own belongs into the "setup" of your own kit (kits: [mine]). There the network is m.netsim:
 //      const h = m.netsim.node("web01"); h.tcp.listen(21, (k) => { k.write("220 ready\r\n"); k.cb.data = (bytes) => k.write("331 password\r\n"); k.cb.close = () => {}; }, { name: "ftpd" });
 //      h.udpOpen(161, (bytes, from, s) => s.send(from.ip, from.port, "answer"), { name: "snmpd" });          text(bytes) and utf(string) are in bytes.js
@@ -83,6 +91,8 @@
 //      reach(pc1, web01), reach(pc1, web01, 443), noreach(guest1, web01, 22)      would it work now?          pinged(pc1, 10.20.4.20), pingfail(...), pingerr(pc1, web01, frag)      did somebody really do it?
 //      sent(udp port 53 and host 10.20.4.2)      a frame that fits this capture filter was on a cable         dropped(fw1, fw)      a device dropped something. Codes: net.drop(...) in host.js and sim.js
 //      addr(r1, 10.20.4.1/24)  gw(pc1, 10.20.4.1)  route(r1, 10.20.7.0/24, 10.20.0.2)  dnsis(pc1, 10.20.4.2)  lease(pc2)  nat(r1, eth1)  rule(fw1, allow, any, 10.20.4.20, 80)  policy(fw1, deny)  port(sw1, 5, off)  vlan(sw1, 1, 10)  trunk(sw1, 7, 10, 20)
+//      conn(pc1, web01, 80), conn(pc1, web01, 80, TIME-WAIT)  a connection right now    listen(db1, 5432, 127.0.0.1), listen(web01, 80, *), nolisten(web01, 23)    ctl(web01, net.ipv4.tcp_syncookies, 1)
+//      fileLike(app01:/etc/x.conf, /re/m)  a file on another Linux computer
 //      devLike(r1, /"port":8080/)      a look into the settings of a device as JSON, for everything that has no condition of its own
 //      From the windows: pk.file == /srv/captures/scan.pcap, pk.filter == TEXT, frame.DNS (a DNS packet was opened), field.tcp.flags (this field was clicked), lab.tab == story
 //    A condition with a comma that does not stand in ( ) needs double quotes. An answer that a learner could guess needs a tip (~ ans).
