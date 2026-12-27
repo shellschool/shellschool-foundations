@@ -1,0 +1,65 @@
+schema_version: 1
+id: 11-roles
+title: Roles and least privilege
+summary: Decide who may read and change what. Take a dangerous right away from an application, give a colleague exactly the columns that he needs, and close a door that let everybody in without a password.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [sql, roles, grant, least-privilege, row-level-security, pg_hba]
+objectives: [Read who may do what, Create roles for groups and people, Grant rights on tables and columns, Limit rows with a policy, Control who may connect and how]
+standards: {nist: [SP 800-53 AC-6, SP 800-53 AC-3, SP 800-53 IA-5], cis: [Control 6], cwe: [CWE-250, CWE-732], owasp: ["A01:2021"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sql]
+  world: {host: db01, ip: 10.20.4.30, admin: true}
+  apps: [terminal, tablewright, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Audit next week", body: "Priya: the auditors will ask who can see the salaries. I am afraid of the answer. You may use sudo on db01, the password is shellschool. The database superuser is called postgres.", icon: report}
+  sql:
+    db: harbour
+    sets: [core, staff]
+    roles: ["CREATE ROLE shopapp LOGIN SUPERUSER PASSWORD 'shop'", "CREATE ROLE backup LOGIN REPLICATION PASSWORD 'Tide-Table-7'", "CREATE ROLE depot_oslo LOGIN PASSWORD 'Fjord-Fog-3'"]
+    admin: "GRANT ALL ON staff TO PUBLIC; GRANT SELECT ON shipments TO depot_oslo"
+    hba: |
+      # PostgreSQL Client Authentication Configuration File
+      #
+      # The first line that fits decides how a client has to prove who it is.
+      #
+      # TYPE  DATABASE        USER            ADDRESS                 METHOD
+
+      # Database administrative login by Unix domain socket
+      local   all             postgres                                peer
+
+      # "local" is for Unix domain socket connections only
+      local   all             all                                     peer
+
+      # temporary, for the test of the new shop. remove next week! 2024-03-08
+      host    all             all             0.0.0.0/0               trust
+
+      # IPv4 local connections:
+      host    all             all             127.0.0.1/32            scram-sha-256
+      # IPv6 local connections:
+      host    all             all             ::1/128                 scram-sha-256
+checks:
+  - {id: super, title: "Connect to `harbour` as the superuser `postgres`, with `sudo`", type: simulated_state, condition: "sql(SELECT count(*) > 0 FROM pg_stat_activity WHERE usename = 'postgres' AND application_name = 'psql')"}
+  - {id: list, title: "List the roles. One of them is a superuser and should not be. Which one?", type: answer_submitted, prompt: Role, accept: [shopapp], verify: "psql -At harbour -c \"SELECT rolname FROM pg_roles WHERE rolsuper AND rolname <> 'postgres'\""}
+  - {id: nosup, title: "Take that right away from the role. It must still be able to log in", type: simulated_state, condition: "sql(SELECT NOT rolsuper AND rolcanlogin FROM pg_roles WHERE rolname = 'shopapp')"}
+  - {id: wide, title: "One table can be read and changed by **everybody**. Which one?", type: answer_submitted, prompt: Table, accept: [staff, public.staff], verify: "psql -At harbour -c \"SELECT DISTINCT table_name FROM information_schema.table_privileges WHERE grantee = 'PUBLIC' AND table_schema = 'public'\""}
+  - {id: revoke, title: "Take all rights on that table away from everybody", type: simulated_state, condition: "sql(SELECT count(*) = 0 FROM information_schema.table_privileges WHERE grantee = 'PUBLIC' AND table_schema = 'public') && sql(SELECT has_table_privilege('learner', 'staff', 'SELECT'))"}
+  - {id: group, title: "Make a role `sales_read` that cannot log in, and let it read `customers` and `shipments`, nothing more", type: simulated_state, condition: "sql(SELECT (SELECT NOT rolcanlogin AND NOT rolsuper FROM pg_roles WHERE rolname = 'sales_read') AND has_table_privilege('sales_read', 'customers', 'SELECT') AND has_table_privilege('sales_read', 'shipments', 'SELECT') AND NOT has_table_privilege('sales_read', 'customers', 'INSERT,UPDATE,DELETE') AND NOT has_table_privilege('sales_read', 'shipments', 'INSERT,UPDATE,DELETE') AND NOT has_table_privilege('sales_read', 'staff', 'SELECT'))"}
+  - {id: user, title: "Make a role `yusuf` that can log in with the password `shellschool`, and make him a member of `sales_read`", type: simulated_state, condition: "sql(SELECT rolcanlogin AND NOT rolsuper AND pg_has_role('yusuf', 'sales_read', 'MEMBER') FROM pg_roles WHERE rolname = 'yusuf') && sql(SELECT rolpassword IS NOT NULL FROM pg_authid WHERE rolname = 'yusuf')"}
+  - {id: test, title: "Become `yusuf` for a moment, and try to read the table `staff`. The server must refuse", type: simulated_state, condition: "failedLike(/staff[^]*permission denied for table staff/)"}
+  - {id: col, title: "Sales needs a phone list. Let `sales_read` see `first_name`, `last_name`, `team` and `job` of the staff, but not the salary", type: simulated_state, condition: "sql(SELECT has_column_privilege('sales_read', 'staff', 'first_name', 'SELECT') AND has_column_privilege('sales_read', 'staff', 'last_name', 'SELECT') AND has_column_privilege('sales_read', 'staff', 'team', 'SELECT') AND has_column_privilege('sales_read', 'staff', 'job', 'SELECT') AND NOT has_column_privilege('sales_read', 'staff', 'salary', 'SELECT'))"}
+  - {id: app, title: "The shop only has to read `customers`, and to read and add `shipments`. Give `shopapp` exactly that", type: simulated_state, condition: "sql(SELECT NOT rolsuper AND has_table_privilege('shopapp', 'customers', 'SELECT') AND has_table_privilege('shopapp', 'shipments', 'SELECT') AND has_table_privilege('shopapp', 'shipments', 'INSERT') AND NOT has_table_privilege('shopapp', 'shipments', 'UPDATE,DELETE,TRUNCATE') AND NOT has_table_privilege('shopapp', 'customers', 'INSERT,UPDATE,DELETE,TRUNCATE') FROM pg_roles WHERE rolname = 'shopapp')"}
+  - {id: rls, title: "The role `depot_oslo` may read all 150 shipments. Limit it to those with the origin `NOOSL`", type: simulated_state, condition: "sql(SET ROLE depot_oslo; SELECT count(*) = 13 AND bool_and(origin = 'NOOSL') FROM shipments)"}
+  - {id: hba, title: "Leave psql. One line in `pg_hba.conf` lets the whole world in without a password. Remove it or switch it off, and make the server read the file again", type: simulated_state, condition: "sql(SELECT count(*) = 0 FROM pg_hba_file_rules WHERE auth_method = 'trust') && sql(SELECT count(*) >= 3 FROM pg_hba_file_rules)"}
+  - {id: login, title: "Prove that it works: connect as `yusuf` over the network to `localhost`, with his password", type: simulated_state, condition: "sql(SELECT count(*) > 0 FROM pg_stat_activity WHERE usename = 'yusuf' AND client_addr IS NOT NULL)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why should a web shop not connect as a superuser?", options: ["It would be slower", "Whoever finds a hole in the shop then owns the whole database server", "Superusers cannot read tables"], correct: 1, explanation: "With few rights, a mistake in the shop stays a mistake in the shop. This is the principle of least privilege."}
+  - {id: q2, prompt: "What is `PUBLIC` in `GRANT SELECT ON staff TO PUBLIC`?", options: ["The schema public", "Every role that exists now or later", "Visitors of the website"], correct: 1, explanation: "Everybody who can connect gets the right. Nearly always a mistake."}
+  - {id: q3, prompt: "Why grant rights to a group role such as `sales_read`, and not to each person?", options: ["Rights for people are not possible", "When somebody comes or goes, you change one membership and forget nothing", "Groups are faster"], correct: 1, explanation: "The rights belong to the job, not to the person. The question of who can see something then has a short answer."}
+  - {id: q4, prompt: "What does the method `peer` in pg_hba.conf check?", options: ["The password", "Whether the Linux account has the same name as the database role", "Nothing"], correct: 1, explanation: "It works only on the server itself, over the local socket. Linux has already checked who you are."}
+  - {id: q5, prompt: "A role has row level security switched on for a table, but there is no policy. What does the role see?", options: ["All rows", "No rows", "An error"], correct: 1, explanation: "Without a policy that allows something, nothing is allowed. The owner of the table and superusers are not affected, so test with the real role."}
