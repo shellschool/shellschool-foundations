@@ -14,7 +14,7 @@
 //       conf: {log_statement: all}   hba: text of pg_hba.conf
 //       ghosts: [{user, app, addr, minutes, sql: [...]}]   sessions of other people     dumps: [{path, at, cut: 0.6, sql}]   backup files that exist
 //       log: night               a prepared server log (nightlog.js), or your own text
-//     kelp: {...}                see kelp.js        shop: {...}  see shop.js
+//     shop: true                 the web shop, see shop.js     kelp: {...}   see kelp.js
 //
 // Conditions for lab.yaml (SQL in them needs no quotes; put the condition in YAML quotes):
 //   result(SELECT ...)       a result of the learner has the same rows as this query (order counts only with ORDER BY; names of columns do not count)
@@ -25,12 +25,14 @@
 //   metaLike(/re/)           a backslash command, for example metaLike(/^\\dt/)
 //   inLike(tablewright, /re/)   a statement that worked in this program: psql or tablewright
 //   sess(name)               somebody has an open session: psql, tablewright
+//   shop(search)             this function of the shop works and is safe: search, product, login
 //   notes: psql-open, psql-left, pg-reload, tw.* (Tablewright), kelp.*, shop.*
-import { Server } from './server.js'; import { commands as cli, link } from './cli.js'; import man from './man.js'; import { nightLog } from './nightlog.js'; import tablewright, { css as twCss } from './tablewright.js'; import { termApp } from '../../apps/terminal.js';
-export const commands = { ...cli }; export { man }; export const css = twCss;
-export const apps = { tablewright, term2: { title: 'Terminal 2', w: 700, h: 460, min: [340, 200], desc: 'second command line', create: termApp(undefined, () => 'Terminal 2') } };
+import { Server } from './server.js'; import { commands as cli, link } from './cli.js'; import man from './man.js'; import { nightLog } from './nightlog.js'; import tablewright, { css as twCss } from './tablewright.js'; import { Shop } from './shop.js'; import shopfront, { css as sfCss } from './shopfront.js'; import { termApp } from '../../apps/terminal.js';
+export const commands = { ...cli }; export { man }; export const css = twCss + sfCss;
+export const apps = { tablewright, shopfront, term2: { title: 'Terminal 2', w: 700, h: 460, min: [340, 200], desc: 'second command line', create: termApp(undefined, () => 'Terminal 2') } };
 export function setup(m, d) {
   if (d.sql) { const S = (m.sql = new Server(m, d)); link(m, S); if (d.sql.log) m.vfs.tryGet('/var/log/postgresql/postgresql-16-main.log').data = d.sql.log === 'night' ? nightLog() : d.sql.log; const home = '/home/' + (m.user ?? d.user ?? 'learner'); if (!m.vfs.tryGet(home + '/.psqlrc')) m.vfs.put(home + '/.psqlrc', { data: '\\set QUIET on\n\\pset pager off\n\\unset QUIET\n', owner: m.user ?? d.user ?? 'learner', mtime: m.now() - 9e8 }); }
+  if (d.shop) m.shop = new Shop(m.sql, m);
   for (const n of Object.keys(commands)) if (!m.vfs.tryGet('/usr/bin/' + n)) m.vfs.put('/usr/bin/' + n, { data: '\x7fELF ' + n, bin: true, mode: 0o755 });
 }
 const bind = (m, st) => { const S = m.sql; if (S && S.st !== st) S.st = st; return S; };
@@ -40,5 +42,5 @@ const result = (names) => (m, q, st) => { const S = bind(m, st); if (!S?.results
 const re = (x) => { const i = x.lastIndexOf('/'); return new RegExp(x.slice(1, i), x.slice(i + 1)); };
 export const atoms = {
   result: result(''), resultCols: result('n:'), sql: (m, q, st) => { const S = bind(m, st); const r = S && want(S, q.trim()); return r?.rows[0]?.[0] === 't'; }, sqlin: (m, t, st) => { const S = bind(m, st); const [, db, q] = /^\s*([\w-]+)\s*:\s*([^]*)$/.exec(t) ?? []; return !!S && want(S, q, db)?.rows[0]?.[0] === 't'; },
-  ranLike: (m, x, st) => !!bind(m, st)?.feed.some((f) => f.k !== 'error' && re(x).test(f.q)), failedLike: (m, x, st) => !!bind(m, st)?.feed.some((f) => f.k === 'error' && re(x).test(`${f.q} => ${f.e.message}`)), inLike: (m, x, st) => { const [, tool, r] = /^\s*(\w+)\s*,\s*([^]*)$/.exec(x); return !!bind(m, st)?.feed.some((f) => f.k !== 'error' && (f.tool ?? 'psql') === tool && re(r).test(f.q)); }, metaLike: (m, x, st) => !!bind(m, st)?.metas?.some((f) => re(x).test(f)), sess: (m, n, st) => !!bind(m, st)?.c.sessions.some((s) => s.app === n && !s.fake),
+  ranLike: (m, x, st) => !!bind(m, st)?.feed.some((f) => f.k !== 'error' && re(x).test(f.q)), failedLike: (m, x, st) => !!bind(m, st)?.feed.some((f) => f.k === 'error' && re(x).test(`${f.q} => ${f.e.message}`)), inLike: (m, x, st) => { const [, tool, r] = /^\s*(\w+)\s*,\s*([^]*)$/.exec(x); return !!bind(m, st)?.feed.some((f) => f.k !== 'error' && (f.tool ?? 'psql') === tool && re(r).test(f.q)); }, metaLike: (m, x, st) => !!bind(m, st)?.metas?.some((f) => re(x).test(f)), shop: (m, n, st) => { const S = bind(m, st); if (!m.shop) return false; const f = m.vfs.tryGet('/srv/shop/queries.py')?.data; const k = n.trim(); const c = (m.shop.memo ??= {})[k]; if (c && c.f === f) return c.v; const v = !!S && m.shop.safe(k); m.shop.memo[k] = { f, v }; return v; }, sess: (m, n, st) => !!bind(m, st)?.c.sessions.some((s) => s.app === n && !s.fake),
 };

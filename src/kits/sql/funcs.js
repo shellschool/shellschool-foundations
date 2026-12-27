@@ -4,7 +4,7 @@ import { fail, Dec, arith, RANK, isNum, isText, isArr, isEnum, elem, cat, castab
 import { quoteId, quoteLit } from './parse.js';
 const fdiv = (a, b) => Math.floor(a / b), fmod = (a, b) => a - Math.floor(a / b) * b;
 // ---------- patterns ----------
-const RX = new Map(); const keep = (k, f) => { let r = RX.get(k); if (!r) { if (RX.size > 500) RX.clear(); RX.set(k, r = f()); } return r; }; const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\\/-]/g, '\\$&');
+const RX = new Map(); const keep = (k, f) => { let r = RX.get(k); if (!r) { if (RX.size > 500) RX.clear(); RX.set(k, r = f()); } return r; }; const escRe = (s) => s.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
 export const likeRe = (p, ci, esc = '\\') => keep(`l${ci ? 'i' : ''}${esc}${p}`, () => { let r = ''; const L = [...p]; for (let i = 0; i < L.length; i++) { const c = L[i]; if (c === esc) { if (++i >= L.length) fail('22025', 'LIKE pattern must not end with escape character'); r += escRe(L[i]); } else r += c === '%' ? '[^]*' : c === '_' ? '[^]' : escRe(c); } return new RegExp(`^${r}$`, 'u' + (ci ? 'i' : '')); });
 export const likePrefix = (p) => { let r = '', i = 0; for (; i < p.length; i++) { if (p[i] === '%' || p[i] === '_') break; if (p[i] === '\\') i++; r += p[i] ?? ''; } return [r, i >= p.length]; };
 const CLS = { alpha: 'A-Za-z\\u00c0-\\u024f', digit: '0-9', alnum: 'A-Za-z0-9\\u00c0-\\u024f', lower: 'a-z', upper: 'A-Z', space: '\\s', punct: '!-\\/:-@\\[-`{-~', xdigit: '0-9A-Fa-f', blank: ' \\t', word: '\\w' };
