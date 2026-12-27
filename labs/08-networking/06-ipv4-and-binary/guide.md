@@ -74,6 +74,15 @@ The server has never seen your real address. Somebody has replaced it on the way
 ? It is the router, **r1**.
 ~ ans isp: The provider has 203.0.113.1. Look at the last number again.
 ~ ans pc1: Your computer has 10.20.4.21.
+## table > How the router remembers who has asked
+For the server outside, all devices of the office look the same. But the router has to give every answer to the right one. So it writes down each conversation in a table. Look into it, and you see who is talking to the internet, even if nobody told you.
+? Open the window of `r1`. The command begins with `show ip nat`.
+? Look at the column **Inside local**. Your own computer is 10.20.4.21. Who else is there?
+? `show ip nat translations` shows **10.20.4.77**, the camera at the gate. It reports to its maker.
+! [r1] show ip nat translations
+~ ans 203.0.113.2: That is the column Inside global, the address that all of them share outside.
+~ ans 198.51.100.10: That is the partner on the internet. Look at the column Inside local.
+~ ans 10.20.4.21: That is your own computer. There is another address in the same column.
 ## count > An address is a number
 Every bit doubles the number of possibilities. One bit gives 2, two bits 4, three bits 8. With 32 bits, you double 32 times. It sounded endless in 1981. Today it is not enough for one address per person.
 ? It is 2 to the power of 32.

@@ -17,10 +17,11 @@ The door out of the office is the router `r1`. Its address in your network is 10
 A router makes the same decision as your computer, only with more lines. Networks in which it stands itself are marked with **C**. They appear without any work, as soon as the interface has an address.
 ? Open the command line of `r1`, and type `show ip route`.
 ? Count only the lines that begin with C. The lines with L are the addresses of the router itself.
-? 10.20.0.0/30, 10.20.4.0/24 and 203.0.113.0/30. That makes **3**.
+? 10.20.4.0/24 and 203.0.113.0/30. That makes **2**. The line to r2 (10.20.0.0/30) is missing, because the other end is still switched off.
 ! [r1] show ip route
-~ ans 6: The lines with L are not networks, but the own addresses. Count only C.
-~ ans 4: The line with S* is written by hand. Count only C.
+~ ans 4: The lines with L are not networks, but the addresses of the router itself. Count only C.
+~ ans 3: The line to r2 is not up yet, so it is not in the table. Count the lines that begin with C.
+~ ans 5: You have counted every line. Count only those that begin with C.
 ## last > The routing table of a router
 No router knows all networks of the world. For everything else, there is the default route. It is marked with a star, and it is also called the gateway of last resort.
 ? Look at the line with `S*`.

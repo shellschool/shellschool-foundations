@@ -82,9 +82,10 @@ The laptop has the opposite problem. Its network is so small that almost everybo
 ## fix3 > Repair it
 On Linux, `ip addr add` does not replace the old address. So first remove the wrong one, then add the right one. A default gateway is missing as well. It could never be set, because the router was not in the tiny network.
 ? In the Network Lab, click `lap1`: address with /25, and the gateway below it. Or use the Terminal of lap1.
-? `sudo ip addr del 10.20.4.23/30 dev eth0`, then `sudo ip addr add 10.20.4.23/25 dev eth0`
+? `sudo ip addr del 10.20.4.25/30 dev eth0`, then `sudo ip addr add 10.20.4.25/25 dev eth0`
 ? After that: `sudo ip route add default via 10.20.4.1`, and test it with `ping -c 1 nas1`.
-! [lap1] sudo ip addr del 10.20.4.23/30 dev eth0
-! [lap1] sudo ip addr add 10.20.4.23/25 dev eth0
+! [lap1] sudo ip addr del 10.20.4.25/30 dev eth0
+! [lap1] sudo ip addr add 10.20.4.25/25 dev eth0
 ! [lap1] sudo ip route add default via 10.20.4.1
-~ if addr(lap1, 10.20.4.23/25) && gw(lap1, none): The address is right. The gateway is still missing: `sudo ip route add default via 10.20.4.1`.
+~ if addr(lap1, 10.20.4.25/25) && addr(lap1, 10.20.4.25/30): Now it has both addresses. Remove the wrong one: `sudo ip addr del 10.20.4.25/30 dev eth0`.
+~ if addr(lap1, 10.20.4.25/25) && gw(lap1, none): The address is right. The gateway is still missing: `sudo ip route add default via 10.20.4.1`.

@@ -24,7 +24,7 @@ A device that has just been plugged in has no address. The router gives it one. 
 ~ ans 0.0.0.0: That is the sender of a device without an address. What does the server offer?
 ~ ans 255.255.255.255: That is the address for everybody. Look at the answers of the server.
 ## name > DHCP says more than an address
-Many devices introduce themselves to the DHCP server by name. It is a small line in the options, and whoever built this box has not thought of it.
+Many devices introduce themselves to the DHCP server by name. The short lines of tcpdump do not show it, so use the Packet Viewer, or `tcpdump -v`. It is a small line in the options, and whoever built this box has not thought of it.
 ? Open the first DHCP packet in the Packet Viewer, and there the line "Dynamic Host Configuration Protocol".
 ? Look for the option (12) Host Name.
 ? It calls itself **gull7**.
@@ -58,7 +58,7 @@ Four seconds later, something leaves the house. A **POST** request sends data, a
 Then the box is quiet. Almost. It sends a tiny packet to the same address again and again. People are irregular, programs are not. Look at the times.
 ? Filter: `icmp && ip.dst == 203.0.113.77`
 ? Compare the times of two requests that follow each other.
-? 23:41:26, 23:42:26, 23:43:26: every **60** seconds.
+? 23:41:27, 23:42:27, 23:43:27: every **60** seconds.
 ! tcpdump -n -r /srv/captures/night.pcap icmp and dst host 203.0.113.77
 ~ ans 0.03: That is how long the answer takes. How long is it until the next request?
 # Find it

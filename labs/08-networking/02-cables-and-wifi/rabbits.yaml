@@ -1,10 +1,10 @@
 - id: sharks
   title: "Sharks like the internet"
-  story: "Almost all traffic between continents runs through cables on the sea floor, as thick as a garden hose. Since the 1980s, sharks have been filmed biting into them. Nobody knows why. But anchors and fishing nets break far more cables than sharks do."
+  story: "Almost all traffic between continents runs through cables on the sea floor, as thick as a garden hose. In the 1980s, small sharks bit through four of them near the Canary Islands. Since then the cables wear better armour. Today two out of three faults come from anchors and fishing nets."
   clue: "Lay a cable that is long enough to cross an ocean."
   when: "lab.len >= 4000000"
   try: ["@js (() => { const a = __lab.desk.wm.wins.find((w) => w.app === 'netlab').inst.api; a.pick('cab', [...__lab.machine.netsim.links][0]); setTimeout(() => { const i = document.querySelector('.nl-pb [aria-label=\"Length in metres\"]'); i.value = '6000000'; i.dispatchEvent(new Event('change')); }, 150); })()"]
-  link: ["Submarine cables and sharks", "https://en.wikipedia.org/wiki/Submarine_communications_cable"]
+  link: ["Sharks do not dine on cables", "https://www.fibre-systems.com/news/sharks-dont-dine-subsea-fibre-optic-cables-says-icpc"]
 - id: microwave
   title: "The aliens in the kitchen"
   story: "For 17 years, a radio telescope in Parkes, Australia, received mysterious signals. In 2015 the researchers found the source: hungry colleagues who opened the microwave oven before it was finished. These ovens use the same frequency as Wi-Fi."

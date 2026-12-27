@@ -13,8 +13,8 @@
   try: ["[r1] enable", "[r1] configure terminal", "[r1] ip route 10.20.99.0 255.255.255.0 10.20.0.2"]
 - id: imp
   title: "The refrigerator that routed"
-  story: "The first routers were called IMPs, interface message processors. Each was as large as a refrigerator, weighed about 400 kilograms, and had steel eyes on top for a crane. The first one arrived in Los Angeles in 1969. It had 12 kilobytes of memory."
+  story: "The first routers were called IMPs, interface message processors. The first one came to a university in Los Angeles in 1969. It stood in a steel cabinet almost two metres high, cost 82,200 dollars, and had 12,000 words of memory. One photo from your phone would not fit in."
   clue: "Ask a router for its version. It is proud of its hardware."
   when: "typed(/^sh\\w* ver\\w*/)"
   try: ["[r1] show version"]
-  link: ["Interface Message Processor", "https://en.wikipedia.org/wiki/Interface_Message_Processor"]
+  link: ["Interface Message Processor", "https://www.computerhistory.org/revolution/networking/19/407/2086"]

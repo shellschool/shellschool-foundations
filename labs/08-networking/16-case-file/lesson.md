@@ -99,7 +99,7 @@ Before you cut it off, ask yourself if somebody will notice. In large cases, def
 - Compare the MAC tables with the inventory regularly.
 - Internal pages need a sign-in, too. "It is only the intranet" is not a protection.
 - Internal pages use HTTPS.
-- Devices may not simply talk to any address outside.
+- Only devices that need it may talk to addresses outside.
 
 ## The report
 A good report answers six questions: **What, when, where, how, how bad, and what now.** Write only what you can prove, and say what you do not know. "A device with this MAC address got the file at 23:41" is a fact. "The pilot did it" is not.

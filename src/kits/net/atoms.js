@@ -8,6 +8,7 @@ export const atoms = {
   noreach: (m, t) => { const [a, b, p] = cut(t); return !!D(m, a) && !N(m).reach(a, b, p ? { port: p } : {}); },
   pinged: (m, t) => { const [a, b] = cut(t); const f = is(m, b ?? ''); return N(m).pings.some((p) => p.ok && p.from === a && (!b || f(p.to))); }, // somebody really did it
   pingfail: (m, t) => { const [a, b] = cut(t); const f = is(m, b ?? ''); return N(m).pings.some((p) => !p.ok && p.from === a && (!b || f(p.to))); },
+  pingsize: (m, t) => { const [a, b, n, w] = cut(t); const f = is(m, b); return N(m).pings.some((p) => p.ok && p.from === a && f(p.to) && p.packet === +n && (!w || p.whole)); }, // pingsize(pc1, scale1, 1500, whole): a ping with an IP packet of this size was answered. whole: with Don't Fragment
   pingerr: (m, t) => { const [a, b, ...e] = cut(t); const f = is(m, b); return N(m).pings.some((p) => p.kind === 'error' && p.from === a && f(p.to) && (!e.length || (p.text ?? '').toLowerCase().includes(e.join(', ').toLowerCase()))); },
   cable: (m, t) => { const [a, b, w] = cut(t); const l = N(m).linkOf(a, b); return !!l?.up && (!w || (/^\d+$/.test(w) ? l.speed >= +w : l.cat === w.replace(/^cat/i, ''))); }, // cable(a, b), cable(a, b, 1000) at least so fast, cable(a, b, cat6a)
   nocable: (m, t) => { const [a, b] = cut(t); return !N(m).linkOf(a, b); }, clean: (m, t) => { const [a, b] = cut(t); const l = N(m).linkOf(a, b); return !!l?.up && !l.drop && !l.fault; }, plug: (m, t) => { const [a, p] = cut(t); const i = D(m, a)?.ifs.get(pn(p)); return !!i?.link?.up; },

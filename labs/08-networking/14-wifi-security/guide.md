@@ -86,7 +86,7 @@ The way for guests is already there: VLAN 30 is on the switch, and the router le
 ~ if ssid(ap1, Harbourline-Staff, vlan, 30): You have moved the staff! Set Harbourline-Staff back to VLAN 1, and Harbourline-Guest to 30.
 ~ if ssid(ap1, Harbourline-Guest, vlan, 30) && !reach(lap2, 198.51.100.10): One moment, the guests are asking for a new address.
 ## isolate > Guests
-Guests do not know each other. If the laptop of one is infected, it should not reach the phone of the next. The access point can stop this: it simply does not pass such frames on.
+Guests do not know each other. If the laptop of one is infected, it should not reach the phone of the next. The access point can stop this: it does not pass such frames on.
 ? It is a box with a tick, at Harbourline-Guest of ap1.
 ? It is called "Client isolation".
 ? Network Lab, ap1, Harbourline-Guest: **tick Client isolation**

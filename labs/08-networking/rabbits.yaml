@@ -3,7 +3,7 @@
 
 - id: pigeon
   title: "The network with feathers"
-  story: "In 1990, an official internet document described how to send packets by carrier pigeon. In 2001, a group in Bergen really did it: nine packets left, four answers came back, and the fastest took 53 minutes. One pigeon got lost, and so did its packet."
+  story: "In 1990, an official internet document described how to send packets by carrier pigeon. In 2001, a group in Bergen really did it: nine packets left, four answers came back, and the fastest took 53 minutes. Five packets never got an answer."
   clue: "Ask for a kind of packet carrier that eats grain."
   when: "tried(/pigeon|avian|rfc ?1149/i)"
   try: ["ping pigeon"]

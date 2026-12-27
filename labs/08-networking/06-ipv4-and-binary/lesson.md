@@ -5,6 +5,7 @@
 - How to change numbers between decimal and binary
 - Which addresses are private, and which are special
 - Why the internet sees another address than your computer shows
+- How a router remembers which answer belongs to whom
 
 ## An address is a number
 An IPv4 address such as `10.20.4.21` is really one long number with **32 bits**. Nobody can read 32 zeros and ones, so they are cut into four groups of 8 bits. Each group is written as a normal number, with dots between them:
@@ -78,6 +79,33 @@ $ ip -br a                          the address inside
 $ curl http://whoami.example/       the address that the internet sees
 ```
 
+### How the router remembers who has asked
+If ten computers share one address, how does the router know who gets which answer? It keeps a **table**. For every conversation it writes down the inside address and the outside one, together with a **port**. A port is a number that belongs to one program on a computer. You learn more about ports in the next module.
+
+`show ip nat translations` on the router shows the table:
+
+```
+r1> show ip nat translations
+Pro  Inside global         Inside local          Outside local         Outside global
+tcp  203.0.113.2:41780     10.20.4.21:41780      198.51.100.10:80      198.51.100.10:80
+icmp 203.0.113.2:4000      10.20.4.77:4000       198.51.100.10:4000    198.51.100.10:4000
+```
+
+| Column | Means |
+|---|---|
+| **Inside local** | The device inside, with its private address |
+| **Inside global** | How the same device looks from the internet |
+| **Outside global** | The partner on the internet |
+
+(Outside local is the partner as seen from inside. Without special settings, it is the same address.)
+
+When an answer arrives for 203.0.113.2:41780, the router looks for this port, and finds 10.20.4.21. If two computers use the same port by chance, the router gives one of them another port outside. A ping has no port, so the router uses the number in the ping instead.
+
+Two things follow from this:
+
+- **A packet from outside that nobody asked for** fits no line. The router does not know whom to give it to, and drops it. Who wants to run a server at home has to write a line by hand. That is called **port forwarding**.
+- **The table forgets.** A line disappears some time after the last packet. If somebody asks who used your public address yesterday, only a log with address, **port and exact time** can answer.
+
 For security this means: in the log of a web server, a whole office can hide behind one address. And NAT is not a firewall. It hides devices, but it does not decide what is allowed.
 
 ## Walkthrough
@@ -92,7 +120,8 @@ For security this means: in the log of a web server, a whole office can hide beh
 9. Network Lab, scanner1: 169.254
 10. `curl http://whoami.example/`: 203.0.113.2
 11. r1
-12. 2 to the power of 32: about 4.3 billion
+12. On r1: `show ip nat translations`: 10.20.4.77, the camera
+13. 2 to the power of 32: about 4.3 billion
 
 ## Further reading
 - [RFC 791, Internet Protocol](https://www.rfc-editor.org/rfc/rfc791)

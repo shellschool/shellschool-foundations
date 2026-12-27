@@ -4,14 +4,14 @@ title: IPv4 addresses and binary
 summary: An IP address is a number with 32 bits. Flip them yourself, practise until binary is easy, and learn which addresses are private, public or special.
 track: core
 difficulty: beginner
-estimated_minutes: 45
+estimated_minutes: 50
 tags: [ipv4, binary, private addresses, nat, loopback]
-objectives: [Convert numbers between decimal and binary, Read an IPv4 address as 32 bits, Tell private from public addresses, Recognise special addresses]
+objectives: [Convert numbers between decimal and binary, Read an IPv4 address as 32 bits, Tell private from public addresses, Recognise special addresses, Read the NAT table of a router]
 standards: {nist: [NICE K0221], cis: [Control 12]}
 lesson: lesson.md
 desktop:
   machine: net
-  apps: [subnets, terminal, netlab, files, guide]
+  apps: [subnets, terminal, netlab, r1, files, guide]
   open: [subnets]
   banner: false
   notify: {title: "Numbers, numbers", body: "ops: before you touch the router next week, you should be able to read an address in binary. The Subnet Bench is there to practise.", icon: subnets}
@@ -26,10 +26,11 @@ desktop:
       pc1: {type: pc, at: [110, 100], ip: 10.20.4.21/24, gw: 10.20.4.1, dns: 10.20.4.20, info: Your computer}
       web01: {type: server, at: [290, 280], ip: 10.20.4.20/24, gw: 10.20.4.1, services: {http: {body: "Harbourline intranet\n"}}, zone: {web01.harbourline.lab: 10.20.4.20, whoami.example: 198.51.100.10}}
       scan1: {type: printer, at: [110, 270], label: scanner1, dhcp: true, info: A new scanner. Nobody has set it up yet}
+      cam1: {type: camera, at: [460, 280], ip: 10.20.4.77/24, gw: 10.20.4.1, beacon: {to: 198.51.100.10, every: 20}, info: The camera at the gate. It reports to its maker on the internet}
       sw1: {type: switch, at: [290, 120]}
       r1: {type: router, at: [460, 120], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: eth1, info: The router of the office}
       isp: {type: internet, at: [630, 120], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, hosts: {198.51.100.10: {name: whoami.example, ms: 24, services: {http: {body: "You are %IP%\n"}}}}}
-    cables: ["pc1 sw1", "web01 sw1", "scan1 sw1", "r1:eth0 sw1:p8", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}]]
+    cables: ["pc1 sw1", "web01 sw1", "scan1 sw1", "cam1 sw1", "r1:eth0 sw1:p8", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}]]
 checks:
   - {id: bits, title: "Look at your address in the Subnet Bench. Click bits until the first number is **192** instead of 10", type: simulated_state, condition: "sub.flip && sub.ip ~ /^192\\./"}
   - {id: eight, title: "Write 192 in binary, with 8 digits", type: answer_submitted, prompt: 8 digits, accept: ["11000000"]}
@@ -41,12 +42,13 @@ checks:
   - {id: loop, title: "Send a ping that never leaves your own computer", type: simulated_state, condition: "typed(/^ping .*(127\\.\\d|localhost)/)"}
   - {id: self, title: "Nobody gave `scanner1` an address. It chose one itself. Which two numbers does it begin with?", detail: In the Network Lab, type: answer_submitted, prompt: "Two numbers with a dot", accept: ["169.254", "/^169\\.254(\\.\\d+\\.\\d+)?(\\/16)?$/"]}
   - {id: outside, title: "Ask a server on the internet who you are: `curl http://whoami.example/`. Which address does it see?", type: answer_submitted, prompt: Address, accept: [203.0.113.2], verify: "curl -s http://whoami.example/ | awk '{print $3}'"}
-  - {id: whose, title: "This is not the address of your computer. Which device has it?", type: answer_submitted, prompt: Device, accept: [r1, router, the router]}
+  - {id: whose, title: "This is not the address of your computer. Which device has it?", type: answer_submitted, prompt: Device, accept: [r1, router, the router, router r1, the router r1]}
+  - {id: table, title: "Your computer is not the only one behind this address. Open `r1`, and show its table with `show ip nat translations`. Which other address inside is talking to the internet?", type: answer_submitted, prompt: IP address, accept: [10.20.4.77, cam1]}
   - {id: count, title: "An IPv4 address has 32 bits. About how many billion addresses exist?", type: answer_submitted, prompt: "Billion, one digit is enough", accept: ["4", "4.3", "4.29", "4.2", "4,3", "4 billion", "4.3 billion", "four", "4294967296"]}
 flags: []
 quiz:
-  - {id: q1, prompt: "Which of these addresses is private?", options: ["8.8.8.8", "172.32.0.1", "192.168.1.10", "11.0.0.1"], correct: 2, explanation: "Private are 10.0.0.0/8, 172.16.0.0/12 (up to 172.31.255.255) and 192.168.0.0/16. 172.32 is already outside."}
+  - {id: q1, prompt: "Which of these addresses is private?", options: ["8.8.8.8", "172.32.0.1", "192.168.1.10", "192.169.10.200"], correct: 2, explanation: "Private are 10.0.0.0/8, 172.16.0.0/12 (up to 172.31.255.255) and 192.168.0.0/16. 172.32 is already outside, and so is 192.169."}
   - {id: q2, prompt: "What is 00001010 in decimal?", options: ["10", "8", "12", "1010"], correct: 0, explanation: "The places 8 and 2 are on, and 8 + 2 = 10."}
   - {id: q3, prompt: "A laptop shows the address 169.254.17.3. What has happened?", options: [It is connected to a guest network, "It asked for an address, and nobody answered", It has been hacked, It uses IPv6], correct: 1, explanation: "Then it chooses a link-local address itself. Look at the DHCP server and at the way to it."}
-  - {id: q4, prompt: What does NAT do in a home router?, options: [It encrypts the traffic, It gives out names, "It replaces private addresses with the one public address", It blocks viruses], correct: 2, explanation: "Many devices share one public address. For the internet, all of them look like the router."}
+  - {id: q4, prompt: What does NAT do in a home router?, options: ["It encrypts the traffic between the home and the provider", "It gives out names", "It replaces private addresses with the public one", "It blocks viruses"], correct: 2, explanation: "Many devices share one public address. For the internet, all of them look like the router."}
   - {id: q5, prompt: "What is special about 127.0.0.1?", options: [It is the router, "It is always the computer itself", It is the first address of the internet, It is a broadcast], correct: 1, explanation: "The whole range from 127.0.0.0 to 127.255.255.255 never leaves the computer. It is called loopback."}

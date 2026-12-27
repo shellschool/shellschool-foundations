@@ -89,15 +89,16 @@ A port that nobody uses is an open window. Switched off, it does nothing, even i
 ! [sw1] interface Gi0/8
 ! [sw1] shutdown
 ~ if port(sw1, 3, off): That was the port of web01! Switch it on again: `interface Gi0/3`, `no shutdown`.
-~ cmd /^sh\w* *$/: In the configuration mode this is not clear. Type `shutdown`.
+~ cmd /^sh *$/: In the configuration mode this is not clear. Type `shutdown`.
 ## secure > Protect the ports
-The hub hangs on Gi0/5. **Port security** remembers the first MAC address that it sees there. If another one appears, the switch stops the port. It works only on a port in access mode.
+The hub hangs on Gi0/5. **Port security** remembers the first MAC address that it sees there. If another one appears, the switch stops the port. It works only on a port in access mode, so set that first.
 ? Choose the interface Gi0/5, then make it an access port.
 ? The commands begin with `switchport`. Try `switchport ?`.
 ? `interface Gi0/5`, `switchport mode access`, `switchport port-security`
 ! [sw1] interface Gi0/5
 ! [sw1] switchport mode access
 ! [sw1] switchport port-security
+~ if tried(/^sw\w* port-s\w*$/) && !portsec(sw1, 5) && !typed(/^sw\w* mo\w* ac/): The switch says that the port is dynamic. Give it a fixed mode first: `switchport mode access`.
 ~ if tried(/port-security/) && !portsec(sw1, 5): The line `switchport port-security` alone switches it on. The others only change the details. Are you in `interface Gi0/5`?
 ## alarm > Protect the ports
 A protection that nobody has tested is only a hope. Bring a second device onto the protected port, and watch. The switch shows the port as `err-disabled`.

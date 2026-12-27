@@ -34,7 +34,7 @@ Mask      255.255.255.128  11111111.11111111.11111111.1 0000000
 | `/30` | 255.255.255.252 | 2 |
 | `/32` | 255.255.255.255 | 1, a single address |
 
-The **prefix** simply counts the ones. This way of writing is called **CIDR**. Linux and most documents use it. Windows and older devices want the long form. A *larger* prefix means a *smaller* network.
+The **prefix** counts the ones. This way of writing is called **CIDR**. Linux and most documents use it. Windows and older devices want the long form. A *larger* prefix means a *smaller* network.
 
 To learn the last number of a mask, remember the row 128, 192, 224, 240, 248, 252, 254, 255. Each step switches one more bit on.
 
@@ -76,8 +76,8 @@ Each computer decides only with its **own** mask. Nobody checks if it is the rig
 
 | Mistake | What happens |
 |---|---|
-| Mask too large, `/24` instead of `/25` | The computer takes strangers for neighbours. It calls them in its own network, and nobody answers. Real neighbours work |
-| Mask too small, `/30` instead of `/25` | It takes neighbours for strangers. If the gateway is outside its tiny network, it cannot even use that |
+| Prefix too short, `/24` instead of `/25` (network too large) | The computer takes strangers for neighbours. It calls them in its own network, and nobody answers. Real neighbours work |
+| Prefix too long, `/30` instead of `/25` (network too small) | It takes neighbours for strangers. If the gateway is outside its tiny network, it cannot even use that |
 
 "I can reach some computers, but not others" is the typical sentence. Then look at the mask, on both sides.
 
@@ -85,8 +85,8 @@ Each computer decides only with its **own** mask. Nobody checks if it is the rig
 On Linux, remove the wrong address and add the right one:
 
 ```
-sudo ip addr del 10.20.4.23/30 dev eth0
-sudo ip addr add 10.20.4.23/25 dev eth0
+sudo ip addr del 10.20.4.25/30 dev eth0
+sudo ip addr add 10.20.4.25/25 dev eth0
 sudo ip route add default via 10.20.4.1
 ```
 

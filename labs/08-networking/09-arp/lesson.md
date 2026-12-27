@@ -47,7 +47,7 @@ The display filter is `arp`. In a question, the field **Target MAC address** is 
 ## The lie: ARP spoofing
 ARP is from 1982. Nobody checks if an answer is true. Nobody even checks if there was a question. If a message says "10.20.4.1 is at 08:00:27:e4:77:5a", most computers write it down.
 
-An attacker in the same network uses that. He tells your computer: "I am the router." And he tells the router: "I am your computer." From now on, all packets between the two go through his machine. He passes them on, so everything still works. This position is called **man in the middle** (or adversary in the middle), and the trick is **ARP spoofing** or ARP poisoning. He can read everything that is not encrypted, change it, or simply stop it.
+An attacker in the same network uses that. He tells your computer: "I am the router." And he tells the router: "I am your computer." From now on, all packets between the two go through his machine. He passes them on, so everything still works. This position is called **man in the middle** (or adversary in the middle), and the trick is **ARP spoofing** or ARP poisoning. He can read everything that is not encrypted, change it, or stop it.
 
 It works only inside one network. An attacker on the other side of the world cannot do it.
 

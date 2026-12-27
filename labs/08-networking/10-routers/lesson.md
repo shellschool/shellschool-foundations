@@ -114,7 +114,7 @@ A router is a border. On this border you can check and filter. That is what fire
 ## Walkthrough
 1. `ping -c 1 198.51.100.10`: Network is unreachable
 2. `sudo ip route add default via 10.20.4.1`
-3. On r1: `show ip route`: 10.20.0.0/30, 10.20.4.0/24, 203.0.113.0/30, so 3
+3. On r1: `show ip route`: 10.20.4.0/24 and 203.0.113.0/30, so 2. The line to r2 comes later, when the other end is on
 4. 203.0.113.1
 5. On r2: `enable`, `configure terminal`, `interface Gi0/0`, `ip address 10.20.0.2 255.255.255.252`, `no shutdown`
 6. `interface Gi0/1`, `ip address 10.20.7.1 255.255.255.0`, `no shutdown`

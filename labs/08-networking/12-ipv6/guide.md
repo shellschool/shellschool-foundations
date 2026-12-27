@@ -22,6 +22,7 @@ fe80 exists on every cable. If a computer has two cards, it cannot know which ca
 ? Put `%eth0` behind the address, without a space.
 ? `ping -c 1 fe80::21b:21ff:fe3a:4f22%eth0`
 ! ping -c 1 fe80::21b:21ff:fe3a:4f22%eth0
+~ cmd /^ping [^%]*4f22 *$/: Your computer does not know on which cable to look. Write `%eth0` directly behind the address.
 ~ cmd /^ping .*4f10/: That is your own address. The one of pc2 ends with 4f22.
 ## mac > Neighbours without ARP
 Without a MAC address, no frame gets anywhere, in IPv6 either. There is no ARP here, but the question is the same. The answer comes with an ICMPv6 message, and it is kept in a list of neighbours.

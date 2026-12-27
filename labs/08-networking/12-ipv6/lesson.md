@@ -31,6 +31,8 @@ Two rules make it shorter:
 2001:db8:4::20              after rule 2
 ```
 
+A single group of zeros stays a `0`. Tools use `::` only when at least two groups are missing. So you see 2001:db8:4:**0**:21b:21ff:fe3a:4f10, although a `::` in this place would be understood, too.
+
 To make it long again, count the groups that you see, and fill up to eight. Capital and small letters mean the same. Tools write small ones.
 
 In a web address, put brackets around it, because the colon also stands before the port: `http://[2001:db8:4::20]:80/`
@@ -58,6 +60,8 @@ fe80:: exists on every cable. If you use such an address, your computer has to k
 ```
 ping -c 1 fe80::21b:21ff:fe3a:4f22%eth0
 ```
+
+Without it, ping only says `connect: Invalid argument`.
 
 On Windows a number stands there, such as `%11`.
 

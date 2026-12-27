@@ -24,9 +24,9 @@ To reach a cable, somebody has to come into the building. Radio goes through wal
 
 ```
 $ nmcli dev wifi list
-IN-USE  BSSID              SSID               CHAN  SIGNAL  BARS  SECURITY
-*       00:1B:21:A0:01:01  Harbourline-Staff  1     78      ▂▄▆_  WPA2
-        00:1B:21:A0:02:02  --                 6     62      ▂▄▆_  WPA2
+IN-USE  BSSID              SSID               MODE   CHAN  RATE        SIGNAL  BARS  SECURITY
+*       00:1B:21:A0:01:01  Harbourline-Staff  Infra  1     130 Mbit/s  78      ▂▄▆_  WPA2
+        00:1B:21:A0:02:02  --                 Infra  6     130 Mbit/s  62      ▂▄▆_  WPA2
 ```
 
 ## From WEP to WPA3
