@@ -320,6 +320,7 @@ export function globRe(pat, whole = true) { // pat: array of {c,q}
 export const globStr = (s) => globRe([...s].map((c) => ({ c, q: 0 })));
 export const posix = (s) => s.replace(/\[:(\w+):\]/g, (_, n) => ({ digit: '0-9', alpha: 'A-Za-z', alnum: 'A-Za-z0-9', upper: 'A-Z', lower: 'a-z', space: '\\s', punct: '!-\\/:-@\\[-`{-~', xdigit: '0-9A-Fa-f', blank: ' \\t' }[n] ?? ''));
 
+const aerr = (m) => { const e = new SyntaxErr(m); e.arith = true; return e; };
 export function arith(src, get, set) {
   const T = []; let k = 0; // tokens: numbers, names (with [subscript]), operators
   const OPZ = ['<<=', '>>=', '**', '++', '--', '<<', '>>', '<=', '>=', '==', '!=', '&&', '||', '+=', '-=', '*=', '/=', '%=', '&=', '|=', '^=', '+', '-', '*', '/', '%', '(', ')', '<', '>', '=', '!', '~', '?', ':', '&', '|', '^', ','];
@@ -327,23 +328,23 @@ export function arith(src, get, set) {
     const ch = src[k]; if (/\s/.test(ch)) { k++; continue; } let m;
     if ((m = /^(0[xX][0-9a-fA-F]+|\d+#[0-9a-zA-Z@_]+|\d+)/.exec(src.slice(k)))) { T.push(m[1]); k += m[1].length; continue; }
     if ((m = /^\$?[A-Za-z_]\w*/.exec(src.slice(k)))) { let t = m[0]; k += t.length; if (src[k] === '[') { let d = 0, j = k; for (; j < src.length; j++) { if (src[j] === '[') d++; else if (src[j] === ']' && --d === 0) break; } t += src.slice(k, j + 1); k = j + 1; } T.push(t); continue; }
-    const o = OPZ.find((x) => src.startsWith(x, k)); if (!o) throw new SyntaxErr(`${src.trim()}: syntax error: invalid arithmetic operator (error token is "${src.slice(k).trim()}")`); T.push(o); k += o.length;
+    const o = OPZ.find((x) => src.startsWith(x, k)); if (!o) throw aerr(`${src.trim()}: syntax error: invalid arithmetic operator (error token is "${src.slice(k).trim()}")`); T.push(o); k += o.length;
   }
   let i = 0;
-  const num = (t) => { if (/^0[xX]/.test(t)) return parseInt(t, 16); const b = /^(\d+)#(.+)$/.exec(t); if (b) return parseInt(b[2], +b[1]); if (/^0\d/.test(t)) { if (/[89]/.test(t)) throw new SyntaxErr(`${t}: value too great for base (error token is "${t}")`); return parseInt(t, 8); } return +t; };
-  const val = (x) => { x = x.replace(/^\$/, ''); const v = get(x); if (v === '' || v == null) return 0; if (/^\s*-?\d+\s*$/.test(v)) return Math.trunc(Number(v)); if (/^[A-Za-z_]\w*$/.test(v.trim()) && v.trim() !== x) return val(v.trim()); return Math.trunc(Number(v)) || 0; };
+  const num = (t) => { if (/^0[xX]/.test(t)) return parseInt(t, 16); const b = /^(\d+)#(.+)$/.exec(t); if (b) return parseInt(b[2], +b[1]); if (/^0\d/.test(t)) { if (/[89]/.test(t)) throw aerr(`${t}: value too great for base (error token is "${t}")`); return parseInt(t, 8); } return +t; };
+  const val = (x) => { x = x.replace(/^\$/, ''); const v = get(x); if (v === '' || v == null) return 0; if (/^\s*-?(0[xX][0-9a-fA-F]+|\d+#[0-9a-zA-Z@_]+|\d+)\s*$/.test(v)) { const t = v.trim(), neg = t[0] === '-'; const r = num(neg ? t.slice(1) : t); return neg ? -r : r; } if (/^[A-Za-z_]\w*$/.test(v.trim()) && v.trim() !== x) return val(v.trim()); return Math.trunc(Number(v)) || 0; };
   const L = [['||'], ['&&'], ['|'], ['^'], ['&'], ['==', '!='], ['<', '>', '<=', '>='], ['<<', '>>'], ['+', '-'], ['*', '/', '%']];
-  const op = { '||': (a, b) => +(a || b ? 1 : 0), '&&': (a, b) => (a && b ? 1 : 0), '|': (a, b) => a | b, '^': (a, b) => a ^ b, '&': (a, b) => a & b, '==': (a, b) => +(a === b), '!=': (a, b) => +(a !== b), '<': (a, b) => +(a < b), '>': (a, b) => +(a > b), '<=': (a, b) => +(a <= b), '>=': (a, b) => +(a >= b), '<<': (a, b) => a << b, '>>': (a, b) => a >> b, '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => { if (!b) throw new SyntaxErr('division by 0 (error token is "' + b + '")'); return Math.trunc(a / b); }, '%': (a, b) => { if (!b) throw new SyntaxErr('division by 0 (error token is "' + b + '")'); return a % b; }, '**': (a, b) => { if (b < 0) throw new SyntaxErr('exponent less than 0'); return a ** b; } };
+  const op = { '||': (a, b) => +(a || b ? 1 : 0), '&&': (a, b) => (a && b ? 1 : 0), '|': (a, b) => a | b, '^': (a, b) => a ^ b, '&': (a, b) => a & b, '==': (a, b) => +(a === b), '!=': (a, b) => +(a !== b), '<': (a, b) => +(a < b), '>': (a, b) => +(a > b), '<=': (a, b) => +(a <= b), '>=': (a, b) => +(a >= b), '<<': (a, b) => a << b, '>>': (a, b) => a >> b, '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => { if (!b) throw aerr('division by 0 (error token is "' + b + '")'); return Math.trunc(a / b); }, '%': (a, b) => { if (!b) throw aerr('division by 0 (error token is "' + b + '")'); return a % b; }, '**': (a, b) => { if (b < 0) throw aerr('exponent less than 0'); return a ** b; } };
   const isVar = (t) => t && /^\$?[A-Za-z_]/.test(t);
   const pow = () => { const a = un(); if (T[i] === '**') { i++; return op['**'](a, pow()); } return a; };
   const un = () => {
     const t = T[i++];
-    if (t === undefined) throw new SyntaxErr('syntax error: operand expected (error token is "' + src.trim() + '")');
-    if (t === '(') { const v = comma(); if (T[i] !== ')') throw new SyntaxErr('missing `)\' (error token is "' + src.trim() + '")'); i++; return v; }
+    if (t === undefined) throw aerr('syntax error: operand expected (error token is "' + src.trim() + '")');
+    if (t === '(') { const v = comma(); if (T[i] !== ')') throw aerr('missing `)\' (error token is "' + src.trim() + '")'); i++; return v; }
     if (t === '-') return -un(); if (t === '+') return un(); if (t === '!') return +!un(); if (t === '~') return ~un();
-    if (t === '++' || t === '--') { const nm = T[i++]; if (!isVar(nm)) throw new SyntaxErr('syntax error: operand expected'); const v = val(nm) + (t === '++' ? 1 : -1); set(nm.replace(/^\$/, ''), v); return v; }
+    if (t === '++' || t === '--') { const nm = T[i++]; if (!isVar(nm)) throw aerr('syntax error: operand expected'); const v = val(nm) + (t === '++' ? 1 : -1); set(nm.replace(/^\$/, ''), v); return v; }
     if (/^\d/.test(t)) return num(t);
-    if (!isVar(t)) throw new SyntaxErr(`syntax error: operand expected (error token is "${t}")`);
+    if (!isVar(t)) throw aerr(`syntax error: operand expected (error token is "${t}")`);
     const nm = t.replace(/^\$/, '');
     if (T[i] === '++' || T[i] === '--') { const v = val(nm); set(nm, v + (T[i] === '++' ? 1 : -1)); i++; return v; }
     if (T[i] === '=') { i++; const v = assign(); set(nm, v); return v; }
@@ -351,11 +352,11 @@ export function arith(src, get, set) {
     return val(nm);
   };
   const lvl = (l) => { if (l === L.length) return pow(); let a = lvl(l + 1); while (L[l].includes(T[i])) { const o = T[i++]; const b = lvl(l + 1); a = op[o](a, b); } return a; };
-  const tern = () => { const c = lvl(0); if (T[i] === '?') { i++; const a = assign(); if (T[i] !== ':') throw new SyntaxErr('`:\' expected for conditional expression'); i++; const b = assign(); return c ? a : b; } return c; };
+  const tern = () => { const c = lvl(0); if (T[i] === '?') { i++; const a = assign(); if (T[i] !== ':') throw aerr('`:\' expected for conditional expression'); i++; const b = assign(); return c ? a : b; } return c; };
   const assign = () => tern();
   const comma = () => { let v = assign(); while (T[i] === ',') { i++; v = assign(); } return v; };
   if (!T.length) return 0;
-  const r = comma(); if (i < T.length) throw new SyntaxErr(`${src.trim()}: syntax error in expression (error token is "${T.slice(i).join(' ')}")`);
+  const r = comma(); if (i < T.length) throw aerr(`${src.trim()}: syntax error in expression (error token is "${T.slice(i).join(' ')}")`);
   return r;
 }
 
@@ -377,7 +378,7 @@ export class Shell {
     this.missing = new Set(missing);
     this.frames = []; this.funcs = {}; this.aliases = {}; this.history = []; this.jobs = []; this.code = 0; this.pos = []; this.jobSeq = 0; this.dirs = [];
     this.vars = {}; this.exported = new Set(); this.attr = {}; this.scopes = []; this.traps = {}; this.stash = new Map(); this.shopt = {};
-    this.login(user);
+    this.login(user); this.vars.OPTIND = '1';
     this.term = null; this.job = null; this.lastBg = '';
   }
   get who() { return this.user; }
@@ -446,9 +447,9 @@ export class Shell {
     if ((m = /^!([A-Za-z_]\w*)\[([@*])\]$/.exec(body))) return (this.arr(m[1])?.keys() ?? []).join(' ');
     if ((m = /^!([A-Za-z_]\w*)$/.exec(body))) { const t = this.get(m[1]); if (!t) return ''; return /^[A-Za-z_]\w*(\[.*\])?$|^\d+$/.test(t) ? this.param(t) : (() => { throw new SyntaxErr(`${t}: invalid variable name`); })(); }
     if ((m = /^!([A-Za-z_]\w*)([*@])$/.exec(body))) return Object.keys(this.vars).filter((k) => k.startsWith(m[1])).sort().join(' ');
-    m = /^([A-Za-z_]\w*|\d+|[@*#?$!-])(?:\[([^\]]*)\])?([\s\S]*)$/.exec(body);
+    m = /^([A-Za-z_]\w*|\d+|[@*#?$!-])/.exec(body);
     if (!m) throw new SyntaxErr(`\${${body}}: bad substitution`);
-    const [, name, sub0, rest] = m;
+    const name = m[1]; let sub0, k = name.length; if (body[k] === '[' && /^[A-Za-z_]/.test(name)) { let d = 0, j = k; for (; j < body.length; j++) { const ch = body[j]; if (ch === '$' && body[j + 1] === '{') { let e = 0; for (; j < body.length; j++) { if (body[j] === '{') e++; else if (body[j] === '}' && --e === 0) break; } continue; } if (ch === '[') d++; else if (ch === ']' && --d === 0) break; } if (j >= body.length) throw new SyntaxErr(`\${${body}}: bad substitution`); sub0 = body.slice(k + 1, j); k = j + 1; } const rest = body.slice(k);
     if (sub0 === '@' || sub0 === '*' || ((name === '@' || name === '*') && sub0 === undefined)) return (await this.plist(name, sub0, rest)).join(sub0 === '*' || name === '*' ? this.ifs()[0] ?? '' : ' ');
     const sub = sub0 === undefined ? undefined : await this.expandStr(sub0);
     const full = sub === undefined ? name : `${name}[${sub}]`;
@@ -480,7 +481,7 @@ export class Shell {
       if (m[2] === '-') return empty ? alt() : v;
       if (m[2] === '=') { if (empty) { const a = await alt(); this.set(name, a); return a; } return v; }
       if (m[2] === '+') return empty ? '' : alt();
-      if (empty) throw new SyntaxErr(`${name}: ${m[3] ? await alt() : 'parameter null or not set'}`); return v;
+      if (empty) { const e = new SyntaxErr(`${name}: ${m[3] ? await alt() : 'parameter null or not set'}`); e.one = true; throw e; } return v;
     }
     if ((m = /^(##?|%%?)([\s\S]+)$/.exec(rest))) {
       const long = m[1].length === 2, re = await this.patRe(m[2]); const idx = [...Array(v.length + 1).keys()];
@@ -494,7 +495,7 @@ export class Shell {
     }
     if ((m = /^:(-?\d+|\s+-\d+|[^:]+)(?::([\s\S]+))?$/.exec(rest))) { const ev = async (x) => (/^\s*-?\d+\s*$/.test(x) ? +x : arith(await this.expandStr(x), (q) => this.get(q), (q, y) => this.set(q, y))); const ch = [...v]; let s = await ev(m[1]); if (s < 0) s = Math.max(0, ch.length + s); if (m[2] == null) return ch.slice(s).join(''); const l = await ev(m[2]); return (l < 0 ? ch.slice(s, l) : ch.slice(s, s + l)).join(''); }
     if ((m = /^(\^\^?|,,?|~~?)$/.exec(rest))) { const f = (s) => (m[1][0] === '^' ? s.toUpperCase() : m[1][0] === ',' ? s.toLowerCase() : [...s].map((c) => (c === c.toLowerCase() ? c.toUpperCase() : c.toLowerCase())).join('')); return m[1].length === 2 ? f(v) : f(v.slice(0, 1)) + v.slice(1); }
-    if ((m = /^@([QULuaEAKk])$/.exec(rest))) { const o = m[1]; if (o === 'Q') return `'${v.replace(/'/g, "'\\''")}'`; if (o === 'U') return v.toUpperCase(); if (o === 'L') return v.toLowerCase(); if (o === 'u') return v.slice(0, 1).toUpperCase() + v.slice(1); if (o === 'E') return ansiC(v); if (o === 'a') return this.attr[name.replace(/\[.*$/, '')] ?? ''; return v; }
+    if ((m = /^@([QULuaEAKk])$/.exec(rest))) { const o = m[1]; if (o === 'Q') return /[\x00-\x1f\x7f]/.test(v) ? `$'${v.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/[\x00-\x1f\x7f]/g, (c) => ({ '\t': '\\t', '\n': '\\n', '\r': '\\r', '\x1b': '\\E' }[c] ?? '\\' + c.charCodeAt(0).toString(8).padStart(3, '0')))}'` : `'${v.replace(/'/g, "'\\''")}'`; if (o === 'U') return v.toUpperCase(); if (o === 'L') return v.toLowerCase(); if (o === 'u') return v.slice(0, 1).toUpperCase() + v.slice(1); if (o === 'E') return ansiC(v); if (o === 'a') return this.attr[name.replace(/\[.*$/, '')] ?? ''; return v; }
     throw new SyntaxErr(`\${${name}${rest}}: bad substitution`);
   }
   async capture(src) {
@@ -513,13 +514,13 @@ export class Shell {
         const home = name ? this.users[name]?.home : this.vars.HOME;
         if (home) set = [...[...home].map((c) => ({ c, q: 1 })), ...set.slice(j)];
       }
-      const out = []; let cur = [], has = false;
-      const push = () => { if (has || cur.length) out.push(cur); cur = []; has = false; };
+      const out = []; let cur = [], has = false, nolist = false;
+      const push = () => { if ((has && !(nolist && !cur.length)) || cur.length) out.push(cur); cur = []; has = false; nolist = false; };
       for (const it of set) {
         if (it.e) { has = true; continue; }
         if (it.c !== undefined) { cur.push(it); continue; }
         const L = it.q && split && it.v !== undefined ? (it.v === '@' && !it.br ? [...this.pos] : it.br ? await this.listOf(it.v) : null) : null;
-        if (L) { L.forEach((a, k) => { if (k) push(); has = true; for (const c of a) cur.push({ c, q: 1 }); }); continue; }
+        if (L) { if (!L.length) { nolist = true; continue; } L.forEach((a, k) => { if (k) push(); has = true; for (const c of a) cur.push({ c, q: 1 }); }); continue; }
         let v;
         if (it.v !== undefined) v = it.br ? await this.param(it.v) : this.need(it.v);
         else if (it.cs !== undefined) v = await this.capture(it.cs);
@@ -537,7 +538,7 @@ export class Shell {
     if (!split) return [fields.map((f) => f.map((x) => x.c).join('')).join(' ')];
     const res = [];
     for (const f of fields) {
-      if (f.some((x) => !x.q && '*?['.includes(x.c))) { const g = this.glob(f); if (g.length) { res.push(...g); continue; } }
+      if (f.some((x) => !x.q && '*?['.includes(x.c)) && !this.flags?.f) { const g = this.glob(f); if (g.length) { res.push(...g); continue; } if (this.shopt?.nullglob) continue; if (this.shopt?.failglob) throw new SyntaxErr(`no match: ${f.map((x) => x.c).join('')}`); }
       res.push(f.map((x) => x.c).join(''));
     }
     return res;
@@ -557,7 +558,7 @@ export class Shell {
         const pre = b === '' ? '' : b.endsWith('/') ? b : b + '/';
         if (!wild) { const p = pre + s.map((x) => x.c).join(''); if (this.vfs.tryGet(this.abs(p), { who: this.who, follow: false })) next.push(p); continue; }
         const re = globRe(s); let ents = []; try { ents = this.vfs.list(this.abs(b || '.'), this.who); } catch { /* unreadable: no match */ }
-        for (const [n, node] of ents) if (re.test(n) && (s[0].c === '.' || !n.startsWith('.'))) { if (last || node.t !== 'f') next.push(pre + n); }
+        for (const [n, node] of ents) if (re.test(n) && (s[0].c === '.' || !n.startsWith('.') || (this.shopt?.dotglob && n !== '.' && n !== '..'))) { if (last || node.t !== 'f') next.push(pre + n); }
       }
       paths = next;
     });
@@ -640,9 +641,9 @@ export class Shell {
       case 'group': return this.withRedirs(node, io, async (o) => {
         if (!node.sub) return this.exec(node.body, o);
         const s = { cwd: this.cwd, vars: { ...this.vars } };
-        try { return await this.exec(node.body, { ...o, sub: true }); } catch (e) { if (e instanceof ExitSig) return e.code; throw e; } finally { this.cwd = s.cwd; this.vars = s.vars; }
+        try { return await this.exec(node.body, { ...o, sub: true }); } catch (e) { if (e instanceof ExitSig) return e.code; if (e instanceof LoopSig && e.kind === 'return') return e.code ?? 0; throw e; } finally { this.cwd = s.cwd; this.vars = s.vars; }
       });
-      case 'func': this.funcs[node.name] = node.body; return 0;
+      case 'func': this.funcs[node.name] = node.body; (this.funcSrc ??= {})[node.name] = node.src ?? node.name + ' ()'; (this.funcFile ??= {})[node.name] = this.vars.BASH_SOURCE instanceof Arr ? this.vars.BASH_SOURCE.vals()[0] : ''; return 0;
       case 'if': return this.withRedirs(node, io, async (o) => {
         for (const [c, b] of node.br) if ((await this.exec(c, { ...o, cond: true })) === 0) return this.exec(b, o);
         return node.els ? this.exec(node.els, o) : 0;
@@ -650,23 +651,23 @@ export class Shell {
       case 'for': return this.withRedirs(node, io, async (o) => {
         const vals = node.words ? (await Promise.all(node.words.map((w) => this.expandItems(w.items)))).flat() : [...this.pos]; let code = 0;
         this.note('loop');
-        for (const v of vals) { this.set(node.v, v); try { code = await this.exec(node.body, o); } catch (e) { if (e instanceof LoopSig && e.kind !== 'return') { if (e.kind === 'break') break; continue; } throw e; } }
+        for (const v of vals) { this.set(node.v, v); try { code = await this.exec(node.body, o); } catch (e) { if (e instanceof LoopSig && e.kind !== 'return') { if (e.n > 1) { e.n--; throw e; } if (e.kind === 'break') break; continue; } throw e; } }
         return code;
       });
       case 'while': return this.withRedirs(node, io, async (o) => {
         let code = 0, spins = 0; const src = o.in != null ? { ...o, feed: { s: o.in } } : o; const csrc = { ...src, cond: true }; this.note('loop');
         while (((await this.exec(node.cond, csrc)) === 0) !== node.until) {
           if (++spins % 200 === 0) await io.job?.wait(0); if (spins > 200000) throw new Interrupt();
-          try { code = await this.exec(node.body, src); } catch (e) { if (e instanceof LoopSig && e.kind !== 'return') { if (e.kind === 'break') break; continue; } throw e; }
+          try { code = await this.exec(node.body, src); } catch (e) { if (e instanceof LoopSig && e.kind !== 'return') { if (e.n > 1) { e.n--; throw e; } if (e.kind === 'break') break; continue; } throw e; }
         }
         return code;
       });
       case 'case': {
         const v = (await this.expandItems(node.w.items, { split: false }))[0];
-        for (const [pats, body] of node.arms) for (const p of pats) if (globRe(await this.expandItems(p.items, { split: false, pattern: true })).test(v)) return this.exec(body, io);
+        for (const [pats, body] of node.arms) for (const p of pats) { const re = globRe(await this.expandItems(p.items, { split: false, pattern: true })); if ((this.shopt?.nocasematch ? new RegExp(re.source, 'is') : re).test(v)) return this.exec(body, io); }
         return 0;
       }
-      case 'simple': if (node.ln && io.sub) this.lineNo = node.ln; return this.simple(node, io);
+      case 'simple': if (node.ln && io.sub && !this.inTrap) this.lineNo = node.ln; return this.simple(node, io);
       case 'arith': return this.withRedirs(node, io, async () => { this.note('arith', node.expr); if (this.flags?.x) io.err(`\x1b[2m+ (( ${node.expr.trim()} ))\x1b[0m\n`); return arith(await this.expandStr(node.expr), (x) => this.get(x), (k, x) => this.set(k, x)) ? 0 : 1; });
       case 'cond': return this.withRedirs(node, io, async (o) => { this.note('cond', node.src); if (this.flags?.x) io.err(`\x1b[2m+ [[ ${node.src.trim()} ]]\x1b[0m\n`); return (await this.cond(node.src, o)) ? 0 : 1; });
       case 'cfor': return this.withRedirs(node, io, async (o) => {
@@ -674,7 +675,7 @@ export class Shell {
         if (node.init.trim()) await ev(node.init);
         while (!node.cond.trim() || (await ev(node.cond))) {
           if (++spins % 200 === 0) await io.job?.wait(0); if (spins > 200000) throw new Interrupt();
-          try { code = await this.exec(node.body, o); } catch (e) { if (e instanceof LoopSig && e.kind !== 'return') { if (e.kind === 'break') break; } else throw e; }
+          try { code = await this.exec(node.body, o); } catch (e) { if (e instanceof LoopSig && e.kind !== 'return') { if (e.n > 1) { e.n--; throw e; } if (e.kind === 'break') break; } else throw e; }
           if (node.step.trim()) await ev(node.step);
         }
         return code;
@@ -687,7 +688,7 @@ export class Shell {
           let line; if (feed) { if (!feed.s) { o.err('\n'); break; } const k = feed.s.indexOf('\n'); line = k < 0 ? feed.s : feed.s.slice(0, k); feed.s = k < 0 ? '' : feed.s.slice(k + 1); o.err(this.vars.PS3 ?? '#? '); } else { line = await this.term.ask(this.vars.PS3 ?? '#? '); if (line == null) break; }
           if (line.trim() === '') { if (++blank > 20) break; menu(); continue; } blank = 0;
           this.set('REPLY', line); this.set(node.v, /^\d+$/.test(line.trim()) && +line >= 1 && +line <= vals.length ? vals[+line - 1] : '');
-          try { code = await this.exec(node.body, o); } catch (e) { if (e instanceof LoopSig && e.kind !== 'return') { if (e.kind === 'break') break; continue; } throw e; }
+          try { code = await this.exec(node.body, o); } catch (e) { if (e instanceof LoopSig && e.kind !== 'return') { if (e.n > 1) { e.n--; throw e; } if (e.kind === 'break') break; continue; } throw e; }
         }
         return code;
       });
@@ -740,11 +741,12 @@ export class Shell {
       const seen = new Set();
       while (ws.length && this.aliases[ws[0].raw] !== undefined && !seen.has(ws[0].raw)) { const a = ws[0].raw; seen.add(a); const t = lex(this.aliases[a]); if (t.some((x) => x.t === 'op')) { const tail = ws.slice(1).map((w) => w.raw).join(' '); this.note('alias-used', a); return this.exec(parse(this.aliases[a] + ' ' + tail), { ...io, noalias: true }); } ws = [...t, ...ws.slice(1)]; if (a !== 'ls' && a !== 'grep') this.note('alias-used', a); }
     }
-    for (const w of ws) { if (w.arrDecl) { if (!DECL.has(words[0])) throw new SyntaxErr("syntax error near unexpected token `('"); words.push(await this.stashArr(w.arrDecl)); continue; } words.push(...await this.expandItems(w.items)); }
+    for (const w of ws) { if (w.arrDecl) { if (!DECL.has(words[0])) throw new SyntaxErr("syntax error near unexpected token `('"); words.push(await this.stashArr(w.arrDecl)); continue; } if (words.length && DECL.has(words[0]) && /^[A-Za-z_]\w*(\[[^\]]*\])?\+?=/.test(w.raw)) { words.push(...await this.expandItems(w.items, { split: false })); continue; } words.push(...await this.expandItems(w.items)); }
     const assigns = [], now = !words.length, before = []; for (const a of node.assigns) { if (!now) before.push([a.name, this.vars[a.name], this.exported.has(a.name)]); const v = a.arr ? await this.arrVals(a.arr) : (await this.expandItems(a.items, { split: false }))[0]; assigns.push([a, v]); await this.assign(a, v); }
     if (this.flags?.x) { const q = (w) => (w === '' || /[\s'"$*?;|&<>()#~]/.test(w) ? `'${w.replace(/'/g, "'\\''")}'` : w); io.err(`\x1b[2m+ ${[...assigns.map(([a, v]) => `${a.name}${a.add ? '+' : ''}=${Array.isArray(v) ? '(' + v.map((x) => (Array.isArray(x) ? `[${x[0]}]=${q(x[1])}` : q(x))).join(' ') + ')' : q(v ?? '')}`), ...words.map((w) => (w.startsWith('\0ARR') ? this.stash.get(w).name + '=(...)' : q(w)))].join(' ')}\x1b[0m\n`); }
     if (!words.length) { if (assigns.length) this.note('assign', assigns[0][0].name); return this.withRedirs(node, io, async () => 0); }
     const saved = before; for (const [a] of assigns) this.exported.add(a.name);
+    if (!this.inTrap) this.vars.BASH_COMMAND = words.join(' ');
     try { return await this.withRedirs(node, io, (o) => this.invoke(words, o)); }
     finally { for (const [k, v, ex] of saved) { if (v === undefined) delete this.vars[k]; else this.vars[k] = v; if (!ex) this.exported.delete(k); } }
   }
@@ -789,9 +791,9 @@ export class Shell {
       }
       if (hit.kind === 'func') {
         if (this.scopes.length >= 200) { io.err(`bash: ${name}: maximum function nesting level exceeded (200)\n`); return 1; }
-        const s = this.pos, fn = this.vars.FUNCNAME; this.pos = args; this.scopes.push(new Map()); this.vars.FUNCNAME = Arr.of([name, ...(fn instanceof Arr ? fn.vals() : [])]); this.note('function-called', name);
+        const s = this.pos, fn = this.vars.FUNCNAME, bs = this.vars.BASH_SOURCE; this.pos = args; this.vars.BASH_SOURCE = Arr.of([this.funcFile?.[name] ?? '', ...(bs instanceof Arr ? bs.vals() : [])]); this.scopes.push(new Map()); this.vars.FUNCNAME = Arr.of([name, ...(fn instanceof Arr ? fn.vals() : this.scriptName && io.sub ? ['main'] : [])]); this.note('function-called', name);
         try { code = await this.exec(this.funcs[name], io); } catch (e) { if (e instanceof LoopSig && e.kind === 'return') code = e.code; else throw e; }
-        finally { this.pos = s; const sc = this.scopes.pop(); for (const [k, v] of sc) { if (k.startsWith('\0a:')) { if (v === undefined) delete this.attr[k.slice(3)]; else this.attr[k.slice(3)] = v; } else if (v === undefined) delete this.vars[k]; else this.vars[k] = v; } if (fn === undefined) delete this.vars.FUNCNAME; else this.vars.FUNCNAME = fn; }
+        finally { this.pos = s; const sc = this.scopes.pop(); for (const [k, v] of sc) { if (k.startsWith('\0a:')) { if (v === undefined) delete this.attr[k.slice(3)]; else this.attr[k.slice(3)] = v; } else if (v === undefined) delete this.vars[k]; else this.vars[k] = v; } if (fn === undefined) delete this.vars.FUNCNAME; else this.vars.FUNCNAME = fn; if (bs === undefined) delete this.vars.BASH_SOURCE; else this.vars.BASH_SOURCE = bs; }
       }
       else if (hit.kind === 'builtin') code = await this.cmds[name](c);
       else {
@@ -817,14 +819,14 @@ export class Shell {
     const s = { flags: this.flags, pos: this.pos, sn: this.scriptName, vars: { ...this.vars }, cwd: this.cwd, funcs: { ...this.funcs }, aliases: this.aliases, traps: this.traps, scopes: this.scopes, attr: this.attr, shopt: this.shopt, opt: this.optState };
     this.pos = args; this.scriptName = name; this.aliases = {}; this.flags = { ...flags }; this.traps = {}; this.scopes = []; this.attr = {}; this.shopt = {}; this.optState = null;
     for (const k of Object.keys(this.vars)) if (!this.exported.has(k)) delete this.vars[k];
-    delete this.vars.OPTIND; this.vars.BASH_SOURCE = Arr.of([name]); this.lineNo = 1; this.note('script', path ?? name);
+    this.vars.OPTIND = '1'; this.vars.BASH_SOURCE = Arr.of([name]); this.lineNo = 1; this.note('script', path ?? name);
     let code = 0; const sio = { ...io, sub: true };
     try {
       try { code = await this.runText(text, sio, name); }
       catch (e) {
         if (e instanceof ExitSig) code = e.code;
-        else if (e instanceof SyntaxErr || e instanceof Incomplete) { const ln = e.ln ?? (e instanceof Incomplete ? text.split('\n').length + (text.endsWith('\n') ? 0 : 1) : this.lineNo ?? 1); io.err(`${name}: line ${ln}: ${e.message || 'syntax error: unexpected end of file'}\n${e.extra ? e.extra + '\n' : ''}`); code = /unbound variable|readonly variable/.test(e.message) ? 1 : 2; }
-        else if (e instanceof Interrupt && this.traps.INT !== undefined) { if (this.traps.INT) await this.runTrap('INT', sio); code = 130; }
+        else if (e instanceof SyntaxErr || e instanceof Incomplete) { const ln = e.ln ?? (e instanceof Incomplete ? text.split('\n').length + (text.endsWith('\n') ? 0 : 1) : this.lineNo ?? 1); io.err(`${name}: line ${ln}: ${e.message || 'syntax error: unexpected end of file'}\n${e.extra ? e.extra + '\n' : ''}`); code = /unbound variable|readonly variable/.test(e.message) || e.one || e.arith ? 1 : 2; }
+        else if (e instanceof Interrupt && (this.traps.INT !== undefined || this.traps.EXIT)) { if (io.job) io.job.aborted = false; if (this.traps.INT) { try { await this.runTrap('INT', sio); } catch (x) { if (x instanceof ExitSig) code = x.code; else throw x; } } code = code || 130; }
         else if (e instanceof LoopSig && e.kind === 'return') code = e.code ?? 0;
         else { if (this.traps.EXIT && !(e instanceof Interrupt)) await this.runTrap('EXIT', sio).catch(() => {}); throw e; }
       }
@@ -839,7 +841,7 @@ export class Shell {
       let ast = null, end = start;
       for (; end < lines.length; end++) { try { ast = parse(lines.slice(start, end + 1).join('\n')); break; } catch (e) { if (e instanceof Incomplete) continue; if (e instanceof SyntaxErr) { e.ln = (e.ln ?? 1) + start; if (/near unexpected token/.test(e.message)) e.extra = `${name}: line ${e.ln}: \`${lines[e.ln - 1] ?? ''}'`; } throw e; } }
       if (!ast) { const e = new Incomplete(); e.ln = lines.length + (text.endsWith('\n') ? 0 : 1); throw e; }
-      shift(ast, start); if (ast.items.length) code = await this.exec(ast, io); start = end + 1;
+      shift(ast, start); if (ast.items.length) { try { code = await this.exec(ast, io); } catch (e) { if (!(e instanceof SyntaxErr && e.arith)) throw e; io.err(`${name}: line ${this.lineNo ?? 1}: ${e.message}\n`); code = 1; this.code = 1; } } start = end + 1;
     }
     return code;
   }
@@ -914,7 +916,7 @@ export class Shell {
         res.bad = bad; return res;
       },
       exit: (code) => { throw new ExitSig(code); },
-      loop: (kind, code) => { const e = new LoopSig(kind); e.code = code; throw e; },
+      loop: (kind, code, n = 1) => { if (!(n >= 1)) { io.err(`bash: ${kind}: ${n}: loop count out of range\n`); return 1; } const e = new LoopSig(kind); e.code = code; e.n = n; throw e; },
       sub: (src) => sh.exec(parse(src), io),
     };
   }
