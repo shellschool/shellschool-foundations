@@ -86,7 +86,7 @@ checks:
   - {id: repair, title: "Give the three invoices their right `amount` back. The invoice with the agreed discount stays as it is", type: simulated_state, condition: "sql(SELECT count(*) = 1 AND min(i.id) = 133 AND min(i.amount) = 1009.74 FROM invoices i JOIN shipments s ON s.id = i.shipment_id WHERE i.amount <> s.price)"}
   - {id: freeze, title: "The false customer is evidence. Do not delete it: set its credit limit to 0 and switch it off", type: simulated_state, condition: "sql(SELECT count(*) = 1 AND bool_and(credit_limit = 0 AND NOT active) FROM customers WHERE name = 'Nordlicht Handel') && sql(SELECT count(*) = 17 FROM customers WHERE active)"}
   - {id: copy, title: "Save the repaired database as `case.dump` in the custom format. Only you may read the file", type: simulated_state, condition: "has(/home/learner/case.dump, /^PGDMP/) && mode(/home/learner/case.dump, 600)"}
-  - {id: rep, title: "Open the **report** and answer its questions", type: simulated_state, condition: "report"}
+  - {id: rep, title: "Open the **report** and answer its questions", type: simulated_state, condition: report.ok}
 flags: []
 quiz:
   - {id: q1, prompt: "Why did you compare the invoices with the shipments first?", options: ["Because the logs of that day were empty or had been deleted", "Because a second source shows what was changed", "Because a join is always faster than a search in the log"], correct: 1, explanation: "Data that exists in two places can be checked against each other. The attacker changed one and forgot the other."}
