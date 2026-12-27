@@ -1,0 +1,137 @@
+schema_version: 1
+id: 09-risk-register
+title: Decide, and write it down
+summary: Five risks, four ways to treat each of them, and somebody who has to answer for the decision. Then ask the hard question of every company - how long can we live without it?
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [risk register, risk treatment, residual risk, risk appetite, ale, business impact analysis, rto, rpo, backup]
+objectives: ["Reduce, share, avoid or accept a risk, with a reason", Work out what is left after the treatment, Estimate a yearly loss, Set RTO and RPO for a business process and check them against the backup]
+standards: {nist: [SP 800-30r1, SP 800-39, SP 800-34r1], iso: [ISO/IEC 27005, ISO 22301], cis: [Control 11]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [risk]
+  apps: [register, assets, terminal, files, editor, guide]
+  open: [register]
+  banner: false
+  notify: {title: "Meeting at eleven", body: "Mary: You know our risks now. At eleven I need decisions: what do we do about each of them, who is responsible, and what is left? No long words, please.", icon: register}
+  files:
+    - {path: /home/learner/numbers/laptops.txt, age: 5, content: "Stolen laptops, what the insurance association knows\n----------------------------------------------------\nOne stolen laptop with customer data costs us about 24000 pounds:\nletters to all customers, a lawyer, a new laptop.\n\nIn a company of our size, this happens once in 2 years.\n\nEncryption for all laptops: 300 pounds a year.\n"}
+    - {path: /home/learner/numbers/backup.log, age: 0, content: "2026-11-15 01:00:02 backup started: bookings crane-plan salaries\n2026-11-15 01:41:17 backup finished: ok\n2026-11-16 01:00:01 backup started: bookings crane-plan salaries\n2026-11-16 01:42:05 backup finished: ok\n2026-11-17 01:00:02 backup started: bookings crane-plan salaries\n2026-11-17 01:41:48 backup finished: ok\n2026-11-18 01:00:01 backup started: bookings crane-plan salaries\n2026-11-18 01:43:20 backup finished: ok\n"}
+    - {path: /home/learner/numbers/restore-test.log, age: 9, content: "Restore test, 9 November 2026, a quiet Monday (Martin)\n\n10:05 start: the portal is gone, we act as if it were real\n10:20 the backup disk is in the other building, I drive there\n11:10 back again\n11:15 copying begins\n14:30 copying is finished\n14:35 the portal does not start: nobody knows the password of the database\n15:25 found it, in a mail from 2023\n15:50 the portal works, customers can book again\n"}
+  risk:
+    sheet:
+      title: Business impact
+      noun: process
+      key: bia
+      add: false
+      no: "Read once more what the owner says."
+      columns:
+        - {id: name, label: Process}
+        - {id: owner, label: Owner}
+        - {id: needs, label: Needs}
+        - {id: rto, label: Must be back after (RTO), short: RTO, type: rate, options: &t ["1 hour", "4 hours", "1 day", "1 week"], edit: true}
+        - {id: rpo, label: May lose the work of (RPO), short: RPO, type: rate, options: *t, edit: true}
+      rows:
+        - {id: net, name: Network and sign-in, owner: Martin Olson, needs: Power, rto: "1 hour", rpo: "1 day", note: "**Martin:** Without it, nobody can sign in to anything. Whatever you bring back, this comes first."}
+        - {id: book, name: Bookings, owner: Paige Riley, needs: Network and sign-in, note: "**Paige:** For half a day we write with a pencil. After four hours the first customers go to the competition.\n**Paige:** And please do not lose what is in it! I can telephone after the bookings of one hour. More than that is impossible, nobody remembers.", want: {rto: "4 hours", rpo: "1 hour"}, no: {rto: "When do the first customers leave? It must be back before that.", rpo: "How much can Paige repair by telephone?"}}
+        - {id: crane, name: Crane plan, owner: Tyler Marsh, needs: Network and sign-in, note: "**Tyler:** If the plan is gone, the ships wait. After one hour the captains call me, and each hour costs 2,400 pounds.\n**Tyler:** The plan itself I make once a day, in the evening. A copy from last night is as good as new.", want: {rto: "1 hour", rpo: "1 day"}, no: {rto: "The captains are not patient, and every hour has a price.", rpo: "How often does he change the plan? What is a copy from last night worth?"}}
+        - {id: pay, name: Salaries, owner: Lily Bright, needs: Network and sign-in, note: "**Lily:** I need it once a month. If it is away for a week, I pay everybody the same as last month and correct it later.\n**Lily:** What I typed in one day I can type again. Not more, please.", want: {rto: "1 week", rpo: "1 day"}, no: {rto: "She has a plan for a whole week without it.", rpo: "How much is she ready to type again?"}}
+    register:
+      appetite: 8
+      scale: {l: ["Once in 20 years", "Once in 5 years", "Once in 2 years", "Every year", "Every month"], i: ["A bad day", "Some thousand pounds", "A bad month", "Threatens the company", "People die, or the company ends"]}
+      owners: [Mary Oakley, Paige Riley, Martin Olson, Lily Bright, Tyler Marsh, "The computer itself"]
+      reviews: [[week, Next week], [year, In one year], [never, Never again]]
+      risks:
+        - id: r1
+          nr: R1
+          title: Stolen laptop with customer data
+          asset: Customer data on laptops
+          threat: "Thief in a train or a car park"
+          weak: The disk is not encrypted
+          harm: Data of 3,100 customers in strange hands
+          facts: "- Two laptops were stolen from us in the last four years.\n- Each time there was customer data on the disk. Mary: \"If the newspaper writes about it, we are in serious danger.\"\n- Paige needs the laptop when she visits customers."
+          want: {l: [3], i: [4], treat: [reduce], opt: [enc], owner: [Paige Riley, Martin Olson, Mary Oakley]}
+          no: {l: "Two in four years. How often is that?", i: "Mary says how bad it would be.", treat: "Look at the choices below. Which of them makes the damage smaller, and lets Paige work?", opt: "What does the thief see on the disk after that?"}
+          options:
+            - {id: enc, treat: reduce, text: "Encrypt all disks. A thief gets a laptop, and no data", cost: 300, l: 3, i: 1}
+            - {id: note, treat: reduce, text: "A sticker on each laptop: Please do not steal", cost: 20}
+            - {id: ins, treat: share, text: "An insurance that pays for a new laptop", cost: 400}
+            - {id: no, treat: avoid, text: "No laptops any more. Paige visits customers without data", l: 1, i: 1}
+        - id: r2
+          nr: R2
+          title: Data of the old photo contest
+          asset: "900 names, birthdays and photos"
+          threat: Data thief
+          weak: "A website from 2019 that nobody looks after"
+          harm: "900 letters, a fine, and a bad newspaper article"
+          facts: "- In 2019 there was a photo contest for children, on a small website of its own.\n- The website is still online. It has not had an update for six years. Programs that look for old holes find it about every year.\n- Paige: \"The contest? Nobody has asked for these photos since then.\""
+          want: {l: [4], i: [3], treat: [avoid], opt: [del], owner: [Paige Riley, Mary Oakley, Martin Olson]}
+          no: {l: "Programs that look for old holes find it about every year.", i: "Children, birthdays, a fine. The company survives, but the month is ruined.", treat: "Who still needs these data? Ask yourself why you should protect them at all."}
+          options:
+            - {id: del, treat: avoid, text: "Delete the website and the data", l: 1, i: 1}
+            - {id: upd, treat: reduce, text: "Update the website, and look after it every month", cost: 1800, l: 2, i: 3}
+            - {id: ins, treat: share, text: "An insurance for data incidents", cost: 1500, l: 4, i: 2}
+        - id: r3
+          nr: R3
+          title: A load falls on a ship
+          asset: "Crane 2, and the ship below it"
+          threat: "Material that breaks"
+          weak: "No rope holds for ever"
+          harm: A claim for damages of up to 2 million pounds
+          facts: "- The ropes are checked every month, and the drivers are trained every year. More is not possible, says the inspector.\n- It still happens at a harbour of our size, about once in five years.\n- A claim of 2 million pounds would be the end of Harbourline.\n- Without cranes there is no harbour."
+          want: {l: [2], i: [5], treat: [share], opt: [ins], owner: [Mary Oakley, Tyler Marsh]}
+          no: {l: "What do other harbours tell?", i: "2 million pounds. What happens to us then?", treat: "The checks are at their limit already, and we live from cranes. What is left, if the bill alone would kill us?"}
+          options:
+            - {id: ins, treat: share, text: "A liability insurance up to 5 million pounds", cost: 6000, l: 2, i: 2}
+            - {id: more, treat: reduce, text: "Check the ropes every week instead of every month", cost: 9000, l: 2, i: 5}
+            - {id: stop, treat: avoid, text: "Sell the cranes", l: 1, i: 5}
+        - id: r4
+          nr: R4
+          title: Somebody plays with the screen in the hall
+          asset: Screen in the hall
+          threat: A bored visitor
+          weak: "The keyboard is under the table"
+          harm: "The visitors see a funny picture"
+          facts: "- It has happened once in five years. It was a drawing of a cat.\n- Martin switched it off and on again.\n- A locked box for the keyboard costs 250 pounds."
+          want: {l: [2], i: [1], treat: [accept], owner: [Tyler Marsh, Martin Olson, Mary Oakley], review: [year]}
+          no: {l: "Once in five years.", i: "It was a cat.", treat: "Compare the price of the box with the damage by a cat.", owner: "It needs a person who can decide, and who can be asked.", review: "Next week nothing will have changed. But never is wrong, too: one day important things may hang on this screen."}
+          options:
+            - {id: lock, treat: reduce, text: "A locked box for the keyboard", cost: 250, l: 1, i: 1}
+            - {id: off, treat: avoid, text: "Take the screen away", l: 1, i: 1}
+        - id: r5
+          nr: R5
+          title: Ransomware locks the servers
+          asset: All servers
+          threat: Criminals
+          weak: "Old updates, and backups that are always connected"
+          harm: "Weeks without bookings"
+          facts: "- Every year it hits one of our neighbours.\n- Mary: \"After two weeks without bookings, we can close.\"\n- The backups hang on the same network. They would be locked as well."
+          want: {l: [4], i: [4, 5], treat: [reduce], opt: [both]}
+          no: {l: "One of our neighbours, every year.", i: "Read what Mary says about two weeks.", treat: "An insurance pays money, but it does not bring the bookings back. And you cannot avoid having servers. What makes the risk smaller?", opt: "Look at what is left. Is it within the limit of 8?"}
+          options:
+            - {id: pat, treat: reduce, text: "Updates within 14 days", cost: 2000, l: 2, i: 5}
+            - {id: bak, treat: reduce, text: "Backups that are not connected", cost: 3500, l: 4, i: 3}
+            - {id: both, treat: reduce, text: "Updates and separate backups together", cost: 5500, l: 2, i: 3}
+            - {id: ins, treat: share, text: "An insurance against ransomware", cost: 4000, l: 4, i: 4}
+checks:
+  - {id: rate, title: "Open **Risk Register**. Rate R1 and R2 by the facts, likelihood and impact", type: simulated_state, condition: "risk.r1.score == 12 && risk.r2.score == 12"}
+  - {id: ale, title: "One stolen laptop costs 24,000 pounds, and it happens once in 2 years. How large is the loss for each year, on average?", detail: "`~/numbers/laptops.txt`. The terminal can calculate: `echo $((90 / 3))`", type: answer_submitted, prompt: Pounds, accept: ["12000", "12,000", "£12,000", "12.000"], verify: "echo $((24000 / 2))"}
+  - {id: reduce, title: "Decide about R1, the laptops. Choose the treatment that makes the damage small and lets Paige work", type: simulated_state, condition: "risk.r1.treat == reduce && risk.r1.opt == enc"}
+  - {id: avoid, title: "Decide about R2, the photo contest", type: simulated_state, condition: "risk.r2.treat == avoid && risk.r2.opt == del"}
+  - {id: share, title: "Rate and decide about R3, the falling load", type: simulated_state, condition: "risk.r3.score == 10 && risk.r3.treat == share && risk.r3.opt == ins"}
+  - {id: accept, title: "Rate R4 and accept it. Whoever accepts a risk also needs an owner, and a day to look at it again", type: simulated_state, condition: "risk.r4.score == 2 && risk.r4.treat == accept && risk.r4.owner != \"\" && risk.r4.owner != \"The computer itself\" && risk.r4.review == year"}
+  - {id: big, title: "Rate R5, and find a treatment after which it is within our limit of 8", type: simulated_state, condition: "risk.r5.l == 4 && risk.r5.i >= 4 && risk.r5.left > 0 && risk.r5.left <= 8"}
+  - {id: left, title: "Look at the **Matrix** after the treatment. How many points has the largest risk now?", type: answer_submitted, prompt: Points, accept: ["6", six]}
+  - {id: bia, title: "Open **Business impact**. Read what the owners say, and choose RTO and RPO for the bookings, the crane plan and the salaries", type: simulated_state, condition: "bia.book.rto == \"4 hours\" && bia.book.rpo == \"1 hour\" && bia.crane.rto == \"1 hour\" && bia.crane.rpo == \"1 day\" && bia.pay.rto == \"1 week\" && bia.pay.rpo == \"1 day\""}
+  - {id: gap, title: "Paige can lose the bookings of 1 hour. How many hours can she lose with the backups that we have?", detail: "`~/numbers/backup.log`. Think of the worst moment", type: answer_submitted, prompt: Hours, accept: ["24", "24 hours", twenty-four]}
+  - {id: drill, title: "Martin has tried to bring the portal back. How many minutes did it take, from the start until customers could book again?", detail: "`~/numbers/restore-test.log`", type: answer_submitted, prompt: Minutes, accept: ["345", 345 minutes, "5:45", 5 h 45 min], verify: "echo $(( (15*60+50) - (10*60+5) ))"}
+  - {id: order, title: "Everything is down. What do you bring back first?", detail: "Look at the column `Needs` in **Business impact**", type: answer_submitted, prompt: Process, accept: [network and sign-in, network, sign-in, the network, network and signin]}
+flags: []
+quiz:
+  - {id: q1, prompt: "You buy an insurance against damage by fire. What happens to the risk?", options: ["It is avoided", "It is gone, because the insurance is responsible now", "Part of the damage in money is shared, the fire can still happen", "It is reduced, because insured houses burn less often"], correct: 2, explanation: "The insurance pays, but it does not bring back customers, data or trust. And you stay responsible towards the people whose data burned."}
+  - {id: q2, prompt: "What is residual risk?", options: ["What is left after the treatment", "The risk that nobody has found yet", "The money that is left in the budget", "A risk from last year"], correct: 0, explanation: "It is never zero. Somebody with the right to decide must look at it and say: we can live with this."}
+  - {id: q3, prompt: "The RPO of a system is 1 hour. What does it demand?", options: ["The system must be back after one hour at the latest", "A copy of the data at least every hour", "One hour of training for each person who works with the system", "A test of the backup that takes one hour"], correct: 1, explanation: "RPO looks back: how much work may be lost? RTO looks forward: how long may it take until it works again?"}
+  - {id: q4, prompt: "When is it right to accept a risk?", options: ["When nobody has time for it", "When it can be hidden from the management", "Always, if it has never happened before", "When it is small enough, and somebody with the right to decide says so"], correct: 3, explanation: "To accept is a decision with a name and a date. To know about something and say nothing is no decision at all."}
+  - {id: q5, prompt: "A restore test took 5 hours and 45 minutes, and the RTO is 4 hours. What do you do?", options: ["Write 6 hours into the plan, and nobody needs to know", "Repeat the test until it is quick enough by chance", "Find out where the time went, and shorten it", "Stop testing, because it only makes people nervous"], correct: 2, explanation: "That is the purpose of the test. Here most of it was a drive, slow copying, and a password that nobody could find."}

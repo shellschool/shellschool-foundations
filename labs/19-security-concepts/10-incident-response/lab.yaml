@@ -1,0 +1,98 @@
+schema_version: 1
+id: 10-incident-response
+title: The clock is running
+summary: Five past eight, and the alarm rings. Every step costs minutes, and the attacker does not wait. Contain it, keep the evidence, talk to the right people, and bring the company back.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [incident response, containment, eradication, recovery, evidence, chain of custody, hashes, communication, lessons learned]
+objectives: [Work through an incident in the right order, Save evidence before it disappears, Prove that evidence was not changed, "Say what is known, and nothing else"]
+standards: {nist: [SP 800-61r3, SP 800-86], cis: [Control 17], mitre_attack: [T1486, T1204.002]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [risk]
+  apps: [incident, terminal, mailbox, files, editor, guide]
+  open: [incident]
+  banner: false
+  notify: {title: "08:05, alarm", body: "The program that watches the logs: unusual behaviour on ws-owen. This time a person gets the mail, and it is you.", icon: incident}
+  files:
+    - {path: /home/learner/incident/ws-owen.log, age: 0, content: "2026-11-18 07:41:10 sign-in          user=owen\n2026-11-18 07:44:32 program started  mailbox.exe\n2026-11-18 07:52:05 file saved       C:\\Users\\owen\\Downloads\\invoice-7731.js\n2026-11-18 07:58:19 program started  wscript.exe C:\\Users\\owen\\Downloads\\invoice-7731.js\n2026-11-18 07:58:24 connection       203.0.113.50:443\n2026-11-18 07:58:31 file created     C:\\Users\\owen\\AppData\\Roaming\\hostsvc.exe\n2026-11-18 07:58:40 autostart added  HostSvc\n2026-11-18 07:59:02 connection       203.0.113.50:443\n2026-11-18 08:00:02 connection       203.0.113.50:443\n2026-11-18 08:01:02 connection       203.0.113.50:443\n2026-11-18 08:02:02 connection       203.0.113.50:443\n2026-11-18 08:03:02 connection       203.0.113.50:443\n2026-11-18 08:04:11 file share       \\\\files01\\office opened, 40 files read in 3 seconds\n2026-11-18 08:05:00 ALARM            unusual number of files read by hostsvc.exe\n"}
+    - {path: /home/learner/handover/README, age: 0, content: "Evidence of an older case, from the police. It lay in a cupboard for one year.\nThe fingerprints in SHA256SUMS were written on the first day.\n"}
+    - {path: /home/learner/handover/firewall.log, age: 0, content: "2025-09-30 02:10:44 ACCEPT TCP 198.51.100.201:50522 -> 10.20.4.17:22\n2025-09-30 02:36:50 ACCEPT TCP 10.20.4.17:44120 -> 198.51.100.201:443\n2025-09-30 02:37:12 DROP   TCP 198.51.100.201:50611 -> 10.20.4.60:22\n"}
+    - {path: /home/learner/handover/mailbox.txt, age: 0, content: "From: deploy@harbourline.lab\nTo: ops@harbourline.lab\nDate: 30 Sep 2025 07:55\n\nDid one of you sign in at two in the night? It was not me.\n"}
+    - {path: /home/learner/handover/signin.log, age: 0, content: "2025-09-30 02:09:58 user=deploy from=198.51.100.201 result=wrong password\n2025-09-30 02:10:44 user=deploy from=10.20.4.66 result=ok\n2025-09-30 02:36:55 user=deploy from=198.51.100.201 result=signed out\n"}
+    - {path: /home/learner/handover/SHA256SUMS, age: 0, content: "e0cb4f8f3acb183aa04f8b4099acc0f73af53a319b56d99736f7124b78b31c89  firewall.log\nf240f99153e1864420dcf43d4e35ace56a8165ba8d7fe9b61be817c12ee7bf0f  mailbox.txt\nb270b3d9f034e1fc6bfc0f6ffe36eebc41ca0f13fe0e5b92ff7be4f1543fd7c5  signin.log\n"}
+    - {path: /home/learner/handover/custody.txt, age: 0, content: "Date        From              To                 Why\n2025-10-02  Martin Olson      Police, D. Marsh   handed over, bag 0417 closed\n2025-10-02  Police, D. Marsh  Cupboard 12        stored\n2026-03-19  Cupboard 12       ?                  \"only a quick look\", bag open\n2026-03-20  ?                 Cupboard 12        stored\n2026-11-17  Cupboard 12       Harbourline        case closed, given back\n"}
+  risk:
+    mail:
+      external: true
+      messages:
+        - {id: press, name: Paige Riley, addr: paige.riley@harbourline.lab, date: "Wed 18 Nov 2026 11:30", after: "inc.over || inc.staff", subject: "What do I tell the customers?", body: "The telephone does not stop. A customer has heard that \"something is wrong with your computers\", and a journalist has called, too.\n\nI have three drafts. Which one can I send?\n\nPaige", replies: [{id: deny, label: "Everything is fine", text: "There is no problem at Harbourline. All rumours are false."}, {id: facts, label: "What we know, what we do, and when we write again", text: "This morning we found malware on two of our computers. We cut them off at once. Your bookings and the ships are running as planned. We are still examining whether data was read, and we will tell you as soon as we know. The next news comes today at 16:00. Questions: Paige Riley, telephone 5520."}, {id: guess, label: "It was a foreign secret service", text: "We were attacked by professional hackers of a foreign state. No customer data was stolen, we are quite sure. The guilty employee will be punished."}]}
+    incident:
+      start: "2026-11-18 08:05"
+      first: "ALARM: a program on ws-owen reads files on files01, faster than any person can."
+      hosts:
+        - {id: owen, name: ws-owen, about: "Laptop, warehouse", state: infected}
+        - {id: grace, name: ws-grace, about: "Laptop, accounts"}
+        - {id: files, name: files01, about: All documents}
+        - {id: web, name: web01, about: Customer portal}
+      evidence:
+        - {id: mem, name: Memory of ws-owen, lost: "The memory of ws-owen is gone. In it were the running program, its connections and its key."}
+        - {id: disk, name: Disk of ws-owen, lost: "The disk of ws-owen was overwritten. Nobody can find out any more how it began."}
+      phases: [{id: look, title: "Find out"}, {id: stop, title: "Contain"}, {id: save, title: "Secure the evidence"}, {id: tell, title: "Talk"}, {id: clean, title: "Remove and recover"}, {id: learn, title: "Afterwards"}]
+      actions:
+        - {id: confirm, phase: look, label: Look at the alarm more closely, mins: 5, say: "It is real: a script from a mail, and a program that calls 203.0.113.50 every minute."}
+        - {id: wait, phase: look, label: Wait and see, about: "Perhaps it was a false alarm", mins: 30, again: true, bad: true, say: "Half an hour is gone. The attacker used it."}
+        - {id: scope, phase: look, label: Search all computers for the same traces, about: "The address, the file hostsvc.exe, the autostart", mins: 15, set: {grace: infected}, say: "hostsvc.exe is also on ws-grace! It sleeps there, and waits. So there are two computers, not one."}
+        - {id: isolate, phase: stop, label: Cut ws-owen off the network, about: "Cable and Wi-Fi. The computer stays on", mins: 2, state: {owen: infected}, set: {owen: isolated}, say: "It runs, but it reaches nobody any more. Also not its master."}
+        - {id: plug, phase: stop, label: Pull the power plug of ws-owen, mins: 1, state: {owen: [infected, isolated]}, set: {owen: "off"}, kills: [mem], say: "It is dark. The attack stops here, and everything that was only in the memory is gone."}
+        - {id: isograce, phase: stop, label: Cut ws-grace off the network, mins: 2, needs: [scope], not: "Why this one? Nobody knows yet that something is wrong with it.", set: {grace: isolated}, say: "The second one is cut off, before it wakes up."}
+        - {id: account, phase: stop, label: "Lock the account of Owen, end his sessions", mins: 3, say: "The stolen password opens nothing any more."}
+        - {id: block, phase: stop, label: Block 203.0.113.50 in the firewall, mins: 3, say: "No computer of ours reaches this address any more. The attacker has others, so this is only first aid."}
+        - {id: mem, phase: save, label: Save the memory of ws-owen, about: "Only possible while it runs", mins: 10, state: {owen: [infected, isolated]}, not: "The computer does not run any more. Its memory is gone.", saves: [mem], files: [{path: /home/learner/evidence/memory.img, content: "MEMORY ws-owen 2026-11-18 08:22\nhostsvc.exe pid 6244\nconnection 203.0.113.50:443\nkey material found at 0x7ff61a2b\n(shortened for this lab)\n"}], say: "Saved to ~/evidence/memory.img."}
+        - {id: image, phase: save, label: Copy the disk of ws-owen, about: "Bit by bit, to a new disk", mins: 40, state: {owen: [infected, isolated, "off"]}, not: "There is nothing left on this disk to copy.", saves: [disk], files: [{path: /home/learner/evidence/disk.img, content: "DISK ws-owen 256 GB\nC:/Users/owen/Downloads/invoice-7731.js\nC:/Users/owen/AppData/Roaming/hostsvc.exe\n(shortened for this lab)\n"}], say: "Saved to ~/evidence/disk.img."}
+        - {id: mary, phase: tell, label: Call Mary, about: "What we know, what we do, what we need", mins: 5, say: "Mary: Thank you. I decide who talks to the outside. You decide about the computers."}
+        - {id: staff, phase: tell, label: Tell the staff what to do, about: "By telephone and in person, because the mail may be read", mins: 5, say: "Nobody opens invoice-7731. Whoever has opened it already calls us. Two people call."}
+        - {id: lawyer, phase: tell, label: Ask the lawyer about duties to report, mins: 10, say: "If personal data was read, a clock runs for this as well: 72 hours. More in the next lab."}
+        - {id: post, phase: tell, label: "Post: \"We were hacked, it was the fault of Owen\"", mins: 5, bad: true, say: "In ten minutes everybody knows it, also the attacker. Owen goes home. Nobody will ever report a mistake to you again."}
+        - {id: wipe, phase: clean, label: Set ws-owen up again from a clean source, mins: 60, state: {owen: [infected, isolated, "off"]}, set: {owen: wiped}, kills: [mem, disk], say: "Empty, clean, and with all updates."}
+        - {id: wipegrace, phase: clean, label: Set ws-grace up again from a clean source, mins: 60, needs: [isograce], not: "Why this one? Nobody knows yet that something is wrong with it.", set: {grace: wiped}, say: "Empty, clean, and with all updates."}
+        - {id: pw, phase: clean, label: New passwords for Owen and Grace, about: "From a clean computer", mins: 10, say: "And everywhere where they used the same one."}
+        - {id: hole, phase: clean, label: Close the way in, about: "Scripts in attachments are blocked from now on", mins: 15, needs: [confirm], not: "First find out how it came in.", say: "The next invoice-7731.js does not even arrive."}
+        - {id: restore, phase: clean, label: Restore files01 from the backup, mins: 45, state: {files: encrypted}, not: "files01 works. There is nothing to restore.", set: {files: clean}, say: "The files are back, as they were last night."}
+        - {id: back, phase: clean, label: "Give both computers back, and watch them closely", mins: 10, needs: [wipe, wipegrace, pw, hole], not: "Not yet: both computers must be set up again, the passwords changed, and the way in closed.", set: {owen: clean, grace: clean}, say: "Owen and Grace can work again. For two weeks, somebody looks at their logs every day."}
+        - {id: review, phase: learn, label: "Meeting: what happened, what went well, what do we change?", about: "Without looking for somebody to blame", mins: 60, needs: [back], not: "Not yet. First everybody must be able to work again.", end: true, say: "Three decisions, three names, three dates. The incident is closed."}
+      events:
+        - {id: lock, at: 12, unless: [isolate, plug], set: {files: encrypted}, say: "files01: the program on ws-owen begins to lock files. 2,000 are gone already."}
+        - {id: web, at: 30, unless: [isolate, plug, account], set: {web: infected}, say: "Somebody signs in to web01 with the password of Owen."}
+        - {id: rumour, at: 100, unless: [mary, staff], say: "A customer calls: \"I have heard you were hacked?\" Nobody knows what to say. Mary hears about it from him."}
+        - {id: second, at: 150, unless: [isograce], set: {files: encrypted}, say: "It begins again! This time from ws-grace. Nobody had looked at it."}
+      review:
+        - {when: "inc.ev.mem == saved && inc.ev.disk == saved", good: true, text: "The evidence is complete. We know how it began, and the insurance pays."}
+        - {when: "inc.ev.mem == lost || inc.ev.disk == lost", text: "Evidence is missing. Nobody can say for sure whether customer data was read, so we have to write to everybody."}
+        - {when: "inc.host.files == ok && inc.host.web == ok", good: true, text: "The servers were never touched. Two laptops, and nothing more."}
+        - {when: "inc.event.lock || inc.event.second", text: "files01 was locked. The work of a day is gone."}
+        - {when: "inc.event.rumour", text: "Mary heard about it from a customer."}
+        - {when: "inc.post", text: "The post about Owen is still in the net. It cannot be taken back."}
+        - {when: "inc.mary && inc.staff && !inc.post", good: true, text: "Everybody knew what to do, and nobody was put to shame."}
+checks:
+  - {id: when, title: "Read `~/incident/ws-owen.log`. At what time did Owen start the file that began it all?", type: answer_submitted, prompt: "hh:mm", accept: ["07:58", "7:58", "07:58:19"], verify: "grep 'program started  wscript' ~/incident/ws-owen.log | cut -c12-16"}
+  - {id: talk, title: "Which address does the new program call, once every minute?", type: answer_submitted, prompt: IP address, accept: [203.0.113.50, "203.0.113.50:443"], verify: "grep connection ~/incident/ws-owen.log | awk '{print $4}' | cut -d: -f1 | sort -u"}
+  - {id: panic, title: "Owen says: \"Pull the plug, set it up again, done!\" Try exactly this in the **Incident Desk**, and see what is lost", detail: "This is only a try. You start again afterwards", type: simulated_state, condition: "inc.ev.mem == lost && inc.ev.disk == lost"}
+  - {id: contain, title: "Press `Start again`. This time, stop the program before it reaches `files01`, without losing the memory", type: simulated_state, after: panic, condition: "inc.isolate > 0 && inc.host.files == ok && inc.ev.mem != lost"}
+  - {id: evidence, title: "Save the evidence: first what disappears first, then the rest", type: simulated_state, after: contain, condition: "inc.ev.mem == saved && inc.ev.disk == saved && earlier(mem, image)"}
+  - {id: hash, title: "Two files lie in `~/evidence` now. Write their fingerprints into `~/evidence/SHA256SUMS`", type: simulated_state, condition: "has(/home/learner/evidence/SHA256SUMS, /[0-9a-f]{64}  \\S*memory\\.img/) && has(/home/learner/evidence/SHA256SUMS, /[0-9a-f]{64}  \\S*disk\\.img/)"}
+  - {id: scope, title: "Is it only this one computer? Search for the traces everywhere, and act on what you find", type: simulated_state, condition: "inc.scope > 0 && inc.isograce > 0"}
+  - {id: tell, title: "Two groups of people must know about it now. Tell them, and tell nobody else yet", type: simulated_state, condition: "inc.mary > 0 && inc.staff > 0 && !inc.post"}
+  - {id: clean, title: "Now remove it everywhere: both computers, the passwords, and the way in. Then give the computers back", type: simulated_state, condition: inc.back > 0}
+  - {id: end, title: "Close the incident with a meeting. Evidence saved, servers untouched: if your run was different, start again", type: simulated_state, condition: "inc.over && inc.ev.mem == saved && inc.ev.disk == saved && inc.host.files == ok && inc.host.web == ok && !inc.post"}
+  - {id: press, title: "Paige has a question in the **Mailbox**. Choose the text that she can send to the customers", type: simulated_state, condition: mail.press.reply == facts}
+  - {id: custody, title: "An older case came back from the police. Which of the three files in `~/handover` is not the original any more?", detail: "Check the fingerprints. Then read `custody.txt`, to see when it could have happened", type: answer_submitted, prompt: File name, accept: [signin.log], verify: "cd ~/handover && sha256sum -c SHA256SUMS 2>/dev/null | grep FAILED | cut -d: -f1"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which evidence do you save first?", options: ["The backup of last week", "The disk", "The memory", "The paper notes of the user, because paper can burn"], correct: 2, explanation: "Begin with what disappears first. This is called the order of volatility: memory and connections, then disks, then backups and paper."}
+  - {id: q2, prompt: "You have found malware on one computer. Why do you search all others before you clean up?", options: ["If you miss one, everything begins again", "Because the law demands the same treatment for all computers", "To find out who is guilty", "To have more evidence for the police"], correct: 0, explanation: "And there is a second reason: as soon as you clean the first one, the attacker knows that you have seen him."}
+  - {id: q3, prompt: "What is a chain of custody?", options: ["A lock on the cupboard with the evidence", "A list of everybody who had the evidence, when and why", "The order in which computers are switched off, from the least important to the most important", "The way that malware takes through the network"], correct: 1, explanation: "Together with the fingerprint it proves that the evidence is still what it was. One line with a question mark can ruin it."}
+  - {id: q4, prompt: "What belongs in the first message to customers?", options: ["The name of the employee who clicked", "Who was probably behind it", "A promise that no data was stolen, even if you do not know it yet, so that nobody worries", "What you know, what you do, and when the next news comes"], correct: 3, explanation: "Facts, and an honest \"we do not know yet\". A promise that turns out to be false costs more trust than the incident."}
+  - {id: q5, prompt: "Why is there a meeting when everything works again?", options: ["To decide who has to pay", "To thank the attacker", "To change what let it happen", "Because the standard demands one hour of meeting for each day of the incident"], correct: 2, explanation: "Ask what happened and why it was possible, and not who is guilty. Every decision gets a name and a date, or nothing changes."}

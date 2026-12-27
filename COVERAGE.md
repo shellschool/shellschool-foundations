@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 15 modules, 218 labs, 2708 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 16 modules, 230 labs, 2851 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 14 | Module 15 | Module 18 | Module 20 | Module 26 | Module 27 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 19 | 19 | 18 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 93 | 92 | 90 | 92 | 91 | 92 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 14 | Module 15 | Module 18 | Module 19 | Module 20 | Module 26 | Module 27 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 19 | 19 | 18 | 18 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 93 | 92 | 90 | 91 | 92 | 91 | 92 | |
 
 ## 1. How computers work
 
@@ -246,6 +246,23 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 14. SQL injection and its cure | Explain why SQL injection works. Recognise it in code and in the log. Repair code with parameters. Limit the damage with few rights | T1190, SP 800-53 SI-10, CWE-89, CWE-250, A03:2021 |
 | 15. Databases without tables | Name the main kinds of NoSQL databases. Search documents with filters. Change and group documents. Work with JSON in PostgreSQL. Switch on accounts and limit the network of a database server | T1190, T1213, SP 800-53 AC-3, SP 800-53 SC-7, Control 4, CWE-306, CWE-1188 |
 | 16. Case file: the discount nobody gave | Find changed data by comparing tables. Connect a database log with a web server log. Repair data without destroying correct changes. Take away the rights that made it possible. Write a short report | T1190, T1565.001, SP 800-61r3, SP 800-53 AC-6, CWE-89, CWE-250, A03:2021, A01:2021 |
+
+## 19. Security concepts
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. Three ways to lose | Tell confidentiality, integrity and availability apart. Recognise the damage when one of them is lost. Protect each of them with a tool that you know. Explain why more of one can mean less of another | SP 800-12r1, FIPS 199, ISO/IEC 27000, CWE-732 |
+| 2. What could go wrong? | Say what an asset is and who owns it. Find something that is missing in the inventory. Tell threat, vulnerability and risk apart. Rate a risk by likelihood and impact | SP 800-30r1, ISO/IEC 27000, ISO/IEC 27005, Control 1, Control 2 |
+| 3. Who would do this? | Name the most common kinds of threat actors. Read motive and skill from the traces. Tell a targeted attack from an opportunistic one. Decide who matters for your own company | SP 800-30r1, T1486, T1078, T1491.002, T1052.001, T1498 |
+| 4. The doors of the company | Explain what an attack surface is. Find open ports and ask who needs them. Close, guard or keep a door for a good reason. See people. buildings and suppliers as entry points | SP 800-160v1r1, Control 4, Control 12, Control 15, CWE-1188, CWE-1392, T1190, T1133, T1078.001, T1199 |
+| 5. A friendly stranger | Recognise a false mail by address. link and purpose. Read the checks SPF, DKIM and DMARC in the source of a mail. Name the tricks that work on people. React well when somebody has clicked | SP 800-177r1, SP 800-50r1, T1566.001, T1566.002, T1598, T1656, Control 9, Control 14 |
+| 6. Malware, by what it does | Tell the malware families apart by their behaviour. Find the first infected computer in a firewall log. Recognise a program that calls home. Choose the right backup after ransomware | SP 800-83r1, T1486, T1496.001, T1071.001, T1056.001, T1014, T1210, T1204.002, Control 10 |
+| 7. Trust nobody, politely | Give every person only the rights that the work needs. Find rights that together are dangerous. Explain why the office network is no proof. Build protection in layers | SP 800-207, SP 800-53r5 AC-5, AC-6, SP 800-160v1r1, Control 5, Control 6, CWE-250, CWE-269 |
+| 8. Spend it well | Sort controls by what they do, and by what they are made of. Combine controls so that one covers the failure of another. Compare the cost of a control with the damage it prevents. Check whether a control really works | SP 800-53r5, ISO/IEC 27002:2022, CIS Controls v8.1 |
+| 9. Decide, and write it down | Reduce, share, avoid or accept a risk, with a reason. Work out what is left after the treatment. Estimate a yearly loss. Set RTO and RPO for a business process and check them against the backup | SP 800-30r1, SP 800-39, SP 800-34r1, ISO/IEC 27005, ISO 22301, Control 11 |
+| 10. The clock is running | Work through an incident in the right order. Save evidence before it disappears. Prove that evidence was not changed. Say what is known, and nothing else | SP 800-61r3, SP 800-86, Control 17, T1486, T1204.002 |
+| 11. Data about people | Recognise personal data and sort data into classes. Apply the principles of the GDPR to daily work. Delete and reduce data with simple commands. Decide what has to be reported after a breach | NIST Privacy Framework 1.0, SP 800-122, ISO/IEC 27701, Control 3, CWE-359 |
+| 12. Case file: the Friday payment | Rebuild an attack from several logs. Act in the right order while the clock is running. Decide about reporting a breach. Choose controls that would have stopped the same attack | SP 800-61r3, SP 800-30r1, T1566.002, T1078, T1114.003, T1530, T1657, Control 6, Control 14, Control 17 |
 
 ## 20. Cryptography
 

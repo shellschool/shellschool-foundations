@@ -1,0 +1,142 @@
+schema_version: 1
+id: 07-principles
+title: Trust nobody, politely
+summary: One stolen password should not open the whole company. Take away what nobody uses, separate what must not be in one hand, and write a policy that checks instead of trusts.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [least privilege, separation of duties, need to know, defence in depth, zero trust, default deny, sudo]
+objectives: [Give every person only the rights that the work needs, "Find rights that together are dangerous", Explain why the office network is no proof, Build protection in layers]
+standards: {nist: [SP 800-207, "SP 800-53r5 AC-5, AC-6", SP 800-160v1r1], cis: [Control 5, Control 6], cwe: [CWE-250, CWE-269]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [risk]
+  world: {admin: true}
+  apps: [access, gate, dossier, terminal, files, editor, guide]
+  open: [access]
+  banner: false
+  notify: {title: "Who may do what?", body: "Mary: Everybody got the rights that he asked for, for eleven years. Nobody ever gave one back. Can you look at it, without stopping the work? The sudo password is shellschool.", icon: access}
+  users:
+    owen: {uid: 1024, gecos: "Owen Price"}
+  files:
+    - {path: /etc/sudoers.d/yard, owner: root, group: root, mode: "440", age: 700, content: "# Owen must be able to restart the label printer (Martin, in a hurry)\nowen ALL=(ALL) NOPASSWD: ALL\n"}
+    - {path: /usr/lib/systemd/system/label-printer.service, owner: root, age: 700, content: "[Unit]\nDescription=Label printer in the warehouse\n\n[Service]\nExecStart=/opt/labels/labeld\n\n[Install]\nWantedBy=multi-user.target\n"}
+    - {path: /opt/labels/labeld, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE7%", age: 700}
+  services:
+    - {unit: label-printer, state: active, since: 9d, enabled: true, id: labeld, name: labeld, hello: ["Waiting for labels"]}
+  risk:
+    access:
+      people:
+        - {id: tyler, name: Tyler Marsh, job: Planning, about: "Makes the plan for ships and cranes. Looks up which bookings there are for a day.\n\n\"I was in customer service once, and in accounts for a summer. Why?\""}
+        - {id: paige, name: Paige Riley, job: Customer service, about: "Talks to customers, changes their data and their bookings. She also enters new suppliers into the list."}
+        - {id: grace, name: Grace Holt, job: Accounts, about: "Pays the bills. For that she looks up the bank account of a supplier in the list.\n\n\"I can also change the list. That is practical when somebody has a new account.\""}
+        - {id: lily, name: Lily Bright, job: Personnel, about: "Looks after contracts, salaries and holidays."}
+        - {id: owen, name: Owen Price, job: Warehouse, about: "Looks up what arrives today, and marks it as arrived."}
+        - {id: martin, name: Martin Olson, job: IT, about: "Looks after the servers and the crane control. Reads the log archive when he looks for a fault.\n\n\"Of course I may delete logs. I may do everything.\""}
+      systems:
+        - {id: cust, name: Customer database, holds: "3,100 customers", harm: {read: "He copies all customers and their prices.", write: "He copies all customers, and changes their bank accounts and addresses."}}
+        - {id: book, name: Bookings, holds: "Which container on which ship", harm: {read: "He sees which container holds expensive things.", write: "He lets containers disappear on paper."}}
+        - {id: supp, name: Supplier list, holds: "Suppliers and their bank accounts", harm: {read: "He sees the suppliers.", write: "He writes his own bank account beside the name of a supplier."}}
+        - {id: pay, name: Payments, holds: "Bank transfers", harm: {read: "He sees all payments.", write: "He sends money."}}
+        - {id: staff, name: Personnel files, holds: "Contracts, illnesses, salaries", harm: {read: "He reads illnesses and salaries of all colleagues.", write: "He changes contracts and salaries."}}
+        - {id: crane, name: Crane control, holds: "Plans and movements", harm: {read: "He sees the plans.", write: "He changes weights in the plan.", admin: "He controls the cranes."}}
+        - {id: serv, name: Servers, holds: "Everything below everything", harm: {read: "He looks around on the servers.", write: "He puts his own programs on the servers.", admin: "Everything belongs to him."}}
+        - {id: logs, name: Log archive, holds: "Who did what, and when", harm: {read: "He sees what we can see.", write: "He deletes his own traces.", admin: "He deletes his own traces."}}
+      have:
+        tyler: {cust: write, book: write, supp: read, pay: read, staff: read, crane: write, serv: read}
+        paige: {cust: write, book: write, supp: write}
+        grace: {supp: write, pay: write, cust: read}
+        lily: {staff: write, pay: read}
+        owen: {book: write, crane: read}
+        martin: {serv: admin, crane: admin, logs: admin}
+      need:
+        tyler: {book: read, crane: write}
+        paige: {cust: write, book: write, supp: write}
+        grace: {supp: read, pay: write}
+        lily: {staff: write}
+        owen: {book: write}
+        martin: {serv: admin, crane: admin, logs: read}
+      used:
+        tyler: {cust: never, book: "today, only read", supp: never, pay: "3 years ago", staff: never, crane: today, serv: never}
+        grace: {cust: never, supp: "today, only read", pay: today}
+        lily: {staff: today, pay: "2 years ago"}
+        owen: {book: today, crane: never}
+        martin: {serv: today, crane: yesterday, logs: "last week, only read"}
+        paige: {cust: today, book: today, supp: last week}
+      conflict:
+        - {a: [supp, write], b: [pay, write], why: "Conflict: whoever can write a bank account into the supplier list and also pay can invent a supplier and send money to himself. Nobody else has to say yes."}
+        - {a: [serv, admin], b: [logs, write], why: "Conflict: whoever can do everything on the servers and also change the logs leaves no traces, neither when he makes a mistake nor when somebody steals his account."}
+    gate:
+      intro: "This door stands in front of all systems of Harbourline. For each request it has to decide: yes or no. On the left you write the policy, on the right you see what it would have done yesterday."
+      rules:
+        - {id: net, label: "Requests from the office network", value: trust, options: [[trust, "are trusted"], [ignore, "are checked like all others"]], about: "The old idea: inside is good, outside is bad."}
+        - {id: device, label: Which devices may come in?, value: any, options: [[any, "Every device"], [managed, "Only healthy devices of the company"]]}
+        - {id: mfa, label: "A second proof beside the password", value: never, options: [[never, Never], [outside, Only from outside], [always, Always]], about: "For example a code or a key. More about this in the module on authentication."}
+        - {id: role, label: "Does the job need this system?", value: "off", options: [["off", "Do not ask"], ["on", "Only for people whose job needs it"]]}
+        - {id: default, label: "If no rule speaks about a request", value: allow, options: [[allow, Let it in], [deny, Refuse it]]}
+      requests:
+        - {id: r1, who: Paige Riley, what: opens the bookings, net: office, device: managed, second: true, may: true, want: allow, oops: "Paige cannot work."}
+        - {id: r2, who: Martin Olson, what: "looks after a server, from home", net: home, from: "at home", device: managed, second: true, may: true, want: allow, oops: "Martin cannot help at night any more."}
+        - {id: r3, who: "\"Grace Holt\"", what: "opens the payments, at 03:12", net: internet, from: "internet, another country", device: other, dev: "unknown device", second: false, may: true, want: deny, oops: "It was not Grace. Somebody had bought her password."}
+        - {id: r4, who: "A laptop that nobody knows", what: reads the customer database, net: office, device: other, dev: "unknown device in the meeting room", second: false, known: false, want: deny, oops: "Somebody had plugged his own laptop into the wall."}
+        - {id: r5, who: Tyler Marsh, what: opens the personnel files, net: office, device: managed, second: true, may: false, want: deny, oops: "Tyler was only curious. But it is none of his business."}
+        - {id: r6, who: "A program on the laptop of Owen", what: "copies the customer database", net: office, device: managed, second: false, may: false, want: deny, oops: "Malware on a computer that was inside."}
+        - {id: r7, who: Owen Price, what: marks a container as arrived, net: office, device: managed, second: true, may: true, want: allow, oops: "The warehouse stands still."}
+        - {id: r8, who: Lily Bright, what: "writes a contract, on the train", net: train, from: "on the train", device: managed, second: true, may: true, want: allow, oops: "Lily cannot work on the train."}
+        - {id: r9, who: "\"Jason Webb\"", what: "opens the personnel files", net: internet, from: "internet, a cafe", device: managed, second: false, may: true, want: deny, oops: "A thief had the laptop of Jason, and the note with the password that stuck on it."}
+        - {id: r10, who: Dylan Fox, what: "opens the archive of the new cameras", net: office, device: managed, second: true, may: null, want: deny, oops: "Nobody had thought about rights for this system yet. So everybody could see it."}
+    dossier:
+      title: Five pictures
+      judge: Which principle is it?
+      items:
+        - id: castle
+          name: The castle
+          sub: Wales, about 1300
+          tabs: [{t: Picture, body: "A ditch with water. Behind it a wall, and behind it a second, higher wall. A gate with four doors, one behind the other. If the first door burns, the second one stands."}]
+          ask: &ask
+            - {id: p, label: Principle, options: &p [Defence in depth, Least privilege, Separation of duties, Zero trust, Secure defaults], want: [Defence in depth], yes: "Every layer counts with the failure of the one before it.", no: "Count the walls."}
+        - id: hotel
+          name: The hotel card
+          sub: Third floor
+          tabs: [{t: Picture, body: "Your card opens your room, the lift and the pool. Not the other rooms, not the kitchen, and tomorrow at eleven it opens nothing any more."}]
+          ask:
+            - {id: p, label: Principle, options: *p, want: [Least privilege], yes: "Only what you need, and only as long as you need it.", no: "How many doors does this card open, and for how long?"}
+        - id: cheque
+          name: The two signatures
+          sub: At the bank
+          tabs: [{t: Picture, body: "The club has 40,000 pounds. A payment over 500 pounds needs the signature of the treasurer, and that of the president."}]
+          ask:
+            - {id: p, label: Principle, options: *p, want: [Separation of duties], yes: "One alone cannot do it. For a theft, two must agree.", no: "What can the treasurer do alone?"}
+        - id: airport
+          name: The airport
+          sub: Gate 14
+          tabs: [{t: Picture, body: "You showed your passport at the desk, and again at the border. At the gate somebody looks at it once more. The pilot, who works here for 20 years, also goes through the check."}]
+          ask:
+            - {id: p, label: Principle, options: *p, want: [Zero trust], yes: "Being inside is no proof. Everybody is checked at every door, also the pilot.", no: "Why does nobody say: you are inside already, so you are fine?"}
+        - id: fridge
+          name: The door of the saw
+          sub: In the workshop
+          tabs: [{t: Picture, body: "The big saw stands still when nobody touches it. It runs only while somebody holds two buttons. If the power fails and comes back, it stays off until somebody switches it on again."}]
+          ask:
+            - {id: p, label: Principle, options: *p, want: [Secure defaults], yes: "Without a decision, the machine is in its safe state.", no: "In which state is the saw when nobody does anything?"}
+checks:
+  - {id: stolen, title: "Open **Access Review** and choose Tyler. If somebody steals his password, how many of the 8 systems can he reach?", type: answer_submitted, prompt: Number, accept: ["7", seven]}
+  - {id: tyler, title: "Read what Tyler does for a living, and take away all the rest", detail: "Look at `Last used`. The working day must still work for him", type: simulated_state, condition: "right.tyler.cust == none && right.tyler.book == read && right.tyler.supp == none && right.tyler.pay == none && right.tyler.staff == none && right.tyler.crane == write && right.tyler.serv == none"}
+  - {id: duties, title: "Two people have a conflict of duties. Take one right from each of them, so that both conflicts are gone and both can still work", type: simulated_state, condition: "right.conflicts == 0 && right.grace.pay == write && right.grace.supp == read && right.martin.serv == admin && right.martin.logs == read"}
+  - {id: rest, title: "Go through the others. At the end nobody has a right that he does not need. Then press **Try a normal working day**", type: simulated_state, condition: "right.extra == 0 && right.day == ok"}
+  - {id: again, title: "Steal the password of Tyler once more. How many systems can the thief reach now?", type: answer_submitted, prompt: Number, accept: ["2", two]}
+  - {id: sudo, title: "On `files01`, Owen may do everything as root. Give him only what he needs: `/usr/bin/systemctl restart label-printer`", detail: "The rule is in `/etc/sudoers.d/yard`", type: simulated_state, condition: "maysudo(owen, /usr/bin/systemctl restart label-printer) && !maysudo(owen, /usr/bin/cat /etc/shadow) && !maysudo(owen, /usr/bin/bash)"}
+  - {id: let, title: "Open the **Policy Desk** and try the policy of today. How many requests were let in that should have been refused?", type: answer_submitted, prompt: Number, accept: ["6", six]}
+  - {id: trust, title: "Change only the first rule: the office network is no proof any more. Try it again, and see whom it stops", type: simulated_state, condition: "gate.net == ignore && gate.runs >= 2 && gate.let > 0"}
+  - {id: policy, title: "Now the other rules, until all ten requests are decided well", type: simulated_state, condition: "gate.wrong == 0"}
+  - {id: layer, title: "One layer fails: set the second proof to `Never`, and leave the rest. How many attackers get in now?", type: answer_submitted, prompt: Number, accept: ["1", one]}
+  - {id: back, title: "Put it back. All ten must be right again", type: simulated_state, after: layer, condition: "gate.wrong == 0 && gate.mfa != never"}
+  - {id: five, title: "Open **Five pictures**, and give each of them the name of its principle", type: simulated_state, condition: case.solved == 5}
+flags: []
+quiz:
+  - {id: q1, prompt: "Somebody changes from accounts to planning, and keeps all old rights. After five changes he can open everything. What is this called?", options: ["Privilege creep", "Separation of duties", "Defence in depth", "Need to know, because he knows all departments and can help everywhere"], correct: 0, explanation: "Rights are added on the first day, and nobody takes the old ones away. That is why companies look at all rights again regularly."}
+  - {id: q2, prompt: "What is the main idea of zero trust?", options: ["Nobody gets access to anything", "Colleagues must not trust each other", "The place in the network is no proof, so every request is checked", "All systems are moved to the cloud"], correct: 2, explanation: "NIST SP 800-207 says it like this: no implicit trust is granted to assets or user accounts based solely on their physical or network location."}
+  - {id: q3, prompt: "Grace may enter suppliers and pay bills. She is honest. Why separate it all the same?", options: ["Because the law forbids it for accounts", "It also protects her: a thief with her account cannot do it alone either", "So that more people have work", "Because she has too much to do"], correct: 1, explanation: "Separation of duties does not mean suspicion. It protects against mistakes, against stolen accounts, and Grace against a false accusation."}
+  - {id: q4, prompt: "What does \"default deny\" mean?", options: ["Everything that is not allowed is refused", "The administrator refuses every request once, and allows it when the person asks again", "Every password is refused at the first try", "All old rights are deleted every night"], correct: 0, explanation: "You write down what is allowed, and it is a short list. The other way round, you would have to think of everything bad in advance."}
+  - {id: q5, prompt: "You have a very good firewall. Why do you still need rights on files and a second proof at the sign-in?", options: ["Because firewalls are slow", "Because the law demands three products", "Because every layer fails one day", "Because the firewall does not work at night, when nobody is there to watch it"], correct: 2, explanation: "Defence in depth plans for failure. The question is not if a layer can fail, but what still stands when it does."}

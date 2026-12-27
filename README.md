@@ -22,6 +22,7 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 14 | HTTP in depth | 16 | Ready |
 | 15 | Cookies, sessions and tokens | 14 | Ready |
 | 18 | Databases and SQL | 16 | Ready |
+| 19 | Security concepts | 12 | Ready |
 | 20 | Cryptography | 17 | Ready |
 | 26 | Git and GitHub | 15 | Ready |
 | 27 | Text and data wrangling | 16 | Ready |
@@ -31,7 +32,6 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 13 | Firewalls, VPNs and proxies | | In build |
 | 16 | HTML, JavaScript and DevTools | | In build |
 | 17 | Web architecture | | In build |
-| 19 | Security concepts | | In build |
 | 21 | Authentication and access control | | In build |
 | 22 | OWASP Top 10 | | In build |
 | 23 | Vulnerability management | | In build |

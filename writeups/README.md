@@ -208,6 +208,21 @@ The complete solution of every lab: each task, why it works, the commands and th
 15. [Databases without tables](./18-databases/15-nosql.md)
 16. [Case file: the discount nobody gave](./18-databases/16-case-discount.md)
 
+## 19. Security concepts
+
+1. [Three ways to lose](./19-security-concepts/01-cia-triad.md)
+2. [What could go wrong?](./19-security-concepts/02-assets-and-risk.md)
+3. [Who would do this?](./19-security-concepts/03-threat-actors.md)
+4. [The doors of the company](./19-security-concepts/04-attack-surface.md)
+5. [A friendly stranger](./19-security-concepts/05-phishing.md)
+6. [Malware, by what it does](./19-security-concepts/06-malware.md)
+7. [Trust nobody, politely](./19-security-concepts/07-principles.md)
+8. [Spend it well](./19-security-concepts/08-controls.md)
+9. [Decide, and write it down](./19-security-concepts/09-risk-register.md)
+10. [The clock is running](./19-security-concepts/10-incident-response.md)
+11. [Data about people](./19-security-concepts/11-privacy.md)
+12. [Case file: the Friday payment](./19-security-concepts/12-case-file.md)
+
 ## 20. Cryptography
 
 1. [Encoding is not encryption](./20-cryptography/01-encoding.md)

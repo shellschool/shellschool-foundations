@@ -1,0 +1,79 @@
+schema_version: 1
+id: 08-controls
+title: Spend it well
+summary: You have 11,000 pounds and a year full of trouble in front of you. Learn what kinds of controls there are, buy some, press start, and see what the year costs you.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [security controls, preventive, detective, corrective, administrative, physical, technical, budget, compensating control]
+objectives: ["Sort controls by what they do, and by what they are made of", Combine controls so that one covers the failure of another, Compare the cost of a control with the damage it prevents, Check whether a control really works]
+standards: {nist: [SP 800-53r5], iso: ["ISO/IEC 27002:2022"], cis: [CIS Controls v8.1]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [risk]
+  apps: [board, dossier, terminal, files, editor, guide]
+  open: [board]
+  banner: false
+  notify: {title: "The budget for next year", body: "Mary: 11,000 pounds, more is not possible. A salesman has already called me three times about a box that stops everything. You decide.", icon: board}
+  files:
+    - {path: /home/learner/checks/README, content: "Do our controls do what is written on them? I looked at three.\n\nupdates.csv     how many days ago each computer got its last update\nalarm.log       what the alarm system did in the last weeks\nroom-list.csv   who took the key of the server room\n                                                      (Martin)\n", age: 2}
+    - {path: /home/learner/checks/updates.csv, content: "computer,days_since_last_update\nweb01,3\nfiles01,6\nbackup01,41\nws-paige,2\nws-lily,5\nws-tyler,12\nws-grace,14\nws-owen,97\nws-jason,8\nhall-screen,233\ncrane-pc,1460\n", age: 1}
+    - {path: /home/learner/checks/alarm.log, content: "2026-10-28 03:12:40 ALARM 214 wrong passwords for web01 in 10 minutes   mail to robert.hunt@harbourline.lab: sent\n2026-10-28 03:12:41 mail server: robert.hunt@harbourline.lab: no such mailbox\n2026-11-03 23:40:02 ALARM disk of files01 is 96 % full                  mail to robert.hunt@harbourline.lab: sent\n2026-11-03 23:40:03 mail server: robert.hunt@harbourline.lab: no such mailbox\n2026-11-11 02:55:19 ALARM new account with admin rights on files01       mail to robert.hunt@harbourline.lab: sent\n2026-11-11 02:55:20 mail server: robert.hunt@harbourline.lab: no such mailbox\n", age: 1}
+    - {path: /home/learner/checks/room-list.csv, content: "date,name,taken,returned\n2026-11-02,Martin Olson,09:10,09:55\n2026-11-04,Martin Olson,14:02,14:40\n2026-11-05,Electrician (Volt and Sons),10:30,11:15\n2026-11-09,Martin Olson,08:20,08:35\n2026-11-12,Cleaning (Brightside),18:05,\n2026-11-16,Martin Olson,11:00,11:20\n", age: 1}
+  risk:
+    board:
+      budget: 11000
+      classify: "Every control answers two questions. What does it do: does it stop an incident before it happens, does it notice it, or does it limit and repair the damage? And what is it made of: technology, rules for people, or something that you can touch?"
+      controls:
+        - {id: mfa, name: Second proof at sign-in, cost: 2500, fn: preventive, kind: technical, about: "A stolen password alone does not open the door any more."}
+        - {id: patch, name: Program that installs all updates within 14 days, cost: 2000, fn: preventive, kind: technical, about: "It closes known holes on all computers, and reports those that it cannot reach."}
+        - {id: call, name: "Rule: call back before you accept a new bank account", cost: 200, fn: preventive, kind: administrative, about: "One page of paper, signed by Mary. It counts for everybody, also for her."}
+        - {id: train, name: Training and a clear rule for strange mails, cost: 1500, fn: preventive, kind: administrative, about: "Two hours for each person, four times a year. With real examples, and without shame."}
+        - {id: lock, name: Lock and steel door for the server room, cost: 800, fn: preventive, kind: physical, about: "Whoever wants to carry a server away needs more than a screwdriver."}
+        - {id: ups, name: Emergency battery for the cranes, cost: 4000, fn: preventive, kind: physical, about: "Two hours of power. Enough to lower every load, and to finish the ship."}
+        - {id: logs, name: Program that watches the logs and raises the alarm, cost: 5000, fn: detective, kind: technical, about: "It notices 200 wrong passwords, a new administrator, or a sign-in from two countries within one hour."}
+        - {id: cam, name: Camera at the gate, cost: 2500, fn: detective, kind: physical, about: "It records who goes in and out. Nobody looks at the picture live."}
+        - {id: backup, name: "Backups in another town, not connected, tested", cost: 3500, fn: corrective, kind: technical, about: "Every night. Once every three months, Martin tries to bring everything back."}
+        - {id: plan, name: Emergency plan with one exercise a year, cost: 1500, fn: corrective, kind: administrative, about: "Who calls whom, who decides, what comes first. On paper, because the computer may be off."}
+        - {id: box, name: WonderBox 9000 with artificial intelligence, cost: 9000, about: "\"Stops 100 per cent of all attacks. Install it and sleep well.\" (from the brochure)"}
+      incidents:
+        - {id: invoice, name: The false invoice, month: 2, steps: ["A mail with a new bank account arrives", "Grace believes it", "The money goes out"], stop: {train: 1, call: 2}, loss: 18400}
+        - {id: password, name: The stolen password, month: 3, steps: ["Somebody buys the password of Paige", "He signs in at night", "He reads mails for three weeks", "Our contracts are for sale"], stop: {mfa: 1}, see: {logs: 0.3}, loss: 22000}
+        - {id: ransom, name: Ransomware, month: 5, steps: ["A program finds an old hole", "It comes in", "It walks through the network", "All files are locked"], stop: {patch: 1}, see: {logs: 0.5}, fix: {backup: 0.15, plan: 0.7}, loss: 60000}
+        - {id: thief, name: A thief in the server room, month: 7, steps: ["A man in a yellow vest walks in", "He opens the server room", "He carries two disks away"], stop: {lock: 1}, see: {cam: 0.8}, loss: 9000}
+        - {id: power, name: The storm, month: 9, steps: ["Lightning strikes", "The light goes out", "A container hangs in the air for three hours"], stop: {ups: 2}, fix: {plan: 0.6}, loss: 7200}
+        - {id: parcel, name: The parcel that nobody ordered, month: 10, steps: ["A mail with an attachment arrives", "Owen opens it", "His computer must be set up again, and so must three others"], stop: {train: 1, box: 1}, fix: {backup: 0.5}, loss: 8000}
+        - {id: oops, name: One wrong click, month: 11, steps: ["Tyler wants to delete an old folder", "It is the wrong one", "The plans of the year are gone"], fix: {backup: 0.05}, loss: 12000}
+    dossier:
+      title: The old crane computer
+      judge: Your decision
+      items:
+        - id: old
+          name: The computer that must not be touched
+          sub: "crane-pc, last update four years ago"
+          tabs:
+            - {t: The problem, body: "The computer of crane 1 is from 2014. Its system gets no updates any more. The maker of the crane says: if you change anything, the certificate of the crane is not valid any more.\n\nA new control costs 85,000 pounds. Mary has planned it for the year after next.\n\nThe computer needs only one connection: it gets the plan of the day from files01."}
+          ask:
+            - {id: what, label: What do you do until then?, options: ["Install the updates of another system", "A network of its own for it, in which only files01 may talk to it", "Nothing, it has always worked", "Take it off the network and off the power"], want: ["A network of its own for it, in which only files01 may talk to it"], yes: "If you cannot close the hole, you build a wall around it.", no: {"Nothing, it has always worked": "It has a known hole for each month of the last four years.", any: "The certificate must stay valid, and the crane must go on working."}}
+            - {id: name, label: What do we call such a control?, options: [A preventive control, A compensating control, A detective control, An insurance], want: [A compensating control], yes: "It replaces the control that is not possible here, and it must be as strong as the original one.", no: "It is preventive as well. But there is a special name for a control that stands in for another one."}
+checks:
+  - {id: fn, title: "Open **Control Board**, tab `Kinds of controls`. Choose for all ten: preventive, detective or corrective", type: simulated_state, condition: sorted.fn == 10}
+  - {id: kind, title: "And what are they made of: technical, administrative or physical?", type: simulated_state, condition: sorted.kind == 10}
+  - {id: none, title: "Tab `Budget`. Buy nothing, and start the year. How large is the damage?", type: answer_submitted, prompt: Pounds, accept: ["136600", "136,600", "£136,600", "136.600"]}
+  - {id: box, title: "The salesman calls again. Buy only the WonderBox, and start the year. How large is the damage now?", type: answer_submitted, prompt: Pounds, accept: ["128600", "128,600", "£128,600", "128.600"]}
+  - {id: cheap, title: "Give the box back. With 5,000 pounds at most, bring the damage below 40,000", type: simulated_state, condition: "board.spent <= 5000 && board.ran > 0 && board.loss < 40000"}
+  - {id: best, title: "Now use the whole budget. Bring the damage below 10,000", type: simulated_state, condition: "board.ran > 0 && board.loss < 10000"}
+  - {id: layers, title: "Look at **The false invoice** in this year. Training stopped it. Which other control would have stopped it, if Grace had believed the mail?", detail: "Buy both, if you do not have them, and read the line below the incident", type: answer_submitted, prompt: Control, accept: [call back, callback, the rule to call back, "/^(the )?(rule:? ?)?(to )?call(ing)? ?back.*$/"]}
+  - {id: watch, title: "Give everything back and buy only the program that watches the logs. What does the stolen password cost now, instead of 22,000?", type: answer_submitted, prompt: Pounds, accept: ["6600", "6,600", "£6,600", "6.600"]}
+  - {id: updates, title: "Does it work? The rule says: updates within 14 days. How many computers break it?", detail: "`~/checks/updates.csv`", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "awk -F, 'NR>1 && $2>14' ~/checks/updates.csv | wc -l"}
+  - {id: alarm, title: "The alarm rang three times, and nobody came. To whom did it write?", detail: "`~/checks/alarm.log`", type: answer_submitted, prompt: Name or address, accept: [robert.hunt@harbourline.lab, robert hunt, robert.hunt, hunt], verify: "grep -o 'mail to [^:]*' ~/checks/alarm.log | sort -u | cut -d' ' -f3"}
+  - {id: key, title: "Somebody still has the key of the server room. Since which day?", detail: "`~/checks/room-list.csv`", type: answer_submitted, prompt: "2026-11-..", accept: ["2026-11-12", 12 november, "12", november 12], verify: "grep ',$' ~/checks/room-list.csv | cut -d, -f1"}
+  - {id: old, title: "Open **The old crane computer** and decide", type: simulated_state, condition: case.old == ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "A camera records the gate, but nobody looks at the picture live. What kind of control is it?", options: ["Preventive and technical", "Detective and physical", "Corrective and administrative", "It is not a control at all, because it does not stop anybody from walking in"], correct: 1, explanation: "It helps you to see afterwards what happened. If people know that it is there, it can also deter them. That is a fourth kind: a deterrent control."}
+  - {id: q2, prompt: "A control costs 5,000 a year. It prevents damage of about 1,000 a year. What do you do?", options: ["Buy it, because security has no price", "Buy it, and pay for it in small parts over several years so that nobody notices", "Look for a cheaper one, or accept the risk", "Buy two, because then it is worth it"], correct: 2, explanation: "Money that you spend here is missing somewhere else. An exception: a law demands it, or people could be hurt."}
+  - {id: q3, prompt: "You cannot install an update on an old machine, so you put it into a network of its own. What is this?", options: [A detective control, A compensating control, A secure default, A corrective control], correct: 1, explanation: "It stands in for the control that is not possible. Write down why, and until when."}
+  - {id: q4, prompt: "Why do preventive controls alone not suffice?", options: ["They are too expensive for small companies", "They are forbidden for personal data", "Each one fails some day, and then nobody notices it", "They work only on Windows"], correct: 2, explanation: "Without detection, an attacker who came through has months. Without a way to repair, every incident is a catastrophe."}
+  - {id: q5, prompt: "The alarm system is on, and it sent three alarms in a month. Nobody did anything. What is missing?", options: ["A person who gets the alarm and knows what to do", "A louder alarm", "A second alarm system from another maker that watches the first one", "Nothing, the control works"], correct: 0, explanation: "A detective control needs somebody who reacts. So check controls from one end to the other, and not only whether they are switched on."}

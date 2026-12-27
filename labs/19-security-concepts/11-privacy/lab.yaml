@@ -1,0 +1,119 @@
+schema_version: 1
+id: 11-privacy
+title: Data about people
+summary: Behind every line in a table is a person. Find out where Harbourline keeps data about people, sort it, throw away what is too old, answer a customer who wants to know everything, and watch the 72 hours after a breach.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [privacy, personal data, data classification, gdpr, retention, data minimisation, breach notification, data subject rights]
+objectives: [Recognise personal data and sort data into classes, "Apply the principles of the GDPR to daily work", Delete and reduce data with simple commands, Decide what has to be reported after a breach]
+standards: {nist: [NIST Privacy Framework 1.0, SP 800-122], iso: [ISO/IEC 27701], cis: [Control 3], cwe: [CWE-359]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [risk]
+  apps: [assets, terminal, mailbox, dossier, files, editor, guide]
+  open: [assets]
+  banner: false
+  notify: {title: "Whose data is it?", body: "Mary: A customer asks what we know about him. I had to say that I do not know. This must not happen again. (This lab shows the main ideas. It is no legal advice: for a real case, ask a lawyer.)", icon: assets}
+  files:
+    - {path: /home/learner/share/price-list.txt, content: "Container 20 feet   per day   14.00\nContainer 40 feet   per day   22.00\nCrane, per lift               38.00\n", age: 20}
+    - {path: /home/learner/share/berths.csv, content: "berth,ship,arrives,leaves\n1,Northern Lark,06:20,14:20\n2,Grey Heron,09:45,18:00\n4,Silver Tern,11:10,20:30\n", age: 1}
+    - {path: /home/learner/share/customers.csv, content: "name,company,email,phone\nTom Ellis,Ellis Shipping,tom.ellis@ellis-shipping.example,555 0101\nHelen Stone,Keller Ropes,helen@keller-ropes.example,555 0102\nPeter Marsh,Marsh Fish,peter@marsh-fish.example,555 0103\nAnn Whitby,Whitby Toys,ann@whitby-toys.example,555 0104\nGeorge Hall,Hall Paper,george@hall-paper.example,555 0105\n", age: 9}
+    - {path: /home/learner/share/orders.csv, content: "container,customer,email,weight_kg,country\nHLXU304400,Tom Ellis,tom.ellis@ellis-shipping.example,24100,Norway\nHLXU304417,Ann Whitby,ann@whitby-toys.example,8200,Ireland\nHLXU304434,George Hall,george@hall-paper.example,19900,Norway\nHLXU304451,Tom Ellis,tom.ellis@ellis-shipping.example,15300,Denmark\nHLXU304468,Peter Marsh,peter@marsh-fish.example,21700,Iceland\nHLXU304485,Ann Whitby,ann@whitby-toys.example,6100,Norway\n", age: 3}
+    - {path: /home/learner/share/newsletter.csv, content: "email,agreed_on\ntom.ellis@ellis-shipping.example,2024-02-11\nann@whitby-toys.example,2025-07-30\n", age: 60}
+    - {path: /home/learner/share/sick-notes.csv, mode: "644", content: "name,from,to,reason\nOwen Price,2026-09-14,2026-09-18,back pain\nRuth Lane,2026-10-05,2026-10-09,flu\nDylan Fox,2026-10-26,2026-11-06,operation\n", age: 12}
+    - {path: /home/learner/share/invoices/2026-5519.txt, content: "Invoice 5519\nTo: Tom Ellis, Ellis Shipping\nAmount: 1,240.00 pounds, paid on 2026-10-30\n", age: 25}
+    - {path: /home/learner/share/visitors/2026-04.csv, content: "date,name,company,phone\n2026-04-14,Tom Ellis,Ellis Shipping,555 0101\n2026-04-22,Rose Miller,Paint and Rust,555 0171\n", age: 202}
+    - {path: /home/learner/share/visitors/2026-05.csv, content: "date,name,company,phone\n2026-05-06,Jack Turner,Lift Service,555 0172\n", age: 171}
+    - {path: /home/learner/share/visitors/2026-06.csv, content: "date,name,company,phone\n2026-06-19,Emma Wood,Harbour Authority,555 0173\n2026-06-23,Jack Turner,Lift Service,555 0172\n", age: 141}
+    - {path: /home/learner/share/visitors/2026-07.csv, content: "date,name,company,phone\n2026-07-02,Paul Grant,Volt and Sons,555 0174\n", age: 110}
+    - {path: /home/learner/share/visitors/2026-09.csv, content: "date,name,company,phone\n2026-09-29,Emma Wood,Harbour Authority,555 0173\n", age: 49}
+    - {path: /home/learner/share/visitors/2026-10.csv, content: "date,name,company,phone\n2026-10-08,Tom Ellis,Ellis Shipping,555 0101\n2026-10-20,Paul Grant,Volt and Sons,555 0174\n", age: 18}
+    - {path: /home/learner/share/visitors/2026-11.csv, content: "date,name,company,phone\n2026-11-12,Jack Turner,Lift Service,555 0172\n", age: 5}
+    - {path: /home/learner/rules/retention.txt, content: "How long we keep things (Lily, with our lawyer)\n\nvisitor book      90 days, then delete the file\nsick notes        as long as the contract of the person demands\ninvoices          as long as the tax law demands, several years\nnewsletter list   until the person says stop\n", age: 30}
+  risk:
+    mail:
+      external: true
+      messages:
+        - {id: ellis, name: Tom Ellis, addr: tom.ellis@ellis-shipping.example, ip: 192.0.2.77, date: "Tue 17 Nov 2026 15:10", subject: "What do you know about me? And please delete it", body: "Hello,\n\nI read a lot about data these days. Please tell me what you have stored about me, and then delete all of it. Also the newsletter.\n\nWe remain good customers, of course. The Northern Lark on Friday as planned!\n\nTom Ellis", replies: [{id: all, label: "We have deleted everything", text: "Everything is deleted: your address, your orders, your invoices. We do not know you any more."}, {id: no, label: "We do not have to do that", text: "Your data belongs to us, you gave it to us yourself. Please do not ask again."}, {id: right, label: "Here is what we have, and what we delete", text: "Thank you for asking. In the attachment you find everything that we have stored about you.\n\nWe have taken you off the newsletter and deleted your old visits. We must keep your invoices, because the tax law demands it. We need your address and your orders, as long as you are our customer. If you do not agree, you can also complain to the data protection authority."}]}
+        - {id: laptop, name: Martin Olson, addr: martin.olson@harbourline.lab, date: "Tue 17 Nov 2026 08:45", subject: "The laptop of Jason, all times", body: "Hello,\n\nhere are the times, as you asked.\n\n- Friday 13 November, about 18:30: Jason leaves his laptop on a train.\n- Monday 16 November, 09:15: Jason looks for it at home, and thinks that it is in the office.\n- Monday 16 November, 14:20: Jason tells me that it is really gone. On it is a list with the addresses and the bank accounts of all 14 colleagues. The disk was **not** encrypted.\n- Tuesday 17 November, 08:30: the railway says that nobody has found it.\n\nMartin"}
+        - {id: notice, name: Mary Oakley, addr: mary.oakley@harbourline.lab, date: "Wed 18 Nov 2026 09:05", subject: "The form for the authority", body: "I have to send something to the data protection authority about the laptop. We do not know everything yet. Which text do I send?\n\nMary", replies: [{id: later, label: "Nothing yet. First we find out everything", text: "We wait until we know who has the laptop. Then we write a complete report, perhaps in December."}, {id: good, label: "What we know now, and the rest will follow", text: "On 13 November a laptop was lost on a train. We know it since 16 November, 14:20. On it are names, addresses and bank accounts of 14 employees, not encrypted. Possible result: misuse of the bank accounts. We have told all 14, locked the accounts of the laptop, and we encrypt all disks from this week on. We send more details as soon as we have them. Contact: Lily Bright, telephone 5531."}, {id: small, label: "A small thing, only for the record", text: "A laptop is missing. We do not think that this is important."}]}
+    sheet:
+      title: Data Map
+      noun: entry
+      key: data
+      add: false
+      no: "Ask yourself: what happens to the people, or to us, if a stranger reads it?"
+      columns:
+        - {id: name, label: Data}
+        - {id: place, label: Place}
+        - {id: about, label: About whom}
+        - {id: cls, label: Class, type: rate, options: [Public, Internal, Confidential, Restricted], edit: true}
+      rows:
+        - {id: price, name: Price list, place: share/price-list.txt, about: Nobody, note: "It is on our website, too.", want: {cls: Public}, no: {cls: "Everybody can read it on our website already."}}
+        - {id: berths, name: Berths of today, place: share/berths.csv, about: Nobody, note: "Which ship lies where. It is no secret for people who work here. We do not print it in the newspaper either.", want: {cls: Internal}, no: {cls: "No person is in it, and the damage would be small. But it was not made for the outside."}}
+        - {id: cust, name: Customers and orders, place: "share/customers.csv, orders.csv", about: Customers, note: "Names, addresses, telephone numbers, and who sends what to where. A competitor would pay for it, and the customers trust us.", want: {cls: Confidential}, no: {cls: "People and business secrets are in it. But it is not the most sensitive thing that we have."}}
+        - {id: visit, name: Visitor book, place: share/visitors, about: Visitors, note: "Who came, when, and the telephone number. Only the front desk and the security office need it.", want: {cls: Confidential}, no: {cls: "These are names and telephone numbers of people. Who needs them?"}}
+        - {id: sick, name: Sick notes, place: share/sick-notes.csv, about: Employees, note: "Who was ill, when, and why. Only Lily may read it, and she must.", want: {cls: Restricted}, no: {cls: "An illness is about the most private thing there is, and only one person may read it."}}
+        - {id: bank, name: Bank accounts for salaries, place: Lily, about: Employees, note: "Whoever has it can steal money from fourteen people. Two persons may see it.", want: {cls: Restricted}, no: {cls: "Direct damage to fourteen people, and only two may see it. That is the highest class."}}
+    dossier:
+      title: Questions of the week
+      judge: Your decision
+      items:
+        - id: ads
+          name: Advertising for visitors
+          sub: Marketing asks
+          tabs: [{t: Question, body: "\"In the visitor book there are 300 telephone numbers. May we send an offer to all of them?\""}]
+          ask:
+            - {id: p, label: Which principle answers it?, options: &pr ["Purpose limitation: only for the reason for which it was collected", "Data minimisation: only what is needed", "Storage limitation: not longer than needed", "Accuracy: it must be correct", "Integrity and confidentiality: it must be protected"], want: ["Purpose limitation: only for the reason for which it was collected"], yes: "They wrote down their number for the case of a fire, and not for advertising.", no: "Why did the visitors write down their number?"}
+        - id: form
+          name: The new form
+          sub: The front desk asks
+          tabs: [{t: Question, body: "\"The new form for visitors has a field for the birthday and one for the religion. Do we have to fill them in?\""}]
+          ask:
+            - {id: p, label: Which principle answers it?, options: *pr, want: ["Data minimisation: only what is needed"], yes: "What you do not ask cannot be stolen. And the religion belongs to the specially protected data.", no: "Does the front desk need to know this, in order to let somebody in?"}
+        - id: old
+          name: Applications from 2017
+          sub: Personnel asks
+          tabs: [{t: Question, body: "\"In the cupboard there are 80 applications from 2017, with photos and certificates. Nobody of them works here. What do we do with them?\""}]
+          ask:
+            - {id: p, label: Which principle answers it?, options: *pr, want: ["Storage limitation: not longer than needed"], yes: "The post was filled nine years ago.", no: "The reason was the search for a colleague. When did it end?"}
+        - id: lap
+          name: "Breach 1: a laptop, encrypted"
+          sub: "Lost in a taxi"
+          tabs: [{t: What happened, body: "Paige's new laptop is gone. The whole disk is encrypted, with a strong password that is written down nowhere. A backup of all data exists."}]
+          ask:
+            - {id: d, label: What do we have to do?, options: &do ["Only write it down in our own list", "Tell the authority within 72 hours", "Tell the authority within 72 hours, and also the people"], want: ["Only write it down in our own list"], yes: "Nobody can read it, and nothing is lost. A risk for people is unlikely. But every breach goes into our own list, with the reason for this decision.", no: "Can anybody read the data?"}
+        - id: web
+          name: "Breach 2: the open list"
+          sub: "Three days on the website"
+          tabs: [{t: What happened, body: "By mistake, a list with the names and business mail addresses of 60 customers lay on our website for three days. The log shows two downloads by strangers.\n\nThe addresses are mostly on the websites of the companies as well."}]
+          ask:
+            - {id: d, label: What do we have to do?, options: *do, want: ["Tell the authority within 72 hours"], yes: "There is a risk, such as false mails to these people. It is not a high one. Many companies would write to the customers all the same, and that is a good idea.", no: "Is there a risk for the people? And is it a high one?"}
+        - id: med
+          name: "Breach 3: the sick notes"
+          sub: "A mail to everybody"
+          tabs: [{t: What happened, body: "The file with all sick notes was attached to the invitation for the summer party. It went to 14 colleagues and 40 guests."}]
+          ask:
+            - {id: d, label: What do we have to do?, options: *do, want: ["Tell the authority within 72 hours, and also the people"], yes: "Illnesses in the hands of 54 people: a high risk for those named. They must hear it from us, without delay and in clear words.", no: "What does it mean for Dylan, if all guests know about his operation?"}
+checks:
+  - {id: count, title: "Where are people in our files? How many files below `~/share` contain mail addresses?", detail: "`grep -rl` prints only the names of files", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "grep -rlE '[a-z.]+@[a-z.-]+' ~/share | wc -l"}
+  - {id: classes, title: "Open the **Data Map**, and give each of the six entries its class", type: simulated_state, condition: "data.price.cls == Public && data.berths.cls == Internal && data.cust.cls == Confidential && data.visit.cls == Confidential && data.sick.cls == Restricted && data.bank.cls == Restricted"}
+  - {id: special, title: "The GDPR protects some kinds of data more than others, for example health. In which file below `~/share` is such data?", type: answer_submitted, prompt: File name, accept: [sick-notes.csv, share/sick-notes.csv, ~/share/sick-notes.csv, sick notes]}
+  - {id: close, title: "Everybody on this server can read this file. Change that: only its owner", type: simulated_state, condition: "mode(/home/learner/share/sick-notes.csv, 600)"}
+  - {id: principles, title: "Three colleagues have a question. Open **Questions of the week**, and find the principle that answers it (the first three entries)", type: simulated_state, condition: "case.ads == ok && case.form == ok && case.old == ok"}
+  - {id: old, title: "The visitor book is kept for 90 days. Delete all files in `~/share/visitors` that are older, and only those", detail: "The rules: `~/rules/retention.txt`", type: simulated_state, condition: "gone(/home/learner/share/visitors/2026-04.csv) && gone(/home/learner/share/visitors/2026-05.csv) && gone(/home/learner/share/visitors/2026-06.csv) && gone(/home/learner/share/visitors/2026-07.csv) && exists(/home/learner/share/visitors/2026-09.csv) && exists(/home/learner/share/visitors/2026-10.csv) && exists(/home/learner/share/visitors/2026-11.csv)"}
+  - {id: less, title: "A university wants to count containers. It needs only container, weight and country. Make `~/stats.csv` from `~/share/orders.csv`, without any person in it", type: simulated_state, condition: "has(/home/learner/stats.csv, /HLXU304400,24100,Norway/) && has(/home/learner/stats.csv, /HLXU304485,6100,Norway/) && !has(/home/learner/stats.csv, /Ellis|Whitby|Hall|Marsh|@/)"}
+  - {id: request, title: "Tom Ellis asks what we know about him. How many lines below `~/share` contain his name?", detail: "After you have deleted the old visits", type: answer_submitted, prompt: Number, accept: ["5", five]}
+  - {id: answer, title: "Now answer his mail in the **Mailbox**", type: simulated_state, condition: mail.ellis.reply == right}
+  - {id: clock, title: "Read the mail about the laptop of Jason. When do the 72 hours end?", detail: "They begin when the company becomes aware of it", type: answer_submitted, prompt: "2026-11-.. hh:mm", accept: ["2026-11-19 14:20", "/^(thu(rsday)?,? )?(19 nov(ember)?|nov(ember)? 19)( 2026)?,? (at )?14:20$/", "/^2026-11-19[t ,]+14:20/"]}
+  - {id: breaches, title: "Three breaches wait in **Questions of the week**. Decide for each: who has to know?", type: simulated_state, condition: "case.lap == ok && case.web == ok && case.med == ok"}
+  - {id: notice, title: "Mary needs a text for the authority. Choose it in the **Mailbox**", type: simulated_state, condition: mail.notice.reply == good}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which of these is personal data?", options: ["The average weight of all containers", "The opening hours of a shop", "The number plate of a car", "The height of a crane"], correct: 2, explanation: "Everything that leads to a person, directly or with a second list, is personal data. A number plate leads to its owner."}
+  - {id: q2, prompt: "When do the 72 hours of the GDPR begin?", options: ["When the attack began", "When the company becomes aware of the breach", "When the investigation is finished and everything about the breach is known", "On the next working day"], correct: 1, explanation: "And weekends count as well. If you do not know everything yet, you send what you have, and the rest later."}
+  - {id: q3, prompt: "What does pseudonymised mean?", options: ["Names are replaced by a code, and a separate list can bring them back", "Everything is encrypted with a very long key that nobody knows, not even the owner", "The data was deleted", "The data is public"], correct: 0, explanation: "It lowers the risk, but it is still personal data. Only when nobody can find the person any more is it called anonymous."}
+  - {id: q4, prompt: "A customer asks you to delete everything. You have invoices that the tax law orders you to keep. What do you do?", options: ["Delete all of it, because the customer is always right", "Refuse everything, because one part must be kept", "Ask him for money first", "Delete the rest, keep the invoices, and explain why"], correct: 3, explanation: "The right to be forgotten has limits. A legal duty to keep something is one of them. But for all other data the wish counts."}
+  - {id: q5, prompt: "Security and privacy: what is the difference?", options: ["There is none, both words mean encryption", "Security protects data from strangers, privacy also asks whether we may have it at all", "Privacy is only for private people, and security is only for companies with more than 250 employees", "Security is a law, privacy is a wish"], correct: 1, explanation: "You can protect a list perfectly and still not be allowed to have it. Without security there is no privacy, but security alone is not enough."}

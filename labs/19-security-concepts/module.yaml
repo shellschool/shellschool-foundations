@@ -1,0 +1,7 @@
+id: 19-security-concepts
+number: 19
+title: Security concepts
+tagline: Protect a whole company, spend its money, and live with what happens next.
+skills: [Confidentiality, Integrity, Availability, Assets and risk, Threat actors, Attack surface, Phishing, Malware families, Least privilege, Zero trust, Controls, Risk register, Incident response, Privacy]
+summary: Security is not only technology. It is deciding what matters, who could want it, what may go wrong, and what to do on the day it does. You work in the security office of a small shipping company, and every decision has consequences.
+qc: [18, 18, 18, 14, 9, 9, 5]
