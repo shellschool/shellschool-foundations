@@ -1,0 +1,42 @@
+schema_version: 1
+id: 09-tokens
+title: Tokens and JWT
+summary: Our ships have an API, and it asks for a token instead of a cookie. Get one, use it, and take it apart by hand until only three small pieces are left. Then find out why everybody can read it, but nobody can change it.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [jwt, bearer, token, base64url, hmac, claims, curl]
+objectives: [Say what a bearer token is and how it is sent, "Take a JWT apart into header, claims and signature", Read the standard claims, Explain what a signature proves and what it does not hide]
+standards: {rfc: [RFC 7519, RFC 7515, RFC 6750], cwe: [CWE-345], owasp: ["A07:2025"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: fleet01, ip: 10.20.4.64}
+  kits: [web, cookies]
+  apps: [terminal, tokens, tide, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Martin: what is this long text?", body: "The new API for our ships, fleet.harbourline.lab, gives me a text of 300 letters when I sign in. It begins with eyJ. What is in there? Is it encrypted? May I send it to the support? You are on fleet01, the sudo password is shellschool. For tests: mary, Lantern-Quay-7.", icon: tokens}
+  web:
+    sites:
+      - {use: fleet, show: [JWT_SECRET, JWT_ALGORITHMS, JWT_AUDIENCE, ACCESS_TOKEN_SECONDS]}
+checks:
+  - {id: login, title: "Sign in at the API: send the JSON `{\"user\":\"mary\",\"password\":\"Lantern-Quay-7\"}` to `https://fleet.harbourline.lab/login`", type: simulated_state, condition: "handLike(/^POST \\/login [\\s\\S]*=>\\nHTTP\\/\\S+ 200[\\s\\S]*access_token/)"}
+  - {id: use, title: "Keep the token in the variable `T`, and ask for `/ships` with it", detail: "The header is `Authorization: Bearer`, and then the token", type: simulated_state, condition: "handLike(/^GET \\/ships [\\s\\S]*\\nauthorization: ?bearer eyJ[\\s\\S]*=>\\nHTTP\\/\\S+ 200/i)"}
+  - {id: parts, title: "Look at the token: `echo $T`. Dots cut it into pieces. How many pieces are there?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "curl -s --json '{\"user\":\"mary\",\"password\":\"Lantern-Quay-7\"}' https://fleet.harbourline.lab/login | grep access_token | cut -d'\"' -f4 | tr '.' '\\n' | wc -l"}
+  - {id: alg, title: "Decode the **first** piece by hand, with `cut` and `base64 -d`. Which method signs this token?", type: answer_submitted, prompt: Value of alg, accept: [HS256], verify: "curl -s --json '{\"user\":\"mary\",\"password\":\"Lantern-Quay-7\"}' https://fleet.harbourline.lab/login | grep access_token | cut -d'\"' -f4 | cut -d. -f1 | base64 -d 2>/dev/null | cut -d'\"' -f4"}
+  - {id: role, title: "Now the **second** piece. Which `role` does Mary have?", type: answer_submitted, prompt: Role, accept: [staff], verify: "curl -s --json '{\"user\":\"mary\",\"password\":\"Lantern-Quay-7\"}' https://fleet.harbourline.lab/login | grep access_token | cut -d'\"' -f4 | cut -d. -f2 | tr '_-' '/+' | base64 -d 2>/dev/null | grep -o '\"role\":\"[a-z]*' | cut -d'\"' -f4"}
+  - {id: minutes, title: "`iat` is the moment of birth, `exp` the end, both in seconds since 1970. How many **minutes** does this token live?", type: answer_submitted, prompt: Minutes, accept: ["15", "15 minutes", fifteen], verify: "P=$(jwt decode $(curl -s --json '{\"user\":\"mary\",\"password\":\"Lantern-Quay-7\"}' https://fleet.harbourline.lab/login | grep access_token | cut -d'\"' -f4)); a=$(echo \"$P\" | grep exp | tr -dc 0-9); b=$(echo \"$P\" | grep iat | tr -dc 0-9); echo $(( (a - b) / 60 ))"}
+  - {id: lens, title: "By hand is good for understanding, a tool is good for every day. Open the **Token Lens**, and paste your token there", type: simulated_state, condition: "tokens.sub == mary"}
+  - {id: aud, title: "One claim says **for which service** the token is meant. What is its value?", type: answer_submitted, prompt: Value, accept: [fleet], verify: "jwt decode $(curl -s --json '{\"user\":\"mary\",\"password\":\"Lantern-Quay-7\"}' https://fleet.harbourline.lab/login | grep access_token | cut -d'\"' -f4) | grep aud | cut -d'\"' -f4"}
+  - {id: change, title: "Promote yourself: press `Change it in Encode`, write `admin` as the role, and send the new token to `/admin/users`. Read why the server refuses it", type: simulated_state, condition: "handLike(/^GET \\/admin\\/users [\\s\\S]*\\nauthorization: ?bearer eyJ[\\s\\S]*=>\\nHTTP\\/\\S+ 401[\\s\\S]*signature verification failed/i)"}
+  - {id: secret, title: "The server can check the signature, because it knows a secret: `JWT_SECRET` in `/srv/fleet/settings.py`. Use it to check the token of Mary yourself, in the Token Lens or with `jwt decode --secret`", type: simulated_state, condition: "tokens.state == verified || typed(/^jwt decode .*(-S|--secret)/)"}
+  - {id: forge, title: "Whoever has this secret can write any token. Prove it: make a token with the role `admin`, sign it with the secret, and open `/admin/users`", type: simulated_state, condition: "handLike(/^GET \\/admin\\/users [\\s\\S]*=>\\nHTTP\\/\\S+ 200/)"}
+  - {id: old, title: "Move the clock with `labclock +20m`, and use the token `T` again. Which value has `error` in the header `WWW-Authenticate`?", type: answer_submitted, prompt: Value, accept: [invalid_token], verify: "T=$(curl -s --json '{\"user\":\"mary\",\"password\":\"Lantern-Quay-7\"}' https://fleet.harbourline.lab/login | grep access_token | cut -d'\"' -f4); labclock +20m >/dev/null; curl -si -H \"Authorization: Bearer $T\" https://fleet.harbourline.lab/ships | grep -i www-auth | grep -o 'error=\"[a-z_]*' | cut -d'\"' -f2"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Who can read the claims of a signed JWT?", options: ["Only the server with the secret", "Only the user to whom it belongs", "Everybody who has the token", "Nobody, because it is a hash"], correct: 2, explanation: "Base64url is only a way of writing. A signed token is a postcard with a stamp, not a closed letter. So no secrets belong into it."}
+  - {id: q2, prompt: "What does the signature prove?", options: ["That nobody changed the claims later", "That the token was sent by its owner, and not by a thief", "That the claims are true", "That nobody has copied the token"], correct: 0, explanation: "The signature fits only to exactly this header and these claims. It says nothing about who is sending the token now. A copy is as good as the original."}
+  - {id: q3, prompt: "Why is it called a **bearer** token?", options: ["Because it carries many claims", "Because the person who bears it needs a second password", "Because it was invented by a company of this name", "Because whoever holds it may use it"], correct: 3, explanation: "Like cash or a cinema ticket. The server does not ask how you got it. So it needs the same protection as a password."}
+  - {id: q4, prompt: "With HS256, two services share one secret. One of them only has to **check** tokens. What is the problem?", options: ["Checking takes too long", "It can also make tokens", "The tokens become longer", "The secret has to be public"], correct: 1, explanation: "HS256 uses the same key for signing and checking. With RS256 or ES256 there are two keys: the private one signs, the public one can only check."}
+  - {id: q5, prompt: "Compare a session with a JWT. What is an advantage of the JWT?", options: ["The server can end it at any moment", "It is shorter than a session id", "The server can check it without looking anything up", "It cannot be stolen"], correct: 2, explanation: "All data is in the token, and the signature proves it. This is good for many servers. The price: it is hard to take back. A later lab is about this."}

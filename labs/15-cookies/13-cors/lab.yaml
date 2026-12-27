@@ -1,0 +1,46 @@
+schema_version: 1
+id: 13-cors
+title: "CORS: doors in the wall"
+summary: Our own office page may not read our own prices. The browser wants a permission from the server first. Open exactly the right doors, watch the browser ask before it sends, and see how one lazy line gives everything to a stranger.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [cors, preflight, origin, credentials, misconfiguration, django, api]
+objectives: [Read a CORS error and find the missing header, Tell a simple request from one with a preflight, Allow single origins with and without cookies, Recognise the dangerous settings]
+standards: {cwe: [CWE-942, CWE-346], owasp: ["A02:2025", "A01:2025"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: rates01, ip: 10.20.4.68}
+  kits: [web, cookies]
+  apps: [tide, terminal, editor, files, guide]
+  open: [tide, terminal]
+  banner: false
+  notify: {title: "From Tyler: the browser hates me", body: "My office page wants to show the prices from rates.harbourline.lab. curl gets them, the browser says no. Somebody on the internet writes: allow all origins, then it works. Is that a good idea? You are on rates01, the settings are in /srv/rates/settings.py, the sudo password is shellschool. For tests: mary, Lantern-Quay-7.", icon: tide}
+  web:
+    sites:
+      - {use: rates}
+      - office
+      - partner
+      - nosy
+    start: https://office.harbourline.lab/
+checks:
+  - {id: missing, title: "Open `https://office.harbourline.lab/`, and press `Show the prices of today`. Read the console. Which header is missing in the answer?", type: answer_submitted, prompt: Name of the header, accept: [Access-Control-Allow-Origin, "/access-control-allow-origin/"]}
+  - {id: allow, title: "In `/srv/rates/settings.py`, allow the origin `https://office.harbourline.lab`, and restart the service `rates`. Press the button again: the prices are there", type: simulated_state, condition: "rawLike(/^GET \\/today [\\s\\S]*\\norigin: ?https:\\/\\/office\\.harbourline\\.lab\\n[\\s\\S]*=>\\n[\\s\\S]*\\naccess-control-allow-origin: ?https:\\/\\/office\\.harbourline\\.lab\\n/i)"}
+  - {id: partner, title: "Our partner at `https://partner.example` may read the public prices, too. Allow this origin as well, without losing the first one. You can test it with curl and the header `Origin`", type: simulated_state, condition: "rawLike(/^GET \\/today [\\s\\S]*\\norigin: ?https:\\/\\/partner\\.example\\n[\\s\\S]*=>\\n[\\s\\S]*\\naccess-control-allow-origin: ?https:\\/\\/partner\\.example\\n/i) && setting(rates, CORS_ALLOWED_ORIGINS ~ office.harbourline.lab) && !setting(rates, CORS_ALLOWED_ORIGINS ~ harbourline.lab/)"}
+  - {id: cookies, title: "Sign in at `https://rates.harbourline.lab/login` as mary. Then press `Show my quotes` on the office page. The request carries your cookie, and the browser blocks the answer again. Which header does it want this time?", type: answer_submitted, prompt: Name of the header, accept: [Access-Control-Allow-Credentials, "/access-control-allow-credentials/"]}
+  - {id: creds, title: "Allow requests with cookies, and restart. Now the office page shows your quotes", type: simulated_state, condition: "rawLike(/^GET \\/quotes [\\s\\S]*\\norigin: ?https:\\/\\/office\\.harbourline\\.lab\\n[\\s\\S]*=>\\nHTTP\\/\\S+ 200[\\s\\S]*\\naccess-control-allow-credentials: ?true\\n/i)"}
+  - {id: before, title: "Press `Set the price for Leith to 355`. In `Network` you see that the browser asks first, with another method. Which one?", type: answer_submitted, prompt: Method, accept: [OPTIONS], verify: "curl -si -X OPTIONS -H 'Origin: https://office.harbourline.lab' -H 'Access-Control-Request-Method: PUT' https://rates.harbourline.lab/prices/leith | grep -i '^HTTP' >/dev/null && echo OPTIONS"}
+  - {id: put, title: "Allow the method `PUT` and the header `content-type`, restart, and press the button again. The price must be 355", type: simulated_state, condition: "store(rates, prices.leith == 355)"}
+  - {id: expose, title: "Press `How many prices are there?`. The script sees `null`, although the header `X-Total-Count` is there. Let the browser show it to scripts", type: simulated_state, condition: "rawLike(/=>\\n[\\s\\S]*\\naccess-control-expose-headers: ?[^\\n]*x-total-count/i)"}
+  - {id: all, title: "Now follow the bad advice, to see what it does: `CORS_ALLOW_ALL_ORIGINS = True`. Restart, open `https://nosy.example/`, and press `Read your quotes`. The stranger has them", type: simulated_state, condition: "store(nosy, got.length >= 1)"}
+  - {id: undo, title: "Take it back, and prove it: the button of the stranger must fail again", type: simulated_state, condition: "setting(rates, CORS_ALLOW_ALL_ORIGINS == False) && sinceRawLike(all, /^GET \\/quotes [\\s\\S]*\\norigin: ?https:\\/\\/nosy\\.example\\n[\\s\\S]*=>\\n(?![\\s\\S]*access-control-allow-origin)/i)"}
+  - {id: pattern, title: "All hosts of `harbourline.lab` shall be allowed over https. Write a pattern into `CORS_ALLOWED_ORIGIN_REGEXES` that lets in `https://wiki.harbourline.lab`, but not `https://harbourline.lab.nosy.example`", type: simulated_state, condition: "regexok(rates)"}
+  - {id: log, title: "Look into `/var/log/rates/app.log`. Which word stands in the field `allowed` in the lines about the stranger, now that the door is closed?", type: answer_submitted, prompt: Word, accept: ["no", "allowed=no"], verify: "curl -s -o /dev/null -H 'Origin: https://nosy.example' https://rates.harbourline.lab/quotes; grep nosy /var/log/rates/app.log | tail -1 | grep -o 'allowed=[a-z]*' | cut -d= -f2"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Who decides if a script on `https://a.example` may read an answer from `https://b.example`?", options: ["a.example, with a line in its page", "b.example, with a header", "The visitor, with a click", "The owner of the network between them"], correct: 1, explanation: "The server that owns the data gives the permission. The browser only checks if it is there."}
+  - {id: q2, prompt: "Which request needs a **preflight**?", options: ["GET without own headers", "POST of a normal form", "PUT with JSON", "HEAD"], correct: 2, explanation: "GET, HEAD and POST with the types of a form could always be sent by any page. Everything else is new power, so the browser asks first."}
+  - {id: q3, prompt: "Why do browsers refuse `Access-Control-Allow-Origin: *` for a request with cookies?", options: ["Every page could read private data", "The star is not a valid name for a header", "Cookies are too large for such an answer", "The star is only for http"], correct: 0, explanation: "The star means: public, for everybody. Private answers need a single name. The trouble begins when a server gets round this and repeats every origin."}
+  - {id: q4, prompt: "A server copies the header `Origin` of each request into `Access-Control-Allow-Origin`, and allows credentials. What does this mean?", options: ["Only its own pages can read the answers", "It works only for pages over https", "Nothing, because the browser checks the certificate", "Every page can read private answers"], correct: 3, explanation: "This is the most dangerous CORS mistake. It switches the same-origin policy off for this server."}
+  - {id: q5, prompt: "Does a strict CORS setting protect an API against curl?", options: ["Yes, curl respects the headers", "No, CORS concerns only browsers", "Yes, if the preflight fails", "Only against old versions of curl"], correct: 1, explanation: "CORS makes the wall of the browser lower at some places. It is never a protection by itself. The API must ask for a sign-in and check the rights."}

@@ -1,0 +1,44 @@
+schema_version: 1
+id: 12-same-origin
+title: The same-origin policy
+summary: You have your mailbox open in one tab and a silly page in another. Why can the silly page not read your mails? One rule of the browser stands between them. Walk along the wall, and find out what it holds back and what it lets through.
+track: core
+difficulty: intermediate
+estimated_minutes: 45
+tags: [same-origin policy, origin, site, fetch, iframe, devtools, console]
+objectives: [Say what an origin is and compare two addresses, Say what a page may send and embed and what it may not read, Tell origin and site apart, Explain why curl does not care about the rule]
+standards: {rfc: [RFC 6454], cwe: [CWE-346], owasp: ["A01:2025"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, cookies]
+  apps: [tide, terminal, lens, files, guide]
+  open: [tide]
+  banner: false
+  notify: {title: "From Lily: is one tab safe from the other?", body: "I always have the tide board open, and many other pages next to it. Can they look at each other? Tyler says that there is a wall between them. Please test this wall. The board is https://board.harbourline.lab, and I found a page that I do not trust: https://nosy.example.", icon: tide}
+  files:
+    - {path: /home/learner/addresses.txt, age: 2, content: "https://board.harbourline.lab/archive/2025\nhttps://board.harbourline.lab:443/api/tide\nhttp://board.harbourline.lab/\nhttps://www.board.harbourline.lab/\nhttps://board.harbourline.lab:8443/\nhttps://harbourline.lab/\nhttps://board.harbourline.example/\n"}
+  web:
+    sites: [board, pics, rates, nosy]
+    start: https://board.harbourline.lab/
+checks:
+  - {id: origin, title: "Open `https://board.harbourline.lab/archive?year=2025#top`, and type `location.origin` into the console of the DevTools. What is the answer?", type: answer_submitted, prompt: Origin, accept: ["https://board.harbourline.lab"]}
+  - {id: own, title: "Go to the start page of the board. Let a script read something from its **own** origin: `fetch('/api/tide').then((r) => r.json()).then(console.log)`", type: simulated_state, condition: "console.log ~ /high/"}
+  - {id: other, title: "Now from **another** origin: `fetch('https://rates.harbourline.lab/today').then((r) => r.json()).then(console.log)`", type: simulated_state, condition: "corsLike(/^https:\\/\\/board\\.harbourline\\.lab GET https:\\/\\/rates\\.harbourline\\.lab\\/today /)"}
+  - {id: sent, title: "The console says: blocked. But look at the panel `Network`. Which status did the server answer?", type: answer_submitted, prompt: Number, accept: ["200", "200 ok"], verify: "curl -s -o /dev/null -w '%{http_code}' -H 'Origin: https://board.harbourline.lab' https://rates.harbourline.lab/today"}
+  - {id: curl, title: "Ask for the same address with curl. Does the rule stop curl, too?", type: simulated_state, condition: "handLike(/^GET \\/today [\\s\\S]*\\nhost: ?rates\\.harbourline\\.lab[\\s\\S]*=>\\nHTTP\\/\\S+ 200/i)"}
+  - {id: port, title: "The board also listens on another port. Try from the start page: `fetch('https://board.harbourline.lab:8443/api/tide')`. The same computer, the same name, and still another origin", type: simulated_state, condition: "corsLike(/^https:\\/\\/board\\.harbourline\\.lab GET https:\\/\\/board\\.harbourline\\.lab:8443\\//)"}
+  - {id: count, title: "How many addresses in `~/addresses.txt` have the same **origin** as `https://board.harbourline.lab/`?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "grep -cE '^https://board\\.harbourline\\.lab(:443)?/' addresses.txt"}
+  - {id: site, title: "And how many of them belong to the same **site**?", detail: "The site is the scheme and the registered name. Host and port do not matter", type: answer_submitted, prompt: Number, accept: ["5", five], verify: "grep -cE '^https://([a-z.]+\\.)?harbourline\\.lab[:/]' addresses.txt"}
+  - {id: picture, title: "The page of the board shows a picture from another origin, and nobody complains. From which host does it come?", type: answer_submitted, prompt: Host, accept: [pics.harbourline.lab, "https://pics.harbourline.lab"], verify: "curl -s https://board.harbourline.lab/ | grep -o 'https://pics[a-z.]*' | cut -d/ -f3"}
+  - {id: frame, title: "The prices stand in a frame of another origin. You can see them, but can the page read them? Try `document.querySelector('iframe').contentDocument` in the console", type: simulated_state, condition: "console.ran ~ /contentDocument/ && console.result ~ /^null$/"}
+  - {id: nosy, title: "Now the stranger: open `https://nosy.example/`, and press the button that reads the tide board. The wall stands", type: simulated_state, condition: "corsLike(/^https:\\/\\/nosy\\.example GET https:\\/\\/board\\.harbourline\\.lab\\/api\\/tide/)"}
+  - {id: header, title: "Look at this request in `Network`. The browser told the board how near the sender is. Which value has the header `Sec-Fetch-Site`?", type: answer_submitted, prompt: Value, accept: [cross-site]}
+  - {id: cookie, title: "Cookies are older than this rule, and they do not know ports. Open `https://board.harbourline.lab:8443/`, and see that it gets the cookie `view` of the other origin", type: simulated_state, condition: "gotcookie(https://board.harbourline.lab:8443/, view)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which three things make an origin?", options: ["Name, password and time", "Scheme, host and port", "Host, path and query", "Protocol, IP address and certificate"], correct: 1, explanation: "All three must be equal. The path does not matter. If the port is not written, it is 443 for https and 80 for http."}
+  - {id: q2, prompt: "A script on `https://a.example` calls `fetch('https://b.example/list')`. Nothing else is set up. What happens?", options: ["The browser does not send anything", "The server refuses the request", "The script may not read the answer", "The script gets an empty list"], correct: 2, explanation: "For simple requests, the wall stands on the way back. So the rule protects secrets, but it does not stop a request that changes something."}
+  - {id: q3, prompt: "Which of these is allowed between two origins, without any permission?", options: ["To show a picture of the other one", "To read the text of the other one", "To read its local storage", "To look into its frame"], correct: 0, explanation: "The web lives from links and pictures between sites. A page may embed and send. It may not read."}
+  - {id: q4, prompt: "Why does curl get the data, although the browser blocks it?", options: ["curl uses a secret port", "curl sends a better header", "The server knows curl and trusts it", "The rule lives only in the browser"], correct: 3, explanation: "The rule protects the person who is signed in inside the browser. curl does not have her cookies. If data must be secret, the server needs a real check."}
+  - {id: q5, prompt: "`https://shop.quay.example` and `https://blog.quay.example`: same origin? Same site?", options: ["Same origin and same site", "Same origin, but another site", "Another origin, but one site", "Another origin and another site"], correct: 2, explanation: "The hosts are different, so the origins are, too. The registered name `quay.example` is the same, so they are one site. SameSite cookies look at the site."}

@@ -1,0 +1,48 @@
+schema_version: 1
+id: 10-jwt-mistakes
+title: Four mistakes with JWT
+summary: The format is good, but the settings are not. A token without a signature, a secret from a word list, a token without an end, and one from the canteen, they all open the gate of our ships. Try each of them on our own test server, and close it.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [jwt, alg none, weak secret, audience, expiry, logs, hardening]
+objectives: [Name the most common mistakes in the check of a JWT, Test a service of your own for them, Set algorithm secret expiry and audience correctly, Find misuse in the logs]
+standards: {rfc: [RFC 8725, RFC 7519], cwe: [CWE-347, CWE-327, CWE-613, CWE-598, CWE-521], owasp: ["A07:2025", "A04:2025"], mitre_attack: [T1606]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: fleet01, ip: 10.20.4.64}
+  kits: [web, cookies]
+  apps: [terminal, tokens, tide, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Paige: Jason is no admin", body: "The API says that Jason opened the list of all users in the night. Jason is a normal member of the staff, and he was asleep. Tyler set up fleet.harbourline.lab in a hurry. Please find out what is wrong with its tokens. This message is your permission for tests on fleet01 and on the canteen service. The sudo password is shellschool. For tests: mary, Lantern-Quay-7.", icon: tokens}
+  web:
+    sites:
+      - use: fleet
+        old: true
+        settings: {JWT_SECRET: anchor, JWT_ALGORITHMS: [HS256, none], JWT_REQUIRE_EXP: false, JWT_AUDIENCE: null}
+        show: [JWT_SECRET, JWT_VERIFY_SIGNATURE, JWT_ALGORITHMS, JWT_REQUIRE_EXP, JWT_AUDIENCE, ACCESS_TOKEN_SECONDS]
+      - canteen
+  files:
+    - {path: /home/learner/common-words.txt, age: 90, content: "123456\npassword\nqwerty\nletmein\nsecret\nadmin\nwelcome\nmonkey\ndragon\nsunshine\nharbour\nharbourline\nship\nsailor\nanchor\ncaptain\nstarfish\nlighthouse\nsummer2026\nchangeme\ntest\nsupersecret\nyour-256-bit-secret\njwtsecret\nkey\n"}
+checks:
+  - {id: notice, title: "In `/var/log/fleet/app.log`, `admin-list` means: somebody has read the list of all users. Jason is no admin. From which address did it happen?", type: answer_submitted, prompt: IP address, accept: [203.0.113.77], verify: "grep admin-list /var/log/fleet/app.log | grep sub=jason | grep -o 'ip=[0-9.]*' | cut -d= -f2"}
+  - {id: none, title: "First mistake. In the Token Lens, make a token with the algorithm **none** and the role `admin`. It has no signature at all. Open `/admin/users` with it", type: simulated_state, condition: "handLike(/^GET \\/admin\\/users [\\s\\S]*\\nauthorization: ?bearer [\\w-]+\\.[\\w-]+\\.\\n[\\s\\S]*=>\\nHTTP\\/\\S+ 200/i)"}
+  - {id: algfix, title: "Close it: in `/srv/fleet/settings.py`, allow only `HS256`. Restart the service `fleet`, and send the same token again. Now it is refused", type: simulated_state, condition: "setting(fleet, JWT_ALGORITHMS == [\"HS256\"]) && handLike(/algorithm none is not allowed/)"}
+  - {id: eternal, title: "Second mistake. Somebody found a token of Jason in an old support ticket. It is in `~/jason-token.txt`, and it is more than a year old. Ask for `/me` with it", type: simulated_state, condition: "handLike(/^GET \\/me [\\s\\S]*=>\\nHTTP\\/\\S+ 200[\\s\\S]*for ever/)"}
+  - {id: expfix, title: "Close it: tokens without `exp` must be refused. Prove it with the token of Jason", type: simulated_state, condition: "setting(fleet, JWT_REQUIRE_EXP == True) && handLike(/claim exp is missing/)"}
+  - {id: canteen, title: "Third mistake. Mary is the admin of the canteen. Get her token from `https://canteen.harbourline.lab/login`, and open `/admin/users` of the **fleet** with it", type: simulated_state, condition: "has(/var/log/fleet/app.log, /event=admin-list sub=mary token=menu-1/)"}
+  - {id: audfix, title: "Close it: the fleet accepts only tokens that are meant for `fleet`. Prove it with the token of the canteen", type: simulated_state, condition: "setting(fleet, JWT_AUDIENCE == fleet) && handLike(/wrong audience/)"}
+  - {id: weak, title: "Fourth mistake. Get a normal token of Mary, and try the words of `~/common-words.txt` as the secret. Which one fits?", type: answer_submitted, prompt: Secret, accept: [anchor], verify: "T=$(curl -s --json '{\"user\":\"mary\",\"password\":\"Lantern-Quay-7\"}' https://fleet.harbourline.lab/login | grep access_token | cut -d'\"' -f4); for w in $(cat common-words.txt); do jwt decode --secret $w $T >/dev/null 2>&1 && echo $w; done"}
+  - {id: forge, title: "Now you can sign. Make a good-looking token with the role `admin`, and open `/admin/users`. All your repairs do not help", type: simulated_state, condition: "sinceRawLike(audfix, /^GET \\/admin\\/users [\\s\\S]*=>\\nHTTP\\/\\S+ 200/)"}
+  - {id: secretfix, title: "Close it: put a **random** secret of 32 bytes into the settings, and restart. `openssl rand -hex 32` makes one", type: simulated_state, condition: "strongset(fleet, JWT_SECRET, 256)"}
+  - {id: dead, title: "Send your forged token once more. The new secret has made all old tokens worthless, the good ones, too", type: simulated_state, condition: "sinceRawLike(secretfix, /^GET \\/admin\\/users [\\s\\S]*=>\\n[\\s\\S]*signature verification failed/)"}
+  - {id: url, title: "One more leak. A script wrote a whole token into the address, and so it stands in `/var/log/nginx/fleet.access.log`. Decode it: whose token was it?", type: answer_submitted, prompt: User, accept: [paige, paige riley], verify: "jwt decode $(grep -o 'token=[^ ]*' /var/log/nginx/fleet.access.log | cut -d= -f2) | grep sub | cut -d'\"' -f4"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A library reads `alg` in the header of the token, and then checks with this method. Why is this dangerous?", options: ["The header is written by whoever made the token", "The header is encrypted", "The header is too short", "The method has to be the newest one"], correct: 0, explanation: "The attacker chooses the check, for example none. The service must have its own fixed list of allowed methods, and ignore everything else."}
+  - {id: q2, prompt: "Somebody tries a million secrets against your token. What do you see in your log?", options: ["A million failed sign-ins", "One warning for each thousand tries", "A slow server", "Nothing"], correct: 3, explanation: "He needs only one token. He calculates the signatures on his own computer, and compares. Only a secret with enough random bits helps."}
+  - {id: q3, prompt: "Which secret is good for HS256?", options: ["The name of the company with a year behind it", "32 bytes from a random generator", "A sentence that you can remember", "The same secret as in the example of the library"], correct: 1, explanation: "RFC 7518 asks for a key at least as long as the hash, 256 bits. RFC 8725 says: no passwords that people can remember."}
+  - {id: q4, prompt: "What does the check of `aud` prevent?", options: ["That a token is used after its end", "That somebody reads the token", "That a token for one service opens another one", "That two users have the same name"], correct: 2, explanation: "The signature of the canteen token is genuine. But the token was never meant for the ships. Only the audience says so."}
+  - {id: q5, prompt: "The secret has leaked. You change it, and restart. What do the users notice?", options: ["Nothing at all", "They all have to sign in again", "Their passwords are gone", "Only the admins are signed out"], correct: 1, explanation: "Every old token has a signature that does not fit any more. That is unpleasant, but exactly what you want in this moment."}

@@ -1,0 +1,48 @@
+schema_version: 1
+id: 03-cookie-protection
+title: "Secure, HttpOnly and SameSite"
+summary: The cookie of the staff portal travels in plain text, every script can read it, and nobody has thought about other sites. Change one setting after the other, and watch each time what the browser does differently.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [cookies, secure, httponly, samesite, prefixes, django, hardening]
+objectives: [Say what each protective attribute prevents, Choose between Strict Lax and None, Use the prefixes __Host- and __Secure-, Change the settings of a service and prove the effect]
+standards: {rfc: [RFC 6265, draft-ietf-httpbis-rfc6265bis], cwe: [CWE-614, CWE-1004, CWE-1275], owasp: ["A02:2025"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: bridge01, ip: 10.20.4.60}
+  kits: [web, cookies]
+  apps: [tide, terminal, editor, files, guide]
+  open: [tide, terminal]
+  banner: false
+  notify: {title: "From Paige: is our portal safe?", body: "Bridge is our staff portal, bridge.harbourline.lab. Somebody asked me if its cookie is protected, and I had no answer. You are on bridge01, the sudo password is shellschool. The settings are in /srv/bridge/settings.py. For tests, use the account mary with the password Lantern-Quay-7.", icon: tide}
+  web:
+    sites:
+      - use: bridge
+        settings: {SESSION_COOKIE_SECURE: false, SESSION_COOKIE_HTTPONLY: false, SESSION_COOKIE_SAMESITE: false}
+        show: [SESSION_COOKIE_NAME, SESSION_COOKIE_SECURE, SESSION_COOKIE_HTTPONLY, SESSION_COOKIE_SAMESITE, SESSION_COOKIE_DOMAIN, SESSION_COOKIE_AGE]
+      - gifts
+    start: https://bridge.harbourline.lab/login
+checks:
+  - {id: look, title: "Sign in with curl, and look at the headers: `curl -i -d 'user=mary&password=Lantern-Quay-7' https://bridge.harbourline.lab/login`. Which is the only attribute of the cookie?", type: answer_submitted, prompt: Name, accept: [Path, "Path=/"], verify: "curl -si -d 'user=mary&password=Lantern-Quay-7' https://bridge.harbourline.lab/login | tr -d '\\r' | grep -i '^set-cookie' | sed 's/.*; //'"}
+  - {id: plain, title: "Sign in as mary in Tidebrowser. Then open the portal with `http://` instead of `https://`. The cookie travels **unencrypted**", type: simulated_state, condition: "gotcookie(http://bridge.harbourline.lab, bridge_sid)"}
+  - {id: script, title: "Type `document.cookie` into the console of the DevTools. Every script on this page could do the same", type: simulated_state, condition: "console.result ~ /bridge_sid=/"}
+  - {id: secure, title: "First repair, in `/srv/bridge/settings.py`: the cookie goes only over https. Restart the service `bridge`", type: simulated_state, condition: "setting(bridge, SESSION_COOKIE_SECURE == True)"}
+  - {id: safe, title: "Open `https://bridge.harbourline.lab/login` and sign in again, so that you get a new cookie. Then open the portal with `http://` once more: this time the cookie stays at home", type: simulated_state, condition: "cook(bridge_sid, secure == true) && sincenot(secure, http://bridge.harbourline.lab, bridge_sid)"}
+  - {id: httponly, title: "Second repair: scripts must not read it. Change the setting, restart, and sign in again over https", type: simulated_state, condition: "setting(bridge, SESSION_COOKIE_HTTPONLY == True) && cook(bridge_sid, httpOnly == true)"}
+  - {id: blind, title: "Ask for `document.cookie` in the console again", type: simulated_state, condition: "console.result ~ /^\"\"$/", after: httponly}
+  - {id: default, title: "Open `https://gifts.example/`, the page of a stranger. It asks our portal for your badge. In `Network`, look at the `Cookies` of `badge.svg`. The cookie has no SameSite. As which value does the browser treat it?", type: answer_submitted, prompt: Value, accept: [Lax, "SameSite=Lax"]}
+  - {id: none, title: "See why this is good: set `SESSION_COOKIE_SAMESITE` to `\"None\"`, restart, sign in again. Then open the page of the stranger", type: simulated_state, condition: "sinceRawLike(httponly, /^GET \\/badge\\.svg [\\s\\S]*referer: ?https:\\/\\/gifts\\.example\\/[\\s\\S]*\\ncookie: ?[^\\n]*bridge_sid=/i)"}
+  - {id: strict, title: "Now the other extreme, `\"Strict\"`. Restart, sign in, open `https://gifts.example/`, and use its link to the portal. You are not signed in there", type: simulated_state, condition: "heldLike(/^GET https:\\/\\/bridge\\.harbourline\\.lab\\/ bridge_sid => SameSite=Strict/)"}
+  - {id: lax, title: "The golden middle: `\"Lax\"`. Restart, sign in, and use the link of the stranger again. Now it works, and the picture still knows nothing", type: simulated_state, condition: "setting(bridge, SESSION_COOKIE_SAMESITE == Lax) && sinceRawLike(strict, /^GET \\/ [\\s\\S]*referer: ?https:\\/\\/gifts\\.example\\/[\\s\\S]*\\ncookie: ?[^\\n]*bridge_sid=/i)"}
+  - {id: prefix, title: "Give the cookie a name that is a promise: `__Host-bridge_sid`. Restart, and sign in", type: simulated_state, condition: "cook(__Host-bridge_sid)"}
+  - {id: broken, title: "Test the promise: set `SESSION_COOKIE_DOMAIN` to `\"harbourline.lab\"`, restart, and try to sign in. The browser refuses the cookie", type: simulated_state, condition: "refusedLike(/^__Host-.*prefix __Host-/i)"}
+  - {id: back, title: "Set the domain back to `None`, restart, and sign in. The portal works, and its cookie is as safe as it can be", type: simulated_state, condition: "setting(bridge, SESSION_COOKIE_DOMAIN == None) && sinceRawLike(broken, /^POST \\/login [\\s\\S]*=>\\n[\\s\\S]*\\nset-cookie: ?__Host-bridge_sid=(?![^\\n]*domain)[^\\n]*secure/i) && cook(__Host-bridge_sid)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A foreign script runs on your page because of a mistake (XSS). What does `HttpOnly` prevent?", options: ["That the script runs at all", "That the script reads the cookie", "That the script sends requests in your name", "That the script changes the text of the page"], correct: 1, explanation: "The script cannot take the cookie home. But while the page is open, it can still send requests, and the browser adds the cookie by itself. So the mistake must be repaired, too."}
+  - {id: q2, prompt: "You click a link in an email to a shop where you are signed in. The cookie has `SameSite=Lax`. What happens?", options: ["You must sign in again, because the link came from outside the shop", "The shop knows you, because you travel there with a GET", "The shop knows you only over http", "The browser asks you which cookie to send"], correct: 1, explanation: "Lax sends the cookie when you travel to the site yourself with a safe method such as GET. It is not sent with pictures, frames, scripts or foreign forms that use POST."}
+  - {id: q3, prompt: "Which line is refused by the browser?", options: ["`__Host-id=7; Path=/; Secure`", "`__Host-id=7; Path=/; Secure; Domain=quay.example`", "`__Secure-id=7; Path=/shop; Secure`", "`id=7; HttpOnly`"], correct: 1, explanation: "`__Host-` needs Secure, Path=/ and no Domain. So the browser knows for sure that exactly this host has set it."}
+  - {id: q4, prompt: "What must stand next to `SameSite=None`?", options: ["`HttpOnly`", "`Domain`", "`Max-Age=0`", "`Secure`"], correct: 3, explanation: "Without `Secure`, browsers refuse the cookie. If a cookie may travel with requests from everywhere, then at least encrypted."}
+  - {id: q5, prompt: "You switched on `Secure`, and restarted the service. Mary still has yesterday's cookie. What about her?", options: ["Her old cookie stays unprotected until she gets a new one", "Her cookie is changed by the restart", "Her browser asks the server for the new rules", "Her cookie is refused by the server at once"], correct: 0, explanation: "The rules travel with the cookie, once. After such a change, end the old sessions, so that everybody signs in again."}

@@ -1,0 +1,41 @@
+schema_version: 1
+id: 04-third-party-cookies
+title: Third-party cookies and tracking
+summary: A newspaper, a cooking page and a tide table do not know each other. Still, somebody who sits on all three knows what you read. Look at your own file, block the cookies, and find out what breaks and what goes on.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [cookies, tracking, privacy, third-party, partitioned, chips, devtools]
+objectives: [Tell first and third party apart, Explain how an advertising company follows a browser, Block third-party cookies and see what else breaks, Say what a partitioned cookie is, Name ways of tracking without cookies]
+standards: {rfc: [RFC 6265, draft-ietf-httpbis-rfc6265bis], cwe: [CWE-359]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, cookies]
+  apps: [tide, terminal, lens, files, guide]
+  open: [tide]
+  banner: false
+  notify: {title: "From Lily: how do they know?", body: "I looked at a recipe for fish pie. Then I opened the newspaper, and it wanted to sell me fish knives! I never told the newspaper about the pie. Can you find out who talks to whom? The addresses are on the start page of Tidebrowser.", icon: tide}
+  web:
+    sites: [times, kitchen, tides, adwave, chat]
+checks:
+  - {id: visit, title: "Open `https://harbour-times.example/storm`. In the panel `Network`: which **foreign** host gets a request, too?", type: answer_submitted, prompt: Host, accept: [pixel.adwave.example, "https://pixel.adwave.example"], verify: "curl -s https://harbour-times.example/storm | grep -o 'https://[a-z.-]*' | cut -d/ -f3 | head -1"}
+  - {id: uid, title: "This host has put a cookie into your browser. What is its name?", type: answer_submitted, prompt: Name, accept: [aw_uid], verify: "curl -si 'https://pixel.adwave.example/ad.svg?site=x&page=/' | grep -io 'set-cookie: [a-z_]*' | cut -d' ' -f2"}
+  - {id: none, title: "Which value has its `SameSite`, so that it may travel inside the pages of others?", type: answer_submitted, prompt: Value, accept: [None, "SameSite=None"], verify: "curl -si 'https://pixel.adwave.example/ad.svg?site=x&page=/' | tr -d '\\r' | grep -io 'samesite=[a-z]*' | cut -d= -f2"}
+  - {id: own, title: "The newspaper has a cookie of its own. It counts your free articles. What is its name?", type: answer_submitted, prompt: Name, accept: [reader], verify: "curl -si https://harbour-times.example/storm | grep -io 'set-cookie: [a-z_]*' | cut -d' ' -f2"}
+  - {id: collect, title: "Now live a little: open `https://sea-kitchen.example/fish-pie` and `https://tide-table.example/today`. Then read your file at `https://pixel.adwave.example/me`", type: simulated_state, condition: "sincegot(own, https://pixel.adwave.example/ad.svg?site=sea-kitchen.example, aw_uid) && sincegot(own, https://pixel.adwave.example/ad.svg?site=tide-table.example, aw_uid) && sincegot(own, https://pixel.adwave.example/me, aw_uid)"}
+  - {id: field, title: "Look at the address of the advertisement on the cooking page. Which field of the query tells Adwave **which page** you read?", type: answer_submitted, prompt: Name of the field, accept: [page, "page=", "&page"], verify: "curl -s https://sea-kitchen.example/fish-pie | grep -o '[a-z]*=/fish-pie' | cut -d= -f1"}
+  - {id: block, title: "Defend yourself: in the menu of Tidebrowser, choose `Block third-party cookies`, and clear all cookies. Open the newspaper again. The browser refuses the cookie of Adwave", type: simulated_state, condition: "refusedLike(/^aw_uid=.*third-party/i)"}
+  - {id: still, title: "Open `https://pixel.adwave.example/me` once more. You are new for them. But which of your data do they still see with every advertisement?", detail: "It stands in the last sentence of the page", type: answer_submitted, prompt: Two words, accept: [IP address, the address, address, ip, my ip address, your ip address, "/address/"]}
+  - {id: chat, title: "Somebody else suffers, too: open `https://harbour-times.example/help`, and tell the chat window your name. It forgets you at once", type: simulated_state, condition: "refusedLike(/^chat_name=.*third-party/i)"}
+  - {id: chips, title: "The cooking page has a newer chat window. Open `https://sea-kitchen.example/help`, and tell your name there. This one remembers you, although the block is on", type: simulated_state, condition: "cook(chat_name, part == sea-kitchen.example)"}
+  - {id: jars, title: "Open `https://tide-table.example/help`, with the same chat company. Does it know you? Tell it your name, too. How many cookies called `chat_name` does your browser have now?", type: answer_submitted, prompt: Number, accept: ["2", two]}
+  - {id: key, title: "`Storage` has a new column: `Partition Key`. What stands there for the cookie from the tide table?", type: answer_submitted, prompt: Address, accept: ["https://tide-table.example", tide-table.example]}
+  - {id: click, title: "The block is still on. On the start page of the newspaper, click the advertisement for the fish pie. Look at the address bar: which field carries your number to the cooking page?", type: answer_submitted, prompt: Name of the field, accept: [awclid, "awclid=", "?awclid"], verify: "curl -si 'https://pixel.adwave.example/click?to=https://sea-kitchen.example/fish-pie' | grep -i '^location' | grep -o '[a-z]*=' | tr -d ="}
+flags: []
+quiz:
+  - {id: q1, prompt: "You read a newspaper. In its page stands a picture of an advertising company. Which cookie is **third-party**?", options: ["The cookie of the newspaper for your language", "The cookie of the advertising company", "The cookie that you got first", "The cookie with the longest life"], correct: 1, explanation: "The address bar decides. What belongs to the site in the address bar is first-party. Everything else in the page is third-party."}
+  - {id: q2, prompt: "How can one company know what you read on 1,000 different sites?", options: ["The sites send the lists of their visitors to each other every night", "Its cookie lets it look into your history", "A part of each page comes from it, and brings its number back", "It reads the first-party cookies of the other sites"], correct: 2, explanation: "Nobody can read foreign cookies. But a picture or script of the company is loaded by each of these pages, and the browser adds the cookie of this company."}
+  - {id: q3, prompt: "What does `Partitioned` do with a cookie of a chat company?", options: ["The cookie is cut into small pieces", "Each site around it gets its own jar", "Only the chat company can delete the cookie", "The cookie is stored twice, for safety"], correct: 1, explanation: "Inside the newspaper, the chat sees only the cookie that it set inside the newspaper. So it works, but it cannot follow you from site to site."}
+  - {id: q4, prompt: "You block third-party cookies. Are you invisible for advertising companies now?", options: ["Yes, because no request reaches these companies any more", "Yes, but only in a private window", "No, they still see your address and browser", "No, because blocked cookies are sent with a delay"], correct: 2, explanation: "The pictures are still loaded. Address, program, screen size and more together make a fingerprint. Only blocking the requests themselves stops this."}
+  - {id: q5, prompt: "In the UK and the EU, a site wants to use advertising cookies. What does the law ask for?", options: ["A line in small letters at the end of the page", "A yes from the visitor before the cookie is set", "A licence from the government", "A yes for each cookie, also for the shopping cart"], correct: 1, explanation: "The rules on privacy in electronic communication ask for consent first. Cookies that are strictly necessary, such as the cart or the sign-in, need none."}

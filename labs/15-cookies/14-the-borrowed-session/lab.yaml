@@ -1,0 +1,65 @@
+schema_version: 1
+id: 14-the-borrowed-session
+title: "Case file: the borrowed session"
+summary: Lily signed out at five. At half past nine she was in the portal again, but it was not Lily. No password was used, and nothing was broken. Follow the session through the log, the evidence and the proxy, stop it, repair the portal and write the report.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [sessions, session hijacking, har, logs, incident, sluice, capstone]
+objectives: [Follow a stolen session through a log, Find out how the session got outside, Stop the misuse and repair the settings, Write a short report]
+standards: {mitre_attack: [T1539, T1550.004], nist: [SP 800-61r3, SP 800-92], cwe: [CWE-613, CWE-1275], owasp: ["A07:2025"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: bridge01, ip: 10.20.4.60}
+  kits: [web, cookies]
+  apps: [terminal, report, sluice, tide, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Ticket 2611: my holiday is gone", body: "From Paige: somebody changed the email address of Lily in the portal last night, and cancelled her holiday. Lily says that she signed out at five and went home. Her password is long, and nobody knows it. The log is /var/log/bridge/app.log, and I have put a mail and a file from her into your folder evidence. You are on bridge01, the sudo password is shellschool. For tests: mary, Lantern-Quay-7.", icon: report}
+  web:
+    sites:
+      - use: bridge
+        case: true
+        oldLog: borrowed
+        sessions:
+          - {id: 7e1d02b94c5f4a6e8b3d9a0c1f2e5d77, user: lily, ago: 19, seen: 3, ip: 10.20.4.58}
+          - {id: a90c4d1e7b6f42d3950e8c7a6b5d4f21, user: paige, ago: 62, seen: 1, ip: 10.20.4.52, agent: mac}
+        settings: {SESSION_COOKIE_SAMESITE: false, SESSION_DELETE_AT_LOGOUT: false, SESSION_IDLE_SECONDS: null, SESSION_MAX_SECONDS: null}
+        show: [SESSION_COOKIE_NAME, SESSION_COOKIE_SECURE, SESSION_COOKIE_HTTPONLY, SESSION_COOKIE_SAMESITE, SESSION_NEW_ID_AT_LOGIN, SESSION_DELETE_AT_LOGOUT, SESSION_IDLE_SECONDS, SESSION_MAX_SECONDS]
+    start: https://bridge.harbourline.lab/login
+report:
+  title: Incident report, ticket 2611
+  intro: Short and exact. Every value is in the log or in the evidence. Times are in UTC, 17 November.
+  fields:
+    - {label: Whose session was used?, accept: [lily, lily bright], wrong: "Look at the user in the line with new-address and the foreign address."}
+    - {label: Address of the stranger, placeholder: "...", accept: [203.0.113.140], wrong: "The address after ip= in the line of Lily at night. The phone of Martin is harmless."}
+    - {label: When did it begin?, help: "Hours and minutes.", placeholder: "21:...", accept: ["21:37", "21:37:12"], wrong: "The first line of the night with new-address."}
+    - {label: How did the stranger get in?, options: [With the password of Lily, With the id of a session that was still alive, By guessing session numbers, Through an open port], accept: [With the id of a session that was still alive], wrong: "Is there a login from his address? Is there a list of wrong ids?"}
+    - {label: Where did he get it from?, options: [From the recording for the support, From the log of the portal, From a forged link, From a foreign Wi-Fi], accept: [From the recording for the support], wrong: "The log holds only a hash. What was in the attachment of the mail?"}
+    - {label: Which setting of the portal made it possible?, options: [The cookie had no HttpOnly, The sign-out did not end the session, The session ids were too short, The portal used http], accept: [The sign-out did not end the session], wrong: "Lily signed out at 17:02, and the same session was used at 21:37."}
+    - {label: What did he change?, options: [The password and the role, The email address and a holiday, Only the email address, Nothing], accept: [The email address and a holiday], wrong: "Two lines of the night, one after the other."}
+    - {label: What must Lily do next?, options: ["Check her email address, and get a new password", "Buy a new computer", "Nothing, the session is over", "Delete the log"], accept: ["Check her email address, and get a new password"], wrong: "Links for new passwords went to the stranger all night."}
+  success: Ticket ready. No password was broken, and no program was hacked. A file with a living session was sent to a stranger. You have ended the session, closed the gap, and cleaned the file.
+checks:
+  - {id: when, title: "`new-address` in `/var/log/bridge/app.log` means: a session goes on at another address. At what time did this happen to **Lily**?", type: answer_submitted, prompt: "hh:mm:ss", accept: ["21:37:12", "21:37"], verify: "grep 'new-address user=lily' /var/log/bridge/app.log | cut -d' ' -f2"}
+  - {id: from, title: "Which address went on with her session?", type: answer_submitted, prompt: IP address, accept: [203.0.113.140], verify: "grep 'new-address user=lily' /var/log/bridge/app.log | grep -o ' ip=[0-9.]*' | cut -d= -f2"}
+  - {id: login, title: "How often did this address **sign in**, with a name and a password?", detail: "Count the lines with `event=login` or `event=login-failed`", type: answer_submitted, prompt: Number, accept: ["0", none, never, zero], verify: "grep 'event=login' /var/log/bridge/app.log | grep -c 203.0.113.140"}
+  - {id: signout, title: "Lily did sign out. When? Look for `event=logout`", type: answer_submitted, prompt: "hh:mm:ss", accept: ["17:02:40", "17:02"], verify: "grep 'event=logout user=lily' /var/log/bridge/app.log | grep '2026-11-17' | cut -d' ' -f2"}
+  - {id: changed, title: "What is the new email address that the stranger has written into her profile?", type: answer_submitted, prompt: Email address, accept: [lily@mail-harbour.example], verify: "grep email-changed /var/log/bridge/app.log | grep -o ' to=[^ ]*' | cut -d= -f2"}
+  - {id: mail, title: "So he used a session that should have been over. But how did he get the id? Read `~/evidence/mail.txt`. To which **domain** did Lily send a file?", type: answer_submitted, prompt: Domain, accept: [fix-it-fast.example, help@fix-it-fast.example], verify: "grep '^To:' evidence/mail.txt | cut -d@ -f2"}
+  - {id: har, title: "Look into the file `~/evidence/lily-problem.har`. It holds all requests of her browser. Which header gives her session away?", type: answer_submitted, prompt: Name of the header, accept: [Cookie], verify: "grep -B1 bridge_sid evidence/lily-problem.har | grep name | head -1 | cut -d'\"' -f4"}
+  - {id: replay, title: "Prove that this is enough: ask the portal for `/me`, with the session from the file. It still works, a day after her sign-out", type: simulated_state, condition: "handLike(/^GET \\/me [\\s\\S]*bridge_sid=c2a7f19e40b85d63e7710cfa28d49b16[\\s\\S]*=>\\n[\\s\\S]*Lily Bright/i)"}
+  - {id: end, title: "Stop it now: end **all** sessions of Lily on the server", type: simulated_state, condition: "sess(bridge, lily == 0)"}
+  - {id: proxy, title: "Now the portal itself. Connect Tidebrowser with **Sluice**, sign in as mary, and look at the answer to `POST /login` in the `History`. Which protection of the cookie is missing?", type: answer_submitted, prompt: Attribute, accept: [SameSite, same-site, same site], verify: "curl -si -d 'user=mary&password=Lantern-Quay-7' https://bridge.harbourline.lab/login | grep -i '^set-cookie' | grep -qi samesite || echo SameSite"}
+  - {id: settings, title: "Repair `/srv/bridge/settings.py`: the sign-out deletes the session, the cookie gets `SameSite`, 30 minutes without a click and 8 hours in total are the limits. Restart the service", type: simulated_state, condition: "setting(bridge, SESSION_DELETE_AT_LOGOUT == True) && setting(bridge, SESSION_COOKIE_SAMESITE != False) && setting(bridge, SESSION_COOKIE_SAMESITE != None) && setting(bridge, SESSION_IDLE_SECONDS == 1800) && setting(bridge, SESSION_MAX_SECONDS == 28800)"}
+  - {id: proof, title: "Test it like the stranger: sign in as mary with curl, copy the cookie jar, sign out, and use the copy. The portal must answer with 401", detail: "The sign-out form needs its `csrf_token`", type: simulated_state, condition: "setting(bridge, SESSION_DELETE_AT_LOGOUT == True) && ghost(401)"}
+  - {id: clean, title: "The file is evidence, but it must not hold a session. Replace the value of `bridge_sid` in the file with `REMOVED`, in all places", type: simulated_state, condition: "exists(/home/learner/evidence/lily-problem.har) && has(/home/learner/evidence/lily-problem.har, /REMOVED/) && !has(/home/learner/evidence/lily-problem.har, /bridge_sid=[0-9a-f]{6}/)"}
+  - {id: rep, title: "Fill in the **Incident Report**", type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "The log shows no sign-in from the foreign address. What does this tell you?", options: ["The log is not complete", "The stranger had the password", "The stranger took over a session", "Lily was at home and worked"], correct: 2, explanation: "Somebody who has a living session does not need to sign in. This is the typical picture of a stolen cookie: actions without a sign-in before them."}
+  - {id: q2, prompt: "Martin has a line with `new-address`, too. Why is he no victim?", options: ["His phone went on with his own session", "He is an admin", "His session was too short for a real theft", "He has a better password"], correct: 0, explanation: "The address changed in the afternoon, the program is a phone, and he signed out himself later. An alarm is a question, not an answer."}
+  - {id: q3, prompt: "Somebody asks you for a HAR file. What do you do first?", options: ["Send it by post", "Give it another name", "Sign out later, after it was read", "Remove cookies, tokens and passwords from it"], correct: 3, explanation: "Some browsers leave out the secret values when they save a HAR file, if you do not ask for them. Check it anyway. And sign out properly, so that the session is dead."}
+  - {id: q4, prompt: "In a thief's place, which of these would have stopped you **after** you had the id?", options: ["HttpOnly on the cookie", "An end of the session at the sign-out", "A longer session id", "Secure on the cookie"], correct: 1, explanation: "The others protect the id on its way and in the browser. If it is already outside, only the server can make it worthless: sign-out, limits, or an admin."}
+  - {id: q5, prompt: "Why must Lily get a new password, although nobody used the old one?", options: ["Because passwords must be changed every month", "Because it was in the log", "Because reset links went to the stranger", "Because the server has forgotten it"], correct: 2, explanation: "Whoever controls the email address can ask for a new password. Check what else he could reach from there."}

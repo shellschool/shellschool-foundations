@@ -1,0 +1,44 @@
+schema_version: 1
+id: 11-refresh-tokens
+title: Access and refresh tokens
+summary: A token should die young, but nobody wants to sign in every quarter of an hour. So there are two of them. Use the pair, steal the long one, let the server notice the theft, and find out why a sign-out is not so easy with tokens.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [jwt, refresh token, access token, rotation, revocation, logout, curl]
+objectives: [Explain why there are two kinds of tokens, Get a new access token with a refresh token, Set up rotation and the detection of reuse, Say what a sign-out can and cannot do with JWT]
+standards: {rfc: [RFC 9700, RFC 7009, RFC 6749], cwe: [CWE-613, CWE-294], owasp: ["A07:2025"], mitre_attack: [T1550.001]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: fleet01, ip: 10.20.4.64}
+  kits: [web, cookies]
+  apps: [terminal, tokens, tide, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Martin: signed out, and still inside", body: "The app on the bridge of the Tern asks for my password every 15 minutes. Tyler has built something against that, with a second token. Now I can sign out, and the app still shows the ships! Please look at it. You are on fleet01, the sudo password is shellschool. For tests: mary, Lantern-Quay-7.", icon: tokens}
+  web:
+    sites:
+      - use: fleet
+        settings: {REFRESH_TOKENS: true, REFRESH_ROTATE: false, REFRESH_REUSE_ENDS_ALL: false}
+        show: [ACCESS_TOKEN_SECONDS, REFRESH_TOKENS, REFRESH_TOKEN_SECONDS, REFRESH_ROTATE, REFRESH_REUSE_ENDS_ALL, CHECK_REVOKED]
+checks:
+  - {id: two, title: "Sign in: `curl -d 'user=mary&password=Lantern-Quay-7' https://fleet.harbourline.lab/login`. Beside the access token comes a second one. What is its name in the answer?", type: answer_submitted, prompt: Name, accept: [refresh_token, refresh token], verify: "curl -s -d 'user=mary&password=Lantern-Quay-7' https://fleet.harbourline.lab/login | grep -o 'refresh_token'"}
+  - {id: begin, title: "Try `jwt decode` with the second token. It does not work, because it is an **opaque** text. With which three signs do all of them begin?", type: answer_submitted, prompt: Three signs, accept: [rt_], verify: "curl -s -d 'user=mary&password=Lantern-Quay-7' https://fleet.harbourline.lab/login | grep refresh_token | cut -d'\"' -f4 | cut -c1-3"}
+  - {id: days, title: "Look into `/srv/fleet/settings.py`. How many **days** does the second token live?", type: answer_submitted, prompt: Days, accept: ["14", "14 days", fourteen], verify: "grep '^REFRESH_TOKEN_SECONDS' /srv/fleet/settings.py | grep -o '[0-9]* \\*' | tr -d ' *'"}
+  - {id: renew, title: "Move the clock with `labclock +20m`, so that the access token is too old. Then get a new one at `/token/refresh`, and ask for `/ships` with it", type: simulated_state, condition: "labclock >= 900 && handLike(/^POST \\/token\\/refresh [\\s\\S]*=>\\nHTTP\\/\\S+ 200/) && handLike(/^GET \\/ships [\\s\\S]*=>\\nHTTP\\/\\S+ 200/)"}
+  - {id: again, title: "Be a thief who has copied the refresh token of Mary. Send the **same** one to `/token/refresh` again. It works once more, and it would work for 14 days", type: simulated_state, condition: "rtused(200)"}
+  - {id: rotate, title: "First defence, rotation: each refresh token works only once, and brings a new one. Set `REFRESH_ROTATE` to `True`, restart `fleet`, sign in, and use one refresh token twice", type: simulated_state, condition: "setting(fleet, REFRESH_ROTATE == True) && rtused(400)"}
+  - {id: reuse, title: "Second defence: if an old refresh token comes back, two people have it. Set `REFRESH_REUSE_ENDS_ALL` to `True`, and play it: the thief is faster, then Mary uses her old token, and then even the **new** token of the thief is dead", type: simulated_state, condition: "has(/var/log/fleet/app.log, /event=reuse-detected/) && rawLike(/this sign-in was ended/)"}
+  - {id: wrong, title: "What happens if somebody sends the **access** token to `/token/refresh`? Read the field `error`", type: answer_submitted, prompt: Value, accept: [invalid_grant], verify: "T=$(curl -s -d 'user=mary&password=Lantern-Quay-7' https://fleet.harbourline.lab/login | grep access_token | cut -d'\"' -f4); curl -s -d \"refresh_token=$T\" https://fleet.harbourline.lab/token/refresh | grep '\"error\"' | cut -d'\"' -f4"}
+  - {id: out, title: "Now the complaint of Martin. Sign in, and sign out with the refresh token at `/logout`. Then ask for `/ships` with the access token. You are still inside", type: simulated_state, condition: "fleetghost(200)"}
+  - {id: minutes, title: "The server cannot reach the access token any more. For how many minutes at most does it go on after a sign-out?", type: answer_submitted, prompt: Minutes, accept: ["15", "15 minutes", fifteen], verify: "echo $(( $(grep '^ACCESS_TOKEN_SECONDS' /srv/fleet/settings.py | grep -o '[0-9]*' | head -1) / 60 ))"}
+  - {id: shorter, title: "Make the gap smaller: access tokens live only **5 minutes** from now on. Sign in, and look at `expires_in`", type: simulated_state, condition: "setting(fleet, ACCESS_TOKEN_SECONDS == 300) && rawLike(/\"expires_in\": 300/)"}
+  - {id: list, title: "For our ships, even five minutes are too long. Set `CHECK_REVOKED` to `True`: the service looks up each token in the list of ended sign-ins. Sign in, sign out, and prove that the access token is dead at once", type: simulated_state, condition: "setting(fleet, CHECK_REVOKED == True) && fleetghost(401)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why does the access token live only a few minutes?", options: ["Because it becomes too long with time", "A stolen one is soon worthless", "Because the server deletes it after each request", "So that people learn their password by heart"], correct: 1, explanation: "The service believes the token until its end, without asking anybody. So the end must be near."}
+  - {id: q2, prompt: "Which token goes to the services with **every** request?", options: ["The refresh token", "Both of them", "Neither of them", "The access token"], correct: 3, explanation: "The refresh token goes only to one address, that of the sign-in server, and only now and then. So it can be lost in fewer places."}
+  - {id: q3, prompt: "An old refresh token is used again. The server ends the whole sign-in. Why also for the honest user?", options: ["The server cannot tell who the thief is", "The honest user has made a mistake with the password", "The clock of the server is wrong", "Refresh tokens end after two uses"], correct: 0, explanation: "Two people have the same token, and one of them is a thief. The honest user signs in again with the password. The thief cannot."}
+  - {id: q4, prompt: "A browser app needs a refresh token. Which place is the best one?", options: ["localStorage, because it survives a restart of the browser", "A variable that is written into the page", "A cookie with HttpOnly and a narrow Path", "The address of the page"], correct: 2, explanation: "No script can read it, and with `Path=/token` the browser sends it only to the address that needs it."}
+  - {id: q5, prompt: "`CHECK_REVOKED` is on. What is lost?", options: ["The signature of the token", "The check without a look into a list", "The end date of the token", "The possibility to sign out by hand at any time"], correct: 1, explanation: "Each request needs a look into the list. With this, the JWT behaves nearly like a session. It is a choice: speed, or an end at once."}

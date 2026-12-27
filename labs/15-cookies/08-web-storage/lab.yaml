@@ -1,0 +1,47 @@
+schema_version: 1
+id: 08-web-storage
+title: Web storage and cookies
+summary: Pier Notes keeps things in your browser that never travel to the server by themselves. That is handy for dark colours, and a gift for a thief when it is the key to your account. Compare localStorage, sessionStorage and cookies, and move the key to a better place.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [localstorage, sessionstorage, cookies, xss, third-party script, clear-site-data, devtools]
+objectives: [Tell localStorage sessionStorage and cookies apart, Say why a token does not belong into localStorage, Show that the server must check rights itself, Clean up at the sign-out]
+standards: {cwe: [CWE-922, CWE-602, CWE-829], owasp: ["A01:2025", "A06:2025"], mitre_attack: [T1539]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: notes01, ip: 10.20.4.63}
+  kits: [web, cookies]
+  apps: [tide, terminal, editor, files, guide]
+  open: [tide]
+  banner: false
+  notify: {title: "From Paige: the new notes app", body: "Tyler has built a small app for our notes, with a weather window from another company. It is fast, because it keeps a lot in the browser. Is that a good idea? Please look at what it stores, and who can read it. You are on notes01, the sudo password is shellschool. For tests: mary, Lantern-Quay-7.", icon: tide}
+  web:
+    sites:
+      - use: notes
+        settings: {TOKEN_STORE: localStorage, CLEAR_SITE_DATA: false, WIDGET: true}
+      - widgets
+    start: https://notes.harbourline.lab/login
+checks:
+  - {id: dark, title: "Sign in as `mary`, and switch the app to dark colours. Find the entry `theme` in the DevTools, `Storage`, `Local storage`", type: simulated_state, condition: "store.theme == dark && dev.storage == local"}
+  - {id: token, title: "One of the entries is as good as a password. What is its key?", type: answer_submitted, prompt: Key, accept: [token]}
+  - {id: draft, title: "Write some words into the field `New note`, but do not save them. In which of the two storages does the app keep the draft?", type: answer_submitted, prompt: Storage, accept: [session storage, sessionStorage, session, "/session ?storage/"]}
+  - {id: gone, title: "Close and reopen the browser, and open the app again. What has survived: the `draft` or the `theme`?", type: answer_submitted, prompt: Key, accept: [theme]}
+  - {id: console, title: "Every script on the page can write there, and so can you. In the console, store the entry `ship` with the value `Tern`", type: simulated_state, condition: "local(https://notes.harbourline.lab, ship)"}
+  - {id: travel, title: "Look at the request to `/api/notes`. Storage never travels by itself, so the script puts the token into a header. Which one?", type: answer_submitted, prompt: Name of the header, accept: [Authorization, "authorization:"], verify: "curl -s https://notes.harbourline.lab/app.js | grep -o 'Authorization' | head -1"}
+  - {id: role, title: "Change the entry `role` to `admin`, and reload the app. A new button appears. Press it. Which status does the server answer?", type: answer_submitted, prompt: Number, accept: ["403", "403 forbidden"], verify: "T=$(curl -s --json '{\"user\":\"mary\",\"password\":\"Lantern-Quay-7\"}' https://notes.harbourline.lab/api/login | grep -o 'tok-[0-9a-f]*'); curl -s -o /dev/null -w '%{http_code}' -X POST -H \"Authorization: Bearer $T\" https://notes.harbourline.lab/api/notes/clear"}
+  - {id: http, title: "Open the same app with `http://` instead of `https://`. Its local storage is empty there", type: simulated_state, condition: "sentLike(/^browser\\S* GET http:\\/\\/notes\\.harbourline\\.lab\\/\\S* 200/)"}
+  - {id: seen, title: "The weather window is a script from `widgets.example`. It runs inside our page, so it can read our storage. Open `https://widgets.example/seen`, and see what it has sent home", type: simulated_state, condition: "store(widgets, last.token == yes) && sentLike(/^\\S+ GET https:\\/\\/widgets\\.example\\/seen 200/)"}
+  - {id: use, title: "Be the owner of the weather window: read the notes of Mary with this token, with curl", type: simulated_state, condition: "handLike(/^GET \\/api\\/notes [\\s\\S]*\\nauthorization: ?bearer tok-[0-9a-f]+[\\s\\S]*=>\\nHTTP\\/\\S+ 200/i)"}
+  - {id: cookie, title: "Move the key: in `/srv/notes/settings.py`, set `TOKEN_STORE` to `\"cookie\"`. Restart the service `notes`, and sign in again", type: simulated_state, condition: "setting(notes, TOKEN_STORE == cookie) && cook(__Host-notes, httpOnly == true) && !local(https://notes.harbourline.lab, token)"}
+  - {id: proof, title: "Look at `https://widgets.example/seen` once more. The newest entry has no token any more", type: simulated_state, condition: "store(widgets, last.token == no) && sinceRawLike(cookie, /^GET \\/seen [\\s\\S]*\\nhost: ?widgets\\.example/i)"}
+  - {id: widget, title: "Nobody needs a weather window that collects data. Switch it off with `WIDGET`, and let the browser forget everything at the sign-out with `CLEAR_SITE_DATA`", type: simulated_state, condition: "setting(notes, WIDGET == False) && setting(notes, CLEAR_SITE_DATA == True)"}
+  - {id: clean, title: "Sign out of the app. The local storage of Pier Notes must be empty now", type: simulated_state, condition: "rawLike(/^POST \\/logout [\\s\\S]*=>\\n[\\s\\S]*\\nclear-site-data: ?/i) && !local(https://notes.harbourline.lab, theme) && !local(https://notes.harbourline.lab, role)", after: widget}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which of these does the browser send to the server **by itself**?", options: ["Entries in localStorage", "Fitting cookies", "Entries in sessionStorage", "Values of variables in a script"], correct: 1, explanation: "Storage is only for scripts. If a value from it shall reach the server, a script must put it into a request."}
+  - {id: q2, prompt: "Where should a web app keep the proof that you are signed in, if it can choose?", options: ["In localStorage, because it lives longer", "In sessionStorage, encrypted with a key from the page", "In a cookie with HttpOnly, Secure and SameSite", "In the address of the page"], correct: 2, explanation: "Scripts cannot read such a cookie, so a foreign script cannot take it home. A key that stands in the page can be read by the foreign script, too."}
+  - {id: q3, prompt: "The app shows a button only if `role` in localStorage is `admin`. Is that a protection?", options: ["Yes, because normal users do not see the button", "Yes, if the name of the entry is secret", "No, because localStorage is too small for roles", "No, only the check on the server counts"], correct: 3, explanation: "Everything in the browser belongs to the user. Hiding a button is good for the eyes. The server has to check each request."}
+  - {id: q4, prompt: "Which pages can read the localStorage of `https://notes.harbourline.lab`?", options: ["All pages of harbourline.lab", "Pages with the same scheme, host and port", "All pages in the same browser", "Only the page that wrote the entry"], correct: 1, explanation: "Storage belongs to one origin. Even the same host over http is another origin. But each script inside such a page counts as the page, no matter where it was loaded from."}
+  - {id: q5, prompt: "A foreign script runs in your page. The session is in an HttpOnly cookie. What can the script still do?", options: ["Nothing at all", "Read the cookie, but not send it", "Send requests in the name of the user while the page is open", "Use the session next week from another computer"], correct: 2, explanation: "HttpOnly keeps the key in the house. But the burglar is in the house, too. So the first rule stays: let no foreign script in."}

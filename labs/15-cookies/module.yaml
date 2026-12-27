@@ -1,0 +1,7 @@
+id: 15-cookies
+number: 15
+title: Cookies, sessions and tokens
+tagline: How a website knows that it is still you, and how somebody else can become you.
+skills: [Cookies, Cookie attributes, Tracking, Server sessions, Session fixation and theft, CSRF, Web storage, JSON Web Tokens, Refresh tokens, Same-origin policy, CORS, DevTools, Intercepting proxy]
+summary: HTTP forgets you after every answer. Cookies, sessions and tokens help it to remember. You watch each of them travel, take them apart, see what goes wrong when one attribute is missing, and repair the settings of real services.
+qc: [19, 18, 18, 14, 9, 9, 5]
