@@ -68,6 +68,7 @@ desktop:
     - {path: /home/learner/archive/notes.txt, age: 70, content: "old logs, keep until 2028\n"}
     - {path: /home/learner/archive/2025/yard.LOG, age: 300, content: "yard closed because of the storm on 14 October\nyard open again\n"}
   python:
+    open: show.py
     tests:
       head:
         file: head.py

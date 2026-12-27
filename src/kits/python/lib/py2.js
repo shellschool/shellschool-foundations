@@ -1779,7 +1779,7 @@ class Response:
     def __exit__(self, *a): pass
     def __repr__(self): return f"<Response [{self.status_code}]>"
 class Session:
-    def __init__(self): self.headers = CaseInsensitiveDict([("User-Agent", "python-requests/2.31.0"), ("Accept-Encoding", "gzip, deflate"), ("Accept", "*/*"), ("Connection", "keep-alive")]); self.auth = None; self.cookies = {}; self.params = {}; self.verify = True
+    def __init__(self): self.headers = CaseInsensitiveDict([("User-Agent", "python-requests/" + __version__), ("Accept-Encoding", "gzip, deflate"), ("Accept", "*/*"), ("Connection", "keep-alive")]); self.auth = None; self.cookies = {}; self.params = {}; self.verify = True
     def __enter__(self): return self
     def __exit__(self, *a): pass
     def close(self): pass

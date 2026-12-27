@@ -121,6 +121,7 @@ desktop:
         if __name__ == "__main__":
             print("Free berths: " + ", ".join(free(berths)))
   python:
+    open: cargo.py
     tests:
       cargo:
         file: cargo.py

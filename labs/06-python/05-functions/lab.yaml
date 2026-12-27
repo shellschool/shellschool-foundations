@@ -69,6 +69,7 @@ desktop:
 
         print("Printer jobs:", worst({"mira": 12, "lena": 31, "marcus": 7}))
   python:
+    open: shout.py
     tests:
       net:
         file: net.py

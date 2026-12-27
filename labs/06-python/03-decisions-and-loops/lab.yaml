@@ -49,6 +49,7 @@ desktop:
             """Give True when this PIN, a text with 4 digits, opens the lock."""
             return hashlib.sha1(("training-room:" + pin).encode()).hexdigest() == SECRET
   python:
+    open: login.py
     tests:
       port:
         file: port.py
