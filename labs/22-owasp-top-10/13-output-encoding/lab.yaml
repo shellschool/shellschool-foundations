@@ -1,0 +1,44 @@
+schema_version: 1
+id: 13-output-encoding
+title: Output encoding
+summary: One greeting goes to six places, a paragraph, an attribute, a link, a script, a table, and a line that JavaScript writes. In each place other signs are dangerous. Put a marker into a pin, find all places, and use the right tool for each of them.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [output encoding, xss, contexts, jinja, textcontent, tojson, csv injection, javascript, flask]
+objectives: [Find every place where an input comes out again, "Explain why the same text needs another encoding in another place", "Repair templates, links, script blocks, browser code and tables", "Say why encoding belongs to the output, not to the input"]
+standards: {cwe: [CWE-79, CWE-116, CWE-1236], owasp: ["A05:2025"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: app01, ip: 10.20.4.61}
+  kits: [python, web, secure]
+  apps: [tide, terminal, pyedit, files, guide]
+  open: [tide, terminal]
+  start: /home/learner/pinwall
+  banner: false
+  notify: {title: "From Lily: the wall says hello", body: "Look at the title of the tab on the pinwall: it says Hello from 203.0.113.12. I have only written that I like soup! Can somebody write into our page? You are on app01, the program is in ~/pinwall. The sudo password is shellschool.", icon: tide}
+  python: {open: ~/pinwall/templates/wall.html}
+  web:
+    sites: [pinwall]
+    start: https://pinwall.harbourline.lab/
+checks:
+  - {id: who, title: "One pin on the wall is a tag, and not a greeting. Look into `data/pins.json`. Which **event** of the image starts the script?", type: answer_submitted, prompt: Name of the attribute, accept: [onerror], verify: "grep -o 'on[a-z]*=' data/pins.json | head -1 | tr -d '='"}
+  - {id: marker, title: "Leave a pin with a marker: name `ZZname`, text `ZZtext`, page `https://zz.example`. Then look at the source of the wall. How many times does `ZZname` stand there?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: ["curl -s -o /dev/null -d 'name=ZZname&text=ZZtext&site=https://zz.example' https://pinwall.harbourline.lab/pins", "curl -s https://pinwall.harbourline.lab/ | grep -o ZZname | wc -l"]}
+  - {id: attribute, title: "A name without any `<`: leave a pin with the name `x onmouseover=alert(1)`. In the source, the card has a new attribute", type: simulated_state, condition: "rawLike(/=>\\n[\\s\\S]*<div class=\"card\" title=x onmouseover=alert\\(1\\)>/)"}
+  - {id: link, title: "Now the address of the page: leave a pin with `javascript:alert(1)` as page. The link on the wall starts a script", type: simulated_state, condition: "rawLike(/=>\\n[\\s\\S]*href=\"javascript:alert\\(1\\)\"/)"}
+  - {id: sheet, title: "Even a table can be code. Leave a pin with the text `=1+1`, and open `/pins.csv`. A spreadsheet would calculate this cell", type: simulated_state, condition: "rawLike(/^GET \\/pins\\.csv [\\s\\S]*=>\\n[\\s\\S]*\"=1\\+1\"/)"}
+  - {id: text, title: "Repair 1, text: the text of a pin is shown as it was typed. Look for `|safe` in `templates/wall.html`", type: simulated_state, condition: "holds(pinwall, F1)"}
+  - {id: quotes, title: "Repair 2, attribute: the name in `title=` cannot leave its place", type: simulated_state, condition: "holds(pinwall, F2)"}
+  - {id: scheme, title: "Repair 3, address: only `http://` and `https://` become a link", type: simulated_state, condition: "holds(pinwall, F3)"}
+  - {id: block, title: "Repair 4, script block: hand the list to JavaScript with `tojson`", type: simulated_state, condition: "holds(pinwall, F4)"}
+  - {id: dom, title: "Repair 5, browser: `static/pinwall.js` writes names and texts without `innerHTML`", type: simulated_state, condition: "holds(pinwall, F5)"}
+  - {id: csv, title: "Repair 6, table: a cell that begins with `=`, `+`, `-` or `@` gets an apostrophe in front", type: simulated_state, condition: "holds(pinwall, F6)"}
+  - {id: soup, title: "Look at the wall in Tidebrowser again. Lily likes soup, O'Neil has his name, and the tag of the visitor is only a line of text. Then run `retest`: 14 cases", type: simulated_state, condition: "retested(pinwall) && holds(pinwall, F1) && holds(pinwall, F2) && holds(pinwall, F3) && holds(pinwall, F4) && holds(pinwall, F5) && holds(pinwall, F6) && sinceRawLike(csv, /^GET \\/ HTTP[\\s\\S]*=>\\nHTTP\\/\\S+ 200/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "When should a text be encoded?", options: ["When it arrives, once, so that the database is clean", "At night, for the whole database", "When it goes out, for the place where it lands", "Only if it contains a script"], correct: 2, explanation: "On arrival you do not know where it will go. HTML, JavaScript, SQL and CSV need different encodings. Store the text as it was typed."}
+  - {id: q2, prompt: "Jinja encodes `<`, `>`, `&` and quotes by itself. Why was `title={{ p.name }}` still open?", options: ["Without quotes, a space ends the attribute", "Jinja does not encode attributes at all", "A title may not contain names", "The name was too long"], correct: 0, explanation: "`x onmouseover=...` contains no sign that Jinja has to encode. The quotes in the template are your part of the work."}
+  - {id: q3, prompt: "Which line is safe in the browser?", options: ["box.innerHTML = '<b>' + name + '</b>'", "box.insertAdjacentHTML('beforeend', name)", "document.write(name)", "box.textContent = name"], correct: 3, explanation: "textContent takes everything as text. The other three hand the text to the HTML parser."}
+  - {id: q4, prompt: "Why does HTML encoding not help against `href=\"javascript:...\"`?", options: ["The browser ignores encoded links", "The address contains no sign that would be encoded", "Links are never encoded", "JavaScript is faster than HTML"], correct: 1, explanation: "The text is a correct address, only of a bad kind. Here you need a check: does it begin with http:// or https://?"}
+  - {id: q5, prompt: "What does a Content Security Policy add?", options: ["It replaces the encoding in the templates", "It encrypts the page", "It repairs the old pins in the database by itself", "It is a second wall, if one place was forgotten"], correct: 3, explanation: "A good policy stops scripts that do not come from your server. But a foreign text can still change your page. The first wall is the encoding."}

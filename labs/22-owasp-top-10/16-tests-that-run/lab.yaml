@@ -1,0 +1,53 @@
+schema_version: 1
+id: 16-tests-that-run
+title: Security tests that run alone
+summary: You have repaired a hole. In March somebody will open it again, because nobody remembers. Write tests that remember for you, collect all checks in one command, and let the server run it before each change.
+track: core
+difficulty: intermediate
+estimated_minutes: 80
+tags: [tests, unittest, node test, regression, ci, pipeline, bandit, gitleaks, pip-audit, python, javascript]
+objectives: ["Write a test that shows a hole, then repair the program", Test all addresses at once, Test a script for the browser with Node, Collect all checks in one command, "Let a server run the checks, and protect the main branch with them"]
+standards: {cwe: [CWE-639, CWE-306, CWE-20], owasp: ["A01:2025", "A08:2025"], nist: [SP 800-218]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: app01, ip: 10.20.4.61}
+  kits: [project, git, python, web, secure]
+  apps: [terminal, pyedit, boatyard, tide, files, guide]
+  open: [pyedit, terminal]
+  start: /home/learner/boathire
+  banner: false
+  notify: {title: "From Owen: a small change", body: "Hello! The boat hire has 4 tests, and all are green, so it must be safe. I have a small change for you in ~/owen.diff: now people can cancel a booking directly from the mail, without a sign-in. Could you put it in? The sudo password on app01 is shellschool.", icon: boatyard}
+  python: {open: ~/boathire/tests/test_app.py}
+  files:
+    - {path: /home/learner/owen.diff, age: 1, content: "--- app.py\n+++ app.py\n@@ -78,9 +78,8 @@\n \n @app.post(\"/bookings/<int:number>/cancel\")\n-@login_required\n def cancel(number):\n     bookings = load()\n     found = bookings.get(str(number))\n-    if found is None or found[\"who\"] != session[\"user\"]:\n+    if found is None:\n         abort(404)\n     del bookings[str(number)]\n"}
+  git:
+    ssh: true
+    hub:
+      at: /harbourline/boathire
+      repos:
+        - {name: harbourline/boathire, desc: Small boats for our guests, collab: {mary: admin, owen: write, learner: admin}, steps: boathire}
+    repos:
+      - {path: /home/learner/boathire, clone: "hub:harbourline/boathire", url: "git@boatyard.example:harbourline/boathire.git"}
+  web:
+    sites: [boathire]
+    start: https://boathire.harbourline.lab/
+checks:
+  - {id: count, title: "Run the tests that exist: `python3 -m unittest -v`. All are green. Read their names: how many of them try something **forbidden**?", type: answer_submitted, prompt: Number of tests, accept: ["0", zero, none], verify: "python3 -m unittest -v 2>&1 | grep -c forbidden"}
+  - {id: red, title: "Owen can read booking 1 of Mary. Write a test in `tests/test_security.py` that shows this. It must **fail** now. Then `retest boathire F1`", type: simulated_state, condition: "holds(boathire, F1)"}
+  - {id: green, title: "Now repair `booking()` in `app.py`, until all your tests are green", type: simulated_state, condition: "holds(boathire, F2)"}
+  - {id: doors, title: "One test for **all** addresses: without a sign-in, nobody comes in. It must also find an address that somebody adds next year", type: simulated_state, condition: "holds(boathire, F3)"}
+  - {id: numbers, title: "One test for bad numbers of hours: 0, 9, a word, nothing. The answer is always 400", type: simulated_state, condition: "holds(boathire, F4)"}
+  - {id: link, title: "The browser has a program too. Add a test for `javascript:alert(1)//https://` to `tests/links.test.js`, see it fail with `node --test`, and repair `static/links.js`", type: simulated_state, condition: "holds(boathire, F5)"}
+  - {id: all, title: "Write `check.sh`: both kinds of tests, `bandit`, `gitleaks` and `pip-audit`. If one of them fails, the script ends with an error", type: simulated_state, condition: "holds(boathire, F6)"}
+  - {id: flow, title: "Let the server do it. On a branch `tests`, add the workflow `.boatyard/workflows/test.yml` with a job `test` that runs `bash check.sh`. Commit all, and push until the run is green", type: simulated_state, condition: "run(harbourline/boathire, tests, success) && fileLike(hub:harbourline/boathire, tests, .boatyard/workflows/test.yml, /check\\.sh/) && intree(hub:harbourline/boathire, tests, tests/test_security.py)"}
+  - {id: main, title: "Bring the branch into `main` with a pull request on Boatyard", type: simulated_state, condition: "pull(harbourline/boathire, tests, merged) && intree(hub:harbourline/boathire, main, check.sh)"}
+  - {id: rule, title: "Make a rule for `main`: only with a pull request, and only if the check `test` is green. It counts for everybody", type: simulated_state, condition: "rule(harbourline/boathire, main, pr, check:test, admins)"}
+  - {id: owen, title: "Now the change of Owen. Get the new `main`, make a branch `owen`, apply `~/owen.diff`, push it, and open a pull request. What does the server say?", type: simulated_state, condition: "run(harbourline/boathire, owen, failure) && pull(harbourline/boathire, owen, open) && fileLike(hub:harbourline/boathire, main, app.py, /cancel\"\\)\\n@login_required/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You write a test for a hole before you repair it. Why must it fail first?", options: ["Because Git accepts a new test only if it has failed once", "It shows that the test can really see the hole", "So that the pipeline is faster", "It must not fail, that is a mistake"], correct: 1, explanation: "A test that was never red may test nothing at all. Perhaps it asks for the wrong address."}
+  - {id: q2, prompt: "Four tests are green. What do you know about the program?", options: ["It is secure", "It has no more mistakes", "It does these four things", "It is faster than before"], correct: 2, explanation: "A test answers only its own question. Most tests ask whether something works. Security needs tests that ask whether something is refused."}
+  - {id: q3, prompt: "Why does the test for the doors take its list from `app.url_map`?", options: ["It also has the addresses of next year", "A loop is only possible with this list", "The list is secret", "Because tests may not contain addresses"], correct: 0, explanation: "A list by hand is right on the day when it is written. The next address is forgotten, and that is the one without a lock."}
+  - {id: q4, prompt: "What does `set -e` do in `check.sh`?", options: ["It hides error messages", "It repeats a failed command", "It starts all commands at the same time", "The script stops when a command fails"], correct: 3, explanation: "Without it, only the last command counts. The tests could fail, and the script would still end with 0, that is: all is well."}
+  - {id: q5, prompt: "The pipeline is red, and the ship leaves in an hour. What is a good way?", options: ["Switch the test off, and do it later", "Repair it, or take the change back", "Give everybody the right to go around the rule for this one evening", "Delete the workflow file"], correct: 1, explanation: "Tests that are switched off for a day stay off for a year. If there must be an exception, a person decides it, with a name and a date."}

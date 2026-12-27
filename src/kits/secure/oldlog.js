@@ -1,0 +1,9 @@
+// Access logs of earlier days: normal work of an office, and the lines that matter for the lab. All made up, always the same.
+import { strftime } from '../../core/commands.js';
+export const AG = { win: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Tidebrowser/9.2', mac: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Tidebrowser/9.2', lin: 'Mozilla/5.0 (X11; Linux x86_64) Tidebrowser/9.1', ph: 'Mozilla/5.0 (Linux; Android 16) Tidebrowser/9.2 Mobile', curl: 'curl/8.5.0', py: 'python-requests/2.32.3', up: 'uptime-check/1.4' };
+export const D = (d, h, m, s = 0) => Date.UTC(2026, 10, d, h, m, s);
+export const line = ([t, ip, req, status, size, agent = AG.win, ref = '-']) => `${ip} - - [${strftime('%d/%b/%Y:%H:%M:%S %z', t)}] "${req} HTTP/2.0" ${status} ${size} "${ref}" "${agent}"\n`;
+export const rnd = (seed) => { let x = seed >>> 0 || 7; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 4294967296; }; };
+// days: [14, 15], n: requests per day, who: [[ip, agent]], what: [[request, status, size, weight]], plus: own rows
+export function access({ days = [16, 17], n = 60, who, what, plus = [], seed = 5 }) { const r = rnd(seed), L = [...plus]; const pick = (A, w = () => 1) => { let s = A.reduce((a, x) => a + w(x), 0) * r(); for (const x of A) if ((s -= w(x)) <= 0) return x; return A.at(-1); }; for (const d of days) { for (let i = 0; i < n; i++) { const [ip, ag] = pick(who); let [q, st, size] = pick(what, (x) => x[3] ?? 1); if (typeof q === 'function') q = q(ip, r); L.push([D(d, 7, 0) + Math.floor(r() * 11 * 3600) * 1000, ip, q, st, size + Math.floor(r() * 9), ag]); } for (let h = 0; h < 24; h += 6) L.push([D(d, h, 0, 5), '10.20.4.60', 'GET /health', 200, 3, AG.up]); } return L.sort((a, b) => a[0] - b[0]).map(line).join(''); }
+export const STAFF = { mary: ['10.20.4.51', AG.win], paige: ['10.20.4.52', AG.mac], lily: ['10.20.4.58', AG.win], martin: ['10.20.4.66', AG.win], jason: ['10.20.4.70', AG.win] };

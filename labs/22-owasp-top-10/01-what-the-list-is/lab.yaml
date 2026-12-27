@@ -1,0 +1,46 @@
+schema_version: 1
+id: 01-what-the-list-is
+title: What the OWASP Top 10 is
+summary: Ten families of mistakes, made from the tests of 2.8 million applications and a survey. Read the numbers yourself, see why counting is harder than it looks, and take one small mistake through the five steps of this module.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [owasp top 10, cwe, statistics, data exposure, secure coding]
+objectives: [Say what the OWASP Top 10 is and what it is not, "Tell the difference between incidence and number of findings", Say what changed between 2021 and 2025, "Take a mistake through five steps: see, read, trace, repair, prove"]
+standards: {cwe: [CWE-201], owasp: ["A01:2025"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: app01, ip: 10.20.4.61}
+  kits: [python, web, secure]
+  apps: [terminal, tide, pyedit, files, guide]
+  open: [tide, terminal]
+  start: /home/learner/top10
+  banner: false
+  notify: {title: "From Paige: welcome to the team", body: "From today you look after our small web applications. Most mistakes in them are old friends: they stand in the OWASP Top 10. Look at the list first, its numbers are in ~/top10. Then try it on our pinboard, its code is in ~/pinboard. The sudo password is shellschool.", icon: terminal}
+  python: {open: ~/pinboard/app.py}
+  secure: {top10: true}
+  web:
+    sites: [pinboard]
+    start: https://pinboard.harbourline.lab/
+checks:
+  - {id: new, title: "In `~/top10`, compare `2021.csv` with `2025.csv`. Which category is **completely new** in 2025?", type: answer_submitted, prompt: Name of the category, accept: [mishandling of exceptional conditions, "a10", "a10:2025", "/mishandling.*condition/"], verify: "tail -1 2025.csv | cut -d, -f2"}
+  - {id: gone, title: "One category of 2021 has no line of its own any more. It is a part of A01 now. Which one?", type: answer_submitted, prompt: Name of the category, accept: [ssrf, server-side request forgery, "a10:2021", "/server.side request forgery/"], verify: "tail -1 2021.csv | cut -d, -f2"}
+  - {id: map, title: "Each category is a box of weaknesses with a CWE number. In which category lies `CWE-89`, SQL injection? Ask `cwe-map.csv`", type: answer_submitted, prompt: Number of the category, accept: [a05, "a05:2025", injection], verify: "grep '^CWE-89,' cwe-map.csv | cut -d, -f2"}
+  - {id: small, title: "The boxes are not of the same size. How many weaknesses belong to **A09**, logging and alerting?", type: answer_submitted, prompt: Number, accept: ["5", five], verify: "grep -c 'A09:2025' cwe-map.csv"}
+  - {id: most, title: "Now make a list yourself. `survey.csv` has the results of 40 tests. Add up the column `findings` for each CWE. Which CWE was **found most often**?", type: answer_submitted, prompt: CWE number, accept: [cwe-79, "79"], verify: "tail -n +2 survey.csv | awk -F, '{s[$2]+=$3} END {for (k in s) print s[k], k}' | sort -nr | head -1 | cut -d' ' -f2"}
+  - {id: spread, title: "And now count applications, not findings. Which CWE do **most applications** have?", type: answer_submitted, prompt: CWE number, accept: [cwe-862, "862"], verify: "tail -n +2 survey.csv | cut -d, -f2 | sort | uniq -c | sort -nr | head -1 | awk '{print $2}'"}
+  - {id: percent, title: "In how many percent of the 40 applications was it? This number is called the **incidence rate**", type: answer_submitted, prompt: Percent, accept: ["55", "55%", "55 %", "55.0"], verify: "echo $((100 * $(grep -c ',CWE-862,' survey.csv) / 40))"}
+  - {id: rate, title: "Sort the real numbers in `2025.csv` by `avg_incidence`. Which category has the highest rate? It is **not** number 1 of the list", type: answer_submitted, prompt: Number of the category, accept: [a03, "a03:2025", software supply chain failures], verify: "tail -n +2 2025.csv | sort -t, -k5 -nr | head -1 | cut -d, -f1"}
+  - {id: see, title: "Step 1, see it. The pinboard has a feed for other programs: `https://pinboard.harbourline.lab/feed.json`. Which office will be closed? This was never published", type: answer_submitted, prompt: City, accept: [leith], verify: "curl -s https://pinboard.harbourline.lab/feed.json | grep -o 'office in [A-Z][a-z]*' | cut -d' ' -f3"}
+  - {id: read, title: "Step 2, read the code. In `~/pinboard/app.py`, two functions look at the `status` of a notice. Which one forgets it?", type: answer_submitted, prompt: Name of the function, accept: [feed, "feed()"], verify: "grep -B4 'jsonify(notices)' ~/pinboard/app.py | grep -o 'def [a-z]*' | cut -d' ' -f2"}
+  - {id: trace, title: "Step 3, find the trace. Which address from **outside** has read the feed, according to `/var/log/nginx/pinboard.access.log`?", type: answer_submitted, prompt: IP address, accept: ["198.51.100.201"], verify: "grep 'feed.json' /var/log/nginx/pinboard.access.log | grep -v '^10\\.' | head -1 | cut -d' ' -f1"}
+  - {id: repair, title: "Step 4, repair it. The feed shall give out only notices with the status `published`. Then `sudo systemctl restart pinboard`", type: simulated_state, condition: "holds(pinboard, F1)"}
+  - {id: prove, title: "Step 5, prove it. Run `retest`: the drafts must be gone, and the feed must still work", type: simulated_state, condition: "retested(pinboard) && holds(pinboard, F1)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the OWASP Top 10?", options: ["A law about security that every website in Europe and the USA must follow", "A list of the ten most dangerous attackers", "A document that makes people aware of common risks", "A program that finds holes in websites"], correct: 2, explanation: "It wants to raise awareness. For a complete check of an application there is another document of OWASP, the ASVS."}
+  - {id: q2, prompt: "A scanner found the same mistake 4,000 times in one application. How does OWASP count it?", options: ["As one application that has it", "As 4,000 findings of this weakness", "As ten, the highest possible value", "Not at all, because scanners are not used"], correct: 0, explanation: "They ask: how many applications have this weakness at least once? Otherwise, tools that repeat every line would decide the order."}
+  - {id: q3, prompt: "Two of the ten places are given by a survey among professionals, and not by the data. Why?", options: ["The data of the companies is secret", "Some risks can hardly be tested by a program yet", "The survey is cheaper than the tests", "The data were good enough for eight categories only by mistake"], correct: 1, explanation: "Test data look into the past. Who works with this every day sees new risks earlier, for example in the supply chain."}
+  - {id: q4, prompt: "Your application has no mistake from the Top 10. What can you say?", options: ["It is secure against all attacks", "It needs no more tests for a year", "It fulfils all laws on data protection", "It is free of the most common mistakes"], correct: 3, explanation: "The list is a start. The CWE dictionary of MITRE has more than 900 weaknesses, and every application has rules of its own."}
+  - {id: q5, prompt: "Where should a repair of the feed stand?", options: ["In the program that reads the feed", "In the menu, by removing the link", "On the server", "In the log, by deleting the line"], correct: 2, explanation: "The server decides what leaves the house. What it has sent, it cannot take back."}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Page{% endblock %}
+{% block main %}
+{# a note #}
+{% for m in get_flashed_messages() %}<p>{{ m }}</p>{% endfor %}
+<ul>
+{%- for r in rows %}
+  <li class="{{ 'odd' if loop.index is odd else 'even' }}" title="{{ r.name }}">{{ loop.index }} {{ r.name|upper }} {{ "%.2f"|format(r.n) }}</li>
+{%- else %}
+  <li>none</li>
+{%- endfor %}
+</ul>
+{% if html and not none %}{{ html }} {{ html|safe }}{% elif items %}x{% else %}y{% endif %}
+{% set total = rows|length + 1 %}<b>{{ total }}</b> {{ url_for('x', n=5) }} {{ items|join(", ") }} {{ none }} {{ none|default("d") }} {{ nope|default("d") }}
+<script>var a = {{ rows|tojson }};</script>
+{{ session.user or "guest" }} {{ rows[1]["name"] }} {{ rows[0].missing }} {{ 10 // 3 }} {{ "a" ~ 1 }} {{ 3 > 2 and "x" in items }}
+{% endblock %}

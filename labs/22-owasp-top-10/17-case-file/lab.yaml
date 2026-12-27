@@ -1,0 +1,57 @@
+schema_version: 1
+id: 17-case-file
+title: "Case file: the golden watch"
+summary: A golden watch is gone, together with its entry in the list. Mary was asleep, but the log says that she was there. Follow the trace through two logs and the code, close five holes and one more that nobody has used yet, and write the report.
+track: core
+difficulty: advanced
+estimated_minutes: 90
+tags: [incident, logs, code review, path traversal, session forging, fail open, logging, regression test, capstone]
+objectives: [Put two logs into one story, "Find the line of code behind each step", Contain first and repair in a good order, "Prove each repair, and keep it with a test", Write a short and exact report]
+standards: {cwe: [CWE-22, CWE-798, CWE-200, CWE-636, CWE-778, CWE-79], owasp: ["A01:2025", "A07:2025", "A09:2025", "A10:2025"], nist: [SP 800-61r3, SP 800-218]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: app01, ip: 10.20.4.61}
+  kits: [project, python, web, secure]
+  apps: [terminal, pyedit, tide, report, files, guide]
+  open: [pyedit, terminal]
+  start: /home/learner/lostfound
+  banner: false
+  notify: {title: "Ticket 2718: where is the watch?", body: "From Mary: a man came to the office at 9 and showed a claim for the golden watch, number 9. Lily gave it to him. But the code on his paper was only the letter x! And in our list there is no number 9 any more. The log says that I was on the staff page last night. I was asleep. The program is in ~/lostfound on app01, its logs are /var/log/lostfound/app.log and /var/log/nginx/lostfound.access.log. The sudo password is shellschool.", icon: report}
+  python: {open: ~/lostfound/app.py}
+  web:
+    sites: [lostfound]
+    start: https://lostfound.harbourline.lab/
+report:
+  title: Incident report, ticket 2718
+  intro: For Mary and the head of the harbour. Only what the logs and the code can prove. Times are in UTC, 17 November.
+  fields:
+    - {label: How did the stranger get the key for the sessions?, options: [He guessed the password of Mary, He read settings.py through the page for the photos, He found it on a piece of paper, He broke into the server with SSH], accept: [He read settings.py through the page for the photos], wrong: "Look at the requests to /photo in the access log."}
+    - {label: "When was he on the staff page for the first time? (HH:MM)", accept: ["01:21", "1:21", "01:21:09"], wrong: "Look for the staff page and the foreign address in app.log."}
+    - {label: Why is there no sign-in of him in the log?, options: [The log was deleted, He signed a session himself with the key, Mary had left her browser open, The sign-in page was broken], accept: [He signed a session himself with the key], wrong: "The session is a signed cookie. What does somebody need to write one?"}
+    - {label: Whose data did he read?, options: [Nobody's, The passwords of the staff, "The names and phone numbers of the finders"], accept: ["The names and phone numbers of the finders"], wrong: "What stands in the answer of /api/finds/1, before your repair?"}
+    - {label: Why did the code x open the box?, options: [x was the right code, An error in the check was treated as a yes, The code was too short], accept: [An error in the check was treated as a yes], wrong: "Read the lines after except in the old code_is_right()."}
+    - {label: Why did nobody see who deleted number 9?, options: [The program wrote no line about a deletion, The log was full, Deleting is not possible], accept: [The program wrote no line about a deletion], wrong: "Compare the access log at 01:26 with app.log at the same time."}
+    - {label: What keeps these holes closed next year?, options: [A mail to all, Tests that run before each change, A longer password for Mary], accept: [Tests that run before each change], wrong: "Lab 16."}
+  success: The harbour informs the 12 finders on the same day. The man is caught on the camera of the office, and the watch is back. Mary puts your tests into the pipeline.
+checks:
+  - {id: who, title: "Begin with the watch. In `/var/log/lostfound/app.log`, who has claimed number 9? Give the address", type: answer_submitted, prompt: IP address, accept: ["203.0.113.58"], verify: "grep 'claim ok number=9' /var/log/lostfound/app.log | grep -o '203[0-9.]*'"}
+  - {id: how, title: "Now follow this address in the access log. He has read two files that are no photos. The second one contains a secret. What is its name?", type: answer_submitted, prompt: File name, accept: [settings.py, "../settings.py"], verify: "grep 203.0.113.58 /var/log/nginx/lostfound.access.log | grep -o 'photo?name=[^ ]*' | tail -1 | cut -d/ -f2"}
+  - {id: name, title: "He never signed in. But the log has a name for him on the staff page. Whose?", type: answer_submitted, prompt: Name, accept: [mary], verify: "grep 'staff page' /var/log/lostfound/app.log | grep 203.0.113.58 | grep -o 'user=[a-z]*' | sort -u | cut -d= -f2"}
+  - {id: taken, title: "Between the two, he called `/api/finds/1`, `/api/finds/2` and so on. How many finds did he read?", type: answer_submitted, prompt: Number, accept: ["12", twelve], verify: "grep 203.0.113.58 /var/log/nginx/lostfound.access.log | grep -c 'finds/'"}
+  - {id: photo, title: "Close the way in: `photo()` shows only files from the folder `photos`", type: simulated_state, condition: "holds(lostfound, F1)"}
+  - {id: key, title: "Throw him out: a new, random key, outside of the project. The old one must sign nothing any more", type: simulated_state, condition: "holds(lostfound, F2)"}
+  - {id: api, title: "`/api/finds/<number>` tells everybody who found a thing, and his phone number. Give out only what the page needs", type: simulated_state, condition: "holds(lostfound, F3)"}
+  - {id: claim, title: "Repair `code_is_right()`: a letter is not a code", type: simulated_state, condition: "holds(lostfound, F4)"}
+  - {id: trace, title: "At 01:26 somebody deleted number 9, and `app.log` says nothing about it. Next time it must: who, from where, and which number", type: simulated_state, condition: "holds(lostfound, F5)"}
+  - {id: rest, title: "Read on. There is one more hole, which nobody has used yet. The scanner for Python will not find it. Repair it", type: simulated_state, condition: "holds(lostfound, F6)"}
+  - {id: tests, title: "Write two tests that would have noticed the open `photo()` and the code `x`. They must be green with the good program", type: simulated_state, condition: "holds(lostfound, F7)"}
+  - {id: done, title: "Run `retest`. All 17 cases must pass", type: simulated_state, condition: "retested(lostfound) && holds(lostfound, F1) && holds(lostfound, F2) && holds(lostfound, F3) && holds(lostfound, F4) && holds(lostfound, F5) && holds(lostfound, F6) && holds(lostfound, F7)"}
+  - {id: rep, title: "Fill in the **Incident Report**", type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "Mary changes her password. Does that stop the stranger?", options: ["Yes, he is signed out at once", "Yes, but only after a day", "No, he does not need her password", "No, because her new password is too short"], correct: 2, explanation: "He signs the sessions himself. Only a new key makes all old and all forged sessions worthless."}
+  - {id: q2, prompt: "Which of these mistakes was the most dangerous one?", options: ["The page for the photos, because it opened the way to the others", "The missing line in the log, because nobody could see the deletion at all", "The code x", "The list with innerHTML"], correct: 0, explanation: "Holes form a chain. The first link gave him the code and the key. Without it, the rest would have been much harder."}
+  - {id: q3, prompt: "You find the hole in `photo()`. Why do you also look at the logs of the last months?", options: ["To delete them", "Somebody else may have used it before", "To find out who wrote the code", "The law forbids it"], correct: 1, explanation: "The man of last night is the one whom you have noticed. The same request may stand in older logs, from other addresses."}
+  - {id: q4, prompt: "`except Exception: return True` in a check of a code. What is the general rule?", options: ["Never use except", "Errors belong on the page of the visitor", "Every check needs two functions", "If a check cannot decide, the answer is no"], correct: 3, explanation: "This is called fail closed. An unknown case must lead to the safe side."}
+  - {id: q5, prompt: "When do you write the regression test?", options: ["When there is time, after the holidays", "Together with the repair", "Only for holes that somebody has used", "Before the next audit"], correct: 1, explanation: "Now you know the hole best. In a month, nobody remembers the exact request."}

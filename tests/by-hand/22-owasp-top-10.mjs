@@ -1,0 +1,32 @@
+// Tasks of "OWASP Top 10" that are done in windows and not by typing a command
+import { readFileSync } from 'node:fs'; import { cut, typeIn, report } from '../auto.mjs'; import { go, inPage } from './14-http.mjs'; import { fill, signIn, link, tideMenu } from './15-cookies.mjs'; void fill; void tideMenu;
+const PA = 'https://parcels.harbourline.lab';
+// The same without a window, for tests/mods/22-owasp-top-10.test.mjs: (W, c) => {}, W = { net, nav, form, type, st, m }
+const login = (W, base, user, password) => W.form(base + '/login', { user, password });
+const BB = 'https://berthbook.harbourline.lab', TD = 'https://ticketdesk.harbourline.lab', api = (W, p, o, base = TD) => W.net.agent.fetch({ url: base + p, method: 'POST', mode: 'cors', origin: base, referrer: base + '/', top: 'harbourline.lab', headers: [['Content-Type', 'application/json']], body: JSON.stringify(o) });
+// Lab 16 on Boatyard: the same with the hub itself
+const RB = 'harbourline/boathire', OWEN = ['git switch main', 'git pull -q', 'git switch -c owen', 'patch -p0 < ~/owen.diff', 'git commit -am "Cancel without a sign-in"', 'git push -q -u origin owen'];
+export const WITHOUT = {
+  '16-tests-that-run/flow': async (W, c) => { for (const x of c.answer.cmds) await W.type(x); await W.m.hub.ci.busy; const r = W.m.hub.find(RB).runs[0]; if (r?.conclusion !== 'success') console.log(r?.jobs.flatMap((j) => j.steps.map((x) => x.log)).join('\n') ?? 'no run'); },
+  '16-tests-that-run/main': async (W) => { const H = W.m.hub; await H.ci.busy; if (!H.find(RB).git.ref('refs/heads/tests')) return; const q = H.openPull(H.find(RB), { title: 'Tests', head: 'tests', base: 'main' }); await H.ci.busy; if (!H.merge(q, 'merge')) console.log('blocked'); await H.ci.busy; },
+  '16-tests-that-run/rule': (W) => { const H = W.m.hub; H.find(RB).rules.push(H.rule({ pattern: 'main', pr: true, approvals: 0, checks: ['test'], admins: true })); H.note('hub-rule', 'main'); },
+  '16-tests-that-run/owen': async (W) => { const H = W.m.hub; for (const l of OWEN) await W.type(l); await H.ci.busy; const q = H.openPull(H.find(RB), { title: 'Cancel without a sign-in', head: 'owen', base: 'main' }); await H.ci.busy; if (H.merge(q, 'merge')) throw new Error('the gate is open'); },
+  '12-input-validation/good': (W) => api(W, '/api/berths', { ship: 'Tern', length: 24, arrives: '2026-12-04', mail: 'captain@tern.example' }, BB),
+  '07-insecure-design/buy': async (W) => { await W.nav(TD + '/'); await api(W, '/api/login', { card: 'FC-1007', pin: '4410' }); await api(W, '/api/orders', { sailing: 1, seats: 2, price: 24 }); },
+  '02-broken-access-control/mine': async (W) => { await login(W, PA, 'tyler', 'Copper-Gull-4'); await W.nav(PA + '/invoices/1041'); },
+};
+// Tasks that end with a repair: type the answer, then wait until the lab has run its test list. This can take some seconds on a busy computer
+const M = JSON.parse(readFileSync(new URL('../../src/gen/labs.json', import.meta.url))).find((x) => x.id === '22-owasp-top-10'); const AUTO = {};
+for (const L of M?.labs ?? []) for (const c of L.checks) if (/holds\(/.test(c.condition ?? '') && c.answer?.cmds) AUTO[`${L.id}/${c.id}`] = Object.assign(async (u, k, p) => { for (const x of c.answer.cmds) { const [line, app] = cut(L, x); await typeIn(p, app, line); } await p.evaluate(() => __lab.machine.secure.settle()); await u.sleep(150); }, { auto: true });
+const B = '.app-boatyard ', yard = async (u, p, url) => { await u.app('boatyard'); await p.evaluate((x) => __lab.machine.browser.go(x), url); await u.sleep(200); }, btn = async (p, t) => { await p.locator(B + '.by-page button', { hasText: t }).first().click(); await p.waitForTimeout(160); }, runs = (p, b, want) => p.waitForFunction(([r, x, w]) => { const u = __lab.machine.hub.find(r).runs.filter((q) => q.branch === x); return u.length && u.every((q) => q.status === 'completed') && u[0].conclusion === w; }, [RB, b, want], { timeout: 120000 });
+export default {
+  ...AUTO,
+  '17-case-file/rep': (u) => report(u, [['How did the stranger get the key for the sessions?', 'He read settings.py through the page for the photos'], ['When was he on the staff page for the first time? (HH:MM)', '01:21'], ['Why is there no sign-in of him in the log?', 'He signed a session himself with the key'], ['Whose data did he read?', 'The names and phone numbers of the finders'], ['Why did the code x open the box?', 'An error in the check was treated as a yes'], ['Why did nobody see who deleted number 9?', 'The program wrote no line about a deletion'], ['What keeps these holes closed next year?', 'Tests that run before each change']]),
+  '16-tests-that-run/flow': async (u, c, p) => { for (const x of c.answer.cmds) await typeIn(p, 'terminal', x); await runs(p, 'tests', 'success'); await u.sleep(200); },
+  '16-tests-that-run/main': async (u, c, p) => { await yard(u, p, `/${RB}/pull/new/tests`); await btn(p, 'Create pull request'); await runs(p, 'tests', 'success'); await u.sleep(400); await btn(p, 'Merge pull request'); await u.sleep(300); },
+  '16-tests-that-run/rule': async (u, c, p) => { await yard(u, p, `/${RB}/settings/branches/new`); await p.locator(`${B}[aria-label="Branch name pattern"]`).first().fill('main'); for (const t of ['Require a pull request before merging', 'Do not allow bypassing the above settings']) { await p.locator(B + '.by-ck', { hasText: t }).last().locator('input').first().check(); await u.sleep(80); } await p.locator(`${B}[aria-label="Check test"]`).first().check(); await btn(p, 'Create'); },
+  '16-tests-that-run/owen': async (u, c, p) => { for (const l of OWEN) await typeIn(p, 'terminal', l); await yard(u, p, `/${RB}/pull/new/owen`); await btn(p, 'Create pull request'); await runs(p, 'owen', 'failure'); await u.sleep(300); },
+  '12-input-validation/good': async (u) => { await go(u, BB + '/'); const P = inPage(u); for (const [k, v] of [['ship', 'Tern'], ['length', '24'], ['arrives', '2026-12-04'], ['mail', 'captain@tern.example']]) await P.locator(`[name=${k}]`).fill(v); await P.locator('#berth button').click(); await u.sleep(900); },
+  '07-insecure-design/buy': async (u) => { await go(u, TD + '/'); const P = inPage(u); await P.locator('[name=card]').fill('FC-1007'); await P.locator('[name=pin]').fill('4410'); await P.locator('#login button').click(); await u.sleep(700); await P.locator('#order [name=seats]').fill('2'); await P.locator('#order button').click(); await u.sleep(700); },
+  '02-broken-access-control/mine': async (u) => { await signIn(u, 'tyler', 'Copper-Gull-4', PA); await link(u, '1041'); },
+}; void go;

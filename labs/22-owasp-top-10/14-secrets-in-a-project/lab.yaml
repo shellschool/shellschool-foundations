@@ -1,0 +1,49 @@
+schema_version: 1
+id: 14-secrets-in-a-project
+title: Secrets and parts of a project
+summary: The key of a mail service stands in five places, and a stranger has already used it. Find all of them, bring the keys out of the project, change them, and build a gate that stops the next one. Then clean the list of parts.
+track: core
+difficulty: intermediate
+estimated_minutes: 75
+tags: [secrets, gitleaks, environment, rotation, git, pre-commit, dependencies, pip-audit]
+objectives: ["Find secrets in files, in the history and in the browser", "Give a program its keys from outside of the project", Change a leaked key without stopping the work, Stop new secrets with a hook, Keep the list of parts short and exact]
+standards: {cwe: [CWE-798, CWE-540, CWE-532, CWE-1395], owasp: ["A07:2025", "A03:2025"], nist: [SP 800-218]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: app01, ip: 10.20.4.61}
+  kits: [git, project, python, web, secure]
+  apps: [terminal, tide, pyedit, files, guide]
+  open: [tide, terminal]
+  start: /home/learner/postroom
+  banner: false
+  notify: {title: "From Martin: 4800 letters?", body: "Gullmail has sent us a bill for 4800 letters. We have 3 guests on our list, and 320 in summer! Somebody else must have our key. The program is in ~/postroom, and Gullmail has a console at https://gullmail.example/. The sudo password is shellschool.", icon: tide}
+  files:
+    - {path: /home/learner/canary.txt, age: 1, content: "# a dummy for testing the hook, it opens nothing\nMAIL_KEY = \"gml_test_Zx9Yw8Vu7Ts6Rq5P\"\n"}
+  project: {history: postroom}
+  git: {}
+  python: {open: ~/postroom/config.py}
+  web:
+    sites: [postroom, gullmail, gullapi]
+    start: https://gullmail.example/
+checks:
+  - {id: files, title: "Let a scanner look at the folder: `gitleaks dir -v`. How many leaks does it find?", type: answer_submitted, prompt: Number of leaks, accept: ["4", four], verify: "gitleaks dir -v --no-banner 2>/dev/null | grep -c RuleID"}
+  - {id: history, title: "Now the history: `gitleaks git -v`. One more file had a key, and was deleted long ago. What is its name?", type: answer_submitted, prompt: File name, accept: [letters.env], verify: "gitleaks git -v --no-banner 2>/dev/null | grep '^File' | grep -o 'letters.env'"}
+  - {id: missed, title: "The scanner has missed one secret in `config.py`. What is its value?", type: answer_submitted, prompt: The value, exact_case: true, accept: [harbour2019], verify: "grep SECRET_KEY config.py | cut -d'\"' -f2"}
+  - {id: used, title: "Open the console of Gullmail at `https://gullmail.example/`. Which address outside of our network has used the key?", type: answer_submitted, prompt: IP address, accept: ["203.0.113.40"], verify: "curl -s https://gullmail.example/ | grep -o '203[0-9.]*' | sort -u"}
+  - {id: place, title: "Make a new place for the settings: `/etc/postroom.env`, only for root, with `MAIL_KEY` and a new, random `SECRET_KEY`. The service reads it with `EnvironmentFile=`", type: simulated_state, condition: safeenv(postroom)}
+  - {id: code, title: "Take the keys out of `config.py` and `README.md`. The program takes them from its environment", type: simulated_state, condition: "holds(postroom, F1)"}
+  - {id: rotate, title: "Make a new key in the console and put it into `/etc/postroom.env`. Restart, send a letter, and then revoke **both** old keys", type: simulated_state, condition: rotated(postroom)}
+  - {id: browser, title: "`static/letters.js` goes to every visitor, with a key in it. Repair it: our own server knows the number at `/api/usage`", type: simulated_state, condition: "holds(postroom, F2)"}
+  - {id: log, title: "Look at `/var/log/postroom/app.log`. The program writes the key there with each letter. Stop that, but keep the subject", type: simulated_state, condition: "holds(postroom, F3)"}
+  - {id: ignore, title: "Jason has a `.env` in the folder. Git must never take it, and `.venv/` neither. Write a `.gitignore`, and an `.env.example` that shows only the names. Commit all your repairs", type: simulated_state, condition: "ignored(/home/learner/postroom, .env) && ignored(/home/learner/postroom, .venv/pyvenv.cfg) && fileLike(/home/learner/postroom, HEAD, .env.example, /MAIL_KEY=(?!gml_live)/) && nointree(/home/learner/postroom, HEAD, .env) && nointree(/home/learner/postroom, HEAD, .venv/pyvenv.cfg) && intree(/home/learner/postroom, HEAD, .gitignore) && !fileLike(/home/learner/postroom, HEAD, config.py, /gml_/) && !fileLike(/home/learner/postroom, HEAD, static/letters.js, /gml_/) && !fileLike(/home/learner/postroom, HEAD, README.md, /gml_live/)"}
+  - {id: hook, title: "Build the gate: a hook `.git/hooks/pre-commit` that runs `gitleaks git --staged --redact`. Test it: copy `~/canary.txt` into the project, and try to commit it", type: simulated_state, condition: "canrun(/home/learner/postroom/.git/hooks/pre-commit) && has(/home/learner/postroom/.git/hooks/pre-commit, /gitleaks/) && git-hook-stop"}
+  - {id: parts, title: "Now the parts: run `pip-audit -r requirements.txt`, and look which package nobody imports. Clean the list and the environment", type: simulated_state, condition: "holds(postroom, F4)"}
+  - {id: done, title: "Remove the canary, commit the rest, and run `retest`. All 13 cases must pass", type: simulated_state, condition: "retested(postroom) && holds(postroom, F1) && holds(postroom, F2) && holds(postroom, F3) && holds(postroom, F4) && nothingnew(/home/learner/postroom) && nointree(/home/learner/postroom, HEAD, canary.txt) && fileLike(/home/learner/postroom, HEAD, requirements.txt, /quaymark==1\\.2\\.4/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You find a key in an old commit. The file was deleted two days later. What is true?", options: ["The key is safe, because the file is gone from the folder", "The key is still in every copy of the repository", "Git removes it after 90 days", "Only the author can still see it"], correct: 1, explanation: "Git keeps all versions, and every clone has them. The key is known until it is revoked."}
+  - {id: q2, prompt: "Why did the scanner miss `harbour2019`?", options: ["It cannot read Python files", "It reads only the first line of a file", "It searches for random-looking texts, and this is a word", "The word stands in its list of words that are permitted in every project"], correct: 2, explanation: "Scanners know the forms of famous keys and measure how random a text looks. A weak password looks like a normal word. So a scanner does not replace reading."}
+  - {id: q3, prompt: "A new key is ready. In which order do you change it?", options: ["New key into the program, test, revoke the old one", "Revoke the old one, wait a day, make a new one", "Keep both, the old one as a reserve", "Rename the old key"], correct: 0, explanation: "Like this, the work does not stop. If a stranger is using the key at this moment, revoke it at once, even if your program stands still for a while."}
+  - {id: q4, prompt: "The key is in a minified JavaScript file. Who can read it?", options: ["Nobody without the source code", "Only signed-in users", "Only the server", "Every visitor of the page"], correct: 3, explanation: "Everything that the browser gets belongs to the visitor. A key that must stay secret can only be on the server."}
+  - {id: q5, prompt: "Somebody commits with `git commit --no-verify`. What does that mean for your hook?", options: ["Git asks for a password", "It does not run, so the server must check again", "It runs twice", "The commit is deleted later"], correct: 1, explanation: "A hook on your own computer helps you, but it forces nobody. The same check must also run in the pipeline, where nobody can skip it."}

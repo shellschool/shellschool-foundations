@@ -1,0 +1,33 @@
+B403 blacklist 2 0 LOW HIGH 502 blacklists/blacklist_imports.html#b403-import-pickle | Consider possible security implications associated with pickle module.
+B404 blacklist 4 0 LOW HIGH 78 blacklists/blacklist_imports.html#b404-import-subprocess | Consider possible security implications associated with the subprocess module.
+B105 hardcoded_password_string 10 11 LOW MEDIUM 259 plugins/b105_hardcoded_password_string.html | Possible hardcoded password: 'harbour2019'
+B105 hardcoded_password_string 11 5 LOW MEDIUM 259 plugins/b105_hardcoded_password_string.html | Possible hardcoded password: 'abc'
+B311 blacklist 15 4 LOW HIGH 330 blacklists/blacklist_calls.html#b311-random | Standard pseudo-random generators are not suitable for security/cryptographic purposes.
+B324 hashlib 16 6 HIGH HIGH 327 plugins/b324_hashlib.html | Use of weak MD5 hash for security. Consider usedforsecurity=False
+B324 hashlib 18 6 HIGH HIGH 327 plugins/b324_hashlib.html | Use of weak MD5 hash for security. Consider usedforsecurity=False
+B324 hashlib 19 0 HIGH HIGH 327 plugins/b324_hashlib.html | Use of weak SHA1 hash for security. Consider usedforsecurity=False
+B301 blacklist 20 0 MEDIUM HIGH 502 blacklists/blacklist_calls.html#b301-pickle | Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue.
+B607 start_process_with_partial_path 21 0 LOW HIGH 78 plugins/b607_start_process_with_partial_path.html | Starting a process with a partial executable path
+B603 subprocess_without_shell_equals_true 21 0 LOW HIGH 78 plugins/b603_subprocess_without_shell_equals_true.html | subprocess call - check for execution of untrusted input.
+B603 subprocess_without_shell_equals_true 22 0 LOW HIGH 78 plugins/b603_subprocess_without_shell_equals_true.html | subprocess call - check for execution of untrusted input.
+B602 subprocess_popen_with_shell_equals_true 23 0 HIGH HIGH 78 plugins/b602_subprocess_popen_with_shell_equals_true.html | subprocess call with shell=True identified, security issue.
+B602 subprocess_popen_with_shell_equals_true 24 0 HIGH HIGH 78 plugins/b602_subprocess_popen_with_shell_equals_true.html | subprocess call with shell=True identified, security issue.
+B605 start_process_with_a_shell 25 0 HIGH HIGH 78 plugins/b605_start_process_with_a_shell.html | Starting a process with a shell, possible injection detected, security issue.
+B605 start_process_with_a_shell 26 0 LOW HIGH 78 plugins/b605_start_process_with_a_shell.html | Starting a process with a shell: Seems safe, but may be changed in the future, consider rewriting without shell
+B607 start_process_with_partial_path 26 0 LOW HIGH 78 plugins/b607_start_process_with_partial_path.html | Starting a process with a partial executable path
+B307 blacklist 27 0 MEDIUM HIGH 78 blacklists/blacklist_calls.html#b307-eval | Use of possibly insecure function - consider using safer ast.literal_eval.
+B102 exec_used 28 0 MEDIUM HIGH 78 plugins/b102_exec_used.html | Use of exec detected.
+B506 yaml_load 29 0 MEDIUM HIGH 20 plugins/b506_yaml_load.html | Use of unsafe yaml load. Allows instantiation of arbitrary objects. Consider yaml.safe_load().
+B501 request_with_no_cert_validation 31 0 HIGH HIGH 295 plugins/b501_request_with_no_cert_validation.html | Call to requests with verify=False disabling SSL certificate checks, security issue.
+B113 request_without_timeout 31 0 MEDIUM LOW 400 plugins/b113_request_without_timeout.html | Call to requests with timeout set to None
+B608 hardcoded_sql_expressions 32 4 MEDIUM LOW 89 plugins/b608_hardcoded_sql_expressions.html | Possible SQL injection vector through string-based query construction.
+B608 hardcoded_sql_expressions 33 6 MEDIUM LOW 89 plugins/b608_hardcoded_sql_expressions.html | Possible SQL injection vector through string-based query construction.
+B608 hardcoded_sql_expressions 34 10 MEDIUM MEDIUM 89 plugins/b608_hardcoded_sql_expressions.html | Possible SQL injection vector through string-based query construction.
+B608 hardcoded_sql_expressions 35 4 MEDIUM LOW 89 plugins/b608_hardcoded_sql_expressions.html | Possible SQL injection vector through string-based query construction.
+B101 assert_used 36 0 LOW HIGH 703 plugins/b101_assert_used.html | Use of assert detected. The enclosed code will be removed when compiling to optimised byte code.
+B112 try_except_continue 40 4 LOW HIGH 703 plugins/b112_try_except_continue.html | Try, Except, Continue detected.
+B107 hardcoded_password_default 42 0 LOW MEDIUM 259 plugins/b107_hardcoded_password_default.html | Possible hardcoded password: 'abc'
+B106 hardcoded_password_funcarg 43 4 LOW MEDIUM 259 plugins/b106_hardcoded_password_funcarg.html | Possible hardcoded password: 'abc'
+B105 hardcoded_password_string 44 19 LOW MEDIUM 259 plugins/b105_hardcoded_password_string.html | Possible hardcoded password: 'abc'
+B104 hardcoded_bind_all_interfaces 45 7 MEDIUM MEDIUM 605 plugins/b104_hardcoded_bind_all_interfaces.html | Possible binding to all interfaces.
+B108 hardcoded_tmp_directory 47 5 MEDIUM MEDIUM 377 plugins/b108_hardcoded_tmp_directory.html | Probable insecure usage of temp file/directory.

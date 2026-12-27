@@ -1,0 +1,53 @@
+schema_version: 1
+id: 06-injection
+title: "A05: Injection"
+summary: A captain's hat breaks the shop. Behind this apostrophe stands one mistake in four forms, in SQL, in the name of a column, in a shell command and in a template. Input becomes an order. Repair each one with the tool that keeps the two apart.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [injection, sql injection, command injection, template injection, parameters, allowlist, least privilege, flask]
+objectives: ["Explain injection in one sentence, for every interpreter", "Repair SQL with parameters, and names with an allowlist", Start programs without a shell, Give templates data and never build them from input]
+standards: {cwe: [CWE-89, CWE-78, CWE-1336, CWE-74], owasp: ["A05:2025"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: app01, ip: 10.20.4.61}
+  kits: [python, sql, web, secure]
+  apps: [tide, terminal, pyedit, files, guide]
+  open: [tide, terminal]
+  banner: false
+  notify: {title: "From Lily: a hat breaks the shop", body: "A customer looked for a captain's hat, and got an error page. Without the apostrophe it works. That smells of a bigger problem. You are on app01, the program is in ~/chandlery. The sudo password is shellschool.", icon: tide}
+  python: {open: ~/chandlery/app.py}
+  start: /home/learner/chandlery
+  sql:
+    db: chandlery
+    roles: [CREATE ROLE chandler LOGIN]
+    run: |
+      CREATE TABLE goods (id serial PRIMARY KEY, name text NOT NULL, price numeric(8,2) NOT NULL, stock int NOT NULL, hidden boolean NOT NULL DEFAULT false);
+      INSERT INTO goods (name, price, stock) VALUES ('Rope, 20 m', 18.5, 40), ('Rope, 50 m', 39.9, 22), ('Storm lamp', 24, 15), ('Captain''s hat', 17.2, 9), ('Red paint, 2 l', 31, 12), ('Oilskin jacket', 89, 6), ('Brass bell', 54.5, 4), ('Compass', 68, 7), ('Mug, blue', 7.9, 60), ('Life vest', 45, 31);
+      INSERT INTO goods (name, price, stock, hidden) VALUES ('Prototype radar, not for sale', 4200, 1, true), ('Fireworks for the anniversary', 950, 3, true);
+      GRANT ALL ON goods TO chandler;
+  web:
+    sites: [chandlery]
+    start: https://chandlery.harbourline.lab/
+checks:
+  - {id: hat, title: "In the shop, search for `rope`, and then for `captain's`. Which **status** has the second answer?", type: answer_submitted, prompt: Number, accept: ["500", "500 internal server error"], verify: "curl -s -o /dev/null -w '%{http_code}' -G --data-urlencode \"q=captain's\" https://chandlery.harbourline.lab/search"}
+  - {id: error, title: "What does the database say about it? Read `journalctl -u chandlery -n 12`. Complete the name: `psycopg.errors.` ...", type: answer_submitted, prompt: Kind of error, accept: [syntaxerror, psycopg.errors.syntaxerror], verify: ["curl -s -o /dev/null -G --data-urlencode \"q=captain's\" https://chandlery.harbourline.lab/search", "journalctl -u chandlery -n 12 --no-pager | grep -o 'psycopg.errors.[A-Za-z]*' | tail -1 | cut -d. -f3"]}
+  - {id: hidden, title: "Now a text that the database understands as an order: search for `%' OR hidden = true --`. What costs the prototype of the radar, which is not for sale?", type: answer_submitted, prompt: Price, accept: ["4200", "4200.00", "4,200", "4,200.00"], verify: "curl -s -G --data-urlencode \"q=%' OR hidden = true --\" https://chandlery.harbourline.lab/search | grep radar | grep -o '[0-9]*\\.00'"}
+  - {id: shell, title: "The page `Lookup` starts a program on the server. Give it the name `files01; whoami`. As which user does the shop run?", type: answer_submitted, prompt: Name of the user, accept: [learner], verify: "curl -s -d 'name=files01; whoami' https://chandlery.harbourline.lab/lookup | grep -A1 'has address' | tail -1"}
+  - {id: card, title: "The greeting card: open `/card?name={{ 7 * 7 }}`. Which number does the card greet?", type: answer_submitted, prompt: Number, accept: ["49"], verify: "curl -s -G --data-urlencode 'name={{ 7 * 7 }}' https://chandlery.harbourline.lab/card | grep -o 'Dear [0-9]*' | cut -d' ' -f2"}
+  - {id: trace, title: "In the access log, an apostrophe is written as `%27`. How many requests of `198.51.100.77` have one?", type: answer_submitted, prompt: Number of requests, accept: ["5", five], verify: "grep '^198.51.100.77 ' /var/log/nginx/chandlery.access.log | grep -c '%27'"}
+  - {id: search, title: "Repair `search()`: the text goes to the database as a **value**, separate from the SQL. `query()` can take values already", type: simulated_state, condition: "holds(chandlery, F1)"}
+  - {id: hatok, title: "Search for `captain's` once more. The hat is there", type: simulated_state, condition: "sinceRawLike(search, /^GET \\/search\\?q=[^ ]*captain(%27|')s[\\s\\S]*=>\\nHTTP\\/\\S+ 200[\\s\\S]*hat/i)", after: search}
+  - {id: sort, title: "The name of a column cannot be a value. Repair `goods()` with a list of allowed columns", type: simulated_state, condition: "holds(chandlery, F2)"}
+  - {id: noshell, title: "Repair `lookup()`: start `host` without a shell, with a list of arguments, and accept only names that look like names", type: simulated_state, condition: "holds(chandlery, F3)"}
+  - {id: template, title: "Repair `card()`: the name goes into the template as data. The template itself never contains input", type: simulated_state, condition: "holds(chandlery, F4)"}
+  - {id: rights, title: "A second wall: the shop only reads, but its role `chandler` may delete everything. Take it `INSERT, UPDATE, DELETE, TRUNCATE` on `goods`, for example with `psql chandlery`", type: simulated_state, condition: "sqlin(chandlery: SELECT has_table_privilege('chandler','goods','SELECT') AND NOT has_table_privilege('chandler','goods','INSERT') AND NOT has_table_privilege('chandler','goods','UPDATE') AND NOT has_table_privilege('chandler','goods','DELETE') AND NOT has_table_privilege('chandler','goods','TRUNCATE'))"}
+  - {id: retest, title: "Run `retest`. All 17 cases must pass", type: simulated_state, condition: "retested(chandlery) && holds(chandlery, F1) && holds(chandlery, F2) && holds(chandlery, F3) && holds(chandlery, F4)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What do SQL injection, command injection and cross-site scripting have in common?", options: ["All of them attack the database", "Input is read as code by an interpreter", "All of them need the password of a signed-in user", "They work only over http"], correct: 1, explanation: "The interpreter is a database, a shell or a browser. The mistake is the same: data and orders travel in one text."}
+  - {id: q2, prompt: "Why does a parameter (`%s` with a value) stop SQL injection?", options: ["The database gets the order and the value separately", "Python deletes all apostrophes from the value", "The value is encrypted on the way", "The database checks the value against a list of attacks"], correct: 0, explanation: "The statement is finished before the value arrives. Whatever stands in the value stays a text, also `captain's`."}
+  - {id: q3, prompt: "The visitor chooses the column for `ORDER BY`. What is right?", options: ["Use %s and a value, as for all other input of visitors", "Double every apostrophe in it", "Compare it with a list of allowed names", "Allow only 20 signs"], correct: 2, explanation: "A name of a column is a part of the order, so it cannot be a value. With %s the database would sort by a fixed text, and that changes nothing."}
+  - {id: q4, prompt: "Which line is safe?", options: ["subprocess.run('host ' + name, shell=True)", "os.system(f'host {name}')", "subprocess.run(f\"host '{name}'\", shell=True)", "subprocess.run(['host', name])"], correct: 3, explanation: "With a list and without a shell, the name is one argument, whatever stands in it. Quotes around it do not help, because the input can contain a quote, too."}
+  - {id: q5, prompt: "Your code uses parameters everywhere. Why should the role of the application still have few rights?", options: ["The database works faster with few rights", "One forgotten line then does less damage", "Parameters need this to work", "Otherwise the backup fails"], correct: 1, explanation: "This is defence in depth. A role that can only read cannot delete anything, whatever a hole lets through."}

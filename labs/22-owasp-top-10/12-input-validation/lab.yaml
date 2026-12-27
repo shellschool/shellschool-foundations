@@ -1,0 +1,44 @@
+schema_version: 1
+id: 12-input-validation
+title: Input validation
+summary: The berth book accepts a ship of minus five metres that arrives "tomorrow", hands out its own source code, turns uploads into web pages, and thinks for seconds about a mail address. Say what is right, for values, paths, files and patterns.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [input validation, allowlist, path traversal, file upload, redos, regular expressions, javascript, express]
+objectives: ["Check type, range, length and form of every value on the server", Keep a path inside of its folder, "Accept uploads without giving visitors a page of their own", Recognise a pattern that never ends]
+standards: {cwe: [CWE-20, CWE-22, CWE-434, CWE-1333], owasp: ["A01:2025", "A05:2025", "A06:2025"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: app01, ip: 10.20.4.61}
+  kits: [python, web, secure]
+  apps: [terminal, tide, pyedit, files, guide]
+  open: [tide, terminal]
+  start: /home/learner/berthbook
+  banner: false
+  notify: {title: "From Martin: a very small ship", body: "Request number 12 is for a ship of minus five metres. And since last night there is a page on our site that promises a prize. Did we do this? You are on app01, the program is in ~/berthbook. The sudo password is shellschool.", icon: tide}
+  python: {open: ~/berthbook/server.js}
+  web:
+    sites: [berthbook]
+    start: https://berthbook.harbourline.lab/
+checks:
+  - {id: good, title: "Ask for a berth in Tidebrowser, for a ship that could be real. Fill in all four fields, and send", type: simulated_state, condition: "rawLike(/^POST \\/api\\/berths [\\s\\S]*\"ship\":[\\s\\S]*=>\\nHTTP\\/\\S+ 201/)"}
+  - {id: nonsense, title: "The page does not let you type `-5` metres. Send it with curl: a ship of **-5** metres. The server accepts it", type: simulated_state, condition: "rawLike(/^POST \\/api\\/berths [\\s\\S]*\"length\": ?-5[\\s\\S]*=>\\nHTTP\\/\\S+ 201/)"}
+  - {id: leave, title: "The address `/forms?name=berth.txt` reads a file. Let it read `../data/harbour.json`. Which code opens the **gate**?", type: answer_submitted, prompt: Code, accept: ["7715"], verify: "curl -s 'https://berthbook.harbourline.lab/forms?name=../data/harbour.json' | jq -r .gate.code"}
+  - {id: page, title: "Upload a list of the crew that is none: a file `hello.html` with a headline in it, to `/api/crew?file=hello.html`. Then open it under `/uploads/hello.html`", type: simulated_state, condition: "rawLike(/^GET \\/uploads\\/\\S+\\.html [\\s\\S]*=>\\nHTTP\\/\\S+ 200[\\s\\S]*text\\/html/i)"}
+  - {id: slow, title: "Send a request with the mail `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa!` (30 letters and a `!`), and measure the time with `-w '%{time_total}\\n'`. For seconds, nobody else gets an answer", type: simulated_state, condition: "rawLike(/^POST \\/api\\/berths [\\s\\S]*\"a{28,}!\"/)"}
+  - {id: trace, title: "Who was it last night? Which address tried to leave the folder with `..`, according to `/var/log/nginx/berthbook.access.log`?", type: answer_submitted, prompt: IP address, accept: ["198.51.100.61"], verify: "grep 'name=\\.\\.' /var/log/nginx/berthbook.access.log | head -1 | cut -d' ' -f1"}
+  - {id: values, title: "Repair 1: check `ship`, `length` and `arrives` on the server. The answer `400` names each field that is wrong", type: simulated_state, condition: "holds(berthbook, F1)"}
+  - {id: path, title: "Repair 2: `/forms` gives out only the files of the folder `forms`", type: simulated_state, condition: "holds(berthbook, F2)"}
+  - {id: upload, title: "Repair 3: an upload must look like a crew list, gets a name from the **server**, and lies outside of `public`", type: simulated_state, condition: "holds(berthbook, F3)"}
+  - {id: pattern, title: "Repair 4: a pattern for mail addresses that can cut a text in only one way", type: simulated_state, condition: "holds(berthbook, F4)"}
+  - {id: again, title: "Ask for `../data/harbour.json` once more. The server says no, with `400` or `404`", type: simulated_state, condition: "sinceLike(path, /GET \\S+\\/forms\\?name=\\S*(\\.\\.|%2e%2e)\\S* 40[034]/i)", after: path}
+  - {id: retest, title: "Run `retest`. All 22 cases must pass", type: simulated_state, condition: "retested(berthbook) && holds(berthbook, F1) && holds(berthbook, F2) && holds(berthbook, F3) && holds(berthbook, F4)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why does the server check what the page has checked already?", options: ["Because browsers make mistakes with numbers", "Because the page belongs to the visitor", "Because JavaScript is slower in the browser", "Because the law asks for two checks"], correct: 1, explanation: "The check in the page helps honest people. Whoever uses curl never sees it."}
+  - {id: q2, prompt: "What is an allowlist?", options: ["A description of what is right, and everything else is refused", "A list of all attacks that are known today, and everything on it is refused", "A list of the people who may sign in", "A list of files that may be deleted"], correct: 0, explanation: "The opposite, a denylist, names what is wrong. It is always too short, because there are more tricks than you know."}
+  - {id: q3, prompt: "How do you keep a path in its folder?", options: ["Delete every `../` from the name", "Forbid names with more than 20 signs", "Take the name only if it is in the list of the files there", "Write the folder in capital letters"], correct: 2, explanation: "After deleting `../`, `....//` becomes `../`. Compare with the real list, or resolve the whole path and look whether it still begins with the folder."}
+  - {id: q4, prompt: "A ship is called `L'Étoile`. The check refuses it. What do you do?", options: ["Tell the captain to rename the ship", "Remove the accent and the apostrophe without a word", "Switch the check off", "Make the check fit real names, and encode at the output"], correct: 3, explanation: "Validation asks whether a value makes sense. It is not the protection against injection. For that you have parameters and output encoding."}
+  - {id: q5, prompt: "What makes `/^([a-z]+)+@/` slow?", options: ["It has more than ten signs", "A repetition inside of a repetition", "It looks only for small letters, and never for digits", "It begins with a hat"], correct: 1, explanation: "There are thousands of ways to split the same letters into groups. If the `@` is missing, the program tries all of them."}

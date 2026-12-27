@@ -1,0 +1,52 @@
+schema_version: 1
+id: 11-exceptional-conditions
+title: "A10: Exceptional conditions"
+summary: The canteen card works, as long as everything goes well. When a service is down, the door opens for everybody. When a name is wrong, money disappears. After five errors nobody can work any more. Learn what a program should do on a bad day.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [error handling, fail open, fail closed, transactions, rollback, resource leak, exceptions, postgresql]
+objectives: [Say what failing open and failing closed mean, "Do several steps completely, or not at all", Give back what you have borrowed, "Tell the visitor little, and the log everything", Refuse strange input before the work begins]
+standards: {cwe: [CWE-636, CWE-460, CWE-209, CWE-755, CWE-703], owasp: ["A10:2025"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: app01, ip: 10.20.4.61}
+  kits: [python, sql, web, secure]
+  apps: [tide, terminal, pyedit, files, guide]
+  open: [tide, terminal]
+  start: /home/learner/mealcard
+  sql:
+    db: mealcard
+    roles: [CREATE ROLE mealcard LOGIN]
+    run: |
+      CREATE TABLE cards (name text PRIMARY KEY, credit numeric(8,2) NOT NULL, CONSTRAINT credit_not_below_zero CHECK (credit >= 0));
+      INSERT INTO cards VALUES ('lily', 20.00), ('mary', 34.50), ('owen', 8.20), ('paige', 51.00);
+      GRANT SELECT, UPDATE ON cards TO mealcard;
+  banner: false
+  notify: {title: "From Mary: something is wrong with the canteen", body: "Lily gave credit to somebody, got an ugly page, and her money was gone. An hour later nobody could open the page any more, until I restarted the service. And in the evening somebody was in the administration. You are on app01, the program is in ~/mealcard. Test with lily, Paper-Boat-3. The sudo password is shellschool.", icon: tide}
+  python: {open: ~/mealcard/app.py}
+  web:
+    sites: [mealcard]
+    start: https://mealcard.harbourline.lab/login
+checks:
+  - {id: door, title: "Sign in as `lily`. She is a guest, but open `/admin` anyway. How much credit has **Mary**?", type: answer_submitted, prompt: Amount, accept: ["34.50", "34.5"], verify: ["curl -s -o /dev/null -c j -d 'user=lily&password=Paper-Boat-3' https://mealcard.harbourline.lab/login", "curl -s -b j https://mealcard.harbourline.lab/admin | grep -o 'mary</td><td class=.n.>[0-9.]*' | grep -o '[0-9.]*$'"]}
+  - {id: why, title: "Read `is_admin()`. The directory with the roles is down. What does the function **return** then?", type: answer_submitted, prompt: Value, accept: ["true", return true], verify: "grep -A9 'def is_admin' app.py | grep -A1 except | grep -o 'True'"}
+  - {id: evening, title: "In the evening of 17 November somebody used this. Which address opened `/admin` after 21:00?", type: answer_submitted, prompt: IP address, accept: ["10.20.4.77"], verify: "grep 'GET /admin' /var/log/nginx/mealcard.access.log | grep '17/Nov/2026:21' | head -1 | cut -d' ' -f1"}
+  - {id: lost, title: "As `lily`, give 5 to `nobody`. This name does not exist. Then look at your card. How much credit is left of the 20.00?", type: answer_submitted, prompt: Amount, accept: ["15.00", "15"], verify: ["curl -s -o /dev/null -c j -d 'user=lily&password=Paper-Boat-3' https://mealcard.harbourline.lab/login", "curl -s -o /dev/null -b j -d 'to=nobody&amount=5' https://mealcard.harbourline.lab/transfer", "curl -s -b j https://mealcard.harbourline.lab/ | grep -o 'credit.>[0-9.]*' | grep -o '[0-9.]*$'"]}
+  - {id: talk, title: "Now try to give 1000 to `owen`. The error page tells a lot. Which **rule of the database** (constraint) stopped you?", type: answer_submitted, prompt: Name of the constraint, accept: [credit_not_below_zero], verify: ["curl -s -o /dev/null -c j -d 'user=lily&password=Paper-Boat-3' https://mealcard.harbourline.lab/login", "curl -s -b j -d 'to=owen&amount=1000' https://mealcard.harbourline.lab/transfer | grep -o 'credit_[a-z_]*' | head -1"]}
+  - {id: empty, title: "Go on with such transfers until even the start page is broken for a signed-in user (`500`). Every error has taken something that never came back", type: simulated_state, condition: "rawLike(/^GET \\/ HTTP[\\s\\S]*=>\\nHTTP\\/\\S+ 500/)"}
+  - {id: closed, title: "Repair 1: when the directory does not answer, nobody is an administrator. Restart the service, that also brings the page back", type: simulated_state, condition: "holds(mealcard, F1)"}
+  - {id: whole, title: "Repair 2: both steps of a transfer stand in **one transaction**. If the second fails, the first never happened", type: simulated_state, condition: "holds(mealcard, F2)"}
+  - {id: back, title: "Repair 3: the connection goes back into the pool in **every** case, also after an error", type: simulated_state, condition: "holds(mealcard, F3)"}
+  - {id: quiet, title: "Repair 4: the error page says only that something went wrong. The traceback goes to the log", type: simulated_state, condition: "holds(mealcard, F4)"}
+  - {id: input, title: "Repair 5: refuse a strange `amount` with `400`, before the database is asked: `abc`, `nan`, `0`, `-5`, nothing at all", type: simulated_state, condition: "holds(mealcard, F5)"}
+  - {id: again, title: "As `lily`, give 5 to `nobody` once more. The answer is a clean refusal, and the credit stays", type: simulated_state, condition: "sinceRawLike(whole, /^POST \\/transfer [\\s\\S]*to=nobody[\\s\\S]*=>\\nHTTP\\/\\S+ 4\\d\\d/)", after: whole}
+  - {id: retest, title: "Run `retest`. All 17 cases must pass", type: simulated_state, condition: "retested(mealcard) && holds(mealcard, F1) && holds(mealcard, F2) && holds(mealcard, F3) && holds(mealcard, F4) && holds(mealcard, F5)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does **fail closed** mean?", options: ["The program ends after each error", "When a check cannot be made, the answer is no", "The server is switched off at night", "Errors are not written into the log"], correct: 1, explanation: "A lock without power should stay locked. The opposite, fail open, turns every breakdown into an open door."}
+  - {id: q2, prompt: "What does a transaction in a database promise?", options: ["All of its steps happen, or none of them", "Its steps are faster than single ones", "Nobody can read the table meanwhile", "Its steps are written into the log of the web server"], correct: 0, explanation: "If something goes wrong in the middle, the database goes back to the state before the first step. This is called a rollback."}
+  - {id: q3, prompt: "`except Exception: pass` stands around a check. What is wrong?", options: ["It is much slower than an if, and the visitors have to wait for the page", "It works only in new versions of Python", "The error disappears, and the program goes on as if all was well", "It catches too few errors"], correct: 2, explanation: "Catch only the errors that you expect, where you can do something useful. The rest belongs to one handler at the top, which writes it down."}
+  - {id: q4, prompt: "When does the code in `finally:` run?", options: ["Only after an error", "Only if there was no error", "At the end of the program", "In both cases, with or without an error"], correct: 3, explanation: "That is why it is the right place for giving back a connection, a file or a lock. `with` does the same with fewer lines."}
+  - {id: q5, prompt: "`float(\"nan\")` gives a number in Python. Why is this dangerous here?", options: ["Every comparison with it is false, so `if amount <= 0` lets it pass", "It is the largest number that exists", "It ends the program at once, and the sums of all other people are lost too", "It is always rounded to zero"], correct: 0, explanation: "nan means not a number. Say which values are right (`0 < amount <= 100`), and nan does not fit, because this comparison is false as well."}

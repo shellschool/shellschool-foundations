@@ -1045,12 +1045,20 @@ class TestLoader:
     def discover(self, start_dir=".", pattern="test*.py", top_level_dir=None):
         import os, fnmatch
         s = TestSuite(); _sys.path.insert(0, os.path.abspath(start_dir))
-        for n in sorted(os.listdir(start_dir)):
-            if fnmatch.fnmatch(n, pattern):
-                try: s.addTest(self.loadTestsFromModule(__import__(n[:-3])))
-                except SkipTest: pass
-                except Exception as e: s.addTest(self._bad(n[:-3], e))
-        return s
+        def look(d, pre):
+            for n in sorted(os.listdir(d)):
+                p = os.path.join(d, n)
+                if os.path.isdir(p):
+                    if n.isidentifier() and os.path.isfile(os.path.join(p, "__init__.py")): look(p, pre + n + ".")
+                elif fnmatch.fnmatch(n, pattern):
+                    m = pre + n[:-3]
+                    try:
+                        o = __import__(m)
+                        for q in m.split(".")[1:]: o = getattr(o, q)
+                        s.addTest(self.loadTestsFromModule(o))
+                    except SkipTest: pass
+                    except Exception as e: s.addTest(self._bad(m, e))
+        look(start_dir, ""); return s
 defaultTestLoader = TestLoader()
 class TestResult:
     def __init__(self, stream, verb): self.s = stream; self.v = verb; self.testsRun = 0; self.errors = []; self.failures = []; self.skipped = []; self.expectedFailures = []; self.unexpectedSuccesses = []; self.dots = 0

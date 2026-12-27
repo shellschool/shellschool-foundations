@@ -1,0 +1,8 @@
+SELECT "a""b" FROM "t" ORDER BY "s"."x" , 'o''n' %(k)s
+Composed([SQL('SELECT '), Identifier('a"b'), SQL(' FROM '), Identifier('t'), SQL(' ORDER BY '), Identifier('s', 'x'), SQL(' , '), Literal("o'n"), SQL(' '), Placeholder('k')])
+"a", "b" a NULLtrue -3%s
+x 1  E'b\\c' 1
+TypeError SQL values must be strings, got 3 instead
+TypeError Identifier cannot be empty
+ValueError no format specification supported by SQL
+ValueError cannot switch from manual field numbering to automatic

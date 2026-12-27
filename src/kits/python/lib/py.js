@@ -1172,7 +1172,106 @@ def timeit(stmt="pass", setup="pass", timer=None, number=1000000, globals=None):
     return default_timer() - t
 def repeat(stmt="pass", setup="pass", timer=None, repeat=5, number=1000000, globals=None): return [timeit(stmt, setup, timer, number, globals) for _ in range(repeat)]
 `;
-P.ast = 'from _ast import literal as _lit\ndef literal_eval(s): return _lit(s.lstrip(" \\t")) if isinstance(s, str) else s\n';
+P.ast = String.raw`
+"""The syntax tree of Python code"""
+from _ast import literal as _lit, tree as _tree
+_POS = ("lineno", "col_offset", "end_lineno", "end_col_offset")
+class AST:
+    _fields = (); _attributes = ()
+    def __init__(self, *args, **kwargs):
+        if len(args) > len(self._fields): raise TypeError(f"{type(self).__name__} constructor takes at most {len(self._fields)} positional argument{'' if len(self._fields) == 1 else 's'}")
+        for k, v in zip(self._fields, args): setattr(self, k, v)
+        for k, v in kwargs.items(): setattr(self, k, v)
+class mod(AST): pass
+class stmt(AST): _attributes = _POS
+class expr(AST): _attributes = _POS
+class expr_context(AST): pass
+class boolop(AST): pass
+class operator(AST): pass
+class unaryop(AST): pass
+class cmpop(AST): pass
+class excepthandler(AST): _attributes = _POS
+def _make(base, table):
+    for line in table.split(";"):
+        name, _, fields = line.strip().partition(" "); globals()[name] = type(name, (base,), {"_fields": tuple(fields.split()), "__module__": "ast"})
+_make(mod, "Module body type_ignores;Expression body")
+_make(stmt, "FunctionDef name args body decorator_list returns type_comment type_params;ClassDef name bases keywords body decorator_list type_params;Return value;Delete targets;Assign targets value type_comment;AugAssign target op value;AnnAssign target annotation value simple;For target iter body orelse type_comment;While test body orelse;If test body orelse;With items body type_comment;Raise exc cause;Try body handlers orelse finalbody;Assert test msg;Import names;ImportFrom module names level;Global names;Nonlocal names;Expr value;Pass;Break;Continue")
+_make(expr, "BoolOp op values;NamedExpr target value;BinOp left op right;UnaryOp op operand;Lambda args body;IfExp test body orelse;Dict keys values;Set elts;ListComp elt generators;SetComp elt generators;DictComp key value generators;GeneratorExp elt generators;Yield value;YieldFrom value;Compare left ops comparators;Call func args keywords;FormattedValue value conversion format_spec;JoinedStr values;Constant value kind;Attribute value attr ctx;Subscript value slice ctx;Starred value ctx;Name id ctx;List elts ctx;Tuple elts ctx;Slice lower upper step")
+_make(expr_context, "Load;Store;Del"); _make(boolop, "And;Or"); _make(operator, "Add;Sub;Mult;MatMult;Div;Mod;Pow;LShift;RShift;BitOr;BitXor;BitAnd;FloorDiv"); _make(unaryop, "Invert;Not;UAdd;USub"); _make(cmpop, "Eq;NotEq;Lt;LtE;Gt;GtE;Is;IsNot;In;NotIn")
+_make(excepthandler, "ExceptHandler type name body")
+class arg(AST): _fields = ("arg", "annotation", "type_comment"); _attributes = _POS; type_comment = None
+class arguments(AST): _fields = ("posonlyargs", "args", "vararg", "kwonlyargs", "kw_defaults", "kwarg", "defaults")
+class keyword(AST): _fields = ("arg", "value"); _attributes = _POS
+class alias(AST): _fields = ("name", "asname"); _attributes = _POS
+class withitem(AST): _fields = ("context_expr", "optional_vars")
+class comprehension(AST): _fields = ("target", "iter", "ifs", "is_async")
+def _build(x):
+    if type(x) is list: return [_build(y) for y in x]
+    if type(x) is not tuple: return x
+    kind, F, *at = x; n = globals()[kind].__new__(globals()[kind]); values = [_build(y) for y in F[1::2]]
+    for k, v in zip(F[::2], values): setattr(n, k, v)
+    if kind == "Constant" and n.kind == "Ellipsis": n.value = ...; n.kind = None
+    if n._attributes and at[0] is not None:
+        for k, v in zip(_POS, at): setattr(n, k, v)
+    return n
+def parse(source, filename="<unknown>", mode="exec", *, type_comments=False, feature_version=None):
+    if isinstance(source, bytes): source = source.decode()
+    if not isinstance(source, str): raise TypeError("compile() arg 1 must be a string, bytes or AST object")
+    if mode not in ("exec", "eval"): raise ValueError("compile() mode must be 'exec', 'eval' or 'single'")
+    return _build(_tree(source, filename, mode))
+def literal_eval(s):
+    if isinstance(s, str): return _lit(s.lstrip(" \t"))
+    if isinstance(s, Expression): s = s.body
+    if isinstance(s, Constant): return s.value
+    if isinstance(s, Tuple): return tuple(literal_eval(x) for x in s.elts)
+    if isinstance(s, List): return [literal_eval(x) for x in s.elts]
+    if isinstance(s, Set): return {literal_eval(x) for x in s.elts}
+    if isinstance(s, Dict): return {literal_eval(k): literal_eval(v) for k, v in zip(s.keys, s.values)}
+    if isinstance(s, UnaryOp) and isinstance(s.op, (UAdd, USub)) and isinstance(s.operand, Constant): return +s.operand.value if isinstance(s.op, UAdd) else -s.operand.value
+    raise ValueError("malformed node or string" + (f" on line {s.lineno}" if getattr(s, "lineno", None) else "") + f": {s!r}")
+def iter_fields(node):
+    for f in node._fields:
+        try: yield f, getattr(node, f)
+        except AttributeError: pass
+def iter_child_nodes(node):
+    for name, v in iter_fields(node):
+        if isinstance(v, AST): yield v
+        elif isinstance(v, list):
+            for x in v:
+                if isinstance(x, AST): yield x
+def walk(node):
+    todo = [node]
+    while todo: n = todo.pop(0); todo.extend(iter_child_nodes(n)); yield n
+def get_docstring(node, clean=True):
+    if not isinstance(node, (FunctionDef, ClassDef, Module)): raise TypeError(f"{type(node).__name__!r} can't have docstrings")
+    if not (node.body and isinstance(node.body[0], Expr) and isinstance(node.body[0].value, Constant) and isinstance(node.body[0].value.value, str)): return None
+    import inspect
+    text = node.body[0].value.value; return inspect.cleandoc(text) if clean and hasattr(inspect, "cleandoc") else text
+def get_source_segment(source, node, *, padded=False):
+    L = source.splitlines(keepends=True)[node.lineno - 1:node.end_lineno]; L[-1] = L[-1][:node.end_col_offset]; L[0] = L[0][node.col_offset:]; return "".join(L)
+def dump(node, annotate_fields=True, include_attributes=False, *, indent=None):
+    if not isinstance(node, AST): raise TypeError(f"expected AST, got {type(node).__name__!r}")
+    if isinstance(indent, int): indent = " " * indent
+    def go(n, lv):
+        pre, sep = ("\n" + indent * (lv + 1), ",\n" + indent * (lv + 1)) if indent is not None else ("", ", ")
+        if isinstance(n, AST):
+            A = []; simple = True; named = annotate_fields
+            for f, v in iter_fields(n):
+                if v is None and f in ("kind", "type_comment", "returns", "annotation", "vararg", "kwarg", "asname", "value", "cause", "exc", "msg", "name", "type", "optional_vars", "format_spec", "lower", "upper", "step", "module") and not (f == "value" and isinstance(n, Constant)): named = True; continue
+                t, s = go(v, lv + 1); simple = simple and s; A.append(f"{f}={t}" if named else t)
+            if include_attributes:
+                for f in n._attributes:
+                    if hasattr(n, f): t, s = go(getattr(n, f), lv + 1); simple = simple and s; A.append(f"{f}={t}")
+            if simple and len(A) <= 3: return f"{type(n).__name__}({', '.join(A)})", not A
+            return f"{type(n).__name__}({pre}{sep.join(A)})", False
+        if isinstance(n, list): return ("[]", True) if not n else (f"[{pre}{sep.join(go(x, lv + 1)[0] for x in n)}]", False)
+        return repr(n), True
+    return go(node, 0)[0]
+class NodeVisitor:
+    def visit(self, node): return getattr(self, "visit_" + type(node).__name__, self.generic_visit)(node)
+    def generic_visit(self, node):
+        for n in iter_child_nodes(node): self.visit(n)
+`;
 P.pprint = String.raw`
 def _key(kv):
     k = kv[0]; return ("", k) if isinstance(k, (int, float)) else (str(type(k)), k) if isinstance(k, str) else (str(type(k)), repr(k))

@@ -1,0 +1,46 @@
+schema_version: 1
+id: 04-supply-chain
+title: "A03: Software supply chain failures"
+summary: Four lines of your own, and twelve parts of strangers. One part has a known hole, another one is a look-alike that nobody wanted. Find both, take them out, and lock the rest with exact versions and hashes.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [supply chain, dependencies, pip, pip-audit, lock file, hashes, sbom, npm, typosquatting]
+objectives: [List all parts of a program with the parts of the parts, Find known holes with an audit, Recognise a look-alike package, "Lock versions and hashes, and see what a lock stops", Write a list of parts (SBOM)]
+standards: {cwe: [CWE-1395, CWE-1104, CWE-1357, CWE-494], owasp: ["A03:2025"], nist: [SP 800-218]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: app01, ip: 10.20.4.61}
+  kits: [python, web, secure]
+  apps: [terminal, tide, pyedit, files, guide]
+  open: [tide, terminal]
+  start: /home/learner/tariff
+  banner: false
+  notify: {title: "From Paige: what is inside of this?", body: "The price calculator is only a few lines long, but it installs a lot of packages. Nobody here can tell me which ones, or whether they are safe. Please find out. You are on app01, the program is in ~/tariff with its own environment in .venv. The sudo password is shellschool.", icon: terminal}
+  python: {open: ~/tariff/requirements.txt}
+  web:
+    sites: [tariff]
+    start: https://tariff.harbourline.lab/preview
+checks:
+  - {id: parts, title: "Go into the environment with `source .venv/bin/activate`, then `pip list`. `requirements.txt` names 5 packages. How many are installed, **pip itself not counted**?", type: answer_submitted, prompt: Number of packages, accept: ["13", thirteen], verify: ["source .venv/bin/activate", "pip freeze | wc -l"]}
+  - {id: why, title: "Nobody has asked for `colour-chip`. Which package brought it here? Ask `pip show colour-chip`", type: answer_submitted, prompt: Name of the package, accept: [harbour-tables], verify: ["source .venv/bin/activate", "pip show colour-chip | grep Required-by | cut -d' ' -f2"]}
+  - {id: audit, title: "Compare the list with the known holes: `pip-audit`. Which package has one?", type: answer_submitted, prompt: Name of the package, accept: [quaymark], verify: ["source .venv/bin/activate", "pip-audit 2>/dev/null | tail -1 | cut -d' ' -f1"]}
+  - {id: see, title: "See the hole. Open `/preview` in Tidebrowser and write a tag between two backticks, for example `` `<i>hello</i>` ``. The tag must stay visible, but it does not", type: simulated_state, condition: "rawLike(/^GET \\/preview\\?text=[\\s\\S]*=>\\n[\\s\\S]*<code>[^\\n]*<(i|b|u|em|strong|s|h1|h2|img|marquee|mark|a|button)\\b/i)"}
+  - {id: fix, title: "Install the version that `pip-audit` names under `Fix Versions`, and restart: `sudo systemctl restart tariff`. Do not take the newest one", type: simulated_state, condition: "holds(tariff, F1)"}
+  - {id: fake, title: "There are `harbour-tables` and `harbor-tables`. One is from our Martin. On which day did Jason install the other one? Look into `pip.log`", type: answer_submitted, prompt: "Date, like 2026-01-31", accept: ["2026-11-13", "13 november", "13 nov", "13.11.2026"], verify: "grep 'install harbor-tables' pip.log | cut -c1-10"}
+  - {id: code, title: "Read its code: `.venv/lib/python3.12/site-packages/harbor_tables/__init__.py`. To which host would it send the names of your settings?", type: answer_submitted, prompt: Name of the host, accept: [collect.tables-mirror.example, "https://collect.tables-mirror.example/in"], verify: "grep -o 'collect[a-z.-]*' .venv/lib/python3.12/site-packages/harbor_tables/__init__.py | head -1"}
+  - {id: remove, title: "Take the look-alike out, from the environment **and** from `requirements.txt`", type: simulated_state, condition: "holds(tariff, F2)"}
+  - {id: lock, title: "Make a lock: `pip-compile --generate-hashes requirements.in` writes `requirements.txt` new. Then install exactly that with `pip install --require-hashes -r requirements.txt`", type: simulated_state, condition: "holds(tariff, F3)"}
+  - {id: swap, title: "Test the lock. The same files from a cheap mirror: `pip download --index-url https://cheap-mirror.example/simple -r requirements.txt`. Which package has been changed there?", type: answer_submitted, prompt: Name of the package, accept: [quaymark, "quaymark==1.2.4"], after: lock}
+  - {id: npm, title: "The page has parts in JavaScript, in `~/tariff/page`. `package.json` asks for `gull-chart` with `^3.1.0`. Look at `npm view gull-chart versions`: which is the newest version that `npm install` may take?", type: answer_submitted, prompt: Version, accept: ["3.4.2"], verify: "cd page; npm view gull-chart versions | grep -o '3\\.[0-9.]*[0-9]' | tail -1"}
+  - {id: npmfix, title: "Run `npm audit` in `~/tariff/page`, and repair what it finds", type: simulated_state, condition: "has(/home/learner/tariff/page/package-lock.json, /tiny-scale-1\\.0\\.9/)"}
+  - {id: sbom, title: "Write the list of parts for the next audit into `sbom.json`: `cyclonedx-py requirements requirements.txt -o sbom.json`, in `~/tariff`", type: simulated_state, condition: "has(/home/learner/tariff/sbom.json, /\"CycloneDX\"[\\s\\S]*\"quaymark\"[\\s\\S]*\"1\\.2\\.4\"/)"}
+  - {id: retest, title: "Run `retest`. All 10 cases must pass", type: simulated_state, condition: "retested(tariff) && holds(tariff, F1) && holds(tariff, F2) && holds(tariff, F3)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `pip-audit` find?", options: ["Mistakes in your own code", "Packages with known holes", "Packages that nobody uses any more", "Every package that contains bad code"], correct: 1, explanation: "It compares names and versions with a database. A fresh look-alike stands in no database, so it finds nothing there."}
+  - {id: q2, prompt: "What does a hash in the lock file protect against?", options: ["A changed file under the same name", "A hole that the author has not found yet", "A package that somebody has spelled wrong", "A program that needs too much memory"], correct: 0, explanation: "The hash belongs to one exact file. If a mirror or an attacker sends another file, the installation stops."}
+  - {id: q3, prompt: "`npm ci` and `npm install`: what is the difference?", options: ["npm ci works only on servers with Linux", "npm install needs no internet", "npm ci checks the code for errors", "npm ci takes exactly the lock file"], correct: 3, explanation: "npm install may change the lock file. On a server and in a pipeline you want no surprises, so use npm ci."}
+  - {id: q4, prompt: "A new version of a package was published an hour ago. It repairs no hole. What is wise?", options: ["Install it at once on all servers, before the attackers read about it", "Remove the package from the program", "Wait some days, then test it on one system first", "Install it only at night"], correct: 2, explanation: "Stolen accounts of authors are often noticed within hours or days. Who waits a little for normal updates is not the first victim. A repair of a hole is another case: that one is urgent."}
+  - {id: q5, prompt: "Why is an SBOM useful on the day when a hole in a small library becomes known?", options: ["You can search all products for it in minutes", "It removes the library from the program", "It proves that the library is not used wrongly", "It tells customers that nothing happened"], correct: 0, explanation: "In December 2021 (Log4Shell) many companies needed weeks to find out where the library was in use."}

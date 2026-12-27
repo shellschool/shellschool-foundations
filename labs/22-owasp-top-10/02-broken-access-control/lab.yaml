@@ -1,0 +1,51 @@
+schema_version: 1
+id: 02-broken-access-control
+title: "A01: Broken access control"
+summary: Tyler is a customer, and he can read the invoices of Owen. Find the line that never asks "is this yours?", see who has used it before you, and repair three places where the portal trusts everybody who is signed in.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [access control, idor, authorization, ssrf, flask, deny by default]
+objectives: ["Tell the difference between who you are and what you may do", Find a missing check in the code and its trace in the log, "Repair ownership, roles and outgoing requests", Prove a repair with good and bad cases]
+standards: {cwe: [CWE-639, CWE-862, CWE-918, CWE-425], owasp: ["A01:2025"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: app01, ip: 10.20.4.61}
+  kits: [python, web, secure]
+  apps: [tide, terminal, pyedit, files, guide]
+  open: [tide, terminal]
+  start: /home/learner/parcels
+  banner: false
+  notify: {title: "From Paige: whose invoice is this?", body: "A customer wrote to us: he typed another number into the address, and saw the invoice of a stranger. The portal runs on app01, its code is in ~/parcels. Test it with the account of our test customer: tyler, Copper-Gull-4. The sudo password is shellschool.", icon: tide}
+  python:
+    open: ~/parcels/app.py
+    net:
+      pictures: {ip: 10.20.4.62, ports: {80: {http: {"GET /gull.svg": {type: image/svg+xml, body: "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"M2 10q5-6 10 2q5-8 10-2\" fill=\"none\" stroke=\"navy\"/></svg>\n"}}}}}
+      pictures.harbourline.lab.nosy.example: {ip: 203.0.113.91, ports: {80: {http: {"GET /x": {body: "nosy page\n"}}}}}
+  secure:
+    inside: {9000: {"GET /status": {type: application/json, body: "{\"service\": \"berth planner\", \"open\": false, \"berth-key\": \"gull-7741\"}\n"}}}
+  web:
+    sites: [parcels]
+    start: https://parcels.harbourline.lab/login
+checks:
+  - {id: mine, title: "Sign in as `tyler` with `Copper-Gull-4` in Tidebrowser, and open one of **your** invoices", type: simulated_state, condition: "sentLike(/^browser\\S* GET https:\\/\\/parcels\\.harbourline\\.lab\\/invoices\\/104[14] 200/)"}
+  - {id: other, title: "Now change the number in the address to `1042`. Who is the customer on this invoice?", type: answer_submitted, prompt: Name of the customer, accept: [owen, owen clark], verify: "curl -s -c j -o /dev/null -d 'user=tyler&password=Copper-Gull-4' https://parcels.harbourline.lab/login; curl -s -b j https://parcels.harbourline.lab/invoices/1042 | grep -o 'For: <b>[a-z]*' | cut -d'>' -f2"}
+  - {id: hidden, title: "The menu of a customer has no link to the page of the staff. Open `/staff/customers` as `tyler` anyway", type: simulated_state, condition: "rawLike(/^GET \\/staff\\/customers [\\s\\S]*=>\\nHTTP\\/\\S+ 200/) && open(parcels, F2)"}
+  - {id: routes, title: "Now the code. In the terminal: `flask --app app routes`. Which function (endpoint) answers `/invoices/<int:number>`?", type: answer_submitted, prompt: Name of the function, accept: [invoice, "invoice()"], verify: "flask --app app routes | grep '/invoices/' | cut -d' ' -f1"}
+  - {id: guard, title: "Read `customers()` in `app.py`. Which decorator stands in front of it? It only asks whether somebody is signed in", type: answer_submitted, prompt: Name of the decorator, accept: [login_required, "@login_required"], verify: "grep -B1 'def customers' app.py | head -1 | tr -d '@'"}
+  - {id: count, title: "Was somebody here before us? How many invoices did the address `203.0.113.90` ask for, according to `/var/log/nginx/parcels.access.log`?", type: answer_submitted, prompt: Number of requests, accept: ["46"], verify: "grep '^203.0.113.90 ' /var/log/nginx/parcels.access.log | grep -c 'GET /invoices/'"}
+  - {id: leak, title: "And how many of these requests were answered with `200`? These invoices are known to a stranger now", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "grep '^203.0.113.90 ' /var/log/nginx/parcels.access.log | grep 'GET /invoices/' | grep -c '\" 200 '"}
+  - {id: own, title: "Repair `invoice()`: an invoice of somebody else must not be shown. Restart the service with `sudo systemctl restart parcels`", type: simulated_state, condition: "holds(parcels, F1)"}
+  - {id: again, title: "Prove it by hand: ask for `/invoices/1042` as `tyler` once more. The portal refuses it now", type: simulated_state, condition: "sinceRawLike(own, /^GET \\/invoices\\/104[23] [\\s\\S]*=>\\nHTTP\\/\\S+ 40[34]/)", after: own}
+  - {id: role, title: "Repair the page of the staff: only a user whose role is `staff` may see it. Hiding the link is not enough", type: simulated_state, condition: "holds(parcels, F2)"}
+  - {id: inside, title: "The page `Label` fetches any address, with the eyes of the server. Let it fetch `http://127.0.0.1:9000/status`. What is the `berth-key`?", type: answer_submitted, prompt: Value, accept: [gull-7741], verify: "curl -s -c j -o /dev/null -d 'user=tyler&password=Copper-Gull-4' https://parcels.harbourline.lab/login; curl -s -b j --data-urlencode 'address=http://127.0.0.1:9000/status' https://parcels.harbourline.lab/label | grep -o 'gull-[0-9]*'"}
+  - {id: allow, title: "Repair `label()`: the server fetches pictures only from the host `pictures.harbourline.lab`, over http or https", type: simulated_state, condition: "holds(parcels, F3)"}
+  - {id: retest, title: "The last word has the list: run `retest`. All 18 cases must pass, the forbidden ones and the normal work", type: simulated_state, condition: "retested(parcels) && holds(parcels, F1) && holds(parcels, F2) && holds(parcels, F3)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Tyler is signed in and reads the invoice of Owen. What has failed?", options: ["The password check, because Tyler came in", "The check of what Tyler may do", "The encryption between browser and server", "The session, because it lives too long"], correct: 1, explanation: "Authentication says who you are, and it worked. Authorization says what you may do, and nobody asked."}
+  - {id: q2, prompt: "Which of these repairs the page `/staff/customers`?", options: ["Remove the link from the menu of customers", "Give the page a long name that nobody guesses", "Check the role on the server, for each request", "Check the role in JavaScript, before the page is drawn"], correct: 2, explanation: "Everything in the browser belongs to the visitor. Only a check on the server counts."}
+  - {id: q3, prompt: "Why do many portals answer `404` and not `403` for an invoice of somebody else?", options: ["A 403 would tell the visitor that this number exists", "A 404 is a shorter answer, so the server has less work", "Browsers do not understand 403", "A 403 would sign the visitor out"], correct: 0, explanation: "Both are correct. 404 gives away less: the visitor cannot tell a foreign invoice from a missing one."}
+  - {id: q4, prompt: "What does **deny by default** mean?", options: ["Every request is refused until an administrator has read it", "New users cannot sign in on the first day", "The firewall drops all packets from outside", "A page without a rule is closed, not open"], correct: 3, explanation: "If a developer forgets the rule, the page is closed. Somebody will complain, and nobody will be robbed."}
+  - {id: q5, prompt: "The server checks `address.startswith(\"http://pictures.harbourline.lab\")`. Why is this not enough?", options: ["The check needs too much time when the address is very long", "`http://pictures.harbourline.lab.nosy.example` begins like this too", "Python does not know the function startswith", "The check also refuses good addresses that are written with capital letters or with a port"], correct: 1, explanation: "Take the address apart with `urlsplit` and compare the whole host name with a list."}

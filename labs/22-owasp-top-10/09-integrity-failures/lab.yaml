@@ -1,0 +1,45 @@
+schema_version: 1
+id: 09-integrity-failures
+title: "A08: Software or data integrity"
+summary: The chart room believes everything that arrives, whether a script from a foreign server, a cookie, a settings file, or a message about the depth of the sea. Learn to ask one question of each of them. Who made this, and has somebody changed it?
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [integrity, sri, signed cookies, deserialization, pickle, json, hmac, mass assignment, flask]
+objectives: ["Check scripts of others with SRI, or host them yourself", "Sign what comes back from the browser", "Read foreign data as data, never as objects", Verify the signature of a message before you use it]
+standards: {cwe: [CWE-829, CWE-565, CWE-502, CWE-345, CWE-915], owasp: ["A08:2025"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: app01, ip: 10.20.4.61}
+  kits: [python, web, secure]
+  apps: [tide, terminal, pyedit, files, guide]
+  open: [tide, terminal]
+  start: /home/learner/chartroom
+  banner: false
+  notify: {title: "From Martin: a yacht?", body: "The chart page tells me that I have won a yacht. It does not come from us, and nobody has changed our program. What else can get into this page without our knowledge? You are on app01, the program is in ~/chartroom. Test with owen, Signal-Buoy-5. The sudo password is shellschool.", icon: tide}
+  python: {open: ~/chartroom/app.py}
+  web:
+    sites: [chartroom, gullcdn]
+    start: https://chartroom.harbourline.lab/
+checks:
+  - {id: source, title: "Look at the source of the start page. From which foreign host does it load a script?", type: answer_submitted, prompt: Name of the host, accept: [cdn.gulls.example, "https://cdn.gulls.example"], verify: "curl -s https://chartroom.harbourline.lab/ | grep '<script' | grep -o 'cdn[a-z.]*'"}
+  - {id: hash, title: "The author has published a SHA-384 for this file, see `vendor/SHA384SUMS`. Calculate it for the file on the foreign host. Which are its **first 4 signs**?", type: answer_submitted, prompt: First 4 signs, accept: [FbU+], verify: "curl -s https://cdn.gulls.example/compass-1.4.js | openssl dgst -sha384 -binary | openssl base64 -A | cut -c1-4"}
+  - {id: role, title: "Sign in as `owen` with `Signal-Buoy-5`. Take the value of the cookie `chart_user` and decode it with `base64 -d`. Which `role` has he?", type: answer_submitted, prompt: Role, accept: [crew], verify: ["curl -s -o /dev/null -c jar.txt -d 'user=owen&password=Signal-Buoy-5' https://chartroom.harbourline.lab/login", "grep chart_user jar.txt | awk '{print $7}' | base64 -d | jq -r .role"]}
+  - {id: forge, title: "Nobody signs this cookie. Write one yourself, with the role `captain`, and open `/captain`", type: simulated_state, condition: "rawLike(/^GET \\/captain [\\s\\S]*\\ncookie: ?[^\\n]*chart_user=[\\s\\S]*=>\\nHTTP\\/\\S+ 200/i) && open(chartroom, F2)"}
+  - {id: strange, title: "Make a strange settings file with `python3 tools/strange.py`, and send it as `owen` to `/settings/import`. Then look into the journal: who has printed a line there?", type: simulated_state, condition: "sentLike(/POST \\S+\\/settings\\/import 200/) && exists(/home/learner/chartroom/strange.pkl) && typed(/journalctl/)"}
+  - {id: depth, title: "The chart office sends new depths to `/api/charts`. Pretend to be the office, and set the depth of `North Channel` to 2 metres", type: simulated_state, condition: "has(/home/learner/chartroom/data/charts.json, /\"North Channel\": \"?2(\\.0)?\"?\\s*[,}]/)"}
+  - {id: sri, title: "Repair 1: the page may use only the file of the author. Host it yourself (`vendor/compass-1.4.js`), or add `integrity`. Then restart, and look at the page again", type: simulated_state, condition: "holds(chartroom, F1)"}
+  - {id: signed, title: "Repair 2: put the user into the signed `session` of Flask, and take the role from `users`, not from the cookie", type: simulated_state, condition: "holds(chartroom, F2)"}
+  - {id: json, title: "Repair 3: read the settings as JSON, and take `pickle` out of `app.py`", type: simulated_state, condition: "holds(chartroom, F3)"}
+  - {id: hmac, title: "Repair 4: accept a new depth only if the header `X-Signature` is right. The key is `OFFICE_KEY` in `settings.py`", type: simulated_state, condition: "holds(chartroom, F4)"}
+  - {id: office, title: "Now be the real office: set `North Channel` back to 12.4, with a signature from `python3 -m tools.sign`", type: simulated_state, condition: "has(/home/learner/chartroom/data/charts.json, /\"North Channel\": 12\\.4/) && sinceRawLike(hmac, /^POST \\/api\\/charts [\\s\\S]*\\nx-signature: ?[0-9a-f]{64}[\\s\\S]*=>\\nHTTP\\/\\S+ 20[01]/i)", after: hmac}
+  - {id: fields, title: "Repair 5: `/profile` writes every field of the form into the user, also `role`. Allow only `phone` and `ship`", type: simulated_state, condition: "holds(chartroom, F5)"}
+  - {id: retest, title: "Run `retest`. All 18 cases must pass", type: simulated_state, condition: "retested(chartroom) && holds(chartroom, F1) && holds(chartroom, F2) && holds(chartroom, F3) && holds(chartroom, F4) && holds(chartroom, F5)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does the attribute `integrity` of a `<script>` do?", options: ["The browser runs the file only if its hash fits", "The file is loaded over https", "The server repairs the file when somebody has changed it", "The script may not read cookies"], correct: 0, explanation: "This is Subresource Integrity. If the foreign file changes, for good or bad reasons, the browser does not run it."}
+  - {id: q2, prompt: "Base64 turns `{\"role\": \"crew\"}` into `eyJyb2xlIjogImNyZXcifQ==`. What protection is this?", options: ["Nobody can read it", "Nobody can change it", "Both of these", "None at all"], correct: 3, explanation: "Base64 is another way of writing, not a secret. Everybody can read it, change it and write it again. A signature protects against changes."}
+  - {id: q3, prompt: "Why is `pickle.loads` dangerous with a file from outside?", options: ["It needs a lot of memory", "It can start functions while it reads", "It works only on Linux", "It deletes the file after it has read everything"], correct: 1, explanation: "Pickle builds objects, and a file may say which function builds them. The documentation of Python warns about it in red."}
+  - {id: q4, prompt: "Why do you compare signatures with `hmac.compare_digest` and not with `==`?", options: ["It also works with numbers", "It accepts small mistakes", "It needs the same time for every wrong value", "It decrypts the signature before it compares the two"], correct: 2, explanation: "`==` stops at the first wrong sign. With many exact measurements, this difference in time can tell an attacker how many signs are right."}
+  - {id: q5, prompt: "`user.update(request.form.to_dict())` is short and works. What is wrong?", options: ["The visitor decides which fields are changed", "The form is sent to the server without any encryption", "It works only once", "It is slower than a loop"], correct: 0, explanation: "The form shows two fields, but a request can contain any. This is called mass assignment. Name the fields that may be changed."}

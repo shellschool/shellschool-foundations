@@ -1,0 +1,45 @@
+schema_version: 1
+id: 05-cryptographic-failures
+title: "A04: Cryptographic failures"
+summary: The crewroom protects its passwords with MD5, its reset codes with the clock, and its pages with nothing. See how little that is worth, and give each secret the protection that it needs.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [cryptography, password hashing, scrypt, randomness, https, hsts, data protection, flask]
+objectives: [Recognise passwords that are stored badly, Move to a slow hash without locking anybody out, Make codes that nobody can calculate, "Send everything over https, and only what is needed"]
+standards: {cwe: [CWE-328, CWE-916, CWE-759, CWE-337, CWE-338, CWE-319], owasp: ["A04:2025"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: app01, ip: 10.20.4.61}
+  kits: [python, web, secure]
+  apps: [terminal, tide, pyedit, files, guide]
+  open: [tide, terminal]
+  start: /home/learner/crewroom
+  banner: false
+  notify: {title: "From Martin: my password has changed", body: "I cannot sign in to the crewroom since last night, and I have not changed anything. Something is wrong with our passwords. You are on app01, the program is in ~/crewroom. Test with mary, Lantern-Quay-7. The sudo password is shellschool.", icon: terminal}
+  python: {open: ~/crewroom/app.py}
+  web:
+    sites: [crewroom]
+    start: https://crewroom.harbourline.lab/login
+checks:
+  - {id: which, title: "Look at a password in `data/users.json`: 32 signs, only 0 to 9 and a to f. Which function in `app.py` made it? `hashlib.` ...", type: answer_submitted, prompt: Name of the hash function, accept: [md5, hashlib.md5], verify: "grep -A1 'def make_hash' app.py | grep -o 'md5'"}
+  - {id: twin, title: "Without cracking anything: who has **the same** password as `tyler`?", type: answer_submitted, prompt: Name, accept: [owen, owen clark], verify: "jq -r '.tyler.password as $p | to_entries[] | select(.value.password == $p and .key != \"tyler\") | .key' data/users.json"}
+  - {id: guess, title: "Check how good our passwords are: `python3 -m tools.guess` tries a small list of words on our own file. What is the password of `lily`?", type: answer_submitted, prompt: Password, accept: [sunshine1], verify: "python3 -m tools.guess | grep '^lily' | awk '{print $2}'"}
+  - {id: trace, title: "Martin needed no guess. In `/var/log/nginx/crewroom.access.log`, somebody asked for a reset code and used one **two seconds later**. Nobody reads a mail so fast. From which address?", type: answer_submitted, prompt: IP address, accept: ["203.0.113.60"], verify: "grep 'POST /reset/confirm HTTP/2.0\" 302' /var/log/nginx/crewroom.access.log | tail -1 | cut -d' ' -f1"}
+  - {id: seed, title: "Read `make_code()`. With what is the random generator started (its **seed**)? With the ...", type: answer_submitted, prompt: One word, accept: [time, clock, minute, "the time", "current time", time.time, "time.time()", "current minute"]}
+  - {id: predict, title: "Prove it on our own server. Ask for a reset for `martin`, then calculate the code: `python3 -c \"from app import make_code; print(make_code())\"`. Set a new password for him, without looking into the mail", type: simulated_state, condition: "sentLike(/POST https:\\/\\/crewroom\\.harbourline\\.lab\\/reset\\/confirm 302/)"}
+  - {id: http, title: "Ask for the sign-in page without encryption: `curl -i http://crewroom.harbourline.lab/login`. The site answers as if nothing was wrong", type: simulated_state, condition: "sentLike(/ GET http:\\/\\/crewroom\\.harbourline\\.lab\\/login 200/)"}
+  - {id: slow, title: "Repair `make_hash()` and `is_right()` with `generate_password_hash` and `check_password_hash`. Old MD5 hashes must still work once, and be replaced at the sign-in", type: simulated_state, condition: "holds(crewroom, F1)"}
+  - {id: moved, title: "Sign in as `mary` with `Lantern-Quay-7`, and look into `data/users.json` again. Her line begins with `scrypt:` now", type: simulated_state, condition: "has(/home/learner/crewroom/data/users.json, /\"name\": \"Mary Oakley\"[\\s\\S]*?\"password\": \"(scrypt|pbkdf2):/)", after: slow}
+  - {id: code, title: "Repair `make_code()` with the module `secrets`. A code needs 20 signs or more, because nobody types it, people copy it", type: simulated_state, condition: "holds(crewroom, F2)"}
+  - {id: tls, title: "Send every visitor from http to https, tell the browser to remember it (HSTS), and give the cookie `Secure`", type: simulated_state, condition: "holds(crewroom, F3)"}
+  - {id: less, title: "`/api/crew` gives the duty planner everything, with hashes and passport numbers. Give it only `name`, `ship` and `duty`, with `Cache-Control: no-store`", type: simulated_state, condition: "holds(crewroom, F4)"}
+  - {id: retest, title: "Run `retest`. All 20 cases must pass", type: simulated_state, condition: "retested(crewroom) && holds(crewroom, F1) && holds(crewroom, F2) && holds(crewroom, F3) && holds(crewroom, F4)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why is SHA-256 alone not good for passwords, although nobody has broken it?", options: ["It is too fast", "Its result is too short to be safe", "It can be calculated backwards with enough memory", "Its author has kept a master key"], correct: 0, explanation: "Fast is good for files and bad for passwords. scrypt, Argon2, bcrypt and PBKDF2 are slow on purpose."}
+  - {id: q2, prompt: "What does the salt in a password hash do?", options: ["It keeps the hash secret from the administrator", "It makes the hash shorter", "It makes equal passwords look different", "It lets the user recover the password later"], correct: 2, explanation: "Without salt you see at once who shares a password, and one table of ready hashes fits everybody. The salt is not secret, it stands in the hash."}
+  - {id: q3, prompt: "Which function is right for a reset code?", options: ["random.randrange(1000000)", "secrets.token_urlsafe(32)", "hashlib.md5(name + date)", "str(time.time())"], correct: 1, explanation: "Everything that comes from the clock, from a name or from the module random can be calculated. The module secrets takes its bytes from the operating system."}
+  - {id: q4, prompt: "How can you move old MD5 hashes to scrypt?", options: ["Calculate the passwords from the MD5 values first", "Copy the MD5 value into a longer column", "Ask all users for their password by mail", "Make the new hash at the next sign-in"], correct: 3, explanation: "Only at the sign-in does the server see the password itself. Accounts that never come back get a reset after some months."}
+  - {id: q5, prompt: "Which protection is the best for passport numbers that nobody uses?", options: ["Encrypt them with AES", "Store them as MD5", "Delete them", "Send them only over https"], correct: 2, explanation: "What you do not have, nobody can steal. This comes before every encryption."}

@@ -1,0 +1,45 @@
+schema_version: 1
+id: 07-insecure-design
+title: "A06: Insecure design"
+summary: This ticket shop does exactly what its rules say. The rules are the problem. A visitor names his own price, buys minus three seats, uses a voucher for ever, and holds a whole ship. Think like him, write the missing rules, and put them into the program.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [insecure design, business logic, threat modelling, misuse cases, limits, javascript, express]
+objectives: ["Tell a mistake in the design from a mistake in the code", Find misuse cases for a function, "Keep decisions about money, numbers and time on the server", "Set limits per customer and in time"]
+standards: {cwe: [CWE-602, CWE-472, CWE-841, CWE-799], owasp: ["A06:2025"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: app01, ip: 10.20.4.61}
+  kits: [python, web, secure]
+  apps: [tide, terminal, pyedit, files, guide]
+  open: [tide, terminal]
+  start: /home/learner/ticketdesk
+  banner: false
+  notify: {title: "From Martin: the ship was empty", body: "The ferry to Bristol was sold out for the whole evening, and then it left with 40 people. And our books show an order with minus 186. The program has no error, says the agency. Please look at it. You are on app01, the code is in ~/ticketdesk. Test with ferry card FC-1007, PIN 4410. The sudo password is shellschool.", icon: tide}
+  python: {open: ~/ticketdesk/server.js}
+  web:
+    sites: [ticketdesk]
+    start: https://ticketdesk.harbourline.lab/
+checks:
+  - {id: buy, title: "Be a normal customer first. Sign in with `FC-1007` and PIN `4410` in Tidebrowser, and buy 2 seats to **Leith**", type: simulated_state, condition: "rawLike(/^POST \\/api\\/orders [\\s\\S]*\"seats\": ?2[\\s\\S]*=>\\nHTTP\\/\\S+ 201[\\s\\S]*\"total\":48\\b/)"}
+  - {id: field, title: "Look at what the browser sent: `DevTools`, `Network`, `orders`, `Payload`. One field should never come from the visitor. Which one?", type: answer_submitted, prompt: Name of the field, accept: [price, '"price"'], verify: "grep -o 'const { sailing, seats, price' server.js | grep -o 'price'"}
+  - {id: cheap, title: "Send the order yourself, with curl, and name your own price. The task is done when 2 seats cost less than 1", type: simulated_state, condition: "handLike(/^POST \\/api\\/orders [\\s\\S]*=>\\nHTTP\\/\\S+ 201[\\s\\S]*\"seats\":[1-9]\\d*[\\s\\S]*\"total\":(0\\b|0\\.\\d)/)"}
+  - {id: minus, title: "Buy **-3** seats to Leith for the right price of 24. Which total does the shop write down?", type: answer_submitted, prompt: Total, accept: ["-72", "-72.00", "−72"], verify: ["curl -s -c j --json '{\"card\":\"FC-1007\",\"pin\":\"4410\"}' https://ticketdesk.harbourline.lab/api/login", "curl -s -b j --json '{\"sailing\":1,\"seats\":-3,\"price\":24}' https://ticketdesk.harbourline.lab/api/orders | jq .total"]}
+  - {id: card, title: "Has somebody done this before? In `/var/log/ticketdesk/app.log`, which ferry card has an order with a total below zero?", type: answer_submitted, prompt: Number of the card, accept: [fc-2044], verify: "jq -r 'select(.event == \"order\" and .total < 0) | .card' /var/log/ticketdesk/app.log | head -1"}
+  - {id: held, title: "And the empty ship: how many seats to Bristol (sailing `3`) did this card hold on 17 November, all `hold` lines together?", type: answer_submitted, prompt: Number of seats, accept: ["180"], verify: "jq -s '[.[] | select(.event == \"hold\" and .card == \"FC-2044\" and .sailing == 3) | .seats] | add' /var/log/ticketdesk/app.log"}
+  - {id: rule, title: "`RULES.md` has four rules, and the program keeps all of them. Rule 4 says that seats are held. What does it forget to say: how many, and for how ...?", type: answer_submitted, prompt: One word, accept: [long, "how long", time, "for how long"]}
+  - {id: price, title: "Repair 1: the total comes from the price list of the server, whatever the visitor sends", type: simulated_state, condition: "holds(ticketdesk, F1)"}
+  - {id: seats, title: "Repair 2: `seats` must be a whole number from 1 to 9. Everything else gets the status `400`", type: simulated_state, condition: "holds(ticketdesk, F2)"}
+  - {id: voucher, title: "Repair 3: remember who has used a voucher. The second time, the full price counts", type: simulated_state, condition: "holds(ticketdesk, F3)"}
+  - {id: hold, title: "Repair 4: a customer holds at most 9 seats of a ferry, and a hold ends after 15 minutes", type: simulated_state, condition: "holds(ticketdesk, F4)"}
+  - {id: again, title: "Prove it by hand: the order with your own price once more. The shop asks for the right total, or refuses", type: simulated_state, condition: "sinceRawLike(price, /^POST \\/api\\/orders [\\s\\S]*\"price\": ?0?\\.?\\d*[\\s\\S]*=>\\nHTTP\\/\\S+ (400|409|422|201[\\s\\S]*\"seats\":2,[\\s\\S]*\"total\":(48|43\\.2)\\b)/) && sinceLike(price, /^curl POST \\S+\\/api\\/orders/)", after: price}
+  - {id: retest, title: "Run `retest`. All 16 cases must pass", type: simulated_state, condition: "retested(ticketdesk) && holds(ticketdesk, F1) && holds(ticketdesk, F2) && holds(ticketdesk, F3) && holds(ticketdesk, F4)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is a mistake in the design, not in the code?", options: ["A typing error crashes the page", "A password is stored with MD5", "The rules never say how often a voucher counts", "A decorator was forgotten on one page of the staff area"], correct: 2, explanation: "The program does what the rule says. The rule itself has a hole. Better code cannot repair a rule that nobody has thought of."}
+  - {id: q2, prompt: "The page has `<input type=\"number\" min=\"1\" max=\"9\">`. What is this good for?", options: ["It protects the server against all wrong numbers", "It helps honest people to type a right number", "It encrypts the number", "It replaces the check in server.js"], correct: 1, explanation: "Everything in the browser belongs to the visitor. curl does not know this field at all. The server must check again."}
+  - {id: q3, prompt: "When does threat modelling pay off most?", options: ["Before the code is written", "After the first attack", "When the product is sold", "Only for banks and hospitals"], correct: 0, explanation: "A line in a rule costs a minute. The same change after the launch costs days, and perhaps customers."}
+  - {id: q4, prompt: "Which question finds misuse cases?", options: ["Which colour should the button have?", "How many lines has the program?", "Which framework is the most popular one for shops?", "What happens if somebody does this 1,000 times?"], correct: 3, explanation: "Other good ones: with a negative number? In the wrong order? For somebody else? And never finishes?"}
+  - {id: q5, prompt: "The limit is \"9 seats for each session\". Why is this weak?", options: ["Sessions are too slow for a shop with many visitors", "A new session costs a visitor nothing", "9 seats are too many", "The session is stored on the server"], correct: 1, explanation: "Count by something that is not free: the customer, the ferry card, the payment."}

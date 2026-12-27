@@ -1,0 +1,45 @@
+schema_version: 1
+id: 08-authentication-failures
+title: "A07: Authentication failures"
+summary: The door of the staff talks to strangers, lets them guess for ever, takes any password, has a second key for the support, and does not close behind you. Five repairs, each one in a few lines.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [authentication, login, brute force, rate limiting, passwords, nist 800-63b, sessions, hard-coded password, flask]
+objectives: [Find out what a sign-in tells strangers, Limit guesses without locking people out, "Check new passwords by length and by a list, not by strange rules", "Find a back door in the code, and end sessions on the server"]
+standards: {cwe: [CWE-204, CWE-307, CWE-521, CWE-798, CWE-613], owasp: ["A07:2025"], nist: [SP 800-63B-4]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: app01, ip: 10.20.4.61}
+  kits: [python, web, secure]
+  apps: [tide, terminal, pyedit, files, guide]
+  open: [tide, terminal]
+  start: /home/learner/gatehouse
+  banner: false
+  notify: {title: "From Lily: I was asleep at that time", body: "The page says that my last sign-in was on Monday at 23:12. I was asleep. And Martin has the same problem, at half past two in the night! How do they come in? You are on app01, the program is in ~/gatehouse. Test with paige, Anchor-Tide-9. The sudo password is shellschool.", icon: tide}
+  python: {open: ~/gatehouse/app.py}
+  web:
+    sites: [gatehouse]
+    start: https://gatehouse.harbourline.lab/login
+checks:
+  - {id: names, title: "Try to sign in with a wrong password, once as `paige` and once as `sophie`. The answers are different. With this difference: how many of the 8 names in `tools/names.txt` have an account?", type: answer_submitted, prompt: Number of names, accept: ["3", three], verify: "for n in $(cat tools/names.txt); do curl -s -d \"user=$n&password=x\" https://gatehouse.harbourline.lab/login | grep -c 'password is wrong'; done | grep -c 1"}
+  - {id: guesses, title: "Now Lily's night. In `/var/log/gatehouse/app.log`, how many times did `203.0.113.7` guess wrong before the door opened?", type: answer_submitted, prompt: Number, accept: ["137"], verify: "grep 'login failed' /var/log/gatehouse/app.log | grep -c 'ip=203.0.113.7'"}
+  - {id: way, title: "Nobody guessed at Martin's door. The log line of his sign-in at 02:31 has another word after `way=`. Which one?", type: answer_submitted, prompt: One word, accept: [support, way=support], verify: "grep 'user=martin' /var/log/gatehouse/app.log | grep '02:31' | grep -o 'way=.*' | cut -d= -f2"}
+  - {id: door, title: "Find this word in `app.py`. Which password opens **every** account?", type: answer_submitted, prompt: Password, accept: [anchor-support-2019], verify: "grep -B1 'way = \"support\"' app.py | grep -o '\"[a-z0-9-]*\"' | tr -d '\"' | head -1"}
+  - {id: copy, title: "Sign in as `paige` with curl and `-c jar.txt`, make a copy with `cp jar.txt copy.txt`, sign out, and ask for `/me` with the copy. Does the session still live?", type: simulated_state, condition: "ghostLike(/^GET \\S+\\/me 200/)"}
+  - {id: same, title: "Repair 1: a wrong password and an unknown name get the same answer, and both stand in the log", type: simulated_state, condition: "holds(gatehouse, F1)"}
+  - {id: limit, title: "Repair 2: after 10 wrong tries at most, this account gets the status `429` for a while. The other accounts are not touched", type: simulated_state, condition: "holds(gatehouse, F2)"}
+  - {id: feel, title: "Feel the limit yourself: guess for `lily` until the server says `429`", type: simulated_state, condition: "sinceLike(limit, / POST \\S+\\/login 429/)", after: limit}
+  - {id: strong, title: "Repair 3: a new password needs 15 signs, and may not stand in `data/common-passwords.txt`. No other rules", type: simulated_state, condition: "holds(gatehouse, F3)"}
+  - {id: key, title: "Repair 4: take the second key out of `app.py`. The support can send a reset like for everybody else", type: simulated_state, condition: "holds(gatehouse, F4)"}
+  - {id: end, title: "Repair 5: the server keeps a list of open sessions, and the sign-out deletes the session from it. A copy of the cookie is worth nothing then", type: simulated_state, condition: "holds(gatehouse, F5)"}
+  - {id: again, title: "Repeat the test with the copy of the cookie: sign in, copy the jar, sign out, ask for `/me` with the copy. The answer is `401`", type: simulated_state, condition: "ghostLike(/^GET \\S+\\/me (401|302|303)/)", after: end}
+  - {id: retest, title: "Run `retest`. All 21 cases must pass", type: simulated_state, condition: "retested(gatehouse) && holds(gatehouse, F1) && holds(gatehouse, F2) && holds(gatehouse, F3) && holds(gatehouse, F4) && holds(gatehouse, F5)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why is \"There is no user called sophie\" a problem?", options: ["It is impolite to the visitor", "It lets a stranger collect real names", "It makes the page slower for all other visitors", "It shows the password of sophie"], correct: 1, explanation: "With a list of real accounts, every later guess is worth more, and mails that look real can be sent. One answer for both cases gives nothing away."}
+  - {id: q2, prompt: "Which rule for new passwords fits the advice of NIST from 2025?", options: ["A capital letter, a digit and a special sign, at least 8 in all", "A new password every 30 days", "15 signs or more, and not on a list of common ones", "No spaces and no umlauts"], correct: 2, explanation: "Length and a list of known passwords help. Strange rules and forced changes lead to `Summer2026!` and then `Autumn2026!`."}
+  - {id: q3, prompt: "After 10 wrong tries, the account is locked until an administrator opens it. What is the danger?", options: ["Anybody can lock anybody out, on purpose", "The attacker can guess faster", "The password is shown to the administrator", "The log becomes empty"], correct: 0, explanation: "An end after some minutes stops the guessing just as well, and nobody has to call the help desk."}
+  - {id: q4, prompt: "A password for the support stands in the code. Why is it worse than a weak password of one user?", options: ["It is longer than the others", "It opens all accounts", "It cannot be stored in Git", "It is changed too often"], correct: 1, explanation: "Code is copied, sent and published. And to change this password, somebody must change the program on every server."}
+  - {id: q5, prompt: "`session.clear()` in Flask empties the cookie of the visitor. What does it not do?", options: ["Delete the cookie in the browser of this visitor", "Send a new page to the visitor", "Work with https", "Make old copies of the cookie invalid"], correct: 3, explanation: "Flask keeps the session inside of the signed cookie. An old copy still has a correct signature. Only a list on the server can say: this session is over."}

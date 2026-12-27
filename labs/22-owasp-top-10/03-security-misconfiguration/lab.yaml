@@ -1,0 +1,45 @@
+schema_version: 1
+id: 03-security-misconfiguration
+title: "A02: Security misconfiguration"
+summary: The code of the berth plan is fine. Its settings are not. Debug mode shows the program to strangers, the first password was never changed, and a backup of the settings lies in a public folder. Close it all, and change what has leaked.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [misconfiguration, debug mode, default password, directory listing, security headers, nginx, flask]
+objectives: [Find settings that help an attacker, "Turn off debug mode, default accounts and folder lists", Set the security headers of a site in nginx, Change keys that have leaked]
+standards: {cwe: [CWE-489, CWE-1392, CWE-548, CWE-614, CWE-1004], owasp: ["A02:2025"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: app01, ip: 10.20.4.61}
+  kits: [python, web, secure]
+  apps: [tide, terminal, pyedit, files, guide]
+  open: [tide, terminal]
+  start: /home/learner/docks
+  banner: false
+  notify: {title: "From Martin: please have a look", body: "The berth plan went public last week. It works, so nobody has looked at it since. Can you check how it is set up? You are on app01, the program is in ~/docks, the settings of nginx are in /etc/nginx/sites-available/docks. The sudo password is shellschool.", icon: tide}
+  python: {open: ~/docks/settings.py}
+  web:
+    sites: [docks]
+    start: https://docks.harbourline.lab/
+checks:
+  - {id: crash, title: "Open the page of a ship, then write `abc` in place of the number: `/ship?number=abc`. Which kind of error stopped the program?", type: answer_submitted, prompt: Kind of error, accept: [valueerror], verify: "curl -s 'https://docks.harbourline.lab/ship?number=abc' | grep -o '<h1>[A-Za-z]*' | cut -d'>' -f2"}
+  - {id: key, title: "This page shows pieces of the program to everybody. Which **key for the tide service** can you read there?", type: answer_submitted, prompt: Value of the key, accept: [tide-5520-north], verify: "curl -s 'https://docks.harbourline.lab/ship?number=abc' | grep -o 'tide-[0-9]*-[a-z]*' | head -1"}
+  - {id: first, title: "The `README.md` in `~/docks` names a first account. Does it still work on `/admin`? Sign in", type: simulated_state, condition: "rawLike(/^GET \\/admin [\\s\\S]*\\nauthorization: ?basic [\\s\\S]*=>\\nHTTP\\/\\S+ 200/i)"}
+  - {id: list, title: "Open the folder `/files/` of the site. Which file does **not** belong there?", type: answer_submitted, prompt: Name of the file, accept: [settings.py.bak], verify: "curl -s https://docks.harbourline.lab/files/ | grep -o '>[^<]*bak' | tr -d '>'"}
+  - {id: server, title: "Look at the headers with `curl -I`. Which version of nginx does the site tell every visitor?", type: answer_submitted, prompt: Version, accept: ["1.24.0", nginx/1.24.0], verify: "curl -sI https://docks.harbourline.lab/ | grep -i '^server' | grep -o '[0-9.]*[0-9]' | head -1"}
+  - {id: who, title: "Who has downloaded the backup file? Look into `/var/log/nginx/docks.access.log`", type: answer_submitted, prompt: IP address, accept: ["203.0.113.44"], verify: "grep 'settings.py.bak' /var/log/nginx/docks.access.log | head -1 | cut -d' ' -f1"}
+  - {id: debug, title: "Turn debug mode off in `settings.py`, and restart: `sudo systemctl restart docks`", type: simulated_state, condition: "holds(docks, F1)"}
+  - {id: journal, title: "Ask for `/ship?number=abc` again. The visitor sees nothing now. You do: find the traceback with `journalctl -u docks`", type: simulated_state, condition: "sinceLike(debug, /ship\\?number=\\w*[a-z]\\w* (500|400)/) && typed(/journalctl.*docks/)"}
+  - {id: account, title: "Give the page `/admin` a password of your own, with 12 signs or more. Change it in `settings.py`, and restart", type: simulated_state, condition: "holds(docks, F2)"}
+  - {id: folder, title: "Take the backup out of `public/files`, and turn the folder list off in `/etc/nginx/sites-available/docks`. Then `sudo systemctl reload nginx`", type: simulated_state, condition: "holds(docks, F3)"}
+  - {id: rotate, title: "The backup held the `SECRET_KEY`, and a stranger has it. Make a new one with `openssl rand -hex 32`, put it into `settings.py`, and restart", type: simulated_state, condition: "holds(docks, F5)"}
+  - {id: headers, title: "Add the security headers in nginx, hide its version, and give the session cookie `Secure` and `SameSite` in `settings.py`", type: simulated_state, condition: "holds(docks, F4)"}
+  - {id: retest, title: "Run `retest`. All 19 cases must pass", type: simulated_state, condition: "retested(docks) && holds(docks, F1) && holds(docks, F2) && holds(docks, F3) && holds(docks, F4) && holds(docks, F5)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why is debug mode dangerous on a public server?", options: ["It makes the program slower, so the site can fall over", "It shows code, paths and keys to every visitor", "It turns the encryption of the site off", "It lets the browser store the pages for a long time"], correct: 1, explanation: "The error page is made for the developer. It shows lines of the program and more. In real frameworks it can even hold a console that runs commands."}
+  - {id: q2, prompt: "You have deleted the public backup with the `SECRET_KEY`. Is the work done?", options: ["Yes, nobody can open the file any more", "Yes, if the access log is deleted too", "No, the file must be written over seven times", "No, the key must be changed as well"], correct: 3, explanation: "Somebody has a copy. A key that has leaked stays leaked. Only a new key helps."}
+  - {id: q3, prompt: "What does `autoindex off` in nginx do?", options: ["The list is gone, but the files still open", "The files in the folder can no longer be opened", "Search engines remove the site from their index", "nginx no longer reads index.html"], correct: 0, explanation: "It hides the list only. Whoever knows the name of a file still gets it. So the backup must go as well."}
+  - {id: q4, prompt: "What is the best protection against wrong settings in the long run?", options: ["One careful person who remembers all settings", "A long password for the server", "One written setup, tested by a program", "To change nothing after the first day"], correct: 2, explanation: "People forget. A setup that stands in files, is used everywhere and is checked by a program does not."}
+  - {id: q5, prompt: "What does `X-Content-Type-Options: nosniff` tell the browser?", options: ["Do not send the address of this page to others", "Do not guess the type of a file", "Do not store this page on the disk", "Do not show this page in a frame"], correct: 1, explanation: "Without it, a browser may look into a text file, find HTML, and run it as a page."}

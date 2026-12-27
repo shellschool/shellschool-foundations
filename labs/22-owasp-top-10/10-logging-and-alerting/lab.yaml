@@ -1,0 +1,44 @@
+schema_version: 1
+id: 10-logging-and-alerting
+title: "A09: Security logging and alerting"
+summary: Lily's wages went to a foreign account, and the log of the portal knows nothing about it. But it knows her password. Write down what matters, keep out what must not be there, and build an alarm that rings at the right time.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [logging, alerting, log injection, json logs, monitoring, secrets in logs, python]
+objectives: [Decide which events belong into a log, Keep secrets out of logs and clean old ones, "Write lines that nobody can forge", Write a rule for an alarm and test it]
+standards: {cwe: [CWE-778, CWE-532, CWE-117, CWE-223], owasp: ["A09:2025"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: app01, ip: 10.20.4.61}
+  kits: [python, web, secure]
+  apps: [terminal, tide, pyedit, files, guide]
+  open: [tide, terminal]
+  start: /home/learner/wages
+  banner: false
+  notify: {title: "From Lily: where is my money?", body: "My wages did not arrive. In the portal stands a bank account that I have never seen! Who did this, and when? You are on app01, the program is in ~/wages. Test with martin, Grey-Heron-8. The sudo password is shellschool.", icon: terminal}
+  python: {open: ~/wages/app.py}
+  web:
+    sites: [wages]
+    start: https://wages.harbourline.lab/login
+checks:
+  - {id: silent, title: "The bank account was changed on the page `/bank`. How many lines in `/var/log/wages/app.log` contain the word `bank`?", type: answer_submitted, prompt: Number of lines, accept: ["0", zero, none], verify: "grep -c bank /var/log/wages/app.log"}
+  - {id: web, title: "The log of nginx knows a little more. Which address sent a `POST` to `/bank`, in `/var/log/nginx/wages.access.log`?", type: answer_submitted, prompt: IP address, accept: ["203.0.113.50"], verify: "grep 'POST /bank' /var/log/nginx/wages.access.log | head -1 | cut -d' ' -f1"}
+  - {id: tries, title: "How many wrong sign-ins (`401`) did the same address have before? Our own log is silent about them", type: answer_submitted, prompt: Number, accept: ["64"], verify: "grep '^203.0.113.50 ' /var/log/nginx/wages.access.log | grep -c '\" 401 '"}
+  - {id: secret, title: "What the log does have is worse. Read the line of `martin`. What is his password?", type: answer_submitted, prompt: Password, accept: [grey-heron-8], verify: "grep 'user=martin' /var/log/wages/app.log | tail -1 | grep -o \"'password': '[^']*\" | cut -d\"'\" -f4"}
+  - {id: forge, title: "On the sign-in page, people can leave their name to be called back. Leave a name with a **line end** in it (`%0a` in curl), so that the log gets a second line, one that claims a `login` of `mary`", type: simulated_state, condition: "has(/var/log/wages/app.log, /help name=[^\\n]*\\n[^\\n]*login user=mary[^\\n]*/) && sentLike(/POST \\S+\\/help 200/)"}
+  - {id: json, title: "Repair 1: `note()` writes each event as **one line of JSON**, with the fields of `LOGGING.md`", type: simulated_state, condition: "holds(wages, F3)"}
+  - {id: clean, title: "Repair 2: no password goes into the log any more, no matter whether it was right or wrong", type: simulated_state, condition: "holds(wages, F2)"}
+  - {id: old, title: "The old lines still hold the passwords. Take them out of `/var/log/wages/app.log`, and keep the rest of the lines", type: simulated_state, condition: "!has(/var/log/wages/app.log, /Grey-Heron-8|Paper-Boat-3|Lantern-Quay-7|Anchor-Tide-9/) && has(/var/log/wages/app.log, /2026-11-17T23:51:12Z login user=lily ip=203\\.0\\.113\\.50/)"}
+  - {id: events, title: "Repair 3: write down the three events that are missing: `login-failed`, `denied` and `bank-changed`", type: simulated_state, condition: "holds(wages, F1)"}
+  - {id: alarm, title: "Repair 4: fill `check()` in `tools/alert.py` with the two rules of `LOGGING.md`. `retest wages F4` tests it", type: simulated_state, condition: "holds(wages, F4)"}
+  - {id: ring, title: "Hear it ring: send 10 wrong sign-ins with curl, then start `python3 -m tools.alert`", type: simulated_state, condition: "has(/home/learner/wages/data/alerts.txt, /\\d+\\.\\d+\\.\\d+\\.\\d+/)", after: alarm}
+  - {id: retest, title: "Run `retest`. All 19 cases must pass", type: simulated_state, condition: "retested(wages) && holds(wages, F1) && holds(wages, F2) && holds(wages, F3) && holds(wages, F4)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which event belongs into a security log in any case?", options: ["A visitor has opened the start page", "Somebody asked for a page that he may not see", "The style sheet was loaded", "The mouse was moved over a button"], correct: 1, explanation: "Refused access, sign-ins that worked or failed, and changes of important data: with these you can tell the story afterwards."}
+  - {id: q2, prompt: "Why must a **wrong** password not stand in the log?", options: ["It is often the right one with a typing error", "It is too long for one line", "It could contain a line end", "The log would be too large after some weeks of work"], correct: 0, explanation: "`Grey-Heron-9` tells everybody how to find `Grey-Heron-8`. Some people also type their password into the field for the name."}
+  - {id: q3, prompt: "What makes a forged line in the log possible?", options: ["A log file with so many lines that nobody reads it", "A clock that is wrong", "Input with a line end that is written as it is", "A user name without capital letters"], correct: 2, explanation: "Write the input in a form in which a line end is `\\n`, two visible signs. JSON does it, and `%r` in Python, too."}
+  - {id: q4, prompt: "The alarm rings 200 times a day, always for nothing. What will happen?", options: ["The attackers will be frightened", "The server will become slower", "The log will be deleted", "Nobody will look at it any more"], correct: 3, explanation: "This is called alert fatigue. A few rules that are almost always right are worth more than a hundred that cry wolf."}
+  - {id: q5, prompt: "Why do you send logs to a second computer?", options: ["An intruder likes to delete the traces on the first one", "The first one can then be switched off", "Two logs are easier to read than one", "The law forbids logs on web servers"], correct: 0, explanation: "Whoever has taken over a server can change its files. What has already left the server stays true."}

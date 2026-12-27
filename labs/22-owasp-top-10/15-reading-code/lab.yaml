@@ -1,0 +1,44 @@
+schema_version: 1
+id: 15-reading-code
+title: Reading code
+summary: A hundred lines of code, a checklist and a scanner. The scanner complains nine times, but its loudest alarms are harmless, and it does not see the two worst mistakes. Read, sort, repair, and write a small scanner of your own.
+track: core
+difficulty: intermediate
+estimated_minutes: 75
+tags: [code review, static analysis, bandit, false positives, checklist, eval, path traversal, python, javascript]
+objectives: [Read code with a checklist, Follow an input from the door to the place where it is used, "Sort the findings of a scanner into real, harmless and false", "Repair a finding, or explain it in the code", Write a small scanner for the rules of your own house]
+standards: {cwe: [CWE-95, CWE-22, CWE-306, CWE-79, CWE-1076], owasp: ["A01:2025", "A05:2025"], nist: [SP 800-218]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  world: {admin: true, host: app01, ip: 10.20.4.61}
+  kits: [project, python, web, secure]
+  apps: [pyedit, terminal, tide, files, guide]
+  open: [terminal, pyedit]
+  start: /home/learner/stockroom
+  banner: false
+  notify: {title: "From Paige: please read this before Monday", body: "Tyler has written a list for our spare parts, and on Monday everybody will use it. Nobody has read the code yet. It is in ~/stockroom, with a checklist. You can sign in at https://stockroom.harbourline.lab/ as mary with Lantern-Quay-7. The sudo password is shellschool.", icon: pyedit}
+  python: {open: ~/stockroom/app.py}
+  web:
+    sites: [stockroom]
+    start: https://stockroom.harbourline.lab/
+checks:
+  - {id: map, title: "Read `checklist.md`. Its first question is about doors. How many functions of `app.py` have a line `@app...` above them?", type: answer_submitted, prompt: Number of functions, accept: ["7", seven], verify: "grep -c '^@app' app.py"}
+  - {id: door, title: "Six of these doors are right: a lock, or the sign-in itself. Which function changes data, and asks nobody who he is?", type: answer_submitted, prompt: Name of the function, accept: [remove, "remove()"], verify: "grep -A1 '^@app.post' app.py | grep '^def' | cut -d' ' -f2 | cut -d'(' -f1"}
+  - {id: input, title: "Follow the inputs. In which function does a text from the address become part of a **path** on the disk?", type: answer_submitted, prompt: Name of the function, accept: [sheet, "sheet()"], verify: "grep -B4 'SHEETS / request' app.py | grep '^def' | cut -d' ' -f2 | cut -d'(' -f1"}
+  - {id: scan, title: "Now let a scanner read: `bandit -r .`. It reports 9 findings. How many have the severity **High**?", type: answer_submitted, prompt: Number of findings, accept: ["2", two], verify: "bandit -r . -lll 2>/dev/null | grep -c '>> Issue'"}
+  - {id: triage, title: "Go through all 9, and look at the lines. In only one of them, a text from a visitor is run as a program. Which test number does it have?", type: answer_submitted, prompt: "Test number, like B101", accept: [B307], verify: "bandit -r . 2>/dev/null | grep -B6 'app.py' | grep -o 'B307' | head -1"}
+  - {id: number, title: "Repair `count()`: 12 and 12 * 4 are numbers, and everything else is refused with 400. No `eval`", type: simulated_state, condition: "holds(stockroom, F1)"}
+  - {id: sheet, title: "Repair `sheet()`: only files from the folder `data/sheets`", type: simulated_state, condition: "holds(stockroom, F2)"}
+  - {id: lock, title: "Repair the open door", type: simulated_state, condition: "holds(stockroom, F3)"}
+  - {id: page, title: "The scanner has not read a single line of JavaScript. Read `static/stock.js` yourself, and repair it", type: simulated_state, condition: "holds(stockroom, F4)"}
+  - {id: small, title: "Repair or explain the rest: timeout, `pass`, shell, debug, md5 and random. In the end, `bandit` is silent, and each exception has a reason", type: simulated_state, condition: "holds(stockroom, F5)"}
+  - {id: own, title: "No scanner knows your `@login_required`. Finish `tools/scan.py`: the function `doors()` finds addresses without it, and a new rule finds `innerHTML`", type: simulated_state, condition: "holds(stockroom, F6)"}
+  - {id: done, title: "Run all three: `bandit -r .`, `python3 tools/scan.py` and `retest`. All 21 cases must pass", type: simulated_state, condition: "retested(stockroom) && holds(stockroom, F1) && holds(stockroom, F2) && holds(stockroom, F3) && holds(stockroom, F4) && holds(stockroom, F5) && holds(stockroom, F6)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Where do you begin when you read foreign code?", options: ["At the first line, and then line by line, so that nothing is left out", "At the doors: which addresses are there, and who may use them", "At the longest function", "At the comments"], correct: 1, explanation: "An attacker also begins at the doors. From there, you follow the inputs. You reach the dangerous lines faster, and see what is missing."}
+  - {id: q2, prompt: "Why did the scanner not find the function without a sign-in?", options: ["It reads only 100 lines", "The function was too short", "It searches for dangerous words, and here a line is missing", "It was started without root rights"], correct: 2, explanation: "Tools see what is there. That something is missing, only a person can see, or a rule that knows your house."}
+  - {id: q3, prompt: "A finding has the severity High. What does this say about your program?", options: ["This kind of mistake is often bad, so look at it first", "Your program has a serious hole", "An attacker has already used it", "You must delete the function"], correct: 0, explanation: "The tool does not know where the value comes from, or what it is for. Here, both High findings were harmless, and one with Medium was the way into the server."}
+  - {id: q4, prompt: "Which is the best way to silence a false alarm?", options: ["Start bandit with --exit-zero", "# nosec", "bandit -r . --exclude ./app.py", "# nosec B311 # a tip, no secret"], correct: 3, explanation: "It silences one test in one line, and says why. The next reader can check whether the reason is still true."}
+  - {id: q5, prompt: "What does `SHEETS / \"/etc/passwd\"` give in Python?", options: ["An error", "/etc/passwd", "SHEETS/etc/passwd", "An empty path"], correct: 1, explanation: "If the second part begins with a slash, the first one is thrown away. So a fixed folder in front of an input protects nothing."}

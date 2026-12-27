@@ -1,0 +1,7 @@
+id: 22-owasp-top-10
+number: 22
+title: OWASP Top 10
+tagline: Ten families of mistakes in web applications. See each one, read its code, repair it, and prove the repair.
+skills: [OWASP Top 10, Secure coding, Python, JavaScript, Flask, Express, Access control, Input validation, Output encoding, Code review, Static analysis, Security tests, Dependency checks, Secret scanning]
+summary: You are the developer now. Small web applications of Harbourline have the mistakes that the OWASP Top 10 describes. You see what goes wrong, find the line in the code and the trace in the log, change the program, and prove that the hole is closed and the normal work goes on.
+qc: [19, 18, 18, 14, 10, 9, 5]
