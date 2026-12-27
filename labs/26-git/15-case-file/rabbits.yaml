@@ -1,0 +1,21 @@
+- id: git-php
+  title: "Fix Typo"
+  story: "On 28 March 2021, two commits appeared in the official source code of PHP, the language behind most websites. The title was Fix Typo. The names were those of its creator and of a well-known developer. In truth they contained a back door. It was found within hours, by people who read diffs."
+  clue: "Print the suspicious commit in a way that ignores all spaces."
+  when: "typed(/^git (show|diff|log) .*(-w|--ignore-all-space|--ignore-space-change|-b)\\b/)"
+  try: ["git show -w ':/^Fix the spaces'"]
+  link: ["The message of the PHP team", "https://news-web.php.net/php.internals/113838"]
+- id: git-cuckoo
+  title: "75 cents"
+  story: "In 1986, an astronomer in Berkeley had to explain why the bill for computer time was wrong by 75 cents. It took him a year. He wrote down every session of an unknown guest, and in the end he had caught a spy who sold secrets to the KGB. Good notes and stubbornness: nothing has changed."
+  clue: "Search the audit log for the address of the stranger."
+  when: "hub-audit-search ~ /203\\.0\\.113/"
+  try: ["@js __lab.state.note('hub-audit-search', 'ip:203.0.113.66')"]
+  link: ["Clifford Stoll and The Cuckoo's Egg", "https://en.wikipedia.org/wiki/The_Cuckoo%27s_Egg_(book)"]
+- id: git-end
+  title: "One command for everything"
+  story: "You have reached the end of the Git module. Linus Torvalds once said that he wrote Git in about ten days for himself, and stopped being its maintainer after four months. Junio Hamano took over in July 2005 and is still at it. Say thank you to a maintainer today."
+  clue: "Look at the graph of all branches once more, with one line for each commit."
+  when: "typed(/^git log (?=.*--graph)(?=.*--all)(?=.*--oneline)/)"
+  try: ["git log --graph --all --oneline"]
+  link: ["Twenty years of Git, an interview", "https://github.blog/open-source/git/git-turns-20-a-qa-with-linus-torvalds/"]
