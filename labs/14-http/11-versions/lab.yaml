@@ -1,0 +1,41 @@
+schema_version: 1
+id: 11-versions
+title: From HTTP/1.1 to HTTP/3
+summary: The same page comes over three versions of HTTP. See with your own eyes why the old one queues, why the new one shares a line, and why bad Wi-Fi changes the winner.
+track: core
+difficulty: intermediate
+estimated_minutes: 40
+tags: [http, http2, http3, quic, alpn, performance]
+objectives: [Say what changed between the versions and what did not, Find out which version a connection uses, Explain queues and multiplexing and lost packets, Read a list of HTTP/2 frames]
+standards: {rfc: [RFC 9112, RFC 9113, RFC 9114, RFC 9000, RFC 7301]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web]
+  apps: [tide, race, terminal, files, guide]
+  open: [tide]
+  banner: false
+  notify: {title: "From Priya: do we need a new server?", body: "We have two servers with the same page, a wall of 24 small pictures. wall.harbourline.lab is new, oldwall.harbourline.lab is from 2012. Marcus says the versions of HTTP make no difference. Is he right? Think of our ships with their bad lines.", icon: tide}
+  web:
+    sites: [wall, oldwall]
+checks:
+  - {id: first, title: "Open `https://wall.harbourline.lab/` in Tidebrowser. The page tells you over which version it came", type: answer_submitted, prompt: Version, accept: ["HTTP/2", "2", "http2", "h2"], verify: "curl -s -o /dev/null -w '%{http_version}' https://wall.harbourline.lab/"}
+  - {id: alt, title: "The server can do more. Which header invites the browser to use HTTP/3 next time?", type: answer_submitted, prompt: Header, accept: [alt-svc, "/^alt-svc:/"], verify: "curl -sI https://wall.harbourline.lab/ | grep 'h3=' | cut -d: -f1"}
+  - {id: second, title: "Accept the invitation: reload the page, so that it comes over HTTP/3", type: simulated_state, condition: "overLike(/^browser h3 https:\\/\\/wall\\.harbourline\\.lab\\/ 200/)"}
+  - {id: alpn, title: "Look at the start of a connection with `curl -v`. Client and server choose the version there. Which one does the server of `wall` accept?", detail: "The line with `ALPN: server accepted`", type: answer_submitted, prompt: Name, accept: [h2], verify: "curl -sv https://wall.harbourline.lab/ -o /dev/null 2>&1 | grep 'server accepted' | awk '{print $NF}' | tr -d '\\r'"}
+  - {id: host, title: "In HTTP/2 there is no line `Host`. Which field carries the name of the site instead?", detail: "curl shows the fields that it sends, in brackets", type: answer_submitted, prompt: Field, accept: [":authority", authority], verify: "curl -sv https://wall.harbourline.lab/ -o /dev/null 2>&1 | grep -o ':authority' | head -1"}
+  - {id: one, title: "Make curl speak the old version with the **new** server, and compare the first line", type: simulated_state, condition: "overLike(/^curl h1 https:\\/\\/wall\\.harbourline\\.lab\\/\\S* 200/)"}
+  - {id: old, title: "Now the server of 2012. Which version does `oldwall` accept?", type: answer_submitted, prompt: Name, accept: ["http/1.1", "1.1", "h1"], verify: "curl -sv https://oldwall.harbourline.lab/ -o /dev/null 2>&1 | grep 'server accepted' | awk '{print $NF}' | tr -d '\\r'"}
+  - {id: queue, title: "Open `https://oldwall.harbourline.lab/` with the DevTools, click the picture `24.svg`, and look at its `Timing`. What did it wait for first?", type: simulated_state, condition: "dev.request ~ /oldwall\\.harbourline\\.lab\\/tile\\/24\\.svg/ && dev.tab == timing"}
+  - {id: conns, title: "Open the Protocol Race and press `Start`. How many connections does HTTP/1.1 use for one site?", type: answer_submitted, prompt: Number, accept: ["6", six]}
+  - {id: far, title: "Ships are far away: set the distance to 200 ms or more, and start again", type: simulated_state, condition: "race.rtt >= 200 && race.runs >= 1"}
+  - {id: loss, title: "Set `Lost packets` to 5 %, and start. Which version is now the **last**?", type: answer_submitted, prompt: Version, accept: ["HTTP/2", "2", "http2", "h2"]}
+  - {id: stream, title: "One connection, many streams: load `/tile/1.svg` and `/tile/2.svg` with **one** curl command and `-v`. Which number has the stream of the second request?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "curl -sv https://wall.harbourline.lab/tile/1.svg https://wall.harbourline.lab/tile/2.svg -o /dev/null -o /dev/null 2>&1 | grep 'OPENED stream' | tail -1 | grep -o '\\[[0-9]*\\]' | tr -d '[]'"}
+  - {id: frames, title: "Look `Inside HTTP/2` in the Protocol Race. Which kind of frame carries the method and the path?", type: answer_submitted, prompt: Frame, accept: [HEADERS, "headers frame"]}
+flags: []
+quiz:
+  - {id: q1, prompt: What did HTTP/2 change?, options: ["How messages travel: in small binary frames, many at once on one connection", The meaning of GET and 404, The addresses of pages, It removed the headers], correct: 0, explanation: "Methods, status codes and headers mean the same in all versions. That is why the rest of this module is true for all of them."}
+  - {id: q2, prompt: Why can one lost packet stop a whole page over HTTP/2?, options: [Because pictures are large, "Because TCP delivers bytes only in order, and all files share this one connection", Because HTTP/2 has no checksum, Because the server restarts], correct: 1, explanation: "This is called head-of-line blocking. With HTTP/1.1 it stops one of six connections, with HTTP/3 only one file."}
+  - {id: q3, prompt: On what does HTTP/3 run?, options: [On TCP port 80, On Bluetooth, "On QUIC, which uses UDP", On a new kind of cable], correct: 2, explanation: "QUIC does what TCP and TLS did together. A firewall that lets only TCP pass will make the browser use HTTP/2 instead."}
+  - {id: q4, prompt: How do a browser and a server agree on HTTP/2?, options: [By e-mail, With a cookie, The user chooses, "During the TLS handshake, with ALPN"], correct: 3, explanation: "The client sends a list such as h2, http/1.1, and the server picks one. This costs no extra round trip."}
+  - {id: q5, prompt: "A tester sees `HTTP/1.1` in the proxy, but the browser usually speaks HTTP/2 with this site. Does it matter for the test?", options: ["Rarely, because the messages mean the same", "Yes, everything is different", The test is illegal, The site is broken], correct: 0, explanation: "Many proxies translate. But some mistakes exist only in the translation between versions, so a careful tester knows which version arrives where."}

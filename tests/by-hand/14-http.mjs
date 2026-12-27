@@ -12,6 +12,7 @@ export const tick = async (u, text, on = true) => { await shut(u); await u.p.loc
 export const menu = async (u, text) => { await u.p.locator('.menu button, .ctx button, [role=menu] button, [role=menuitem]').filter({ hasText: text }).first().click(); await u.sleep(150); };
 // HTTP Workbench: send(u, 'GET / HTTP/1.1\nHost: x\n\n', { host, auto })
 export const bench = async (u, raw, { host, auto, http } = {}) => { await u.app('bench'); const B = '.app-bench'; if (http !== undefined) await u.p.selectOption(`${B} [aria-label=Protocol]`, http ? 'http' : 'https'); if (host) await u.p.fill(`${B} .host`, host); if (auto !== undefined) await u.p.locator(`${B} .wb-t input[type=checkbox]`).setChecked(auto); await u.p.fill(`${B} .wb-e`, raw); await u.p.click(`${B} .wb-t .btn.pri`); await u.sleep(350); };
+const raceWith = async (u, o) => { await u.app('race'); for (const [k, v] of Object.entries(o)) await u.p.locator(`.app-race [aria-label="${k}"]`).fill(String(v)); await u.p.locator('.app-race .btn.pri', { hasText: 'Start' }).click(); await u.sleep(150); };
 export const lens = async (u, tab) => { await u.app('lens'); await u.p.locator('.app-lens .apptabs button').nth(tab).click(); await u.sleep(80); };
 const hardReload = async (u) => { await u.p.click(`${T} .td-bar [aria-label=Menu]`); await menu(u, 'without cache'); await u.sleep(100); await still(u); await u.sleep(150); };
 const signIn = async (u, base, name = 'mira', pass = 'Lantern-Quay-7') => { await go(u, base + '/login'); const F = inPage(u); await F.locator('[name=user]').fill(name); await F.locator('[name=password]').fill(pass); await F.locator('button').last().click(); await u.sleep(250); await still(u); await u.sleep(200); };
@@ -31,5 +32,7 @@ export default {
   '08-caching/again': async (u) => { await go(u, SHOP + '/'); await hardReload(u); await dev(u, 'store'); await u.p.click(`${T} .dv-ch.v [data-s=cache]`); await u.p.locator(`${T} .dv-clk button`, { hasText: '+1 hour' }).click(); await u.sleep(150); await go(u, SHOP + '/products'); },
   '09-redirects/loop': (u) => go(u, 'https://track.harbourline.lab/closed'), '09-redirects/open': (u) => go(u, 'https://track.harbourline.lab/go?to=https://prizes.example/'),
   '09-redirects/form': async (u) => { await go(u, 'https://track.harbourline.lab/damage'); const F = inPage(u); await F.locator('[name=text]').fill('Crate 4 is wet'); await F.locator('button').click(); await u.sleep(250); await still(u); await u.sleep(150); await reload(u); },
+  '11-versions/second': async (u) => { await go(u, 'https://wall.harbourline.lab/'); await reload(u); }, '11-versions/queue': async (u) => { await dev(u); await go(u, 'https://oldwall.harbourline.lab/'); await row(u, '/tile/24.svg', 'timing'); },
+  '11-versions/far': async (u) => { await raceWith(u, { 'Distance (round trip)': 200 }); },
 };
 void [report, menu, lens, bench, inPage];
