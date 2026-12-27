@@ -155,6 +155,25 @@ The complete solution of every lab: each task, why it works, the commands and th
 15. [The proxy that stops everything](./14-http/15-the-proxy.md)
 16. [Case file: the quiet robot](./14-http/16-the-quiet-robot.md)
 
+## 18. Databases and SQL
+
+1. [Tables, rows and columns](./18-databases/01-tables.md)
+2. [Filtering rows](./18-databases/02-filtering.md)
+3. [Sorting and shaping results](./18-databases/03-sorting.md)
+4. [Joining tables](./18-databases/04-joins.md)
+5. [Counting, sums and groups](./18-databases/05-aggregates.md)
+6. [Questions inside questions](./18-databases/06-subqueries.md)
+7. [Changing data safely](./18-databases/07-changing-data.md)
+8. [Designing tables and keys](./18-databases/08-table-design.md)
+9. [Transactions and locks](./18-databases/09-transactions.md)
+10. [Indexes and query plans](./18-databases/10-indexes.md)
+11. [Roles and least privilege](./18-databases/11-roles.md)
+12. [Backups and restore](./18-databases/12-backups.md)
+13. [Logs and auditing](./18-databases/13-logs.md)
+14. [SQL injection and its cure](./18-databases/14-injection.md)
+15. [Databases without tables](./18-databases/15-nosql.md)
+16. [Case file: the discount nobody gave](./18-databases/16-case-discount.md)
+
 ## 20. Cryptography
 
 1. [Encoding is not encryption](./20-cryptography/01-encoding.md)
@@ -174,3 +193,21 @@ The complete solution of every lab: each task, why it works, the commands and th
 15. [Data at rest: files, disks and lost sticks](./20-cryptography/15-at-rest.md)
 16. [The mistakes that everybody makes](./20-cryptography/16-mistakes.md)
 17. [Case file: the false invoice](./20-cryptography/17-case-file.md)
+
+## 26. Git and GitHub
+
+1. [Your first commits](./26-git/01-first-commits.md)
+2. [Reading history](./26-git/02-reading-history.md)
+3. [Undo almost anything](./26-git/03-undo.md)
+4. [Branches](./26-git/04-branches.md)
+5. [Merge conflicts](./26-git/05-merging.md)
+6. [Remotes, push and pull](./26-git/06-remotes.md)
+7. [Pull requests and reviews](./26-git/07-pull-requests.md)
+8. [Rewriting your commits](./26-git/08-rewriting.md)
+9. [Detective work](./26-git/09-detective.md)
+10. [Inside .git](./26-git/10-inside-git.md)
+11. [Releases and signatures](./26-git/11-releases.md)
+12. [Hooks and workflows](./26-git/12-automation.md)
+13. [Secrets in the history](./26-git/13-secrets.md)
+14. [Protect a repository](./26-git/14-protect.md)
+15. [Case file: the night shift](./26-git/15-case-file.md)

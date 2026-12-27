@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 10 modules, 143 labs, 1772 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 12 modules, 174 labs, 2153 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 14 | Module 20 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 19 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 93 | 92 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 14 | Module 18 | Module 20 | Module 26 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 19 | 18 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 19 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 13 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 93 | 90 | 92 | 91 | |
 
 ## 1. How computers work
 
@@ -188,6 +188,27 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 15. The proxy that stops everything | Send the browser through an intercepting proxy. Hold and change a request. Repeat a request with other values. Explain why a server must check everything itself | A01:2025, A06:2025, CWE-602, CWE-472, CWE-639, SP 800-115 |
 | 16. Case file: the quiet robot | Read a web log with awk and sort. Unmask a robot that lies about its name. Find out what a visitor took, and what he guessed. Slow down guessing with nginx. Write a short report | T1110.004, T1595.003, SP 800-92, SP 800-61r3, CWE-639, CWE-307 |
 
+## 18. Databases and SQL
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. Tables, rows and columns | Explain what a table and a row and a column are. Connect with psql and look around. Read rows with SELECT. Read an error message. Use a graphical client | SP 800-53 AC-6 |
+| 2. Filtering rows | Filter rows with WHERE. Combine conditions with AND and OR and brackets. Search in texts with LIKE. Handle missing values correctly |  |
+| 3. Sorting and shaping results | Sort rows and take the first ones. Remove duplicates. Calculate and name new columns. Use text and date functions. Export a result as CSV |  |
+| 4. Joining tables | Connect two and three tables with JOIN. Tell an inner join from a left join. Find rows without a partner. Join a table with itself. Save a join as a view |  |
+| 5. Counting, sums and groups | Use count and sum and avg and min and max. Group rows. Filter groups with HAVING. Count things that are missing. Check whether a number can be right | SP 800-92 |
+| 6. Questions inside questions | Use a query inside another one. Compare two lists with EXCEPT and UNION. Give a long query steps with WITH. Rank and add up with window functions. Follow a chain with a recursive query | SP 800-53 AC-2 |
+| 7. Changing data safely | Add rows with INSERT. Change and remove exactly the right rows. Test a change inside a transaction. Import a CSV file and deal with a broken line | SP 800-53 SI-10 |
+| 8. Designing tables and keys | Split one messy table into several clean ones. Choose the right data types. Protect data with constraints. Connect tables with foreign keys. Change a table later | SP 800-53 SI-10, CWE-20 |
+| 9. Transactions and locks | Make several changes happen together or not at all. Explain what other sessions see and when. Recognise a waiting session and find who blocks it. Understand and avoid a deadlock | SP 800-53 SC-5, CWE-362, CWE-833 |
+| 10. Indexes and query plans | Read a query plan. Speed up a query with an index. Tell when an index does not help. Use partial and combined and unique indexes. Find indexes that nobody uses | SP 800-53 SC-5, CWE-400 |
+| 11. Roles and least privilege | Read who may do what. Create roles for groups and people. Grant rights on tables and columns. Limit rows with a policy. Control who may connect and how | SP 800-53 AC-6, SP 800-53 AC-3, SP 800-53 IA-5, Control 6, CWE-250, CWE-732, A01:2021 |
+| 12. Backups and restore | Make a backup as text and as archive. Restore into a test database. Bring back a single table. Protect and test backup files. Let the computer do it every night | SP 800-53 CP-9, SP 800-53 CP-10, SP 800-34r1, Control 11 |
+| 13. Logs and auditing | Read the log of a database server. Follow an attack from the first try to the last statement. Stop a running session and an account. Choose what the server should write down. Keep a history of changes in a table | T1110.001, T1078, T1213, SP 800-92, SP 800-61r3, SP 800-53 AU-2, Control 8, CWE-778 |
+| 14. SQL injection and its cure | Explain why SQL injection works. Recognise it in code and in the log. Repair code with parameters. Limit the damage with few rights | T1190, SP 800-53 SI-10, CWE-89, CWE-250, A03:2021 |
+| 15. Databases without tables | Name the main kinds of NoSQL databases. Search documents with filters. Change and group documents. Work with JSON in PostgreSQL. Switch on accounts and limit the network of a database server | T1190, T1213, SP 800-53 AC-3, SP 800-53 SC-7, Control 4, CWE-306, CWE-1188 |
+| 16. Case file: the discount nobody gave | Find changed data by comparing tables. Connect a database log with a web server log. Repair data without destroying correct changes. Take away the rights that made it possible. Write a short report | T1190, T1565.001, SP 800-61r3, SP 800-53 AC-6, CWE-89, CWE-250, A03:2021, A01:2021 |
+
 ## 20. Cryptography
 
 | Lab | Objectives | Standards |
@@ -209,6 +230,26 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 15. Data at rest: files, disks and lost sticks | Explain what disk encryption protects against and what not. Create and use a LUKS disk. Add and remove passphrases. Encrypt a backup and remove the readable copy | T1005, T1025, T1052.001, CWE-311, CWE-312, CWE-226, SP 800-111, SP 800-38E, SP 800-88 |
 | 16. The mistakes that everybody makes | Find secrets in files and scripts. Break a stream that was used twice. Notice weak and shared keys. Repair the usual mistakes | T1552.001, T1552.004, T1600, CWE-798, CWE-323, CWE-327, CWE-295, CWE-326, CWE-916, CWE-1240, SP 800-57, A02:2021 |
 | 17. Case file: the false invoice | Combine hashes signatures and decryption in one investigation. Tell a valid signature from a trusted one. Find an account that was taken over. Close the case with a clear report | T1566.001, T1110.002, T1070.002, T1583.001, T1657, CWE-347, CWE-521, SP 800-61, SP 800-86 |
+
+## 26. Git and GitHub
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. Your first commits | Set up Git with your name. Make a repository and commit to it. Explain the staging area. Keep files out with .gitignore. Write commit messages that help others | SP 800-218, CWE-540 |
+| 2. Reading history | Read git log in several forms. Look at old versions of a file. Filter by person. time. file and text. Find who wrote a line and why | SP 800-218, T1213.003 |
+| 3. Undo almost anything | Choose the right command for each kind of undo. Correct the newest commit. Undo a published commit safely. Find lost commits in the reflog. Put unfinished work aside | SP 800-218, CWE-212 |
+| 4. Branches | Explain what a branch is. Create and switch and delete branches. Join a branch by fast-forward and by merge commit. Visit an old version without a branch. Use two folders for one repository | SP 800-218 |
+| 5. Merge conflicts | Read and solve a conflict. Stop a merge. Choose one side for a whole file. Find a mistake that Git cannot see. Undo a merge | SP 800-218, CWE-1127 |
+| 6. Remotes, push and pull | Clone a repository with a token of the smallest possible size. Push and pull and fetch. Handle a rejected push. Track branches and tidy them up. Use SSH keys for Git | T1552.001, T1528, T1213.003, SP 800-218, CWE-522 |
+| 7. Pull requests and reviews | Open a pull request that is easy to review. Read a failed check. Answer and give a review. Choose how to merge. Contribute to a project without write access | SP 800-218, CICD-SEC-1, CWE-732 |
+| 8. Rewriting your commits | Rebase a branch and solve a conflict on the way. Squash and reorder and reword and drop commits. Copy a repair to another branch. Know when rewriting is forbidden. Force-push safely | SP 800-218, CWE-540 |
+| 9. Detective work | Find the commit that brought a bug with bisect. Let a script do the search. Search content and messages of the whole history. Tell author and committer apart. Write down evidence | T1213.003, T1070, SP 800-86, SP 800-218, CWE-697 |
+| 10. Inside .git | Explain blob tree commit and tag. Follow a commit down to the bytes of a file. Build a commit by hand. Repair and recover. Recognise an exposed .git folder | CWE-527, CWE-538, A05:2021, T1213.003, T1595.003, SP 800-218 |
+| 11. Releases and signatures | Name versions so that others can plan. Sign commits and tags with an SSH key. Check who really made a commit. Build a release from a tag. Verify a download | SP 800-218, CWE-345, CWE-347, CWE-494, T1195.002 |
+| 12. Hooks and workflows | Write a hook and share it with the team. Write a workflow and read its log. Use secrets without showing them. Recognise and repair script injection. Give a workflow the smallest rights | CICD-SEC-4, CICD-SEC-5, CICD-SEC-6, CWE-78, CWE-94, CWE-798, SP 800-218, SP 800-204D, T1677 |
+| 13. Secrets in the history | React to a leaked secret in the right order. Find secrets in all commits. Remove them from the whole history. Explain the limits of cleaning. Stop the next leak before it leaves the computer | CWE-798, CWE-540, CWE-312, A07:2021, CICD-SEC-6, T1552.001, T1552.004, T1078.004, SP 800-61, SP 800-218 |
+| 14. Protect a repository | Clean up sessions keys and tokens. Use two-factor authentication. Give people the smallest role. React to a hole in a dependency. Pin foreign actions. Protect a branch and prove it. Read the audit log | CICD-SEC-1, CICD-SEC-2, CICD-SEC-3, CICD-SEC-10, SP 800-218, SP 800-63B, CWE-1104, CWE-284, CWE-308, T1078, T1195.001, T1195.002 |
+| 15. Case file: the night shift | Separate names from facts. Use Git history and audit log together. Find every trace of an intruder. Contain and repair in the right order. Write a report that prevents the next case | SP 800-61, SP 800-218, T1552.001, T1078, T1098.004, T1195.002, T1036, T1677, CICD-SEC-1, CICD-SEC-6, CICD-SEC-10, CWE-506, CWE-798 |
 
 ## Commands in the Linux terminal
 

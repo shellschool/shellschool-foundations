@@ -1,8 +1,0 @@
-# Rabbit holes that work anywhere in this module.
-- id: git-name
-  title: "Named after himself"
-  story: "Git is British slang for an unpleasant person. Linus Torvalds, who wrote it in 2005, likes to say that he names all his projects after himself: first Linux, now Git. The very first version of its README calls it the stupid content tracker."
-  clue: "Ask the manual about the program itself, not about one of its commands."
-  when: "tried(/^(man git|git help git|git --help|git help)$/)"
-  try: ["git help git"]
-  link: ["The first README of Git", "https://github.com/git/git/blob/e83c5163316f89bfbde7d9ab23ca2e25604af290/README"]
