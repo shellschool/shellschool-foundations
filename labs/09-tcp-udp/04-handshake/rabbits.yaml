@@ -1,0 +1,21 @@
+- id: tomlinson
+  title: "The man behind the @"
+  story: "The idea to open a connection in three steps, and to choose the first numbers with care, was worked out by Ray Tomlinson in the 1970s. Almost nobody knows that. He is famous for something that he did a few years before, just because it seemed like a neat idea: he sent the first email with an @."
+  clue: "Send mail? No. Only type the most famous character that this man has given to the world, in an address of your choice."
+  when: "tried(/\\w@\\w/)"
+  try: ["echo ray@example.com"]
+  link: ["Ray Tomlinson", "https://en.wikipedia.org/wiki/Ray_Tomlinson"]
+- id: ahoy
+  title: "Ahoy!"
+  story: "People have the same problem as computers: how do you begin? When the telephone was new, its inventor Alexander Graham Bell wanted everybody to answer with ahoy. Thomas Edison was for hello. Edison won, and until then hello had been a rare word in English."
+  clue: "Greet the server in the way that the inventor of the telephone wanted. Bell was a man of the sea in this one thing."
+  when: "tried(/\\bahoy\\b/i)"
+  try: ["echo ahoy | nc -N web01 80"]
+  link: ["A shockingly short history of hello", "https://www.npr.org/blogs/krulwich/2011/02/17/133785829/a-shockingly-short-history-of-hello"]
+- id: dialup
+  title: "The song of the modem"
+  story: "Before a modem carried data, it whistled, bonged and hissed for half a minute. That was a handshake, too: two machines asked each other what they can do, over a line made for voices. In 2012 Oona Räisänen drew the whole song as a picture, with every step explained."
+  clue: "Modems were called with the letters AT and D. Try it: ATD and a number."
+  when: "tried(/^atdt? ?[\\d-]*/i)"
+  try: ["ATDT 5550123"]
+  link: ["The sound of the dialup, pictured", "https://www.windytan.com/2012/11/the-sound-of-dialup-pictured.html"]

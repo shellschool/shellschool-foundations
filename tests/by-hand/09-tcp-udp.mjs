@@ -13,4 +13,6 @@ export default {
   '02-sockets/own': async (u) => { await hold(u, 'terminal', 'nc -p 40100 web01 7000'); await stop(u, 'terminal'); },
   '03-udp/send': async (u) => { await rec(u); await term(u, 'echo "pier 4" | nc -u radio1 5000'); await see(u, 'Len=7'); },
   '03-udp/compare': async (u) => { await term(u, 'echo "pier 4" | nc -N radio1 5000'); await stat(u, 'Conversations'); await u.p.click('.pk-seg [data-k=tcp]'); await u.sleep(100); await u.p.keyboard.press('Escape'); },
+  '04-handshake/syn': async (u) => { await rec(u); await term(u, 'curl http://web01/'); await see(u, '[SYN]'); }, '04-handshake/flow': async (u) => { await stat(u, 'Flow Graph'); await u.p.click('.pk-seg [data-k=all]'); await u.p.click('.pk-dlg .pk-dh button'); },
+  '04-handshake/refused': async (u) => { await term(u, 'nc -zv web01 3306'); await see(u, '[RST, ACK]'); }, '04-handshake/filter': (u) => filt(u, 'tcp.flags.syn == 1 && tcp.flags.ack == 0'),
 };

@@ -1,0 +1,57 @@
+schema_version: 1
+id: 04-handshake
+title: The three-way handshake
+summary: SYN, SYN-ACK, ACK. Before the first byte of data, two computers agree that both can hear each other. Watch it packet by packet, and learn what it looks like when it fails.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [tcp, handshake, syn, tcpdump, packet analysis]
+objectives: [Recognise the three segments of the handshake, "Tell apart: accepted, refused and no answer", Read TCP flags in the Packet Viewer and in tcpdump, Filter a recording for new connections]
+standards: {nist: [SP 800-94], cis: [Control 8, Control 13]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, packets, netlab, web01, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Three tickets, three reasons", body: "Owen: three people cannot reach something. One gets an error at once, one waits for ever, one waits half a second for every page. Please find out what the network really says.", icon: report}
+  net:
+    me: pc1
+    title: Knocking at doors
+    about: One server that answers, one that hides, and one far away.
+    lock: true
+    ports: true
+    captures:
+      - path: /srv/captures/morning.pcap
+        on: "pc2:eth0"
+        at: "2026-11-18T07:58:04Z"
+        run: ["[pc2] curl http://web01/", "wait 2", "[pc2] nc -zv web01 3306", "wait 1", "[pc2] curl http://www.example/", "wait 3", "[pc2] nc -zv -w 2 vault1 443", "wait 1", "[pc2] nc -zv web01 22", "wait 2", "[pc2] nc -zv web01 5900"]
+    devices:
+      pc1: {type: pc, at: [90, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {web01: 10.20.4.20, vault1: 10.20.4.44, www.example: 198.51.100.10}}
+      pc2: {type: pc, at: [90, 330], ip: 10.20.4.22/24, gw: 10.20.4.1, info: The computer of Paige, hosts: {web01: 10.20.4.20, vault1: 10.20.4.44, www.example: 198.51.100.10}}
+      web01: {type: server, at: [420, 210], ip: 10.20.4.20/24, gw: 10.20.4.1, info: "The web server", services: {http: {body: "Harbourline intranet\n"}, ssh: true}}
+      vault1: {type: server, at: [420, 350], ip: 10.20.4.44/24, gw: 10.20.4.1, info: "The backup server. Its firewall drops everything that it does not expect", services: {ssh: true, https: true}, input: {policy: deny, rules: [{action: allow, from: 10.20.4.60, to: any, proto: tcp, port: 22}]}}
+      sw1: {type: switch, at: [260, 210]}
+      r1: {type: router, at: [420, 80], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: eth1}
+      isp: {type: internet, at: [580, 80], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, hosts: {198.51.100.10: {name: www.example, ms: 180, services: {http: {body: "Hello from the other side of the sea.\n"}}}}}
+    cables: ["pc1 sw1", "pc2 sw1", "web01 sw1", "vault1 sw1", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}]]
+checks:
+  - {id: syn, title: "Record on `eth0` in the Packet Viewer, load the page `http://web01/` with curl, and click the very first segment of the connection: **[SYN]**", type: simulated_state, condition: "seg.SYN && sent(tcp dst port 80)"}
+  - {id: hex, title: "In the tree below, open Transmission Control Protocol. Which value do the **Flags** of this segment have?", detail: "It begins with 0x", type: answer_submitted, prompt: Hexadecimal, accept: ["0x002", "0x02", "0x2", "002"]}
+  - {id: reply, title: "Click the answer of the server. Which **two** flags are set in it?", type: answer_submitted, prompt: Two flags, accept: ["SYN, ACK", "syn ack", "syn-ack", "syn+ack", "syn and ack", "ack, syn", "ack syn", "/^syn ?[\\/&] ?ack$/i"]}
+  - {id: flow, title: "See it as a picture: Statistics > Flow Graph", type: simulated_state, condition: "pk.stats == flow"}
+  - {id: before, title: "How many segments go over the cable **before** the first byte of data?", type: answer_submitted, prompt: Number, accept: ["3", three]}
+  - {id: rtt, title: "The page of `www.example` is slow for everybody. How many milliseconds does the handshake alone take?", detail: "`curl -s -o /dev/null -w '%{time_connect}\\n' http://www.example/` shows seconds", type: answer_submitted, prompt: Milliseconds, accept: ["180", "/^18[01]([.,]\\d+)? ?(ms)?$/", "/^0?[.,]18\\d* ?s?$/"], verify: "curl -s -o /dev/null -w '%{time_connect}\\n' http://www.example/"}
+  - {id: refused, title: "Ticket 1: knock at port 3306 of `web01` with `nc -zv`, and click the answer in the Packet Viewer", type: simulated_state, condition: "seg.RST && sent(tcp dst port 3306)"}
+  - {id: silent, title: "Ticket 2: knock at port 443 of `vault1`, and give it 5 seconds: `nc -zv -w 5 vault1 443`. How many times does your computer send the SYN?", type: answer_submitted, prompt: Number, accept: ["3", three, "3 times"]}
+  - {id: filter, title: "Show only the first segments of connections: use a display filter that finds SYN **without** ACK", type: simulated_state, condition: "pk.filter ~ /syn.*(ack *(==|eq) *(0|false)|! *tcp\\.flags\\.ack|not +tcp\\.flags\\.ack)|flags *(==|eq) *(0x0*2|2)\\b/i || pk.filter ~ /(ack *(==|eq) *(0|false)|! *tcp\\.flags\\.ack).*syn/i"}
+  - {id: letters, title: "`/srv/captures/morning.pcap` is a recording from the computer of Paige. How does `tcpdump` write the flags of a SYN-ACK?", detail: "`tcpdump -n -r /srv/captures/morning.pcap tcp`", type: answer_submitted, prompt: "In square brackets", accept: ["[S.]", "S.", "Flags [S.]"], verify: "tcpdump -n -r /srv/captures/morning.pcap tcp 2>/dev/null | awk 'NR==2{print $7}' | tr -d ,"}
+  - {id: closed, title: "Two of her attempts were refused. One was port 3306. Which was the other port?", type: answer_submitted, prompt: Port, accept: ["5900"], verify: "tcpdump -n -r /srv/captures/morning.pcap 'tcp[tcpflags] & tcp-rst != 0 and src host 10.20.4.20' 2>/dev/null | awk '{print $3}' | cut -d. -f5 | grep -v 3306"}
+  - {id: opened, title: "How many of her connections were really opened? Count the SYN-ACKs in the recording", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "tcpdump -n -r /srv/captures/morning.pcap 'tcp[tcpflags] == tcp-syn|tcp-ack' 2>/dev/null | wc -l"}
+flags: []
+quiz:
+  - {id: q1, prompt: "In which order do the segments of the handshake travel?", options: ["ACK, SYN, SYN-ACK", "SYN, SYN-ACK, ACK", "SYN, ACK, FIN", "SYN-ACK, SYN, ACK"], correct: 1, explanation: "The client asks, the server agrees and asks back, the client agrees."}
+  - {id: q2, prompt: "Why are three segments needed, and not two?", options: ["For the encryption of the connection", "Because routers count to three", "Both sides must know that they are heard", "Two would be enough. The third is only there for reasons of history"], correct: 2, explanation: "After the second one, the server still does not know if its answer has arrived. The third one tells it."}
+  - {id: q3, prompt: "You send a SYN and get RST, ACK. What does it mean?", options: ["The computer is reached, but no program waits on this port", "The firewall has dropped the packet without a word", "The connection is open", "The cable is broken"], correct: 0, explanation: "Somebody has answered, so the way works. It is the message behind \"Connection refused\"."}
+  - {id: q4, prompt: "A client sends the same SYN again and again, and nothing comes back. What is a likely reason?", options: ["The password is wrong", "The web server has an old version", "The page has moved to a new address", "A firewall drops the packets, or the host is not there"], correct: 3, explanation: "Silence means that nobody has answered: the packet or the answer was lost or thrown away."}
+  - {id: q5, prompt: "The way to a server takes 100 ms and back again 100 ms. When can the client send its first data at the earliest?", options: ["At once", "After 100 ms", "After 200 ms", "After 600 ms, when all three segments were confirmed by the other side"], correct: 2, explanation: "One full round trip: SYN there, SYN-ACK back. The data can follow directly behind the ACK."}
