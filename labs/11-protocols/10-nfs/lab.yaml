@@ -1,0 +1,73 @@
+schema_version: 1
+id: 10-nfs
+title: "NFS: the server believes your number"
+summary: Linux servers share folders with NFS, and the classic version trusts what the client says about its users. Mount a folder, become somebody else, find one wrong space, and repair the exports.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [nfs, exports, uid, root_squash, mount, kerberos, file sharing]
+objectives: [Mount an NFS folder and unmount it, Explain how AUTH_SYS trusts user numbers, Read /etc/exports including the space trap, Limit exports by address and rights, Say when Kerberos is needed]
+standards: {mitre_attack: [T1135, T1039], cwe: [CWE-290, CWE-732], nist: [SP 800-123], cis: [Control 3, Control 4]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, nas01, yard1, packets, netlab, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "A folder that everybody can read", body: "Martin: nas01 gives its folders to our Linux computers with NFS. Tyler told me at lunch that he can read the contracts of Mary from the computer in the yard. That cannot be, I have allowed them only for her computer! Please find out what is wrong.", icon: report}
+  world: {admin: true}
+  net:
+    me: pc1
+    title: Linux computers and their storage
+    about: nas01 exports folders. yard1 stands outside in the yard, where many people pass by.
+    lock: true
+    ports: true
+    captures:
+      - path: /srv/captures/nfs.pcap
+        on: nas01:eth0
+        at: "2026-11-18T08:40:00Z"
+        run: ["[mary1] mount -o read=ferry-2027.txt,uid=1201 nas01:/srv/contracts /mnt"]
+    devices:
+      pc1: {type: pc, at: [90, 60], ip: 10.20.4.21/24, info: Your computer, hosts: {nas01: 10.20.4.35, yard1: 10.20.4.41}}
+      mary1: {type: pc, at: [90, 195], ip: 10.20.4.23/24, info: The computer of Mary, hosts: {nas01: 10.20.4.35}}
+      yard1: {type: server, at: [90, 330], ip: 10.20.4.41/24, info: The computer in the yard, hosts: {nas01: 10.20.4.35}, services: {ssh: true}, linux: {world: {admin: true}, stopped: [nginx, harbour-sync]}}
+      sw1: {type: switch, at: [260, 195]}
+      nas01:
+        type: server
+        at: [430, 195]
+        ip: 10.20.4.35/24
+        info: The storage server. NFS on port 2049
+        hosts: {mary1: 10.20.4.23, pc1: 10.20.4.21, yard1: 10.20.4.41}
+        run: [nfsd]
+        linux:
+          users: {mary: {uid: 1201, gecos: Mary Oakley, password: shellschool, groups: []}, tyler: {uid: 1100, gecos: Tyler, password: shellschool, groups: []}}
+          files:
+            - {path: /srv/plans, dir: true, owner: root, mode: "755"}
+            - {path: /srv/plans/pier4.txt, owner: learner, mode: "644", content: "Pier 4, depth 11.5 m, two cranes\nClosed for repairs from 1 to 5 December\n"}
+            - {path: /srv/contracts, dir: true, owner: mary, mode: "700"}
+            - {path: /srv/contracts/ferry-2027.txt, owner: mary, mode: "600", content: "Contract with the ferry company, 2027\nPrice per landing: 412\nSecret until 1 December\n"}
+            - {path: /srv/tools, dir: true, owner: root, mode: "777"}
+            - {path: /srv/tools/backup.sh, owner: root, mode: "755", content: "#!/bin/bash\n# runs every night as root on nas01\ntar -czf /var/backups/plans.tar.gz /srv/plans\n"}
+            - {path: /etc/exports, owner: root, age: 400, content: "# /etc/exports: which folder may be used by whom\n/srv/plans      10.20.4.0/24(ro,sync,no_subtree_check)\n/srv/contracts  10.20.4.23 (rw,sync,no_subtree_check)\n/srv/tools      10.20.4.0/24(rw,sync,no_subtree_check,no_root_squash)\n"}
+    cables: ["pc1 sw1", "mary1 sw1", "yard1 sw1", "nas01 sw1"]
+checks:
+  - {id: list, title: "Which folders does `nas01` offer over the network? Ask it with `showmount -e nas01`. **How many** are there?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "showmount -e nas01 | grep -c '^/'"}
+  - {id: mount, title: "Hang the folder `/srv/plans` of `nas01` into your own computer, at `/mnt`", detail: "This needs sudo. The password is `shellschool`", type: simulated_state, condition: "nfs(pc1, /mnt)"}
+  - {id: depth, title: "Now it looks like a folder of your own. How **deep** is the water at pier 4, in metres?", type: answer_submitted, prompt: Number, accept: ["11.5", "11.5 m", "11,5"], verify: "grep -o '[0-9.]* m,' /mnt/pier4.txt | cut -d' ' -f1"}
+  - {id: leave, title: "Take the folder off again", type: simulated_state, after: mount, condition: "nonfs(pc1, /mnt) && nfs-umount"}
+  - {id: claim, title: "Now Tyler's claim. In the window `yard1`, try to mount `/srv/contracts` at `/mnt`. Only Mary's computer should be able to", type: simulated_state, condition: "nfs(yard1, /mnt) && nfs-mount == \"nas01:/srv/contracts\""}
+  - {id: owner, title: "It works! But the folder belongs to somebody. What does `ls -ld /mnt` on `yard1` show as the **owner**?", type: answer_submitted, prompt: Third column, accept: ["1201"], verify: "[yard1] ls -ld /mnt | awk '{print $3}'"}
+  - {id: become, title: "The server believes this number. Create a user with the number 1201 on `yard1`, and read `ferry-2027.txt` as this user. What is the **price** per landing?", detail: "`sudo useradd -u 1201 test1201`, then `sudo -u test1201 ...`", type: answer_submitted, prompt: Number, accept: ["412"]}
+  - {id: wire, title: "How does the client tell the server who asks? In `/srv/captures/nfs.pcap`, click the call `READ` and open Remote Procedure Call, then Credentials. Which **UID** does the computer of Mary claim?", type: answer_submitted, prompt: Number, accept: ["1201"]}
+  - {id: world, title: "Why was yard1 allowed to do this? On `nas01`, `sudo exportfs -v` shows what is really in force. `/srv/contracts` appears **twice**. For whom is the line with `rw`?", type: answer_submitted, prompt: "What stands before the bracket", accept: ["<world>", world, "*", everybody], verify: "[nas01] sudo exportfs -v | grep contracts | grep ',rw,' | awk '{print $2}' | cut -d'(' -f1"}
+  - {id: space, title: "Repair `/etc/exports` on `nas01`: only `10.20.4.23` may use the contracts, with `rw`. Then run `sudo exportfs -ra`", type: simulated_state, condition: "exported(nas01, /srv/contracts, 10.20.4.23, rw) && noexport(nas01, /srv/contracts, 10.20.4.41)"}
+  - {id: root, title: "One more line looks bad: `/srv/tools`. Mount it on `yard1`, and create a file there with `sudo touch /mnt/test.txt`. To **whom** does the file belong on the server?", detail: "First unmount the contracts", type: answer_submitted, prompt: User name, accept: [root]}
+  - {id: squash, title: "The script in this folder runs as root on `nas01` every night, and yard1 could change it. Take `no_root_squash` away, and export again", type: simulated_state, condition: "exported(nas01, /srv/tools, 10.20.4.41, squash)"}
+  - {id: nobody, title: "Test it from `yard1`: `sudo touch /mnt/test2.txt`. Who owns **this** file?", type: answer_submitted, prompt: User name, accept: [nobody, "65534"]}
+flags: []
+quiz:
+  - {id: q1, prompt: "How does an NFS server with `sec=sys` know which user sends a request?", options: ["The user types a password at the first access", "The client tells it a number, and the server believes it", "A certificate on the client proves it", "It asks the name server which user belongs to the address"], correct: 1, explanation: "The number (UID) stands in every request. Whoever controls a client can claim any number. That is why the choice of the clients is so important."}
+  - {id: q2, prompt: "What does this line do: `/srv/contracts 10.20.4.23 (rw)`?", options: ["Only 10.20.4.23 may write", "Nobody may do anything, because the line is wrong and is ignored", "10.20.4.23 may read, everybody else may read and write", "10.20.4.23 may write from 23 o'clock"], correct: 2, explanation: "The space cuts the line into two entries: the address with default rights, and a bracket without an address, which means the whole world."}
+  - {id: q3, prompt: "What is root_squash good for?", options: ["Root on a client becomes the user nobody on the server", "It compresses the files of root", "It forbids root to mount folders", "It changes the password of root every night on all of the clients"], correct: 0, explanation: "Without it, root of any allowed client is root in this folder, and can leave programs there that run with full rights."}
+  - {id: q4, prompt: "You need NFS between computers that you do not fully control. What do you choose?", options: ["`sec=sys` with a long folder name", "`no_root_squash`, so that errors are visible", "`sec=krb5p`", "A different port for each of the clients, known only to them"], correct: 2, explanation: "With Kerberos, each user proves who he is, and krb5p also encrypts the content. It is more work, because a Kerberos server is needed."}
+  - {id: q5, prompt: "`showmount -e` shows a folder with `*`. What do you do first?", options: ["Restart the server, because the star is an error", "Look in `/etc/exports` who should have it, and write exact addresses", "Rename the folder", "Tell all users to stop working until the star has gone"], correct: 1, explanation: "The star means every computer that can reach the server. Write addresses or small networks, and close port 2049 for all others in the firewall."}

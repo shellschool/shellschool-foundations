@@ -1,0 +1,62 @@
+schema_version: 1
+id: 13-rdp-vnc
+title: "RDP and VNC: a desktop from far away"
+summary: Sit in front of a computer that stands somewhere else. Then see who else could do that, lock the Windows computer at the pier properly, and send VNC through an SSH tunnel.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [rdp, vnc, remote desktop, nla, firewall, port forwarding, brute force, ssh tunnel]
+objectives: [Use RDP and VNC with a viewer, Read the warning about a certificate, Explain Network Level Authentication, Limit remote desktops by group and by firewall, Protect VNC with an SSH tunnel]
+standards: {mitre_attack: [T1021.001, T1021.005, T1110, T1133], cwe: [CWE-306, CWE-319], nist: [SP 800-46], cis: [Control 4, Control 12]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, remote, pier3, board1, outside1, packets, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Somebody moves the mouse at pier 3", body: "Tyler: I stood in front of the computer at pier 3, and the mouse moved by itself! Then the window with the crane plan was closed. Nobody of us was logged in. Mary says you should look at everything that can be controlled from far away: pier3 and the information board board1.", icon: report}
+  net:
+    me: pc1
+    title: Two screens that can be used from far away
+    about: pier3 is a Windows computer, board1 shows the timetable at the entrance. outside1 is your rented server on the internet.
+    lock: true
+    ports: true
+    viewer: {list: [["rdp", "pier3"], ["vnc", "board1:1"]]}
+    devices:
+      pc1: {type: pc, at: [80, 80], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {pier3: 10.20.4.43, board1: 10.20.4.44, outside1: 203.0.113.60}}
+      pier3:
+        type: pc
+        os: windows
+        user: lily
+        at: [80, 310]
+        ip: 10.20.4.43/24
+        gw: 10.20.4.1
+        info: The Windows computer at pier 3. Several people use it with RDP
+        cert: {self: true, cn: PIER3}
+        run: [{rdpd: {nla: false, users: {learner: shellschool, lily: Tern-Island-5, tyler: Grey-Seal-19, crane: crane}, members: [learner, lily, tyler, crane], log: [{t: "2026-11-17T15:20:11Z", id: 4624, user: lily, ip: 10.20.4.22, type: 10}, {t: "2026-11-18T02:10:02Z", id: 4625, user: administrator, ip: 198.51.100.77, type: 10}, {t: "2026-11-18T02:12:03Z", id: 4625, user: admin, ip: 198.51.100.77, type: 10}, {t: "2026-11-18T02:14:04Z", id: 4625, user: user, ip: 198.51.100.77, type: 10}, {t: "2026-11-18T02:16:05Z", id: 4625, user: test, ip: 198.51.100.77, type: 10}, {t: "2026-11-18T02:18:06Z", id: 4625, user: crane, ip: 198.51.100.77, type: 10}, {t: "2026-11-18T02:18:31Z", id: 4624, user: crane, ip: 198.51.100.77, type: 10}, {t: "2026-11-18T07:58:02Z", id: 4624, user: lily, ip: "-", type: 2}], screen: {title: Crane plan, lines: ["Pier 3, Wednesday", "06:00  Ardent Tern   crane 1", "11:30  Kestrel       crane 2", "Code of the cabin: 5518"]}}}]
+      board1: {type: server, at: [220, 330], ip: 10.20.4.44/24, gw: 10.20.4.1, info: The information board at the entrance. A Linux computer with VNC, run: [{vncd: {pass: pier4, screen: {title: Timetable, lines: ["Ferry to the north   12:30", "Ferry to the south   19:45"]}}}]}
+      sw1: {type: switch, at: [220, 195]}
+      r1: {type: router, at: [360, 195], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: {out: eth1, fwd: [{proto: tcp, port: 3389, to: 10.20.4.43, tport: 3389}]}, info: "The router. In 2020 somebody opened port 3389 to pier3, for working from home"}
+      isp: {type: router, at: [490, 195], ifs: {eth0: {ip: 203.0.113.1/30}, eth1: {ip: 203.0.113.57/29}}, info: The internet}
+      outside1: {type: server, at: [610, 195], ip: 203.0.113.60/29, gw: 203.0.113.57, info: Your rented server on the internet}
+    cables: ["pc1 sw1", "pier3 sw1", "board1 sw1", "sw1 r1:eth0", "r1:eth1 isp:eth0", "outside1 isp:eth1"]
+checks:
+  - {id: scan, title: "Which computers in the office can be controlled from far away? Look for the ports 3389 (RDP) and 5901 (VNC). Which one offers **VNC**?", type: answer_submitted, prompt: Name, accept: [board1, "10.20.4.44"], verify: "nmap -p 5901 --open 10.20.4.0/24 | grep 'report for' | grep -o 'board[0-9]'"}
+  - {id: cert, title: "Open the **Remote Viewer** and connect to `pier3` with RDP. Before anything else it shows a warning about the certificate. For which **name** was it made?", type: answer_submitted, prompt: Name, accept: [PIER3]}
+  - {id: rdp, title: "You know this computer, and you are in your own network, so you may go on. Sign in as `learner` with the password `shellschool`", type: simulated_state, condition: "rv.on.pier3"}
+  - {id: outside, title: "Now from the other side. Can your rented server `outside1` reach the desktop at pier 3 through the internet? Our router has the address `203.0.113.2`. Test port 3389 there with `nc -zv`", type: simulated_state, condition: "nc-open == 3389"}
+  - {id: guest, title: "Look into the event log Security of `pier3`. The number **4625** stands for a failed logon. From which **address** did they come last night?", detail: "The command is in the lesson, Reading the event log", type: answer_submitted, prompt: IP address, accept: ["198.51.100.77"]}
+  - {id: account, title: "At 02:18 the stranger was successful (number **4624**). With which **account**?", type: answer_submitted, prompt: User name, accept: [crane]}
+  - {id: group, title: "This account belongs to nobody, and its password was the same as its name. Take `crane` out of the group **Remote Desktop Users** on `pier3`", type: simulated_state, condition: "nomember(pier3, crane) && member(pier3, lily)"}
+  - {id: nla, title: "Demand the login **before** the desktop appears: set `UserAuthentication` to 1 in the registry of `pier3`", detail: "The path is in the lesson, Network Level Authentication", type: simulated_state, condition: "reg(pier3, nla, 1)"}
+  - {id: firewall, title: "And nobody from the internet should even see this port. Limit the firewall rule of `pier3` to the office, `10.20.4.0/24`", type: simulated_state, condition: "noreach(outside1, 203.0.113.2, 3389) && reach(pc1, pier3, 3389)"}
+  - {id: board, title: "Now the information board. Connect to `board1:1` with VNC. The password is `pier4`", type: simulated_state, condition: "rv.on.board1"}
+  - {id: local, title: "VNC does not encrypt what you type and see there. Let the server listen only on its own `localhost`: `/etc/tigervnc/vncserver-config-defaults` on `board1`, then restart `tigervncserver@:1`", type: simulated_state, condition: "listen(board1, 5901, 127.0.0.1) && noreach(pc1, board1, 5901)"}
+  - {id: tunnel, title: "Reach it through SSH instead: open a tunnel from your port 5901 to `localhost:5901` on `board1`, and connect the Remote Viewer to `localhost:5901` with VNC", type: simulated_state, after: local, condition: "forwarded(pc1, 5901, 5901) && rv.on.localhost"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does Network Level Authentication (NLA) change?", options: ["You sign in before the server builds up a desktop", "The picture gets sharper", "It allows only cables, no Wi-Fi", "Everybody may sign in without a password from inside the network"], correct: 0, explanation: "Without NLA, every stranger gets as far as the sign-in screen, and holes in the program before the login can be used, such as BlueKeep in 2019."}
+  - {id: q2, prompt: "Somebody must work on an office computer from home. What is the best way?", options: ["Open port 3389 in the router", "Open another port, such as 33890", "First a VPN or a gateway with a second factor, then RDP", "Send the password by mail every morning and change it in the evening"], correct: 2, explanation: "Open RDP ports are found within minutes, on every port number. Many cases of ransomware began in exactly this way."}
+  - {id: q3, prompt: "What is special about the classic VNC password?", options: ["It is sent in plain text", "Only the first 8 characters count", "It must contain a picture", "It is the same as the password of the user on this computer"], correct: 1, explanation: "The method VncAuth is from the 1990s. It hides the password with a calculation, but everything after it, the picture and the keys, is not encrypted."}
+  - {id: q4, prompt: "The RDP client warns: the certificate is not from a trusted authority. When may you go on?", options: ["Always, the warning means nothing", "Never, the computer is infected", "When the wallpaper looks right", "When you know the computer and the way to it, or have compared the fingerprint"], correct: 3, explanation: "Windows makes such a certificate for itself. In a company, one of the own authority is better, so that a warning is really a warning."}
+  - {id: q5, prompt: "In the event log you see 4625 four hundred times and then one 4624, all from the same address. What does it tell you?", options: ["A user has forgotten his password and then remembered it", "Somebody has guessed passwords, and one was right", "The log is full", "The computer has been restarted four hundred times by an update"], correct: 1, explanation: "4625 is a failed logon, 4624 a successful one. Now it is an incident: take the computer off the network, change the password, and look what was done there."}

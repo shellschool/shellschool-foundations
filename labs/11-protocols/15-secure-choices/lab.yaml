@@ -1,0 +1,73 @@
+schema_version: 1
+id: 15-secure-choices
+title: "Choosing the safe version"
+summary: Almost every old protocol has a safe successor. Make an inventory of a small network, check three certificates, find a removed STARTTLS in a recording, and decide for each service. Replace it, encrypt it, or close it.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [tls, starttls, certificates, downgrade, hardening, inventory, openssl]
+objectives: [Name the safe version of each protocol and its port, Test TLS with openssl for any service, Read the three classic certificate errors, Recognise a downgrade, Close or limit what has no safe version]
+standards: {mitre_attack: [T1040, T1557, T1562.010], cwe: [CWE-319, CWE-295, CWE-757], nist: [SP 800-52, SP 800-123], cis: [Control 3, Control 4, Control 12]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, old01, mail01, packets, netlab, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "One page for the insurance", body: "Mary: the insurance company wants a list. Which of our services are encrypted, which are not, and what do we do about it? They pay nothing after an attack if we tell them nonsense. Martin gives you old01 and mail01 to repair at once.", icon: report}
+  net:
+    me: pc1
+    title: Four servers for the list
+    about: old01 has grown over the years. mail01, ldap01 and web01 already have certificates.
+    lock: true
+    ports: true
+    captures:
+      - path: /srv/captures/hotel.pcap
+        on: pc2:eth0
+        at: "2026-11-17T21:14:00Z"
+        devices: {mail01: {run: [], services: {smtp: {banner: "220 mail01.harbourline.lab ESMTP Postfix (Ubuntu)\r\n", dialog: {"^EHLO": "250-mail01.harbourline.lab\r\n250-PIPELINING\r\n250-SIZE 10240000\r\n250-XXXXXXXA\r\n250-AUTH PLAIN LOGIN\r\n250 8BITMIME\r\n", "^AUTH": "235 2.7.0 Authentication successful\r\n", "^QUIT": "!221 2.0.0 Bye\r\n", "*": "250 2.0.0 Ok\r\n"}}}}}
+        run: ["talk S pc2 10.20.4.25 25", "wait 0.3", "say S EHLO laptop-mary", "wait 0.3", "say S AUTH PLAIN AG1hcnkASGFyYm91ci1Sb3NlLTM=", "wait 0.3", "say S QUIT", "wait 0.3"]
+    devices:
+      pc1: {type: pc, at: [80, 80], ip: 10.20.4.21/24, info: Your computer, hosts: {old01: 10.20.4.39, mail01: 10.20.4.25, mail01.harbourline.lab: 10.20.4.25, ldap01: 10.20.4.8, ldap01.harbourline.lab: 10.20.4.8, web01: 10.20.4.20, web01.harbourline.lab: 10.20.4.20}}
+      pc2: {type: laptop, at: [80, 310], ip: 10.20.4.23/24, info: The laptop of Mary}
+      sw1: {type: switch, at: [250, 195]}
+      old01:
+        type: server
+        at: [430, 60]
+        ip: 10.20.4.39/24
+        info: The oldest server. Everybody has put something on it
+        run: [vsftpd, telnetd, snmpd, {vncd: {pass: pier4}}]
+      mail01:
+        type: server
+        at: [430, 150]
+        ip: 10.20.4.25/24
+        info: The mail server
+        cert: {cn: mail-old.harbourline.lab}
+        run: [postfix, dovecot]
+        linux:
+          files:
+            - {path: /etc/postfix/master.cf, owner: root, content: "# service type  private unpriv  chroot  wakeup  maxproc command + args\nsmtp      inet  n       -       y       -       -       smtpd\nsubmission inet n       -       y       -       -       smtpd\n  -o smtpd_tls_security_level=encrypt\n  -o smtpd_sasl_auth_enable=yes\n"}
+            - {path: /etc/dovecot/dovecot.conf, owner: root, content: "## Dovecot configuration file\n\n# Enable installed protocols\nprotocols = imap\n\n!include conf.d/*.conf\n"}
+      ldap01: {type: server, at: [430, 240], ip: 10.20.4.8/24, info: The directory server, cert: {cn: ldap01.harbourline.lab, from: "2025-10-31", to: "2026-10-31"}, run: [{slapd: {tree: "dn: dc=harbourline,dc=lab\nobjectClass: dcObject\nobjectClass: organization\no: Harbourline\ndc: harbourline\n"}}]}
+      web01: {type: server, at: [430, 330], ip: 10.20.4.20/24, info: The web server, cert: {cn: web01.harbourline.lab}, services: {ssh: true, https: {body: "Harbourline\n"}}}
+    cables: ["pc1 sw1", "pc2 sw1", "old01 sw1", "mail01 sw1", "ldap01 sw1", "web01 sw1"]
+checks:
+  - {id: count, title: "Begin with the inventory: scan `old01`. **How many** TCP ports are open?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "nmap old01 | grep -c '/tcp *open'"}
+  - {id: pair, title: "Now `ldap01`. The directory waits on two ports. Which one is encrypted **from the first byte**?", type: answer_submitted, prompt: Port, accept: ["636", "636/tcp"], verify: "nmap ldap01 | awk '/ldapssl/{print $1}' | cut -d/ -f1"}
+  - {id: good, title: "Test the best server first: `openssl s_client -connect web01:443 < /dev/null`. Which **version** of TLS do the two agree on?", type: answer_submitted, prompt: TLSv..., accept: ["TLSv1.3", "TLS 1.3", "1.3"], verify: "openssl s_client -connect web01:443 < /dev/null 2>/dev/null | grep -o 'New, TLSv[0-9.]*' | cut -d' ' -f2"}
+  - {id: expired, title: "The same with the encrypted port of `ldap01`. The line `Verify return code` shows an error. Which **number** does it have?", type: answer_submitted, prompt: Number, accept: ["10", "10 (certificate has expired)"], verify: "openssl s_client -connect ldap01:636 < /dev/null 2>/dev/null | grep 'Verify return code' | grep -o '[0-9]*' | head -1"}
+  - {id: name, title: "`mail01` on port 587 begins in plain text, so openssl needs `-starttls smtp`. For which **name** was the certificate made?", type: answer_submitted, prompt: Name, accept: ["mail-old.harbourline.lab", "CN = mail-old.harbourline.lab"], verify: "openssl s_client -connect mail01:587 -starttls smtp < /dev/null 2>/dev/null | grep '^subject' | grep -o 'mail[a-z.-]*'"}
+  - {id: mismatch, title: "openssl checks the name only if you ask for it. Add `-verify_hostname mail01.harbourline.lab`. Which **number** does the error have now?", type: answer_submitted, prompt: Number, accept: ["62", "62 (hostname mismatch)"], verify: "openssl s_client -connect mail01:587 -starttls smtp -verify_hostname mail01.harbourline.lab < /dev/null 2>/dev/null | grep 'Verify return code' | grep -o '[0-9]*' | head -1"}
+  - {id: stripped, title: "Mary was in a hotel, and `/srv/captures/hotel.pcap` was recorded on her laptop. Look at the answer to `EHLO`. What stands in the place where our server offers **STARTTLS**?", type: answer_submitted, prompt: One word, accept: [XXXXXXXA, "250-XXXXXXXA"], verify: "tcpdump -A -n -r /srv/captures/hotel.pcap 2>/dev/null | grep -o 'X[XA]*A' | sort -u"}
+  - {id: damage, title: "Her mail program found no STARTTLS, and went on without it. Which **password** did it give away?", type: answer_submitted, prompt: Password, accept: [Harbour-Rose-3], exact_case: true, verify: "tcpdump -A -n -r /srv/captures/hotel.pcap 2>/dev/null | grep -o 'AUTH PLAIN [A-Za-z0-9+/=]*' | tail -1 | cut -d' ' -f3 | base64 -d | tr '\\0' '\\n' | tail -1"}
+  - {id: close, title: "Now act. On `old01`, nobody needs FTP and Telnet any more, because SSH can do both. Switch off `vsftpd` and `inetutils-inetd`, also for the next start", type: simulated_state, condition: "nolisten(old01, 21) && nolisten(old01, 23) && unitoff(old01, vsftpd) && unitoff(old01, inetutils-inetd) && listen(old01, 22)"}
+  - {id: local, title: "VNC and SNMP on `old01` have no encryption, but somebody still needs them. Let both listen only on the computer itself, for use through SSH", detail: "`$localhost` for VNC, `agentaddress` for SNMP. Then restart both", type: simulated_state, condition: "listen(old01, 5901, 127.0.0.1) && noreach(pc1, old01, 5901) && progLike(old01:snmpd, /\"addr\":\"127\\.0\\.0\\.1\"/) && active(old01, snmpd)"}
+  - {id: imap, title: "On `mail01`, all programs use port 993. Close the other door for reading mail, port **143**, in `/etc/dovecot/conf.d/10-master.conf`: `port = 0`. Then restart `dovecot`", type: simulated_state, condition: "nolisten(mail01, 143) && listen(mail01, 993)"}
+  - {id: again, title: "Scan `old01` once more, from your computer. How many TCP ports are open now?", type: answer_submitted, prompt: Number, accept: ["1", one]}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which pair is right?", options: ["Telnet 23, safe version SSH 22", "LDAP 389, safe version LDAPS 993", "IMAP 143, safe version IMAPS 443", "HTTP 80, safe version HTTPS 8080, if the browser asks for it"], correct: 0, explanation: "LDAPS uses 636, IMAPS 993, and HTTPS 443."}
+  - {id: q2, prompt: "A server offers TLS, somebody in the middle removes the offer, and the client goes on in plain text. What is this called?", options: ["Brute force", "Buffer overflow", "Downgrade", "Relay"], correct: 2, explanation: "It works only if at least the client accepts plain text. So the setting must be required, and not if possible."}
+  - {id: q3, prompt: "A monitoring program connects with TLS, but does not check the certificate. What does that mean?", options: ["Nothing bad, since encryption is what counts", "It talks secretly, but perhaps with the wrong computer", "The connection is slower", "It cannot read the answers of the server any more, because they are encrypted"], correct: 1, explanation: "Encryption without a check of the other side protects only against people who listen, not against somebody who answers instead of the server."}
+  - {id: q4, prompt: "The certificate of a server has expired. What is right?", options: ["Tell all users to click the warning away", "Turn the clock of the server back by one year", "Switch TLS off until there is a new one", "Renew it at once, and set up automatic renewal"], correct: 3, explanation: "Each click on a warning teaches people to ignore warnings. Programs such as certbot renew certificates by themselves, and monitoring should warn weeks before."}
+  - {id: q5, prompt: "A protocol has no safe version, and the device is still needed. What do you do?", options: ["Keep it reachable only through SSH, a VPN or a separate network", "Nothing, there is no solution", "Use a port that nobody knows", "Switch the device on only on days when no attacker is working"], correct: 0, explanation: "The unsafe part of the way becomes as short as possible. In front stands something that checks people and encrypts."}

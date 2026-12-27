@@ -1,0 +1,76 @@
+schema_version: 1
+id: 04-ssh
+title: "SSH: who is at the other end?"
+summary: SSH encrypts everything, but with whom? Read the greeting and the key exchange, compare fingerprints, and decide twice what a changed key means. Once it is harmless, once it is not.
+track: core
+difficulty: beginner
+estimated_minutes: 60
+tags: [ssh, host key, fingerprint, known_hosts, key exchange, man in the middle]
+objectives: [Explain what a host key proves, Compare a fingerprint before the first login, Read the key exchange in a recording, Handle a changed host key correctly, Recognise a wrong computer before you type a password]
+standards: {mitre_attack: [T1557, T1021.004], cwe: [CWE-322], nist: [NISTIR 7966], cis: [Control 3, Control 6]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, files01, packets, netlab, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Your new computer", body: "Martin: this is your new computer. SSH will ask you a lot of questions today, and most people type yes without reading. Please do not. My list of the fingerprints lies in your home folder. backup01 was installed again yesterday, so expect a warning there.", icon: report}
+  files:
+    - {path: /home/learner/.ssh, dir: true, mode: "700"}
+    - {path: /home/learner/fingerprints.txt, owner: learner, content: "Fingerprints of our servers, read at the machine itself. Martin, 18 November 2026\n\nfiles01    10.20.4.30   SHA256:B7FB8D1arcF06kNNDMaYNQwTjXwIXhP/TuAt3DC6GaA\nbackup01   10.20.4.45   SHA256:Mfiyv55oBmKcIjru5rlj7zRw7k9YTwefLu3eszyyEvI   (new, installed again on 17 November)\nweb01      10.20.4.20   SHA256:4G/dPqmXOTKotaeoUVL3Sg150uleWSkFZbE23yddj7M\nyard1      10.20.4.41   SHA256:Ghdz/EGQfnmrVl3LMmvDQfMdxF7WV5fHIZr/GOTC+fg\n"}
+    - {path: /home/learner/.ssh/known_hosts, owner: learner, mode: "600", age: 300, content: "backup01 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIaGtiYWNrdXAwMQaQ7\nweb01 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIaGt3ZWIwMQaQ7\n"}
+    - {path: /home/learner/.ssh/config, owner: learner, mode: "600", age: 300, content: "# copied from the old computer\n\nHost yard1\n    HostName 10.20.4.41\n    StrictHostKeyChecking no\n    UserKnownHostsFile /dev/null\n"}
+  net:
+    me: pc1
+    title: The servers of the office
+    about: All servers speak SSH. The names come from dns1.
+    lock: true
+    ports: true
+    protocols: true
+    captures:
+      - path: /srv/captures/ssh.pcap
+        on: files01:eth0
+        at: "2026-11-18T07:40:00Z"
+        run: ["[pc2] ssh paige@files01"]
+    devices:
+      pc1: {type: pc, at: [90, 90], ip: 10.20.4.21/24, dns: 10.20.4.2, info: Your new computer}
+      pc2: {type: pc, at: [90, 300], ip: 10.20.4.22/24, dns: 10.20.4.2, info: The computer of Paige, hosts: {files01: 10.20.4.30}}
+      sw1: {type: switch, at: [260, 195]}
+      dns1: {type: server, at: [260, 60], ip: 10.20.4.2/24, info: The name server, zone: {files01: 10.20.4.30, backup01: 10.20.4.45, web01: 10.20.4.66, yard1: 10.20.4.41, dns1: 10.20.4.2}}
+      files01:
+        type: server
+        at: [430, 90]
+        ip: 10.20.4.30/24
+        info: The file server. You may also sit down in front of it
+        services: {ssh: true}
+        linux:
+          world: {admin: true}
+          stopped: [nginx, harbour-sync]
+          files:
+            - {path: /var/log/auth.log, owner: root, mode: "640", group: adm, content: "Nov 17 08:01:12 files01 sshd[4410]: Accepted publickey for paige from 10.20.4.22 port 50112 ssh2: ED25519 SHA256:k0Zp1vYxw8yQk3VJ0Hq5o2sEoT7c9n4fUe6rLd3aXbM\nNov 18 03:40:07 files01 sshd[4620]: Failed password for root from 10.20.4.66 port 41000 ssh2\nNov 18 03:40:21 files01 sshd[4623]: Failed password for root from 10.20.4.66 port 41022 ssh2\nNov 18 03:40:35 files01 sshd[4626]: Failed password for invalid user admin from 10.20.4.66 port 41044 ssh2\nNov 18 03:40:49 files01 sshd[4629]: Failed password for root from 10.20.4.66 port 41066 ssh2\nNov 18 03:41:03 files01 sshd[4632]: Failed password for invalid user pi from 10.20.4.66 port 41088 ssh2\nNov 18 03:41:17 files01 sshd[4635]: Failed password for invalid user oracle from 10.20.4.66 port 41110 ssh2\nNov 18 03:41:31 files01 sshd[4638]: Failed password for invalid user admin from 10.20.4.66 port 41132 ssh2\nNov 18 03:41:45 files01 sshd[4641]: Failed password for root from 10.20.4.66 port 41154 ssh2\nNov 18 07:40:03 files01 sshd[4702]: Accepted publickey for paige from 10.20.4.22 port 50340 ssh2: ED25519 SHA256:k0Zp1vYxw8yQk3VJ0Hq5o2sEoT7c9n4fUe6rLd3aXbM\n"}
+      backup01: {type: server, at: [430, 170], ip: 10.20.4.45/24, info: The backup server. Installed again on 17 November, services: {ssh: true}, hostkey: "backup01-2026", linux: {world: {admin: true}, stopped: [nginx, harbour-sync]}}
+      web01: {type: server, at: [430, 250], ip: 10.20.4.20/24, info: The web server, services: {ssh: true, http: true}, linux: {world: {admin: true}, stopped: [harbour-sync]}}
+      yard1: {type: server, at: [430, 330], ip: 10.20.4.41/24, info: The computer in the yard, services: {ssh: true}, linux: {world: {admin: true}, stopped: [nginx, harbour-sync]}}
+      unknown7: {type: server, at: [600, 210], ip: 10.20.4.66/24, info: A computer that is on nobody's list, services: {ssh: true}, linux: {world: {admin: true}, stopped: [nginx, harbour-sync]}}
+    cables: ["pc1 sw1", "pc2 sw1", "dns1 sw1", "files01 sw1", "backup01 sw1", "web01 sw1", "yard1 sw1", "unknown7 sw1"]
+checks:
+  - {id: greeting, title: "Knock at port 22 of `files01` with `nc`. Which program and version greets you, before anything is encrypted?", type: answer_submitted, prompt: Program and version, accept: ["OpenSSH_9.6p1", "OpenSSH 9.6p1", "OpenSSH_9.6", "SSH-2.0-OpenSSH_9.6p1", "SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.5", "OpenSSH_9.6p1 Ubuntu-3ubuntu13.5"], verify: "nc -w 1 files01 22 < /dev/null | grep -o 'OpenSSH_[0-9p.]*'"}
+  - {id: origin, title: "Go to `files01` itself (its own window) and show the fingerprint of its host key. What are the first **four** characters after `SHA256:`?", detail: "The public key is in `/etc/ssh/ssh_host_ed25519_key.pub`", type: answer_submitted, prompt: Four characters, accept: [B7FB, "SHA256:B7FB8D1arcF06kNNDMaYNQwTjXwIXhP/TuAt3DC6GaA"], exact_case: true, verify: "[files01] ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub | grep -o 'SHA256:....' | cut -d: -f2"}
+  - {id: first, title: "Now log in to `files01` with SSH from your computer. Compare before you answer the question", detail: "The password is `shellschool`", type: simulated_state, condition: "ssh == files01"}
+  - {id: open, title: "What does a stranger see of this? Open `/srv/captures/ssh.pcap` in the Packet Viewer, with the display filter `ssh`", type: simulated_state, condition: "pk.file == /srv/captures/ssh.pcap && pk.filter ~ /^\\(?ssh\\b/"}
+  - {id: kex, title: "Both sides send lists of what they can do. Which **key exchange algorithm** does the client like best, so that it stands first?", detail: "The packet Key Exchange Init of the client", type: answer_submitted, prompt: Name, accept: ["sntrup761x25519-sha512@openssh.com", sntrup761x25519-sha512, sntrup761x25519]}
+  - {id: last, title: "At some point the readable part ends. How is the **last message** called that the Packet Viewer can still name?", type: answer_submitted, prompt: Two words, accept: [New Keys, "SSH_MSG_NEWKEYS", newkeys]}
+  - {id: changed, title: "Try to log in to `backup01`", type: simulated_state, condition: "hostkey-changed == backup01"}
+  - {id: scan, title: "Your computer remembers another key. Fetch the key that `backup01` shows now, without logging in, and turn it into a fingerprint. Compare it with Martin's list", detail: "`ssh-keyscan` and `ssh-keygen -lf -`, connected with a pipe", type: simulated_state, condition: "keyscan == backup01 && fingerprint == -"}
+  - {id: renew, title: "It is the new key, as announced. Remove the old one from your list, then log in to `backup01`", type: simulated_state, after: changed, condition: "ssh == backup01 && !has(/home/learner/.ssh/known_hosts, /^backup01 .*aGtiYWNrdXAwMQaQ7/m)"}
+  - {id: web, title: "`ssh web01` gives the same warning. But nobody has touched web01, and the fingerprint is on no list. To which **address** does the name lead?", detail: "Do not type a password there", type: answer_submitted, prompt: IP address, accept: ["10.20.4.66"], verify: "dig +short web01"}
+  - {id: real, title: "The entry in the name server is wrong. Reach the real web server by its address from Martin's list, compare the fingerprint, and log in", type: simulated_state, condition: "ssh == 10.20.4.20 && !has(/home/learner/.ssh/known_hosts, /aGt1bmtub3duNwaQ7/)"}
+  - {id: strict, title: "In your `~/.ssh/config`, somebody has switched the check off for `yard1`. Remove the two lines that do it, and log in to `yard1` with a real check", type: simulated_state, condition: "!has(/home/learner/.ssh/config, /^\\s*(StrictHostKeyChecking\\s+(no|off)|UserKnownHostsFile\\s+.dev.null)/im) && ssh == yard1 && has(/home/learner/.ssh/known_hosts, /^10.20.4.41 .*aGt5YXJkMQaQ7/m)"}
+  - {id: visitor, title: "The strange computer 10.20.4.66 has been busy. Look into `/var/log/auth.log` on `files01`: how many **different user names** did it try last night?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "[files01] sudo grep 'Failed password.*10.20.4.66' /var/log/auth.log | grep -o '[a-z]* from' | sort -u | wc -l"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does the host key of an SSH server prove?", options: ["That you talk to the same server as last time", "That the user has the right password", "That the server has all updates", "That nobody else is logged in there at this moment"], correct: 0, explanation: "The server proves with it who it is. Your computer remembers the key in known_hosts and compares it every time."}
+  - {id: q2, prompt: "You log in to a server for the first time. What do you do with the fingerprint?", options: ["Type yes at once, the question is only a formality", "Send it to the server by e-mail", "Compare it with one that you got another way", "Write it down and use it as the password"], correct: 2, explanation: "Another way means: read at the server itself, or from a list that a colleague has checked. Only then does yes mean something."}
+  - {id: q3, prompt: "`REMOTE HOST IDENTIFICATION HAS CHANGED`. What is the right first step?", options: ["Delete the whole file known_hosts, so that the message goes away", "Set StrictHostKeyChecking to no for this server", "Try your password two or three times", "Find out if there is a reason, such as a new installation"], correct: 3, explanation: "Without a known reason, somebody else may be answering. Compare the new fingerprint with one from a safe source before you remove the old key."}
+  - {id: q4, prompt: "What can somebody read who records an SSH connection?", options: ["Nothing at all, not even the addresses", "Addresses, versions, lists of algorithms, and how much was sent when", "The name of the user and the commands, but not the password", "Everything until the password has been checked"], correct: 1, explanation: "User name, password, commands and answers come after New Keys, so they are encrypted."}
+  - {id: q5, prompt: "What does `StrictHostKeyChecking no` do?", options: ["It accepts every server without asking", "It makes the check stricter", "It switches the encryption off", "It forbids passwords, so that only key pairs work"], correct: 0, explanation: "The connection is still encrypted, but perhaps with the wrong computer. For scripts, accept-new is the better choice: it takes new servers, but refuses changed keys."}

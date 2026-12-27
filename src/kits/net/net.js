@@ -47,7 +47,7 @@ export class Net {
   retune(ap, ssid, o) { const s = ap.ssids.find((x) => x.ssid === ssid) ?? ap.ssids[0]; Object.assign(s, o); if (o.chan) s.band = o.chan > 14 ? 5 : 2.4; this.topo(); this.changed('config'); }
 
   // ---------- questions ----------
-  clone() { return new Net(JSON.parse(JSON.stringify(this.toJSON())), { quiet: true }); }
+  clone() { const n = new Net(JSON.parse(JSON.stringify(this.toJSON())), { quiet: true }); n.probe = true; return n; }
   addressOf(t) { const n = this.node(t); if (n) return n.ifs ? [...n.ifs.values()].filter((i) => i.name !== 'lo').flatMap((i) => i.addrs)[0]?.ip ?? null : null; return ip(t) ?? ip6(t); }
   // Can this device reach that address? Tried in a copy of the network, so nothing here changes. o.port: with TCP instead of ping
   reach(from, to, o = {}) { const key = [from, to, o.port, o.size].join('|'); if (this.cache.has(key)) return this.cache.get(key); let c = this.cache.get('#'); if (!c) { c = this.clone(); c.sim.run(8e6, 60000); this.cache.set('#', c); } const h = c.node(from), a = c.addressOf(to); let r = false; if (h instanceof Host && a != null) { if (o.port) { let e = null; h.tcp.connect(a, +o.port, { open: (x) => { e = true; x.abort(); }, error: () => { e = false; } }); c.sim.run(c.sim.now + 4e6, 60000, () => e !== null); r = e === true; } else for (let k = 1; k <= 3 && !r; k++) { let e = null; h.echo({ dst: a, id: 60000 + k, size: o.size ?? 56, df: o.size ? true : undefined, timeout: 3.5e6 }, (x) => { e ??= x; }); c.sim.run(c.sim.now + 4e6, 60000, () => e); r = e?.kind === 'reply'; } } this.cache.set(key, r); return r; }

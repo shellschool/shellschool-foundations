@@ -1,0 +1,73 @@
+schema_version: 1
+id: 02-safe-file-transfer
+title: SFTP and FTPS, files in a closed envelope
+summary: Two safe successors with confusingly similar names. Use SFTP, add TLS to the old FTP server, lock a partner company into one folder, and switch the old door off.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [sftp, ftps, tls, chroot, scp, starttls]
+objectives: [Tell SFTP and FTPS apart, Move files with sftp and scp, Demand TLS on an FTP server and test it, Give a partner SFTP without a shell, Retire an old service without locking people out]
+standards: {mitre_attack: [T1040, T1048], cwe: [CWE-319], nist: [SP 800-52, NISTIR 7966], cis: [Control 3, Control 4]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, files01, packets, netlab, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "No more passwords in plain text", body: "Martin: thank you for the look at the old FTP server. Next step: everything has to be encrypted. Most of our partners can use SFTP. One printer company still needs FTP until Friday, but only with TLS. And the ferry company gets a folder, nothing else.", icon: report}
+  files:
+    - {path: /home/learner/manifest.csv, content: "container;route;weight\nHLXU 2210457;Baltic;18400\nHLXU 2210461;North Sea;9100\n"}
+    - {path: /home/learner/timetable.txt, content: "Ferry timetable, week 48\nMon 06:10 12:30 19:45\nTue 06:10 12:30 19:45\nWed 06:10 13:00\n"}
+  net:
+    me: pc1
+    title: The office and the file server
+    about: files01 speaks FTP and SSH.
+    lock: true
+    ports: true
+    captures:
+      - path: /srv/captures/sftp.pcap
+        on: files01:eth0
+        at: "2026-11-18T07:52:00Z"
+        run: ["[pc2] ssh learner@files01 cat manifest-week47.csv"]
+    devices:
+      pc1: {type: pc, at: [90, 90], ip: 10.20.4.21/24, info: Your computer, hosts: {files01: 10.20.4.30, pc2: 10.20.4.22}}
+      pc2: {type: pc, at: [90, 300], ip: 10.20.4.22/24, info: The computer of Paige, hosts: {files01: 10.20.4.30}}
+      sw1: {type: switch, at: [260, 195]}
+      files01:
+        type: server
+        at: [430, 195]
+        ip: 10.20.4.30/24
+        info: The file server. FTP on port 21, SSH on port 22
+        run: [vsftpd]
+        linux:
+          users: {ferry: {uid: 1201, gecos: "Ferry company, file exchange", password: shellschool, groups: [], home: /srv/exchange/ferry, nohome: true}}
+          files:
+            - {path: /home/learner/manifest-week47.csv, owner: learner, content: "container;route;weight\nHLXU 2209981;Baltic;17750\nHLXU 2209990;Iceland;12300\n"}
+            - {path: /srv/exchange, dir: true, owner: root}
+            - {path: /srv/exchange/ferry, dir: true, owner: ferry, mode: "755"}
+            - {path: /srv/exchange/ferry/in, dir: true, owner: ferry}
+            - {path: /srv/exchange/ferry/out, dir: true, owner: ferry}
+            - {path: /srv/exchange/ferry/out/prices.txt, owner: ferry, content: "Prices for the ferry company, 2027\nTrailer 180\nCar 42\n"}
+            - {path: /etc/ssh/sshd_config.d/ferry.conf, owner: root, content: "# The ferry company may only exchange files.\n# Remove the four signs # below, then test and reload:  sudo sshd -t && sudo systemctl reload ssh\n#Match User ferry\n#    ChrootDirectory /srv/exchange/ferry\n#    ForceCommand internal-sftp\n#    AllowTcpForwarding no\n"}
+    cables: ["pc1 sw1", "pc2 sw1", "files01 sw1"]
+checks:
+  - {id: which, title: "Scan the ports 21, 22 and 990 of `files01`. Which of the open ports belongs to **SFTP**?", type: answer_submitted, prompt: Port, accept: ["22", "22/tcp"], verify: "nmap -p 21,22,990 files01 | awk '/ssh/{print $1}'"}
+  - {id: sftp, title: "Connect with `sftp` and fetch the file `manifest-week47.csv`", detail: "Your password is `shellschool`", type: simulated_state, condition: "has(/home/learner/manifest-week47.csv, /HLXU 2209990/)"}
+  - {id: put, title: "Send your `manifest.csv` to `files01` with SFTP or with `scp`", type: simulated_state, condition: "fileLike(files01:/home/learner/manifest.csv, /HLXU 2210461/)"}
+  - {id: blind, title: "`/srv/captures/sftp.pcap` shows how Paige fetched a file through SSH. How often can the word `HLXU` be read in the recording?", detail: "Every line of the file begins with it", type: answer_submitted, prompt: Number, accept: ["0", zero, never, none], verify: "tcpdump -A -n -r /srv/captures/sftp.pcap 2>/dev/null | grep -c HLXU"}
+  - {id: demand, title: "Now the old FTP server. Ask it for a list, but only with encryption: `curl --ssl-reqd ftp://learner:shellschool@files01/`. With which **error number** does curl give up?", type: answer_submitted, prompt: Number, accept: ["64", "(64)", "curl: (64)"], verify: "curl -sS --ssl-reqd ftp://learner:shellschool@files01/ 2>&1 | grep -o '([0-9]*)' | tr -d '()'"}
+  - {id: tls, title: "Switch on TLS for FTP on `files01`: the setting `ssl_enable` in `/etc/vsftpd.conf`. The certificate is already there", type: simulated_state, condition: "progLike(files01:vsftpd, /\"ssl_enable\":\"YES\"/) && active(files01, vsftpd)"}
+  - {id: ftps, title: "Ask again with `curl --ssl-reqd`. This time you get the list", type: simulated_state, after: tls, condition: "said(/curl .*--ssl-reqd/, /manifest-week47/)"}
+  - {id: refused, title: "And the old client `ftp`, which knows no TLS? Try to log in as `learner`. What does the server say **must** be used?", type: answer_submitted, prompt: One word, accept: [encryption, "must use encryption", "Non-anonymous sessions must use encryption."]}
+  - {id: cert, title: "Look at the certificate that this server shows. Until when is it valid?", detail: "`openssl s_client` with `-starttls ftp`", type: answer_submitted, prompt: "Date, for example Mar  2 2027", accept: ["Mar 2 2027", "/^mar +0?2(,| 00:00:00)? 2027( gmt)?$/", "/^(2027-03-02|0?2\\.? ?(mar|march) 2027|march 0?2,? 2027)$/"], verify: "openssl s_client -connect files01:21 -starttls ftp < /dev/null 2>/dev/null | openssl x509 -noout -enddate | cut -d= -f2"}
+  - {id: jail, title: "The ferry company gets SFTP only. Activate the prepared rules in `/etc/ssh/sshd_config.d/ferry.conf` on `files01`, and reload SSH", type: simulated_state, condition: "sftponly(files01, ferry) && unit-reloaded == ssh.service || sftponly(files01, ferry) && unit-restarted == ssh.service"}
+  - {id: broken, title: "Test it: `sftp ferry@files01`. The connection breaks at once. Find out why in `/var/log/auth.log` on `files01`, and repair the folder. Then log in as `ferry`", detail: "The password of ferry is `shellschool`, too", type: simulated_state, after: jail, condition: "sftp == \"files01 ferry\""}
+  - {id: shell, title: "Does ferry still get a shell? Try `ssh ferry@files01`", type: simulated_state, after: jail, condition: "ssh-refused-shell == files01"}
+  - {id: off, title: "It is Friday, and nobody needs FTP any more. Stop vsftpd on `files01`, so that it does not come back after a restart either", type: simulated_state, condition: "nolisten(files01, 21) && unitoff(files01, vsftpd)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is SFTP?", options: ["FTP with a certificate", "FTP through port 990", "File transfer inside an SSH connection", "A faster version of FTP for large files, without a password"], correct: 2, explanation: "SFTP has nothing in common with FTP except the purpose. It is a part of SSH and uses port 22 and one single connection."}
+  - {id: q2, prompt: "How does explicit FTPS begin?", options: ["In plain text on port 21, then the client asks for TLS", "With a key pair instead of a password", "Encrypted from the first byte, on port 990", "With a connection to port 22 and a warning about the host key"], correct: 0, explanation: "The command is AUTH TLS. After the answer 234, both sides encrypt. This way of starting is called STARTTLS in other protocols."}
+  - {id: q3, prompt: "`ssl_enable=YES` is set, but plain logins are still allowed. What is the problem?", options: ["None, because TLS is active and all clients will use it from now on", "The certificate becomes invalid", "vsftpd will not start", "A client that does not ask for TLS still sends its password openly"], correct: 3, explanation: "Offering encryption is not enough. The server must refuse the unprotected way. vsftpd does so with force_local_logins_ssl=YES, which is its default."}
+  - {id: q4, prompt: "Why must the folder of a ChrootDirectory belong to root?", options: ["Otherwise the locked-in user could rebuild his own prison", "Because only root can read the files that belong to other users", "To save space on the disk", "Because SFTP always runs as root"], correct: 0, explanation: "sshd checks every folder of the path. If the user could write there, he could put his own system files into it and break out."}
+  - {id: q5, prompt: "Before you switch an old service off, what do you do first?", options: ["Delete its log, so that nobody complains", "Look who still uses it, and give them the new way", "Change its port to a secret number for some weeks", "Nothing, users will call if they miss it"], correct: 1, explanation: "The log shows who still comes. Offer the new way, set a date, then switch off, and watch what breaks."}

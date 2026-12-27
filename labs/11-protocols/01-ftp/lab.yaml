@@ -1,0 +1,75 @@
+schema_version: 1
+id: 01-ftp
+title: "FTP: two connections and a password"
+summary: The oldest way to move files is still in use, and it hides nothing. Log in, move files, find a password in a recording, and send the uninvited guests of an open server home.
+track: core
+difficulty: beginner
+estimated_minutes: 55
+tags: [ftp, control connection, passive mode, anonymous access, plain text]
+objectives: [Use an FTP server with the usual client and by hand, Tell the control connection from the data connection, Explain active and passive mode, Show what a stranger can read, Close anonymous access and prove it]
+standards: {mitre_attack: [T1040, T1078, T1105], cwe: [CWE-319], nist: [SP 800-52], cis: [Control 3, Control 4]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, files01, packets, netlab, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "The old file server", body: "Martin: files01 still speaks FTP, because some shipping agents know nothing else. Please get to know it. And something is odd: the disk fills up at night. Have a look at who puts files there.", icon: report}
+  net:
+    me: pc1
+    title: The office and an old file server
+    about: files01 can be reached from the office and from the internet, because the shipping agents need it.
+    lock: true
+    ports: true
+    captures:
+      - path: /srv/captures/morning.pcap
+        on: files01:eth0
+        at: "2026-11-18T07:31:00Z"
+        run:
+          - "[pc2] ftp -n files01 <<< 'user paige Blue-Heron-7\\nls\\nget berths.csv\\nbye'"
+    devices:
+      pc1: {type: pc, at: [90, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer. Its firewall refuses every connection that comes from outside, hosts: {files01: 10.20.4.30, pc2: 10.20.4.22}, input: {policy: deny, rules: [{action: allow, from: any, proto: icmp}, {action: reject, from: any, proto: tcp}]}}
+      pc2: {type: pc, at: [90, 300], ip: 10.20.4.22/24, gw: 10.20.4.1, info: The computer of Paige, hosts: {files01: 10.20.4.30}}
+      sw1: {type: switch, at: [260, 195]}
+      r1: {type: router, at: [610, 195], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: eth1, info: The router to the internet}
+      files01:
+        type: server
+        at: [430, 330]
+        ip: 10.20.4.30/24
+        gw: 10.20.4.1
+        info: The old file server. It speaks FTP
+        run: [{vsftpd: {users: {paige: Blue-Heron-7}}}]
+        linux:
+          files:
+            - {path: /home/learner/manifest.csv, owner: learner, content: "container;route;weight\nHLXU 2210457;Baltic;18400\nHLXU 2210461;North Sea;9100\n"}
+            - {path: /home/paige/berths.csv, owner: paige, content: "week;pier;ship\n47;4;Ardent Tern\n48;2;Kestrel\n"}
+            - {path: /srv/ftp/pub, dir: true, owner: root}
+            - {path: /srv/ftp/pub/tides.txt, owner: root, content: "Tides at pier 4, November 2026\n18 Nov  high 03:12  low 09:25  high 15:40  low 21:51\n19 Nov  high 04:20  low 10:38  high 16:49  low 23:02\n"}
+            - {path: /srv/ftp/incoming, dir: true, owner: ftp, mode: "777"}
+            - {path: /srv/ftp/incoming/film-2026-part1.rar, owner: ftp, mode: "600", binary: true, content: "Rar!%NOISE3%"}
+            - {path: /srv/ftp/incoming/film-2026-part2.rar, owner: ftp, mode: "600", binary: true, content: "Rar!%NOISE4%"}
+            - {path: /etc/vsftpd.conf, owner: root, age: 900, content: "# Example config file /etc/vsftpd.conf\n#\n# Run standalone\nlisten=YES\nlisten_ipv6=NO\n#\n# Allow anonymous FTP?\nanonymous_enable=YES\n# Strangers may put files into /incoming. Set in 2019, for the agents\nanon_upload_enable=YES\nanon_root=/srv/ftp\n#\n# Uncomment this to allow local users to log in.\nlocal_enable=YES\n#\n# Uncomment this to enable any form of FTP write command.\nwrite_enable=YES\nlocal_umask=022\n#\nxferlog_enable=YES\n#\n# Ports for passive data connections, for the firewall\n#pasv_min_port=40000\n#pasv_max_port=40050\n#\npam_service_name=vsftpd\nssl_enable=NO\n"}
+            - {path: /var/log/vsftpd.log, owner: root, mode: "640", group: adm, content: "Tue Nov 17 14:02:11 2026 [pid 8411] CONNECT: Client \"10.20.4.22\"\nTue Nov 17 14:02:12 2026 [pid 8411] [paige] OK LOGIN: Client \"10.20.4.22\"\nTue Nov 17 14:02:40 2026 [pid 8411] [paige] OK UPLOAD: Client \"10.20.4.22\", \"/home/paige/berths.csv\", 59 bytes, 41.20Kbyte/sec\nTue Nov 17 22:17:03 2026 [pid 8502] CONNECT: Client \"203.0.113.60\"\nTue Nov 17 22:17:04 2026 [pid 8502] [ftp] OK LOGIN: Client \"203.0.113.60\", anon password \"agent@tidefreight.example\"\nTue Nov 17 22:17:21 2026 [pid 8502] [ftp] OK DOWNLOAD: Client \"203.0.113.60\", \"/pub/tides.txt\", 137 bytes, 88.12Kbyte/sec\nWed Nov 18 02:44:50 2026 [pid 8533] CONNECT: Client \"198.51.100.77\"\nWed Nov 18 02:44:51 2026 [pid 8533] [ftp] OK LOGIN: Client \"198.51.100.77\", anon password \"mozilla@example.com\"\nWed Nov 18 02:58:12 2026 [pid 8533] [ftp] OK UPLOAD: Client \"198.51.100.77\", \"/incoming/film-2026-part1.rar\", 734003200 bytes, 921.40Kbyte/sec\nWed Nov 18 03:12:47 2026 [pid 8533] [ftp] OK UPLOAD: Client \"198.51.100.77\", \"/incoming/film-2026-part2.rar\", 734003200 bytes, 904.77Kbyte/sec\n"}
+      isp: {type: internet, at: [610, 60], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, hosts: {}}
+    cables: ["pc1 sw1", "pc2 sw1", "files01 sw1", "sw1:8 r1:eth0", "r1:eth1 isp:eth0"]
+checks:
+  - {id: banner, title: "Knock at port 21 of `files01` with `nc`. Which program answers there, and in which version?", type: answer_submitted, prompt: Name and version, accept: ["vsFTPd 3.0.5", "vsftpd 3.0.5", "(vsFTPd 3.0.5)", "220 (vsFTPd 3.0.5)", vsftpd], verify: "nc -w 1 files01 21 < /dev/null | grep -o 'vsFTPd [0-9.]*'"}
+  - {id: anon, title: "Log in to `files01` with the program `ftp`, as the user `anonymous`. Any password works", type: simulated_state, condition: "ftp-login == \"files01 anonymous\""}
+  - {id: tides, title: "Fetch the file `tides.txt` from the folder `pub` to your computer, then end the session with `bye`", type: simulated_state, condition: "has(/home/learner/tides.txt, /high 03:12/)"}
+  - {id: put, title: "Now log in with your own name, `learner`, and send your file `welcome.txt` to `files01` under the name `hello.txt`", detail: "Your password is `shellschool`", type: simulated_state, condition: "fileLike(files01:/home/learner/hello.txt, /training network/)"}
+  - {id: open, title: "Paige used FTP this morning, and somebody recorded it. Open `/srv/captures/morning.pcap` in the Packet Viewer and show only the FTP conversation", detail: "The display filter is `ftp`", type: simulated_state, condition: "pk.file == /srv/captures/morning.pcap && pk.filter ~ /^\\(?ftp\\b/"}
+  - {id: secret, title: "What is the password of Paige?", type: answer_submitted, prompt: Password, accept: [Blue-Heron-7, "PASS Blue-Heron-7"], exact_case: true, verify: "tcpdump -A -n -r /srv/captures/morning.pcap 2>/dev/null | grep -o 'PASS .*' | cut -d' ' -f2"}
+  - {id: data, title: "The table with the ships did not travel through port 21. Which packet type does the Packet Viewer show for it in the column Protocol?", detail: "Clear the filter, or use `ftp-data`", type: answer_submitted, prompt: Protocol, accept: [FTP-DATA, ftp data, ftpdata]}
+  - {id: port, title: "By hand: the server of a shipping agent answers `227 Entering Passive Mode (203,0,113,60,156,71).` On which port does it wait for the data connection?", type: answer_submitted, prompt: Port number, accept: ["40007"], verify: "echo $((156*256+71))"}
+  - {id: active, title: "Switch your client to active mode and ask for a list. The firewall of your computer refuses connections from outside, so it cannot work", detail: "Log in as `learner`, then `passive`, then `ls`", type: simulated_state, condition: "said(/^(ls|dir)/, /425 Failed to establish/)"}
+  - {id: guest, title: "Now to the full disk. Look into `/var/log/vsftpd.log` on `files01`. From which address did a stranger upload files last night?", detail: "Use the window `files01`. sudo asks for your password, `shellschool`", type: answer_submitted, prompt: IP address, accept: ["198.51.100.77"], verify: "[files01] sudo grep -h 'ftp. OK UPLOAD' /var/log/vsftpd.log | grep -o 'Client \"[0-9.]*' | cut -d'\"' -f2 | sort -u"}
+  - {id: close, title: "Close the door for strangers: switch off anonymous access in `/etc/vsftpd.conf` on `files01`, and restart the service", type: simulated_state, condition: "progLike(files01:vsftpd, /\"anonymous_enable\":\"NO\"/) && active(files01, vsftpd)"}
+  - {id: proof, title: "Prove it: try to log in as `anonymous` once more. Which **number** stands in front of the refusal?", type: answer_submitted, prompt: Three digits, accept: ["530"]}
+  - {id: still, title: "The people with an account must still get in. Check it: fetch `manifest.csv` with your own account", type: simulated_state, after: close, condition: "has(/home/learner/manifest.csv, /HLXU 2210461/) && progLike(files01:vsftpd, /\"anonymous_enable\":\"NO\"/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why does FTP need a second connection for a list or a file?", options: ["The first one carries only commands and answers", "The first one is encrypted, and files are too large for that", "One is for the user and one for the administrator", "It is a backup, in case the first one breaks"], correct: 0, explanation: "Port 21 is the control connection. Every list and every file gets a data connection of its own."}
+  - {id: q2, prompt: "A client in passive mode asks for a list. Who opens the data connection?", options: ["The server, from port 20 to the client", "The router, with a rule for both sides", "The client, to a port that the server has named", "Nobody, the list travels through port 21"], correct: 2, explanation: "That is why passive mode works behind firewalls and NAT: both connections go out from the client."}
+  - {id: q3, prompt: "Somebody records the traffic of an FTP login. What can he do with it?", options: ["Nothing without the key of the server, because the password is encrypted", "Read the name, the password and all files", "See the names of the files, but not the password", "Only see that two computers have talked"], correct: 1, explanation: "FTP has no encryption at all. USER and PASS stand in the packets as text."}
+  - {id: q4, prompt: "What does it mean when an FTP server allows anonymous uploads?", options: ["Uploads are encrypted, so nobody knows their content", "Users may choose a nickname", "The server deletes the files after one day", "Everybody can leave files there, also illegal ones"], correct: 3, explanation: "Such servers are found by scanners and used as a store for stolen films, or for malware, at your cost and under your name."}
+  - {id: q5, prompt: "You have changed `/etc/vsftpd.conf`, but strangers can still log in. What is the likely reason?", options: ["The service has not been restarted", "The file must be sent to the server by FTP", "vsftpd reads its settings only once a day", "Anonymous access cannot be switched off"], correct: 0, explanation: "vsftpd reads its configuration when it starts. A file on the disk changes nothing for a program that is already running."}

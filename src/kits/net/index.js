@@ -46,6 +46,13 @@
 // Everything below goes into "desktop: { machine: net, net: { me: pc1, devices: {...}, cables: [...] } }". To try something without a browser (all commands, all conditions, 0.2 seconds):
 //   node tests/mods/08-harness.mjs labs/09-x/01-y/lab.yaml "curl http://web01/" "[sw1] show vlan brief" "? reach(pc1, web01, 80)"        "[name]" is another device, "? " tests a condition
 // tests/mods/08-networking.test.mjs plays whole labs in Node, 08-hands.mjs holds what a mouse would do. Copy both for your module, or import load() from 08-harness.mjs.
+// 0. REAL SERVER PROGRAMS (module 11). "run: [...]" at a device starts programs that read their real configuration files, with units, logs and users. It also makes the device a full server (world: admin):
+//      files01: { type: server, ip: 10.20.4.30/24, run: [vsftpd, smbd, { slapd: { tree: "dn: ..." } }], linux: { files: [{ path: /etc/vsftpd.conf, content: "..." }] } }
+//    Programs: vsftpd telnetd postfix dovecot opendkim opendmarc smbd nfsd snmpd slapd chronyd rsyslogd vncd, and rdpd for "os: windows". Options stand at the top of pr-<name>.js, default files in pr-units.js.
+//    Other keys of a device: cert: { cn, san, issuer, self, from, to }, hostkey: "any text" (another SSH key than usual), fqdn, skew: seconds (a wrong clock), smb: { user, pass } (Windows). net: { protocols: true } gives "ssh: true" the full SSH server without any "run".
+//    Clients: ftp, curl ftp://, telnet, ssh (-J -L -R -D, ~/.ssh/config), sftp, scp, ssh-keyscan, swaks, openssl s_client, smbclient, mount -t nfs, snmpget..., ldapsearch..., chronyc, logger, and the window "remote" (net: { viewer: { list: [["rdp", "pier3"]] } }).
+//    Conditions: pr-atoms.js. Try things: node tests/mods/11-harness.mjs LAB.yaml "command" "[host] command" "? condition" kv "wait 5"
+//
 //
 // 1. HOSTS. The names in "hosts" are its /etc/hosts. A Linux host has a window with a real shell, a Windows host has a Command Prompt, printers, cameras and phones have none.
 //      pc1:   { type: pc, at: [100, 80], ip: 10.20.4.21/24, gw: 10.20.4.1, dns: 10.20.4.2, hosts: { web01: 10.20.4.20 } }
@@ -102,5 +109,5 @@
 //
 // 7. THINGS THAT COST TIME. An answer task is played by the browser test without its "!" commands, so later tasks must not depend on them: repeat "enable" and "configure terminal". A switch forgets a silent device after 300 simulated seconds, and the simulation runs 3 times as fast as a
 //    clock: give a device that must be found a beacon. Linux keeps no route when its last address is removed. A wrong mask, VLAN or gateway needs no special option: write it wrongly in lab.yaml.
-import * as cs from './commands.js'; import { build, join, ufw } from './machines.js'; import man from './mantext.js'; import { atoms } from './atoms.js'; import { apps, css } from './ui.js';
-export const machine = build, setup = join, commands = { ...cs.commands, ufw }; export { man, atoms, apps, css };
+import * as cs from './commands.js'; import { ufw } from './machines.js'; import man0 from './mantext.js'; import { atoms as atoms0 } from './atoms.js'; import { apps as apps0, css as css0 } from './ui.js'; import * as pr from './pr.js'; import { css as css1 } from './ui-remote.js';
+export const machine = pr.machine, setup = pr.setup, commands = { ...cs.commands, ufw, ...pr.commands }, man = man0 + pr.man, atoms = Object.assign(atoms0, pr.atoms); export const apps = { ...apps0, ...pr.apps }, css = css0 + css1;

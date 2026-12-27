@@ -1,0 +1,7 @@
+id: 11-protocols
+number: 11
+title: Common protocols
+tagline: Read, use and protect the languages that every company network speaks, from file transfer and mail to remote desktops.
+skills: [FTP and SFTP, SSH and host keys, Telnet, SMTP, "SPF, DKIM and DMARC", IMAP and POP3, SMB, NFS, SNMP, LDAP, RDP and VNC, NTP and syslog, STARTTLS and certificates]
+summary: Every service in a network speaks a protocol. You talk to sixteen of them, first by hand, then with the usual tools. You see in recordings what a stranger on the way can read, you find the settings that let strangers in, and you replace the old languages by safe ones without locking anybody out.
+qc: [18, 18, 18, 14, 9, 9, 5]

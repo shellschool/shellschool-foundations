@@ -1,0 +1,78 @@
+schema_version: 1
+id: 05-ssh-keys
+title: "SSH: keys, short names and tunnels"
+summary: Leave the password at home. Make a key pair, clear out the keys of others, reach a hidden server through a jump host, open a private tunnel, and then forbid passwords altogether.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [ssh, public key, authorized_keys, ssh config, proxyjump, port forwarding, sshd_config]
+objectives: [Log in with a key pair, Judge and clean an authorized_keys file, Write a client configuration with a jump host, Explain port forwarding and who can use it, Switch off passwords without locking yourself out]
+standards: {mitre_attack: [T1098.004, T1572, T1110], cwe: [CWE-308], nist: [NISTIR 7966], cis: [Control 5, Control 6]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, jump01, packets, netlab, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Behind the jump host", body: "Martin: the database server db01 cannot be reached from the office, and that is on purpose. The way leads through jump01. Please set yourself up with a key. And tidy up jump01, I have not looked at its keys for two years.", icon: report}
+  net:
+    me: pc1
+    title: The office, the jump host and the servers behind it
+    about: jump01 has two network cards. It does not pass packets on.
+    lock: true
+    ports: true
+    protocols: true
+    captures:
+      - path: /srv/captures/jump.pcap
+        on: pc2:eth0
+        at: "2026-11-18T07:55:00Z"
+        run: ["[pc2] ssh -J jump01 db01"]
+    devices:
+      pc1: {type: pc, at: [90, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {jump01: 10.20.4.9}}
+      pc2: {type: pc, at: [90, 300], ip: 10.20.4.22/24, gw: 10.20.4.1, info: The computer of Paige, hosts: {jump01: 10.20.4.9}}
+      sw1: {type: switch, at: [230, 195]}
+      jump01:
+        type: server
+        at: [370, 195]
+        ifs: {eth0: {ip: 10.20.4.9/24}, eth1: {ip: 10.20.9.1/24}}
+        gw: 10.20.4.1
+        info: The jump host. The only way to the servers behind it
+        hosts: {db01: 10.20.9.20}
+        services: {ssh: true}
+        linux:
+          world: {admin: true}
+          stopped: [nginx, harbour-sync]
+          files:
+            - {path: /home/learner/.ssh, dir: true, owner: learner, mode: "700"}
+            - {path: /home/learner/.ssh/authorized_keys, owner: learner, mode: "600", age: 700, content: "# Martin\nssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAt9sTCPKyvhOPrvPSWSgJkUfrMHwBwyx65oxHYT9odT martin@pc3\n# Owen, he left the company in September\nssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDQHcftyvWpluF369qp493OWd2enU5cpvX6ElZ04DWum owen@pc7\n# Tyler\nssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAAAgQDDbSXPc0xJod0nPk2Pq19b240QmewF6P3Hwdc0d3ZIq3O94gGCUEXk2jLaXpZ5a50weOZFLylpzM3CcQyDhp7LeXn+P6HtZyydU4gAyyUUqS+TeRgYxu1TcoG0q02cr0wkJS82F1/R54k/3UTPwPnv4ycvhbFif2uiZ6u4CoZumA== tyler@old-laptop\n# the nightly backup\nrestrict,command=\"/usr/local/bin/save-config\" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGeIUSimWIWfhBbXA9Bl6tS2/kOHi5MrENO9Pg9liiAJ backup@backup01\n"}
+            - {path: /etc/ssh/sshd_config, owner: root, age: 700, content: "# This is the sshd server system-wide configuration file.\n\nPort 22\n\n# Authentication\nPermitRootLogin yes\nPubkeyAuthentication yes\nPasswordAuthentication yes\nKbdInteractiveAuthentication no\n\nAllowTcpForwarding yes\nX11Forwarding no\nUsePAM yes\nSubsystem sftp /usr/lib/openssh/sftp-server\n"}
+      sw2: {type: switch, at: [480, 195]}
+      db01:
+        type: server
+        at: [600, 195]
+        ip: 10.20.9.20/24
+        gw: 10.20.9.1
+        info: The database server. Its status page listens only on 127.0.0.1
+        services: {ssh: true, http: {port: 8080, addr: 127.0.0.1, body: "db01 status\nconnections  17 of 100\nlast backup  2026-11-18 02:15\nfree space   212 GB\n"}}
+    cables: ["pc1 sw1", "pc2 sw1", "sw1 jump01:eth0", "jump01:eth1 sw2", "db01 sw2"]
+checks:
+  - {id: pair, title: "Make a key pair of the type **ed25519** on your computer", detail: "For this exercise, the passphrase may stay empty", type: simulated_state, condition: "exists(/home/learner/.ssh/id_ed25519.pub)"}
+  - {id: copy, title: "Bring the **public** half to `jump01` with `ssh-copy-id`", detail: "One last time you need the password, `shellschool`", type: simulated_state, condition: "fileLike(jump01:/home/learner/.ssh/authorized_keys, /learner@pc1/)"}
+  - {id: enter, title: "Log in to `jump01`. This time nobody asks for a password", type: simulated_state, after: copy, condition: "ssh == jump01 && ssh-auth == publickey"}
+  - {id: weak, title: "More keys than yours open this account. List them with their lengths, on `jump01`. Whose key is **too short** by today's standards?", detail: "`ssh-keygen -lf ~/.ssh/authorized_keys`", type: answer_submitted, prompt: Comment at the end of the key, accept: [tyler@old-laptop, tyler], verify: "[jump01] ssh-keygen -lf .ssh/authorized_keys | awk '$1 < 2048 && /RSA/{print $3}'"}
+  - {id: limited, title: "One of the keys may not open a command line. It may only start one program. Which one?", detail: "Read the file itself", type: answer_submitted, prompt: Path of the program, accept: [/usr/local/bin/save-config, save-config], verify: "[jump01] grep -o 'command=\"[^\"]*' .ssh/authorized_keys | cut -d'\"' -f2"}
+  - {id: clean, title: "Tidy up: take away the key of Owen, who has left, and the short one of Tyler. Martin, the backup and you still need theirs", type: simulated_state, condition: "!fileLike(jump01:/home/learner/.ssh/authorized_keys, /owen@pc7|tyler@old-laptop/) && fileLike(jump01:/home/learner/.ssh/authorized_keys, /martin@pc3[\\s\\S]*command=.*backup@backup01/) && fileLike(jump01:/home/learner/.ssh/authorized_keys, /learner@pc1/)"}
+  - {id: config, title: "Write a `~/.ssh/config` on your computer, so that the short command `ssh db` brings you to `10.20.9.20`, through `jump01`", detail: "Three settings: HostName, User, ProxyJump", type: simulated_state, condition: "ssh == db && has(/home/learner/.ssh/config, /^\\s*ProxyJump\\s+jump01/im)"}
+  - {id: seen, title: "Paige goes the same way. `/srv/captures/jump.pcap` was recorded at her computer. Which is the **only address** that her computer talks to over SSH?", type: answer_submitted, prompt: IP address, accept: ["10.20.4.9", jump01], verify: "tcpdump -n -r /srv/captures/jump.pcap dst port 22 2>/dev/null | awk '{print $5}' | cut -d. -f1-4 | sort -u"}
+  - {id: tunnel, title: "`db01` has a status page on port 8080, which listens only on its own `127.0.0.1`. Open a tunnel from your port 8080, and fetch the page with `curl http://localhost:8080/`", detail: "`ssh -f -N -L ... db`", type: simulated_state, condition: "forwarded(pc1, 8080, 8080)"}
+  - {id: open, title: "Can Paige use your tunnel from her computer? Look with `ss -tln`: on which **address** does port 8080 wait?", type: answer_submitted, prompt: Address, accept: ["127.0.0.1", localhost, "127.0.0.1:8080"], verify: "ss -tln | awk '/:8080/{print $4}' | cut -d: -f1"}
+  - {id: shut, title: "Close the tunnel. It runs in the background", type: simulated_state, after: tunnel, condition: "nolisten(pc1, 8080)"}
+  - {id: keysonly, title: "Now forbid passwords on `jump01`, and logins as root. The settings are in `/etc/ssh/sshd_config`", detail: "`PasswordAuthentication` and `PermitRootLogin`. Then test and reload", type: simulated_state, condition: "sshdLike(jump01, /^passwordauthentication no$/m) && sshdLike(jump01, /^permitrootlogin (no|prohibit-password)$/m)"}
+  - {id: proof, title: "Prove it: try to log in to `jump01` without your key, with `-o PubkeyAuthentication=no`. The server must not even ask for a password", type: simulated_state, after: keysonly, condition: "ssh-denied == publickey"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which half of a key pair goes to the server?", options: ["The private one, into the home folder", "The public one, into `authorized_keys`", "Both, because the server compares them", "None, the server makes a new one every time"], correct: 1, explanation: "The private half never leaves your computer. The server only needs the public one to check your signature."}
+  - {id: q2, prompt: "Why is a login by key safer than one by password?", options: ["The server never gets a secret that somebody could steal or guess", "Keys are changed automatically every night", "The key is shorter, so it travels faster", "A key works only on one single computer in the whole world"], correct: 0, explanation: "Your computer proves with a signature that it has the private key. Guessing is hopeless, and a false server learns nothing useful."}
+  - {id: q3, prompt: "You connect with `ProxyJump jump01`. What can jump01 read of your session on db01?", options: ["The password, but not the commands", "All commands, because the connection ends there", "Only the names of the files", "Nothing but encrypted packets"], correct: 3, explanation: "The SSH connection to db01 goes from your computer to db01, inside the first one. jump01 only passes the packets on. If you had typed ssh again on jump01, it would be different."}
+  - {id: q4, prompt: "Why might a company forbid port forwarding on its SSH servers?", options: ["It makes all the other SSH connections slower", "It needs a paid licence", "It can carry hidden traffic past the firewall", "It works only with passwords"], correct: 2, explanation: "A tunnel looks like any other SSH connection. The setting is AllowTcpForwarding no, best for single users in a Match block."}
+  - {id: q5, prompt: "What must be done before you set `PasswordAuthentication no`?", options: ["Restart the computer", "Delete known_hosts", "Tell all users to choose longer passwords for the last time", "Check in a second window that the login with a key works"], correct: 3, explanation: "Otherwise you may lock yourself out. Keep the old session open until a new login has worked."}

@@ -1,0 +1,83 @@
+schema_version: 1
+id: 14-ntp-syslog
+title: "NTP and syslog: the right time, in one place"
+summary: Two quiet services decide if you can explain an attack afterwards. Repair a clock, choose time servers that cannot fool you, and bring all logs to a computer that the intruder cannot reach.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [ntp, chrony, stratum, syslog, rsyslog, log server, timeline, forensics]
+objectives: [Read the state of a clock with chronyc, Set up several time servers, Send and receive log messages over the network, Compare UDP TCP and TLS for logs, Put events of several computers into one order]
+standards: {mitre_attack: [T1070.001, T1070.002, T1070.006], cwe: [CWE-778, CWE-223], nist: [SP 800-92], cis: [Control 8]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, web01, log01, packets, netlab, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "The thief came before he was there", body: "Owen: I try to understand last night. The firewall says that the stranger came at 02:18. But on web01 he deleted files at 02:11, seven minutes BEFORE he arrived. That cannot be! And half of the log of web01 is missing. Please bring order into this, so that it does not happen again.", icon: report}
+  files:
+    - {path: /home/learner/night, dir: true}
+    - {path: /home/learner/night/firewall.log, content: "Nov 18 02:16:05 fw1 firewall: ACCEPT tcp 198.51.100.77 to 10.20.4.20 port 80\nNov 18 02:17:44 fw1 firewall: DROP tcp 198.51.100.77 to 10.20.4.20 port 22\nNov 18 02:18:31 fw1 firewall: ACCEPT tcp 198.51.100.77 to 10.20.4.20 port 80\nNov 18 02:24:12 fw1 firewall: DROP tcp 198.51.100.77 to 10.20.4.20 port 3306\n"}
+    - {path: /home/learner/night/web01.log, content: "Nov 18 02:09:01 web01 CRON[4410]: (root) CMD (run-parts /etc/cron.hourly)\nNov 18 02:11:40 web01 sudo: www-data : COMMAND=/usr/bin/rm /var/log/nginx/access.log\nNov 18 02:17:01 web01 CRON[4502]: (root) CMD (run-parts /etc/cron.hourly)\n"}
+  net:
+    me: pc1
+    title: Clocks and logs
+    about: ntp1, ntp2 and ntp3 tell the time. log01 shall collect the logs of all.
+    lock: true
+    ports: true
+    captures:
+      - path: /srv/captures/syslog.pcap
+        on: log01:eth0
+        at: "2026-11-18T09:02:00Z"
+        run: ["[fw1] logger -n 10.20.4.14 -P 514 -d -t firewall -p auth.warning 'DROP tcp 198.51.100.77 to 10.20.4.20 port 22'"]
+    devices:
+      pc1: {type: pc, at: [80, 60], ip: 10.20.4.21/24, info: Your computer, hosts: {web01: 10.20.4.20, log01: 10.20.4.14, ntp1: 10.20.4.3, ntp2: 10.20.4.4, ntp3: 10.20.4.5}}
+      fw1: {type: server, at: [80, 330], ip: 10.20.4.254/24, info: The firewall. It already sends its messages to log01, hosts: {log01: 10.20.4.14}}
+      sw1: {type: switch, at: [250, 195]}
+      web01:
+        type: server
+        at: [420, 60]
+        ip: 10.20.4.20/24
+        info: The web server. Its clock is wrong
+        hosts: {log01: 10.20.4.14, ntp1: 10.20.4.3, ntp2: 10.20.4.4, ntp3: 10.20.4.5}
+        skew: -437
+        run: [chronyd, rsyslogd]
+        services: {http: true, ssh: true}
+        linux:
+          files:
+            - {path: /etc/chrony/chrony.conf, owner: root, age: 700, content: "# Welcome to the chrony configuration file. See chrony.conf(5).\n\n# 2024: the old time server, switched off since the move\nserver 10.20.4.77 iburst\n\nkeyfile /etc/chrony/chrony.keys\ndriftfile /var/lib/chrony/chrony.drift\nmaxupdateskew 100.0\nrtcsync\nmakestep 1 3\n"}
+            - {path: /etc/rsyslog.d/50-tls.conf.off, owner: root, content: "# Sends everything to log01 with TLS. Rename the file to 50-tls.conf to switch it on\nglobal(DefaultNetstreamDriverCAFile=\"/etc/ssl/certs/harbourline-ca.pem\")\n*.* action(type=\"omfwd\" target=\"log01\" port=\"6514\" protocol=\"tcp\"\n    StreamDriver=\"gtls\" StreamDriverMode=\"1\"\n    StreamDriverAuthMode=\"x509/name\" StreamDriverPermittedPeers=\"log01.harbourline.lab\")\n"}
+      log01:
+        type: server
+        at: [420, 330]
+        ip: 10.20.4.14/24
+        info: The new log server. It does not listen yet
+        run: [rsyslogd]
+        services: {ssh: true}
+        linux:
+          files:
+            - {path: /etc/rsyslog.d/50-tls.conf.off, owner: root, content: "# Receives logs with TLS on port 6514. Rename the file to 50-tls.conf to switch it on\nglobal(DefaultNetstreamDriver=\"gtls\"\n       DefaultNetstreamDriverCAFile=\"/etc/ssl/certs/harbourline-ca.pem\"\n       DefaultNetstreamDriverCertFile=\"/etc/ssl/certs/log01.pem\"\n       DefaultNetstreamDriverKeyFile=\"/etc/ssl/private/log01.key\")\nmodule(load=\"imtcp\" StreamDriver.Name=\"gtls\" StreamDriver.Mode=\"1\" StreamDriver.AuthMode=\"anon\")\ninput(type=\"imtcp\" port=\"6514\")\n"}
+      ntp1: {type: server, at: [590, 60], ip: 10.20.4.3/24, info: A time server, run: [{chronyd: {stratum: 2, ref: 192.0.2.10}}], linux: {files: [{path: /etc/chrony/chrony.conf, content: "local stratum 2\nallow 10.20.4.0/24\n"}]}}
+      ntp2: {type: server, at: [590, 195], ip: 10.20.4.4/24, info: A time server, run: [{chronyd: {stratum: 2, ref: 192.0.2.11}}], linux: {files: [{path: /etc/chrony/chrony.conf, content: "local stratum 2\nallow 10.20.4.0/24\n"}]}}
+      ntp3: {type: server, at: [590, 330], ip: 10.20.4.5/24, info: A time server, run: [{chronyd: {stratum: 2, ref: 192.0.2.12, off: 312}}], linux: {files: [{path: /etc/chrony/chrony.conf, content: "local stratum 2\nallow 10.20.4.0/24\n"}]}}
+    cables: ["pc1 sw1", "fw1 sw1", "web01 sw1", "log01 sw1", "ntp1 sw1", "ntp2 sw1", "ntp3 sw1"]
+checks:
+  - {id: compare, title: "Type `date` in your own terminal, and then in the window `web01`. By how many **minutes** is the clock of web01 wrong? Leave out the seconds", type: answer_submitted, prompt: Number, accept: ["7", "7 minutes", "-7", "437", "437 seconds"]}
+  - {id: state, title: "Ask the time service on `web01` how it feels: `chronyc tracking`. What stands behind **Leap status**?", type: answer_submitted, prompt: Two words, accept: [Not synchronised, not synchronized], verify: "[web01] chronyc tracking | grep Leap | cut -d: -f2 | cut -c2-"}
+  - {id: real, title: "The clock of web01 was **437 seconds slow** last night. `night/web01.log` says that the log file was deleted at 02:11:40. When was it really?", detail: "`date -d '2026-11-18 02:11:40 437 seconds' +%T` calculates it", type: answer_submitted, prompt: "Time, hh:mm:ss", accept: ["02:18:57", "2:18:57"], verify: "date -d '2026-11-18 02:11:40 437 seconds' +%T"}
+  - {id: repair, title: "On `web01`, the old time server is gone. Enter `ntp1`, `ntp2` and `ntp3` in `/etc/chrony/chrony.conf` instead, each with `iburst`, and restart the service `chrony`", type: simulated_state, condition: "ntpsources(web01, 3) && clockok(web01)"}
+  - {id: liar, title: "One of the three time servers tells nonsense. `chronyc sources` marks it with an **x**. Which one?", type: answer_submitted, prompt: Name, accept: [ntp3, "10.20.4.5"], verify: "[web01] chronyc sources | awk '/^.x/{print $2}'"}
+  - {id: stratum, title: "`chronyc tracking` again. Which **stratum** does web01 have now?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "[web01] chronyc tracking | awk '/^Stratum/{print $3}'"}
+  - {id: wire, title: "Now the logs. The firewall already sends its messages to `log01`, and `/srv/captures/syslog.pcap` shows one of them. Which **level** does it have?", detail: "Packet Viewer, open the part Syslog message", type: answer_submitted, prompt: One word, accept: [warning, "warning (4)", warn]}
+  - {id: collect, title: "Let `log01` listen for messages over **TCP** on port 514. The two lines with `imtcp` are ready in `/etc/rsyslog.conf`. Restart `rsyslog` afterwards", type: simulated_state, condition: "listen(log01, 514) || listen(log01, 6514)"}
+  - {id: send, title: "On `web01`, write the rule `*.* @@log01:514` into a new file `/etc/rsyslog.d/90-forward.conf`, and restart `rsyslog`. Then send a test with `logger hello`", type: simulated_state, condition: "loggedLike(log01, /^10\\.20\\.4\\.20 web01 .*\\((tcp|tls)\\)$/)"}
+  - {id: forge, title: "How much can one believe such a log? Send a false message from **your** computer: `logger -n log01 -T -P 514 -t firewall 'Nothing has happened'`", type: simulated_state, condition: "loggedLike(log01, /^10\\.20\\.4\\.21 /)"}
+  - {id: server, title: "So it needs TLS. On `log01`, put the `#` back in front of the two `imtcp` lines in `/etc/rsyslog.conf`. Then give the prepared file `/etc/rsyslog.d/50-tls.conf.off` the ending `.conf`, and restart `rsyslog`", type: simulated_state, condition: "listen(log01, 6514) && nolisten(log01, 514) && progLike(log01:rsyslogd, /\"port\":6514,\"tls\":true/)"}
+  - {id: client, title: "The same on `web01`: switch on `50-tls.conf`, take away the old rule `90-forward.conf`, restart, and send another test with `logger`", type: simulated_state, after: server, condition: "loggedLike(log01, /^10\\.20\\.4\\.20 web01 .*\\(tls\\)$/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does the stratum of a time server tell?", options: ["How far it is from a reference clock, 1 is directly at it", "How many users it has", "How many seconds it is wrong", "How often it is asked for the time by other computers in one hour"], correct: 0, explanation: "Stratum 0 is the atomic or GPS clock itself, stratum 1 the computer next to it. Each step adds one, and 16 means not synchronised."}
+  - {id: q2, prompt: "Why should a computer have at least four time servers?", options: ["So that it is four times as fast", "So that one wrong server can be found, even if one other fails", "Because the law demands it", "Because each of them knows only a quarter of the day"], correct: 1, explanation: "With two that differ, nobody knows who is right. With three, one liar can be outvoted, and a fourth one is the reserve."}
+  - {id: q3, prompt: "Why do attackers like to delete logs, and what helps?", options: ["Logs fill the disk, and a larger disk helps", "They need the names in them, so logs should contain no names", "Nothing helps, because root can delete everything everywhere", "Logs show their way, and a copy on another computer helps"], correct: 3, explanation: "Whoever is root on web01 can delete everything there. He would also have to break into the log server, and that should accept nothing but log messages."}
+  - {id: q4, prompt: "What does `*.* @log01` mean in rsyslog, with **one** @?", options: ["Send everything to log01 with UDP", "Send everything to log01 with TLS", "Fetch everything from log01", "Send a mail to the user log01 for each message"], correct: 0, explanation: "One @ is UDP, two are TCP. With UDP, messages can get lost without anybody noticing, for example when the network is overloaded by an attack."}
+  - {id: q5, prompt: "The clocks of two servers differ by seven minutes. Why is this a problem after an attack?", options: ["The servers cannot talk to each other", "The hard disks get full", "The order of the events is wrong, so cause and effect get mixed up", "The attacker can choose which of the two servers he likes better"], correct: 2, explanation: "Many other things fail as well: Kerberos accepts only five minutes of difference, and certificates may count as not yet valid."}

@@ -1,0 +1,119 @@
+schema_version: 1
+id: 16-case-file
+title: "Case file: Invoice 4518"
+summary: A forged invoice knows too much. Follow one stranger through mail, SSH and shared folders, find what he has left behind, lock him out, and write the report.
+track: core
+difficulty: advanced
+estimated_minutes: 75
+tags: [case file, incident, imap, ssh, smb, email fraud, timeline, report]
+objectives: [Connect traces of several protocols, Build a timeline from logs and a recording, Find what an intruder left behind, Close every door in the right order, Write a short report]
+standards: {mitre_attack: [T1110.003, T1078, T1114.002, T1021.004, T1135, T1098.004, T1566], cwe: [CWE-306, CWE-287], nist: [SP 800-61, SP 800-92], cis: [Control 8, Control 17]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, mail01, jump01, files01, report, packets, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Case 0063", body: "Paige: this morning I got a mail about invoice 4518, with the exact amount, and with a new bank account. I called the supplier: they know nothing about it! How can a stranger know our invoices? Nobody outside has seen this one. I have saved the mail in your home folder, payment.eml. Mary wants a report today.", icon: report}
+  files:
+    - {path: /home/learner/payment.eml, owner: learner, content: "Return-Path: <billing@pier-supplies.example>\nReceived: from mail.pier-supplies.example (unknown [198.51.100.77])\n	by mail01.harbourline.lab (Postfix) with ESMTP id 4XrKd80Wq2z9t7\n	for <paige@harbourline.lab>; Wed, 18 Nov 2026 08:52:03 +0000 (UTC)\nAuthentication-Results: mail01.harbourline.lab;\n	dmarc=fail (p=none dis=none) header.from=pier-supplies.example;\n	spf=softfail smtp.mailfrom=billing@pier-supplies.example;\n	dkim=none\nFrom: Pier Supplies <billing@pier-supplies.example>\nTo: paige@harbourline.lab\nSubject: Invoice 4518, new bank account\nDate: Wed, 18 Nov 2026 08:52:01 +0000\n\nDear Paige,\n\ninvoice 4518 of 12 November, ropes and fenders, 8412.50, is still open.\nOur bank account has changed. Please pay today to the new account in the attachment.\n\nPier Supplies\n"}
+  net:
+    me: pc1
+    title: The network of Harbourline
+    about: mail01 and jump01 can be reached from the internet, files01 only from inside.
+    lock: true
+    ports: true
+    protocols: true
+    captures:
+      - path: /srv/captures/files01-night.pcap
+        on: files01:eth0
+        at: "2026-11-17T02:36:12Z"
+        run: ["[jump01] smbclient '//files01/invoices$' -U tyler -N -c 'ls; get 2026-11-pier-supplies.txt'"]
+    devices:
+      pc1: {type: pc, at: [80, 80], ip: 10.20.4.21/24, gw: 10.20.4.1, dns: 10.20.4.2, info: Your computer, hosts: {mail01: 10.20.4.25, jump01: 10.20.4.9, files01: 10.20.4.30, gate-pc: 10.20.4.31}}
+      dns1: {type: server, at: [230, 60], ip: 10.20.4.2/24, gw: 10.20.4.1, info: The name server, zone: {harbourline.lab: {MX: ["10 mail01.harbourline.lab"]}, mail01.harbourline.lab: 10.20.4.25, pier-supplies.example: {MX: ["10 mail.pier-supplies.example"], TXT: ["v=spf1 ip4:192.0.2.44 ~all"]}, mail.pier-supplies.example: 192.0.2.44, _dmarc.pier-supplies.example: {TXT: ["v=DMARC1; p=none; rua=mailto:dmarc@pier-supplies.example"]}}}
+      gate-pc: {type: pc, at: [80, 310], ip: 10.20.4.31/24, gw: 10.20.4.1, info: The computer of Tyler}
+      sw1: {type: switch, at: [230, 195]}
+      mail01:
+        type: server
+        at: [380, 60]
+        ip: 10.20.4.25/24
+        gw: 10.20.4.1
+        info: The mail server
+        run: [postfix, dovecot]
+        linux:
+          users: {tyler: {uid: 1100, gecos: Tyler, password: Grey-Seal-19, groups: []}, paige: {uid: 1101, gecos: Paige Riley, password: Blue-Heron-7, groups: []}}
+          files:
+            - {path: /var/log/mail.log, owner: syslog, group: adm, mode: "640", content: "2026-11-16T17:40:12.118+00:00 mail01 dovecot: imap-login: Login: user=<paige>, method=PLAIN, rip=10.20.4.23, lip=10.20.4.25, mpid=4811, TLS, session=<1sVB4QsSBK5swuBf>\n2026-11-17T02:04:39.204+00:00 mail01 dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<admin>, method=PLAIN, rip=198.51.100.77, lip=10.20.4.25, TLS, session=<suzUQ4VZSc4FYhdm>\n2026-11-17T02:05:51.204+00:00 mail01 dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<info>, method=PLAIN, rip=198.51.100.77, lip=10.20.4.25, TLS, session=<MqUrCUF74AmZRhKV>\n2026-11-17T02:06:29.204+00:00 mail01 dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<office>, method=PLAIN, rip=198.51.100.77, lip=10.20.4.25, TLS, session=<WffELyg08Ae79hA7>\n2026-11-17T02:07:40.204+00:00 mail01 dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<lily>, method=PLAIN, rip=198.51.100.77, lip=10.20.4.25, TLS, session=<y4Hf7tFhvBKzQbZC>\n2026-11-17T02:08:44.204+00:00 mail01 dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<martin>, method=PLAIN, rip=198.51.100.77, lip=10.20.4.25, TLS, session=<CwvbsWgkw64xv76E>\n2026-11-17T02:09:24.204+00:00 mail01 dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<mary>, method=PLAIN, rip=198.51.100.77, lip=10.20.4.25, TLS, session=<WGzFnHRAbuC7H1xD>\n2026-11-17T02:10:58.204+00:00 mail01 dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<owen>, method=PLAIN, rip=198.51.100.77, lip=10.20.4.25, TLS, session=<bKuySRMrARmRHGvK>\n2026-11-17T02:11:27.204+00:00 mail01 dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<paige>, method=PLAIN, rip=198.51.100.77, lip=10.20.4.25, TLS, session=<acCbf0ffSCDBzNdw>\n2026-11-17T02:12:44.310+00:00 mail01 dovecot: imap-login: Login: user=<tyler>, method=PLAIN, rip=198.51.100.77, lip=10.20.4.25, mpid=5102, TLS, session=<SkaG5PHcuGUHfdK7>\n2026-11-17T07:51:09.402+00:00 mail01 dovecot: imap-login: Login: user=<tyler>, method=PLAIN, rip=10.20.4.31, lip=10.20.4.25, mpid=5377, TLS, session=<bRJJbdkQbMZwh6M9>\n2026-11-18T08:52:03.551+00:00 mail01 postfix/smtpd[6120]: D6D0F99329F: client=unknown[198.51.100.77]\n2026-11-18T08:52:03.702+00:00 mail01 postfix/qmgr[1020]: D6D0F99329F: from=<billing@pier-supplies.example>, size=1310, nrcpt=1 (queue active)\n2026-11-18T08:52:03.744+00:00 mail01 postfix/local[6124]: D6D0F99329F: to=<paige@harbourline.lab>, relay=local, delay=0.2, delays=0.1/0/0/0.1, dsn=2.0.0, status=sent (delivered to mailbox)\n"}
+            - {path: /var/mail/tyler, owner: tyler, group: mail, mode: "660", content: "From lily@harbourline.lab  Fri Nov 13 10:12:30 2026\nFrom: Lily Bright <lily@harbourline.lab>\nTo: tyler@harbourline.lab\nSubject: Cake on Monday\nDate: Fri, 13 Nov 2026 10:12:30 +0000\nStatus: RO\n\nIt is my birthday. There will be cake at 10.\n\nFrom owen@harbourline.lab  Mon Nov 16 16:20:05 2026\nFrom: Owen <owen@harbourline.lab>\nTo: tyler@harbourline.lab\nSubject: Working from home\nDate: Mon, 16 Nov 2026 16:20:05 +0000\nStatus: RO\n\nHi Tyler,\n\nfrom home you log in to jump01 with SSH. It is the same password as for your mail.\nFrom there you reach everything. The invoices are on files01 in the share invoices$,\nthat one does not even ask for a password.\n\nOwen\n\n"}
+      jump01:
+        type: server
+        at: [380, 195]
+        ip: 10.20.4.9/24
+        gw: 10.20.4.1
+        info: The jump host for people who work from home
+        hosts: {files01: 10.20.4.30, mail01: 10.20.4.25}
+        services: {ssh: true}
+        linux:
+          world: {admin: true}
+          stopped: [nginx, harbour-sync]
+          users: {tyler: {uid: 1100, gecos: Tyler, password: Grey-Seal-19, groups: []}, martin: {uid: 1104, gecos: Martin Olson, password: Keel-Storm-8, groups: []}}
+          files:
+            - {path: /home/tyler/.ssh, dir: true, owner: tyler, mode: "700"}
+            - {path: /home/tyler/.ssh/authorized_keys, owner: tyler, mode: "600", content: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKvBjFxv+B549McAe9Vl8UhaaL1q1WIFOp3QXnLmnn8B tyler@gate-pc\nssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINQF1mimsqjatmhfqAYxBLa2WERCJ07kPNgXj6KSLfE4 root@vps77\n"}
+            - {path: /home/martin/.ssh, dir: true, owner: martin, mode: "700"}
+            - {path: /home/martin/.ssh/authorized_keys, owner: martin, mode: "600", content: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOXFlwIDzu1LYbxSTZIEntArtsZVuNatqnbeViRxYKHz martin@pc3\n"}
+            - {path: /etc/ssh/sshd_config, owner: root, age: 500, content: "# This is the sshd server system-wide configuration file.\n\nPort 22\nPermitRootLogin no\nPubkeyAuthentication yes\nPasswordAuthentication yes\nKbdInteractiveAuthentication no\nUsePAM yes\nSubsystem sftp /usr/lib/openssh/sftp-server\n"}
+            - {path: /var/log/auth.log, owner: syslog, group: adm, mode: "640", content: "Nov 16 08:02:51 jump01 sshd[3110]: Accepted publickey for martin from 10.20.4.24 port 50120 ssh2: ED25519 SHA256:wI2l+SmeN22F9QNzavdUHkDhVNnghYTQktvsZ50c7iU\nNov 16 08:40:19 jump01 sshd[3110]: Disconnected from user martin 10.20.4.24 port 50120\nNov 17 02:30:41 jump01 sshd[3288]: Failed password for tyler from 198.51.100.77 port 40118 ssh2\nNov 17 02:31:08 jump01 sshd[3288]: Accepted password for tyler from 198.51.100.77 port 40118 ssh2\nNov 17 02:31:08 jump01 sshd[3288]: pam_unix(sshd:session): session opened for user tyler(uid=1100) by tyler(uid=0)\nNov 17 02:52:33 jump01 sshd[3288]: Received disconnect from 198.51.100.77 port 40118:11: disconnected by user\nNov 17 02:52:33 jump01 sshd[3288]: pam_unix(sshd:session): session closed for user tyler\nNov 18 01:07:12 jump01 sshd[3401]: Accepted publickey for tyler from 198.51.100.77 port 41902 ssh2: ED25519 SHA256:huK2WS5XcVAH5mApymoxwpAwUKEq0XjV16kGYedN7Cc\nNov 18 01:09:47 jump01 sshd[3401]: Disconnected from user tyler 198.51.100.77 port 41902\nNov 18 07:58:20 jump01 sshd[3466]: Accepted publickey for martin from 10.20.4.24 port 50388 ssh2: ED25519 SHA256:wI2l+SmeN22F9QNzavdUHkDhVNnghYTQktvsZ50c7iU\n"}
+      files01:
+        type: server
+        at: [380, 330]
+        ip: 10.20.4.30/24
+        gw: 10.20.4.1
+        info: The file server
+        run: [smbd]
+        services: {ssh: true}
+        linux:
+          users: {paige: {uid: 1101, gecos: Paige Riley, password: Blue-Heron-7, groups: []}}
+          files:
+            - {path: /srv/invoices, dir: true, owner: root, mode: "755"}
+            - {path: /srv/invoices/2026-11-pier-supplies.txt, owner: paige, mode: "644", content: "Invoice 4518\nPier Supplies, 12 November 2026\n\nRopes and fenders for pier 4\nTotal: 8412.50\nOpen, due on 26 November\n"}
+            - {path: /srv/invoices/2026-10-ferry.txt, owner: paige, mode: "644", content: "Invoice 4402\nFerry company, 15 October 2026\n\nLandings, 11 times\nTotal: 4532.00\nPaid on 29 October\n"}
+            - {path: /srv/plans, dir: true, owner: root, mode: "755"}
+            - {path: /srv/plans/berths.txt, owner: paige, mode: "644", content: "week;berth;ship\n47;4;Ardent Tern\n"}
+            - {path: /etc/samba/smb.conf, owner: root, age: 300, content: "[global]\n   workgroup = HARBOURLINE\n   server string = %h file server\n   map to guest = bad user\n   server min protocol = SMB2\n\n[plans]\n   comment = Berth plans\n   path = /srv/plans\n   guest ok = no\n\n[invoices$]\n   comment = Invoices, only for Paige\n   path = /srv/invoices\n   guest ok = yes\n   writable = yes\n"}
+      r1: {type: router, at: [530, 195], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: {out: eth1, fwd: [{proto: tcp, port: 25, to: 10.20.4.25, tport: 25}, {proto: tcp, port: 993, to: 10.20.4.25, tport: 993}, {proto: tcp, port: 22, to: 10.20.4.9, tport: 22}]}, info: The router. It lets mail and SSH in}
+      isp: {type: internet, at: [640, 195], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, hosts: {}}
+    cables: ["pc1 sw1", "gate-pc sw1", "dns1 sw1", "mail01 sw1", "jump01 sw1", "files01 sw1", "sw1 r1:eth0", "r1:eth1 isp:eth0"]
+report:
+  title: Incident report, case 0063
+  intro: Short and exact. Write only what the evidence shows. All times in UTC.
+  fields:
+    - {label: "When did the stranger get into one of our systems for the first time?", placeholder: "hh:mm", accept: ["/^0?2:12(:44)?$/", "/^17 ?nov.* 0?2:12(:44)?$/i"], wrong: "Not the first attempt, but the first success. It was at the mail server, before the SSH login."}
+    - {label: "Whose account did he use?", placeholder: User name, accept: [tyler], wrong: "Compare the successful login on mail01 with the one on jump01."}
+    - {label: "How did he get the password?", options: ["He has read it in a recording", "He tried one password for many names, and it fitted once", "Tyler has given it to him", "Through a hole in the mail server"], accept: ["He tried one password for many names, and it fitted once"], wrong: "Look at the minutes before the first success in mail.log. What do all these lines have in common?"}
+    - {label: "Through which protocol did the invoice leave files01?", options: ["IMAP", "SSH", "SMB", "FTP"], accept: [SMB], wrong: "The recording on files01 shows it. SSH was only the way to jump01."}
+    - {label: "What did he leave behind?", options: ["A virus on files01", "A key of his own on jump01", "A new user on mail01", "Nothing"], accept: ["A key of his own on jump01"], wrong: "How did he log in on 18 November? Not with a password any more."}
+    - {label: "What does Paige have to do?", options: ["Pay half of it, to be on the safe side", "Pay nothing, and call the supplier on the number that she already had", "Answer the mail and ask if it is genuine", "Pay, because the amount is right"], accept: ["Pay nothing, and call the supplier on the number that she already had"], wrong: "The mail came from the stranger. An answer would go to him, too."}
+    - {label: "Which single measure would have stopped him right at the beginning?", options: ["A second factor for logins from outside", "A hidden share", "A larger mail server", "Another port for SSH"], accept: ["A second factor for logins from outside"], wrong: "He had a right password. What would have been missing for him?"}
+  success: "Case closed. Not a penny was paid. From today, everybody who works from home needs a second factor, and no share opens without a name any more."
+checks:
+  - {id: source, title: "Begin with the forged letter, `payment.eml`. From which **IP address** did our mail server get it?", type: answer_submitted, prompt: IP address, accept: ["198.51.100.77"], verify: "grep '^Received: from' payment.eml | grep -o '198[0-9.]*'"}
+  - {id: file, title: "The letter knows the exact amount, `8412.50`. In which **file** on `files01` does it stand?", detail: "`grep -r` searches a whole folder. The shared folders are below `/srv`", type: answer_submitted, prompt: File name, accept: [2026-11-pier-supplies.txt, /srv/invoices/2026-11-pier-supplies.txt], verify: "[files01] grep -rl 8412.50 /srv"}
+  - {id: thief, title: "Somebody has recorded the traffic of `files01` in the night to 17 November: `/srv/captures/files01-night.pcap`. **Which computer** fetched this file?", type: answer_submitted, prompt: Name or address, accept: [jump01, "10.20.4.9"], verify: "tcpdump -n -r /srv/captures/files01-night.pcap dst port 445 2>/dev/null | awk '{print $3}' | cut -d. -f1-4 | sort -u"}
+  - {id: account, title: "So the stranger sat on `jump01`. Search `/var/log/auth.log` there for the address from the first task. With which **account** did he log in at 02:31?", type: answer_submitted, prompt: User name, accept: [tyler], verify: "[jump01] sudo grep 'Accepted password.*198.51.100.77' /var/log/auth.log | grep -o 'for [a-z]*' | cut -d' ' -f2"}
+  - {id: first, title: "He knew the password already. From where? Look into `/var/log/mail.log` on `mail01`. At what **time** did this address log in there successfully for the first time?", type: answer_submitted, prompt: "hh:mm", accept: ["02:12", "2:12", "02:12:44", "2:12:44"], verify: "[mail01] sudo grep 'Login: .*198.51.100.77' /var/log/mail.log | grep -o 'T[0-9:]*' | cut -c2-6"}
+  - {id: hint, title: "One mail in Tyler's mailbox showed him the way on. Read `/var/mail/tyler` on `mail01`. What is its **subject**?", type: answer_submitted, prompt: Subject, accept: [Working from home, "Subject: Working from home"], verify: "[mail01] sudo grep -B6 'jump01' /var/mail/tyler | grep '^Subject' | cut -d' ' -f2-"}
+  - {id: left, title: "On 18 November he came back to `jump01`, without a password. He has left something in the account of Tyler. Which **comment** stands at the end of his key?", type: answer_submitted, prompt: Comment, accept: ["root@vps77", vps77], verify: "[jump01] sudo grep -v gate-pc /home/tyler/.ssh/authorized_keys | awk '{print $3}'"}
+  - {id: key, title: "You have all the traces, and Mary gives you a free hand. First: remove his key. The real key of Tyler stays", type: simulated_state, condition: "!fileLike(jump01:/home/tyler/.ssh/authorized_keys, /vps77/) && fileLike(jump01:/home/tyler/.ssh/authorized_keys, /tyler@gate-pc/)"}
+  - {id: password, title: "Second: Tyler's password must not work any more, neither on `mail01` nor on `jump01`. Give him a new one on both", detail: "`sudo passwd tyler`", type: simulated_state, condition: "newpw(mail01, tyler, Grey-Seal-19) && newpw(jump01, tyler, Grey-Seal-19)"}
+  - {id: ssh, title: "Third: from now on, `jump01` accepts only keys. Forbid logins with a password, and let SSH read its configuration again", type: simulated_state, condition: "sshdLike(jump01, /^passwordauthentication no$/m)"}
+  - {id: share, title: "Fourth: the share `invoices$` on `files01` opens without a name. Only `paige` may use it", type: simulated_state, condition: "sharing(files01, invoices$, guest ok, no) && sharing(files01, invoices$, valid users, paige) && active(files01, smbd)"}
+  - {id: rep, title: "Write the report for Mary, and submit it", type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why should you save logs and recordings before you change anything?", options: ["Because changes could destroy traces that you still need", "Because the disk gets full otherwise", "Because the stranger asks for them", "Because logs become invalid as soon as somebody has logged in again"], correct: 0, explanation: "First look and copy, then repair. Only if something is getting worse at this moment, you stop it at once."}
+  - {id: q2, prompt: "You change Tyler's password, but not the file authorized_keys. What happens?", options: ["The stranger is locked out", "Tyler is locked out", "The key of the stranger still opens the account", "SSH deletes all keys by itself, because the password has changed"], correct: 2, explanation: "Keys and passwords are two separate doors. After every break-in, look for keys, new users, scheduled jobs and forwarding rules."}
+  - {id: q3, prompt: "Which weakness turned one guessed password into a stolen invoice?", options: ["The mail server was too slow", "The same password for everything, and a share without a login", "The invoice was a text file and not a PDF with a signature", "The recording on files01"], correct: 1, explanation: "Each step needed the next open door. With another password for SSH, or with a login at the share, the chain would have been broken."}
+  - {id: q4, prompt: "The forged mail had the result `dmarc=fail (p=none dis=none)`. Why was it delivered?", options: ["DMARC does not work for invoices", "The signature was right", "The server that checks such mails was switched off at that time of day", "The supplier only asks to watch, and our server did as he was told"], correct: 3, explanation: "With p=none, the domain owner asks for reports and nothing else. A warning in the mail program for such results would have helped Paige."}
+  - {id: q5, prompt: "What belongs into an incident report?", options: ["Everything that you suspect, with the names of all possible criminals in it", "Only the technical commands", "What is proven, when it happened, what was done, and what will change", "As few facts as possible, so that nobody gets worried"], correct: 2, explanation: "If you suspect something, write that it is a suspicion. Readers decide on the basis of this text, months later as well."}

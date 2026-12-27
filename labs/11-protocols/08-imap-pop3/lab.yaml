@@ -1,0 +1,69 @@
+schema_version: 1
+id: 08-imap-pop3
+title: "IMAP and POP3: reading the mailbox"
+summary: SMTP brings the mail, two other protocols hand it out. Read a mailbox by hand in both languages, find the trap that deletes mails, and let nobody log in without encryption.
+track: core
+difficulty: beginner
+estimated_minutes: 55
+tags: [imap, pop3, dovecot, tls, starttls, mailbox, brute force]
+objectives: [Explain the difference between IMAP and POP3, Read a mailbox by hand in both protocols, Use openssl to talk to an encrypted service, Refuse logins without TLS, Find a guessed password in the mail log]
+standards: {mitre_attack: [T1040, T1110.003, T1114.002], cwe: [CWE-319, CWE-307], nist: [SP 800-45], cis: [Control 4, Control 9]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, mail01, packets, netlab, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Where have my mails gone?", body: "Lily: since I set up the mail program on my old laptop, my inbox on the phone is empty. All mails are gone! Martin says that the laptop still speaks POP3. He also wants to know if we may finally switch off the old ports without encryption.", icon: report}
+  net:
+    me: pc1
+    title: The mail server and the people who read there
+    about: mail01 runs Dovecot. It hands out the mailboxes with IMAP and POP3.
+    lock: true
+    ports: true
+    captures:
+      - path: /srv/captures/laptop.pcap
+        on: mail01:eth0
+        at: "2026-11-17T19:20:00Z"
+        devices: {mail01: {linux: {users: {lily: {uid: 1102, gecos: Lily Bright, password: Tern-Island-5, groups: []}}, files: [{path: /var/mail/lily, owner: lily, group: mail, mode: "660", content: "From mary@harbourline.lab  Mon Nov 16 08:20:01 2026\nFrom: Mary Oakley <mary@harbourline.lab>\nTo: lily@harbourline.lab\nSubject: The key for the archive\nDate: Mon, 16 Nov 2026 08:20:01 +0000\n\nThe key hangs behind the clock in the hall.\n\nFrom sam@ferry.example  Tue Nov 17 11:41:09 2026\nFrom: Sam <sam@ferry.example>\nTo: lily@harbourline.lab\nSubject: Tickets\nDate: Tue, 17 Nov 2026 11:41:09 +0000\n\nYour two tickets are ready.\n\n"}, {path: /etc/dovecot/conf.d/10-auth.conf, owner: root, content: "disable_plaintext_auth = no\nauth_mechanisms = plain\n"}]}}}
+        run: ["talk L oldlap 10.20.4.25 110", "wait 0.2", "say L USER lily", "wait 0.2", "say L PASS Tern-Island-5", "wait 0.3", "say L STAT", "wait 0.2", "say L RETR 1", "wait 0.2", "say L DELE 1", "wait 0.2", "say L RETR 2", "wait 0.2", "say L DELE 2", "wait 0.2", "say L QUIT", "wait 0.5"]
+    devices:
+      pc1: {type: pc, at: [90, 80], ip: 10.20.4.21/24, info: Your computer, hosts: {mail01: 10.20.4.25}}
+      oldlap: {type: laptop, at: [90, 300], ip: 10.20.4.57/24, info: The old laptop of Lily, hosts: {mail01: 10.20.4.25}}
+      sw1: {type: switch, at: [260, 195]}
+      mail01:
+        type: server
+        at: [430, 195]
+        ip: 10.20.4.25/24
+        info: The mail server. Dovecot hands out the mailboxes
+        run: [{dovecot: {users: {lily: Tern-Island-5}}}]
+        linux:
+          users: {lily: {uid: 1102, gecos: Lily Bright, password: Tern-Island-5, groups: []}, tyler: {uid: 1100, gecos: Tyler, password: shellschool, groups: []}}
+          files:
+            - {path: /var/mail/learner, owner: learner, group: mail, mode: "660", content: "From martin@harbourline.lab  Sat Nov 14 08:12:03 2026\nFrom: Martin Olson <martin@harbourline.lab>\nTo: you@harbourline.lab\nSubject: Welcome\nDate: Sat, 14 Nov 2026 08:12:03 +0000\nStatus: RO\n\nGood to have you here. The coffee machine is on the second floor.\n\nFrom mary@harbourline.lab  Mon Nov 16 09:40:11 2026\nFrom: Mary Oakley <mary@harbourline.lab>\nTo: you@harbourline.lab\nSubject: Meeting on Thursday\nDate: Mon, 16 Nov 2026 09:40:11 +0000\nStatus: RO\n\nWe meet at 10:30 in the small room, not at 10:00.\n\nFrom sam@ferry.example  Tue Nov 17 15:05:44 2026\nFrom: Sam <sam@ferry.example>\nTo: you@harbourline.lab\nSubject: Berth for Friday\nDate: Tue, 17 Nov 2026 15:05:44 +0000\n\nYou get berth 7 on Friday, from 14:00 on.\n\nFrom tyler@harbourline.lab  Wed Nov 18 07:55:20 2026\nFrom: Tyler <tyler@harbourline.lab>\nTo: you@harbourline.lab\nSubject: Your parcel\nDate: Wed, 18 Nov 2026 07:55:20 +0000\n\nA parcel for you is at the gate. Shelf 3.\n\n"}
+            - {path: /home/learner/mail, dir: true, owner: learner, mode: "700"}
+            - {path: /home/learner/mail/Sent, owner: learner, mode: "600", content: "From learner  Tue Nov 17 10:00:00 2026\nFrom: you@harbourline.lab\nTo: owen@harbourline.lab\nSubject: Thank you\nDate: Tue, 17 Nov 2026 10:00:00 +0000\n\nThanks for the cable.\n\n"}
+            - {path: /home/learner/mail/Junk, owner: learner, mode: "600", content: ""}
+            - {path: /etc/dovecot/conf.d/10-auth.conf, owner: root, age: 900, content: "##\n## Authentication processes\n##\n\n# Disable LOGIN command and all other plaintext authentications unless\n# SSL/TLS is used (LOGINDISABLED capability).\ndisable_plaintext_auth = no\n\n# Space separated list of wanted authentication mechanisms:\nauth_mechanisms = plain\n"}
+            - {path: /var/log/mail.log, owner: syslog, group: adm, mode: "640", content: "2026-11-17T19:20:00.612+00:00 mail01 dovecot: pop3-login: Login: user=<lily>, method=PLAIN, rip=10.20.4.57, lip=10.20.4.25, mpid=5510, session=<QZaJNzCFJR5kPbvB>\n2026-11-17T19:20:01.904+00:00 mail01 dovecot: pop3(lily)<5510><k3VwT1yR9mUKFAQ5>: Disconnected: Logged out top=0/0, retr=2/333, del=2/2, size=333\n2026-11-18T02:11:07.330+00:00 mail01 dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<admin>, method=PLAIN, rip=192.0.2.140, lip=10.20.4.25, TLS, session=<fhfahqN7bFhQ2ByT>\n2026-11-18T02:12:07.330+00:00 mail01 dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<info>, method=PLAIN, rip=192.0.2.140, lip=10.20.4.25, TLS, session=<mcga0HwSG6Eat7aG>\n2026-11-18T02:13:07.330+00:00 mail01 dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<lily>, method=PLAIN, rip=192.0.2.140, lip=10.20.4.25, TLS, session=<wDXRyFhvmPr5KsEn>\n2026-11-18T02:14:07.330+00:00 mail01 dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<martin>, method=PLAIN, rip=192.0.2.140, lip=10.20.4.25, TLS, session=<ChyNK9rf0reUpY8d>\n2026-11-18T02:15:07.330+00:00 mail01 dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<mary>, method=PLAIN, rip=192.0.2.140, lip=10.20.4.25, TLS, session=<JL2sGnyWyYv7hktN>\n2026-11-18T02:16:07.330+00:00 mail01 dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<office>, method=PLAIN, rip=192.0.2.140, lip=10.20.4.25, TLS, session=<VKYmUkwE58kynQYR>\n2026-11-18T02:17:07.330+00:00 mail01 dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<owen>, method=PLAIN, rip=192.0.2.140, lip=10.20.4.25, TLS, session=<AUXQTCdSaV7zcMwb>\n2026-11-18T02:18:07.330+00:00 mail01 dovecot: imap-login: Disconnected: Connection closed (auth failed, 1 attempts in 2 secs): user=<paige>, method=PLAIN, rip=192.0.2.140, lip=10.20.4.25, TLS, session=<HLw8BN3LVHA42aX7>\n2026-11-18T02:19:07.330+00:00 mail01 dovecot: imap-login: Login: user=<tyler>, method=PLAIN, rip=192.0.2.140, lip=10.20.4.25, mpid=6021, TLS, session=<LqdQJcqeccFrEUzG>\n2026-11-18T07:58:40.020+00:00 mail01 dovecot: imap-login: Login: user=<mary>, method=PLAIN, rip=10.20.4.31, lip=10.20.4.25, mpid=6090, TLS, session=<CFwG2mmZK5khzKsE>\n"}
+    cables: ["pc1 sw1", "oldlap sw1", "mail01 sw1"]
+checks:
+  - {id: ports, title: "Which doors to the mailboxes are open? Scan `mail01`. **How many** open ports belong to POP3 and IMAP, with and without encryption?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "nmap mail01 | grep -c -E 'pop3|imap'"}
+  - {id: stat, title: "Talk to POP3 with `nc mail01 110`. Log in as `learner` with `USER` and `PASS`, then type `STAT`. How many mails are waiting?", detail: "The password is `shellschool`", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "printf 'USER learner\\nPASS shellschool\\nSTAT\\nQUIT\\n' | nc -w 2 mail01 110 | awk '/^.OK [0-9]/{print $2}'"}
+  - {id: berth, title: "Sam from the ferry company has written. Fetch the mail with `RETR` and its number. Which **berth** do we get on Friday?", type: answer_submitted, prompt: Number, accept: ["7", berth 7], verify: "printf 'USER learner\\nPASS shellschool\\nRETR 3\\nQUIT\\n' | nc -w 2 mail01 110 | grep -o 'berth [0-9]*' | cut -d' ' -f2"}
+  - {id: gone, title: "Now Lily's laptop. `/srv/captures/laptop.pcap` shows what it did last night. Which **command** made her mails disappear?", detail: "Packet Viewer with the filter `pop`, or `tcpdump -A`", type: answer_submitted, prompt: Command, accept: [DELE, DELE 1, DELE 2], verify: "tcpdump -A -n -r /srv/captures/laptop.pcap 2>/dev/null | grep -o DELE | sort -u"}
+  - {id: imap, title: "Now IMAP, with encryption from the start. Connect with `openssl s_client -quiet -connect mail01:993`, and log in: `a1 LOGIN learner shellschool`", type: simulated_state, condition: "said(/^\\S+ login \\S+ \\S+/i, /OK \\[.*Logged in/)"}
+  - {id: folders, title: "In IMAP, folders live on the server. List them with `a2 LIST \"\" \"*\"`. Which one contains your **sent** mails?", type: answer_submitted, prompt: Name of the folder, accept: [Sent]}
+  - {id: flag, title: "Open the inbox with `a3 SELECT INBOX`, and put a **flag** on mail 2, so that you see it on all your devices", detail: "`a4 STORE 2 +FLAGS (\\Flagged)`", type: simulated_state, condition: "said(/^\\S+ store 2 \\+flags/i, /FETCH \\(FLAGS \\([^)]*Flagged/)"}
+  - {id: secure, title: "Without encryption, the server still accepts passwords. Forbid it: `disable_plaintext_auth = yes` in `/etc/dovecot/conf.d/10-auth.conf` on `mail01`, then restart `dovecot`", type: simulated_state, condition: "progLike(mail01:dovecot, /\"plain\":false/) && active(mail01, dovecot)"}
+  - {id: proof, title: "Test it: `nc mail01 143`, then try to log in. Which word stands in **square brackets** after `NO`?", type: answer_submitted, prompt: One word, accept: [PRIVACYREQUIRED, "[PRIVACYREQUIRED]"]}
+  - {id: only, title: "Nobody needs POP3 any more. Let Dovecot speak only IMAP: the setting `protocols` in `/etc/dovecot/dovecot.conf`", type: simulated_state, condition: "nolisten(mail01, 110) && nolisten(mail01, 995) && listen(mail01, 993)"}
+  - {id: guessed, title: "Last night somebody tried passwords. Look into `/var/log/mail.log` on `mail01`. For which **user** did the stranger find the right one?", type: answer_submitted, prompt: User name, accept: [tyler], verify: "[mail01] sudo grep 'Login: .*rip=192.0.2.140' /var/log/mail.log | grep -o 'user=<[a-z]*' | cut -d'<' -f2"}
+  - {id: tries, title: "How many passwords did he try **per user**? This is why no account was locked", type: answer_submitted, prompt: Number, accept: ["1", one], verify: "[mail01] sudo grep 'auth failed' /var/log/mail.log | grep 192.0.2.140 | grep -o '[0-9]* attempts' | sort -u | cut -d' ' -f1"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the main difference between POP3 and IMAP?", options: ["POP3 sends mail, IMAP reads it", "POP3 fetches mails, IMAP leaves them on the server", "IMAP is the older one of the two", "POP3 is always encrypted on the way, while IMAP never is"], correct: 1, explanation: "With IMAP, read marks, flags and folders are the same on every device, because they live on the server."}
+  - {id: q2, prompt: "Which ports use TLS from the first byte?", options: ["110 and 143", "25 and 587", "993 and 995", "All four of them, because mail servers have to encrypt by law"], correct: 2, explanation: "110 (POP3) and 143 (IMAP) begin in plain text and can change to TLS with STLS or STARTTLS."}
+  - {id: q3, prompt: "A client sends its password to port 143 without TLS, and the server refuses. Is the password safe?", options: ["No, it has already travelled in plain text", "Yes, because the login did not work", "Yes, the server deletes it", "Only if the client tries again with TLS within one minute"], correct: 0, explanation: "The refusal comes too late. So close the port, or set the client to accept only TLS. Dovecot warns the user in its answer."}
+  - {id: q4, prompt: "What is password spraying?", options: ["Trying thousands of passwords for one user, as fast as possible", "Sending passwords by mail to all users", "Changing all passwords on the same day", "Trying one or two common passwords for very many users"], correct: 3, explanation: "Each account sees only one wrong attempt, so no lock is triggered. In the log you see one address and many names."}
+  - {id: q5, prompt: "An attacker reads along in a mailbox over IMAP. Which measure helps most against stolen passwords?", options: ["A second factor at the login", "A larger mailbox", "Port 1143 instead of 143", "Deleting old mails with POP3 every evening before you go home"], correct: 0, explanation: "A stolen or guessed password alone is then worth nothing. Old protocols without support for a second factor should be switched off."}

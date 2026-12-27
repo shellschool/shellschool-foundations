@@ -1,0 +1,134 @@
+schema_version: 1
+id: 07-spf-dkim-dmarc
+title: "SPF, DKIM and DMARC: is this sender real?"
+summary: Three checks decide today if a sender may use a name. Read their results in real cases, let the server refuse forgeries, sign your own mail, and see what none of the three can stop.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [spf, dkim, dmarc, email authentication, spoofing, phishing]
+objectives: [Read an Authentication-Results header, Explain alignment, Say why forwarded mail can break SPF, Let a server refuse forged mail, Sign outgoing mail, Name the limits of all three]
+standards: {mitre_attack: [T1566, T1672, T1656], cwe: [CWE-290], nist: [SP 800-177], cis: [Control 9]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, mail01, outside1, ship1, netlab, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "The new bank account", body: "Paige: do you remember the letter with the new bank account? I have nearly paid. Our server has written something about it into the mail, but I do not understand a word. Why did it let the letter in at all? I have put four mails into your folder mail.", icon: report}
+  files:
+    - {path: /home/learner/mail, dir: true}
+    - {path: /home/learner/mail/1-offer.eml, content: "Return-Path: <sales@ship-supplies.example>\nReceived: from mail.ship-supplies.example (mail.ship-supplies.example [192.0.2.25])\n\tby mail01.harbourline.lab (Postfix) with ESMTPS id 4Xq3Kd2Lr1z9sP\n\tfor <paige@harbourline.lab>; Mon, 16 Nov 2026 10:02:41 +0000 (UTC)\nAuthentication-Results: mail01.harbourline.lab;\n\tdmarc=pass (p=reject dis=none) header.from=ship-supplies.example;\n\tspf=pass smtp.mailfrom=sales@ship-supplies.example;\n\tdkim=pass header.d=ship-supplies.example header.s=s1\nFrom: Ship Supplies <sales@ship-supplies.example>\nTo: paige@harbourline.lab\nSubject: Our offer for ropes and fenders\nDate: Mon, 16 Nov 2026 10:02:40 +0000\n\nDear Paige,\n\nplease find our prices for 2027 below. Ropes 24 mm: 3.10 per metre.\n"}
+    - {path: /home/learner/mail/2-invoice.eml, content: "Return-Path: <bounce@cheap-host.example>\nReceived: from gull.cheap-host.example (gull.cheap-host.example [198.51.100.77])\n\tby mail01.harbourline.lab (Postfix) with ESMTP id 4Xq7T96hQpz9sV\n\tfor <paige@harbourline.lab>; Tue, 17 Nov 2026 16:20:13 +0000 (UTC)\nAuthentication-Results: mail01.harbourline.lab;\n\tdmarc=fail (p=reject dis=none) header.from=ship-supplies.example;\n\tspf=pass smtp.mailfrom=bounce@cheap-host.example;\n\tdkim=none\nFrom: Ship Supplies <billing@ship-supplies.example>\nTo: paige@harbourline.lab\nSubject: New bank account for invoice 4471\nDate: Tue, 17 Nov 2026 16:20:08 +0000\n\nDear customer,\n\nour bank account has changed. Please pay the open invoice today to the new account.\n"}
+    - {path: /home/learner/mail/3-timetable.eml, content: "Return-Path: <info@ferry.example>\nReceived: from mail.oakley-home.example (mail.oakley-home.example [192.0.2.90])\n\tby mail01.harbourline.lab (Postfix) with ESMTPS id 4Xq9Bw5Tn8z9sX\n\tfor <mary@harbourline.lab>; Tue, 17 Nov 2026 18:31:07 +0000 (UTC)\nReceived: from mx.ferry.example (mx.ferry.example [198.51.100.25])\n\tby mail.oakley-home.example (Postfix) with ESMTPS id 71C0E2A4\n\tfor <mary@oakley-home.example>; Tue, 17 Nov 2026 18:31:05 +0000 (UTC)\nAuthentication-Results: mail01.harbourline.lab;\n\tdmarc=pass (p=quarantine dis=none) header.from=ferry.example;\n\tspf=fail smtp.mailfrom=info@ferry.example;\n\tdkim=pass header.d=ferry.example header.s=k7\nFrom: Ferry Company <info@ferry.example>\nTo: mary@oakley-home.example\nSubject: Timetable for week 48\nDate: Tue, 17 Nov 2026 18:31:02 +0000\n\nDear Mary,\n\nthe timetable has not changed.\n"}
+    - {path: /home/learner/mail/4-payment.eml, content: "Return-Path: <mary@harbour1ine.example>\nReceived: from out.harbour1ine.example (out.harbour1ine.example [198.51.100.140])\n\tby mail01.harbourline.lab (Postfix) with ESMTPS id 4XqBz81Wm4z9t2\n\tfor <paige@harbourline.lab>; Wed, 18 Nov 2026 07:12:55 +0000 (UTC)\nAuthentication-Results: mail01.harbourline.lab;\n\tdmarc=pass (p=reject dis=none) header.from=harbour1ine.example;\n\tspf=pass smtp.mailfrom=mary@harbour1ine.example;\n\tdkim=pass header.d=harbour1ine.example header.s=a1\nFrom: Mary Oakley <mary@harbour1ine.example>\nTo: paige@harbourline.lab\nSubject: Urgent, before noon\nDate: Wed, 18 Nov 2026 07:12:54 +0000\n\nPaige,\n\nI am in a meeting and cannot talk. Please pay the attached invoice before noon. It is confidential.\n\nMary\n"}
+  net:
+    me: pc1
+    title: Our mail server, a real supplier, and a forger
+    about: outside1 is your rented server. In this lab it plays the forger. ship1 is the mail server of the supplier.
+    lock: true
+    ports: true
+    devices:
+      pc1: {type: pc, at: [80, 80], ip: 10.20.4.21/24, gw: 10.20.4.1, dns: 10.20.4.2, info: Your computer}
+      sw1: {type: switch, at: [220, 195]}
+      dns1:
+        type: server
+        at: [80, 310]
+        ip: 10.20.4.2/24
+        gw: 10.20.4.1
+        info: The name server
+        zone:
+          mail01: 10.20.4.25
+          mail01.harbourline.lab: 10.20.4.25
+          harbourline.lab: {MX: ["10 mail01.harbourline.lab"], TXT: ["v=spf1 ip4:203.0.113.2 -all"]}
+          mail2026._domainkey.harbourline.lab: {TXT: ["v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAy6k40H8gMXjwqLnnESWBVfcUocxcVdxUMYMHRVglHhjawIGczCXEgtmgx8rHTvmtkEI38tRRxC6/X4UyFTwceZBGPIAhVJPaCkhx/2YMUivImFZQBtqyYK2vJm3SkS0Duhecha883oLbnVffv3NtUqMBn/ZCIzcQwjIhq/HLh+VihRrFXbIDAQAB"]}
+          _dmarc.harbourline.lab: {TXT: ["v=DMARC1; p=reject; rua=mailto:dmarc@harbourline.lab"]}
+          ship-supplies.example: {MX: ["10 mail.ship-supplies.example"], TXT: ["v=spf1 ip4:192.0.2.25 -all"]}
+          mail.ship-supplies.example: 192.0.2.25
+          s1._domainkey.ship-supplies.example: {TXT: ["v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA75Z64zvyJLCjI8YagsehNdUVmpo2cuh+EG+0S7fBn6iDNFQhAu6fvBfyEBQWiXWftHTOOlnm3GU+l5kXk4KwYaGY5MOFfAqk/kfx1XPIDYf6ZAakWyU+OQSwOwpqcPk0CFrEN6gPSYMixB6xdDjwbKLhJWpuhtN4/S+vg2ijsuib2mOlBVIDAQAB"]}
+          _dmarc.ship-supplies.example: {TXT: ["v=DMARC1; p=reject; rua=mailto:dmarc@ship-supplies.example"]}
+          ferry.example: {MX: ["10 mx.ferry.example"], TXT: ["v=spf1 mx -all"]}
+          mx.ferry.example: 198.51.100.25
+          k7._domainkey.ferry.example: {TXT: ["v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7FEyHx1BrJob8tQmDGrg8Ak8a53wO2bNIWbP9JF2rCIVZqYpjYVt1/rrWn7Wog7XuyalNZmZWwyBDrzzAKqltLI8ifNizhxc0DIb/KgR07tHBWotjDzyrLAWFJ082gGEkvtZbD6HNNCPaU/+St383oehHN4N4HC4FgSHpu9hqN4CYNBPWuIDAQAB"]}
+          _dmarc.ferry.example: {TXT: ["v=DMARC1; p=quarantine"]}
+          cheap-host.example: {TXT: ["v=spf1 ip4:203.0.113.60 ip4:198.51.100.77 ~all"]}
+          outside1: 203.0.113.60
+          ship1: 192.0.2.25
+      sw2: {type: switch, at: [590, 195]}
+      dns2:
+        type: server
+        at: [640, 300]
+        ip: 198.51.100.2/24
+        gw: 198.51.100.1
+        ghost: true
+        info: A name server on the internet
+        zone:
+          mail01: 203.0.113.2
+          mail01.harbourline.lab: 203.0.113.2
+          harbourline.lab: {MX: ["10 mail01.harbourline.lab"], TXT: ["v=spf1 ip4:203.0.113.2 -all"]}
+          mail2026._domainkey.harbourline.lab: {TXT: ["v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAy6k40H8gMXjwqLnnESWBVfcUocxcVdxUMYMHRVglHhjawIGczCXEgtmgx8rHTvmtkEI38tRRxC6/X4UyFTwceZBGPIAhVJPaCkhx/2YMUivImFZQBtqyYK2vJm3SkS0Duhecha883oLbnVffv3NtUqMBn/ZCIzcQwjIhq/HLh+VihRrFXbIDAQAB"]}
+          _dmarc.harbourline.lab: {TXT: ["v=DMARC1; p=reject; rua=mailto:dmarc@harbourline.lab"]}
+          ship-supplies.example: {MX: ["10 mail.ship-supplies.example"], TXT: ["v=spf1 ip4:192.0.2.25 -all"]}
+          mail.ship-supplies.example: 192.0.2.25
+          s1._domainkey.ship-supplies.example: {TXT: ["v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA75Z64zvyJLCjI8YagsehNdUVmpo2cuh+EG+0S7fBn6iDNFQhAu6fvBfyEBQWiXWftHTOOlnm3GU+l5kXk4KwYaGY5MOFfAqk/kfx1XPIDYf6ZAakWyU+OQSwOwpqcPk0CFrEN6gPSYMixB6xdDjwbKLhJWpuhtN4/S+vg2ijsuib2mOlBVIDAQAB"]}
+          _dmarc.ship-supplies.example: {TXT: ["v=DMARC1; p=reject; rua=mailto:dmarc@ship-supplies.example"]}
+          ferry.example: {MX: ["10 mx.ferry.example"], TXT: ["v=spf1 mx -all"]}
+          mx.ferry.example: 198.51.100.25
+          k7._domainkey.ferry.example: {TXT: ["v=DKIM1; k=rsa; p=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA7FEyHx1BrJob8tQmDGrg8Ak8a53wO2bNIWbP9JF2rCIVZqYpjYVt1/rrWn7Wog7XuyalNZmZWwyBDrzzAKqltLI8ifNizhxc0DIb/KgR07tHBWotjDzyrLAWFJ082gGEkvtZbD6HNNCPaU/+St383oehHN4N4HC4FgSHpu9hqN4CYNBPWuIDAQAB"]}
+          _dmarc.ferry.example: {TXT: ["v=DMARC1; p=quarantine"]}
+          cheap-host.example: {TXT: ["v=spf1 ip4:203.0.113.60 ip4:198.51.100.77 ~all"]}
+          outside1: 203.0.113.60
+          ship1: 192.0.2.25
+      mail01:
+        type: server
+        at: [220, 60]
+        ip: 10.20.4.25/24
+        gw: 10.20.4.1
+        dns: 10.20.4.2
+        info: The mail server of Harbourline. It checks SPF, DKIM and DMARC
+        run: [postfix, opendkim, opendmarc]
+        linux:
+          users: {paige: {uid: 1101, gecos: Paige Riley, password: shellschool, groups: []}}
+          files:
+            - {path: /etc/dkimkeys, dir: true, owner: root, mode: "755"}
+            - {path: /etc/postfix/main.cf, owner: root, age: 1, content: "smtpd_banner = $myhostname ESMTP $mail_name (Ubuntu)\nbiff = no\ncompatibility_level = 3.6\n\nsmtpd_tls_cert_file = /etc/ssl/certs/mail01.pem\nsmtpd_tls_key_file = /etc/ssl/private/mail01.key\nsmtpd_tls_security_level = may\nsmtpd_tls_auth_only = yes\nsmtp_tls_security_level = may\n\nmyhostname = mail01.harbourline.lab\nmyorigin = harbourline.lab\nmydestination = $myhostname, harbourline.lab, localhost\nmynetworks = 127.0.0.0/8 10.20.4.0/24\nsmtpd_relay_restrictions = permit_mynetworks permit_sasl_authenticated defer_unauth_destination\nsmtpd_sasl_auth_enable = yes\n\n# opendkim and opendmarc look at every mail\nsmtpd_milters = local:opendkim/opendkim.sock, local:opendmarc/opendmarc.sock\nnon_smtpd_milters = $smtpd_milters\n"}
+            - {path: /etc/dkimkeys/mail2026.private, owner: root, mode: "600", age: 60, content: "-----BEGIN PRIVATE KEY-----\n(the private key of mail2026 for harbourline.lab. It never leaves this server)\n-----END PRIVATE KEY-----\n"}
+            - {path: /etc/opendkim.conf, owner: root, age: 60, content: "# OpenDKIM. See opendkim.conf(5)\nSyslog                  yes\nCanonicalization        relaxed/simple\n\n# v = verify mail that comes in, s = sign mail that goes out\nMode                    v\n\n# Whose mail is signed: this server and the office\nInternalHosts           127.0.0.1, 10.20.4.0/24\n\n#Domain                 harbourline.lab\n#Selector               mail2026\n#KeyFile                /etc/dkimkeys/mail2026.private\n\nSocket                  local:/run/opendkim/opendkim.sock\n"}
+      r1: {type: router, at: [350, 195], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: {out: eth1, fwd: [{proto: tcp, port: 25, to: 10.20.4.25, tport: 25}]}, info: The router. It lets port 25 in}
+      isp: {type: router, at: [480, 195], ifs: {eth0: {ip: 203.0.113.1/30}, eth1: {ip: 203.0.113.57/29}, eth2: {ip: 198.51.100.1/24}, eth3: {ip: 192.0.2.1/24}}, info: The internet}
+      outside1: {type: server, at: [480, 60], ip: 203.0.113.60/29, gw: 203.0.113.57, hosts: {mail01: 203.0.113.2}, info: Your rented server. Here it plays the forger}
+      mx: {type: server, at: [620, 120], ip: 198.51.100.25/24, gw: 198.51.100.1, dns: 198.51.100.2, info: The mail server of the ferry company, fqdn: mx.ferry.example, run: [{postfix: {domain: ferry.example, sink: true}}, opendkim, opendmarc]}
+      ship1:
+        type: server
+        at: [480, 320]
+        ip: 192.0.2.25/24
+        gw: 192.0.2.1
+        dns: 198.51.100.2
+        fqdn: mail.ship-supplies.example
+        info: The real mail server of the supplier
+        run: [{postfix: {domain: ship-supplies.example}}, opendkim]
+        linux:
+          files:
+            - {path: /etc/dkimkeys/s1.private, owner: root, mode: "600", content: "-----BEGIN PRIVATE KEY-----\n(the private key of s1 for ship-supplies.example)\n-----END PRIVATE KEY-----\n"}
+            - {path: /etc/opendkim.conf, owner: root, content: "Syslog yes\nCanonicalization relaxed/simple\nMode sv\nDomain ship-supplies.example\nSelector s1\nKeyFile /etc/dkimkeys/s1.private\nSocket local:/run/opendkim/opendkim.sock\n"}
+    cables: ["pc1 sw1", "dns1 sw1", "mail01 sw1", "sw1 r1:eth0", "r1:eth1 isp:eth0", "outside1 isp:eth1", "isp:eth2 sw2", "mx sw2", "dns2 sw2", "isp:eth3 ship1"]
+checks:
+  - {id: honest, title: "Start with an honest mail, `mail/1-offer.eml`. Read the lines of `Authentication-Results`. Which domain has **signed** the mail?", type: answer_submitted, prompt: Domain, accept: ["ship-supplies.example", "header.d=ship-supplies.example"], verify: "grep -o 'header.d=[a-z.-]*' mail/1-offer.eml | cut -d= -f2"}
+  - {id: whose, title: "Now the letter with the bank account, `mail/2-invoice.eml`. SPF says pass! But for which **domain**?", type: answer_submitted, prompt: Domain, accept: [cheap-host.example, "bounce@cheap-host.example"], verify: "grep -o 'smtp.mailfrom=.*' mail/2-invoice.eml | cut -d@ -f2 | tr -d ';'"}
+  - {id: noticed, title: "Which of the three checks in this mail says **fail**?", type: answer_submitted, prompt: Name of the check, accept: [dmarc, "dmarc=fail"], verify: "grep -o '[a-z]*=fail' mail/2-invoice.eml | cut -d= -f1"}
+  - {id: record, title: "Who may really send for the supplier? Ask the name server for the SPF record of `ship-supplies.example`. Which **IP address** is allowed?", type: answer_submitted, prompt: IP address, accept: ["192.0.2.25", "ip4:192.0.2.25"], verify: "dig +short TXT ship-supplies.example | grep -o 'ip4:[0-9.]*' | cut -d: -f2"}
+  - {id: forwarded, title: "`mail/3-timetable.eml` is honest, too. Mary has it forwarded from her private address, and so SPF **fails**. Which check has saved the mail?", type: answer_submitted, prompt: Name of the check, accept: [dkim, "dkim=pass"], verify: "grep -o '[a-z]*=pass header.d' mail/3-timetable.eml | cut -d= -f1"}
+  - {id: forge, title: "Paige has asked for a test. From `outside1`, send her a mail with the envelope `bounce@cheap-host.example`, and `From: billing@ship-supplies.example` in the letter", detail: "`swaks --server mail01 --to paige@harbourline.lab`", type: simulated_state, condition: "fileLike(mail01:/var/mail/paige, /dmarc=fail[^\\n]*header\\.from=ship-supplies\\.example/)"}
+  - {id: wish, title: "It has arrived, only marked. What does the supplier **want** to happen with such mails? Look at the record `_dmarc.ship-supplies.example`", type: answer_submitted, prompt: One word, accept: [reject, "p=reject"], verify: "dig +short TXT _dmarc.ship-supplies.example | grep -o 'p=[a-z]*' | head -1 | cut -d= -f2"}
+  - {id: strict, title: "Our server ignores this wish. Set `RejectFailures` to `true` in `/etc/opendmarc.conf` on `mail01`, and restart `opendmarc`", type: simulated_state, condition: "progLike(mail01:opendmarc, /\"reject\":true/) && active(mail01, opendmarc)"}
+  - {id: refused, title: "Send the forgery once more. With which **number** does our server refuse it?", type: answer_submitted, prompt: Three digits, accept: ["550"]}
+  - {id: real, title: "And the real supplier? Send Paige a mail from `ship1`, through its own mail server (`--server localhost`), from `sales@ship-supplies.example`", type: simulated_state, after: strict, condition: "fileLike(mail01:/var/mail/paige, /dmarc=pass[^\\n]*header\\.from=ship-supplies\\.example/)"}
+  - {id: sign, title: "Our own mails go out unsigned. In `/etc/opendkim.conf`, set `Mode` to `sv`, and remove the `#` in front of Domain, Selector and KeyFile. Then restart `opendkim`", type: simulated_state, condition: "progLike(mail01:opendkim, /\"domain\":\"harbourline\\.lab\"/i) && progLike(mail01:opendkim, /\"mode\":\"(sv|vs|s)\"|\"sign\":true/i) && active(mail01, opendkim)"}
+  - {id: signed, title: "Send a mail to `sam@ferry.example` through `mail01`. It arrives with a signature of `harbourline.lab`", type: simulated_state, condition: "mailed(mx, /DKIM-Signature:[^\\n]*d=harbourline\\.lab/)"}
+  - {id: lookalike, title: "The last mail, `mail/4-payment.eml`, passes all three checks, and it is still a fraud. Look very closely at the sender. Which **character** in the domain is wrong?", type: answer_submitted, prompt: One character, accept: ["1", one, "the 1", "digit 1", "harbour1ine.example"], verify: "grep -o 'mary@harbour.' mail/4-payment.eml | head -1 | tail -c 2"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does SPF check?", options: ["If the text of the mail was changed", "If the sending computer may send for the domain of the envelope", "If the sender has typed the right password", "If the links and the attachments in the mail are safe for the reader"], correct: 1, explanation: "SPF is a list of addresses in the DNS. It looks at MAIL FROM, which the reader never sees, and not at the From line."}
+  - {id: q2, prompt: "What does DMARC add to SPF and DKIM?", options: ["Encryption of the text", "A virus scan", "It compares their domain with the visible From, and says what to do", "It repeats both checks with a longer key, so that the result is safer"], correct: 2, explanation: "This comparison is called alignment. In addition, the owner of the domain gets reports about who uses his name."}
+  - {id: q3, prompt: "Why does SPF often fail for mail that was forwarded?", options: ["The forwarding server is not on the list of the original domain", "Forwarded mails are too old", "The text gets longer with every server on the way, so it does not fit any more", "SPF works only inside one company"], correct: 0, explanation: "The mail suddenly comes from another address. DKIM survives this, because the signature travels with the mail, as long as nobody changes it."}
+  - {id: q4, prompt: "A mail passes SPF, DKIM and DMARC. What do you know?", options: ["That the content is true and the invoice is real", "That the sender is a friend", "That the mail has no attachment with malware", "That it really comes from the domain in the From line, nothing more"], correct: 3, explanation: "Criminals can register a domain, too, and set up all three perfectly. Whether the domain is the right one, you must see yourself."}
+  - {id: q5, prompt: "Which part of DKIM is published in the DNS?", options: ["The private key", "The public key", "The password of the mail server", "A list of all mails that were sent with their signatures"], correct: 1, explanation: "The mail server signs with the private key. Every receiver finds the public key under selector._domainkey.domain and can check the signature."}

@@ -1,0 +1,77 @@
+schema_version: 1
+id: 09-smb
+title: "SMB: folders for the whole office"
+summary: Shared folders are the heart of every office network, and the favourite target of ransomware. Look at a file server as a guest, find what should not be open, and make it a safe one.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [smb, cifs, samba, shares, guest access, smb signing, smb encryption, ransomware]
+objectives: [List and use shares from Linux and from Windows, Tell share rights from file rights, Say what a stranger can read on the way, Switch off guests and SMB1, Demand signing and encryption]
+standards: {mitre_attack: [T1021.002, T1135, T1039, T1557.001], cwe: [CWE-732, CWE-306], nist: [SP 800-123], cis: [Control 3, Control 4]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, files01, pc2, packets, netlab, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Check our file server", body: "Mary: a harbour in the north could not work for nine days, because ransomware had encrypted all shared folders. Could that happen to us? Please look at files01 the way a stranger in our Wi-Fi would. Then close what is open. People still have to work with it.", icon: report}
+  files:
+    - {path: /home/learner/hello.txt, owner: learner, content: "I was here as a guest. Please close this door. IT\n"}
+  net:
+    me: pc1
+    title: The office and its file server
+    about: files01 offers folders with SMB. pc2 is a Windows computer.
+    lock: true
+    ports: true
+    captures:
+      - path: /srv/captures/smb.pcap
+        on: files01:eth0
+        at: "2026-11-18T08:20:00Z"
+        run: ["[pc3] smbclient //files01/plans -U paige%Blue-Heron-7 -c 'get crane-check.txt'"]
+      - path: /srv/captures/smb-enc.pcap
+        on: files01:eth0
+        at: "2026-11-18T08:25:00Z"
+        run: ["[pc3] smbclient --client-protection=encrypt //files01/plans -U paige%Blue-Heron-7 -c 'get crane-check.txt'"]
+    devices:
+      pc1: {type: pc, at: [90, 60], ip: 10.20.4.21/24, info: Your computer, hosts: {files01: 10.20.4.30}}
+      pc2: {type: pc, os: windows, user: lily, smb: {user: lily, pass: Tern-Island-5}, at: [90, 195], ip: 10.20.4.22/24, info: The Windows computer of Lily, hosts: {files01: 10.20.4.30}}
+      pc3: {type: pc, at: [90, 330], ip: 10.20.4.23/24, info: The computer of Paige, hosts: {files01: 10.20.4.30}}
+      sw1: {type: switch, at: [260, 195]}
+      files01:
+        type: server
+        at: [430, 195]
+        ip: 10.20.4.30/24
+        info: The file server. Samba, on port 445
+        run: [{smbd: {users: {lily: Tern-Island-5, paige: Blue-Heron-7}}}]
+        linux:
+          users: {lily: {uid: 1102, gecos: Lily Bright, password: Tern-Island-5, groups: [office]}, paige: {uid: 1101, gecos: Paige Riley, password: Blue-Heron-7, groups: [office]}}
+          files:
+            - {path: /srv/plans, dir: true, owner: root, mode: "777"}
+            - {path: /srv/plans/berths.txt, owner: paige, mode: "644", content: "week;berth;ship\n47;4;Ardent Tern\n48;2;Kestrel\n"}
+            - {path: /srv/plans/crane-check.txt, owner: paige, mode: "644", content: "Crane 2, next check on 4 December\nThe brake makes a noise\n"}
+            - {path: /srv/wages, dir: true, owner: root, mode: "755"}
+            - {path: /srv/wages/2026-11.csv, owner: root, mode: "600", content: "name;amount\nLily Bright;2840\nPaige Riley;3010\n"}
+            - {path: /srv/archive, dir: true, owner: root, mode: "755"}
+            - {path: /srv/archive/router-access.txt, owner: root, mode: "644", content: "Access to the router, do not lose\nuser: netadmin\npassword: Lantern-2019\n"}
+            - {path: /etc/samba/smb.conf, owner: root, age: 1200, content: "[global]\n   workgroup = HARBOURLINE\n   server string = %h file server\n   map to guest = bad user\n   server min protocol = NT1\n\n[plans]\n   comment = Berth plans and checks\n   path = /srv/plans\n   guest ok = yes\n   writable = yes\n\n[wages]\n   comment = Only for the office\n   path = /srv/wages\n   valid users = lily paige\n\n[archive$]\n   comment = Old papers of the IT\n   path = /srv/archive\n   browseable = no\n   guest ok = yes\n"}
+    cables: ["pc1 sw1", "pc2 sw1", "pc3 sw1", "files01 sw1"]
+checks:
+  - {id: list, title: "Which folders does `files01` offer to somebody without a password? List them. **How many** of the type Disk do you see?", detail: "`smbclient -L files01 -N`", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "smbclient -L files01 -N 2>/dev/null | grep -c Disk"}
+  - {id: guest, title: "Open the share `plans` as a guest and fetch `berths.txt`", type: simulated_state, condition: "has(/home/learner/berths.txt, /Ardent Tern/)"}
+  - {id: write, title: "Reading is one thing. Can a guest **write** there, too? Try to leave your file `hello.txt`", type: simulated_state, condition: "exists(files01:/srv/plans/hello.txt) || fileLike(files01:/srv/plans/hello.txt, /guest/)"}
+  - {id: hidden, title: "There is a third share. Its name ends with `$`, so lists do not show it. Read `/etc/samba/smb.conf` on `files01`. What is it called?", type: answer_submitted, prompt: Name, accept: ["archive$", "[archive$]", archive], verify: "[files01] grep -o '^.*[$]]' /etc/samba/smb.conf | tr -d '[]'"}
+  - {id: found, title: "Hidden does not mean locked. Open it as a guest and read the file that lies there. For which **device** does it contain the password?", detail: "In the shell, a name with `$` needs single quotes", type: answer_submitted, prompt: One word, accept: [router, "the router"], verify: "smbclient '//files01/archive$' -N -c 'more router-access.txt' 2>/dev/null | grep -o 'to the [a-z]*' | cut -d' ' -f3"}
+  - {id: windows, title: "The same server from Windows: on `pc2`, connect the share `plans` with the drive letter `P:`, and look into it with `dir P:`", type: simulated_state, condition: "net-use && win-dir ~ /files01.plans/"}
+  - {id: rights, title: "Lily may open the share `wages`, and still she cannot read the file in it. Try it as `lily` (password `Tern-Island-5`) with `get 2026-11.csv`. Which **NT_STATUS** do you get?", type: answer_submitted, prompt: NT_STATUS_..., accept: [NT_STATUS_ACCESS_DENIED, ACCESS_DENIED], verify: "smbclient //files01/wages -U lily%Tern-Island-5 -c 'get 2026-11.csv' 2>&1 | grep -o 'NT_STATUS_[A-Z_]*'"}
+  - {id: wire, title: "What can a stranger on the way read? In `/srv/captures/smb.pcap`, Paige opens a file. Which one?", detail: "Packet Viewer, filter `smb2`", type: answer_submitted, prompt: File name, accept: [crane-check.txt]}
+  - {id: noguest, title: "Now close the doors. In `/etc/samba/smb.conf`: no guests any more, neither in `plans` nor in `archive$`. Then restart `smbd`", detail: "Check with `testparm -s` before", type: simulated_state, condition: "sharing(files01, plans, guest ok, no) && sharing(files01, archive$, guest ok, no) && active(files01, smbd)"}
+  - {id: owner, title: "The papers in `archive$` are only for you: add `valid users = learner` there, and restart", type: simulated_state, condition: "sharing(files01, archive$, valid users, learner) && active(files01, smbd)"}
+  - {id: modern, title: "The server still accepts the protocol from the 1980s. Set `server min protocol` to `SMB3`, and demand encryption with `server smb encrypt = required`", type: simulated_state, condition: "progLike(files01:smbd, /\"min\":(768|770|785)/) && progLike(files01:smbd, /\"enc\":true/) && active(files01, smbd)"}
+  - {id: proof, title: "Try all of it: as a guest you get no list any more, and with your own account you can still read `berths.txt`", detail: "User `learner`, password `shellschool`", type: simulated_state, after: modern, condition: "smb-denied ~ /^files01/ && smb == \"files01/plans learner\""}
+flags: []
+quiz:
+  - {id: q1, prompt: "A share is called `backup$`. What does the `$` do?", options: ["It asks for an administrator password", "It hides the share in lists, nothing else", "It encrypts the files on the disk", "It makes the share read-only for all people outside the IT"], correct: 1, explanation: "Whoever knows or guesses the name can open it. Protection comes from users and rights, never from hiding."}
+  - {id: q2, prompt: "The share allows writing, but the file belongs to root and has the mode 644. Can Lily change it?", options: ["Yes, the share decides", "Yes, if she uses Windows", "Only from her own computer, and only during the day", "No, both the share and the file must allow it"], correct: 3, explanation: "Two gates stand one behind the other: the rules of the share and the rights in the file system. The stricter one wins."}
+  - {id: q3, prompt: "Why must SMB1 be switched off?", options: ["It is old, unsafe, and was the way in for WannaCry", "It is slower than SMB3 on fast networks", "It works only with cables", "It needs a licence for each computer in the office"], correct: 0, explanation: "In May 2017, WannaCry spread by itself from computer to computer through a hole in SMB1. SMB1 also knows neither encryption nor protection against changes of the version."}
+  - {id: q4, prompt: "What does SMB signing protect against?", options: ["Against reading along", "Against weak passwords of the users", "Against somebody changing or passing on the messages of others", "Against full disks"], correct: 2, explanation: "Each packet gets a checksum with a key that only the two sides know. This stops relay attacks. Encryption (SMB3) also hides the content."}
+  - {id: q5, prompt: "Ransomware on one office computer has encrypted all shared folders. Which measure limits the damage most?", options: ["Hidden shares", "A drive letter that nobody expects, together with a share that is hidden from lists", "Write access only where people need it, and backups that no share can reach", "A longer name for the file server, so that the program cannot guess it"], correct: 2, explanation: "The program works with the rights of the user. What he cannot write, it cannot encrypt. The backup must be out of its reach."}

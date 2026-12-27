@@ -1,0 +1,78 @@
+schema_version: 1
+id: 11-snmp
+title: "SNMP: every device tells its story"
+summary: Switches, printers and servers answer questions about themselves, and some obey orders. Ask them, see who else can, and move the monitoring to the version with real passwords.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [snmp, community string, mib, oid, snmpv3, monitoring]
+objectives: [Query a device with snmpget and snmpwalk, Read OIDs and MIB names, Show that versions 1 and 2c send the password openly, Remove default communities and write access, Set up a user for SNMPv3]
+standards: {mitre_attack: [T1602.001, T1046], cwe: [CWE-1392, CWE-319], nist: [SP 800-115], cis: [Control 4, Control 12]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, web01, packets, netlab, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "The printer talks too much", body: "Tyler: the display of our printer said HELLO FROM THE STREET this morning. Very funny. How can somebody from outside write on it? Mary says you should look at everything that speaks SNMP, and that monitoring must go on.", icon: report}
+  world: {admin: true}
+  net:
+    me: pc1
+    title: Devices that can be asked
+    about: mon01 asks all devices every few minutes how they are.
+    lock: true
+    ports: true
+    captures:
+      - path: /srv/captures/monitoring.pcap
+        on: web01:eth0
+        at: "2026-11-18T08:55:00Z"
+        run: ["[mon01] snmpget -v2c -c Harbour-Watch-3 web01 1.3.6.1.2.1.1.5.0", "wait 1", "[mon01] snmpget -v2c -c Harbour-Watch-3 web01 1.3.6.1.2.1.1.3.0"]
+    devices:
+      pc1: {type: pc, at: [90, 60], ip: 10.20.4.21/24, info: Your computer, hosts: {web01: 10.20.4.20, printer1: 10.20.4.50, sw-yard: 10.20.4.6, mon01: 10.20.4.12}}
+      mon01: {type: server, at: [90, 320], ip: 10.20.4.12/24, info: The monitoring, hosts: {web01: 10.20.4.20}}
+      sw1: {type: switch, at: [260, 195]}
+      web01:
+        type: server
+        at: [430, 60]
+        ip: 10.20.4.20/24
+        info: The web server. It answers the monitoring
+        run: [snmpd]
+        services: {http: true, ssh: true}
+        linux:
+          procs: [{pid: 2210, user: www-data, name: tide-sync, cmd: "/usr/local/bin/tide-sync --user sync --password Tide-88-Rope --to backup01"}]
+          files:
+            - {path: /etc/snmp/snmpd.conf, owner: root, mode: "600", age: 800, content: "# SNMP agent of web01\n\nsysLocation    Server room, rack 2\nsysContact     ops@harbourline.lab\n\n# Where the agent listens\nagentaddress  udp:161\n\n# Read-only access with a community string\nrocommunity  public\nrocommunity  Harbour-Watch-3  10.20.4.12\n"}
+      printer1:
+        type: printer
+        at: [430, 195]
+        ip: 10.20.4.50/24
+        info: The printer on the ground floor
+        services: {161/udp: {run: snmpd, desc: "PRINTWELL LaserLine 440, firmware 3.2", conf: "rocommunity public\nrwcommunity private\nsysName printer1\nsysLocation Ground floor, corridor\n", oids: {"1.3.6.1.2.1.43.11.1.1.9.1.1": ["INTEGER", 12], "1.3.6.1.2.1.43.16.5.1.2.1.1": ["STRING", "HELLO FROM THE STREET"], "1.3.6.1.2.1.43.10.2.1.4.1.1": ["Counter32", 48211]}}}
+      swyard:
+        type: server
+        at: [430, 330]
+        ip: 10.20.4.6/24
+        label: sw-yard
+        os: iot
+        info: The switch in the yard
+        services: {161/udp: {run: snmpd, desc: "NORTHPORT SW-24 switch, firmware 2.0.1", conf: "rocommunity public\nsysName sw-yard\nsysLocation Yard, cabinet at gate 2\n"}}
+    cables: ["pc1 sw1", "mon01 sw1", "web01 sw1", "printer1 sw1", "swyard sw1"]
+checks:
+  - {id: search, title: "Search `10.20.4.0/24` for devices with SNMP. **How many** have this port open?", detail: "UDP port 161, with sudo. The password is `shellschool`", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "sudo nmap -sU -p 161 10.20.4.0/24 | grep -c '161/udp open'"}
+  - {id: who, title: "Ask `printer1` what it is: `snmpget` with the community `public` and the number `1.3.6.1.2.1.1.1.0`. Which **version** of the firmware does it have?", type: answer_submitted, prompt: Version, accept: ["3.2", "firmware 3.2"], verify: "snmpget -v2c -c public printer1 1.3.6.1.2.1.1.1.0 | grep -o 'firmware [0-9.]*' | cut -d' ' -f2"}
+  - {id: where, title: "And where is the switch `sw-yard`? Find the right number in the lesson, and ask it. In front of **which gate** does it stand?", type: answer_submitted, prompt: Number of the gate, accept: ["2", gate 2], verify: "snmpget -v2c -c public sw-yard 1.3.6.1.2.1.1.6.0 | grep -o 'gate [0-9]' | cut -d' ' -f2"}
+  - {id: leak, title: "Now `web01`. Under `1.3.6.1.2.1.25.4.2.1.5` stand the options of all running programs. One of them contains a **password**. Which one?", detail: "This time a whole branch: `snmpwalk`", type: answer_submitted, prompt: Password, accept: [Tide-88-Rope], exact_case: true, verify: "snmpwalk -v2c -c public web01 1.3.6.1.2.1.25.4.2.1.5 | grep -o 'password [A-Za-z0-9-]*' | cut -d' ' -f2"}
+  - {id: display, title: "The message of the printer stands in `1.3.6.1.2.1.43.16.5.1.2.1.1`. The community `private` may write. Put the word `Ready` there, as Tyler has asked you to", type: simulated_state, condition: "snmpval(printer1, 1.3.6.1.2.1.43.16.5.1.2.1.1, Ready)"}
+  - {id: listen, title: "The monitoring uses another community for `web01`. It was a secret until somebody recorded it: `/srv/captures/monitoring.pcap`. What is it?", type: answer_submitted, prompt: Community, accept: [Harbour-Watch-3], exact_case: true, verify: "tcpdump -A -n -r /srv/captures/monitoring.pcap 2>/dev/null | grep -o 'Harbour-Watch-[0-9]' | sort -u"}
+  - {id: silent, title: "Try this community from your own computer: ask `web01` for its name, `1.3.6.1.2.1.1.5.0`. Which **word** does snmpget answer with?", type: answer_submitted, prompt: First word, accept: [timeout, "timeout: no response from web01", no response], verify: "snmpget -v2c -c Harbour-Watch-3 web01 1.3.6.1.2.1.1.5.0 2>&1 | grep -o '^[A-Za-z]*'"}
+  - {id: public, title: "On `web01`, take the community `public` out of `/etc/snmp/snmpd.conf`, and restart `snmpd`", type: simulated_state, condition: "!progLike(web01:snmpd, /\"name\":\"public\"/) && active(web01, snmpd)"}
+  - {id: user, title: "Now version 3. Stop `snmpd` on `web01`, make a user `monitor` with `net-snmp-create-v3-user` who may only read, and start `snmpd` again", detail: "SHA with the password `Quay-Lamp-61`, AES with `Rope-Tide-94`", type: simulated_state, condition: "progLike(web01:snmpd, /\"monitor\":\\{/) && active(web01, snmpd)"}
+  - {id: three, title: "Ask `web01` for its name with version 3, as `monitor`, with login **and** encryption", detail: "`-l authPriv`, and four more options", type: simulated_state, condition: "snmpget ~ /^web01 .* 3$/"}
+  - {id: only3, title: "The monitoring speaks version 3 now, too. Remove the last community from `snmpd.conf`, so that nobody gets in with version 1 or 2c", type: simulated_state, condition: "!progLike(web01:snmpd, /\"com\":\\[\\{/) && progLike(web01:snmpd, /\"monitor\":\\{/) && active(web01, snmpd)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is a community string in SNMP?", options: ["The name of the group in the company that owns the device", "A password that travels openly in every packet", "The key with which SNMP encrypts", "A list of all devices in the network"], correct: 1, explanation: "In versions 1 and 2c it is the only protection, and everybody on the way can read it."}
+  - {id: q2, prompt: "Why is a community with write access so dangerous?", options: ["It makes the device slower", "It deletes the log", "With it, somebody can change settings, on some devices the whole configuration", "It shows the serial number and the place of the device to everybody in the whole building"], correct: 2, explanation: "On routers and switches, one can often fetch or replace the configuration through SNMP. If nobody needs it, switch write access off."}
+  - {id: q3, prompt: "What does `authPriv` mean in SNMPv3?", options: ["The user proves who he is, and the content is encrypted", "Only administrators may read", "The author of the message is private", "The device answers only in private networks such as 10.0.0.0/8"], correct: 0, explanation: "noAuthNoPriv has neither, authNoPriv only the proof. Set the minimum on the device, else a client may choose the weakest level."}
+  - {id: q4, prompt: "An snmpget with a wrong community gets no answer, only a timeout. Why?", options: ["The device is switched off for some minutes as a punishment", "UDP loses such packets", "The client has a mistake and does not show the answer of the device", "The device stays silent on purpose, so as not to help strangers"], correct: 3, explanation: "So a timeout can mean: wrong community, forbidden address, a firewall, or no SNMP at all. The log of the device knows more."}
+  - {id: q5, prompt: "What is an SNMP trap?", options: ["A fake device that attracts attackers", "A message that the device sends by itself when something happens", "A forbidden community", "An error in the counter of the packets after too many days"], correct: 1, explanation: "Traps go to UDP port 162 of the monitoring, for example when a cable is pulled out or a fan stops."}

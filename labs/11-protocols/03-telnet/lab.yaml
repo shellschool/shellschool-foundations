@@ -1,0 +1,83 @@
+schema_version: 1
+id: 03-telnet
+title: "Telnet: a warning from 1969"
+summary: Log in to a computer from far away, in plain text. Watch every keystroke travel through the network, replace Telnet by SSH, and lock away the one machine that cannot learn anything new.
+track: core
+difficulty: beginner
+estimated_minutes: 55
+tags: [telnet, plain text, echo, inetd, jump host, default passwords]
+objectives: [Find Telnet in a network, Read a Telnet session in a recording, Explain the options at the beginning, Replace Telnet by SSH without locking anybody out, Isolate a device that cannot be changed, Use telnet as a test tool]
+standards: {mitre_attack: [T1021, T1040, T1078.001], cwe: [CWE-319, CWE-1392], nist: [SP 800-82], cis: [Control 4, Control 12]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, gate01, packets, netlab, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Who opens our gate?", body: "Mary: the insurance company asks if we still use Telnet. I have to say yes or no by tonight. I think the gate computer does. Please look for it, show me how bad it is, and get rid of it. But the gate has to open all day.", icon: report}
+  net:
+    me: pc1
+    title: The gate and the crane
+    about: gate01 opens the barrier. Behind it, on a network of its own, hangs the control panel of the crane.
+    lock: true
+    ports: true
+    captures:
+      - path: /srv/captures/gate.pcap
+        on: gate01:eth0
+        at: "2026-11-18T06:02:00Z"
+        run: ["[pc2] telnet gate01 <<< 'tyler\\nGrey-Seal-19\\nbarrier open 7314\\nexit'"]
+    devices:
+      pc1: {type: pc, at: [90, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, routes: ["10.20.9.0/24 via 10.20.4.31"], info: Your computer, hosts: {gate01: 10.20.4.31, crane01: 10.20.9.10, mail01: 10.20.4.25, pc2: 10.20.4.22}}
+      pc2: {type: pc, at: [90, 300], ip: 10.20.4.22/24, gw: 10.20.4.1, routes: ["10.20.9.0/24 via 10.20.4.31"], info: The computer of Tyler, hosts: {gate01: 10.20.4.31, crane01: 10.20.9.10}}
+      sw1: {type: switch, at: [250, 195]}
+      mail01: {type: server, at: [250, 60], ip: 10.20.4.25/24, gw: 10.20.4.1, info: The mail server, run: [postfix], services: {ssh: true}}
+      cam01: {type: camera, at: [250, 330], ip: 10.20.4.61/24, gw: 10.20.4.1, info: The camera at the gate, services: {80: {banner: ""}, 554: true}}
+      gate01:
+        type: server
+        at: [420, 195]
+        ifs: {eth0: {ip: 10.20.4.31/24}, eth1: {ip: 10.20.9.1/24}}
+        gw: 10.20.4.1
+        forward: true
+        info: The computer of the gate. It also passes packets on to the network of the crane
+        hosts: {crane01: 10.20.9.10}
+        run: [{telnetd: {users: {tyler: Grey-Seal-19}}}]
+        linux:
+          users: {tyler: {uid: 1100, gecos: Tyler, password: Grey-Seal-19, groups: []}}
+          files:
+            - {path: /etc/issue.net, owner: root, content: "Gate computer, pier 4\n"}
+            - {path: /home/learner/opening-hours.txt, owner: learner, content: "The barrier at pier 4 opens by itself\nMonday to Friday   05:40\nSaturday           07:15\nSunday             closed\n"}
+            - {path: /usr/local/bin/barrier, owner: root, mode: "755", content: "#!/bin/bash\n# barrier open CODE\nif [ \"$1\" = open ]; then\n  echo \"barrier: opening\"\nelse\n  echo \"usage: barrier open CODE\"\nfi\n"}
+            - {path: /etc/sysctl.d/90-forward.conf, owner: root, content: "# Martin, 2019: so that everybody in the office can see the crane\nnet.ipv4.ip_forward = 1\n"}
+            - {path: /var/log/auth.log, owner: root, mode: "640", group: adm, content: "Nov 16 05:38:11 gate01 login[7102]: pam_unix(login:session): session opened for user tyler(uid=1100) by tyler(uid=0)\nNov 17 05:39:02 gate01 login[7144]: pam_unix(login:session): session opened for user tyler(uid=1100) by tyler(uid=0)\nNov 17 23:12:46 gate01 login[7201]: FAILED LOGIN (1) on '/dev/pts/1' from '10.20.4.61' FOR 'UNKNOWN', Authentication failure\nNov 17 23:12:49 gate01 login[7201]: FAILED LOGIN (2) on '/dev/pts/1' from '10.20.4.61' FOR 'UNKNOWN', Authentication failure\nNov 17 23:12:52 gate01 login[7201]: FAILED LOGIN (3) on '/dev/pts/1' from '10.20.4.61' FOR 'UNKNOWN', Authentication failure\nNov 18 06:02:04 gate01 login[7233]: pam_unix(login:session): session opened for user tyler(uid=1100) by tyler(uid=0)\n"}
+      crane01:
+        type: server
+        at: [590, 195]
+        ip: 10.20.9.10/24
+        gw: 10.20.9.1
+        info: The control panel of the crane, built in 2004. It knows Telnet and nothing else, and there are no updates
+        os: iot
+        services:
+          23: {run: telnetd, banner: "PIERCRANE 3000 control panel  fw 1.08", open: PC3000, script: {status: "motor: standby\nload: 0 kg\nwind: 14 km/h\nhours: 41877\n", help: "status   show the state of the crane\nexit     end the session\n"}}
+    cables: ["pc1 sw1", "pc2 sw1", "mail01 sw1", "cam01 sw1", "sw1 gate01:eth0", "gate01:eth1 crane01:eth0"]
+checks:
+  - {id: find, title: "Search `10.20.4.0/24` and `10.20.9.0/24` for open Telnet ports. **How many** computers offer Telnet?", detail: "`nmap -p 23 --open` and both networks", type: answer_submitted, prompt: Number, accept: ["2", two]}
+  - {id: login, title: "Log in to `gate01` with `telnet`", detail: "User `learner`, password `shellschool`", type: simulated_state, condition: "telnet-login == gate01"}
+  - {id: hours, title: "You sit at the gate computer now, as if you were there. Read the file `opening-hours.txt`. When does the barrier open on **Saturday**?", type: answer_submitted, prompt: Time, accept: ["07:15", "7:15"], verify: "[gate01] awk '/Saturday/{print $2}' opening-hours.txt"}
+  - {id: follow, title: "Tyler did the same this morning, and `/srv/captures/gate.pcap` has recorded it. Open it in the Packet Viewer and put the conversation together with **Follow TCP Stream**", detail: "Click a packet, then the menu Analyze. Or press Ctrl+Alt+Shift+T", type: simulated_state, condition: "pk.file == /srv/captures/gate.pcap && pk.follow || pk.file == /srv/captures/gate.pcap && pk.follow == 0"}
+  - {id: secret, title: "What is Tyler's password?", type: answer_submitted, prompt: Password, accept: [Grey-Seal-19], exact_case: true}
+  - {id: echo, title: "In the stream, each letter of the user name appears twice, in two colours. **Which computer** sends the second copy?", type: answer_submitted, prompt: Name, accept: [gate01, "10.20.4.31", server, "the server"]}
+  - {id: option, title: "Before the login, the two programs agree on how they want to talk. Click the **first** Telnet packet. Which option does the server ask for first?", detail: "Open the line Telnet in the middle pane", type: answer_submitted, prompt: Two words, accept: [Terminal Type, "Do Terminal Type"]}
+  - {id: crane, title: "The scan has found a second one: `crane01`, the panel of the crane. Connect to it and type `status`. How many **hours** has the crane worked?", type: answer_submitted, prompt: Number, accept: ["41877"]}
+  - {id: ssh, title: "Now the way out. Does `gate01` know SSH as well? Log in with `ssh gate01`", type: simulated_state, condition: "ssh == gate01"}
+  - {id: camera, title: "Before you close anything: who uses Telnet? Look for `FAILED` in `/var/log/auth.log` on `gate01`. From which address did somebody try to get in last night?", type: answer_submitted, prompt: IP address, accept: ["10.20.4.61", cam01], verify: "[gate01] sudo grep 'FAILED LOGIN' /var/log/auth.log | grep -o '10[.][.0-9]*' | sort -u"}
+  - {id: off, title: "Switch Telnet off on `gate01`, so that it stays off. SSH must keep working", type: simulated_state, condition: "nolisten(gate01, 23) && reach(pc1, gate01, 22)"}
+  - {id: isolate, title: "The crane cannot be changed. So take it out of reach: `gate01` must stop passing packets on to it, now and after a restart. The setting is in `/etc/sysctl.d/90-forward.conf`", detail: "Then `sudo sysctl --system`", type: simulated_state, condition: "noreach(pc1, crane01, 23) && noreach(pc2, crane01, 23) && reach(gate01, crane01, 23) && !fileLike(gate01:/etc/sysctl.d/90-forward.conf, /^\\s*net.ipv4.ip_forward\\s*=\\s*1/m)"}
+  - {id: way, title: "The technician still has to get to the panel. Take the new way: first SSH to `gate01`, and from there Telnet to `crane01`", type: simulated_state, after: isolate, condition: "telnet-from == \"gate01 crane01 23\" && noreach(pc1, crane01, 23)"}
+  - {id: probe, title: "The program `telnet` is still good for one thing: to knock at a port. Connect to port **25** of `mail01`. Which mail program answers?", type: answer_submitted, prompt: Name, accept: [Postfix], verify: "nc -w 1 mail01 25 < /dev/null | grep -o Postfix"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why must Telnet not be used for logins?", options: ["It is slow over long distances", "It works only with old keyboards", "Everything travels as readable text, the password included", "It allows only one user at a time, so others are locked out"], correct: 2, explanation: "Whoever can record packets on the way reads the password and every command, and can even change them."}
+  - {id: q2, prompt: "In a recorded session you see `ttyylleerr`. What has happened?", options: ["The server has sent back every character that the user typed", "The packets were recorded twice by mistake, once on each side of the cable", "The user has typed each letter twice", "It is a simple form of encryption"], correct: 0, explanation: "This is the echo. The client sends one character, the server sends it back, and only then it appears on the screen. The password has no echo."}
+  - {id: q3, prompt: "An old machine offers only Telnet and gets no updates. What is a good solution?", options: ["Put it on another port, where scanners do not look", "Give it a much longer password and change it every month", "Leave it, because nobody attacks such machines", "Put it behind a computer that you reach by SSH"], correct: 3, explanation: "The old protocol then travels only over the last short cable. The computer in front asks for a proper login and writes a log."}
+  - {id: q4, prompt: "How did the Mirai malware take over so many cameras and routers in 2016?", options: ["With stolen SSH keys from a large company", "It tried factory passwords over Telnet", "Owners installed it by e-mail", "It guessed the Wi-Fi password from the street"], correct: 1, explanation: "About 60 pairs of names and passwords were enough. The devices came from the factory with Telnet open and a known password."}
+  - {id: q5, prompt: "`telnet web01 80` answers `Connection refused`. What have you learned?", options: ["The host is there, but no program waits on this port", "The Telnet server on web01 is switched off", "Your password for web01 is wrong", "The web server is working, but it asks for encryption first"], correct: 0, explanation: "The client only opens a TCP connection to the port that you name. So it is a quick test for any port, as nc is."}

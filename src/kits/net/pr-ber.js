@@ -1,0 +1,14 @@
+// BER, the way SNMP and LDAP write their messages: type, length, value, one inside the other.
+import { cat, utf, text } from './bytes.js';
+const len = (n) => (n < 128 ? [n] : n < 256 ? [0x81, n] : [0x82, n >> 8, n & 255]);
+export const tlv = (t, ...b) => { const x = cat(...b.map((y) => (y instanceof Uint8Array ? y : Uint8Array.from(y)))); return cat([t], len(x.length), x); };
+export const int = (n, t = 2) => { const o = []; let v = Math.trunc(n); do { o.unshift(((v % 256) + 256) % 256); v = Math.floor(v / 256); } while (!(v === 0 && !(o[0] & 128)) && !(v === -1 && o[0] & 128)); return tlv(t, o); };
+export const uint = (n, t) => { const o = []; let v = Math.max(0, Math.floor(n)) >>> 0; do { o.unshift(v & 255); v >>>= 8; } while (v); if (o[0] & 128) o.unshift(0); return tlv(t, o); };
+export const str = (s, t = 4) => tlv(t, typeof s === 'string' ? utf(s) : s); export const bool = (b, t = 1) => tlv(t, [b ? 255 : 0]); export const nul = (t = 5) => tlv(t, []); export const seq = (...x) => tlv(0x30, ...x);
+export const oid = (s) => { const n = String(s).replace(/^\.|^iso(?=\.|$)/, (m) => (m === '.' ? '' : '1')).split('.').map(Number); const o = [n[0] * 40 + (n[1] ?? 0)]; for (const v of n.slice(2)) { const p = [v & 127]; let k = Math.floor(v / 128); while (k) { p.unshift((k & 127) | 128); k = Math.floor(k / 128); } o.push(...p); } return tlv(6, o); };
+export const readOid = (b) => { const n = [Math.min(2, Math.floor(b[0] / 40)), b[0] - 40 * Math.min(2, Math.floor(b[0] / 40))]; let v = 0; for (let i = 1; i < b.length; i++) { v = v * 128 + (b[i] & 127); if (!(b[i] & 128)) { n.push(v); v = 0; } } return n.join('.'); };
+// bytes -> { t, off, hl, len, v (Uint8Array), kids }. Kids only for constructed types. Returns null for a broken message
+export function read(b, off = 0, end = b.length, depth = 0) { if (off + 2 > end || depth > 24) return null; const t = b[off]; let l = b[off + 1], h = 2; if (l & 128) { const k = l & 127; if (!k || k > 3 || off + 2 + k > end) return null; l = 0; for (let i = 0; i < k; i++) l = l * 256 + b[off + 2 + i]; h += k; } if (off + h + l > end) return null; const n = { t, off, hl: h, len: h + l, v: b.subarray(off + h, off + h + l) }; if (t & 32) { n.kids = []; for (let i = off + h; i < off + h + l;) { const x = read(b, i, off + h + l, depth + 1); if (!x) return null; n.kids.push(x); i += x.len; } } return n; }
+export const num = (n) => { let v = n.v[0] & 128 ? -1 : 0; for (const x of n.v) v = v * 256 + x; return v; }; export const unum = (n) => { let v = 0; for (const x of n.v) v = v * 256 + x; return v; }; export const st = (n) => text(n.v);
+// messages in a stream: calls fn for each complete one, returns what is left
+export function feed(buf, fn) { for (;;) { const n = read(buf); if (!n) { if (buf.length > 2 && buf[0] !== 0x30) return new Uint8Array(0); return buf; } fn(n, buf.subarray(0, n.len)); buf = buf.slice(n.len); if (!buf.length) return buf; } }

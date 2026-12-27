@@ -1,6 +1,7 @@
 // Icons of the network tools. Original drawings.
 const W = '#fff';
 export default {
+  remote: ['#2f7f96', '#173c57', `<rect x="8" y="11" width="26" height="18" rx="2.500" fill="${W}"/><path d="M18 34h6M21 29v5" stroke="${W}" stroke-width="2.600" stroke-linecap="round"/><path d="M26 20l13 6-5.600 1.800L31 33.500z" fill="#ffd36b" stroke="#173c57" stroke-width="1.500" stroke-linejoin="round"/>`],
   netlab: ['#38c7a5', '#0f7f78', `<path d="M24 17v7M24 24H13v6M24 24h11v6" fill="none" stroke="${W}" stroke-width="2.600"/><rect x="18" y="9" width="12" height="9" rx="2" fill="${W}"/><rect x="8" y="29" width="10" height="8" rx="2" fill="${W}"/><rect x="30" y="29" width="10" height="8" rx="2" fill="#ffd36b"/><circle cx="24" cy="24" r="2.600" fill="#ffd36b"/>`],
   packets: ['#6f8cff', '#3a3fb4', `<rect x="9" y="12" width="30" height="24" rx="3" fill="${W}"/><path d="M9 15l15 12 15-12" fill="none" stroke="#3a3fb4" stroke-width="2.600" stroke-linejoin="round"/><path d="M13 32h8M27 32h8" stroke="#8fa2ff" stroke-width="2.400" stroke-linecap="round"/>`],
   subnets: ['#ffb85c', '#d1661c', `<rect x="9" y="13" width="30" height="8" rx="2" fill="${W}"/><rect x="9" y="25" width="14" height="8" rx="2" fill="${W}"/><rect x="25" y="25" width="6" height="8" rx="2" fill="#7a3208"/><rect x="33" y="25" width="6" height="8" rx="2" fill="#7a3208" opacity=".6"/><path d="M15 17h8" stroke="#d1661c" stroke-width="2.200" stroke-linecap="round"/>`],

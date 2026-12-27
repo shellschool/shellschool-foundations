@@ -1,0 +1,59 @@
+schema_version: 1
+id: 12-ldap
+title: "LDAP: the address book that opens doors"
+summary: One directory knows all people, groups and passwords of the company. Search it, see what it tells strangers, and make sure that nobody sends a password to it in plain text.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [ldap, ldaps, starttls, directory, active directory, access control, bind]
+objectives: [Read a directory tree and its names, Search with ldapsearch and filters, Tell anonymous and authenticated binds apart, Protect logins with StartTLS or LDAPS, Limit what strangers may read]
+standards: {mitre_attack: [T1087.002, T1069.002, T1040, T1552], cwe: [CWE-319, CWE-306], nist: [SP 800-63B], cis: [Control 5, Control 6]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, ldap01, packets, netlab, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "How did they know her name?", body: "Paige: somebody rang me and asked for Lily, by her full name, with her room and her phone number. He had even read what is written in her entry! Martin thinks that he has it from our directory server ldap01. Can really everybody read it?", icon: report}
+  net:
+    me: pc1
+    title: The directory server and those who ask it
+    about: ldap01 knows all people and groups. wiki01 asks it when somebody logs in.
+    lock: true
+    ports: true
+    captures:
+      - path: /srv/captures/wiki.pcap
+        on: ldap01:eth0
+        at: "2026-11-18T08:58:00Z"
+        run: ["[wiki01] ldapwhoami -x -H ldap://ldap01 -D uid=paige,ou=people,dc=harbourline,dc=lab -w Blue-Heron-7"]
+    devices:
+      pc1: {type: pc, at: [90, 90], ip: 10.20.4.21/24, info: Your computer, hosts: {ldap01: 10.20.4.8, wiki01: 10.20.4.27}}
+      wiki01: {type: server, at: [90, 300], ip: 10.20.4.27/24, info: The wiki of the company. People log in with their password from the directory, hosts: {ldap01: 10.20.4.8}}
+      sw1: {type: switch, at: [260, 195]}
+      ldap01:
+        type: server
+        at: [430, 195]
+        ip: 10.20.4.8/24
+        info: The directory server
+        run: [{slapd: {tree: "dn: dc=harbourline,dc=lab\nobjectClass: dcObject\nobjectClass: organization\no: Harbourline\ndc: harbourline\n\ndn: ou=people,dc=harbourline,dc=lab\nobjectClass: organizationalUnit\nou: people\n\ndn: ou=groups,dc=harbourline,dc=lab\nobjectClass: organizationalUnit\nou: groups\n\ndn: ou=services,dc=harbourline,dc=lab\nobjectClass: organizationalUnit\nou: services\n\ndn: uid=mary,ou=people,dc=harbourline,dc=lab\nobjectClass: inetOrgPerson\nuid: mary\ncn: Mary Oakley\nsn: Oakley\nmail: mary@harbourline.lab\nroomNumber: 2.01\ntelephoneNumber: +44 191 498 0101\nuserPassword: Harbour-Rose-3\n\ndn: uid=martin,ou=people,dc=harbourline,dc=lab\nobjectClass: inetOrgPerson\nuid: martin\ncn: Martin Olson\nsn: Olson\nmail: martin@harbourline.lab\nroomNumber: 2.05\ntelephoneNumber: +44 191 498 0105\ndescription: Likes to be called before 9\nuserPassword: Keel-Storm-8\n\ndn: uid=paige,ou=people,dc=harbourline,dc=lab\nobjectClass: inetOrgPerson\nuid: paige\ncn: Paige Riley\nsn: Riley\nmail: paige@harbourline.lab\nroomNumber: 1.12\ntelephoneNumber: +44 191 498 0112\nuserPassword: Blue-Heron-7\n\ndn: uid=lily,ou=people,dc=harbourline,dc=lab\nobjectClass: inetOrgPerson\nuid: lily\ncn: Lily Bright\nsn: Bright\nmail: lily@harbourline.lab\nroomNumber: 2.07\ntelephoneNumber: +44 191 498 0107\ndescription: On holiday from 21 December, the spare key is in room 2.05\nuserPassword: Tern-Island-5\n\ndn: uid=tyler,ou=people,dc=harbourline,dc=lab\nobjectClass: inetOrgPerson\nuid: tyler\ncn: Tyler Reed\nsn: Reed\nmail: tyler@harbourline.lab\nroomNumber: Gate 4\ntelephoneNumber: +44 191 498 0140\nuserPassword: Grey-Seal-19\n\ndn: uid=owen,ou=people,dc=harbourline,dc=lab\nobjectClass: inetOrgPerson\nuid: owen\ncn: Owen Marsh\nsn: Marsh\nmail: owen@harbourline.lab\nroomNumber: 1.03\ntelephoneNumber: +44 191 498 0103\nuserPassword: Quay-Bell-22\n\ndn: uid=learner,ou=people,dc=harbourline,dc=lab\nobjectClass: inetOrgPerson\nuid: learner\ncn: You\nsn: You\nmail: you@harbourline.lab\nroomNumber: 1.14\ntelephoneNumber: +44 191 498 0114\nuserPassword: shellschool\n\ndn: cn=scanner,ou=services,dc=harbourline,dc=lab\nobjectClass: applicationProcess\nobjectClass: simpleSecurityObject\ncn: scanner\ndescription: For the copier. Password: Paper-Jam-66\nuserPassword: Paper-Jam-66\n\ndn: cn=office,ou=groups,dc=harbourline,dc=lab\nobjectClass: groupOfNames\ncn: office\nmember: uid=mary,ou=people,dc=harbourline,dc=lab\nmember: uid=paige,ou=people,dc=harbourline,dc=lab\nmember: uid=lily,ou=people,dc=harbourline,dc=lab\n\ndn: cn=admins,ou=groups,dc=harbourline,dc=lab\nobjectClass: groupOfNames\ncn: admins\nmember: uid=martin,ou=people,dc=harbourline,dc=lab\nmember: uid=owen,ou=people,dc=harbourline,dc=lab\n\ndn: cn=gate,ou=groups,dc=harbourline,dc=lab\nobjectClass: groupOfNames\ncn: gate\nmember: uid=tyler,ou=people,dc=harbourline,dc=lab\n"}}]
+    cables: ["pc1 sw1", "wiki01 sw1", "ldap01 sw1"]
+checks:
+  - {id: base, title: "Every directory has a root. Ask `ldap01` for it: a search with an empty base, only the entry itself, and the attribute `namingContexts`", detail: "The full command is in the lesson, Searching", type: answer_submitted, prompt: "dc=...", accept: ["dc=harbourline,dc=lab", "dc=harbourline, dc=lab"], verify: "ldapsearch -x -LLL -H ldap://ldap01 -s base -b '' namingContexts | grep naming | cut -d' ' -f2"}
+  - {id: lily, title: "You have not logged in. Search for Lily all the same, with the filter `(uid=lily)`. What is her **room**?", type: answer_submitted, prompt: Room, accept: ["2.07"], verify: "ldapsearch -x -LLL -H ldap://ldap01 -b dc=harbourline,dc=lab '(uid=lily)' | grep roomNumber | cut -d' ' -f2"}
+  - {id: people, title: "**How many** people are in the directory? They have the class `inetOrgPerson`", type: answer_submitted, prompt: Number, accept: ["7", seven], verify: "ldapsearch -x -LLL -H ldap://ldap01 -b dc=harbourline,dc=lab '(objectClass=inetOrgPerson)' uid | grep -c ^dn"}
+  - {id: admins, title: "Groups are entries, too. Who else besides Martin belongs to the group `admins`?", type: answer_submitted, prompt: User name, accept: [owen, "Owen Marsh", "uid=owen,ou=people,dc=harbourline,dc=lab"], verify: "ldapsearch -x -LLL -H ldap://ldap01 -b dc=harbourline,dc=lab '(cn=admins)' member | grep -v martin | grep -o 'uid=[a-z]*' | cut -d= -f2"}
+  - {id: note, title: "People write strange things into the field `description`. Find the entry in which it contains the word `password`. What is it?", type: answer_submitted, prompt: Password, accept: [Paper-Jam-66], exact_case: true, verify: "ldapsearch -x -LLL -H ldap://ldap01 -b dc=harbourline,dc=lab '(description=*password*)' description | grep -o 'Password: .*' | cut -d' ' -f2"}
+  - {id: bind, title: "Now log in as yourself, which LDAP calls a **bind**: `ldapwhoami` with the name `uid=learner,ou=people,dc=harbourline,dc=lab`", detail: "The password is `shellschool`", type: simulated_state, condition: "ldapLike(ldap01, /^uid=learner,ou=people/)"}
+  - {id: wire, title: "The wiki checks passwords in the same way. `/srv/captures/wiki.pcap` was recorded when Paige logged in there. What is her password?", type: answer_submitted, prompt: Password, accept: [Blue-Heron-7], exact_case: true, verify: "tcpdump -A -n -r /srv/captures/wiki.pcap 2>/dev/null | grep -o 'Blue[A-Za-z0-9-]*'"}
+  - {id: tls, title: "Log in once more, this time with encryption: the option `-ZZ` starts TLS before the password travels", type: simulated_state, condition: "ldapLike(ldap01, /^uid=learner,ou=people.* tls$/)"}
+  - {id: demand, title: "The server must insist on it. On `ldap01`, put the line `security simple_bind=128` into `/etc/ldap/slapd.conf`, above `database`, and restart `slapd`", type: simulated_state, condition: "progLike(ldap01:slapd, /\"simple\":(1[0-9][0-9]|2[0-9][0-9])/) && active(ldap01, slapd)"}
+  - {id: proof, title: "Try the login without `-ZZ` again. Which **number** does the error have?", type: answer_submitted, prompt: Number, accept: ["13", "(13)"], verify: "ldapwhoami -x -H ldap://ldap01 -D uid=learner,ou=people,dc=harbourline,dc=lab -w shellschool 2>&1 | grep -o '([0-9]*)' | tr -d '()'"}
+  - {id: anonymous, title: "And strangers? In the last rule of `slapd.conf`, everybody (`*`) may read everything. Allow it only to `users`, those who have logged in, and restart", type: simulated_state, condition: "(progLike(ldap01:slapd, /\\[\"users\",\"(read|search|compare)\"\\]/) && !progLike(ldap01:slapd, /\\[\"(\\*|anonymous)\",\"(read|search|write)\"\\]/) || progLike(ldap01:slapd, /\"authc\":true/)) && active(ldap01, slapd)"}
+  - {id: both, title: "Test both sides: search for `(uid=lily)` without a login, then with your login and `-ZZ`", type: simulated_state, after: anonymous, condition: "said(/^ldapsearch (?!.*-D ).*uid=lily/, /No such object|authentication required/) && said(/^ldapsearch .*-D .*uid=lily/, /roomNumber/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is a DN in LDAP?", options: ["The unique name of an entry, with its path in the tree", "The password of the directory", "A list of the domain names", "The day on which the entry was changed for the last time"], correct: 0, explanation: "uid=lily,ou=people,dc=harbourline,dc=lab is read from left to right: from the entry up to the root."}
+  - {id: q2, prompt: "What is a simple bind without TLS?", options: ["A login for users without any special rights in the directory", "A login with a key pair", "A search without a filter", "A login in which name and password travel as readable text"], correct: 3, explanation: "Many printers, wikis and old programs do this from the factory. Each login then gives the password to everybody on the way."}
+  - {id: q3, prompt: "What is the difference between LDAPS and StartTLS?", options: ["Only LDAPS is encrypted", "LDAPS uses port 636 and TLS from the start, StartTLS begins on port 389", "StartTLS needs no certificate", "LDAPS is only for Windows, StartTLS only for Linux computers and printers"], correct: 1, explanation: "Both protect in the same way, if the client checks the certificate and the server refuses logins without encryption."}
+  - {id: q4, prompt: "Why do attackers inside a network like to query the directory first?", options: ["It is the fastest server", "It lists users, groups and administrators, so they know whom to aim at", "It contains all files of the company", "It switches the firewall off"], correct: 1, explanation: "In a Windows domain every normal user may read most of it. So description fields must never contain passwords."}
+  - {id: q5, prompt: "A web program builds a filter like `(uid=` + input + `)`. What can go wrong?", options: ["Nothing, because filters can only read", "The search takes longer for long names", "With `*` or brackets in the input, somebody can change the meaning of the filter", "The user gets a new password"], correct: 2, explanation: "This is LDAP injection. The program must replace special characters, for example `*` by `\\2a`."}
