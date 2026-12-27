@@ -1,0 +1,191 @@
+schema_version: 1
+id: 05-functions
+title: Functions
+summary: Write your own commands for Python. Give a piece of work a name, test it on its own, use it in the next tool, and avoid the three traps that every beginner falls into.
+track: core
+difficulty: beginner
+estimated_minutes: 55
+tags: [python, functions, return, arguments, scope, modules, docstring]
+objectives: [Write functions that take arguments and return a result, Use default values and named arguments, Understand which names a function can see, Make a file that is both a tool and a module]
+standards: {nist: [SP 800-181, SP 800-218]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [python]
+  apps: [terminal, pyedit, files, guide]
+  open: [terminal, pyedit]
+  banner: false
+  files:
+    - path: /home/learner/shout.py
+      age: 6
+      content: |
+        def shout(text):
+            print(text.upper() + "!")
+    - path: /home/learner/yard.py
+      age: 6
+      content: |
+        # Adds up the weight of all containers on a ship, in tons
+        total = 0
+
+
+        def weigh(containers):
+            for tons in containers:
+                total += tons
+            return total
+
+
+        print("On board:", weigh([12, 8, 30]), "tons")
+    - path: /home/learner/notes.py
+      age: 6
+      content: |
+        # Puts a finding on a list. Without a list, it should begin a new one
+
+
+        def note(finding, findings=[]):
+            findings.append(finding)
+            return findings
+
+
+        print("web01:", note("old nginx"))
+        print("api:", note("no login needed"))
+    - path: /home/learner/report.py
+      age: 6
+      content: |
+        # Prints the address with the most failed logins
+
+
+        def worst(counts):
+            """Give the key with the highest number."""
+            return max(counts, key=counts.get)
+
+
+        print("Report of the night")
+        print("Worst:", worst({"203.0.113.45": 4, "198.51.100.23": 6}))
+    - path: /home/learner/morning.py
+      age: 6
+      content: |
+        # Another program that uses the function from report.py
+        from report import worst
+
+        print("Printer jobs:", worst({"mira": 12, "lena": 31, "marcus": 7}))
+  python:
+    tests:
+      net:
+        file: net.py
+        title: "is_internal(address) says whether an address is ours"
+        solution: |
+          def is_internal(address):
+              return address.startswith("10.20.4.")
+        cases:
+          - {name: answers with True and False, calls: [["is_internal('10.20.4.31')", "True"], ["is_internal('203.0.113.45')", "False"]]}
+          - {name: addresses that look similar, calls: [["is_internal('10.20.40.1')", "False"], ["is_internal('110.20.4.1')", "False"]], say: "10.20.40.1 and 110.20.4.1 are not in our network 10.20.4.0/24."}
+      safe:
+        file: safe.py
+        title: "mask(secret, show=4) hides the end of a secret"
+        solution: |
+          def mask(secret, show=4):
+              """Give the first characters of a secret and hide the rest."""
+              if len(secret) <= show:
+                  return "..."
+              return secret[:show] + "..."
+        cases:
+          - {name: shows four characters, calls: [["mask('Quay-Lantern-42')", "Quay..."]]}
+          - {name: shows as many as you say, calls: [["mask('Quay-Lantern-42', 2)", "Qu..."], ["mask('Quay-Lantern-42', show=6)", "Quay-L..."]]}
+          - {name: short secrets, calls: [["mask('1234')", "..."], ["mask('')", "..."]], say: "A secret that is not longer than the part you show must stay hidden completely."}
+      target:
+        file: target.py
+        title: "split_target(text) gives a host and a port"
+        solution: |
+          def split_target(text):
+              if ":" in text:
+                  host, port = text.split(":")
+                  return host, int(port)
+              return text, 80
+        cases:
+          - {name: with a port, calls: [["split_target('web01:443')", "('web01', 443)"], ["split_target('10.20.4.25:8080')", "('10.20.4.25', 8080)"]], say: "Two values: the host as text, the port as a number."}
+          - {name: without a port, calls: [["split_target('web01')", "('web01', 80)"]], say: "When there is no port, take 80."}
+      yard:
+        file: yard.py
+        title: "weigh(containers) adds up a list"
+        solution: |
+          # Adds up the weight of all containers on a ship, in tons
+
+
+          def weigh(containers):
+              total = 0
+              for tons in containers:
+                  total += tons
+              return total
+
+
+          print("On board:", weigh([12, 8, 30]), "tons")
+        cases:
+          - {name: prints 50 tons, has: ["/On board: *50 tons/"]}
+          - {name: works for every ship, calls: [["weigh([5, 5])", "10"], ["weigh([7])", "7"], ["weigh([])", "0"]], say: "Two ships, one after the other. The second one must start at 0 again."}
+      notes:
+        file: notes.py
+        title: "note() begins a new list for every call without a list"
+        solution: |
+          # Puts a finding on a list. Without a list, it should begin a new one
+
+
+          def note(finding, findings=None):
+              if findings is None:
+                  findings = []
+              findings.append(finding)
+              return findings
+
+
+          print("web01:", note("old nginx"))
+          print("api:", note("no login needed"))
+        cases:
+          - {name: two servers with one finding each, has: ["/web01: \\['old nginx'\\]/", "/api: \\['no login needed'\\]/"]}
+          - {name: with and without a list, calls: [["note('a')", "['a']"], ["note('b')", "['b']"], ["note('c', ['x'])", "['x', 'c']"]], say: "With a list, the finding goes on that list. Without one, it is alone on a new list."}
+      policy:
+        file: policy.py
+        title: "problems(password) gives a list of everything that is wrong"
+        solution: |
+          def problems(password):
+              found = []
+              if len(password) < 12:
+                  found.append("too short")
+              if "harbour" in password.lower():
+                  found.append("company name")
+              if password.isdigit():
+                  found.append("only digits")
+              return found
+        cases:
+          - {name: a good one, calls: [["problems('blue crane over berth 4')", "[]"]], say: "Nothing wrong means an empty list, not None."}
+          - {name: one problem, calls: [["problems('ship')", "['too short']"], ["problems('HARBOUR-master-9')", "['company name']"]]}
+          - {name: several problems at once, calls: [["problems('4071')", "['too short', 'only digits']"], ["problems('harbour1')", "['too short', 'company name']"]], say: "In this order: too short, company name, only digits. So `if` and not `elif`."}
+      pick:
+        file: pick.py
+        title: "pick(lines, test) keeps the lines that pass a test"
+        solution: |
+          def pick(lines, test):
+              return [line for line in lines if test(line)]
+        cases:
+          - {name: with a method of text, calls: [["pick(['22', 'ssh', '80'], str.isdigit)", "['22', '80']"]]}
+          - {name: with a lambda, calls: [["pick(['Failed root', 'Accepted mira'], lambda s: 'Failed' in s)", "['Failed root']"], ["pick([], len)", "[]"]], say: "`test` is a function that somebody gives you. Call it with each line: test(line)."}
+      alone: {file: report.py, title: "report.py prints its report when you start it", cases: [{name: started directly, has: ["Report of the night", "/Worst: *198\\.51\\.100\\.23/"]}]}
+      morning: {file: morning.py, title: "morning.py uses report.py and gets no report", cases: [{name: only its own line, has: ["/Printer jobs: *lena/"], not: ["Report of the night", "Worst:"], say: "An import should give functions, and not start a program."}]}
+checks:
+  - {id: none, title: "Load `shout.py` with `python3 -i shout.py` and type `x = shout(\"ship ahoy\")`. What is `x` now? Look with `print(x)`", type: answer_submitted, prompt: Value of x, accept: ["None"], verify: "python3 -c 'from shout import shout; x = shout(\"ship ahoy\"); print(x)' | tail -1"}
+  - {id: net, title: "Write `net.py` with a function `is_internal(address)`: it returns True for addresses that begin with `10.20.4.` and False for all others", detail: "Run the file once, and the tests start.", type: simulated_state, condition: passes(net)}
+  - {id: mask, title: "Write `safe.py` with `mask(secret, show=4)`: it returns the first `show` characters and `...`", detail: "When the secret is not longer than that, it returns only the three dots.", type: simulated_state, condition: passes(safe)}
+  - {id: named, title: "At the prompt, import `mask` and call it so that it shows 2 characters of `Quay-Lantern-42`. Name the argument", type: simulated_state, condition: "replLike(/mask\\(.*show\\s*=\\s*2/) && replOutLike(/^'?Qu\\.\\.\\.'?\\s*$/)"}
+  - {id: docs, title: "Give `mask` a docstring, then read it with `help(mask)` in a new Python prompt", type: simulated_state, condition: "pyLike(safe.py, /def mask\\([^\\n]*\\n\\s+(\"\"\"|'''|\"\\w|'\\w)/) && replLike(/^\\s*help\\(\\s*(safe\\.)?mask\\s*\\)/) && passes(safe)"}
+  - {id: target, title: "Write `target.py` with `split_target(text)`: `web01:443` gives `('web01', 443)`, and `web01` alone gives `('web01', 80)`", type: simulated_state, condition: passes(target)}
+  - {id: scope, title: "Run `yard.py`. What kind of error is it? Give the word at the start of the last line", type: answer_submitted, prompt: Error, accept: [UnboundLocalError], verify: "python3 yard.py 2>&1 | tail -1 | cut -d: -f1"}
+  - {id: yard, title: "Repair `yard.py`, so that `weigh()` works for any number of ships", type: simulated_state, condition: passes(yard)}
+  - {id: notes, title: "Run `notes.py`. Why does api have a finding of web01? Repair the function `note()`", type: simulated_state, condition: passes(notes)}
+  - {id: policy, title: "Write `policy.py` with `problems(password)`: it returns a list with `too short` (under 12 characters), `company name` (harbour, in any spelling) and `only digits`", detail: "In this order, and only what applies. A good password gives an empty list.", type: simulated_state, condition: passes(policy)}
+  - {id: pick, title: "Write `pick.py` with `pick(lines, test)`: it returns the lines for which the function `test` gives True", type: simulated_state, condition: passes(pick)}
+  - {id: main, title: "`morning.py` only wants the function of `report.py`, but gets its whole report. Change `report.py`, then run both files", type: simulated_state, condition: passes(alone) && passes(morning)}
+flags: []
+quiz:
+  - {id: q1, prompt: "A function has no `return`. What does it give back?", options: ["An error", "Its last value", "None"], correct: 2, explanation: "Every function gives something back. Without `return` it is `None`, even if the function printed a lot."}
+  - {id: q2, prompt: "`def scan(host, port=80, timeout=3)`: how do you change only the timeout?", options: ["scan(\"web01\", 1)", "scan(\"web01\", timeout=1)", "scan(timeout, 1)"], correct: 1, explanation: "Named arguments may skip others. `scan(\"web01\", 1)` would scan port 1."}
+  - {id: q3, prompt: "Why is `def note(finding, findings=[])` dangerous?", options: ["The list is made once, and all calls share it", "Lists cannot be default values", "The list is always empty"], correct: 0, explanation: "Python works out default values when it reads the `def` line, once. Use `None` and make the list inside."}
+  - {id: q4, prompt: "What is the use of `if __name__ == \"__main__\":`?", options: ["It makes the program faster", "It gives the program a name", "It checks for the administrator", "The lines below run only when the file is started, not when it is imported"], correct: 3, explanation: "That way, one file is a tool and also a module with functions for others."}
+  - {id: q5, prompt: "Which function is easier to test?", options: ["One that asks with input() and prints the result", "One that takes arguments and returns the result", "Both are the same"], correct: 1, explanation: "Arguments in, result out: a test can call it a hundred times. Keep questions and prints at the edge of the program."}
