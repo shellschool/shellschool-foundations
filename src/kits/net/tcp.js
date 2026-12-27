@@ -70,7 +70,7 @@ export class Conn {
   }
   arm() { this.T.sim.cancel(this.timer); this.timer = this.q.length ? this.T.sim.after(this.rto, () => this.expire()) : null; if (this.timer) this.timerAt = this.T.sim.now + this.rto; }
   expire() {
-    this.timer = null; if (!this.q.length || this.state === 'CLOSED') return; const max = this.state === 'SYN_SENT' ? this.T.num('tcp_syn_retries') : this.state === 'SYN_RCVD' ? this.T.num('tcp_synack_retries') : 10; if (++this.tries > max) return this.fail('ETIMEDOUT');
+    this.timer = null; if (!this.q.length || this.state === 'CLOSED') return; const max = this.state === 'SYN_SENT' ? this.T.num('tcp_syn_retries') : this.state === 'SYN_RCVD' ? this.T.num('tcp_synack_retries') : this.T.num('tcp_retries2'); if (++this.tries > max) return this.fail('ETIMEDOUT');
     this.rto = Math.min(this.rto * 2, 120e6); this.T.n.timeouts++; if (/^SYN/.test(this.state)) this.T.n.synRetr++; else if (this.tries === 1) this.lost(); this.cwnd = 1; this.recover = null; this.resend();
   }
   // something was lost: remember where the trouble began, and go on more slowly
@@ -106,7 +106,7 @@ export class Conn {
   }
   accept() { const l = this.listener; if (!l) return; if (l.max && l.busy >= l.max) { l.queue.push(this); this.h.net.changed('tcp'); return; } this.take(l); }
   take(l) { l.busy++; this.taken = true; l.fn?.(this); this.pump(); this.eat(); if (this.wantClose) { this.wantClose = false; this.closed2(); } }
-  drop() { this.T.sim.cancel(this.timer); this.T.sim.cancel(this.tw); this.T.sim.cancel(this.pt); this.T.sim.cancel(this.et); this.T.conns.delete(this.key); this.state = 'CLOSED'; this.free(); this.h.net.changed('tcp'); }
+  drop() { if (this.sent > (this.T.best?.[this.retr ? 'bad' : 'good'] ?? 0)) (this.T.best ??= {})[this.retr ? 'bad' : 'good'] = this.sent; this.T.sim.cancel(this.timer); this.T.sim.cancel(this.tw); this.T.sim.cancel(this.pt); this.T.sim.cancel(this.et); this.T.conns.delete(this.key); this.state = 'CLOSED'; this.free(); this.h.net.changed('tcp'); }
   free() { const l = this.listener; if (!l || this.freed) return; this.freed = true; const i = l.queue.indexOf(this); if (i >= 0) l.queue.splice(i, 1); else if (this.taken) { l.busy--; const n = l.queue.shift(); if (n) n.take(l); } }
   fail(why) { if (this.state === 'CLOSED') return; const s = this.state; this.drop(); this.T.n.fail++; this.h.net.say(this.h, `TCP: the connection has failed (${why}).`, {}, 'bad'); this.cb.error?.(why, { state: s, soft: this.soft }); }
   abort() { if (this.state === 'CLOSED') return; this.xmit(RST | ACK); this.drop(); }

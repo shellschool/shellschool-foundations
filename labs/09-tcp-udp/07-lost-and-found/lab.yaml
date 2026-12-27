@@ -1,0 +1,63 @@
+schema_version: 1
+id: 07-lost-and-found
+title: Lost packets and second tries
+summary: The network loses packets, and still your file arrives without a single wrong byte. Watch how TCP notices a gap, repairs it, and why one bad cable makes everything slow.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [tcp, retransmission, packet loss, duplicate ack, troubleshooting]
+objectives: [Explain how TCP finds out about a loss, "Tell apart: fast retransmission and timeout", Find retransmissions in a recording and on a live system, Prove a repair with numbers]
+standards: {nist: [SP 800-94], cis: [Control 8, Control 12]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, packets, netlab, yard01, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "It works, but...", body: "Mary: photos from the yard arrive, and they are fine. But a copy that took a moment now takes many seconds. ping says the server is there. What else can be wrong?", icon: report}
+  files:
+    - {path: /srv/captures/README.txt, content: "slow.pcap      a copy from yard01, recorded on Monday at your computer\ntimeout.pcap   a chat with yard01, while somebody moved a cabinet in the yard\n", owner: root, age: 0}
+  net:
+    me: pc1
+    title: The office and the yard
+    about: One file on two servers. One of them is slow.
+    lock: devices
+    ports: true
+    captures:
+      - path: /srv/captures/slow.pcap
+        on: "pc1:eth0"
+        seed: 9
+        at: "2026-11-16T10:12:30Z"
+        run: ["[pc1] curl http://10.20.7.50/plan.bin"]
+      - path: /srv/captures/timeout.pcap
+        on: "pc1:eth0"
+        at: "2026-11-16T10:20:00Z"
+        run: ["loss yard01 sw2 0", "talk a pc1 10.20.7.50 7000", "wait 1", "say a hello yard", "wait 2", "unplug sw1 r1", "wait 1", "say a are you there?", "wait 9", "plug sw1 r1", "wait 8", "bye a"]
+    devices:
+      pc1: {type: pc, at: [90, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {web01: 10.20.4.20, yard01: 10.20.7.50}}
+      web01: {type: server, at: [90, 310], ip: 10.20.4.20/24, gw: 10.20.4.1, info: "The server in the office. It has a copy of the photo", services: {http: {paths: {/: "photo.bin\n", /photo.bin: {size: 1000000}}}, ssh: true}}
+      sw1: {type: switch, at: [250, 200]}
+      r1: {type: router, at: [390, 200], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 10.20.7.1/24}}, info: The router between office and yard}
+      sw2: {type: switch, at: [530, 200]}
+      yard01: {type: server, at: [660, 310], ip: 10.20.7.50/24, gw: 10.20.7.1, info: "The server in the yard, with the photos of the cameras", hosts: {pc1: 10.20.4.21}, services: {http: {paths: {/: "photo.bin\nplan.bin\n", /photo.bin: {size: 1000000}, /plan.bin: {size: 120000}}}, ssh: true, 7000: {banner: "yard01 chat\r\n", name: chatd}}}
+    cables: ["pc1 sw1", "web01 sw1", "sw1:8 r1:eth0", ["r1:eth1", "sw2:8", {cat: fibre, len: 900, wan: 8000}], ["yard01:eth0", "sw2:3", {cat: 5e, len: 60, loss: 0.05}]]
+checks:
+  - {id: both, title: "Get the same photo from both servers, and compare the times: `http://web01/photo.bin` and `http://yard01/photo.bin`", detail: "`curl -s -o /dev/null -w '%{time_total}\\n' http://web01/photo.bin`", type: simulated_state, condition: "typed(/^curl .*web01\\/photo\\.bin/) && typed(/^curl .*yard01\\/photo\\.bin/)"}
+  - {id: counter, title: "The kernel counts what it sends twice. Ask `yard01` for the counter: `nstat -az TcpRetransSegs`", type: simulated_state, condition: "typed(/^(sudo )?(nstat|netstat -\\w*s)/)"}
+  - {id: filter, title: "Open `/srv/captures/slow.pcap` in the Packet Viewer, and filter for `tcp.analysis.retransmission`", type: simulated_state, condition: "pk.file == /srv/captures/slow.pcap && pk.filter ~ /tcp\\.analysis\\.(fast_)?retransmission/"}
+  - {id: count, title: "How many segments had to be sent again in this recording?", detail: "The status line below counts the packets that are displayed", type: answer_submitted, prompt: Number, accept: ["5", five]}
+  - {id: dup, title: "Take the filter away, and look for the first **Dup ACK**. Which Ack number does your computer repeat there?", type: answer_submitted, prompt: Number, accept: ["3087"]}
+  - {id: same, title: "Which **Seq** number has the first segment that the server sends again?", type: answer_submitted, prompt: Number, accept: ["3087"]}
+  - {id: graph, title: "See the gaps as a picture: Statistics > TCP Stream Graphs, Time Sequence", type: simulated_state, condition: "pk.graph"}
+  - {id: again, title: "Now `timeout.pcap`. Your side sends `are you there?`, but a cable is unplugged. How many times is this line sent **again**?", type: answer_submitted, prompt: Number, accept: ["6", six]}
+  - {id: pause, title: "Look at the times. How many seconds lie between the **last two** of these repetitions?", detail: "Rounded to one digit after the point", type: answer_submitted, prompt: Seconds, accept: ["6.4", "6,4", "/^6[.,]4\\d* ?s(ec(onds)?)?$/"]}
+  - {id: where, title: "Back to the slow server. On `yard01`, `ethtool -S eth0` counts damaged frames. What is the name of the counter that grows?", type: answer_submitted, prompt: Name, accept: [rx_crc_errors]}
+  - {id: fix, title: "The cable between `yard01` and `sw2` is damaged. Replace it in the Network Lab", type: simulated_state, condition: "clean(yard01, sw2)"}
+  - {id: proof, title: "Prove it: get the photo from `yard01` once more, now without a single repetition", type: simulated_state, condition: "clean(yard01, sw2) && lossless(yard01, 1000000)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "How does a TCP sender find out that a segment was lost?", options: ["The router sends a message about it", "No confirmation comes in time, or the same Ack comes several times", "The receiver writes an email", "It cannot. The program at the other end has to compare the file"], correct: 1, explanation: "TCP has only the acknowledgments. Either they stop, or they repeat."}
+  - {id: q2, prompt: "What does it mean when the receiver sends the same Ack number again and again?", options: ["Its clock is wrong", "It wants to end the connection", "Later data has arrived, but a piece before it is missing", "It has too little memory"], correct: 2, explanation: "It always names the next byte that it needs. As long as the gap is there, this number does not change."}
+  - {id: q3, prompt: "Why does TCP wait longer after each failed attempt?", options: ["If the network is overloaded, more packets would make it worse", "To save electricity", "Because the segment gets larger every time and needs more time for the way", "By mistake. Newer versions do not do it"], correct: 0, explanation: "This is called exponential backoff: 0.2, 0.4, 0.8 seconds and so on."}
+  - {id: q4, prompt: "A download is slow. ping shows 0% loss with 10 packets. Can packet loss be the reason?", options: ["No, ping would show it", "Only on Wi-Fi", "No, because loss would destroy the file", "Yes. Ten small packets say little, and even one or two percent hurt TCP"], correct: 3, explanation: "A download sends thousands of full packets. Look at the retransmissions."}
+  - {id: q5, prompt: "What is a fast retransmission?", options: ["A repetition over a faster line", "A repetition after three duplicate ACKs, without waiting for the timer", "The first segment of a new connection", "Sending every segment twice, to be on the safe side"], correct: 1, explanation: "Three equal ACKs are a strong hint. Waiting for the timer would cost much more time."}

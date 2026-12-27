@@ -7,7 +7,7 @@
   link: ["WinNuke", "https://en.wikipedia.org/wiki/WinNuke"]
 - id: guessnumber
   title: "The student who guessed the number"
-  story: "In 1985, a student described a weakness: Unix added 128 to the first sequence number every second, so a stranger could guess it and speak for somebody else. In 1994, Kevin Mitnick was accused of doing exactly that, on Christmas Day. The student, Robert T. Morris, had become famous before, for another program: the first big internet worm."
+  story: "In 1985, a student described a weakness: Unix added 128 to the first sequence number every second, so a stranger could guess it and pretend to be somebody else. In 1994, Kevin Mitnick was accused of doing exactly that, on Christmas Day. The student, Robert T. Morris, was famous by then: he had written the first big worm."
   clue: "tcpdump hides the random start values and begins at 1. One option shows the true numbers."
   when: "tried(/^(sudo )?tcpdump .*-\\w*S/)"
   try: ["sudo tcpdump -S -c 0 -r /nothing"]
