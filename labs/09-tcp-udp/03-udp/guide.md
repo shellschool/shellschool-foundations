@@ -28,7 +28,7 @@ The same seven bytes, now with TCP. Look how many packets it takes. The window C
 ? In the Packet Viewer: menu Statistics, then Conversations.
 ? Click the tab UDP, look at the column Packets, and then the tab TCP.
 ! echo "pier 4" | nc -N radio1 5000
-~ if sent(tcp dst port 5000) && pk.stats == conversations && stats.conv != tcp: Almost. Now click the tab TCP in this window, and compare the number of packets.
+~ if sent(tcp dst port 5000) && pk.stats == conversations && pk.conv != tcp: Almost. Now click the tab TCP in this window, and compare the number of packets.
 # Is anybody there?
 ## knock > Testing a UDP port
 Test four ports at once. nc sends something to each, and waits a moment for an error.
