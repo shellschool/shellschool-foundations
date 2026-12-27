@@ -1,0 +1,26 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml.
+
+- id: tendays
+  title: "Ten days that never happened"
+  story: "The biggest hole in any log: in Rome, Thursday 4 October 1582 was followed by Friday 15 October. The calendar had drifted away from the sun, and Pope Gregory XIII removed ten days. Britain waited until 1752 and had to remove eleven. Historians still trip over it."
+  clue: "Ten days are missing in the calendar of the 16th century. Ask `cal` for October 1582."
+  when: "tried(/\\b(1582|1752)\\b/)"
+  try: ["cal 10 1582"]
+  link: ["The Gregorian calendar", "https://en.wikipedia.org/wiki/Gregorian_calendar"]
+
+- id: birthsecond
+  title: "How many seconds old are you?"
+  story: "`mktime` counts seconds since 1970, so you can calculate your own age. At about 31 years, 8 months and a week, you become one billion seconds old. Few people know the date, so nobody prepares a cake."
+  clue: "Ask awk for the seconds of this moment with `systime()`, and subtract the `mktime` of a birthday."
+  when: "tried(/systime\\(\\)/)"
+  try: ["awk 'BEGIN {print systime()}'"]
+  link: ["Unix time", "https://en.wikipedia.org/wiki/Unix_time"]
+
+- id: raytracer
+  title: "Pictures from awk"
+  story: "Your chart is made of signs. Others went further: awkaster is a shooter in the terminal, written only in gawk. It draws the walls of a dungeon as if it had three dimensions, sends monsters at you, and the lift to the exit comes after 1,000 moves."
+  clue: "Which program draws a 3D game with awk? Search for the word doom."
+  when: "tried(/doom/i)"
+  try: ["awk '/doom/' access.log"]
+  link: ["awkaster, a shooter in gawk", "https://github.com/TheMozg/awk-raycaster"]
