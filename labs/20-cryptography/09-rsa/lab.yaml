@@ -1,0 +1,52 @@
+schema_version: 1
+id: 09-rsa
+title: "RSA: a public key and a private one"
+summary: Build a key pair with small primes, break one, and then use real RSA keys to send a file to somebody you never met.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [rsa, public key, primes, oaep, hybrid encryption]
+objectives: [Explain what the public and the private key do, Calculate a tiny RSA key by hand, Break a key that is too small, Encrypt files with a mix of RSA and AES]
+standards: {cwe: [CWE-326, CWE-780, CWE-321], nist: [SP 800-56B, SP 800-57]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [crypto]
+  start: /home/learner/rsa
+  apps: [terminal, rsabench, files, editor, guide]
+  open: [rsabench]
+  banner: false
+  notify: {title: "From Mira", body: "Please send me the manifest, encrypted. I cannot give you a password on the phone, somebody always listens. But my public key is in your folder.", icon: rsabench}
+  crypto:
+    make:
+      - {key: "@mira.key", type: rsa, name: r1, pub: /home/learner/rsa/mira.pub, age: 30}
+      - {key: /home/learner/rsa/me.pem, type: rsa, name: r2, age: 30}
+      - {rsaenc: /home/learner/rsa/for-me.enc, key: /home/learner/rsa/me.pem, text: "The new code for the boat house is 4471. Please do not write it down.\n", age: 1}
+      - {rsaenc: /home/learner/rsa/parcel/key.enc, key: /home/learner/rsa/me.pem, text: "a3f1770c52e94bd86d0be1c2954f7718\n", age: 1}
+      - {enc: /home/learner/rsa/parcel/letter.enc, pass: "a3f1770c52e94bd86d0be1c2954f7718", cipher: aes-256-cbc, text: "Dear colleague,\nthis letter is longer than RSA alone could carry. So the letter is locked with AES, and only the short AES password is locked with your RSA key. Every web page and every encrypted email does it like this.\nThe party is on 5 December, in the old lighthouse. Bring a warm coat.\nMira\n", age: 1}
+  files:
+    - {path: /home/learner/rsa/tiny.txt, content: "Somebody at the harbour made his own RSA key, \"because small numbers are easier to remember\".\n\nn = 2021027\ne = 17\n\nA message for him, encrypted as a number:\nc = 1402548\n", age: 3}
+    - {path: /home/learner/rsa/reply.txt, content: "The manifest comes in a minute.\n", age: 0}
+    - {path: /home/learner/rsa/manifest.csv, content: "container,ship,berth,weight_t,goods\nHLXU 4410,Sea Lantern,4,21.4,tools\nHLXU 4481,Sea Lantern,4,19.8,paper\nMSKU 9021,North Star,2,24.0,coffee\nTCLU 7730,North Star,2,18.1,machine parts\nTCLU 7731,North Star,2,18.3,machine parts\nHLXU 4502,Sea Lantern,4,22.7,ceramic tiles\nMSKU 9044,Grey Heron,1,20.2,cork\nMSKU 9047,Grey Heron,1,20.9,cork\n", age: 0}
+checks:
+  - {id: n, title: "RSA Bench: make a key from the primes 61 and 53, with e = 17. What is n?", type: answer_submitted, prompt: n, accept: ["3233"], verify: "echo $((61*53))"}
+  - {id: d, title: "And what is the private exponent d?", type: answer_submitted, prompt: d, accept: ["2753"], verify: "for d in $(seq 1 3119); do [ $((17*d % 3120)) = 1 ] && echo $d; done"}
+  - {id: c, title: "Encrypt the number 65 with the public key. What comes out?", type: answer_submitted, prompt: c, accept: ["2790"]}
+  - {id: back, title: "Decrypt 2183 with the same key. Which number was sent?", type: answer_submitted, prompt: Number, accept: ["1234"]}
+  - {id: factor, title: "`tiny.txt` holds the public key of somebody else. Find the two primes in his n. What is the smaller one?", type: answer_submitted, prompt: Smaller prime, accept: ["1009"], verify: "grep '^n' tiny.txt | awk '{for(i=2;i*i<=$3;i++) if($3%i==0){print i; exit}}'"}
+  - {id: read, title: "Rebuild his whole key, and read his message. Which number is it?", type: answer_submitted, prompt: Number, accept: ["1984"]}
+  - {id: gen, title: "Now a real key. Make an RSA key with 3072 bits, and save it in `mine.pem`", type: simulated_state, condition: "key(/home/learner/rsa/mine.pem, rsa, 3072)"}
+  - {id: pub, title: "Take the public key out of it, and save it in `mine.pub`", type: simulated_state, condition: "pubof(/home/learner/rsa/mine.pub, /home/learner/rsa/mine.pem)"}
+  - {id: exp, title: "Show your key as text. Which public exponent does it have?", type: answer_submitted, prompt: Public exponent, accept: ["65537", "0x10001"], verify: "openssl pkey -in me.pem -noout -text | awk '/publicExponent/{print $2}'"}
+  - {id: open, title: "`for-me.enc` was encrypted with your older key, `me.pem`. Open it. What is the new code?", detail: "It was made with OAEP padding and SHA-256.", type: answer_submitted, prompt: Code, accept: ["4471"], verify: "openssl pkeyutl -decrypt -inkey me.pem -in for-me.enc -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 | grep -o '[0-9][0-9][0-9][0-9]'"}
+  - {id: enc, title: "Encrypt `reply.txt` for Mira with her public key and OAEP. Save it as `reply.enc`", type: simulated_state, condition: "made(/home/learner/rsa/reply.enc, kind, rsa) && made(/home/learner/rsa/reply.enc, pad, oaep) && made(/home/learner/rsa/reply.enc, for, /home/learner/rsa/mira.pub) && made(/home/learner/rsa/reply.enc, plain, /home/learner/rsa/reply.txt)"}
+  - {id: big, title: "Try the same with the whole `manifest.csv`, and read why it fails", type: simulated_state, condition: "said(/openssl pkeyutl .*-encrypt.*manifest/, /too large for key size/)"}
+  - {id: hybrid, title: "Send the manifest the right way: a random password in `session.key`, the file locked with it as `manifest.enc`, and the password locked with Mira's key as `session.enc`", type: simulated_state, condition: "made(/home/learner/rsa/manifest.enc, kind, enc) && made(/home/learner/rsa/manifest.enc, plain, /home/learner/rsa/manifest.csv) && made(/home/learner/rsa/manifest.enc, passlen, 16) && made(/home/learner/rsa/session.enc, for, /home/learner/rsa/mira.pub) && made(/home/learner/rsa/session.enc, pad, oaep) && made(/home/learner/rsa/session.enc, plain, /home/learner/rsa/session.key)"}
+  - {id: parcel, title: "Mira sent you a parcel of the same kind. Open `parcel/key.enc` first, then `parcel/letter.enc`. Where is the party?", type: answer_submitted, prompt: Place, accept: [lighthouse, the lighthouse, old lighthouse, the old lighthouse, in the old lighthouse], verify: "openssl pkeyutl -decrypt -inkey me.pem -in parcel/key.enc -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 > /tmp/k; openssl enc -d -aes-256-cbc -pbkdf2 -in parcel/letter.enc -pass file:/tmp/k | grep -o lighthouse"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You want to send Mira a secret. Which key do you use?", options: ["Your private key", "Your public key", "Her private key", "Her public key"], correct: 3, explanation: "Everybody can lock with her public key. Only her private key opens it."}
+  - {id: q2, prompt: "What does the safety of RSA rest on?", options: ["Nobody can quickly find the two primes in a very large n", "The method is secret", "Primes are rare", "The exponent is random"], correct: 0, explanation: "Whoever finds p and q can calculate d. With numbers of 2048 bits and more, nobody knows how."}
+  - {id: q3, prompt: "Why do we not encrypt a film with RSA?", options: ["It is forbidden", "RSA is slow, and one step can carry only about 200 bytes", "The film would get shorter", "RSA works only with text"], correct: 1, explanation: "So RSA carries a small random key, and AES does the rest. This is called hybrid encryption."}
+  - {id: q4, prompt: "What does the padding OAEP do?", options: ["It makes the key longer", "It fills the file with zeros", "It adds randomness, so that the same message never gives the same result", "It signs the message"], correct: 2, explanation: "Without it, an attacker could encrypt a guess with the public key and compare."}
+  - {id: q5, prompt: "Which size should a new RSA key have today?", options: ["512 bits", "1024 bits", "At least 2048 bits, better 3072", "128 bits, as for AES"], correct: 2, explanation: "512 bits fell in 1999, and 1024 bits are not trusted any more. An RSA key of 3072 bits is about as strong as an AES key of 128 bits."}
