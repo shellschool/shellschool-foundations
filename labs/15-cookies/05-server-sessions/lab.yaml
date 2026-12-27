@@ -22,7 +22,7 @@ desktop:
       - use: bridge
         counter: 1041
         oldLog: probing
-        settings: {SESSION_ID: counter}
+        settings: {SESSION_ID: counter, SESSION_IDLE_SECONDS: 14400, SESSION_MAX_SECONDS: 86400}
         show: [SESSION_ID, SESSION_ID_BYTES, SESSION_IDLE_SECONDS, SESSION_MAX_SECONDS]
         sessions:
           - {id: 1036, user: martin, ago: 52, seen: 6, ip: 10.20.4.66}

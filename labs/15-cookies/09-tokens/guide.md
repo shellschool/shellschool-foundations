@@ -16,6 +16,7 @@ From now on, the token is your ticket. Nobody wants to type 300 letters, so put 
 ! curl -H "Authorization: Bearer $T" https://fleet.harbourline.lab/ships
 ~ cmd /-H '[^']*\$T/: In single quotes, bash does not replace `$T`. Use double quotes.
 ~ cmd /Bearer: /: No colon behind `Bearer`, only a space.
+~ if handLike(/^GET \/ships [\s\S]*token has expired/): This token is older than 15 minutes. Sign in again, and store the new one in `T`.
 ~ if handLike(/^GET \/ships [\s\S]*=>\nHTTP\/\S+ 401/): The token did not arrive. Look at it with `echo $T`.
 ~ prog curl
 # Take it apart
