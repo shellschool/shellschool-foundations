@@ -1,0 +1,26 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml.
+
+- id: primes
+  title: "A pattern that knows prime numbers"
+  story: "Write a number as a row of ones. `^(11+?)\\1+$` fits if the row can be split into equal parts, so it fits every number that is not prime. The Perl programmer Abigail posted it in 1998. It is useless, slow, and one of the most beautiful patterns there is."
+  clue: "A row of ones, a group of at least two of them, and the same group again: `(11+)\\1+`. Try it on `111111`."
+  when: "tried(/\\(11\\+\\??\\)\\\\1\\+/)"
+  try: ["echo 111111 | grep -E '^(11+)\\1+$'"]
+  link: ["How it works, step by step", "https://www.noulakaz.net/2007/03/18/a-regular-expression-to-check-for-prime-numbers/"]
+
+- id: toothpick
+  title: "Leaning toothpicks"
+  story: "`\\/var\\/log\\/auth\\.log` looks like a box of toothpicks that fell over. Perl programmers really call it leaning toothpick syndrome. The cure: grep does not need a backslash before a slash, and sed lets you choose another separator."
+  clue: "Search for a path, and put a backslash before every slash, as many people do."
+  when: "tried(/\\\\\\/\\w+\\\\\\//)"
+  try: ["grep '\\/usr\\/bin' auth.log"]
+  link: ["The syndrome", "https://en.wikipedia.org/wiki/Leaning_toothpick_syndrome"]
+
+- id: spaces
+  title: "Twenty thousand spaces"
+  story: "On 20 July 2016, Stack Overflow was gone for 34 minutes. A post had about 20,000 spaces in a row, and a pattern that should cut spaces at the end of a line, `\\s+$`, tried again from every single one. They replaced it with a few lines of normal code."
+  clue: "Look for white space at the end of a line, with `\\s+$`."
+  when: "tried(/\\\\s\\+\\$/)"
+  try: ["grep -cP '\\s+$' auth.log"]
+  link: ["Their own report", "https://stackstatus.net/post/147710624694/outage-postmortem-july-20-2016"]
