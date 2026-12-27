@@ -136,6 +136,23 @@ The complete solution of every lab: each task, why it works, the commands and th
 15. [Finding network faults](./08-networking/15-troubleshooting.md)
 16. [Case file: the quiet box](./08-networking/16-case-file.md)
 
+## 9. TCP, UDP and ports
+
+1. [What is a port?](./09-tcp-udp/01-ports.md)
+2. [Sockets: who talks to whom](./09-tcp-udp/02-sockets.md)
+3. [UDP, send and forget](./09-tcp-udp/03-udp.md)
+4. [The three-way handshake](./09-tcp-udp/04-handshake.md)
+5. [The TCP header and its numbers](./09-tcp-udp/05-header.md)
+6. [Goodbye: how connections end](./09-tcp-udp/06-closing.md)
+7. [Lost packets and second tries](./09-tcp-udp/07-lost-and-found.md)
+8. [How fast may I send?](./09-tcp-udp/08-speed.md)
+9. [Who may knock? Listening services](./09-tcp-udp/09-listening.md)
+10. [nc, the bare connection](./09-tcp-udp/10-netcat.md)
+11. [Port scans from both sides](./09-tcp-udp/11-port-scans.md)
+12. [Overload: SYN floods and full queues](./09-tcp-udp/12-overload.md)
+13. [QUIC: why UDP is back](./09-tcp-udp/13-quic.md)
+14. [Case file: the helpful port](./09-tcp-udp/14-case-file.md)
+
 ## 14. HTTP in depth
 
 1. [What happens when you open a page](./14-http/01-opening-a-page.md)

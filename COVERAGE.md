@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 13 modules, 190 labs, 2359 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 14 modules, 204 labs, 2529 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 14 | Module 18 | Module 20 | Module 26 | Module 27 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 19 | 18 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 93 | 90 | 92 | 91 | 92 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 14 | Module 18 | Module 20 | Module 26 | Module 27 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 19 | 18 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 93 | 90 | 92 | 91 | 92 | |
 
 ## 1. How computers work
 
@@ -166,6 +166,25 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 14. Wi-Fi security | Compare WEP WPA2 WPA3 and open networks. Set up an access point securely. Separate guests from the office and from each other. Recognise a false access point | T1557.004, T1040, T1110.002, SP 800-153, SP 800-53 AC-18, Control 12 |
 | 15. Finding network faults | Search for a fault layer by layer. Read the exact error message. Find faults at ports VLANs masks gateways DNS and services. Tell your own fault from a fault of the provider | SP 800-61, NICE T0081, Control 12, Control 17 |
 | 16. Case file: the quiet box | Read a recording as evidence. Follow an unknown device from a MAC address to a socket. Stop it without destroying evidence. Write a short report | T1200, T1018, T1048.003, SP 800-61, SP 800-86, Control 1, Control 13, Control 17 |
+
+## 9. TCP, UDP and ports
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. What is a port? | Explain what a port is and why it exists. Know the three ranges and the most important numbers. Look up a port on Linux. Tell a number apart from the program behind it | SP 800-123, Control 4 |
+| 2. Sockets: who talks to whom | Name the five parts that identify a connection. Read the output of ss and netstat. Tell a listening socket from a connected one. Explain why one port serves thousands of clients | T1049, SP 800-115, Control 13 |
+| 3. UDP, send and forget | Read a UDP header field by field. Decide when UDP is the better choice. Test a UDP port without being fooled. Explain amplification attacks and close the services behind them | T1498.002, SP 800-189, Control 4, Control 12 |
+| 4. The three-way handshake | Recognise the three segments of the handshake. Tell apart: accepted, refused and no answer. Read TCP flags in the Packet Viewer and in tcpdump. Filter a recording for new connections | SP 800-94, Control 8, Control 13 |
+| 5. The TCP header and its numbers | Name the fields of the TCP header. Calculate sequence and acknowledgment numbers. Explain MSS and options. Read a header by hand | T1557, T1565.002, SP 800-94, CWE-330, Control 13 |
+| 6. Goodbye: how connections end | Follow the orderly end of a connection. Tell FIN and RST apart. Read the TCP states in ss. Find and repair a connection leak | T1499.002, SP 800-123, CWE-772, Control 13 |
+| 7. Lost packets and second tries | Explain how TCP finds out about a loss. Tell apart: fast retransmission and timeout. Find retransmissions in a recording and on a live system. Prove a repair with numbers | SP 800-94, Control 8, Control 12 |
+| 8. How fast may I send? | Read and calculate the receive window. Recognise a receiver that is too slow. Explain slow start and the congestion window. Find a wrong limit in the settings of Linux | SP 800-123, Control 12 |
+| 9. Who may knock? Listening services | Read which address a service listens on. Compare the view from inside and from outside. Change the listen address of Redis and PostgreSQL. Find the owner of an unknown port | T1190, T1046, SP 800-123, SP 800-53 CM-7, Control 4, CWE-1327, CWE-306 |
+| 10. nc, the bare connection | Use nc as client and as listener. Read banners and judge what they give away. Speak a text protocol by hand. Test a firewall rule before the service exists. Recognise an unwanted listener | T1046, T1095, T1105, SP 800-115, Control 4, Control 13 |
+| 11. Port scans from both sides | Explain open, closed and filtered. Use nmap for hosts ports and versions. Recognise a scan in logs and in a recording. Make a server smaller with a firewall | T1046, T1595.001, T1018, SP 800-115, Control 1, Control 4, Control 13 |
+| 12. Overload: SYN floods and full queues | Explain half-open connections and the two queues. Recognise a SYN flood with ss and nstat. Switch on SYN cookies for good. Handle a single client that occupies all places | T1499.001, T1499.002, T1498.001, SP 800-61, SP 800-53 SC-5, CWE-400, CWE-770, Control 12, Control 17 |
+| 13. QUIC: why UDP is back | Count the round trips before the first byte. Explain why QUIC uses UDP and what it adds. Say what somebody on the way can read, and what not. Follow a connection that changes its address. Decide about UDP 443 in a firewall | SP 800-52, SP 800-53 SC-7, Control 13 |
+| 14. Case file: the helpful port | Read a port scan and a theft in one recording. Follow a port to a program and to a person. Save evidence, then close the door completely. Write a short report | T1595.001, T1046, SP 800-61, SP 800-86, Control 4, Control 13, Control 17 |
 
 ## 14. HTTP in depth
 

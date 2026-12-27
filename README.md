@@ -18,12 +18,12 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 6 | Python for security | 16 | Ready |
 | 7 | Virtualisation and cloud | 16 | Ready |
 | 8 | Networking fundamentals | 16 | Ready |
+| 9 | TCP, UDP and ports | 14 | Ready |
 | 14 | HTTP in depth | 16 | Ready |
 | 18 | Databases and SQL | 16 | Ready |
 | 20 | Cryptography | 17 | Ready |
 | 26 | Git and GitHub | 15 | Ready |
 | 27 | Text and data wrangling | 16 | Ready |
-| 9 | TCP, UDP and ports | | In build |
 | 10 | DNS, DHCP, NAT and routing | | In build |
 | 11 | Common protocols | | In build |
 | 12 | Packet analysis | | In build |
