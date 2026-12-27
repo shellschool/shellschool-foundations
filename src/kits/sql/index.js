@@ -12,6 +12,7 @@
 //       me: SUPERUSER            attributes of the role of the learner (a normal role by default). me: false makes no role
 //       owner: harbour_owner     who owns the database (default: the learner)
 //       conf: {log_statement: all}   hba: text of pg_hba.conf
+//       ghosts: [{user, app, addr, minutes, sql: [...]}]   sessions of other people     dumps: [{path, at, cut: 0.6, sql}]   backup files that exist
 //       log: SQL-free text       earlier lines of the server log
 //     kelp: {...}                see kelp.js        shop: {...}  see shop.js
 //
@@ -34,10 +35,10 @@ export function setup(m, d) {
 }
 const bind = (m, st) => { const S = m.sql; if (S && S.st !== st) S.st = st; return S; };
 const same = (a, b, ord) => { if (a.length !== b.length) return false; const k = (r) => r.map((v) => (v === null ? '\0' : /^-?\d+\.\d*$/.test(v) ? v.replace(/\.?0+$/, '') : v)).join('\x01'); const A = a.map(k), B = b.map(k); if (!ord) { A.sort(); B.sort(); } return A.every((x, i) => x === B[i]); };
-const memo = new WeakMap(); const want = (S, q) => { let M = memo.get(S); if (!M) memo.set(S, M = new Map()); const c = M.get(q); if (c && c.v === S.c.version) return c.r; const r = S.look(q); M.set(q, { v: S.c.version, r }); return r; };
+const memo = new WeakMap(); const want = (S, q, db) => { let M = memo.get(S); if (!M) memo.set(S, M = new Map()); const key = (db ?? '') + '\0' + q; const c = M.get(key); if (c && c.v === S.c.version) return c.r; const r = S.look(q, db); M.set(key, { v: S.c.version, r }); return r; };
 const result = (names) => (m, q, st) => { const S = bind(m, st); if (!S?.results.length) return false; const k = q.trim(); const D = (S.seen ??= new Map()); if (D.has(names + k)) return true; const L = S.results.filter((x) => !x.tried?.has(names + k)); if (!L.length) return false; const W = want(S, k); if (!W) return false; const ord = /order\s+by[^)]*$/i.test(k); for (const x of L) { (x.tried ??= new Set()).add(names + k); if (x.cols.length !== W.cols.length || (names && x.cols.some((c, i) => c.name !== W.cols[i].name))) continue; if (same(x.S.text ? x.S.text(x) : x.rows, W.rows, ord)) { D.set(names + k, 1); return true; } } return false; };
 const re = (x) => { const i = x.lastIndexOf('/'); return new RegExp(x.slice(1, i), x.slice(i + 1)); };
 export const atoms = {
-  result: result(''), resultCols: result('n:'), sql: (m, q, st) => { const S = bind(m, st); const r = S && want(S, q.trim()); return r?.rows[0]?.[0] === 't'; }, sqlin: (m, t, st) => { const S = bind(m, st); const [, db, q] = /^\s*([\w-]+)\s*:\s*([^]*)$/.exec(t) ?? []; return S?.look(q, db)?.rows[0]?.[0] === 't'; },
+  result: result(''), resultCols: result('n:'), sql: (m, q, st) => { const S = bind(m, st); const r = S && want(S, q.trim()); return r?.rows[0]?.[0] === 't'; }, sqlin: (m, t, st) => { const S = bind(m, st); const [, db, q] = /^\s*([\w-]+)\s*:\s*([^]*)$/.exec(t) ?? []; return !!S && want(S, q, db)?.rows[0]?.[0] === 't'; },
   ranLike: (m, x, st) => !!bind(m, st)?.feed.some((f) => f.k !== 'error' && re(x).test(f.q)), failedLike: (m, x, st) => !!bind(m, st)?.feed.some((f) => f.k === 'error' && re(x).test(`${f.q} => ${f.e.message}`)), inLike: (m, x, st) => { const [, tool, r] = /^\s*(\w+)\s*,\s*([^]*)$/.exec(x); return !!bind(m, st)?.feed.some((f) => f.k !== 'error' && (f.tool ?? 'psql') === tool && re(r).test(f.q)); }, metaLike: (m, x, st) => !!bind(m, st)?.metas?.some((f) => re(x).test(f)), sess: (m, n, st) => !!bind(m, st)?.c.sessions.some((s) => s.app === n && !s.fake),
 };
