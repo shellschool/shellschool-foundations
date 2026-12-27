@@ -43,6 +43,7 @@ const CAT = {
   'python:3.12': { also: ['latest', '3', '3.12-bookworm'], age: 50, make: () => python('3.12.7', true) }, 'python:3.12-slim': { also: ['slim', '3-slim', '3.12-slim-bookworm'], age: 50, make: () => python('3.12.7', false) },
   'golang:1.23-alpine': { also: ['alpine', '1.23.2-alpine'], age: 42, make: () => [...alpine('3.20', 7.8), { by: 'RUN /bin/sh -c install go1.23.2.linux-amd64.tar.gz', cfg: { Env: ['PATH=/go/bin:/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin', 'GOLANG_VERSION=1.23.2', 'GOPATH=/go'] }, run: (v, I) => { bin(v, '/usr/local/go/bin/go', { prog: 'go', fake: 237 * MB, ver: '1.23.2' }); I.pk.go = '1.23.2'; } }, { by: 'WORKDIR /go', cfg: { WorkingDir: '/go' }, run: (v) => v.put('/go', { type: 'd' }) }] },
   [PRIVATE + '/berth-api:1.4']: { also: ['latest'], age: 12, make: () => HARBOUR('berth-api', '1.4', 'berth-api', 8080, 9.2, { user: true }) }, [PRIVATE + '/berth-api:1.5']: { age: 1, make: () => HARBOUR('berth-api', '1.5', 'berth-api', 8080, 9.4, { user: true }) }, [PRIVATE + '/berth-api:1.6']: { age: 0.2, make: () => HARBOUR('berth-api', '1.6', 'berth-api', 8080, 9.4, { user: true }) },
+  [PRIVATE + '/panel:0.9']: { age: 95, make: () => HARBOUR('panel', '0.9', 'panel', 9000, 6.1) },
   [PRIVATE + '/tide-model:3']: { also: ['latest'], age: 33, make: () => HARBOUR('tide-model', '3', 'tide-model', 0, 61) },
 };
 export function buildSteps(I, v, steps, seed) { // runs the steps of an image, and notes what each one changed

@@ -55,7 +55,7 @@ desktop:
     icon: report
   files:
   - path: /home/learner/board/compose.yaml
-    content: "# The berth board\nservices:\n  web:\n    image: nginx:1.27-alpine\n    ports:\n      - \"8080:80\"\n    restart: unless-stopped\n  api:\n    image: registry.harbourline.lab/berth-api:1.5\n    restart: unless-stopped\n  # Marcus: a page to click containers. Only for a test!\n  panel:\n    image: alpine:3.20\n    command: sh -c \"cat /etc/panel.log; sleep 999999\"\n    ports:\n      - \"9000:9000\"\n    volumes:\n      - /var/run/docker.sock:/var/run/docker.sock\n      - ./panel.log:/etc/panel.log:ro\n"
+    content: "# The berth board\nservices:\n  web:\n    image: nginx:1.27-alpine\n    ports:\n      - \"8080:80\"\n    restart: unless-stopped\n  api:\n    image: registry.harbourline.lab/berth-api:1.5\n    restart: unless-stopped\n  # Marcus: a page to click containers. Only for a test!\n  panel:\n    image: registry.harbourline.lab/panel:0.9\n    ports:\n      - \"9000:9000\"\n    volumes:\n      - /var/run/docker.sock:/var/run/docker.sock\n      - ./panel.log:/var/lib/panel/access.log\n"
   - path: /home/learner/board/panel.log
     content: "2026-11-17 08:00:02 panel 0.9 listening on 0.0.0.0:9000, no password set\n2026-11-17 08:03:40 GET /containers from 10.20.4.66 200\n2026-11-17 21:58:19 GET /containers from 198.51.100.201 200\n2026-11-17 21:59:02 POST /containers/create from 198.51.100.201 201 name=sys-cache privileged=true\n2026-11-17 21:59:03 POST /containers/sys-cache/start from 198.51.100.201 204\n2026-11-17 22:20:47 GET /containers from 198.51.100.201 200\n"
   - path: /home/ops/.skerry/credentials

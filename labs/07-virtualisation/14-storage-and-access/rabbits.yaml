@@ -4,7 +4,7 @@
   clue: "How many letters has the word for never losing a file? Ask `echo 99.999999999`."
   when: "tried(/99\\.9{3,}/)"
   try: ["echo 99.999999999"]
-  link: ["Durability of object storage", "https://en.wikipedia.org/wiki/Durability_(database_systems)"]
+  link: ["Eleven nines, explained by Backblaze", "https://www.backblaze.com/blog/cloud-storage-durability/"]
 - id: elastic
   title: "The bucket and the pigeon"
   story: "In 2009, a South African company had enough of its slow internet line. It tied a memory card with 4 GB to a pigeon called Winston, and let him fly 80 kilometres. He won: when the card was copied, the line had moved 4 percent. Cloud providers later built the same idea as a truck."
