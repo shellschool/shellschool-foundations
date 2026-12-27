@@ -1,0 +1,12 @@
+// Breakwater: a filter in front of a web server (a web application firewall). Rules have conditions that must all be true, and an action: count or block.
+export const FIELDS = { path: 'Path and query', method: 'Method', ip: 'Address of the sender', ua: 'User agent' }; export const OPS = { contains: 'contains', begins: 'begins with', is: 'is exactly', matches: 'matches (regular expression)' };
+const plain = (t) => { try { return decodeURIComponent(t.replace(/\+/g, ' ')); } catch { return t; } }; // %2e and friends are made readable before the rules look at them
+const test = (c, r) => { const v = c.f === 'path' ? plain(String(r.path ?? '')) : String(r[c.f] ?? ''), w = String(c.v ?? ''); if (!w) return false; if (c.op === 'is') return v.toLowerCase() === w.toLowerCase(); if (c.op === 'begins') return v.toLowerCase().startsWith(w.toLowerCase()); if (c.op === 'matches') { try { return new RegExp(w.slice(0, 200), 'i').test(v.slice(0, 2000)); } catch { return false; } } return v.toLowerCase().includes(w.toLowerCase()); };
+export class Waf {
+  constructor(o, E) { this.E = E; this.host = o.host; this.rules = (o.rules ?? []).map((r, i) => ({ id: i + 1, on: true, action: 'count', conds: [], ...r })); this.log = (o.log ?? []).map((l) => { const [t, ip, method, path, ua, who] = l; return { t, ip, method, path, ua, bad: who === 'bad' }; }); }
+  hit(r, q) { return r.conds.length > 0 && r.conds.every((c) => test(c, q)); }
+  judge(q) { for (const r of this.rules) if (r.on && this.hit(r, q)) { r.live = (r.live ?? 0) + 1; if (r.action === 'block') return 'block'; } return null; }
+  save(x) { const i = this.rules.findIndex((r) => r.id === x.id); if (i < 0) this.rules.push({ on: true, ...x, id: Math.max(0, ...this.rules.map((r) => r.id)) + 1 }); else this.rules[i] = { ...this.rules[i], ...x }; this.E.note('waf.saved', x.name); this.E.changed(); }
+  stats(r) { const h = this.log.filter((q) => this.hit(r, q)); const bad = this.log.filter((q) => q.bad); return { hits: h.length, bad: h.filter((q) => q.bad).length, good: h.filter((q) => !q.bad).length, missed: bad.length - h.filter((q) => q.bad).length, list: h }; }
+  good(action = 'block') { const R = this.rules.filter((r) => r.on && r.action === action); if (!R.length) return false; const any = (q) => R.some((r) => this.hit(r, q)); return this.log.every((q) => any(q) === q.bad); } // stops every attack of the log, and nobody else
+}

@@ -3,6 +3,8 @@ import { cmds, strftime, human, C, PERF } from './commands.js';
 import { basename, dirname } from './vfs.js';
 import { Usage, opts } from './shell.js';
 import { doMount } from './commands-remote.js';
+import { PKGS } from './commands-sys.js';
+if (!PKGS.curl) throw new Error('load order'); // apt and dpkg there are the simple ones and must be loaded first. The bundler keeps this order only if a value is really used.
 const pad = (s, n) => String(s).padStart(n), padr = (s, n) => String(s).padEnd(n); const root = (c) => c.who.name === 'root'; const Y = (c) => c.vfs.sys;
 const table = (rows, right = []) => { const w = []; rows.forEach((r) => r.forEach((v, i) => { w[i] = Math.max(w[i] ?? 0, String(v).length); })); return rows.map((r) => r.map((v, i) => (right.includes(i) ? pad(v, w[i]) : i === r.length - 1 ? v : padr(v, w[i]))).join(' ') + '\n').join(''); };
 

@@ -2,6 +2,7 @@
 //   desktop.apps      powershell, psadmin (asks for permission first), cmd, regedit, eventvwr, services, usersapp, taskschd, winsec, and the general files, editor, taskmgr, guide
 //   desktop.term      the main terminal of the lab: powershell (default), psadmin or cmd
 //   desktop.<other>   groups, users, files (zone, exe, strings, acl, ads, pub, run), remove, registry, services, tasks, procs, events, net, gooddns, shares, fwrules, fwprofiles, defender, policy, updates, hotfix, volumes, sites, assoc, history, env, corrupt, startAt, banner. See setup() in world.js.
+//   world: {edition: Enterprise}   the edition of Windows (default Pro)
 //   files[].run       what a program does when it is started: {out: text, ps: PowerShell text, proc: false}
 // Engine: parse.js (PowerShell grammar), lang.js (values, operators, formatting), shell.js (prompt, paths, running), base.js + syscmd.js (cmdlets), native.js (ipconfig, net, reg...), cmd.js (cmd.exe), winfs.js (NTFS, registry), system.js (services, events, accounts...).
 import './base.js'; import './native.js'; import './syscmd.js'; import * as book from './man.js'; import { bookOf } from '../../apps/guide.js'; import { buildWin } from './world.js'; import { PSShell } from './shell.js'; import { Parser } from './parse.js'; import { apps, css, consent } from './apps.js'; import { bits, FULL, toWin } from './winfs.js'; import { killP } from './native.js';
