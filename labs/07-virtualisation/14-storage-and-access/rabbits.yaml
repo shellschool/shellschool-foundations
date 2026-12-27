@@ -1,0 +1,21 @@
+- id: eleven
+  title: "Eleven nines"
+  story: "Big object stores promise 99.999999999 percent durability a year. With ten million files, you would lose one every ten thousand years. That is longer than people have written things down. It does not help at all against somebody who has the right to delete them."
+  clue: "How many letters has the word for never losing a file? Ask `echo 99.999999999`."
+  when: "tried(/99\\.9{3,}/)"
+  try: ["echo 99.999999999"]
+  link: ["Durability of object storage", "https://en.wikipedia.org/wiki/Durability_(database_systems)"]
+- id: elastic
+  title: "The bucket and the pigeon"
+  story: "In 2009, a South African company had enough of its slow internet line. It tied a memory card with 4 GB to a pigeon called Winston, and let him fly 80 kilometres. He won: when the card was copied, the line had moved 4 percent. Cloud providers later built the same idea as a truck."
+  clue: "Try to upload something with `--pigeon`, or say hello to `winston`."
+  when: "tried(/pigeon|winston/i)"
+  try: ["echo hello winston"]
+  link: ["Pigeon versus broadband, The Register", "https://www.theregister.co.uk/2009/09/10/pigeon_v_broadband/"]
+- id: centcom
+  title: "Not a very secret name"
+  story: "In 2017, a researcher typed names into a browser and found three buckets of the American military, open to anybody with a free account. Inside were about 1.8 billion posts, collected from social networks. The names of the buckets? centcom-backup, centcom-archive and pacom-archive."
+  clue: "Guess like a researcher: try to list a bucket whose name ends in `-backup`."
+  when: "tried(/(sky|https):\\/\\/[\\w-]+-(backup|archive)/)"
+  try: ["skerry storage ls sky://harbourline-backup"]
+  link: ["Pentagon buckets, UpGuard", "https://www.upguard.com/breaches/cloud-leak-centcom"]
