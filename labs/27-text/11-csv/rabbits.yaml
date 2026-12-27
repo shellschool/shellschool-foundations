@@ -1,0 +1,26 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml.
+
+- id: lostcases
+  title: "The rows that did not fit"
+  story: "In autumn 2020, the health agency of England lost nearly 16,000 positive Covid tests for days. The data came as CSV and went into an old spreadsheet format that holds only 65,536 rows. The rest was cut off, quietly. Thousands of contacts were warned too late."
+  clue: "How many rows did an old spreadsheet hold? It is a power of two, 2 to the 16th. Ask for exactly that many lines with `head`."
+  when: "tried(/65,?536/)"
+  try: ["head -n 65536 orders.csv | wc -l"]
+  link: ["What happened, by Computer Weekly", "https://www.computerweekly.com/news/252490083/Technical-glitch-causes-nearly-16000-Covid-19-cases-to-go-unreported"]
+
+- id: debt
+  title: "The formula that forgot some countries"
+  story: "A famous study said that countries with high debt do not grow. Governments used it to justify hard cuts. In 2013, the student Thomas Herndon got the spreadsheet for his homework, and found that a formula had left out several countries. The growth was 2.2 percent, not minus 0.1."
+  clue: "Lena's spreadsheet shows nonsense, and she is not alone. Print the average of the orders with `csvstat --mean`, and wonder which rows are in it."
+  when: "tried(/csvstat.*--mean/)"
+  try: ["csvstat --mean -c order orders.csv"]
+  link: ["Growth in a Time of Debt", "https://en.wikipedia.org/wiki/Growth_in_a_Time_of_Debt"]
+
+- id: blackboard
+  title: "Born from an eraser"
+  story: "At Harvard, Dan Bricklin watched a professor calculate a table on the blackboard. After one mistake, he had to wipe out and rewrite cell after cell. Bricklin wanted a blackboard that does it by itself. In 1979 it became VisiCalc, and people bought computers only to run it."
+  clue: "The first spreadsheet for home computers was called VisiCalc. Try to start it."
+  when: "tried(/visicalc|bricklin/i)"
+  try: ["visicalc orders.csv"]
+  link: ["VisiCalc", "https://en.wikipedia.org/wiki/VisiCalc"]
