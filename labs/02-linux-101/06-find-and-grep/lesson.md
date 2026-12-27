@@ -14,7 +14,7 @@
 | `-type f`, `-type d` | Files, folders |
 | `-size +100k` | Larger than 100 KB. `-` is smaller |
 | `-mtime -1` | Changed less than a day ago. `-mmin -30`: 30 minutes |
-| `-user marcus` | The owner. Also `-group` |
+| `-user martin` | The owner. Also `-group` |
 | `-perm -4000` | Permission bits, here setuid |
 | `-empty` | Nothing inside |
 | `-maxdepth 2` | Do not go deeper |
@@ -64,7 +64,7 @@ An IP address, roughly: `grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}'`
 2. `find /etc -name '*.conf' -type f 2>/dev/null | wc -l`: 3
 3. `find /var/log -size +100k`: access.log
 4. `find /etc -type f -mtime -1 2>/dev/null`: night-job
-5. `find /srv/share -user marcus`: draft-budget.txt
+5. `find /srv/share -user martin`: draft-budget.txt
 6. `find scratch -name '*.tmp' -delete`
 7. `which python3`
 8. `grep -ic error /var/log/syslog`: 43

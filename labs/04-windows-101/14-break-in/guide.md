@@ -35,16 +35,16 @@ One more step back. The parent of PowerShell is not a person but a text program.
 ## from > The chain
 Now you are at the beginning. Windows has marked the document with its origin, in the stream `Zone.Identifier`.
 ? `Get-Content` with `-Stream Zone.Identifier`.
-? `Get-Content C:\Users\mira\Downloads\invoice-7731.docm -Stream Zone.Identifier`
+? `Get-Content C:\Users\mary\Downloads\invoice-7731.docm -Stream Zone.Identifier`
 ? It came from **invoices.example**. Now you can look for everybody else who has visited this site.
 ~ ans 203.0.113.50: That is where the malware came from. Where did the document come from?
 # What else did they do?
 ## acct > The chain
-The attacker worked with Mira's rights for more than an hour. A new account with administrator rights is a comfortable way back, even when the malware is gone.
+The attacker worked with Mary's rights for more than an hour. A new account with administrator rights is a comfortable way back, even when the malware is gone.
 ? Event 4720 means that an account was created. Or compare the list of accounts with what you know.
 ? `Get-LocalGroupMember Administrators`, or `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720} | Format-List`
 ? It is called **svc_backup**. Backups do not need a person to sign in.
-~ ans mira: Her account was used for it. What is the new one called?
+~ ans mary: Her account was used for it. What is the new one called?
 ## out > The chain
 The worst question comes last: did something leave the company? Look at the programs that winhost itself started.
 ? Look at the newest event 4688. The parent is winhost.exe.
@@ -72,7 +72,7 @@ A program that dies and comes back has a helper. This one is a **scheduled task*
 ! Disable-ScheduledTask "Tide Sync Helper"
 ~ cmd /disable-scheduledtask.*tidebrowser/i: That one keeps the browser up to date. Look at the author and at what each task runs.
 ## run > Clean
-The second way back is in the registry, in Mira's **Run** key. Remove the value of the attacker and leave the mail program alone.
+The second way back is in the registry, in Mary's **Run** key. Remove the value of the attacker and leave the mail program alone.
 ? `Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run`
 ? `Remove-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run WinHost`
 ! Remove-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run WinHost

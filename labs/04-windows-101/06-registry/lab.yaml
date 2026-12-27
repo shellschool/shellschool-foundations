@@ -15,9 +15,9 @@ desktop:
   apps: [powershell, psadmin, regedit, files, guide]
   open: [powershell]
   files:
-    - {path: 'C:\Users\mira\AppData\Roaming\tsync.exe', exe: 64, strings: ["SHELLSCHOOL lab sample, harmless"], age: 3}
+    - {path: 'C:\Users\mary\AppData\Roaming\tsync.exe', exe: 64, strings: ["SHELLSCHOOL lab sample, harmless"], age: 3}
   registry:
-    'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run': {TideSync: 'C:\Users\mira\AppData\Roaming\tsync.exe /quiet'}
+    'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Run': {TideSync: 'C:\Users\mary\AppData\Roaming\tsync.exe /quiet'}
     'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\RunMRU': {a: 'cmd\1', b: 'services.msc\1', c: '\\files01\share\1', d: 'control\1', MRUList: cbda}
     'HKCU\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\TypedPaths': {url1: 'C:\ProgramData', url2: '\\files01\payroll'}
 checks:
@@ -28,9 +28,9 @@ checks:
   - {id: new, title: "Make a key `HKCU:\\Software\\Harbourline` with a value `Berth` that contains 4", type: simulated_state, condition: "reg(HKCU\\SOFTWARE\\Harbourline, Berth, 4)"}
   - {id: no, title: "Try to do the same in `HKLM:\\SOFTWARE`, without administrator rights", type: simulated_state, condition: "pserror ~ /SecurityException/"}
   - {id: soft, title: "Which version of ShipSync is installed? The key `Uninstall` lists all programs", type: answer_submitted, prompt: Version, accept: [2.3.0], verify: "(Get-ItemProperty HKLM:\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\ShipSync).DisplayVersion"}
-  - {id: run, title: "Which value in Mira's `Run` key starts a program from a hidden folder?", type: answer_submitted, prompt: Name of the value, accept: [tidesync]}
+  - {id: run, title: "Which value in Mary's `Run` key starts a program from a hidden folder?", type: answer_submitted, prompt: Name of the value, accept: [tidesync]}
   - {id: rmrun, title: "Remove this value, and only this one", type: simulated_state, condition: "noreg(HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run, TideSync) && reg(HKCU\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run, Mailbox)"}
-  - {id: mru, title: "Open the **Registry Editor**. What did Mira type last into the box Run (Windows+R)?", detail: "Key: `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RunMRU`. `MRUList` gives the order.", type: answer_submitted, prompt: Text, accept: ['\\files01\share', '\\files01\share\1', 'files01\share']}
+  - {id: mru, title: "Open the **Registry Editor**. What did Mary type last into the box Run (Windows+R)?", detail: "Key: `HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\RunMRU`. `MRUList` gives the order.", type: answer_submitted, prompt: Text, accept: ['\\files01\share', '\\files01\share\1', 'files01\share']}
   - {id: rdp, title: "May people use Remote Desktop on this computer? Read `fDenyTSConnections`", detail: "Key: `HKLM:\\SYSTEM\\CurrentControlSet\\Control\\Terminal Server`", type: answer_submitted, prompt: Yes or no, accept: ["no", nein, denied], wrong: "Read the name once more: f**Deny**TSConnections."}
   - {id: exp, title: "Export your key `HKCU\\Software\\Harbourline` to a file called `harbourline.reg`", type: simulated_state, condition: "reg-export == HKCU\\SOFTWARE\\Harbourline"}
   - {id: imp, title: "Delete the key, then bring it back from the file", type: simulated_state, condition: "reg-import && reg(HKCU\\SOFTWARE\\Harbourline, Berth, 4) && typed(/^(remove-item|rm|ri|del|rd|reg delete|reg\\.exe delete)\\b.*harbourline/i)"}

@@ -8,7 +8,7 @@
 ## Variables
 | Write | Does |
 |---|---|
-| `NAME=Mira` | Set. No spaces |
+| `NAME=Mary` | Set. No spaces |
 | `echo "$NAME"` | Read |
 | `export NAME` | Pass it on to programs you start |
 | `unset NAME` | Remove |
@@ -83,11 +83,11 @@ for i in $(seq 1 5); do echo "try $i"; done
 3. `export PORT`
 4. `ls /nope`, then `echo $?`: 2
 5. `echo "alias logs='cd /var/log'" >> ~/.bashrc`, then `source ~/.bashrc`
-6. `nano hello.sh`, two lines: `#!/bin/bash` and `echo "Hello, $1"`. Then `chmod +x hello.sh` and `./hello.sh Mira`
+6. `nano hello.sh`, two lines: `#!/bin/bash` and `echo "Hello, $1"`. Then `chmod +x hello.sh` and `./hello.sh Mary`
 7. `nano count.sh` with the line `grep -L 'all quiet' reports/*.txt | wc -l`. Then `bash count.sh`
 8. `nano check.sh` with a `for` loop over `$(cat servers.txt)` and an `if ping -c 1`. Then `bash check.sh`
-9. `bash -x hello.sh Mira`
-10. `mkdir bin`, `mv hello.sh bin/`, `export PATH="$HOME/bin:$PATH"`, `hello.sh Mira`
+9. `bash -x hello.sh Mary`
+10. `mkdir bin`, `mv hello.sh bin/`, `export PATH="$HOME/bin:$PATH"`, `hello.sh Mary`
 
 ## Further reading
 - [ShellCheck, finds mistakes in scripts](https://www.shellcheck.net/)
