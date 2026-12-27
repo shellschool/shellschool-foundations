@@ -8,9 +8,9 @@
 - id: berferd
   title: "Berferd in the box"
   story: "In 1991, a stranger tried to break into a gateway at Bell Labs. Bill Cheswick did not lock him out. He built a cage with chroot, an old ancestor of containers, let the visitor play in it for months, and watched. He called him Berferd, and wrote it all down."
-  clue: "Try the ancestor of all containers: type `chroot`."
-  when: "tried(/\bchroot\b/)"
-  try: ["chroot /tmp"]
+  clue: "An old visitor may still have an account here. Ask `id` about `berferd`."
+  when: "tried(/\\bberferd\\b/)"
+  try: ["id berferd"]
   link: ["An Evening with Berferd", "https://www.cerias.purdue.edu/apps/reports_and_papers/view/1007"]
 - id: tesla
   title: "Somebody else's electricity"
