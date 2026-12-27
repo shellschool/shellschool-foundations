@@ -1,0 +1,219 @@
+schema_version: 1
+id: 10-json-csv-and-logs
+title: "JSON, CSV and logs"
+summary: Tools talk to each other in a few formats. Read inventories, staff lists and logs the way they are meant to be read, write files that others can use, and find the hour that somebody cut out of a log.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [python, json, csv, jsonl, datetime, logs, csv injection]
+objectives: [Read and write JSON, Read and write CSV without breaking it, Count events in structured logs, Calculate with times]
+standards: {mitre_attack: [T1070], nist: [SP 800-92], cwe: [CWE-1236]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [python]
+  apps: [terminal, pyedit, files, guide]
+  open: [terminal, pyedit]
+  banner: false
+  files:
+    - path: /home/learner/hosts.json
+      age: 1
+      content: |
+        [
+          {"name": "files01", "ip": "10.20.4.17", "owner": "ops", "patched": "2026-11-02", "ports": [22, 80, 445]},
+          {"name": "web01", "ip": "10.20.4.20", "owner": "marcus", "patched": "2026-08-14", "ports": [22, 80, 3389]},
+          {"name": "api", "ip": "10.20.4.25", "owner": "priya", "patched": "2026-10-30", "ports": [80]},
+          {"name": "backup01", "ip": "10.20.4.60", "owner": "ops", "patched": "2026-06-09", "ports": [21, 22, 873]}
+        ]
+    - path: /home/learner/settings.json
+      age: 1
+      content: |
+        {
+          "host": "files01",
+          "port": 8873,
+          "interval": 15,
+          "owners": ["ops", "priya"],
+        }
+    - path: /home/learner/staff.csv
+      age: 12
+      content: |
+        name,account,room,admin,mfa
+        "Okafor, Mira",mira,12,no,yes
+        "Raman, Priya",priya,7,yes,yes
+        "Brandt, Lena",lena,3,no,no
+        Marcus,marcus,7,yes,no
+        "Nyström ""Nils"" Björn",bjorn,9,yes,no
+    - path: /home/learner/logs/auth.log
+      age: 0.2
+      content: |
+        Nov 18 01:02:11 files01 sshd[4105]: Failed password for root from 203.0.113.45 port 44905 ssh2
+        Nov 18 01:02:42 files01 sshd[4112]: Failed password for invalid user admin from 203.0.113.45 port 37252 ssh2
+        Nov 18 03:17:42 files01 sshd[4170]: Accepted password for marcus from 198.51.100.23 port 50140 ssh2
+        Nov 18 07:58:10 files01 sshd[4302]: Accepted publickey for priya from 10.20.4.52 port 51822 ssh2
+        Nov 18 08:01:55 files01 sudo:    priya : TTY=pts/1 ; PWD=/home/priya ; USER=root ; COMMAND=/usr/bin/apt update
+    - path: /home/learner/logs/api.jsonl
+      age: 0.2
+      content: |
+        {"time": "2026-11-18T08:00:02Z", "path": "/v2/status", "status": 200, "ms": 12}
+        {"time": "2026-11-18T08:00:09Z", "path": "/v2/tickets", "status": 500, "ms": 2041}
+        {"time": "2026-11-18T08:01:14Z", "path": "/v2/hosts", "status": 200, "ms": 31}
+        {"time": "2026-11-18T08:01:50Z", "path": "/v2/tickets", "status": 502, "ms": 3000}
+        {"time": "2026-11-18T08:02:02Z", "path": "/v2/status", "status": 503, "ms": 8}
+        {"time": "2026-11-18T08:02:31Z", "path": "/v2/tickets", "status": 201, "ms": 55}
+        {"time": "2026-11-18T08:03:00Z", "path": "/v2/tickets", "status": 500, "ms": 1877}
+        {"time": "2026-11-18T08:03:20Z", "path": "/v2/nothing", "status": 404, "ms": 3}
+    - path: /home/learner/logs/door.log
+      age: 0.2
+      content: |
+        2026-11-17 22:04:10 gate north closed by mira
+        2026-11-17 22:31:55 round 1 all quiet
+        2026-11-17 23:02:07 round 2 all quiet
+        2026-11-17 23:31:12 round 3 all quiet
+        2026-11-18 00:01:40 round 4 all quiet
+        2026-11-18 02:46:40 round 9 all quiet
+        2026-11-18 03:16:02 round 10 all quiet
+        2026-11-18 03:47:31 round 11 all quiet
+        2026-11-18 04:15:00 gate north opened by lena
+  python:
+    open: hosts.json
+    tests:
+      old:
+        file: old.py
+        title: "old.py DATE lists the servers without updates since that day"
+        solution: |
+          import json
+          import sys
+
+          with open("hosts.json") as f:
+              hosts = json.load(f)
+
+          late = [h for h in hosts if h["patched"] < sys.argv[1]]
+          for h in sorted(late, key=lambda h: h["patched"]):
+              print(h["patched"], h["name"])
+        cases:
+          - {name: since October, args: ["2026-10-01"], has: ["/^2026-06-09 backup01\\s*\\n2026-08-14 web01\\s*$/"], want: "2026-06-09 backup01\n2026-08-14 web01"}
+          - {name: other servers, args: ["2026-11-01"], files: {hosts.json: "[{\"name\": \"b\", \"patched\": \"2026-10-31\"}, {\"name\": \"a\", \"patched\": \"2025-12-31\"}, {\"name\": \"c\", \"patched\": \"2026-11-01\"}]"}, has: ["/^2025-12-31 a\\s*\\n2026-10-31 b\\s*$/"], want: "2025-12-31 a\n2026-10-31 b", say: "The oldest first. A server that was updated on the day itself is not late."}
+      close:
+        file: close.py
+        title: "close.py HOST PORT takes a port out of hosts.json"
+        solution: |
+          import json
+          import sys
+
+          name, port = sys.argv[1], int(sys.argv[2])
+          with open("hosts.json") as f:
+              hosts = json.load(f)
+
+          for h in hosts:
+              if h["name"] == name and port in h["ports"]:
+                  h["ports"].remove(port)
+
+          with open("hosts.json", "w") as f:
+              json.dump(hosts, f, indent=2)
+        cases:
+          - {name: closes one port, args: [b, "23"], files: {hosts.json: "[{\"name\": \"a\", \"ports\": [22, 23]}, {\"name\": \"b\", \"ports\": [22, 23, 80]}]"}, file: {path: hosts.json, has: ["/\"a\",\\s*\"ports\":\\s*\\[\\s*22,\\s*23\\s*\\]/", "/\"b\",\\s*\"ports\":\\s*\\[\\s*22,\\s*80\\s*\\]/"]}, want: "a still has 22 and 23, b has 22 and 80, and hosts.json is still JSON", say: "Only the named server changes. Write with json.dump: str() makes single quotes, and that is not JSON."}
+          - {name: a port that is not there, args: [a, "443"], files: {hosts.json: "[{\"name\": \"a\", \"ports\": [22]}]"}, code: 0, file: {path: hosts.json, has: ["/\\[\\s*22\\s*\\]/"]}, want: "no error, and hosts.json as before"}
+      nomfa:
+        file: nomfa.py
+        title: "nomfa.py FILE lists administrators without a second factor"
+        solution: |
+          import csv
+          import sys
+
+          with open(sys.argv[1], newline="", encoding="utf-8") as f:
+              for row in csv.DictReader(f):
+                  if row["admin"] == "yes" and row["mfa"] == "no":
+                      print(row["account"], "-", row["name"])
+        cases:
+          - {name: the staff list, args: [staff.csv], has: ["/^marcus - Marcus\\s*\\nbjorn - Nyström \"Nils\" Björn\\s*$/"], want: "marcus - Marcus\nbjorn - Nyström \"Nils\" Björn"}
+          - {name: columns in another order, args: [t.csv], files: {t.csv: "mfa,account,admin,name\nno,ann,yes,\"Lee, Ann\"\nyes,bob,yes,Bob\nno,cy,no,Cy\n"}, has: ["/^ann - Lee, Ann\\s*$/"], want: "ann - Lee, Ann", say: "Use the names of the columns, not their numbers."}
+      logins:
+        file: logins.py
+        title: "logins.py FILE writes logins.csv"
+        solution: |
+          import csv
+          import re
+          import sys
+
+          pattern = re.compile(r"(\d\d:\d\d:\d\d) .*(Failed|Accepted) \w+ for (?:invalid user )?(\S+) from (\S+)")
+          with open(sys.argv[1]) as log, open("logins.csv", "w", newline="") as f:
+              writer = csv.writer(f)
+              writer.writerow(["time", "result", "account", "address"])
+              for line in log:
+                  hit = pattern.search(line)
+                  if hit:
+                      writer.writerow(hit.groups())
+        cases:
+          - {name: the auth log, args: [logs/auth.log], file: {path: logins.csv, has: ["/^time,result,account,address\\r?\\n01:02:11,Failed,root,203\\.0\\.113\\.45\\r?\\n01:02:42,Failed,admin,203\\.0\\.113\\.45\\r?\\n03:17:42,Accepted,marcus,198\\.51\\.100\\.23\\r?\\n07:58:10,Accepted,priya,10\\.20\\.4\\.52\\r?\\n$/"]}, want: "a first line time,result,account,address and four rows"}
+          - {name: a name with a comma, args: [t.log], files: {t.log: "Nov 18 01:00:00 x sshd[1]: Failed password for invalid user a,b from 192.0.2.1 port 1 ssh2\n"}, file: {path: logins.csv, has: ["01:00:00,Failed,\"a,b\",192.0.2.1"]}, say: "An attacker may use a comma in a name. csv.writer puts such a value into quotes."}
+      cells:
+        file: cells.py
+        title: "safe_cell(text) stops formulas"
+        solution: |
+          def safe_cell(text):
+              if text[:1] in ("=", "+", "-", "@", "\t", "\r"):
+                  return "'" + text
+              return text
+        cases:
+          - {name: formulas, calls: [["safe_cell('=1+1') == \"'=1+1\"", "True"], ["safe_cell('@SUM(A1)') == \"'@SUM(A1)\"", "True"], ["safe_cell('+4912') == \"'+4912\"", "True"], ["safe_cell('-2+3') == \"'-2+3\"", "True"]]}
+          - {name: normal text, calls: [["safe_cell('marcus')", "marcus"], ["safe_cell('a=b')", "a=b"]], say: "Only the first character counts."}
+          - {name: an empty cell, calls: [["safe_cell('')", "''"]], say: "text[0] is an error for an empty text."}
+      errors:
+        file: errors.py
+        title: "errors.py FILE counts server errors for every path"
+        solution: |
+          import json
+          import sys
+          from collections import Counter
+
+          counts = Counter()
+          with open(sys.argv[1]) as f:
+              for line in f:
+                  if not line.strip():
+                      continue
+                  entry = json.loads(line)
+                  if entry["status"] >= 500:
+                      counts[entry["path"]] += 1
+          for path, number in counts.most_common():
+              print(number, path)
+        cases:
+          - {name: the api log, args: [logs/api.jsonl], has: ["/^3 \\/v2\\/tickets\\s*\\n1 \\/v2\\/status\\s*$/"], want: "3 /v2/tickets\n1 /v2/status"}
+          - {name: an empty line in the file, args: [t.jsonl], files: {t.jsonl: "{\"path\": \"/a\", \"status\": 500}\n\n{\"path\": \"/b\", \"status\": 499}\n"}, has: ["/^1 \\/a\\s*$/"], want: "1 /a", say: "499 is not a server error. They begin at 500."}
+      gaps:
+        file: gaps.py
+        title: "gaps.py FILE MINUTES finds holes in a log"
+        solution: |
+          import sys
+          from datetime import datetime, timedelta
+
+          limit = timedelta(minutes=int(sys.argv[2]))
+          before = None
+          with open(sys.argv[1]) as f:
+              for line in f:
+                  now = datetime.strptime(line[:19], "%Y-%m-%d %H:%M:%S")
+                  if before and now - before > limit:
+                      print(before, "->", now)
+                  before = now
+        cases:
+          - {name: over midnight, args: [t.log, "60"], files: {t.log: "2026-11-17 23:30:00 a\n2026-11-18 00:15:00 b\n2026-11-18 01:45:00 c\n"}, has: ["/^2026-11-18 00:15:00 -> 2026-11-18 01:45:00\\s*$/"], want: "2026-11-18 00:15:00 -> 2026-11-18 01:45:00", say: "Between 23:30 and 00:15 are 45 minutes. With the date, Python knows that."}
+          - {name: exactly the limit, args: [t.log, "30"], files: {t.log: "2026-11-18 01:00:00 a\n2026-11-18 01:30:00 b\n"}, not: ["->"], code: 0, prints: false, say: "Only more than the limit is a hole."}
+checks:
+  - {id: owner, title: "Load `hosts.json` at the prompt with the module `json`. What is the address of the third host in the list?", type: answer_submitted, prompt: Address, accept: ["10.20.4.25"], verify: "python3 -c 'import json; print(json.load(open(\"hosts.json\"))[2][\"ip\"])'"}
+  - {id: badline, title: "Check `settings.json` with `python3 -m json.tool settings.json`. In which line does Python see the mistake?", type: answer_submitted, prompt: Line, accept: ["5", "6", "line 6", "line 5"], verify: "python3 -m json.tool settings.json 2>&1 | grep -o 'line [0-9]*'"}
+  - {id: fix, title: "Repair `settings.json` and check it again", type: simulated_state, condition: "said(/json\\.tool\\s+(<\\s*)?\\S*settings\\.json/, /\"owners\": \\[/) && has(/home/learner/settings.json, /8873/)"}
+  - {id: old, title: "Write `old.py DATE`: it reads `hosts.json` and prints date and name of all servers that were last patched before this day, the oldest first", type: simulated_state, condition: passes(old)}
+  - {id: close, title: "Write `close.py HOST PORT`: it removes a port from the list of this server and saves `hosts.json`. Then close 3389 on web01", type: simulated_state, condition: "passes(close) && !has(/home/learner/hosts.json, /3389/) && has(/home/learner/hosts.json, /\"873\"|873/)"}
+  - {id: pieces, title: "How many pieces do you get from the line of Lena Brandt in `staff.csv` with `line.split(\",\")`?", detail: "The file has 5 columns. That is the problem.", type: answer_submitted, prompt: Pieces, accept: ["6", six], verify: "python3 -c 'print(len([l for l in open(\"staff.csv\") if \"lena\" in l][0].split(\",\")))'"}
+  - {id: nomfa, title: "Write `nomfa.py FILE`: it prints account and name of every administrator without MFA, like `marcus - Marcus`", type: simulated_state, condition: passes(nomfa)}
+  - {id: logins, title: "Write `logins.py FILE`: it turns an auth log into `logins.csv` with the columns time, result, account, address", detail: "The result is Failed or Accepted.", type: simulated_state, condition: passes(logins)}
+  - {id: cells, title: "Write `cells.py` with `safe_cell(text)`: a text that begins with `=`, `+`, `-` or `@` gets a `'` in front", type: simulated_state, condition: passes(cells)}
+  - {id: errors, title: "`logs/api.jsonl` has one JSON object in each line. Write `errors.py FILE`: it counts answers with status 500 and higher for each path, like `3 /v2/tickets`", type: simulated_state, condition: passes(errors)}
+  - {id: gaps, title: "Write `gaps.py FILE MINUTES`: it prints every place where more time than this lies between two lines, as `2026-11-18 00:15:00 -> 2026-11-18 01:45:00`", type: simulated_state, condition: passes(gaps)}
+  - {id: hole, title: "The guard writes a line every 30 minutes. How many minutes are missing in the hole of `logs/door.log`? Subtract the two times", type: answer_submitted, prompt: Minutes, accept: ["165", "2:45:00", "2:45"], verify: "python3 -c 'from datetime import datetime as d; f = \"%H:%M:%S\"; print(int((d.strptime(\"02:46:40\", f) - d.strptime(\"00:01:40\", f)).seconds / 60))'"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is wrong with `{'port': 22}` as JSON?", options: ["The number must stand in quotes", "JSON has no braces", "JSON wants double quotes"], correct: 2, explanation: "That is Python, not JSON. `json.dumps()` writes it correctly, `str()` does not."}
+  - {id: q2, prompt: "`json.load` and `json.loads`: what is the s for?", options: ["String: it reads from a text and not from a file", "Safe", "Several objects", "Slow"], correct: 0, explanation: "`load` and `dump` work with files, `loads` and `dumps` with text."}
+  - {id: q3, prompt: "Why do you not read CSV with `split(\",\")`?", options: ["It is too slow", "Values in quotes may contain commas and line ends", "split() only works with spaces"], correct: 1, explanation: "`\"Brandt, Lena\"` is one value. The module csv knows the rules for quotes."}
+  - {id: q4, prompt: "Why are times like 2026-11-18T08:00:02Z good for logs?", options: ["They are short", "They hide the time zone", "Nobody can forge them", "They sort correctly as text, and Z says that it is UTC"], correct: 3, explanation: "Year, month, day, hour: the biggest part comes first. That is ISO 8601."}
+  - {id: q5, prompt: "What does a hole in a log tell you?", options: ["Somebody has deleted lines", "It is a question: a crash, a pause, or somebody who deleted lines", "Nothing at all"], correct: 1, explanation: "Compare with other sources before you accuse somebody. Copies on another server show what is missing."}
