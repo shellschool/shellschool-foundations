@@ -102,7 +102,7 @@ for c in $(seq -w 0 999); do printf %s $c | sha256sum; done
 So the hash of a PIN, a phone number or a date of birth hides nothing. Passwords have the same problem. The next lab is about that.
 
 ## Walkthrough
-1. `sha256sum letter.txt`: b8e8aa71...
+1. `sha256sum letter.txt`: 0fb77e90...
 2. `echo a | sha256sum`: 64 digits, always
 3. Hash Viewer: click five different bits
 4. About 128 of 256, a half

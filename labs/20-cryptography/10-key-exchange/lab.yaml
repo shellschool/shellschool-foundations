@@ -16,29 +16,29 @@ desktop:
   apps: [terminal, dhbench, files, editor, guide]
   open: [dhbench]
   banner: false
-  notify: {title: "From Priya", body: "The depot in the north has a new line, and everybody on the island can listen to it. Can we still agree on a key over it?", icon: dhbench}
+  notify: {title: "From Prism", body: "The depot in the north has a new line, and everybody on the island can listen to it. Can we still agree on a key over it?", icon: dhbench}
   crypto:
     make:
-      - {key: "@priya", type: x25519, name: priya-x, pub: /home/learner/exchange/priya.pub, age: 2}
+      - {key: "@prism", type: x25519, name: prism-x, pub: /home/learner/exchange/prism.pub, age: 2}
       - {key: /home/learner/exchange/depot/north.pem, type: x25519, name: north-x, pub: /home/learner/exchange/depot/north.pub, age: 2}
       - {key: /home/learner/exchange/depot/south.pem, type: x25519, name: south-x, pub: /home/learner/exchange/depot/south.pub, age: 2}
-      - {key: "@mallory", type: x25519, name: mallory-x, pub: /home/learner/exchange/mira/mira-1.pub, age: 1}
-      - {key: "@mira", type: x25519, name: mira-x, pub: /home/learner/exchange/mira/mira-2.pub, age: 1}
-      - {file: /home/learner/exchange/mira/card.txt, content: "Business card, given to you by Mira herself\n\nMira Okafor, head of IT\nFingerprint of my key (SHA-256):\n{{keyfp @mira}}\n", age: 60}
+      - {key: "@mallory", type: x25519, name: mallory-x, pub: /home/learner/exchange/miso/miso-1.pub, age: 1}
+      - {key: "@miso", type: x25519, name: miso-x, pub: /home/learner/exchange/miso/miso-2.pub, age: 1}
+      - {file: /home/learner/exchange/miso/card.txt, content: "Business card, given to you by Miso herself\n\nMiso Oddley, head of IT\nFingerprint of my key (SHA-256):\n{{keyfp @miso}}\n", age: 60}
 checks:
   - {id: paint, title: "Key Exchange, tab **Colours**: choose two secret colours and send the mixed ones. Look at what the listener gets", type: simulated_state, condition: dh.paint}
-  - {id: a, title: "Tab **Numbers**: p = 23, g = 5. The secret of Mira is 6, the secret of Priya is 15. Which number does Mira send?", type: answer_submitted, prompt: A, accept: ["8"], verify: "echo $((5**6 % 23))"}
+  - {id: a, title: "Tab **Numbers**: p = 23, g = 5. The secret of Miso is 6, the secret of Prism is 15. Which number does Miso send?", type: answer_submitted, prompt: A, accept: ["8"], verify: "echo $((5**6 % 23))"}
   - {id: s, title: "Which secret do both of them have in the end?", type: answer_submitted, prompt: Secret, accept: ["2"], verify: "echo $((19**6 % 23))"}
   - {id: eve, title: "Be the listener. Break this small exchange by trying every number", type: simulated_state, condition: "dh.eve == 23"}
-  - {id: long, title: "Now use the longer prime, and give Mira the secret 876543210987. Attack again, until the computer gives up", type: simulated_state, condition: "dh.gaveup >= 40"}
+  - {id: long, title: "Now use the longer prime, and give Miso the secret 876543210987. Attack again, until the computer gives up", type: simulated_state, condition: "dh.gaveup >= 40"}
   - {id: mitm, title: "Tab **In the middle**: put Mallory between the two. Then let them compare fingerprints", type: simulated_state, condition: dh.caught}
   - {id: key, title: "Now a real one. Make a private key for X25519 in `my.pem`", type: simulated_state, condition: "key(/home/learner/exchange/my.pem, x25519)"}
-  - {id: pub, title: "Take out the public half as `my.pub`. This is what you send to Priya", type: simulated_state, condition: "pubof(/home/learner/exchange/my.pub, /home/learner/exchange/my.pem)"}
-  - {id: derive, title: "Priya's public half has arrived: `priya.pub`. Calculate the shared secret, and save it in `shared.bin`", type: simulated_state, condition: "shared(/home/learner/exchange/shared.bin, /home/learner/exchange/my.pem, /home/learner/exchange/priya.pub)"}
-  - {id: size, title: "How many bytes does this secret have?", type: answer_submitted, prompt: Bytes, accept: ["32"], verify: "openssl pkeyutl -derive -inkey depot/north.pem -peerkey priya.pub | wc -c"}
+  - {id: pub, title: "Take out the public half as `my.pub`. This is what you send to Prism", type: simulated_state, condition: "pubof(/home/learner/exchange/my.pub, /home/learner/exchange/my.pem)"}
+  - {id: derive, title: "Prism's public half has arrived: `prism.pub`. Calculate the shared secret, and save it in `shared.bin`", type: simulated_state, condition: "shared(/home/learner/exchange/shared.bin, /home/learner/exchange/my.pem, /home/learner/exchange/prism.pub)"}
+  - {id: size, title: "How many bytes does this secret have?", type: answer_submitted, prompt: Bytes, accept: ["32"], verify: "openssl pkeyutl -derive -inkey depot/north.pem -peerkey prism.pub | wc -c"}
   - {id: both, title: "Prove that both sides get the same. In `depot`, calculate `north.bin` for the north and `south.bin` for the south, and compare them", type: simulated_state, condition: "shared(/home/learner/exchange/depot/north.bin, /home/learner/exchange/depot/north.pem, /home/learner/exchange/depot/south.pub) && shared(/home/learner/exchange/depot/south.bin, /home/learner/exchange/depot/south.pem, /home/learner/exchange/depot/north.pub) && tried(/^(cmp|diff|sha\\d+sum|xxd|b2sum|md5sum|hexdump|od) .*(north|south|\\*)\\S*\\.?b?i?n?/)"}
   - {id: kdf, title: "Turn `shared.bin` into a clean key of 32 bytes with HKDF. Use the info text `depot-line`, and save the output in `session.key`", type: simulated_state, condition: "hkdfok(/home/learner/exchange/session.key, /home/learner/exchange/shared.bin, depot-line)"}
-  - {id: real, title: "In `mira` are two keys that both claim to be Mira's. Which one fits the fingerprint on her card?", type: answer_submitted, prompt: File, accept: [mira-2.pub, mira-2, "2", mira/mira-2.pub], verify: "cd mira; for n in 1 2; do h=$(openssl pkey -pubin -in mira-$n.pub -outform DER | sha256sum | cut -c1-64); grep -q $h card.txt && echo mira-$n.pub; done"}
+  - {id: real, title: "In `miso` are two keys that both claim to be Miso's. Which one fits the fingerprint on her card?", type: answer_submitted, prompt: File, accept: [miso-2.pub, miso-2, "2", miso/miso-2.pub], verify: "cd miso; for n in 1 2; do h=$(openssl pkey -pubin -in miso-$n.pub -outform DER | sha256sum | cut -c1-64); grep -q $h card.txt && echo miso-$n.pub; done"}
 flags: []
 quiz:
   - {id: q1, prompt: "What does a listener see in a Diffie-Hellman exchange?", options: ["Both secret numbers, but not what they are used for", "The numbers p, g, A and B, but not the result", "Nothing, because all of it is encrypted", "The shared secret, but in encrypted form"], correct: 1, explanation: "From A and B, the listener would have to find one of the secret numbers. With real sizes, nobody can."}

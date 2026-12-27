@@ -110,9 +110,9 @@ mapfile -t biggest < <(printf '%s\n' "${sizes[@]}" | sort -rn)
 An associative array uses text as keys instead of numbers, like a dictionary. It must be declared with `declare -A`, before the first use.
 
 ```bash
-declare -A owner=([web01]=priya [db01]=marcus)
+declare -A owner=([web01]=prism [db01]=marble)
 owner[mail01]=deploy
-echo "${owner[web01]}"          # priya
+echo "${owner[web01]}"          # prism
 echo "${#owner[@]}"             # 3 keys
 echo "${!owner[@]}"             # the keys
 unset 'owner[db01]'
@@ -201,6 +201,6 @@ The header is printed before the loop, so `sort` only sorts the rows. `-k2,2nr` 
 6. Write `scripts/fails.sh` with `declare -A fails` and `(( fails[$ip]++ ))`, and run it: 203.0.113.77 has 9, 198.51.100.23 has 5, 192.0.2.45 has 3 and 203.0.113.142 has 2. After `source scripts/fails.sh`, `${#fails[@]}` is 4.
 7. Of the three Accepted IPs, only 192.0.2.45 is a key in `fails`: three wrong passwords for deploy, then a right one.
 8. Change the last `done` of the script to `done | sort`.
-9. Read `owners.txt` with `while read -r host name; do owner[$host]=$name; done`. cctv03 has no owner. web01 has the most alerts, 4, and belongs to priya.
+9. Read `owners.txt` with `while read -r host name; do owner[$host]=$name; done`. cctv03 has no owner. web01 has the most alerts, 4, and belongs to prism.
 10. `longest "${ships[@]}"` prints Cormorant Bay.
 11. In the script, `printf '%-16s %5s\n' IP FAILS` before the loop, then one `printf '%-16s %5d\n'` per IP.

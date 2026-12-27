@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, certview, files, editor, guide]
   open: [certview]
   banner: false
-  notify: {title: "From Mira", body: "Our time server needs a certificate, and somebody should finally sort the folder with the old ones. That would be you!", icon: certview}
+  notify: {title: "From Miso", body: "Our time server needs a certificate, and somebody should finally sort the folder with the old ones. That would be you!", icon: certview}
   crypto:
     make:
       - {key: "@int.key", type: ec, curve: P-256, name: meridian-int}

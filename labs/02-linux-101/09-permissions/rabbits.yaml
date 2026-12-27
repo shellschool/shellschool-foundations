@@ -11,7 +11,7 @@
 - id: incident
   title: "This incident will be reported"
   story: "To whom? By default it goes to the log, and sometimes in a mail to root. On a well-run network, someone in security really does see it."
-  clue: "Give priya a new password, become her, then try sudo."
+  clue: "Give prism a new password, become her, then try sudo."
   raised: true
   link: ["The naughty list", "https://xkcd.com/838/"]
 

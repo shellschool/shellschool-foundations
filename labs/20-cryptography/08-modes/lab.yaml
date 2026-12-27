@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, modes, files, editor, guide]
   open: [modes]
   banner: false
-  notify: {title: "From Priya", body: "ShipSync encrypts everything with AES, says the maker. But look at the picture that it sent. I can see our ship in it!", icon: modes}
+  notify: {title: "From Prism", body: "ShipSync encrypts everything with AES, says the maker. But look at the picture that it sent. I can see our ship in it!", icon: modes}
   crypto:
     make:
       - {enc: /home/learner/modes/list.ecb, from: /home/learner/modes/list.txt, key: "8f1d6c40a2b97e530c4e21d7fa3b6895", cipher: aes-128-ecb, nopad: true, age: 1}

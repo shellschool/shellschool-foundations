@@ -33,7 +33,7 @@ Words after a command are its **arguments**: they say what to work on. `cal 3 20
 `echo` simply repeats its arguments. It looks useless today. Later you will use it to write files and to see what a script is doing.
 ? `echo` prints back whatever stands behind it.
 ? For example, `echo good morning` prints "good morning".
-? Type `echo` and your name, such as `echo Mira`, and press Enter.
+? Type `echo` and your name, such as `echo Miso`, and press Enter.
 ! echo good morning
 ~ cmd /^say /: The command is called `echo`, not `say`.
 # Find help

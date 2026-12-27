@@ -43,11 +43,11 @@ A `param()` block turns fixed values into parameters, with a type and, if you li
 ? Open the script with `notepad Get-DiskReport.ps1`. Replace the lines `$Drive = ''` and `$WarnPercent = 80` with a `param()` block, and save.
 ? The block is `param([string]$Drive, [int]$WarnPercent = 80)`. Then call it with `-Drive C -WarnPercent 50`.
 ? Save the script with `param([string]$Drive, [int]$WarnPercent = 80)` at the top, then `.\Get-DiskReport.ps1 -Drive C -WarnPercent 50`. C is 51 percent full, so it shows WARN.
-! $f = 'C:\Users\mira\Scripts\Get-DiskReport.ps1'
+! $f = 'C:\Users\miso\Scripts\Get-DiskReport.ps1'
 ! (Get-Content $f) -replace '^\$Drive = .*', 'param([string]$Drive,' -replace '^\$WarnPercent = 80', '    [int]$WarnPercent = 80)' | Set-Content $f
 ! .\Get-DiskReport.ps1 -Drive C -WarnPercent 50
 ~ if said(/get-diskreport/i, /Missing variable name in the parameter list/): This simulator still trips over a default value that is followed by another parameter. Give the default only to the last one: `param([string]$Drive, [int]$WarnPercent = 80)`.
-~ if wLike(C:\Users\mira\Scripts\Get-DiskReport.ps1, /^\s*\$(Drive|WarnPercent)\s*=/im) && wLike(C:\Users\mira\Scripts\Get-DiskReport.ps1, /param\s*\(/i): The old lines `$Drive = ''` and `$WarnPercent = 80` are still in the script, and they overwrite your parameters. Delete them.
+~ if wLike(C:\Users\miso\Scripts\Get-DiskReport.ps1, /^\s*\$(Drive|WarnPercent)\s*=/im) && wLike(C:\Users\miso\Scripts\Get-DiskReport.ps1, /param\s*\(/i): The old lines `$Drive = ''` and `$WarnPercent = 80` are still in the script, and they overwrite your parameters. Delete them.
 ~ cmd /get-diskreport.*-warnpercent\s+50(?!.*-d)/i: That checks all drives. Add `-Drive C`.
 ## def > Parameters
 A default is what the script uses when the caller says nothing. An empty `$Drive` means all drives here, and 80 is the warning limit.
@@ -68,7 +68,7 @@ A mandatory parameter is never empty by accident: when it is missing, PowerShell
 ? Write a `param()` block with one parameter, `$Name`, marked `[Parameter(Mandatory)]`. The script prints `"Good morning, $Name"`.
 ? `notepad Hello.ps1`, or `Set-Content .\Hello.ps1` with a here-string. Then run `.\Hello.ps1` with nothing after it, and type a name when asked.
 ? `param([Parameter(Mandatory)][string]$Name)` on the first line, `"Good morning, $Name"` on the second. Then `.\Hello.ps1`.
-! Set-Content C:\Users\mira\Scripts\Hello.ps1 @'
+! Set-Content C:\Users\miso\Scripts\Hello.ps1 @'
 ! param(
 !     [Parameter(Mandatory)]
 !     [string]$Name
@@ -77,13 +77,13 @@ A mandatory parameter is never empty by accident: when it is missing, PowerShell
 ! '@
 ! .\Hello.ps1
 ~ cmd /^\.\\hello(\.ps1)?\s+\S/i: With a name it cannot show what happens without one. Run `.\Hello.ps1` alone.
-~ if wexists(C:\Users\mira\Scripts\Hello.ps1) && !wLike(C:\Users\mira\Scripts\Hello.ps1, /Mandatory/i): The script exists, but `$Name` is not mandatory yet. Put `[Parameter(Mandatory)]` in front of it.
+~ if wexists(C:\Users\miso\Scripts\Hello.ps1) && !wLike(C:\Users\miso\Scripts\Hello.ps1, /Mandatory/i): The script exists, but `$Name` is not mandatory yet. Put `[Parameter(Mandatory)]` in front of it.
 ## shout > Mandatory parameters and switches
 A `[switch]` is a parameter without a value: present means `$true`, absent means `$false`. Inside the script you test it with `if`.
 ? Add `[switch]$Shout` to the `param()` block, with a comma after `$Name`.
 ? In the script: `$text = "Good morning, $Name"`, then `if ($Shout) { $text = $text.ToUpper() }`, then `Write-Output $text`.
 ? Write those lines, then run `.\Hello.ps1 -Name Ana -Shout`.
-! Set-Content C:\Users\mira\Scripts\Hello.ps1 @'
+! Set-Content C:\Users\miso\Scripts\Hello.ps1 @'
 ! param(
 !     [Parameter(Mandatory)]
 !     [string]$Name,
@@ -102,7 +102,7 @@ A `[switch]` is a parameter without a value: present means `$true`, absent means
 ? `param([int]$Berth)`, then `if ($Berth -lt 1 -or $Berth -gt 4) { ... exit 2 }`, then the normal line.
 ? Run it with a bad berth, like `-Berth 7`, and type `$LASTEXITCODE` straight after.
 ? Write the script, then `.\Test-Berth.ps1 -Berth 7` and `$LASTEXITCODE`, which prints 2.
-! Set-Content C:\Users\mira\Scripts\Test-Berth.ps1 @'
+! Set-Content C:\Users\miso\Scripts\Test-Berth.ps1 @'
 ! param([int]$Berth)
 ! if ($Berth -lt 1 -or $Berth -gt 4) {
 !     Write-Warning "There is no berth $Berth. Use 1 to 4."
@@ -126,8 +126,8 @@ A `[switch]` is a parameter without a value: present means `$true`, absent means
 Run normally, a script gets its own scope, and its variables are gone when it ends. With a dot and a space in front, it runs in your scope, and everything it sets stays.
 ? First run it normally and type `$ReportDir`. Empty. Now load it the other way.
 ? Put a dot and a space in front of the path: `. .\Harbour.ps1`.
-? `. .\Harbour.ps1`, then `$ReportDir` shows `C:\Users\mira\Reports`.
-! . C:\Users\mira\Scripts\Harbour.ps1
+? `. .\Harbour.ps1`, then `$ReportDir` shows `C:\Users\miso\Reports`.
+! . C:\Users\miso\Scripts\Harbour.ps1
 ~ cmd /^\.\\harbour(\.ps1)?\s*$/i: That ran it in its own scope, which is gone now. Put a dot and a space in front: `. .\Harbour.ps1`.
 ~ cmd /^\.\.\\harbour/i: Almost. The dot needs a space after it: `. .\Harbour.ps1`.
 ~ cmd /^\$reportdir\s*\=/i: That sets it by hand. The task is to load the settings file.
@@ -136,19 +136,19 @@ Run normally, a script gets its own scope, and its variables are gone when it en
 In quotes, a path is only a string, and PowerShell prints it back. The call operator `&` says: run this. You need it for every path with a space, and for paths in variables.
 ? Type the path in quotes, so the space does not split it. What happens?
 ? Put `&` and a space in front of the quoted path.
-? `& 'C:\Users\mira\Port Tools\Show-Tides.ps1'`. The evening high water is at **19:08**.
-~ cmd /^['"]c:\\users\\mira\\port tools/i: That only printed the text back. Put `&` and a space in front of it.
-~ cmd /^c:\\users\\mira\\port tools/i: The space splits the path in two. Put the path in quotes, and `&` in front.
+? `& 'C:\Users\miso\Port Tools\Show-Tides.ps1'`. The evening high water is at **19:08**.
+~ cmd /^['"]c:\\users\\miso\\port tools/i: That only printed the text back. Put `&` and a space in front of it.
+~ cmd /^c:\\users\\miso\\port tools/i: The space splits the path in two. Put the path in quotes, and `&` in front.
 ~ ans 06:42: That is the morning. Look at the last line.
 ~ ans 4.6: That is the height. The question asks for the time.
 ## host > Three kinds of output
 `>` saves the output of a script in a file. `Write-Host` writes past it, straight to the screen. Data must go to `Write-Output`; messages for the person at the screen may stay with `Write-Host`.
-? Try it first: `& 'C:\Users\mira\Port Tools\Show-Tides.ps1' > C:\Users\mira\Reports\tides.txt`, then read the file. It is empty.
+? Try it first: `& 'C:\Users\miso\Port Tools\Show-Tides.ps1' > C:\Users\miso\Reports\tides.txt`, then read the file. It is empty.
 ? Change only the three lines with times from `Write-Host` to `Write-Output`. Keep the title line, then save the output again.
-? In Notepad, turn `Write-Host '06:42 ...'` and the two lines below it into `Write-Output`. Then `& 'C:\Users\mira\Port Tools\Show-Tides.ps1' > C:\Users\mira\Reports\tides.txt`.
-! $t = 'C:\Users\mira\Port Tools\Show-Tides.ps1'
+? In Notepad, turn `Write-Host '06:42 ...'` and the two lines below it into `Write-Output`. Then `& 'C:\Users\miso\Port Tools\Show-Tides.ps1' > C:\Users\miso\Reports\tides.txt`.
+! $t = 'C:\Users\miso\Port Tools\Show-Tides.ps1'
 ! (Get-Content $t) -replace "^Write-Host ('\d)", 'Write-Output $1' | Set-Content $t
-! & $t > C:\Users\mira\Reports\tides.txt
-~ if wLike(C:\Users\mira\Reports\tides.txt, /Tide table/i): The title went into the file too. Leave the title line with `Write-Host`, so it stays on the screen.
-~ if wexists(C:\Users\mira\Reports\tides.txt) && !wLike(C:\Users\mira\Reports\tides.txt, /\d\d:\d\d/): The file is empty: `Write-Host` went past it. Change the three time lines to `Write-Output`.
+! & $t > C:\Users\miso\Reports\tides.txt
+~ if wLike(C:\Users\miso\Reports\tides.txt, /Tide table/i): The title went into the file too. Leave the title line with `Write-Host`, so it stays on the screen.
+~ if wexists(C:\Users\miso\Reports\tides.txt) && !wLike(C:\Users\miso\Reports\tides.txt, /\d\d:\d\d/): The file is empty: `Write-Host` went past it. Change the three time lines to `Write-Output`.
 ~ cmd /\*>|6>/: In Windows PowerShell 5.1 that would catch the host messages too, but it does not fix the script. Change the data lines to `Write-Output`.

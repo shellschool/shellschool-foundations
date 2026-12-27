@@ -42,7 +42,7 @@ The same curve has three names, because three organisations wrote standards abou
 ~ ans secp256k1: That is the curve of Bitcoin. Look for 256v1.
 ~ ans secp256r1: Right, that is its third name. But which name does openssl use in its list?
 ## gen > The commands
-Marcus gets his small key. For curves, you choose the curve and not the number of bits. The private key is a random number between 1 and the order of the curve.
+Marble gets his small key. For curves, you choose the curve and not the number of bits. The private key is a random number between 1 and the order of the curve.
 ? `openssl genpkey` again, this time with `-algorithm EC`.
 ? The curve is an option: `-pkeyopt ec_paramgen_curve:P-256`
 ? `openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out door.pem`

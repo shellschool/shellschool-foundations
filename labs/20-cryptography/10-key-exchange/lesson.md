@@ -7,7 +7,7 @@
 - What forward secrecy is
 
 ## The puzzle
-Mira and Priya have never met. Everything they say can be heard. Can they agree on a secret that the listener does not have?
+Miso and Prism have never met. Everything they say can be heard. Can they agree on a secret that the listener does not have?
 
 It sounds impossible. In 1976, Whitfield Diffie and Martin Hellman showed how, building on an idea of Ralph Merkle. Your browser does it at the start of every visit to a website.
 
@@ -17,12 +17,12 @@ It sounds impossible. In 1976, Whitfield Diffie and Martin Hellman showed how, b
 3. Each mixes the secret colour with yellow, and sends the mix.
 4. Each adds the own secret colour to the mix that arrived.
 
-Both now have yellow, the secret of Mira and the secret of Priya in the same pot: the same colour. The listener saw yellow and two mixes. To get the final colour, the listener would have to take a mix apart again. With paint, nobody can do that.
+Both now have yellow, the secret of Miso and the secret of Prism in the same pot: the same colour. The listener saw yellow and two mixes. To get the final colour, the listener would have to take a mix apart again. With paint, nobody can do that.
 
 ## With numbers
 The mix is now a power with a remainder. p is a prime number and g is a base. Both are public.
 
-| | Mira | Priya |
+| | Miso | Prism |
 |---|---|---|
 | Secret | a = 6 | b = 15 |
 | Sends | A = 5^6 mod 23 = 8 | B = 5^15 mod 23 = 19 |
@@ -40,10 +40,10 @@ Today, most exchanges use a curve instead of a prime with thousands of bits. The
 ```
 openssl genpkey -algorithm X25519 -out my.pem
 openssl pkey -in my.pem -pubout -out my.pub
-openssl pkeyutl -derive -inkey my.pem -peerkey priya.pub -out shared.bin
+openssl pkeyutl -derive -inkey my.pem -peerkey prism.pub -out shared.bin
 ```
 
-`-derive` calculates the shared secret from **your private** key and **their public** key. Priya does the same with her private key and your public one, and gets the same 32 bytes.
+`-derive` calculates the shared secret from **your private** key and **their public** key. Prism does the same with her private key and your public one, and gets the same 32 bytes.
 
 ## From a secret to a key
 The shared secret is not used directly. A **key derivation function** makes clean keys from it. The usual one is **HKDF**. It also takes an info text that says what the key is for. So you get different keys for different purposes from one secret.
@@ -57,7 +57,7 @@ This is not the same as PBKDF2 from lab 7. PBKDF2 is slow on purpose, because pa
 ## Somebody in the middle
 The exchange protects against people who listen. It does not protect against people who can **change** what is sent.
 
-Mallory sits on the line. When Mira sends A, Mallory keeps it and sends her own number to Priya. The same in the other direction. Now Mallory shares one secret with Mira and another one with Priya. She opens every message, reads it, and locks it again. This is a **man-in-the-middle attack**.
+Mallory sits on the line. When Miso sends A, Mallory keeps it and sends her own number to Prism. The same in the other direction. Now Mallory shares one secret with Miso and another one with Prism. She opens every message, reads it, and locks it again. This is a **man-in-the-middle attack**.
 
 The two agreed on a secret, but not with each other. So each side must check **who** sent the public key:
 
@@ -69,7 +69,7 @@ The two agreed on a secret, but not with each other. So each side must check **w
 A fingerprint is the hash of the public key:
 
 ```
-openssl pkey -pubin -in mira-1.pub -outform DER | sha256sum
+openssl pkey -pubin -in miso-1.pub -outform DER | sha256sum
 ```
 
 `-outform DER` writes the raw bytes of the key, without the Base64 around it.
@@ -81,18 +81,18 @@ If the session keys were sent with RSA, yes. If each connection made new tempora
 
 ## Walkthrough
 1. Colours: Send the mixed colours
-2. Numbers: 23, 5, 6, 15: Mira sends 8
+2. Numbers: 23, 5, 6, 15: Miso sends 8
 3. The secret is 2
 4. Be the listener
-5. Use a longer prime, secret of Mira 876543210987, attack again
+5. Use a longer prime, secret of Miso 876543210987, attack again
 6. In the middle: Put Mallory in the middle, Compare the fingerprints
 7. `openssl genpkey -algorithm X25519 -out my.pem`
 8. `openssl pkey -in my.pem -pubout -out my.pub`
-9. `openssl pkeyutl -derive -inkey my.pem -peerkey priya.pub -out shared.bin`
+9. `openssl pkeyutl -derive -inkey my.pem -peerkey prism.pub -out shared.bin`
 10. `ls -l shared.bin`: 32 bytes
 11. In depot: derive for both sides, then `cmp north.bin south.bin`
 12. The HKDF command, with `> session.key`
-13. Compare the fingerprints: mira-2.pub
+13. Compare the fingerprints: miso-2.pub
 
 ## Further reading
 - [RFC 7748, X25519](https://www.rfc-editor.org/rfc/rfc7748)

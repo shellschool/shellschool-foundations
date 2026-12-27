@@ -98,10 +98,10 @@ The standard NIST SP 800-63B says:
 
 ## Walkthrough
 1. `cat old/users.txt`: 32 hex digits, MD5
-2. The hashes of lena and zoe are equal
-3. `john --format=raw-md5 old/users.txt`: marcus has dragon
+2. The hashes of lens and blu are equal
+3. `john --format=raw-md5 old/users.txt`: marble has dragon
 4. `john --show --format=raw-md5 old/users.txt`: 5 of 6
-5. `grep priya new/users.txt`: the part between the second and the third `$`
+5. `grep prism new/users.txt`: the part between the second and the third `$`
 6. `mkpasswd -m sha512crypt ship`, twice, into twice.txt
 7. `john --wordlist=/usr/share/john/password.lst --rules new/users.txt`: Anchor7
 8. `john strong/users.txt`: 4096 rounds

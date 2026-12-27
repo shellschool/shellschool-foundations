@@ -67,7 +67,7 @@ A script that runs in its own bash forgets its arrays when it ends. `source` run
 ? `while read -r ip; do [[ -v fails[$ip] ]] && echo "$ip"; done < <(grep Accepted /var/log/auth.log | grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}')`
 ? It prints **192.0.2.45**: three wrong passwords for deploy, then a right one.
 ~ ans 203.0.113.77: That IP failed most often, but it never got in. Test the Accepted IPs against the array.
-~ ans 10.20.4.31: priya logged in from there with her key, and never failed. Test each Accepted IP with `[[ -v fails[$ip] ]]`.
+~ ans 10.20.4.31: prism logged in from there with her key, and never failed. Test each Accepted IP with `[[ -v fails[$ip] ]]`.
 ## sorted > Keys in order
 bash keeps the keys of an associative array in a hash table, so they come out in an order that means nothing. Send the lines of the printing loop through `sort`: put `| sort` after its `done`.
 ? Change the last line of the script from `done` to `done | sort`.
@@ -89,7 +89,7 @@ Read the two columns with `while read -r host name`, and store each pair with `o
 Two arrays work together here: count the alerts per host, then look up the owner of the top host. `sort | uniq -c | sort -rn` gives the same count without an array.
 ? Count the alerts per host first, with `sort inventory/alerts.txt | uniq -c` or a second associative array.
 ? web01 has four alerts. Who owns it in `owners.txt`?
-? web01 has 4 alerts, and `${owner[web01]}` is **priya**.
+? web01 has 4 alerts, and `${owner[web01]}` is **prism**.
 ~ ans web01: That is the host. The question asks for the person who owns it.
 ~ ans cctv03: cctv03 has two alerts and no owner. Which host has more?
 # Functions and reports

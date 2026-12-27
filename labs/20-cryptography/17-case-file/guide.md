@@ -8,7 +8,7 @@ You will open, decode and decrypt things today. Afterwards, somebody may ask whe
 ~ if exists(/home/learner/case/stick.sha256): The list is there, but it does not have exactly the four files of the stick. Use `sha256sum stick/* > stick.sha256`.
 ~ cmd /^cd stick/: Write the list outside of the stick, or you change the evidence. Go back with `cd ..`.
 ## mail > Ask the right questions
-The email that started it all. The text is in Base64, as the header says. That is normal for emails and no trick. Read it as Anna did. What would you have noticed?
+The email that started it all. The text is in Base64, as the header says. That is normal for emails and no trick. Read it as Zesty did. What would you have noticed?
 ? `cat mail/message.eml`. The text begins after the empty line, in line 10.
 ? `tail -n +10 mail/message.eml | base64 -d`
 ? The bank account has changed, and the **signing key** is new as well. How convenient.
@@ -46,15 +46,15 @@ How did the attacker know the details of invoice 2291? Somebody must have read i
 The log server has its own copy, and nobody could delete anything there. What was so important that it had to disappear?
 ? The tool for differences between two files is `diff`.
 ? `diff logs/login.log logs/log-server/login.log`
-? Four lines are missing, all about **zoe**, in the middle of the night, from a foreign address.
+? Four lines are missing, all about **blu**, in the middle of the night, from a foreign address.
 ! diff logs/login.log logs/log-server/login.log
-~ ans lena: She is in both files. Who is only in the copy?
-~ ans priya: She is in both files. Who is only in the copy?
+~ ans lens: She is in both files. Who is only in the copy?
+~ ans prism: She is in both files. Who is only in the copy?
 ## crack > Ask the right questions
 The log shows one wrong try, and then the right password. So the attacker did not guess for hours. The password must have been very easy to guess, or known from somewhere else. The ticket allows you to test it.
 ? `john` with a word list and the rules, as in lab 5. The list is `/usr/share/john/password.lst`.
 ? `john --wordlist=/usr/share/john/password.lst --rules accounts/users.txt`
-? zoe had **Lighthouse7**. A word from every list, a capital, a digit.
+? blu had **Lighthouse7**. A word from every list, a capital, a digit.
 ! john --wordlist=/usr/share/john/password.lst --rules accounts/users.txt
 ~ ans lighthouse: Nearly. The rules changed it a little. Look at the output again.
 ~ cmd /^john --wordlist\S* accounts/: The plain word list does not find it. Add `--rules`.
@@ -69,7 +69,7 @@ Four files: a list, a picture, a font and a song. Names prove nothing. One of th
 ~ ans harbour.png: That is a real picture.
 ## open > Ask the right questions
 Now read `todo.txt`. The owner of the stick was lazy, and used a password that you have already found. Attackers make the same mistakes as everybody else.
-? "Same password as the zoe account".
+? "Same password as the blu account".
 ? `openssl enc -d -aes-256-cbc -pbkdf2 -in stick/song.mp3`, and then the password Lighthouse7.
 ? The plan says: next is **Northgate**, on 19 November. That is tomorrow. Call them now.
 ! openssl enc -d -aes-256-cbc -pbkdf2 -in stick/song.mp3 -pass pass:Lighthouse7
@@ -92,16 +92,16 @@ Harbourline must warn its customers. But why should they believe this message mo
 ! openssl dgst -sha256 -verify keys/security.pub -signature warning.sig warning.txt
 ~ if exists(/home/learner/case/warning.sig): The signature does not fit. Is it made with `security.pem`, over `warning.txt`?
 ## reset > After the analysis
-Zoe did nothing evil, she only had a bad password. Give her a random one, from the generator of the system. Tell it to her on the phone. The server gets only the hash, and a slow one.
+Blu did nothing evil, she only had a bad password. Give her a random one, from the generator of the system. Tell it to her on the phone. The server gets only the hash, and a slow one.
 ? First the password: `openssl rand -base64 18` prints 24 random characters.
 ? Then hash it, as in lab 5: `echo -n "THE-PASSWORD" | argon2 "$(openssl rand -hex 8)" -id -t 3 -m 16 -e`.
-? Write the result into the file, with `> accounts/zoe.new` at the end.
-! p=$(openssl rand -base64 18); echo "For Zoe, on the phone: $p"; echo -n "$p" | argon2 "$(openssl rand -hex 8)" -id -t 3 -m 16 -e > accounts/zoe.new
-~ if has(/home/learner/case/accounts/zoe.new, /Encoded:/): This is the long output. Add `-e`, so that only the hash is stored.
-~ if has(/home/learner/case/accounts/zoe.new, /\$argon2i\$/): That is Argon2i. Add `-id`.
+? Write the result into the file, with `> accounts/blu.new` at the end.
+! p=$(openssl rand -base64 18); echo "For Blu, on the phone: $p"; echo -n "$p" | argon2 "$(openssl rand -hex 8)" -id -t 3 -m 16 -e > accounts/blu.new
+~ if has(/home/learner/case/accounts/blu.new, /Encoded:/): This is the long output. Add `-e`, so that only the hash is stored.
+~ if has(/home/learner/case/accounts/blu.new, /\$argon2i\$/): That is Argon2i. Add `-id`.
 ## rep > After the analysis
-Now write it down. Mira needs facts that she can read out. Every answer is somewhere in your terminal. If you are not sure, go back and look. A guess in a report is worse than a gap.
+Now write it down. Miso needs facts that she can read out. Every answer is somewhere in your terminal. If you are not sure, go back and look. A guess in a report is worse than a gap.
 ? Open **Incident Report** on the desktop. It checks each field and tells you where to look again.
 ? The address is in the deleted lines of the log. The next victim is in the plan.
-? invoice-a.txt, the key came in the same email, zoe, 198.51.100.77, a word list with a small change, login.log, Northgate, only control of the name, check the key on another way and use a second factor.
+? invoice-a.txt, the key came in the same email, blu, 198.51.100.77, a word list with a small change, login.log, Northgate, only control of the name, check the key on another way and use a second factor.
 ~ if app(report) && !report.ok: Fields with a red border do not fit the evidence. The text under each one says where to look.

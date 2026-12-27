@@ -114,8 +114,8 @@ Windows remembers a lot, to be helpful. Investigators love it.
 9. `Remove-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run TideSync`
 10. Registry Editor, RunMRU: the list begins with c, `\\files01\share`
 11. `(Get-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server').fDenyTSConnections` is 1: no
-12. `reg export HKCU\Software\Harbourline C:\Users\mira\harbourline.reg`
-13. `Remove-Item HKCU:\Software\Harbourline`, `reg import C:\Users\mira\harbourline.reg`
+12. `reg export HKCU\Software\Harbourline C:\Users\miso\harbourline.reg`
+13. `Remove-Item HKCU:\Software\Harbourline`, `reg import C:\Users\miso\harbourline.reg`
 
 ## Further reading
 - [Structure of the registry](https://learn.microsoft.com/en-us/windows/win32/sysinfo/structure-of-the-registry)

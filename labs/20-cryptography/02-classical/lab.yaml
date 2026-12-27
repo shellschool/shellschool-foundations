@@ -16,10 +16,10 @@ desktop:
   apps: [terminal, classic, galley, files, guide]
   open: [classic]
   banner: false
-  notify: {title: "From Marcus", body: "We cleared out the attic of the old harbour office. There is a box full of coded letters. Priya says you like puzzles?", icon: classic}
+  notify: {title: "From Marble", body: "We cleared out the attic of the old harbour office. There is a box full of coded letters. Prism says you like puzzles?", icon: classic}
   files:
-    - {path: /home/learner/ciphers/friendly.txt, content: "Klhy Sluh, aol uld aptlahisl ohunz pu aol jhuallu myvt Tvukhf. Wslhzl iypun jhrl.\n", age: 40}
-    - {path: /home/learner/ciphers/unknown.txt, content: "Lzw vggj ugvw gx lzw tgsl zgmkw ak uzsfywv wnwjq xajkl Xjavsq. Skc Esjumk xgj al.\n", age: 41}
+    - {path: /home/learner/ciphers/friendly.txt, content: "Klhy Sluz, aol uld aptlahisl ohunz pu aol jhuallu myvt Tvukhf. Wslhzl iypun jhrl.\n", age: 40}
+    - {path: /home/learner/ciphers/unknown.txt, content: "Lzw vggj ugvw gx lzw tgsl zgmkw ak uzsfywv wnwjq xajkl Xjavsq. Skc Esjtdw xgj al.\n", age: 41}
     - {path: /home/learner/ciphers/menu.txt, content: "Fish soup on Friday\n", age: 42}
     - {path: /home/learner/ciphers/intercepted.txt, content: "Exm tenow omqvxmz exm xqohnao hmgnom exm kpyne zpz. Qe exomm ps exm wnospsr exm lpsz enom q ypsm gonw exm snoexmos kpmo, qsz exm Tmq Yqsemos hmrqs en zopge enlqozt exm homqblqemo. Exmom lqt sn epwm en lqpe gno exm ear. Exm wqem teqoemz exm msrpsm, eaosmz exm txpk qrqpste exm lpsz qsz xmyz xmo exmom asepy exm yprxe vqwm hqvb. Lxms exm ear qoopumz qe tmums, exmom lqt snexpsr ymge en zn hae en exonl q sml ypsm qsz en wqbm emq gno mumoinsm ns exm hopzrm. Exm vqkeqps lonem nsyi nsm tmsemsvm psen exm ynr exqe zqi: lm teqimz lxmom lm lmom, qsz exqe lqt xqoz msnarx.\n", age: 43}
     - {path: /home/learner/ciphers/diary.txt, content: "B pdzw dmsx laqv fghs isj xthzwg ghejl iqh fhjrhq aiv inxz dwcxl pi oaiw mk bv lx. Lhvlkzm Q zmde eumlx lraf ppdx A liz mf mph sdw kxwlhuv lgnah. Xzxzh awkm vinxv fvsmmv aampryl t tdfwe, iqh s fiq azh kryfmmg xzxu waavm. Ki vbl qsl lmh qw, umfemlm L asl alxlbvj fwaqqh lam vxsbzv aamp d ggel fyh hn fsxymh. Azxv ki dxnw lw ewfoww bki vhwu jjhu wlw hcwwawm drv B pdh lh komeu bkvgnok xzx elrvhe. Wlw gmax ehzqmfz bki ukiwik pmui yhvh, efw qq xzx pdvthcu fghs wlwkm zek gw vlai nrv laiw razpw. M slshh lam zelvppef, tvg lw mwoh ex bkel am kev lthtl pmop. A mplrc am vpwib wsg pmop. Ay arqwuwgc jxigw laqv sfx ldc, dhwn yfwmu xzx bkmjw aweak, bkijx qv e lbv esp pqwl lam qyeumuw gy iop kxdhr ukiwik.\n", age: 44}
@@ -29,7 +29,7 @@ desktop:
     - {path: /home/learner/ciphers/pad/pad-b.hex, content: "409220b84568b3c5522643a0f3e3\n", age: 48}
 checks:
   - {id: shift, title: "Open `friendly.txt` in the Cipher Wheel and turn the wheel. By how many places are the letters moved?", type: answer_submitted, prompt: Shift, accept: ["7"], verify: "head -c 4 friendly.txt | grep -q Klhy && echo 7"}
-  - {id: brute, title: "Read `unknown.txt` too. Whom do you ask for the door code?", type: answer_submitted, prompt: Name, accept: [marcus], verify: "tr 'S-ZA-Rs-za-r' 'A-Za-z' < unknown.txt | grep -o Marcus"}
+  - {id: brute, title: "Read `unknown.txt` too. Whom do you ask for the door code?", type: answer_submitted, prompt: Name, accept: [marble], verify: "tr 'S-ZA-Rs-za-r' 'A-Za-z' < unknown.txt | grep -o Marble"}
   - {id: tr, title: "Now encrypt. In the terminal, move the letters of `menu.txt` by 3, as Caesar did, and save it in `menu.enc`", type: simulated_state, condition: "has(/home/learner/ciphers/menu.enc, /Ilvk vrxs rq Iulgdb/)"}
   - {id: freq, title: "`intercepted.txt` is not a Caesar cipher. Count its letters: which one is the most common?", type: answer_submitted, prompt: Letter, accept: [m], verify: "grep -o '[a-z]' intercepted.txt | sort | uniq -c | sort -rn | awk 'NR==1{print $2}'"}
   - {id: solve, title: "Solve it in the tab **Substitution**. Fill in the table until you can read the whole text", type: simulated_state, condition: "classic.sub ~ /the storm reached the harbour before the pilot did/ && classic.sub ~ /hard enough/"}

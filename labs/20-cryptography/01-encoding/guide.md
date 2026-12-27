@@ -27,10 +27,10 @@ A byte that you do not see. It does no harm on the screen, but later in this mod
 ## utf > Bytes and text
 Text is stored in **UTF-8**. English letters take one byte. Letters with dots or accents take two, and emoji four. So the number of letters and the number of bytes are not the same.
 ? Use `printf` this time, because it adds nothing.
-? `printf 'Zoë' | wc -c`, or look at the bytes: `printf 'Zoë' | xxd`.
-? `Z` and `o` take one byte each, `ë` takes two. Together **4**.
-! printf 'Zoë' | wc -c
-~ ans 3: Three letters, but one of them is not in the old ASCII table. Count with `printf 'Zoë' | wc -c`.
+? `printf 'Blü' | wc -c`, or look at the bytes: `printf 'Blü' | xxd`.
+? `B` and `l` take one byte each, `ü` takes two. Together **4**.
+! printf 'Blü' | wc -c
+~ ans 3: Three letters, but one of them is not in the old ASCII table. Count with `printf 'Blü' | wc -c`.
 ~ ans 5: `echo` adds a new line. Try `printf`.
 ## hex > Hex
 **Hex** is the other everyday encoding: two digits for every byte, only 0 to 9 and a to f. `xxd` makes it, and undoes it.
@@ -72,7 +72,7 @@ A **JWT** says who you are. The website gives it to you after the login. Its con
 ? `cut -d. -f2 session.txt | base64 -d` shows `"role":"planner"`. The role is **planner**.
 ! cut -d. -f2 session.txt | base64 -d
 ~ ans hs256: That is the kind of signature, from the first part. Decode the second part.
-~ ans zoe: That is the user. Which role does she have?
+~ ans blu: That is the user. Which role does she have?
 ~ cmd /^base64 -d session/: The dots are not Base64. Cut out the second part first: `cut -d. -f2 session.txt`.
 ## url > The Galley
 **URL encoding** makes special characters safe for web addresses. The **Galley** does this kind of work with a click. Learn it now, because you need it for the next task.
@@ -99,7 +99,7 @@ Encodings cost space. Three bytes become four characters. That is one reason why
 ~ ans 4053: You counted the line breaks too. `-w0` leaves them out.
 ~ ans 6000: That is hex, two characters for each byte. Base64 is shorter.
 ## real > How to recognise them
-Now tell Priya the truth. All three look alike at first sight. If you can open a text without a key, it was not encrypted. If you decode it and get only noise, there may be real encryption underneath.
+Now tell Prism the truth. All three look alike at first sight. If you can open a text without a key, it was not encrypted. If you decode it and get only noise, there may be real encryption underneath.
 ? Decode all three. Two of them give English sentences.
 ? `base64 -d protected/a.txt`, `base64 -d protected/b.txt`, `xxd -r -p protected/c.txt`.
 ? `a.txt` and `c.txt` are readable. **b.txt** gives random bytes, so it is the one that is really encrypted.

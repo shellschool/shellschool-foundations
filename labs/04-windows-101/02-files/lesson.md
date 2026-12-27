@@ -9,8 +9,8 @@
 ## The map of C:
 | Folder | Holds |
 |---|---|
-| `C:\Users\mira` | Everything of one person: Desktop, Documents, Downloads |
-| `C:\Users\mira\AppData` | Settings and data of programs. Hidden. A favourite place of malware, because no administrator rights are needed |
+| `C:\Users\miso` | Everything of one person: Desktop, Documents, Downloads |
+| `C:\Users\miso\AppData` | Settings and data of programs. Hidden. A favourite place of malware, because no administrator rights are needed |
 | `C:\Users\Public` | For everybody on this computer |
 | `C:\Program Files` | Installed programs, 64-bit |
 | `C:\Program Files (x86)` | Installed programs, 32-bit |

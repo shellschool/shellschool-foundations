@@ -26,7 +26,7 @@ A computer stores bytes, numbers from 0 to 255. Text is only an agreement about 
 | Text | Bytes in hex | Number of bytes |
 |---|---|---|
 | `Z` | 5a | 1 |
-| `ë` | c3 ab | 2 |
+| `ü` | c3 bc | 2 |
 | `€` | e2 82 ac | 3 |
 
 `wc -c` counts bytes. Look out for the new line: `echo` adds one at the end, which is one more byte (0a). `echo -n` and `printf` do not. In this module that byte matters often, because one more byte gives a completely different result.
@@ -76,7 +76,7 @@ Many kinds of files start with fixed bytes. Programs look at these and not at th
 ## Codes you meet on the web
 **Basic authentication.** A browser can send the name and password in a header: `Authorization: Basic b3BzOnNlY3JldA==`. That is only `name:password` in Base64. Without HTTPS, everybody on the way can read it.
 
-**URL encoding.** A web address may not contain spaces or special characters. They are written as `%` and the byte in hex: `%20` is a space, `%25` is the percent sign itself, `%C3%AB` is ë. In forms, `+` means a space too.
+**URL encoding.** A web address may not contain spaces or special characters. They are written as `%` and the byte in hex: `%20` is a space, `%25` is the percent sign itself, `%C3%BC` is ü. In forms, `+` means a space too.
 
 **JWT.** A JSON Web Token is a login token with three parts, with dots between them: header, content and signature. The first two are base64url. Everybody can read them. The signature at the end makes sure that nobody can change them.
 
@@ -110,7 +110,7 @@ When something was packed several times, undo one layer, look at the result, rec
 1. `echo -n Harbourline | base64 > hello.b64`
 2. `base64 -d note.b64`: behind the tide table
 3. `echo ship | wc -c`: 5, with the new line
-4. `printf 'Zoë' | wc -c`: 4
+4. `printf 'Blü' | wc -c`: 4
 5. `xxd -r -p label.hex`: the brake
 6. `xxd upload.dat | head -1` or `file upload.dat`: PNG
 7. `echo b3BzOkdhbmd3YXktTW9uZGF5 | base64 -d`: Gangway-Monday

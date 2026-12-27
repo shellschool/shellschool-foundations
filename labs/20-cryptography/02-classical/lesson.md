@@ -101,7 +101,7 @@ So a secret method is not a good sign. Real ciphers are public, and hundreds of 
 
 ## Walkthrough
 1. Cipher Wheel, open friendly.txt, turn to 7
-2. Open unknown.txt, Show all 25: shift 18, ask Marcus
+2. Open unknown.txt, Show all 25: shift 18, ask Marble
 3. `tr 'A-Za-z' 'D-ZA-Cd-za-c' < menu.txt > menu.enc`
 4. `grep -o '[a-z]' intercepted.txt | sort | uniq -c | sort -rn | head`: m
 5. Tab Substitution: m = e, e = t, x = h, then guess words

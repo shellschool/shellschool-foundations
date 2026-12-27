@@ -76,13 +76,13 @@ A report is short, and says what you know, how you know it, and what you do not 
 3. `openssl dgst -sha256 -verify keys/finance.pub -signature invoices/invoice-a.sig invoices/invoice-a.txt`: OK
 4. Compare the fingerprints of both keys with keys/handbook.txt
 5. HMAC of the logs, compare with logs/tags.txt: login.log
-6. `diff logs/login.log logs/log-server/login.log`: zoe
+6. `diff logs/login.log logs/log-server/login.log`: blu
 7. `john --wordlist=/usr/share/john/password.lst --rules accounts/users.txt`: Lighthouse7
 8. `file stick/*`: song.mp3
 9. `openssl enc -d -aes-256-cbc -pbkdf2 -in stick/song.mp3`: Northgate
 10. `openssl s_client -connect billing-harbourline.example:443 </dev/null 2>/dev/null | openssl x509 -noout -dates`: 15 November
 11. `openssl dgst -sha256 -sign keys/security.pem -out warning.sig warning.txt`
-12. `openssl rand -base64 18`, then argon2 into accounts/zoe.new
+12. `openssl rand -base64 18`, then argon2 into accounts/blu.new
 13. Fill in the report
 
 ## Further reading

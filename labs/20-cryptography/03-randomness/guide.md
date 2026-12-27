@@ -47,13 +47,13 @@ Two files are left. In the view **Pairs**, each byte and its neighbour make one 
 ~ ans b.bin: That one only counts upwards.
 # The reset link
 ## pred > A secret from the clock
-The answer to Mira's question. The script takes the time, makes a hash, and cuts it. The log says when. So an attacker can do the same at home. In real life the exact second is often unknown, but trying 3600 of them takes no time.
+The answer to Miso's question. The script takes the time, makes a hash, and cuts it. The log says when. So an attacker can do the same at home. In real life the exact second is often unknown, but trying 3600 of them takes no time.
 ? Read both files with `cat`. The script takes `date +%s`, the seconds since 1970. You need the seconds for 08:12:30.
 ? `date -d "2026-11-18 08:12:30" +%s` gives the number. Send it through the same steps as the script: `sha256sum`, then `cut -c1-12`. No new line after the number, so use `printf %s`.
 ? `printf %s $(date -d "2026-11-18 08:12:30" +%s) | sha256sum | cut -c1-12` gives **f1e673813366**.
 ! printf %s $(date -d "2026-11-18 08:12:30" +%s) | sha256sum | cut -c1-12
-~ ans 62fb1816e837: That is the token of Mira. Lena asked at 08:12:30.
-~ ans fb9dbcabfff8: That is the token of Marcus. Lena asked at 08:12:30.
+~ ans 62fb1816e837: That is the token of Miso. Lens asked at 08:12:30.
+~ ans fb9dbcabfff8: That is the token of Marble. Lens asked at 08:12:30.
 ~ cmd /^\.\/token\.sh|^bash token\.sh/: This makes a token for now. You need the one for 08:12:30. Read the script and do its steps by hand.
 ~ cmd /echo \$?\(?date.*sha256sum/: `echo` adds a new line, and the hash becomes another one. The script uses `printf %s`.
 ## fix > A secret from the clock

@@ -22,7 +22,7 @@ Every process was started by another one. `pstree` draws the family, with proces
 Before you stop something, find out whose it is. It may be important to them. The USER column tells you.
 ? In the same list, look for the column USER.
 ? `ps aux | grep reindex` shows it too. The user is the first word.
-? It belongs to **marcus**. On a real server, you would ask him before you stop it.
+? It belongs to **marble**. On a real server, you would ask him before you stop it.
 # Stop things
 ## kill9 > Signals
 `kill` sends a **signal**. The normal one asks politely, so the program can save its work. Some programs ignore it. `-9` cannot be ignored, because the kernel does it.
@@ -30,7 +30,7 @@ Before you stop something, find out whose it is. It may be important to them. Th
 ? Try the polite way first: `sudo kill` and the number. Then check with `pgrep reindex` whether it is gone.
 ? It ignores you, so type `sudo kill -9 3301`. The password is `shellschool`.
 ! sudo kill -9 3301
-~ cmd /^kill .*3301/: It belongs to marcus, so you are not allowed. Put `sudo` in front.
+~ cmd /^kill .*3301/: It belongs to marble, so you are not allowed. Put `sudo` in front.
 ~ cmd /^sudo kill (-15 )?3301/: It ignored the polite request. Now use `-9`.
 ## pkill > Signals
 Finding three PIDs by hand is slow. `pkill name` stops every process with that name. Check first with `pgrep -l name`, because it takes everything that matches.
