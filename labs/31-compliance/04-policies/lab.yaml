@@ -1,0 +1,154 @@
+schema_version: 1
+id: 04-policies
+title: Policies that people can follow
+summary: Martin has written a password policy with forty rules, and everybody goes around it. Find out where it hurts, write a better one, let your colleagues live with it for a month, and make sure that the servers know the same rules as the paper.
+track: core
+difficulty: beginner
+estimated_minutes: 55
+tags: [policy, procedure, guideline, exceptions, passwords, awareness, acknowledgement]
+objectives: ["Tell policy, standard, procedure and guideline apart", Write rules that can be kept and checked, Handle exceptions with an end date, Compare a policy with the real settings]
+standards: {iso: ["ISO/IEC 27002:2022, control 5.1"], nist: [SP 800-63B-4, SP 800-12r1], cis: [Control 5]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [comply]
+  world: {admin: true}
+  apps: [reader, polshop, assets, followup, terminal, files, editor, guide]
+  open: [reader]
+  banner: false
+  notify: {title: "Nobody keeps the password policy", body: "Paige: Half of the calls to the help desk are about passwords. Grace has hers under the keyboard. I do not think that Grace is the problem. (The sudo password of this server is shellschool.)", icon: reader}
+  files:
+    - {path: /home/learner/helpdesk/october.csv, age: 12, content: "ticket,person,rule,minutes\nH-301,Grace Holt,change every 30 days,25\nH-302,Tyler Marsh,no USB sticks,10\nH-303,Owen Price,change every 30 days,40\nH-304,Simon Kerr,no USB sticks,35\nH-305,Lily Bright,password must have 24 characters,20\nH-306,Grace Holt,change every 30 days,30\nH-307,Ruth Lane,lock the screen,5\nH-308,Owen Price,password must have 24 characters,45\nH-309,Paige Riley,no USB sticks,15\nH-310,Dylan Fox,change every 30 days,35\nH-311,Mary Oakley,password must have 24 characters,30\nH-312,Tyler Marsh,change every 30 days,20\nH-313,Simon Kerr,lock the screen,5\nH-314,Ruth Lane,change every 30 days,45\n"}
+    - {path: /home/learner/policies/exceptions.csv, age: 3, content: "id,person,rule,reason,ends,approved\nEX-01,Owen Price,second factor,no telephone in the cold store,2027-03-31,Mary Oakley\nEX-02,Dylan Fox,no USB sticks,machine of the crane reads only sticks,2026-12-31,Mary Oakley\nEX-03,Simon Kerr,encrypted laptop,old laptop until the new one comes,2026-08-15,Mary Oakley\nEX-04,Ruth Lane,lock the screen,wall display in the yard office,2027-01-31,Lily Bright\n"}
+    - {path: /home/learner/people/staff.txt, age: 5, content: "Ben Archer\nDylan Fox\nGrace Holt\nJason Webb\nLily Bright\nMartin Olson\nMary Oakley\nNell Quinn\nOwen Price\nPaige Riley\nRuth Lane\nSarah Shaw\nSimon Kerr\nTyler Marsh\n"}
+    - {path: /home/learner/people/has-read.txt, age: 0, content: "Ben Archer\nDylan Fox\nGrace Holt\nLily Bright\nMartin Olson\nMary Oakley\nNell Quinn\nPaige Riley\nRuth Lane\nSarah Shaw\nTyler Marsh\n"}
+    - {path: /home/learner/intranet/policies/README, age: 300, content: "What lies in this folder is shown to all colleagues.\n"}
+    - {path: /etc/security/pwquality.conf, owner: root, age: 700, content: "# Configuration for systemwide password quality limits\n# Minimum acceptable size for the new password\nminlen = 8\n# The minimum number of required classes of characters\nminclass = 0\n# Prohibit words from the dictionary\ndictcheck = 1\n"}
+  risk:
+    sheet:
+      title: Kinds of documents
+      noun: document
+      key: paper
+      add: false
+      no: "Ask: does it say what we want, how much exactly, how to do it, or what would be nice?"
+      columns:
+        - {id: name, label: Document}
+        - {id: kind, label: Kind, options: [Policy, Standard, Procedure, Guideline], edit: true}
+      rows:
+        - {id: a, name: "\"Only people who need it get access to data of customers\"", note: "One sentence, signed by Mary. It has not changed for four years.", want: {kind: Policy}, yes: {kind: "What we want, without technology in it. So it stays right for years."}}
+        - {id: b, name: "\"Passwords have at least 14 characters. TLS 1.2 or newer\"", note: "A page of numbers and settings. Martin updates it when technology changes.", want: {kind: Standard}, yes: {kind: "The exact values for the policy. In a company, such a page is called a standard, too."}}
+        - {id: c, name: "\"New colleague: 1. Lily opens a ticket. 2. Martin makes the account. 3. ...\"", note: "Step by step, with names of roles.", want: {kind: Procedure}, yes: {kind: "Who does what, in which order."}}
+        - {id: d, name: "\"Five ideas for a good password\"", note: "A friendly page with examples. Nobody checks whether you follow it.", want: {kind: Guideline}, yes: {kind: "Help, not a duty."}}
+        - {id: e, name: "\"How to restore the booking database\"", note: "Fourteen steps with commands. Martin hopes that he will never need it.", want: {kind: Procedure}}
+        - {id: f, name: "\"We protect the health data of our colleagues with special care\"", note: "From the data protection page, approved by Mary.", want: {kind: Policy}}
+  comply:
+    reader:
+      pens: [{id: vague, label: Nobody can check this}, {id: hard, label: Nobody can keep this}]
+      docs:
+        - id: old
+          name: Password policy of 2023
+          sub: "By Martin, four of forty rules"
+          stamp: Harbourline, password policy, 2023
+          goal: "Two kinds of bad rules are hidden here. Some are so **vague** that nobody can say whether they were kept. Others are so **hard** that nobody can work with them. Mark them with the right pen. Two rules are good: leave them alone."
+          done: "A good rule can be kept, and it can be checked. Two of eight were good."
+          pages:
+            - t: Rules for passwords
+              body:
+                - {pen: vague, text: "1.  Passwords must be sufficiently strong.", say: "Sufficient for whom? Give a number."}
+                - {pen: hard, text: "2.  A password has at least 24 characters, with 4 capital letters, 4 digits and 4 special characters, and is learned by heart.", say: "That is a password for a machine. People write it down."}
+                - "3.  Nobody gives his password to anybody else, not even to the IT team."
+                - {pen: hard, text: "4.  Every password is changed every 30 days, and no part of it may be used again.", say: "People change the last digit. NIST and the NCSC advise against it since many years."}
+                - {pen: vague, text: "5.  Passwords should be handled in a suitable way.", say: "This rule only fills the page."}
+                - "6.  If you think that somebody knows your password, call 5510 at once. Nobody will be angry with you."
+                - {pen: hard, text: "7.  Passwords must not be written down or stored anywhere, also not in a program.", say: "With forty accounts per person? This rule forbids the best tool, a password manager."}
+                - {pen: vague, text: "8.  Violations will be dealt with appropriately, where necessary.", say: "By whom, and how? Nobody knows, so nobody does it."}
+    policy:
+      title: Password policy
+      appTitle: Policy Workshop
+      intro: "Five rules. For each of them, choose the wording. Then let six colleagues work with it for a month, and see what they really do."
+      file: /home/learner/policies/password-policy.md
+      meta:
+        - {id: owner, label: Owner of the policy, options: ["Everybody", "Martin Olson, IT", "The internet"], want: "Martin Olson, IT", no: "If a policy belongs to everybody, nobody looks after it.", yes: "He keeps it up to date and answers questions."}
+        - {id: ok, label: Approved by, options: ["Martin Olson, IT", "Mary Oakley, management", "Nobody"], want: "Mary Oakley, management", no: "A rule for the whole company needs the word of the management.", yes: "Now it counts for all, also for Mary herself."}
+        - {id: next, label: Next review, options: ["Never", "In ten years", "In one year, or when something changes"], want: "In one year, or when something changes", no: "The policy of 2023 had no date either. You see what became of it."}
+      clauses:
+        - id: len
+          topic: How long is a password?
+          start: long
+          options: [{id: long, text: "At least **24 characters** with capitals, digits and special characters, learned by heart."}, {id: suff, text: "Passwords must be **sufficiently strong**."}, {id: good, text: "At least **14 characters**. A sentence of four words is fine. The program for passwords can make one for you."}]
+        - id: change
+          topic: When is it changed?
+          start: month
+          options: [{id: month, text: "Every **30 days**."}, {id: never, text: "**Never**."}, {id: good, text: "**When somebody may know it**, not by the calendar."}]
+        - id: store
+          topic: Where may I keep it?
+          start: none
+          options: [{id: none, text: "**Nowhere**. Passwords must not be written down or stored."}, {id: good, text: "In the **password manager** of the company. Nowhere else."}, {id: any, text: "Wherever you want."}]
+        - id: share
+          topic: May I give it to a colleague?
+          start: strict
+          options: [{id: strict, text: "**Never, under any circumstances**."}, {id: good, text: "**Never**. If somebody needs access while you are away, Paige gives him his own within an hour: telephone 5510."}, {id: ask, text: "Only if it is **really necessary**."}]
+        - id: excep
+          topic: What if the rule does not fit?
+          start: no
+          options: [{id: "no", text: "There are **no exceptions**."}, {id: good, text: "Ask for an **exception**: with a reason, an end date, and the signature of Mary."}, {id: self, text: "Use your **common sense**."}]
+      people:
+        - {id: grace, name: Grace Holt, job: Accounts, story: "Has eleven accounts and a bad memory for numbers.", rule: store, by: {none: {r: broke, say: "The yellow note is under the keyboard now. \"Where else?\""}, good: {r: ok, say: "\"The program remembers all eleven. I only need to know one.\""}, any: {r: broke, say: "The list with all passwords is in the shared folder. It is called passwords.xlsx."}}}
+        - {id: owen, name: Owen Price, job: Warehouse, story: "Types with gloves, at a computer in the cold.", rule: len, by: {long: {r: stuck, say: "Locked out six times this month, 45 minutes each. In the meantime, the trucks waited."}, suff: {r: broke, say: "\"Sufficiently strong? Then I take harbour1.\" Nobody could tell him that this was wrong."}, good: {r: ok, say: "\"Four words, and I can type them with gloves.\""}}}
+        - {id: ruth, name: Ruth Lane, job: Yard office, story: "Has kept the same system for passwords since 2015.", rule: change, by: {month: {r: broke, say: "Spring2026, Spring2027. On 1 December it will be Winter. A stranger who has seen one knows them all."}, never: {r: broke, say: "The password was in a leak in September. She has kept it, because the policy says never."}, good: {r: ok, say: "One change this month: her password was in the news about a shop. She called 5510, and it took four minutes."}}}
+        - {id: tyler, name: Tyler Marsh, job: Planning, story: "Was ill for a week. Somebody had to make the plan.", rule: share, by: {strict: {r: broke, say: "Nobody knew a legal way. At 06:30 Tyler told his password on the telephone, so that the ships could leave."}, good: {r: ok, say: "Paige gave the colleague an account of her own at 06:40. Tyler stayed in bed."}, ask: {r: broke, say: "\"It was really necessary.\" Five people know his password now."}}}
+        - {id: dylan, name: Dylan Fox, job: Crane, story: "The machine at the crane accepts eight characters, no more.", rule: excep, by: {"no": {r: stuck, say: "The crane stood still for two days. Then somebody typed 12345678 and told nobody."}, good: {r: ok, say: "Exception until March, signed by Mary. The machine is in a network of its own, and a new one is ordered."}, self: {r: broke, say: "His common sense said 12345678. Nobody has heard of it."}}}
+        - {id: mary, name: Mary Oakley, job: Managing director, story: "Travels a lot, and has little patience.", rule: len, by: {long: {r: broke, say: "Her assistant types it for her. He has it on his phone."}, suff: {r: ok, say: "She took four words, because Paige had told her about it. Luck."}, good: {r: ok, say: "\"The ship sings at noon. Even I can remember that.\""}}}
+    follow:
+      title: Requests for exceptions
+      word: answered
+      items:
+        - id: simon
+          name: Simon wants an exception
+          sub: "Encrypted laptop"
+          text: "\"My old laptop cannot be encrypted. I have an exception, EX-03. Please extend it for ever, then we are both happy.\"\n\nIt ended on 15 August. The new laptop has been lying in Martin's cupboard since September."
+          steps:
+            - id: what
+              label: What do you answer?
+              options:
+                - [a, "Yes, for ever.", "An exception without an end is a new rule, made for one person."]
+                - [b, "No extension. The reason is gone: the new laptop is here. We change it tomorrow."]
+                - [c, "No, and I report you to Mary.", "He has asked. That is what you want people to do."]
+              want: b
+              yes: "Look at the reason first. If it is gone, the exception ends."
+            - id: until
+              label: He travels with the old laptop until tomorrow. What now?
+              options:
+                - [a, "Nothing, it is only one day.", "On one single day in November, Jason lost his laptop in the train."]
+                - [b, "No data of customers on it until then, and he takes the train without it."]
+                - [c, "He has to take a holiday.", "Safety that stops all work does not last long."]
+              want: b
+              yes: "Until the rule is kept, something else must make the risk smaller. This is called a **compensating control**."
+            - id: list
+              label: And in the list of exceptions?
+              options:
+                - [a, "Delete the line, so that the list looks good.", "In a year, somebody will ask how long this laptop was not encrypted."]
+                - [b, "Close it with today's date and the reason."]
+                - [c, "Leave it as it is.", "Then the auditor finds an exception that ended in August."]
+              want: b
+          end: "Simon: \"The new one is faster anyway.\" EX-03 is closed."
+checks:
+  - {id: kinds, title: "\"Policy\" is only one of four kinds of documents. Sort the six examples in **Kinds of documents**", type: simulated_state, condition: "paper.a.kind == Policy && paper.b.kind == Standard && paper.c.kind == Procedure && paper.d.kind == Guideline && paper.e.kind == Procedure && paper.f.kind == Policy"}
+  - {id: bad, title: "Read the old password policy in the **Reader**. Mark the rules that nobody can check, and those that nobody can keep", type: simulated_state, condition: doc.old == ok}
+  - {id: hurts, title: "Which rule costs the most time? Add up the minutes for each rule in `~/helpdesk/october.csv`. How many minutes is it for the worst one?", type: answer_submitted, prompt: Minutes, accept: ["195", "195 minutes"], verify: "awk -F, 'NR>1 {s[$3]+=$4} END {for (r in s) print s[r]}' ~/helpdesk/october.csv | sort -rn | head -1"}
+  - {id: trial, title: "Open the **Policy Workshop**. Let your colleagues work with the old wording for a month, and look at what they do", type: simulated_state, condition: pol.runs >= 1}
+  - {id: write, title: "Now write a better policy. After a month, nobody may be stuck, and nobody may go around a rule", type: simulated_state, condition: "pol.bad == 0 && pol.runs >= 1 && pol.len == good && pol.change == good"}
+  - {id: head, title: "A policy needs an owner, an approval and a date. Choose the three", type: simulated_state, condition: "polmeta.owner ~ /Martin/ && polmeta.ok ~ /Mary/ && polmeta.next ~ /one year/"}
+  - {id: publish, title: "The Workshop has written the text to `~/policies/password-policy.md`. Publish it: copy it to `~/intranet/policies`", type: simulated_state, condition: "has(/home/learner/intranet/policies/password-policy.md, /14 characters/) && has(/home/learner/intranet/policies/password-policy.md, /Mary Oakley/)"}
+  - {id: remind, title: "Three colleagues have not confirmed yet that they have read it. Write their names into `~/people/reminder.txt`", detail: "Compare `staff.txt` with `has-read.txt` in `~/people`", type: simulated_state, condition: "has(/home/learner/people/reminder.txt, /^Jason Webb$/m) && has(/home/learner/people/reminder.txt, /^Owen Price$/m) && has(/home/learner/people/reminder.txt, /^Simon Kerr$/m) && !has(/home/learner/people/reminder.txt, /Grace|Mary|Tyler|Dylan|Lily|Martin|Paige|Ruth|Ben|Nell|Sarah/)"}
+  - {id: expired, title: "Look at `~/policies/exceptions.csv`. Which exception is over, but still in the list?", detail: "Today is 18 November 2026", type: answer_submitted, prompt: "EX-..", accept: [EX-03], verify: "awk -F, 'NR>1 && $5<\"2026-11-18\" {print $1}' ~/policies/exceptions.csv"}
+  - {id: simon, title: "It is the one of Simon, and he has written to you. Open **Requests for exceptions**", type: simulated_state, condition: fol.simon == done}
+  - {id: real, title: "Paper is patient. How many characters does this server demand for a new password?", detail: "The setting `minlen` in `/etc/security/pwquality.conf`", type: answer_submitted, prompt: Number, accept: ["8", eight], verify: "awk -F' = ' '/^minlen/ {print $2}' /etc/security/pwquality.conf"}
+  - {id: enforce, title: "Set it to the value of the new policy", detail: "The file belongs to root, so use `sudo`", type: simulated_state, condition: "has(/etc/security/pwquality.conf, /^minlen\\s*=\\s*14\\s*$/m) && has(/etc/security/pwquality.conf, /^dictcheck/m)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Everybody goes around the same rule. What is the most likely cause?", options: ["The people are bad", "The rule does not fit to the work", "The punishment is too small, and there are not enough cameras", "The rule is too short"], correct: 1, explanation: "One person who breaks a rule may be a person problem. If all of them do it, the rule stops them from working, or nobody has shown them another way."}
+  - {id: q2, prompt: "Which rule can be checked?", options: ["\"Data is protected appropriately\"", "\"Everybody is careful with laptops, at all times and in all places\"", "\"All laptops are encrypted\"", "\"Security is important to us\""], correct: 2, explanation: "You can take each laptop and look. For the others, two people would give two answers."}
+  - {id: q3, prompt: "What does NIST say about changing passwords regularly?", options: ["Every 30 days", "Every 90 days, and never the same one twice within two years", "Every year", "Not by the calendar, but when there is a sign that somebody knows it"], correct: 3, explanation: "NIST SP 800-63B says so, and so does the NCSC in the UK. Forced changes lead to weaker passwords with a number at the end."}
+  - {id: q4, prompt: "What does every exception need?", options: ["A reason, an end date and an approval", "Only a friendly word", "The agreement of all colleagues who keep the rule themselves", "A new policy"], correct: 0, explanation: "And something that makes the risk smaller in the meantime. Without an end date, an exception becomes a silent second rule."}
+  - {id: q5, prompt: "The policy says 14 characters, the server accepts 8. What does an auditor write down?", options: ["Nothing, because the policy is good", "A finding: the rule on paper is not the rule in practice", "That the policy must be changed to 8 characters, so that both agree", "That the server must be switched off"], correct: 1, explanation: "Auditors compare what is written with what is done. Both cases are findings: a rule that is not kept, and work without a rule."}

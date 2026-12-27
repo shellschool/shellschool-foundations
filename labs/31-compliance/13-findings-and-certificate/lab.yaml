@@ -1,0 +1,253 @@
+schema_version: 1
+id: 13-findings-and-certificate
+title: "Findings, causes and the certificate"
+summary: "A finding is a gift, if you look for its cause. Grade six of them, take opinions out of a report, ask \"why\" until it stops being about a person, and check on a Windows computer whether the repair is real. Then the certification body comes to visit."
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [nonconformity, root cause, corrective action, certification audit, stage 1, stage 2, powershell, evidence]
+objectives: ["Tell a major from a minor nonconformity", "Write a finding with rule, fact and effect", Find a cause that is not a person, Check a corrective action with PowerShell]
+standards: {iso: ["ISO/IEC 27001:2022, 10.2", "ISO/IEC 17021-1:2015"], cis: [Control 4, Control 5], nist: [SP 800-53A]}
+lesson: lesson.md
+desktop:
+  machine: win
+  kits: [comply]
+  term: psadmin
+  world: {edition: Enterprise}
+  apps: [followup, assets, reader, dossier, evroom, psadmin, powershell, guide]
+  open: [assets]
+  banner: false
+  notify: {title: "The report is on Mary's desk", body: "Mary: Six findings. Lily thinks that they are all terrible, and Martin thinks that none of them matters. In January, Ellen Ward of Beacon Certification comes. Martin says that my computer, WS-12, has been repaired already. Is it true?", icon: followup}
+  users:
+    owen: {full: "Owen Price", groups: [Administrators, Users]}
+  volumes: {C: {bl: "On"}}
+  files:
+    - {path: 'C:\Audit\claims.txt', age: 0, content: "WS-12, repaired by Martin on 17 November 2026\r\n\r\nC-1  The account is locked after 10 wrong passwords, for 30 minutes.   done\r\nC-2  Only the built-in Administrator and Mary are local administrators. done\r\nC-3  The disk is encrypted.                                             done\r\n"}
+  risk:
+    sheet:
+      title: Findings of the internal audit
+      noun: finding
+      key: nc
+      add: false
+      no: "Ask: does the whole system fail here, is it a single slip, or is no rule broken at all?"
+      columns:
+        - {id: name, label: Finding}
+        - {id: grade, label: Grade, options: ["Major nonconformity", "Minor nonconformity", "Opportunity for improvement"], edit: true}
+      rows:
+        - {id: a, name: "Nobody has ever carried out a management review", note: "Clause 9.3 demands it. There is no plan, no date, no record. In two years, it has not happened once.", want: {grade: "Major nonconformity"}, yes: {grade: "A whole requirement is missing. Without it, there is no certificate."}}
+        - {id: b, name: "One of 14 training records is not signed", note: "Thirteen are complete. Jason was there, there is a photo, only his signature is missing.", want: {grade: "Minor nonconformity"}, no: {grade: "The rule is broken, but once, and the system behind it works."}}
+        - {id: c, name: "The list of assets could have a column for the date of purchase", note: "No rule demands this column. It would make the planning easier.", want: {grade: "Opportunity for improvement"}, yes: {grade: "No rule is broken. You may take the advice or leave it."}}
+        - {id: d, name: "In four of five samples, former colleagues still had access", note: "R3 says: the same day. The five were chosen at random. The accounts were open between 19 and 49 days, and one of them was used.", want: {grade: "Major nonconformity"}, no: {grade: "Four of five. Is this a slip, or does the control not work at all?"}}
+        - {id: e, name: "In a sample of 40 changes from the first quarter, one had no approval", note: "It was a small text on the website, on a Sunday. The other 39 of this sample are complete.", want: {grade: "Minor nonconformity"}}
+        - {id: f, name: "The security policy is five months overdue for its review", note: "The date has passed. The new version lies on Mary's desk and only needs her signature.", want: {grade: "Minor nonconformity"}}
+    dossier:
+      title: Which visit?
+      judge: Your answer
+      items:
+        - id: v1
+          name: "Ellen reads the scope, the Statement of Applicability and the results of the internal audit"
+          sub: "Two days, partly online"
+          tabs: [{t: The visit, body: "At the end she says: \"You are ready for the next step\", or \"You are not ready yet, because...\""}]
+          ask:
+            - {id: v, label: What is this?, options: &v ["Stage 1", "Stage 2", "Surveillance audit", "Recertification"], want: ["Stage 1"], yes: "Is the system ready to be audited? Documents first, and a look around.", no: "She reads documents and says whether you are ready."}
+        - id: v2
+          name: "Ellen talks to Dylan at the crane, and asks for five tickets from October"
+          sub: "Four days in the office and in the yard"
+          tabs: [{t: The visit, body: "Afterwards she recommends that Beacon issues the certificate. Or not."}]
+          ask:
+            - {id: v, label: What is this?, options: *v, want: ["Stage 2"], yes: "Does the system really work? People, records, samples. After it, the certification body decides.", no: "After this one, somebody decides about the first certificate."}
+        - id: v3
+          name: "A year later, she looks at a part of it"
+          sub: "Two days, with last year's findings"
+          tabs: [{t: The visit, body: "The certificate has been hanging in the hall for eleven months."}]
+          ask:
+            - {id: v, label: What is this?, options: *v, want: ["Surveillance audit"], yes: "At least once in each calendar year between two certifications, the first one within twelve months after the decision.", no: "It is not everything, and it is not the end of the three years."}
+        - id: v4
+          name: "After three years, everything is looked at once more"
+          sub: "Before the certificate ends"
+          tabs: [{t: The visit, body: "\"Plan it early,\" says Ellen. \"If the certificate has ended, we begin again from the start.\""}]
+          ask:
+            - {id: v, label: What is this?, options: *v, want: ["Recertification"], yes: "A certificate counts for three years at most.", no: "What happens at the end of a certificate?"}
+  comply:
+    reader:
+      pens: [{id: rule, label: The rule}, {id: fact, label: The fact}, {id: effect, label: What it means}, {id: out, label: Take it out}]
+      docs:
+        - id: draft
+          name: "Finding NC-1, first draft"
+          sub: "Seven sentences by Lily"
+          stamp: Internal audit, November 2026
+          goal: "A good finding has three parts: the **rule**, the **fact** with its evidence, and **what it means**. Everything else goes. Mark each sentence with one of the four pens."
+          done: "Four sentences are left, and nobody can argue with them. Now Martin can work with it."
+          pages:
+            - t: "NC-1: access of former colleagues"
+              body:
+                - {pen: rule, text: "1.  Rule R3 says: when somebody leaves, the account is locked on the same day.", say: "The criterion. Without it, there is no finding."}
+                - {pen: out, text: "2.  The IT department is very careless.", say: "An opinion about people. It makes them angry, and it cannot be proved."}
+                - {pen: fact, text: "3.  On 18 November 2026, the account rose was active on files01. Her last day was 30 September.", say: "System, account, two dates. Everybody can check it."}
+                - {pen: fact, text: "4.  In four of five samples, the account was open between 19 and 49 days longer.", say: "How often, and how large the sample was."}
+                - {pen: out, text: "5.  In my old company, this would never have happened.", say: "Perhaps. It does not help."}
+                - {pen: effect, text: "6.  A person without a contract could read and change all shared files. On 21 October, this account was used from outside.", say: "Why it matters. This is what Mary needs, to decide how quickly she must act."}
+                - {pen: out, text: "7.  Martin should set an alarm in his telephone.", say: "The auditor does not write the solution. Who does it, looks for a better one."}
+    evidence:
+      title: Evidence Room
+      who: "Proof for NC-3, computer WS-12"
+      folder: 'C:\Evidence'
+      requests:
+        - id: lock
+          ref: C-1
+          name: Locking after wrong passwords
+          ask: "Show me with `net accounts` that an account is locked after at most **10** wrong passwords, for at least **30** minutes."
+          tests: [{re: "Lockout threshold", say: "I am looking for the line with the lockout threshold."}, {not: "Lockout threshold: +Never", say: "Here it says **Never**. So nothing has been repaired, or somebody has turned it back. Please set it, and make a new file."}, {re: "Lockout threshold: +([1-9]|10)\\s*$", say: "More than ten attempts are possible."}, {re: "Lockout duration \\(minutes\\): +([3-9]\\d|\\d{3,})", say: "The lock is shorter than 30 minutes."}]
+          ok: "Ten attempts, thirty minutes. Now it is true."
+        - id: admin
+          ref: C-2
+          name: Local administrators
+          ask: "Show me the members of the group **Administrators** on this computer. Only the built-in Administrator and Mary belong there."
+          tests: [{re: "(\\\\|^)mary\\b", say: "I do not see the members of the group. Mary should be among them."}, {not: "(\\\\|^)owen\\b", say: "**Owen** is still an administrator here. That is not what the claim says."}]
+          ok: "Two names, and both are right."
+        - id: disk
+          ref: C-3
+          name: Encryption of the disk
+          ask: "Show me that drive C: is protected, with the status of BitLocker."
+          tests: [{re: "Protection Status: +Protection On|\\bOn\\b", say: "I cannot see that the protection is on. `manage-bde -status C:` shows it."}]
+          ok: "Protection On. This one was true from the beginning."
+    follow:
+      title: Corrective Actions
+      items:
+        - id: nc1
+          ref: NC-1
+          name: Former colleagues still have access
+          sub: "Major, owner: Lily and Martin"
+          text: "Rose left on 30 September. Her account was still open on 18 November."
+          steps:
+            - id: now
+              label: "Correction: what do we do **today**?"
+              options:
+                - [a, "Lock Rose's account, and look for all others who have left"]
+                - [b, "Write a new policy", "Tomorrow. Today a door is open."]
+                - [c, "Wait for the certification audit", "And until then, the door stays open?"]
+              want: a
+              yes: "The **correction** repairs the case. Look for its brothers at once: there were two more."
+            - id: why1
+              label: "Why was the account still open?"
+              options:
+                - [a, "Because Martin is forgetful", "A person as a cause means: tell him off, and wait until it happens to the next one. Ask on: what did he know?"]
+                - [b, "Because nobody told Martin that Rose was leaving"]
+                - [c, "Because the server is old", "The server does what it is told. Who should have told it?"]
+              want: b
+            - id: why2
+              label: "And why did nobody tell him?"
+              options:
+                - [a, "Because Lily was on holiday", "And if she is there, does it work? In four of five cases it did not."]
+                - [b, "Because the list for the last day has no line for the IT"]
+                - [c, "Because Rose should have done it herself", "Would you rely on that?"]
+              want: b
+              yes: "Here it stops being about persons. This is a **root cause**: change it, and the mistake cannot come back in this way."
+            - id: fix
+              label: "Corrective action: what do we change?"
+              options:
+                - [a, "A mail to all: please be more careful", "In three months, it is forgotten. Nothing has changed in the system."]
+                - [b, "Lily's checklist opens a ticket for the IT, ten days before the last day, and she cannot close the case without it"]
+                - [c, "Martin looks through all accounts every evening", "By hand, every evening, for ever? In two weeks he has no time."]
+              want: b
+            - id: proof
+              label: "How do we find out whether it works?"
+              options:
+                - [a, "The checklist exists", "That shows that something was done, not that it helps."]
+                - [b, "After three months, we compare everybody who left with the time when the account was locked"]
+                - [c, "We ask Martin", "Ask the system."]
+              want: b
+              yes: "The check of **effectiveness**. Clause 10.2 asks for it, and it is the step that most companies forget."
+          end: "**Three months later:** two people have left, both accounts were locked before six o'clock on the last day. Ellen closes NC-1."
+        - id: nc2
+          ref: NC-2
+          name: "Two failed backups in a row, and nobody noticed"
+          sub: "Minor, owner: Martin"
+          text: "On 6 and 7 September, the backup failed. The rule says that a failed backup is repeated the next day."
+          steps:
+            - id: now
+              label: "Correction: what do we do today?"
+              options:
+                - [a, "Change the word FAILED in the report to ok", "That is a forgery. It would be the end of your job, and of the certificate."]
+                - [b, "Check that all backups since then are complete, and try to restore one"]
+                - [c, "Nothing, it was in September", "How do you know that the later ones can be used?"]
+              want: b
+            - id: why1
+              label: "Why did nobody repeat it on 7 September?"
+              options:
+                - [a, "Nobody had read the report. It was a weekend"]
+                - [b, "The disk was bad", "This is why the backup failed. The question is why nobody noticed."]
+                - [c, "The rule is wrong", "The rule is good. It only needs somebody who knows that something has failed."]
+              want: a
+            - id: why2
+              label: "And why does it depend on somebody reading a report?"
+              options:
+                - [a, "Because people are lazy", "They are not. A report that says \"ok\" on 88 of 92 days is not read any more on day 89. Everybody is like this."]
+                - [b, "Because the backup only writes a file, and raises no alarm"]
+                - [c, "Because there is no better technology", "The program can send a message. Nobody has switched it on."]
+              want: b
+            - id: fix
+              label: "Corrective action?"
+              options:
+                - [a, "The program sends an alarm when it fails, and also when no result has come until 07:00"]
+                - [b, "The program sends a mail every day", "In a week, nobody reads this one either."]
+                - [c, "Somebody must sign the report every morning", "Then it will be signed, and not read."]
+              want: a
+              yes: "Also when **nothing** comes: a dead program sends no alarm."
+            - id: proof
+              label: "How do we check whether it works?"
+              options:
+                - [a, "We pull the plug on purpose, and count the minutes until somebody calls"]
+                - [b, "We wait for the next failure", "This can take a year, and then it is not a test."]
+                - [c, "We read the manual", "It says what should happen."]
+              want: a
+          end: "**Three months later:** one failure in January, an alarm at 07:01, repeated at 09:30. Nobody had to read a report."
+        - id: ward
+          name: "Ellen Ward asks questions"
+          sub: "Stage 2, in the yard"
+          text: "It is January. Ellen Ward stands beside Dylan at the crane, and you stand beside them."
+          steps:
+            - id: dylan
+              label: "\"Dylan, what do you do if a mail looks strange?\" Dylan looks at you. What do you do?"
+              options:
+                - [a, "You answer for him", "She wants to know whether **Dylan** knows it. Now she thinks that he does not."]
+                - [b, "You say nothing. He knows it"]
+                - [c, "You shake your head, so that he stays silent", "She has seen that."]
+              want: b
+              yes: "Dylan: \"I press Report, and I call 5510.\" Ellen smiles and writes something down."
+            - id: know
+              label: "She asks you something that you do not know. What do you say?"
+              options:
+                - [a, "\"Yes, of course we have that.\"", "\"Wonderful. May I see it?\""]
+                - [b, "\"I do not know. Martin does, I get him.\""]
+                - [c, "\"This question is not allowed.\"", "It is her job to ask. And it is in the scope."]
+              want: b
+            - id: gap
+              label: "She finds a new gap: a visitor without a badge. What do you do?"
+              options:
+                - [a, "Argue for an hour that it was an exception", "The fact stays a fact. You only lose time, and trust."]
+                - [b, "Look at it together, agree on the facts, and ask which rule she means"]
+                - [c, "Ask her to forget it, as a favour", "She would lose her accreditation, and you your certificate."]
+              want: b
+              yes: "One minor nonconformity. You send her a plan, and the certificate does not depend on it."
+          end: "Ellen closes her laptop. \"I will recommend the certificate. One minor point: send me your plan for it. Beacon decides next week.\""
+checks:
+  - {id: grade, title: "Open **Findings of the internal audit**. Give each of the six a grade", type: simulated_state, condition: "nc.a.grade ~ /Major/ && nc.b.grade ~ /Minor/ && nc.c.grade ~ /Opportunity/ && nc.d.grade ~ /Major/ && nc.e.grade ~ /Minor/ && nc.f.grade ~ /Minor/"}
+  - {id: write, title: "Lily has written the first draft of a finding. Sort its seven sentences in the **Reader** with four pens", type: simulated_state, condition: doc.draft == ok}
+  - {id: nc1, title: "Now the causes. In **Corrective Actions**, work through NC-1", type: simulated_state, condition: fol.nc1 == done}
+  - {id: nc2, title: "And NC-2, the backups that nobody missed", type: simulated_state, condition: fol.nc2 == done}
+  - {id: claim, title: "Martin says that Mary's computer is repaired: `C:\\Audit\\claims.txt`. Check claim C-1 in PowerShell with `net accounts`. What is the **lockout threshold** really?", type: answer_submitted, prompt: One word or number, accept: [never]}
+  - {id: lock, title: "Set it: 10 attempts, 30 minutes. Then write the output of `net accounts` into a file below `C:\\Evidence`, and hand it in for C-1", detail: "`net accounts /lockoutthreshold:10 /lockoutduration:30`", type: simulated_state, condition: ev.lock == accepted}
+  - {id: owen, title: "Claim C-2: who is a member of the local group `Administrators`, but should not be?", type: answer_submitted, prompt: Name, accept: [owen, "WS-12\\owen", owen price]}
+  - {id: admin, title: "Remove him from the group, and hand in the list of the members for C-2", type: simulated_state, condition: ev.admin == accepted}
+  - {id: disk, title: "Claim C-3: hand in the BitLocker status of drive `C:`", type: simulated_state, condition: ev.disk == accepted}
+  - {id: visits, title: "The certification body comes more than once. In **Which visit?**, name the four visits", type: simulated_state, condition: "case.v1 == ok && case.v2 == ok && case.v3 == ok && case.v4 == ok"}
+  - {id: until, title: "For a major nonconformity, Beacon Certification gives **90 days**, counted from today, 18 November 2026. Until which day must the repair be proved?", detail: "PowerShell: `(Get-Date).AddDays(90)`", type: answer_submitted, prompt: "yyyy-mm-dd", accept: ["2027-02-16", "16 February 2027", "February 16, 2027", "2/16/2027", "16 February", "/^(tuesday,? )?february 16,? 2027\\b/"]}
+  - {id: ward, title: "It is January. Ellen Ward is in the yard. Open **Ellen Ward asks questions**", type: simulated_state, condition: fol.ward == done}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the difference between a correction and a corrective action?", options: ["There is none", "The correction repairs the case, the corrective action removes the cause", "The correction is done by the auditor, the corrective action by the company that was audited", "A corrective action is a punishment"], correct: 1, explanation: "Mopping the floor is a correction. Repairing the pipe is a corrective action. Clause 10.2 wants both, and a look whether it has helped."}
+  - {id: q2, prompt: "Your analysis ends with \"Martin was not careful\". What is wrong with it?", options: ["Nothing, if it is true", "It should be the name of the boss", "It stops at a person, so nothing changes in the system", "It is too short, an analysis needs ten pages"], correct: 2, explanation: "Everybody makes mistakes. Ask what made this one possible, and why nobody noticed it. There you find something that you can change."}
+  - {id: q3, prompt: "How long is an ISO/IEC 27001 certificate valid?", options: ["Three years, with surveillance audits in between", "For ever, if nothing happens", "One year", "Until the next edition of the standard comes out"], correct: 0, explanation: "The cycle takes three years: certification, at least one surveillance audit in each calendar year, then recertification."}
+  - {id: q4, prompt: "What does stage 1 of a certification audit look at?", options: ["Whether servers can be attacked", "Whether everybody has passed the exam", "Whether every control has worked without a single mistake over the last twelve months", "Whether the system is ready for stage 2"], correct: 3, explanation: "Documents, scope, risk assessment, internal audit and management review. Stage 2 then looks at whether it really works."}
+  - {id: q5, prompt: "The auditor finds a minor nonconformity. What does it mean for the certificate?", options: ["It is lost", "You can still get it, with a plan for the correction", "Nothing, you may ignore it for the next three years", "You must pay a fine to the state"], correct: 1, explanation: "Minor points need a plan that the certification body accepts, and it looks at them next time. A major one must be repaired and checked before the certificate is issued."}

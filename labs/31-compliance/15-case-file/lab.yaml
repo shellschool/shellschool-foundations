@@ -1,0 +1,193 @@
+schema_version: 1
+id: 15-case-file
+title: "Case file: the day of the audit"
+summary: "Hugh Ferris of Northgate Foods wants to see four things, and it should take one hour. The third one opens a door that nobody knew about: names and card numbers, public for five days. Now everything from this module is needed at once, with the auditor sitting in the next room."
+track: core
+difficulty: advanced
+estimated_minutes: 80
+tags: [capstone, audit, breach, obligations, deadlines, evidence, root cause, gdpr, pci dss]
+objectives: [Collect evidence for a customer audit and repair what is wrong, Secure and measure a leak of personal data and card data, "Decide who has to know it, and until when", Find a cause and write an honest report]
+standards: {eu: ["UK GDPR articles 33 and 34"], pci: ["PCI DSS 4.0.1: 12.10"], iso: ["ISO/IEC 27001:2022, 10.2"], nist: [SP 800-61r3], cwe: [CWE-552]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [comply, sql]
+  world: {admin: true, host: web01, ip: 10.20.9.5}
+  apps: [mailbox, evroom, terminal, assets, followup, report, tablewright, editor, guide]
+  open: [mailbox]
+  banner: false
+  notify: {title: "Wednesday, 09:14", body: "Mary: Hugh Ferris of Northgate is here, with a list of four points. He is friendly, he drinks tea with me until ten. You are on web01, and the sudo password is shellschool. It is only a formality, is it not?", icon: mailbox}
+  users:
+    grace: {uid: 1033, gecos: "Grace Holt"}
+  files:
+    - {path: /home/learner/case/README, age: 0, content: "contract.txt      the security page of the contract with Northgate Foods\nbank.txt          one paragraph from the card agreement with Harbour Bank\ndeadlines.txt     fill this in, if you ever need it\nevidence/         put copies of evidence here\n\nThe files for Hugh go into ~/evidence.\nThe database is called shipsync, the public folder of the web server is /srv/www/public.\nThe office is 10.20.4.0/24.\n"}
+    - {path: /home/learner/case/contract.txt, age: 2, content: "Northgate Foods and Harbourline, signed in November 2026\n\n4.1  Harbourline tells Northgate about every breach that touches data of Northgate, at the\n     latest 24 hours after Harbourline has become aware of it.\n4.2  Logs of all systems with data of Northgate are kept for at least 12 months.\n4.3  Access to data of Northgate needs a second factor, and only current employees have it.\n5.2  Northgate may audit Harbourline once a year.\n"}
+    - {path: /home/learner/case/bank.txt, age: 2, content: "Harbour Bank, card agreement, page 7\n\nIf the merchant suspects that card data has been disclosed, he informs the bank at once\n(telephone 01632 960 700, day and night), and changes or deletes nothing that is needed\nfor the investigation.\n"}
+    - {path: /home/learner/case/deadlines.txt, age: 2, content: "aware since: \nNorthgate: \nauthority: \n"}
+    - {path: /home/learner/case/evidence, dir: true, age: 0}
+    - {path: /etc/logrotate.d/shipsync, owner: root, age: 300, content: "/var/log/shipsync/*.log {\n    monthly\n    rotate 3\n    compress\n    missingok\n}\n"}
+    - {path: /srv/www/public/index.html, owner: www-data, age: 200, content: "<h1>Harbourline</h1>\n<p>Downloads: <a href=\"prices-2026.pdf\">prices</a>, <a href=\"terms.txt\">terms</a></p>\n"}
+    - {path: /srv/www/public/terms.txt, owner: www-data, age: 200, content: "Terms for the delivery of containers, 2026.\n"}
+    - {path: /srv/www/public/prices-2026.pdf, owner: www-data, age: 200, binary: true, content: "%PDF-1.7\n%NOISE3%"}
+    - {path: /srv/www/public/export-2026-11.csv, owner: grace, group: grace, age: 5, content: "order,contact,company,phone,card\n7300,Adam Fisher,Northgate Foods,01632 960 500,\n7303,Beth Carver,Hall Paper,01632 960 501,4111111111111111\n7306,Colin Marsh,Northgate Foods,01632 960 502,\n7309,Daisy Holt,Marsh Fish,01632 960 503,\n7312,Edgar Finn,Northgate Foods,01632 960 504,\n7315,Fiona Blake,Whitby Toys,01632 960 505,\n7318,Gavin Stone,Northgate Foods,01632 960 506,5555555555554444\n7321,Holly Reed,Hall Paper,01632 960 507,\n7324,Colin Marsh,Northgate Foods,01632 960 502,\n7327,Isaac Boyd,Northgate Foods,01632 960 508,\n7330,Jenny Frost,Marsh Fish,01632 960 509,\n7333,Karl Webster,Northgate Foods,01632 960 510,\n7336,Linda Hale,Whitby Toys,01632 960 511,4012888888881881\n7339,Miles Barker,Northgate Foods,01632 960 512,\n7342,Norma Clay,Hall Paper,01632 960 513,\n7345,Oscar Dean,Northgate Foods,01632 960 514,\n7348,Fiona Blake,Whitby Toys,01632 960 505,\n7351,Polly Grimes,Marsh Fish,01632 960 515,\n7354,Quentin Ross,Northgate Foods,01632 960 516,\n7357,Rita Vance,Whitby Toys,01632 960 517,5105105105105100\n7360,Stuart Page,Northgate Foods,01632 960 518,\n7363,Tessa Lowe,Hall Paper,01632 960 519,\n7366,Ursula Hart,Northgate Foods,01632 960 520,\n7369,Vince Colby,Marsh Fish,01632 960 521,\n7372,Jenny Frost,Marsh Fish,01632 960 509,\n7375,Oscar Dean,Northgate Foods,01632 960 514,\n7378,Wendy Marlow,Northgate Foods,01632 960 522,\n7381,Ursula Hart,Northgate Foods,01632 960 520,\n"}
+    - {path: /var/log/nginx/public.log, owner: www-data, group: adm, mode: "640", age: 0, content: "10.20.4.58 - - [13/Nov/2026:09:16:20 +0000] \"GET /export-2026-11.csv HTTP/1.1\" 200 1375 \"-\" \"Tidebrowser/12\"\n192.0.2.61 - - [13/Nov/2026:11:40:02 +0000] \"GET /prices-2026.pdf HTTP/1.1\" 200 309 \"-\" \"Tidebrowser/12\"\n198.51.100.77 - - [14/Nov/2026:03:12:44 +0000] \"GET / HTTP/1.1\" 200 107 \"-\" \"python-requests/2.32\"\n198.51.100.77 - - [14/Nov/2026:03:12:51 +0000] \"GET /export-2026-11.csv HTTP/1.1\" 200 1375 \"-\" \"python-requests/2.32\"\n203.0.113.9 - - [15/Nov/2026:18:20:11 +0000] \"GET /export-2026-10.csv HTTP/1.1\" 404 162 \"-\" \"curl/8.5.0\"\n203.0.113.58 - - [16/Nov/2026:22:05:30 +0000] \"GET /export-2026-11.csv HTTP/1.1\" 200 1375 \"-\" \"Mozilla/5.0\"\n198.51.100.77 - - [17/Nov/2026:03:12:49 +0000] \"GET /export-2026-11.csv HTTP/1.1\" 200 1375 \"-\" \"python-requests/2.32\"\n192.0.2.77 - - [17/Nov/2026:10:09:00 +0000] \"GET /terms.txt HTTP/1.1\" 200 44 \"-\" \"Tidebrowser/12\"\n"}
+  sql:
+    db: shipsync
+    sets: []
+    run: |
+      CREATE TABLE access (login text NOT NULL, person text NOT NULL, customer text NOT NULL, second_factor boolean NOT NULL, active boolean NOT NULL);
+      INSERT INTO access VALUES
+        ('paige','Paige Riley','Northgate Foods',true,true),
+        ('tyler','Tyler Marsh','Northgate Foods',true,true),
+        ('dylan','Dylan Fox','Northgate Foods',false,true),
+        ('rose','Rose Miller','Northgate Foods',true,true),
+        ('simon','Simon Kerr','Northgate Foods',true,true),
+        ('grace','Grace Holt','Marsh Fish',true,true),
+        ('dylan','Dylan Fox','Marsh Fish',false,true);
+  risk:
+    mail:
+      external: true
+      messages:
+        - {id: hugh, name: Hugh Ferris, addr: hugh.ferris@northgate-foods.example, ip: 192.0.2.140, date: "Wed 18 Nov 2026 08:55", subject: "My four points", body: "Good morning,\n\nthank you for the tea. I would like to see four files, all of them are based on our contract:\n\n- who has access to our data (4.3)\n- how long you keep the logs (4.2)\n- a list of all files that your web server shows to the public\n- and later, one page about whatever we find on the way\n\nThe requests are in your Evidence Room. I have time until ten.\n\nHugh Ferris, Northgate Foods"}
+        - {id: grace, name: Grace Holt, addr: grace.holt@harbourline.lab, date: "Wed 18 Nov 2026 10:10", after: "exists(/home/learner/case/evidence/export-2026-11.csv)", subject: "Oh no. That was me", body: "Hello,\n\nPaige has just asked me about a file export-2026-11.csv. That was me, on Friday morning.\n\nOur accountant outside needed the orders of the month. The file was too large for a mail. Martin once told me that there is a folder that others can see from outside. So I put it there, tried the link, it worked, and I sent it to her. I wanted to delete it afterwards.\n\nI did not see that there are card numbers in it. The old orders from the telephone have them in the last column.\n\nI feel sick.\n\nGrace"}
+        - {id: mary, name: Mary Oakley, addr: mary.oakley@harbourline.lab, date: "Wed 18 Nov 2026 10:40", after: "who.ico.must == Yes", subject: "What do I send to the Information Commission?", body: "I have three drafts here. Which one?\n\nMary", replies: [{id: hide, label: "A technical fault, no data was touched", text: "On 13 November there was a short technical fault on our website. It was repaired. No data was touched."}, {id: wait, label: "We will write when we know everything", text: "There may have been an incident. We are examining it, and write to you when everything is clear, probably in December."}, {id: good, label: "What we know now, the rest follows", text: "From 13 to 18 November 2026, a file with orders was public on our web server. It names 23 persons with telephone number and company, for four of them also the full card number. We became aware on 18 November at 10:05, and took it offline. The log shows downloads from two unknown addresses. We inform the persons and the bank today. Cause: there was no safe way to hand over large files. Contact: Lily Bright, 01632 960 531. We send more as soon as we know it."}]}
+    sheet:
+      title: Who has to know it?
+      noun: receiver
+      key: who
+      add: false
+      no: "Look at the contract, the card agreement, and the lessons about the GDPR and the sector rules."
+      columns:
+        - {id: name, label: Receiver}
+        - {id: must, label: Do we have to tell them?, short: "Must we?", options: ["Yes", "No"], edit: true}
+        - {id: when, label: Until when?, options: ["At once", "24 hours after we became aware", "72 hours after we became aware", "Not at all"], edit: true}
+      rows:
+        - {id: bank, name: Harbour Bank, note: "Four full card numbers were in the file. See `~/case/bank.txt`.", want: {must: "Yes", when: "At once"}, no: {when: "What does the card agreement say? It names no hours."}}
+        - {id: north, name: Northgate Foods, note: "Twelve of the persons work for them. See `~/case/contract.txt`. Hugh is sitting next door.", want: {must: "Yes", when: ["24 hours after we became aware", "At once"]}, yes: {when: "24 hours is the limit. He is in the next room, so why wait?"}}
+        - {id: ico, name: Information Commission, note: "The authority for data protection in the UK. We are the controller of our orders.", want: {must: "Yes", when: "72 hours after we became aware"}, no: {must: "Names, telephone and card numbers in the hands of strangers. Is a risk unlikely?", when: "Earlier is always allowed. The question is the latest time that the law gives you."}}
+        - {id: people, name: The 23 persons, note: "Names, telephone, company, for some the card. Two strangers have the file.", want: {must: "Yes", when: "At once"}, no: {must: "With a high risk, the persons must hear it, too. What could somebody do with a name, a telephone number and a card number?", when: "The law says: without undue delay. They have to block their cards."}}
+        - {id: certin, name: CERT-In, note: "The computer emergency team of India.", want: {must: "No", when: "Not at all"}, no: {must: "Nothing in this file has to do with India. Do not send reports to everybody whom you know."}}
+        - {id: enisa, name: The reporting platform of the Cyber Resilience Act, note: "For makers of digital products in the EU.", want: {must: "No", when: "Not at all"}, no: {must: "Is there a hole in a product that we sell? Here, somebody put a file into the wrong folder."}}
+  comply:
+    evidence:
+      title: Evidence Room
+      who: Requests of Hugh Ferris
+      requests:
+        - id: acc
+          ref: "4.3"
+          name: Access to our data
+          ask: "All **active** accounts with access to data of Northgate Foods, with the name of the person and the second factor. From the table **access**."
+          tests: [{re: "second_factor", say: "I need the column with the second factor."}, {re: "Paige Riley", say: "This cannot be the complete list."}, {not: "Rose Miller", say: "Rose Miller? I had a farewell mail from her in September. The contract says: only current employees."}, {not: "Dylan Fox +\\| +f|Dylan Fox.*\\bf\\b", say: "Mr Fox has no second factor. Clause 4.3 demands one for everybody who sees our data."}, {not: "Marsh Fish", say: "Here I can see accounts for another customer. That is none of my business. Please send me only ours."}]
+          ok: "Three persons, all with a second factor. And you have seen by yourself that two were too many."
+        - id: logs
+          ref: "4.2"
+          name: How long are logs kept?
+          ask: "Show me the **rule** by which the logs of ShipSync are thrown away."
+          tests: [{re: "rotate +\\d+", say: "I need the line that says how many old files are kept."}, {re: "monthly", say: "And how often does a new file begin?"}, {re: "rotate +(1[2-9]|[2-9]\\d)", say: "Monthly, and three old files: this is three months. We have agreed on **twelve**. Please change it, and send me the file again."}]
+          ok: "Twelve months from today on. The older ones are gone, I know. I write down: gap found and repaired on 18 November."
+        - id: pub
+          ref: "Web"
+          name: Public files
+          ask: "A list of all files that the web server shows to everybody, from **/srv/www/public**, with owner and date."
+          tests: [{re: "index\\.html", say: "I do not see the files of the public folder."}, {not: "export-2026-11", say: "What is **export-2026-11.csv**? It belongs to a person and not to the web server, and it is five days old. Please look into it before we go on. I wait."}]
+          ok: "Three files, and all of them are meant for the public."
+    follow:
+      title: Two talks
+      word: finished
+      items:
+        - id: hugh
+          name: Hugh Ferris is in the next room
+          sub: "He does not know it yet"
+          after: "who.north.must == Yes"
+          text: "It is 10:20. Hugh is looking at his watch. Simon whispers: \"Do not tell him anything today! We send him a letter next week.\""
+          steps:
+            - id: tell
+              label: What do you do?
+              options:
+                - [a, "Say nothing, and finish the audit", "In a week he reads that it happened while he was drinking tea in our house."]
+                - [b, "Go in and tell him, with the facts that you have"]
+                - [c, "Say that there is a small technical problem", "He will ask which one. And then?"]
+              want: b
+            - id: what
+              label: "\"What has happened?\" What do you say?"
+              options:
+                - [a, "\"A colleague has made a stupid mistake.\"", "He does not want to know who. He wants to know what, since when, and how many."]
+                - [b, "\"A file with 23 names was public from 13 November until this morning. Twelve of them work for you. Two strangers have downloaded it. It is offline.\""]
+                - [c, "\"Probably nobody has seen it.\"", "The log says something else."]
+              want: b
+            - id: next
+              label: "\"And now?\" he asks."
+              options:
+                - [a, "\"You get it in writing today, with the names of your people. We tell the bank and the authority, and I send you what we change, until Friday.\""]
+                - [b, "\"Please do not cancel the contract!\"", "He has not said this. Give him something that he can work with."]
+                - [c, "\"We will think about it.\"", "He needs times."]
+              want: a
+          end: "Hugh closes his notebook. \"In my work, everybody has incidents. I count how many hours pass until I hear about them. With you, it was a quarter of one.\""
+        - id: cause
+          name: Why did it happen?
+          sub: "Paige, Martin, Grace and you"
+          after: "mail.grace.read"
+          text: "The four of you are sitting at a table. Grace says: \"It is my fault. Write that down.\""
+          steps:
+            - id: why1
+              label: "Why was the file in the public folder?"
+              options:
+                - [a, "Because Grace did not think", "She thought about it: the file was too large, she had a task, and she looked for a way. Ask on."]
+                - [b, "Because she needed to give a large file to somebody outside, and knew no other way"]
+                - [c, "Because the folder is badly named", "The name did not help. But why did she need it at all?"]
+              want: b
+            - id: why2
+              label: "And why did nobody notice it for five days?"
+              options:
+                - [a, "Because nobody compares what lies in the public folder with what should be there"]
+                - [b, "Because Hugh came too late", "It is not the job of a customer to find our leaks."]
+                - [c, "Because the server is slow", "It has served the file very quickly, to everybody."]
+              want: a
+            - id: why3
+              label: "And why were there card numbers in an export of orders?"
+              options:
+                - [a, "Because the export takes all columns, and the old telephone orders were never cleaned"]
+                - [b, "Because the bank wants it", "The bank wants the opposite."]
+                - [c, "Because Grace has typed them in", "They were there already, since years."]
+              want: a
+            - id: fix
+              label: "Which three things do we change?"
+              options:
+                - [a, "A warning for Grace, a mail to all, a new sign at the folder", "In three months, somebody else has a large file and no other way."]
+                - [b, "A safe way to hand over files, a daily comparison of the public folder, and the card numbers leave the old orders"]
+                - [c, "Nobody may send files any more", "On Friday, the accountant needs the next export."]
+              want: b
+          end: "Grace: \"If there had been such a way on Friday, I would have used it.\" That is the sentence that belongs into the report."
+report:
+  title: The day of the audit
+  intro: One page for Mary, for Hugh and for the file. Every answer is in the logs, in the file, or you have decided it yourself.
+  fields:
+    - {label: Which file was public?, placeholder: "....csv", accept: [export-2026-11.csv], wrong: "Its name stands in the answer of Hugh, and in your folder with the evidence."}
+    - {label: Since when was it public?, options: ["10 November 2026", "13 November 2026", "16 November 2026", "18 November 2026"], accept: ["13 November 2026"], wrong: "Look at the first line of public.log, or at the date of the file."}
+    - {label: How many persons were in it?, placeholder: number, accept: ["23", twenty-three], wrong: "Count each person only once."}
+    - {label: How many full card numbers?, placeholder: number, accept: ["4", four], wrong: "`cardscan` on your copy counts them."}
+    - {label: How many unknown addresses have downloaded it?, placeholder: number, accept: ["2", two], wrong: "Not the office, and only answers with 200."}
+    - {label: What was the cause?, options: ["Grace was careless", "There was no safe way to hand over large files, and nobody checked the public folder", "An attacker broke into the server", "The web server had a hole"], accept: ["There was no safe way to hand over large files, and nobody checked the public folder"], wrong: "Nobody broke in. And if it is a person, ask why once more."}
+    - {label: When does the time for the authority end?, options: ["19 November 2026, 10:05", "21 November 2026, 10:05", "16 November 2026, 09:14", "18 December 2026"], accept: ["21 November 2026, 10:05"], wrong: "72 hours after we became aware."}
+checks:
+  - {id: acc, title: "Request 4.3: look at the active accounts for **Northgate Foods** in the table `access`. Take away what breaks the contract, and hand the list in", detail: "Switch off, do not delete. Only the rows of Northgate Foods", type: simulated_state, condition: "ev.acc == accepted && sql(SELECT count(*) = 7 FROM access) && sql(SELECT count(*) = 2 FROM access WHERE customer = 'Marsh Fish' AND active)"}
+  - {id: logs, title: "Request 4.2: `/etc/logrotate.d/shipsync` decides how long logs are kept. Make it fit to the contract, and hand it in", type: simulated_state, condition: "ev.logs == accepted && has(/etc/logrotate.d/shipsync, /^\\s*rotate 1[2-9]\\s*$/m)"}
+  - {id: pub, title: "Request \"Web\": hand in a list of the public folder `/srv/www/public`, with owner and date. Read his answer", type: simulated_state, condition: "ev.returned >= 1 && ev.pub ~ /returned|accepted/"}
+  - {id: people, title: "Look into the file `export-2026-11.csv`. How many **different persons** (column `contact`) are in it?", type: answer_submitted, prompt: Number, accept: ["23", twenty-three], verify: "tail -n +2 /srv/www/public/export-2026-11.csv | cut -d, -f2 | sort -u | wc -l"}
+  - {id: cards, title: "And how many full **card numbers**?", detail: "`cardscan` counts them", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "cardscan /srv/www/public | tail -1 | grep -oE '[0-9]+ card' | grep -oE '[0-9]+'"}
+  - {id: who, title: "Has anybody taken it? In `/var/log/nginx/public.log`: how many **different addresses from outside** have really received the file?", detail: "The office is 10.20.4.0/24. Code 200 means received", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "grep 'export-2026-11.csv.* 200 ' /var/log/nginx/public.log | cut -d' ' -f1 | grep -v '^10\\.20\\.4\\.' | sort -u | wc -l"}
+  - {id: save, title: "First save it, then stop it. **Copy** the file and the log to `~/case/evidence`, and write their check sums into `~/case/evidence.sha256`", type: simulated_state, condition: "has(/home/learner/case/evidence/export-2026-11.csv, /Adam Fisher/) && has(/home/learner/case/evidence/public.log, /198\\.51\\.100\\.77/) && has(/home/learner/case/evidence.sha256, /^[0-9a-f]{64} .*export-2026-11\\.csv$/m) && has(/home/learner/case/evidence.sha256, /^[0-9a-f]{64} .*public\\.log$/m)"}
+  - {id: stop, title: "Now take the file out of the public folder, and hand in the list for Hugh again", type: simulated_state, condition: "gone(/srv/www/public/export-2026-11.csv) && exists(/srv/www/public/terms.txt) && ev.pub == accepted && exists(/home/learner/case/evidence/export-2026-11.csv)"}
+  - {id: tell, title: "It is a breach. Open **Who has to know it?**, and decide for each of the six: must we, and until when?", type: simulated_state, condition: "who.bank.must == Yes && who.bank.when == \"At once\" && who.north.must == Yes && who.north.when ~ /24|once/ && who.ico.must == Yes && who.ico.when ~ /72/ && who.people.must == Yes && who.people.when == \"At once\" && who.certin.must == No && who.enisa.must == No"}
+  - {id: clock, title: "You became aware at **10:05** today, when you opened the file. Fill in `~/case/deadlines.txt`: aware since, and the latest times for Northgate and for the authority", detail: "Each in the form `2026-11-18 12:00`", type: simulated_state, condition: "has(/home/learner/case/deadlines.txt, /^aware since: *2026-11-18 10:05\\s*$/m) && has(/home/learner/case/deadlines.txt, /^Northgate: *2026-11-19 10:05\\s*$/m) && has(/home/learner/case/deadlines.txt, /^authority: *2026-11-21 10:05\\s*$/m)"}
+  - {id: hugh, title: "Hugh is waiting. Open **Two talks**, and speak with him first", type: simulated_state, condition: fol.hugh == done}
+  - {id: cause, title: "Read the mail of Grace, and then find the cause together with the others", type: simulated_state, condition: "mail.grace.read && fol.cause == done"}
+  - {id: notice, title: "Mary has three drafts for the Information Commission. Choose one in the **Mailbox**", type: simulated_state, condition: mail.mary.reply == good}
+  - {id: report, title: "Write the last page: fill in the **Incident Report**", type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why do you copy the file and the log before you take the file offline?", options: ["Because copying is faster than deleting", "Because without them, nobody can prove later what was public and who took it", "Because the law forbids to delete files from a web server", "Because Grace still needs it"], correct: 1, explanation: "And the bank wants that nothing is lost that an investigation needs. But do not wait for hours with it: a minute for the copy, then the door is closed."}
+  - {id: q2, prompt: "Four receivers must hear about this breach. Why not one letter for all?", options: ["It could be done, but post is too expensive", "Because the four must never hear of each other", "Each of them needs something else, at another time, for another reason", "Because a company may send only one letter each day"], correct: 2, explanation: "The bank must watch cards, the people must protect themselves, the customer has a contract, and the authority wants facts and measures."}
+  - {id: q3, prompt: "An auditor finds something bad during his visit. What is the best thing that can happen to you?", options: ["That he hears the facts from you, before he has to ask twice", "That he overlooks it", "That he is a good friend of your boss and writes nothing", "That he is in a hurry"], correct: 0, explanation: "Trust comes from the way in which you deal with a gap. Whoever hides one incident is asked how many others there are."}
+  - {id: q4, prompt: "Which is the best corrective action after this day?", options: ["Grace gets a written warning", "Everybody reads the policy again and signs on the last page that he has understood it", "The public folder is deleted", "A safe way to hand over files, and a daily check of the public folder"], correct: 3, explanation: "The first removes the reason for the mistake, the second shortens the time until somebody notices it. Neither of them depends on a person being careful."}
+  - {id: q5, prompt: "What is compliance good for, in one sentence?", options: ["To have a certificate on the wall", "To know what you have promised, to do it, and to be able to show it", "To pass on the blame, so that nobody in the company can be punished", "To write long documents"], correct: 1, explanation: "Rules, work, evidence. If one of the three is missing, the other two are not worth much."}

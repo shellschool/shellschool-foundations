@@ -1,0 +1,158 @@
+schema_version: 1
+id: 11-sector-rules
+title: "HIPAA, NIS2, DORA and the CRA"
+summary: Hospitals, ports, banks and everything with a chip in it have rules of their own, and each rule has its own clock. Find out who falls under which, calculate four sets of deadlines for one bad week, and check a product before it goes on sale in Europe.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [hipaa, nis2, dora, cyber resilience act, incident reporting, deadlines, sbom, supply chain]
+objectives: [Decide which sector rule counts for a company, Calculate the deadlines for reports, "Compare a company with the ten measures of NIS2", Check a digital product against the Cyber Resilience Act]
+standards: {eu: ["Directive (EU) 2022/2555 (NIS2), articles 20, 21, 23", "Regulation (EU) 2022/2554 (DORA), article 19", "Regulation (EU) 2024/2847 (CRA), articles 13, 14"], us: ["45 CFR Part 164 (HIPAA)"], nist: [SP 800-66r2]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [comply]
+  apps: [assets, terminal, reader, dossier, followup, files, editor, guide]
+  open: [assets]
+  banner: false
+  notify: {title: "Our sister in Rotterdam", body: "Mary: Quayside Cranes had an attack last night. They work in the port of Rotterdam, with 130 people, and they also sell a lock with an app. They ask us: whom do we have to tell, and until when? (An exercise, no legal advice.)", icon: assets}
+  files:
+    - {path: /home/learner/quayside/what-happened.txt, age: 0, content: "Quayside Cranes, night watch\n\nTue 17 Nov 22:40   The duty engineer sees it: the planning server is encrypted.\n                   Crane 4 and crane 7 stand still.\nTue 17 Nov 23:55   Server cut off. Somebody has come in from outside, probably on purpose.\nWed 18 Nov 06:00   Ships from Denmark and Norway have to wait.\n\nWe treat it as a significant incident.\n"}
+    - {path: /home/learner/quayside/deadlines.txt, age: 0, content: "early warning: \nnotification: \nfinal report: \n"}
+    - {path: /home/learner/quayside/early-warning.txt, age: 0, content: "Early warning to the CSIRT\n\nCompany: Quayside Cranes, Rotterdam\nAware since: 2026-11-17 22:40\nSuspected malicious: \nEffect in other countries: \n"}
+    - {path: /home/learner/gatekey/sbom.csv, age: 20, content: "component,version,licence\ntinyhttp,2.4.1,MIT\nharborcrypt,1.9.0,Apache-2.0\nblueradio,5.0.3,BSD-3-Clause\njsonlite,3.1.2,MIT\nclockdrift,0.8.8,MIT\n"}
+    - {path: /home/learner/gatekey/advisories.csv, age: 0, content: "component,affected,fixed,exploited\nlogrib,below 2.0.0,2.0.0,yes\nblueradio,below 5.0.4,5.0.4,yes\njsonlite,below 3.0.0,3.0.0,no\ntinyhttp,below 2.4.0,2.4.0,no\n"}
+  risk:
+    sheet:
+      title: Who falls under what?
+      noun: company
+      key: firm
+      add: false
+      no: "Three questions: where does it work, in which sector, and how large is it?"
+      columns:
+        - {id: name, label: Company}
+        - {id: rule, label: The rule for it, short: Rule, options: [HIPAA, NIS2, DORA, "Cyber Resilience Act", "UK NIS Regulations 2018", "None of them directly"], edit: true}
+      rows:
+        - {id: hosp, name: A hospital in Ohio, note: "300 beds, electronic health records.", want: {rule: HIPAA}}
+        - {id: bank, name: A savings bank in Lisbon, note: "Accounts and loans for 90,000 customers.", want: {rule: DORA}, no: {rule: "A bank in the EU. There is a rule only for the financial sector, and it comes before the general one."}}
+        - {id: port, name: "Quayside Cranes, Rotterdam", note: "Runs cranes in the port. 130 people, 28 million euros of turnover.", want: {rule: NIS2}, no: {rule: "Think of the company that runs cranes in a port, with 130 people. For the lock that it sells, there is another rule as well, but this row is not about the product."}, yes: {rule: "Transport is one of the sectors, and with 130 people the company is large enough."}}
+        - {id: lock, name: The maker of a door lock with an app, note: "Sells 4,000 locks a year in France and Germany. 25 people.", want: {rule: "Cyber Resilience Act"}, no: {rule: "It is not about how the company works, but about the product that it sells."}, yes: {rule: "A product with digital elements. The size of the maker does not matter."}}
+        - {id: water, name: A water company in Yorkshire, note: "Drinking water for 1.2 million people. In the United Kingdom.", want: {rule: "UK NIS Regulations 2018"}, no: {rule: "The UK left the EU before NIS2. Which older rule does it still have?"}}
+        - {id: truck, name: A haulage firm in Ghent, note: "Twelve people, nine lorries. It works for a large customer in the energy sector.", want: {rule: "None of them directly"}, no: {rule: "Twelve people are below the usual size."}, yes: {rule: "Too small. But its large customer is under NIS2, and must look after its suppliers. So the questions will come all the same, in a contract."}}
+        - {id: insur, name: An insurance company in Vienna, note: "Life insurance, 2,000 employees.", want: {rule: DORA}}
+        - {id: bill, name: A firm in Texas that writes bills for doctors, note: "Gets names, treatments and prices from 80 practices.", want: {rule: HIPAA}, yes: {rule: "A **business associate**. HIPAA counts for the partners of hospitals and doctors, too."}}
+    dossier:
+      title: Heard at the coffee machine
+      judge: True or not?
+      items:
+        - id: h1
+          name: "\"HIPAA demands a second factor for everybody now\""
+          sub: "Simon has read it"
+          tabs: [{t: The sentence, body: "\"There is a new HIPAA Security Rule. Since this year, a second factor and encryption are strictly demanded.\""}]
+          ask:
+            - {id: v, label: Is it true, options: &tf ["True", "Not true"], want: ["Not true"], yes: "It was proposed in January 2025. As of December 2026 it was a proposal, and the plan of the government named July 2027. The old rule counted on.", no: "Is it a rule, or a proposal? Look at the lesson."}
+        - id: h2
+          name: "\"Makers of products have time until the end of 2027\""
+          sub: "About the Cyber Resilience Act"
+          tabs: [{t: The sentence, body: "\"The CRA begins on 11 December 2027. Before that, nobody has to do anything.\""}]
+          ask:
+            - {id: v, label: Is it true, options: *tf, want: ["Not true"], yes: "Most duties begin then. But the duty to report exploited vulnerabilities and severe incidents counts since 11 September 2026, also for products that were sold before.", no: "One duty has begun earlier. Which one?"}
+        - id: h3
+          name: "\"In NIS2, the bosses are responsible themselves\""
+          sub: "Mary looks worried"
+          tabs: [{t: The sentence, body: "\"The management must approve the measures, watch over them, and be trained. It can be held liable.\""}]
+          ask:
+            - {id: v, label: Is it true, options: *tf, want: ["True"], yes: "Article 20. Delegating the work is allowed, delegating the responsibility is not.", no: "Look at the paragraph about the management in the lesson."}
+        - id: h4
+          name: "\"DORA is only for banks\""
+          sub: "Martin"
+          tabs: [{t: The sentence, body: "\"DORA? That is for banks. An IT provider has nothing to do with it.\""}]
+          ask:
+            - {id: v, label: Is it true, options: *tf, want: ["Not true"], yes: "It counts for about twenty kinds of financial companies. And their IT providers feel it: certain clauses must stand in every contract, and the most important providers are watched directly by the European authorities.", no: "Who runs the computers of the banks?"}
+        - id: g1
+          name: "GateKey: the password"
+          sub: "The lock with the app"
+          tabs: [{t: The product, body: "Every GateKey leaves the factory with the password `gatekey`. The manual says: \"Please change it.\""}]
+          ask:
+            - {id: v, label: May it be sold in the EU from December 2027?, options: &p ["Yes", "No, this must change"], want: ["No, this must change"], yes: "Products must be safe **by default**. The same password for all devices is the opposite of that.", no: "How many people read the manual?"}
+        - id: g2
+          name: "GateKey: updates"
+          sub: "For how long?"
+          tabs: [{t: The product, body: "Security updates are free, and they install themselves. The box says: \"updates until at least December 2033\". The lock is sold from January 2028 on."}]
+          ask:
+            - {id: v, label: May it be sold in the EU from December 2027?, options: *p, want: ["Yes"], yes: "The support period must fit to the life of the product, normally at least five years, and the buyer must see its end when he buys.", no: "Five years at least, visible for the buyer. Is it?"}
+  comply:
+    reader:
+      pens: [{id: gap, label: A gap}]
+      docs:
+        - id: ten
+          name: Quayside and the ten measures
+          sub: "Notes of a visit"
+          stamp: "Quayside Cranes, 12 November 2026"
+          goal: "Article 21 of NIS2 names ten areas in which a company must do something that fits to its risk. Here is what Quayside has. Mark the areas with a **gap**. \"Not perfect\" is not yet a gap. \"Nothing\" or \"only on paper\" is."
+          done: "Four gaps of ten. It is no accident that the attack came through two of them."
+          pages:
+            - t: Ten areas
+              body:
+                - "a)  **Risk analysis and policies.** A register with 14 risks, last changed in October."
+                - "b)  **Handling of incidents.** A plan with telephone numbers. It was used last night."
+                - {pen: gap, text: "c)  **Backups and crisis management.** A backup every night. Nobody has ever tried to restore the planning server.", say: "A backup that nobody has tested is a hope."}
+                - {pen: gap, text: "d)  **Security of the supply chain.** There is no list of the suppliers with access from outside.", say: "Without a list, nobody can close a door."}
+                - "e)  **Buying and developing systems, handling of vulnerabilities.** Scans every month, updates within two weeks."
+                - {pen: gap, text: "f)  **Checking whether it all works.** Planned for \"some time next year\".", say: "No date, no name: this is nothing."}
+                - "g)  **Basic hygiene and training.** Every new colleague gets an hour, all others once a year."
+                - "h)  **Cryptography.** Laptops and connections are encrypted. The rule for it has one page."
+                - "i)  **People, access, list of assets.** Rights are reviewed twice a year."
+                - {pen: gap, text: "j)  **Second factor, safe communication.** For the mail, yes. For the remote access of the suppliers, no.", say: "That was the way in."}
+    follow:
+      title: The large customer
+      word: answered
+      items:
+        - id: cust
+          name: "Oliver Grant, North Sea Grid"
+          sub: "They are under NIS2, we are not"
+          text: "\"We are an essential entity under NIS2. You bring our spare parts to the platforms. Our new contract says that you must keep NIS2 as well. Please sign here.\""
+          steps:
+            - id: are
+              label: "Does NIS2 count for Harbourline?"
+              options:
+                - [a, "Yes, because the customer says so", "A customer cannot put a law on us. But he can ask for things in a contract."]
+                - [b, "Not directly: we are a small company in the UK. But he must look after the security of his supply chain, so his questions are justified"]
+                - [c, "No, and so we do not answer", "Then he looks for another carrier. He has to ask us, it is his duty."]
+              want: b
+            - id: sign
+              label: "What do you do with the sentence \"the supplier keeps NIS2\"?"
+              options:
+                - [a, "Sign it. Nobody will check", "And what exactly have you promised then? Nobody could say."]
+                - [b, "Replace it by concrete duties: second factor, a report within 24 hours, an answer to a yearly questionnaire"]
+                - [c, "Cross out the whole page", "He needs something in his hands, too."]
+              want: b
+              yes: "\"That is even better for me. I can check it.\""
+            - id: when
+              label: "\"24 hours for a report? I must send my own early warning within 24 hours.\""
+              options:
+                - [a, "Then we agree on 12 hours, and a telephone number that somebody answers at night"]
+                - [b, "24 hours are the law, nothing can be done", "It is the time that **he** has. What remains for him if you use it up?"]
+                - [c, "We send it at once, automatically, for every small thing", "After a week, nobody reads it any more."]
+              want: a
+          end: "Oliver: \"Finally a supplier who reads the contract.\""
+checks:
+  - {id: who, title: "Open **Who falls under what?**, and find the rule for each of the eight companies", type: simulated_state, condition: "firm.hosp.rule == HIPAA && firm.bank.rule == DORA && firm.port.rule == NIS2 && firm.lock.rule ~ /Resilience/ && firm.water.rule ~ /UK NIS/ && firm.truck.rule ~ /None/ && firm.insur.rule == DORA && firm.bill.rule == HIPAA"}
+  - {id: kind, title: "Three of these rules come from the EU. Two count directly in all member states. Which one is a **directive**, so that each state has to write its own law for it?", type: answer_submitted, prompt: Short name, accept: [NIS2, NIS 2, "/^(the )?nis[- ]?2( directive)?$/"]}
+  - {id: clocks, title: "Now last night in Rotterdam. Read `~/quayside/what-happened.txt`, and write the three latest times of NIS2 into `~/quayside/deadlines.txt`", detail: "In the form `2026-11-18 12:00`. Suppose that the notification is sent on 20 November at 15:00: the final report is due one month after it", type: simulated_state, condition: "has(/home/learner/quayside/deadlines.txt, /^early warning: *2026-11-18 22:40\\s*$/m) && has(/home/learner/quayside/deadlines.txt, /^notification: *2026-11-20 22:40\\s*$/m) && has(/home/learner/quayside/deadlines.txt, /^final report: *2026-12-20 15:00\\s*$/m)"}
+  - {id: warn, title: "The early warning may be short, but it answers two questions. Fill in the two empty lines in `~/quayside/early-warning.txt`", detail: "The facts are in `what-happened.txt`. Begin each answer with `yes` or `no`", type: simulated_state, condition: "has(/home/learner/quayside/early-warning.txt, /^Suspected malicious: *yes/im) && has(/home/learner/quayside/early-warning.txt, /^Effect in other countries: *yes/im) && has(/home/learner/quayside/early-warning.txt, /^Aware since: 2026-11-17 22:40/m)"}
+  - {id: ten, title: "Compare Quayside with the ten measures of NIS2. Mark the gaps in the **Reader**", type: simulated_state, condition: doc.ten == ok}
+  - {id: dora, title: "The savings bank had a bad day, too. It noticed an incident on 17 November at 11:30, and classified it as **major** at 14:00. When must the first notification under DORA be sent at the latest?", type: answer_submitted, prompt: "yyyy-mm-dd hh:mm", accept: ["2026-11-17 18:00", "/^2026-11-17[t ,]+18:00/", "/^17(th)? nov(ember)?( 2026)?,? (at )?18:00/", "18:00"], verify: "date -d '2026-11-17 14:00 4 hours' '+%F %R'"}
+  - {id: hipaa, title: "The hospital in Ohio discovered a breach on 18 November 2026. By which day, at the latest, must it have told the patients?", detail: "Without unreasonable delay, and never later than 60 days", type: answer_submitted, prompt: "yyyy-mm-dd", accept: ["2027-01-17", "17 January 2027", "January 17, 2027"], verify: "date -d '2026-11-18 60 days' +%F"}
+  - {id: part, title: "Quayside also sells GateKey, a lock with an app. Compare the parts list `~/gatekey/sbom.csv` with `~/gatekey/advisories.csv`. Which part of the lock has a hole that is being **used by attackers**?", type: answer_submitted, prompt: Component, accept: [blueradio, blueradio 5.0.3]}
+  - {id: cra, title: "Quayside learned about it on 18 November 2026 at 08:20. When must the early warning under the Cyber Resilience Act be sent at the latest?", type: answer_submitted, prompt: "yyyy-mm-dd hh:mm", accept: ["2026-11-19 08:20", "/^2026-11-19[t ,]+0?8:20/", "/^19(th)? nov(ember)?( 2026)?,? (at )?0?8:20/"], verify: "date -d '2026-11-18 08:20 24 hours' '+%F %R'"}
+  - {id: product, title: "May GateKey be sold as it is? Decide the two cases about it in **Heard at the coffee machine**", type: simulated_state, condition: "case.g1 == ok && case.g2 == ok"}
+  - {id: coffee, title: "And four sentences that you hear about these rules. True or not, as of December 2026?", type: simulated_state, condition: "case.h1 == ok && case.h2 == ok && case.h3 == ok && case.h4 == ok"}
+  - {id: cust, title: "A customer wants you to sign that you keep NIS2. Open **The large customer**", type: simulated_state, condition: fol.cust == done}
+flags: []
+quiz:
+  - {id: q1, prompt: "What are the three steps of a report under NIS2?", options: ["24 hours, 72 hours, one month", "6 hours, 24 hours, 7 days", "72 hours, 30 days, one year with a detailed study of all causes", "Only one, at the end"], correct: 0, explanation: "Early warning within 24 hours and notification within 72 hours, both from the moment of awareness. The final report within one month after the notification."}
+  - {id: q2, prompt: "Does the Cyber Resilience Act count for a maker with five people?", options: ["No, only from 50 people on", "Yes, because it is about the product and not about the size", "Only if the maker has its seat in the EU and sells there directly", "Only for medical devices"], correct: 1, explanation: "It counts for products with digital elements on the EU market, wherever the maker sits. Small companies get some relief with papers and fines, but the duties count."}
+  - {id: q3, prompt: "Which companies are under NIS2, as a rule?", options: ["All companies in the EU", "All companies with a website", "Medium and large ones in certain sectors, such as energy, transport and health", "Only authorities"], correct: 2, explanation: "Usually from 50 people or more than 10 million euros, in the sectors of the two annexes. Some, such as providers of DNS services, are in regardless of their size."}
+  - {id: q4, prompt: "A bank is under DORA and its sector is also named in NIS2. Which reporting duty does it follow?", options: ["Both, two different forms", "It may choose the one that is easier, once a year", "Neither, because the two rules cancel each other out", "DORA, as the more special rule"], correct: 3, explanation: "DORA is a special rule for the financial sector, and it takes the place of the corresponding duties in NIS2."}
+  - {id: q5, prompt: "Why does a small haulage firm get questions about NIS2?", options: ["By mistake", "Because its large customers must look after their supply chain", "Because every company with lorries belongs to critical infrastructure in the EU", "Because it once had an incident"], correct: 1, explanation: "Article 21 demands supply chain security. The large ones pass it on in contracts. This is how these rules reach far more companies than the law names."}

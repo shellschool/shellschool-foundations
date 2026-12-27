@@ -1,0 +1,164 @@
+schema_version: 1
+id: 08-gdpr-records
+title: "GDPR: the record of processing"
+summary: "Who decides, on which legal ground, for how long, and who gets the data? One table answers these questions for the whole company. Fill it in, find the processing that everybody has forgotten in the database, and check a contract with a company overseas."
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [gdpr, uk gdpr, controller, processor, lawful basis, record of processing, transfers, dpia, retention]
+objectives: ["Tell controller, processor and joint controllers apart", Choose a lawful basis, Find personal data in a database that nobody has listed, Check a processor contract and a transfer]
+standards: {eu: ["GDPR articles 5, 6, 26, 28, 30, 35, 44 to 49"], iso: [ISO/IEC 27701], nist: [NIST Privacy Framework 1.0], cis: [Control 3]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [comply, sql]
+  world: {host: db01, ip: 10.20.9.30}
+  apps: [assets, terminal, tablewright, reader, dossier, followup, editor, guide]
+  open: [assets]
+  banner: false
+  notify: {title: "A table with seven lines", body: "Lily: The lawyer asks for our record of processing. I have begun one, with seven lines. She says that something is missing in it, and that I should look into the database. The database is called harbour. (This is no legal advice, only an exercise.)", icon: assets}
+  files:
+    - {path: /home/learner/gdpr/notice-needs.txt, age: 9, content: "contact\npurpose\nlegal ground\nrecipients\nhow long\nyour rights\ncomplain\n"}
+    - {path: /home/learner/website/privacy.html, age: 400, content: "<h1>Your data at Harbourline</h1>\n<p>Contact: Lily Bright, privacy@harbourline.example, telephone 01632 960 531.</p>\n<p>We use your name, address and mail address for the purpose of your booking.</p>\n<p>The legal ground is the contract with you.</p>\n<p>The recipients are the harbour authority and our hosting provider Tidewater.</p>\n<p>How long: bookings are deleted after six years, because of the tax law.</p>\n<p>Your rights: you can see, correct and delete your data, and object.</p>\n"}
+  sql:
+    db: harbour
+    sets: []
+    run: |
+      CREATE TABLE customers (id integer PRIMARY KEY, name text NOT NULL, email text, phone text);
+      INSERT INTO customers VALUES (1,'Tom Ellis','tom.ellis@ellis-shipping.example','01632 960 101'),(2,'Helen Stone','helen@keller-ropes.example','01632 960 102'),(3,'Peter Marsh','peter@marsh-fish.example','01632 960 103');
+      CREATE TABLE bookings (id integer PRIMARY KEY, customer_id integer REFERENCES customers(id), container text, booked_on date);
+      INSERT INTO bookings VALUES (1,1,'HLXU304400','2026-11-02'),(2,2,'HLXU304417','2026-11-09');
+      CREATE TABLE drivers (id integer PRIMARY KEY, firm text, name text, phone text, licence text);
+      INSERT INTO drivers VALUES (1,'Tern Haulage','Carl Benson','01632 960 201','A-771'),(2,'Tern Haulage','Ned Foster','01632 960 202','A-772');
+      CREATE TABLE newsletter (email text PRIMARY KEY, agreed_on date);
+      INSERT INTO newsletter VALUES ('tom.ellis@ellis-shipping.example','2024-02-11'),('ann@whitby-toys.example','2025-07-30');
+      CREATE TABLE visitors (id integer PRIMARY KEY, name text, company text, phone text, visited_on date);
+      INSERT INTO visitors VALUES (1,'Jack Turner','Lift Service','01632 960 172','2026-11-12');
+      CREATE TABLE tariffs (id integer PRIMARY KEY, size text, price numeric(8,2));
+      INSERT INTO tariffs VALUES (1,'20 feet',14.00),(2,'40 feet',22.00);
+      CREATE TABLE applications (id integer PRIMARY KEY, applicant text NOT NULL, birthday date, email text, job text, decided_on date);
+      INSERT INTO applications VALUES
+        (1,'Laura Bishop','1991-04-03','laura.b@mail.example','Planner','2023-06-12'),
+        (2,'Keith Howard','1984-11-20','k.howard@mail.example','Planner','2023-06-12'),
+        (3,'Diane Fowler','1995-02-14','diane.f@mail.example','Accountant','2024-10-02'),
+        (4,'Hugh Palmer','1979-08-30','hugh.p@mail.example','Crane driver','2025-05-19'),
+        (5,'Nora Finch','1998-12-01','nora.finch@mail.example','Trainee','2026-04-27'),
+        (6,'Alan Reeve','1990-06-17','alan.r@mail.example','Support','2026-09-08'),
+        (7,'Claire Dunn','1993-03-25','claire.d@mail.example','Support','2026-09-08'),
+        (8,'Edith Lowe','1988-10-09','edith.l@mail.example','Support',NULL);
+  risk:
+    sheet:
+      title: Record of Processing
+      noun: activity
+      key: act
+      no: "Read the note again, and the table in the lesson."
+      columns:
+        - {id: name, label: Activity}
+        - {id: people, label: About whom, hide: true}
+        - {id: role, label: Our role, options: [Controller, Processor, Joint controllers], edit: true}
+        - {id: basis, label: Lawful basis, options: [Consent, Contract, Legal obligation, Vital interests, Public task, Legitimate interests, The customer decides], edit: true}
+        - {id: transfer, label: Where the data goes, short: Transfer, options: ["Stays in the UK or the EEA", "Country with an adequacy decision", "Needs a safeguard"], edit: true, add: false}
+      rows:
+        - {id: book, name: Bookings of customers, people: Customers, note: "A customer books a place on a ship. We need his name and address for it. We decide which fields are in the form.\n\nServers: Tidewater, in the UK.", want: {role: Controller, basis: Contract, transfer: "Stays in the UK or the EEA"}, no: {basis: "He has ordered something. We cannot deliver it without his name."}}
+        - {id: pay, name: Salaries, people: Employees, note: "Bank account, salary, tax number. We must report the salaries to the tax office.\n\nThe program runs on our own server.", want: {role: Controller, basis: [Contract, "Legal obligation"], transfer: "Stays in the UK or the EEA"}, no: {basis: "They have a contract of work with us, and the tax law demands something from us."}}
+        - {id: news, name: Newsletter, people: Customers and others, note: "Only for those who have ticked the box. They can stop it with one click.\n\nIt is sent by **Postwave** in Ohio, USA. Postwave is **not** on the list of the Data Privacy Framework.", want: {role: Controller, basis: Consent, transfer: "Needs a safeguard"}, no: {transfer: "For the USA, the decision only helps with companies that are on the list. Is Postwave on it?", role: "Postwave presses the button. But who has decided that there is a newsletter?"}}
+        - {id: visit, name: Visitor book, people: Visitors, note: "Who is in the building, in case of a fire. Nobody has to agree, and there is no law that demands exactly this book. People expect it.\n\nPaper, in the cupboard at the front desk.", want: {role: Controller, basis: "Legitimate interests", transfer: "Stays in the UK or the EEA"}, no: {basis: "The note says that no law demands exactly this book. And consent does not work, if a visitor may not say no. We have a good reason, and it does not hurt anybody."}}
+        - {id: acc, name: Accident book, people: Employees, note: "The law on safety at work demands it. Injuries are in it, so this is data about health.\n\nOn our own server.", want: {role: Controller, basis: "Legal obligation", transfer: "Stays in the UK or the EEA"}, yes: {basis: "And because it is about health, you need a second condition from article 9, too: here, the duties of labour law."}}
+        - {id: ship, name: "Drivers of haulage firms, in ShipSync", people: Drivers, note: "Forty haulage firms use our program ShipSync. Each firm types in its drivers, and decides which ones, and for how long. We only store them, as the contract says.\n\nServers: Tidewater, in the UK.", want: {role: Processor, basis: "The customer decides", transfer: "Stays in the UK or the EEA"}, no: {role: "Who decides why these names are stored? We, or the firm?", basis: "The firm needs a basis for its own drivers. We work on its instructions."}}
+        - {id: fair, name: Trade fair with Quayside Cranes, people: Guests of the fair, note: "In March, we run a stand together with our sister company. Both decide together what is asked and what happens with the business cards. We ask the guests, and they tick a box.\n\nThe list is kept by Quayside Cranes in **Rotterdam, Netherlands**.", want: {role: "Joint controllers", basis: Consent, transfer: ["Stays in the UK or the EEA", "Country with an adequacy decision"]}, no: {role: "Both decide together. There is a word for this."}}
+    dossier:
+      title: Do we need an impact assessment?
+      judge: Your decision
+      items:
+        - id: d1
+          name: Cameras that recognise faces
+          sub: "At the gate of the yard"
+          tabs: [{t: The idea, body: "Owen: \"The new cameras can recognise the face of every driver and open the gate. Eighty drivers a day, and nobody needs a card any more.\""}]
+          ask:
+            - {id: v, label: Impact assessment before we begin?, options: &d ["Yes, a high risk is likely", "No, but write down why not"], want: ["Yes, a high risk is likely"], yes: "Biometric data, people who cannot say no, and new technology. Perhaps a card is enough after all.", no: "Faces are biometric data. What happens if this list is stolen? You cannot change your face."}
+        - id: d2
+          name: A new list of price requests
+          sub: "Names of firms and a mail address"
+          tabs: [{t: The idea, body: "Simon: \"I want to write down who asked for a price, so that I can call back. Name, firm, mail address. After three months I delete it.\""}]
+          ask:
+            - {id: v, label: Impact assessment before we begin?, options: *d, want: ["No, but write down why not"], yes: "Little data, nothing secret, a short time, and people expect the call. One sentence in the record is enough.", no: "What could happen to these people in the worst case?"}
+        - id: d3
+          name: Where are the drivers?
+          sub: "GPS in all lorries, all day"
+          tabs: [{t: The idea, body: "Tyler: \"With GPS I see where every driver is, how long he stands at a car park, and who is the slowest. We can compare them every month.\""}]
+          ask:
+            - {id: v, label: Impact assessment before we begin?, options: *d, want: ["Yes, a high risk is likely"], yes: "Systematic watching of people who depend on us, and a judgement about them. The assessment will probably say: the place of the lorry yes, the ranking of people no.", no: "People are watched all day, and somebody judges them by it. They depend on their job."}
+  comply:
+    reader:
+      pens: [{id: must, label: Demanded by article 28}, {id: bad, label: This must not stay}]
+      docs:
+        - id: dpa
+          name: Contract with Postwave
+          sub: "Processing on our behalf, draft"
+          stamp: "Harbourline / Postwave Inc., draft 1"
+          goal: "A processor needs a contract with certain promises in it (article 28). Mark the clauses that the law **demands** with the first pen, and those that turn the processor into something else, or **take our control away**, with the second. Some lines are only business."
+          done: "Five promises that must be there, and two traps. The traps sound like service."
+          pages:
+            - t: Processing of personal data
+              body:
+                - "1.  Postwave sends newsletters for Harbourline. The price is 40 pounds a month."
+                - {pen: must, text: "2.  Postwave uses the data only on documented instructions of Harbourline.", say: "The heart of the contract."}
+                - {pen: bad, text: "3.  Postwave may also use the addresses to improve its own products and for its partners.", say: "Then Postwave decides about the purpose itself. It would be a controller, and our readers have never agreed to that."}
+                - {pen: must, text: "4.  All persons who work with the data are bound to secrecy.", say: "Article 28(3)(b)."}
+                - {pen: must, text: "5.  Postwave tells Harbourline in advance about each new subcontractor. Harbourline can object.", say: "The chain must stay visible."}
+                - {pen: bad, text: "6.  In case of a breach, Postwave decides itself whether Harbourline needs to know.", say: "A processor must tell the controller **without undue delay** (article 33(2)). Our 72 hours begin when we know it."}
+                - {pen: must, text: "7.  At the end, Postwave deletes all data or gives it back, as Harbourline wishes.", say: "Article 28(3)(g)."}
+                - {pen: must, text: "8.  Postwave shows on request that it keeps these promises, and allows audits.", say: "In practice, a SOC 2 report or an ISO certificate is often enough."}
+                - "9.  The law of Ohio counts for questions about the payment."
+    follow:
+      title: The balancing test
+      word: written down
+      items:
+        - id: lia
+          name: A camera at the back door
+          sub: "On which ground?"
+          text: "Two break-ins this year. Owen wants a camera at the back door. Nobody can be asked for consent there. You think of **legitimate interests**. For this, three questions must be answered in writing."
+          steps:
+            - id: purpose
+              label: "1. Purpose: what do we want, and is it legitimate?"
+              options:
+                - [a, "See who smokes too often", "That is another purpose, and a bad one. A camera is not made for it."]
+                - [b, "Notice break-ins, and find out who it was"]
+                - [c, "We might need the pictures one day", "\"Perhaps one day\" is no purpose."]
+              want: b
+            - id: need
+              label: "2. Necessity: is there a way that touches people less?"
+              options:
+                - [a, "A better lock is already there. The camera sees only the door, not the street, and only from 18:00 to 06:00"]
+                - [b, "We film everything, storage is cheap", "Cheap is not the question. What do you really need?"]
+                - [c, "This question does not matter for cameras", "It is the heart of the test. If a softer way is enough, you have to take it."]
+              want: a
+            - id: balance
+              label: "3. Balance: what does it mean for the people who are filmed?"
+              options:
+                - [a, "Nothing. It is our door.", "People are on the pictures, and it is their face."]
+                - [b, "Little: at night hardly anybody passes, a sign tells them about it, and the pictures are deleted after 14 days"]
+                - [c, "They can walk around the building", "The rubbish bins are behind this door. Where should Dylan go?"]
+              want: b
+              yes: "Expected, visible, short. This is a good balance, and it is written down."
+          end: "Three short answers, a date and your name. That is the whole test. In the UK there is also a short list of **recognised** legitimate interests since February 2026, for example emergencies and the prevention of crime, for which the balance need not be weighed any more. The necessity stays."
+checks:
+  - {id: roles, title: "Open the **Record of Processing**. For each of the seven activities: what is our **role**?", type: simulated_state, condition: "act.book.role == Controller && act.pay.role == Controller && act.news.role == Controller && act.visit.role == Controller && act.acc.role == Controller && act.ship.role == Processor && act.fair.role ~ /Joint/"}
+  - {id: basis, title: "And the **lawful basis**? Without one, the processing is forbidden", type: simulated_state, condition: "act.book.basis == Contract && act.pay.basis ~ /Contract|obligation/ && act.news.basis == Consent && act.visit.basis ~ /Legitimate/ && act.acc.basis ~ /obligation/ && act.ship.basis ~ /customer decides/ && act.fair.basis == Consent"}
+  - {id: hidden, title: "The lawyer says that one activity is missing. Which **table** in the database `harbour` has data about people, but no line in the record?", detail: "`psql harbour -c '\\dt'` lists the tables", type: answer_submitted, prompt: Name of the table, accept: [applications, public.applications]}
+  - {id: add, title: "Add this activity to the record, with our role and the lawful basis", detail: "People who want to work here send their data because of a possible contract, and we decide what we ask. The name must contain `applications`", type: simulated_state, condition: "act.added ~ /applications?[^|]*\\|[^|]*\\|Controller\\|(Contract|Legitimate interests)/i"}
+  - {id: old, title: "Our rule: six months after the decision, an application is deleted. How many of them are **older** than that?", detail: "Decided before 18 May 2026", type: answer_submitted, prompt: Number, accept: ["5", five], verify: "psql harbour -At -c \"SELECT count(*) FROM applications WHERE decided_on < '2026-05-18'\""}
+  - {id: purge, title: "Delete these, and only these. One application has not been decided yet, it must stay", type: simulated_state, condition: "sql(SELECT count(*) = 3 AND bool_or(applicant = 'Edith Lowe') AND bool_or(applicant = 'Alan Reeve') FROM applications)"}
+  - {id: where, title: "Back in the record: **where** does the data go? Fill in the last column for the seven activities", type: simulated_state, condition: "act.book.transfer ~ /Stays/ && act.pay.transfer ~ /Stays/ && act.news.transfer ~ /safeguard/ && act.visit.transfer ~ /Stays/ && act.acc.transfer ~ /Stays/ && act.ship.transfer ~ /Stays/ && act.fair.transfer ~ /Stays|adequacy/"}
+  - {id: contract, title: "Postwave works on our behalf, so it needs a contract. Read the draft in the **Reader** with two pens", type: simulated_state, condition: doc.dpa == ok}
+  - {id: camera, title: "Owen wants a camera at the back door. Do **The balancing test**", type: simulated_state, condition: fol.lia == done}
+  - {id: dpia, title: "Three colleagues have ideas. Which of them needs a **data protection impact assessment** before it begins?", type: simulated_state, condition: "case.d1 == ok && case.d2 == ok && case.d3 == ok"}
+  - {id: notice, title: "`~/gdpr/notice-needs.txt` lists what must stand in a privacy notice. Which point is missing in `~/website/privacy.html`?", detail: "Small and capital letters make no difference", type: answer_submitted, prompt: One word from the list, accept: [complain, complaint, right to complain, the right to complain], verify: "while read -r x; do grep -qi \"$x\" ~/website/privacy.html || echo \"$x\"; done < ~/gdpr/notice-needs.txt"}
+  - {id: tell, title: "Add the missing point to the page: `<p>You can complain to us, and to the Information Commission.</p>`", type: simulated_state, condition: "has(/home/learner/website/privacy.html, /complain to us, and to the Information Commission\\b/) && has(/home/learner/website/privacy.html, /Your rights/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What makes a company the controller?", options: ["It owns the servers", "It decides why and how the data is used", "It has more than 250 employees and a department for data protection", "It has signed a contract with a processor"], correct: 1, explanation: "Whoever decides about the purpose and the essential means is the controller. The servers can belong to anybody."}
+  - {id: q2, prompt: "Why is consent a bad basis for data about employees?", options: ["Because an employee can hardly say no to the boss", "Because employees have no rights in data protection", "Because consent must be renewed every single month by both sides", "Because it costs money"], correct: 0, explanation: "Consent must be freely given, and as easy to withdraw as to give. Between boss and employee, this is seldom the case. Use the contract, a law, or legitimate interests."}
+  - {id: q3, prompt: "A provider in the USA is on the list of the Data Privacy Framework. What does this mean, in December 2026?", options: ["The data must be encrypted twice", "The transfer is forbidden", "The provider needs no contract any more, because the list replaces it completely", "The adequacy decision covers a transfer to this company"], correct: 3, explanation: "As of December 2026, the decision of 2023 was in force, although an appeal against it was pending at the Court of Justice. You still need the contract of article 28. For companies outside of the list you need safeguards, such as standard clauses."}
+  - {id: q4, prompt: "What is a data protection impact assessment for?", options: ["To calculate the price of a new system", "To think about the risks for people before a risky processing begins", "To count how many people work with personal data in all departments", "To get the certificate"], correct: 1, explanation: "Article 35: when a high risk for people is likely. It is done before the start, because afterwards nobody wants to change anything."}
+  - {id: q5, prompt: "In which order do you work?", options: ["Collect first, and look for a lawful basis when somebody asks", "Ask everybody for consent, for everything, and keep the forms for ever", "Purpose first, then the basis, then collect only what is needed", "Wait for the authority"], correct: 2, explanation: "The purpose decides about everything else: the basis, the fields of the form, and the day on which the data is deleted."}

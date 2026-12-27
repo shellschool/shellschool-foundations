@@ -1,0 +1,209 @@
+schema_version: 1
+id: 07-soc-2
+title: "SOC 2: read the report"
+summary: "Your hosting provider sends you 80 pages and says that everything is fine. Learn where the important sentences stand: the opinion, the period, the exceptions, and the part that says what is your own job. Then prepare Harbourline for the same question from a customer."
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [soc 2, trust services criteria, type 1, type 2, exceptions, cuec, subservice organisation, sampling]
+objectives: ["Tell SOC 1, SOC 2 and SOC 3 apart, and type 1 from type 2", "Find the opinion, the period and the exceptions in a report", Do your own part of a shared control, Take a random sample]
+standards: {aicpa: ["Trust Services Criteria 2017, with the points of focus of 2022"], iso: ["ISO/IEC 27002:2022, controls 5.19 to 5.22"], cis: [Control 15]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [comply]
+  apps: [reader, assets, dossier, followup, terminal, files, editor, guide]
+  open: [reader]
+  banner: false
+  notify: {title: "80 pages from Tidewater", body: "Mary: Tidewater has sent its SOC 2 report. The first page has a nice logo. Can I sign the new contract with them? And a customer in America wants such a report from us, too.", icon: reader}
+  files:
+    - {path: /home/learner/people/staff.txt, age: 2, content: "Ben Archer\nDylan Fox\nGrace Holt\nJason Webb\nLily Bright\nMartin Olson\nMary Oakley\nNell Quinn\nOwen Price\nPaige Riley\nRuth Lane\nSarah Shaw\nSimon Kerr\nTyler Marsh\n"}
+    - {path: /home/learner/tidewater/users.csv, age: 1, content: "login,person,role,state\nmartin.olson,Martin Olson,administrator,active\npaige.riley,Paige Riley,administrator,active\njack.turner,Jack Turner,administrator,active\ngrace.holt,Grace Holt,invoices,active\nneil.barton,Neil Barton,invoices,disabled\n"}
+    - {path: /home/learner/tidewater/README, age: 1, content: "Our accounts in the customer portal of Tidewater Hosting.\nTidewater reads users.csv every night. To take away an account, set its state to: disabled\n"}
+    - {path: /home/learner/soc2/changes.csv, age: 0, content: "change,date,part,approved_by,tested\nCH-01,2026-05-06,booking form,Tyler Marsh,yes\nCH-02,2026-05-11,price table,Paige Riley,yes\nCH-03,2026-05-14,report for customers,Paige Riley,yes\nCH-04,2026-05-17,price table,Paige Riley,yes\nCH-05,2026-05-19,report for customers,Paige Riley,yes\nCH-06,2026-05-25,mail texts,Tyler Marsh,yes\nCH-07,2026-05-28,booking form,Paige Riley,yes\nCH-08,2026-05-30,berth plan,Tyler Marsh,yes\nCH-09,2026-06-02,report for customers,,yes\nCH-10,2026-06-06,berth plan,Tyler Marsh,yes\nCH-11,2026-06-12,report for customers,Paige Riley,yes\nCH-12,2026-06-15,price table,Tyler Marsh,yes\nCH-13,2026-06-17,berth plan,Paige Riley,yes\nCH-14,2026-06-20,sign-in page,Paige Riley,yes\nCH-15,2026-06-25,booking form,Paige Riley,yes\nCH-16,2026-07-01,report for customers,Tyler Marsh,yes\nCH-17,2026-07-04,berth plan,Tyler Marsh,yes\nCH-18,2026-07-07,report for customers,Tyler Marsh,yes\nCH-19,2026-07-12,backup job,Paige Riley,yes\nCH-20,2026-07-16,berth plan,Tyler Marsh,yes\nCH-21,2026-07-22,map of ports,Tyler Marsh,yes\nCH-22,2026-07-26,booking form,Paige Riley,yes\nCH-23,2026-07-30,sign-in page,,yes\nCH-24,2026-08-05,booking form,Tyler Marsh,yes\nCH-25,2026-08-08,price table,Paige Riley,yes\nCH-26,2026-08-14,booking form,Tyler Marsh,yes\nCH-27,2026-08-19,backup job,Tyler Marsh,yes\nCH-28,2026-08-22,map of ports,Paige Riley,yes\nCH-29,2026-08-25,map of ports,Tyler Marsh,yes\nCH-30,2026-08-30,booking form,Paige Riley,yes\nCH-31,2026-09-03,booking form,,no\nCH-32,2026-09-05,report for customers,Paige Riley,yes\nCH-33,2026-09-09,sign-in page,Paige Riley,yes\nCH-34,2026-09-14,map of ports,Paige Riley,yes\nCH-35,2026-09-20,berth plan,Tyler Marsh,yes\nCH-36,2026-09-26,price table,Tyler Marsh,yes\nCH-37,2026-09-28,sign-in page,Tyler Marsh,yes\nCH-38,2026-10-04,price table,Tyler Marsh,yes\nCH-39,2026-10-08,map of ports,Tyler Marsh,yes\nCH-40,2026-10-12,price table,Paige Riley,yes\n"}
+  risk:
+    sheet:
+      title: Trust Services Criteria
+      noun: question
+      key: tsc
+      add: false
+      no: "Read the five descriptions in the lesson once more. Which word fits best?"
+      columns:
+        - {id: name, label: What the customer asks}
+        - {id: cat, label: Category, options: [Security, Availability, Processing integrity, Confidentiality, Privacy], edit: true}
+      rows:
+        - {id: a, name: "\"Is the service there when I need it?\"", note: "Backups, enough capacity, a plan for a disaster.", want: {cat: Availability}}
+        - {id: b, name: "\"Can strangers get in?\"", note: "Access, changes, monitoring, risk. This one is part of every SOC 2 report.", want: {cat: Security}, yes: {cat: "Its criteria are called the **common criteria**, CC1 to CC9. They are always in."}}
+        - {id: c, name: "\"Is the price on the invoice correct?\"", note: "Complete, valid, accurate, on time.", want: {cat: Processing integrity}}
+        - {id: d, name: "\"Do my contracts and price lists stay between us?\"", note: "Business secrets, from the beginning to the deletion.", want: {cat: Confidentiality}, no: {cat: "These are secrets of a company, not data about a person."}}
+        - {id: e, name: "\"What do you do with the names and addresses of my people?\"", note: "Notice, choice, use, disclosure, deletion of data about people.", want: {cat: Privacy}, no: {cat: "It is about people. There is a category of its own for them."}}
+    dossier:
+      title: Which report?
+      judge: What do they need?
+      items:
+        - id: r1
+          name: The accountant of a customer
+          sub: "\"Your numbers go into our books\""
+          tabs: [{t: The request, body: "\"Your booking service calculates our freight costs, and we take them over into our financial statements. Our auditor wants to know whether the calculation is under control.\""}]
+          ask:
+            - {id: v, label: The right report, options: &r ["SOC 1", "SOC 2 type 1", "SOC 2 type 2", "SOC 3"], want: ["SOC 1"], yes: "SOC 1 is about controls that matter for the **financial statements** of the customer.", no: "It is about their books. Which report was made for that?"}
+        - id: r2
+          name: The website of the marketing team
+          sub: "\"Something that everybody may read\""
+          tabs: [{t: The request, body: "\"We would like to put something on our website. The long report is confidential, and nobody would read it.\""}]
+          ask:
+            - {id: v, label: The right report, options: *r, want: ["SOC 3"], yes: "SOC 3 is the short public version. It gives the opinion, without the tests and their results.", no: "Which one may everybody read?"}
+        - id: r3
+          name: A freight company in Boston
+          sub: "\"Has it worked for a whole year?\""
+          tabs: [{t: The request, body: "\"We put the data of 300 customers into your hands. A nice plan is not enough for us. We want to see that the controls have worked over a longer time.\""}]
+          ask:
+            - {id: v, label: The right report, options: *r, want: ["SOC 2 type 2"], yes: "Type 2: the controls were tested over a period.", no: "It is about security, and about a longer time."}
+        - id: r4
+          name: A small start-up in a hurry
+          sub: "\"We began in September\""
+          tabs: [{t: The request, body: "\"Our controls exist since September. A customer wants to see something in January. We know that it cannot be the big one yet.\""}]
+          ask:
+            - {id: v, label: The right report, options: *r, want: ["SOC 2 type 1"], yes: "Type 1: are the controls well designed and in place on one certain day? It is a first step. Most customers ask for type 2 a year later.", no: "They cannot show a longer period yet. What can be shown for one day?"}
+  comply:
+    reader:
+      title: SOC 2 report
+      pens: [{id: exc, label: An exception}, {id: ours, label: Our own job}, {id: out, label: Not covered by the report}]
+      docs:
+        - id: opinion
+          name: "Section 1: the opinion"
+          sub: "2 pages, by the auditor"
+          stamp: "Tidewater Hosting, SOC 2 type 2"
+          pages:
+            - t: Report of the independent service auditor
+              body:
+                - "To the management of Tidewater Hosting"
+                - "**Scope.** We have examined the description of the hosting service in building 2, and the controls for the categories **security** and **availability**, for the period from **1 July 2025 to 30 June 2026**."
+                - "**Responsibility of Tidewater.** Tidewater has written the description, chosen the controls and made a statement about them (section 2)."
+                - "**Our responsibility.** We give an opinion, based on our examination under the attestation standards of the AICPA."
+                - "**Limits.** Every system of controls can fail. What was true in this period need not be true later."
+            - t: The opinion
+              body:
+                - "**Basis for the qualified opinion.** As section 4 shows, the access of former employees was not removed in time during the whole period. The controls for criterion CC6.2 therefore did not work effectively."
+                - "**Opinion.** In our opinion, **except for the matter described above**, the description is fair, and the controls were suitably designed and operated effectively from 1 July 2025 to 30 June 2026."
+                - "**Use.** This report is only for customers of Tidewater and their auditors. It must not be published."
+                - "Halden and Crewe, certified public accountants. 14 August 2026"
+        - id: system
+          name: "Section 3: the system"
+          sub: "What Tidewater does, and what not"
+          stamp: "Tidewater Hosting, SOC 2 type 2"
+          goal: "Two kinds of sentences are worth money here. Mark with the second pen what **we** have to do, or their controls do not help us. Mark with the third pen what the report does **not cover**."
+          done: "Three duties for us, and two holes in the report. Nobody reads this section, and then everybody is surprised."
+          pages:
+            - t: Description of the system
+              body:
+                - "3.1  Tidewater runs servers for 140 customers in building 2. The doors have card readers, and visitors are accompanied."
+                - {pen: out, text: "3.2  The network between the buildings is run by the company Skerry Networks. Its controls are **not part of this examination** (carve-out method).", say: "Skerry is a **subservice organisation**. Ask for its own report."}
+                - "3.3  Backups are made every night and kept for 30 days."
+                - {pen: out, text: "3.4  The new building 3 was opened in September 2026 and is not included.", say: "If our servers move there, this report says nothing about them."}
+            - t: What the customers must do
+              body:
+                - "3.5  Our controls were designed on the assumption that the customers do their part (complementary user entity controls):"
+                - {pen: ours, k: users, text: "3.6  The customer tells Tidewater at once when a person may no longer use the portal, or sets the account to disabled.", say: "They cannot know who has left Harbourline."}
+                - {pen: ours, k: mfa, text: "3.7  The customer switches on the second factor for his administrators.", say: "It is offered. Switching it on is up to us."}
+                - {pen: ours, k: restore, text: "3.8  The customer tests at least once a year whether his data can be restored.", say: "They make the backup. Whether our database starts from it, only we can say."}
+                - "3.9  Tidewater reports disturbances on its status page."
+        - id: tests
+          name: "Section 4: the tests"
+          sub: "Controls, tests, results"
+          stamp: "Tidewater Hosting, SOC 2 type 2"
+          goal: "Eight controls with their results. Mark each line in which the auditor has found an **exception**, also if the sentence sounds harmless."
+          done: "Three of eight. The auditor writes politely. \"No exceptions noted\" is the only sentence that means: everything was fine."
+          pages:
+            - t: Controls, tests and results
+              body:
+                - "CC6.1  Access needs a password and a second factor. Test: settings inspected. **No exceptions noted.**"
+                - {pen: exc, k: leaver, text: "CC6.2  Access is removed within one day after somebody leaves. Test: 25 of 61 former employees selected. **For 3 of 25, the access was removed after 19 to 40 days.**", say: "This is the reason for the qualified opinion."}
+                - "CC6.4  Visitors sign the book. Test: 30 days selected. **No exceptions noted.**"
+                - {pen: exc, k: scan, text: "CC7.1  Vulnerability scans run every month. Test: 12 months inspected. **There was no scan in December and January. Management states that the scanner was being replaced.**", say: "A reason is not the same as a control."}
+                - "CC7.4  Incidents are handled by a written plan. Test: 4 of 4 incidents inspected. **No exceptions noted.**"
+                - "CC8.1  Changes are approved before they go live. Test: 40 of 512 changes selected. **No exceptions noted.**"
+                - {pen: exc, k: restore, text: "A1.3  The restoring of backups is tested every quarter. Test: 4 quarters inspected. **The test of the second quarter was not documented.**", say: "Not documented means: nobody can say whether it happened."}
+                - "A1.1  Capacity is watched. Test: reports of 6 months inspected. **No exceptions noted.**"
+    follow:
+      title: Two talks
+      word: finished
+      items:
+        - id: tide
+          name: "Mary: can I sign?"
+          sub: "About Tidewater"
+          text: "\"So their report is not clean. Do we have to leave them? The new contract is on my desk.\""
+          steps:
+            - id: bad
+              label: "\"Is a qualified opinion the end?\""
+              options:
+                - [a, "Yes. We need another provider at once.", "\"By tomorrow?\" Look at what the exception was, and whether it touches us."]
+                - [b, "No. One control did not work. We must know whether it touches us, and what they have done since."]
+                - [c, "No, the opinion is a formality.", "It is the one sentence for which the accountant answers with his name."]
+              want: b
+              yes: "\"All right. What do you ask them?\""
+            - id: ask
+              label: "What do you ask Tidewater for?"
+              options:
+                - [a, "Proof that former employees lose their access in time now, and a letter for the months since 30 June."]
+                - [b, "The complete list of all former employees, with names.", "They must not give you that. And you do not need it."]
+                - [c, "A discount.", "\"I like that. But it repairs nothing.\""]
+              want: a
+              yes: "Such a letter is called a **bridge letter**: the management says what has changed since the end of the period. It is a statement, no test. For three months it is usual, for a year it is too thin."
+            - id: us
+              label: "\"And what do we have to do ourselves?\""
+              options:
+                - [a, "Nothing. That is why we pay them.", "Section 3 says something else, on its second page."]
+                - [b, "Three things: take away old accounts, switch on the second factor, test the restoring."]
+                - [c, "Read their logs every day.", "We do not even get their logs."]
+              want: b
+          end: "Mary signs, with one more paragraph: the next report until 30 September 2027, and a notice if the opinion is qualified again."
+        - id: blue
+          name: "Blue Pier Freight, Boston"
+          sub: "They want a report from us"
+          text: "\"Hello, this is Walter Cross from Blue Pier. We love your booking service. Our rules say: no new supplier without a SOC 2 report. When can we have yours?\""
+          steps:
+            - id: who
+              label: Who can write such a report?
+              options:
+                - [a, "Paige. She knows the system best.", "An opinion about yourself is a self-assessment."]
+                - [b, "An independent accounting firm, a CPA, after an examination."]
+                - [c, "The same body that gives us the ISO certificate.", "Only if it is a licensed CPA firm as well. SOC 2 is a report under the rules of the American accountants."]
+              want: b
+            - id: cat
+              label: Which categories do we choose for a booking service?
+              options:
+                - [a, "All five. That looks best.", "Each category costs time and money, and must be proved. Take what the customers need."]
+                - [b, "Only privacy.", "Security is always in. Without it, there is no SOC 2."]
+                - [c, "Security, which is always in, and availability."]
+              want: c
+              yes: "The customers cannot work when the service is down. Confidentiality could come next year."
+            - id: plan
+              label: "\"When?\" What do you promise?"
+              options:
+                - [a, "A type 2 report in four weeks.", "Type 2 needs a period, often three to twelve months, in which the controls run."]
+                - [b, "A type 1 report in spring, and type 2 after a period of six months. Until then, we answer your questions and show our ISO work."]
+                - [c, "Never. We have ISO 27001 soon.", "\"Our rules say SOC 2.\" You can show ISO as a bridge, but do not close the door."]
+              want: b
+              yes: "\"That is an honest plan. I can work with that.\""
+          end: "Walter writes the dates into his list. Now Harbourline needs what the next two tasks are about: controls that leave a trace."
+checks:
+  - {id: five, title: "SOC 2 knows five categories. In **Trust Services Criteria**, find the right one for each question of a customer", type: simulated_state, condition: "tsc.a.cat == Availability && tsc.b.cat == Security && tsc.c.cat ~ /integrity/ && tsc.d.cat == Confidentiality && tsc.e.cat == Privacy"}
+  - {id: which, title: "Four people want a report. Open **Which report?**, and give each of them the right one", type: simulated_state, condition: "case.r1 == ok && case.r2 == ok && case.r3 == ok && case.r4 == ok"}
+  - {id: opinion, title: "Now the report of Tidewater. Read section 1. What kind of opinion is it: unqualified, qualified, adverse, or a disclaimer?", type: answer_submitted, prompt: One word, accept: [qualified, a qualified opinion, qualified opinion]}
+  - {id: gap, title: "The report covers a period. How many **days** have passed between its last day and today, 18 November 2026?", detail: "Let the computer count: `date -u -d DAY +%s` gives seconds, and a day has 86400", type: answer_submitted, prompt: Days, accept: ["141", "141 days"], verify: "echo $(( ($(date -u -d 2026-11-18 +%s) - $(date -u -d 2026-06-30 +%s)) / 86400 ))"}
+  - {id: exc, title: "Section 4 has the tests. Mark every line with an **exception**, and check your marks", type: simulated_state, condition: doc.tests == ok}
+  - {id: rate, title: "In the test of CC6.2, how many **per cent** of the sample failed?", type: answer_submitted, prompt: Per cent, accept: ["12", "12%", "12 %", "12 per cent"]}
+  - {id: ours, title: "Section 3 says what **our** job is, and what the report does not cover. Mark both, with two different pens", type: simulated_state, condition: doc.system == ok}
+  - {id: login, title: "Do our part. Compare `~/tidewater/users.csv` with `~/people/staff.txt`. Which **active** login belongs to somebody who does not work here any more?", type: answer_submitted, prompt: Login, accept: [jack.turner, jack turner], verify: "awk -F, 'NR==FNR {s[$1]=1; next} $4==\"active\" && !($2 in s) {print $1}' ~/people/staff.txt ~/tidewater/users.csv"}
+  - {id: disable, title: "Set this account to `disabled` in `~/tidewater/users.csv`", type: simulated_state, condition: "has(/home/learner/tidewater/users.csv, /^jack\\.turner,Jack Turner,administrator,disabled$/m) && has(/home/learner/tidewater/users.csv, /^martin\\.olson,.*,active$/m) && has(/home/learner/tidewater/users.csv, /^paige\\.riley,.*,active$/m)"}
+  - {id: talks, title: "Mary wants to know whether she can sign, and a customer from Boston is on the telephone. Finish the **Two talks**", type: simulated_state, condition: "fol.tide == done && fol.blue == done"}
+  - {id: sample, title: "Test yourself, as an auditor would. `~/soc2/changes.csv` has 40 changes of our service. Take **5 at random**, without the heading, into `~/soc2/sample.csv`", detail: "`shuf -n 5` takes five random lines", type: simulated_state, condition: "has(/home/learner/soc2/sample.csv, /^(CH-\\d\\d,.*\\n){5}$/) && !has(/home/learner/soc2/sample.csv, /(CH-\\d\\d),[^]*\\1,/)"}
+  - {id: whole, title: "A sample can miss something. You have the whole list, so look at all of it: how many of the 40 changes went live **without an approval**?", detail: "The fourth column is empty", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "awk -F, 'NR>1 && $4==\"\"' ~/soc2/changes.csv | wc -l"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the difference between type 1 and type 2?", options: ["Type 1 looks at one day, type 2 tests over a period", "Type 1 is for small companies, type 2 for large ones", "Type 1 is about security, type 2 also covers the four other categories", "Type 2 is public, type 1 is secret"], correct: 0, explanation: "Type 1: are the controls suitably designed and in place on one date? Type 2: did they also work over a period, often 6 or 12 months?"}
+  - {id: q2, prompt: "Is there a SOC 2 certificate?", options: ["Yes, it is valid for three years", "Yes, but only for companies in America with more than fifty employees", "No, it is a report with the opinion of an accountant", "No, SOC 2 is a law"], correct: 2, explanation: "SOC 2 is an attestation: an independent accountant examines and gives an opinion. Nobody passes or fails, the reader has to judge."}
+  - {id: q3, prompt: "What are complementary user entity controls?", options: ["Controls that the customer must do himself, so that those of the provider help", "Friendly extra services", "Controls that the auditor did not have time to look at during the examination", "Controls for the visitors of the building"], correct: 0, explanation: "The provider locks the door, but you must tell him who may still have a key. Without your part, his control has a hole."}
+  - {id: q4, prompt: "\"Except for the matter described above, the controls operated effectively.\" What kind of opinion is this?", options: ["Unqualified, everything is fine", "Qualified, something important was not fine", "Adverse, nothing can be trusted, and the customer should leave at once", "No opinion"], correct: 1, explanation: "\"Qualified\" sounds good, but here it means: with a reservation. The best result is called unqualified."}
+  - {id: q5, prompt: "The report of a provider uses the carve-out method for its data centre. What does this mean?", options: ["The data centre is the best part", "The data centre belongs to the provider since many years", "The controls of the data centre were tested twice, by two different auditors", "The data centre was left out, you need its own report"], correct: 3, explanation: "The company behind it is a subservice organisation. With the inclusive method, its controls are in the report, with carve-out they are not."}

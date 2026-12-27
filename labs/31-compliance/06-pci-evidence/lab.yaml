@@ -1,0 +1,148 @@
+schema_version: 1
+id: 06-pci-evidence
+title: "PCI DSS: prove it"
+summary: "\"We do that\" is not evidence. An assessor reads every file that you hand in, and sends back what is empty, too old, or contains a secret. Collect proof with real commands from the server, the logs and the database, and repair what you find on the way."
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [pci dss, audit evidence, mfa, account lockout, log retention, inactive accounts, sql, integrity]
+objectives: [Turn a requirement into a command that proves it, Notice a gap before the assessor does, Hand in evidence without secrets, Protect evidence against later changes]
+standards: {pci: ["PCI DSS 4.0.1: 1.2.7, 3.5.1, 8.2.5, 8.2.6, 8.3.4, 8.4.2, 10.5.1, 10.6.1"], nist: [SP 800-92], cis: [Control 5, Control 8]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [comply, sql]
+  world: {admin: true, host: pay01, ip: 10.20.9.10}
+  apps: [evroom, terminal, tablewright, files, editor, guide]
+  open: [evroom, terminal]
+  banner: false
+  notify: {title: "The assessor is here", body: "Paige: Ellen Ward looks at pay01 before we switch it off in January. She wants files, not stories. The folder for them is ~/evidence, the database is called pay, and the sudo password is shellschool.", icon: evroom}
+  files:
+    - {path: /home/learner/evidence/passwords-martin.txt, age: 1, content: "Proof that our passwords are stored safely\n\nroot:$y$j9T$simulated$notarealhash1:20380:0:99999:7:::\npaige:$y$j9T$simulated$notarealhash2:20380:0:99999:7:::\nmartin:$y$j9T$simulated$notarealhash3:20380:0:99999:7:::\n"}
+    - {path: /home/learner/people/staff.txt, age: 2, content: "Ben Archer\nDylan Fox\nGrace Holt\nJason Webb\nLily Bright\nMartin Olson\nMary Oakley\nNell Quinn\nOwen Price\nPaige Riley\nRuth Lane\nSarah Shaw (away until February)\nSimon Kerr\nTyler Marsh\n"}
+    - {path: /etc/security/faillock.conf, owner: root, age: 700, content: "# Configuration for locking the user after multiple failed\n# authentication attempts.\n# Deny access after this number of failures\ndeny = 20\n# Seconds until the account is unlocked again\nunlock_time = 600\n# Also count for root\neven_deny_root\n"}
+    - {path: /etc/pam.d/common-password, owner: root, age: 200, content: "#\n# /etc/pam.d/common-password - password-related modules common to all services\n#\n# here are the per-package modules (the \"Primary\" block)\npassword\t[success=1 default=ignore]\tpam_unix.so obscure yescrypt\n# here's the fallback if no module succeeds\npassword\trequisite\t\t\tpam_deny.so\n# prime the stack with a positive return value if there isn't one already\npassword\trequired\t\t\tpam_permit.so\n"}
+    - {path: /etc/ssh/sshd_config.d/10-pay.conf, owner: root, age: 120, content: "# pay01: a key and a one-time code, for everybody. The code comes from a PAM module\nUsePAM yes\nKbdInteractiveAuthentication yes\nPermitRootLogin no\nPasswordAuthentication no\nAuthenticationMethods publickey,keyboard-interactive\nAllowUsers martin paige learner\n"}
+    - {path: /var/log/pay/pay-2025-11.log, owner: root, group: adm, mode: "640", age: 352, content: "2025-11-02 08:14:09 sign-in user=paige result=ok\n2025-11-09 10:02:41 change user=martin object=rate-table\n2025-11-17 16:30:12 refund user=grace token=tok_2329\n"}
+    - {path: /var/log/pay/pay-2025-12.log, owner: root, group: adm, mode: "640", age: 321, content: "2025-12-02 08:14:09 sign-in user=paige result=ok\n2025-12-09 10:02:41 change user=martin object=rate-table\n2025-12-17 16:30:12 refund user=grace token=tok_4354\n"}
+    - {path: /var/log/pay/pay-2026-01.log, owner: root, group: adm, mode: "640", age: 290, content: "2026-01-02 08:14:09 sign-in user=paige result=ok\n2026-01-09 10:02:41 change user=martin object=rate-table\n2026-01-17 16:30:12 refund user=grace token=tok_2026\n"}
+    - {path: /var/log/pay/pay-2026-02.log, owner: root, group: adm, mode: "640", age: 262, content: "2026-02-02 08:14:09 sign-in user=paige result=ok\n2026-02-09 10:02:41 change user=martin object=rate-table\n2026-02-17 16:30:12 refund user=grace token=tok_4052\n"}
+    - {path: /var/log/pay/pay-2026-04.log, owner: root, group: adm, mode: "640", age: 201, content: "2026-04-02 08:14:09 sign-in user=paige result=ok\n2026-04-09 10:02:41 change user=martin object=rate-table\n2026-04-17 16:30:12 refund user=grace token=tok_8104\n"}
+    - {path: /var/log/pay/pay-2026-05.log, owner: root, group: adm, mode: "640", age: 170, content: "2026-05-02 08:14:09 sign-in user=paige result=ok\n2026-05-09 10:02:41 change user=martin object=rate-table\n2026-05-17 16:30:12 refund user=grace token=tok_0157\n"}
+    - {path: /var/log/pay/pay-2026-06.log, owner: root, group: adm, mode: "640", age: 140, content: "2026-06-02 08:14:09 sign-in user=paige result=ok\n2026-06-09 10:02:41 change user=martin object=rate-table\n2026-06-17 16:30:12 refund user=grace token=tok_2183\n"}
+    - {path: /var/log/pay/pay-2026-07.log, owner: root, group: adm, mode: "640", age: 109, content: "2026-07-02 08:14:09 sign-in user=paige result=ok\n2026-07-09 10:02:41 change user=martin object=rate-table\n2026-07-17 16:30:12 refund user=grace token=tok_4209\n"}
+    - {path: /var/log/pay/pay-2026-08.log, owner: root, group: adm, mode: "640", age: 78, content: "2026-08-02 08:14:09 sign-in user=paige result=ok\n2026-08-09 10:02:41 change user=martin object=rate-table\n2026-08-17 16:30:12 refund user=grace token=tok_6235\n"}
+    - {path: /var/log/pay/pay-2026-09.log, owner: root, group: adm, mode: "640", age: 48, content: "2026-09-02 08:14:09 sign-in user=paige result=ok\n2026-09-09 10:02:41 change user=martin object=rate-table\n2026-09-17 16:30:12 refund user=grace token=tok_8261\n"}
+    - {path: /var/log/pay/pay-2026-10.log, owner: root, group: adm, mode: "640", age: 17, content: "2026-10-02 08:14:09 sign-in user=paige result=ok\n2026-10-09 10:02:41 change user=martin object=rate-table\n2026-10-17 16:30:12 refund user=grace token=tok_0314\n"}
+    - {path: /var/log/pay/pay-2026-11.log, owner: root, group: adm, mode: "640", age: 0, content: "2026-11-02 08:14:09 sign-in user=paige result=ok\n2026-11-09 10:02:41 change user=martin object=rate-table\n2026-11-17 16:30:12 refund user=grace token=tok_2340\n"}
+    - {path: /var/backups/logs/pay-2026-03.log, owner: root, group: adm, mode: "640", age: 231, content: "2026-03-02 08:09:55 sign-in user=paige result=ok\n2026-03-11 11:20:18 change user=martin object=firewall\n2026-03-24 15:47:30 refund user=grace token=tok_4417\n"}
+  sql:
+    db: pay
+    sets: []
+    run: |
+      CREATE TABLE accounts (username text PRIMARY KEY, person text NOT NULL, role text NOT NULL, active boolean NOT NULL, last_login date);
+      INSERT INTO accounts VALUES
+        ('paige', 'Paige Riley', 'admin', true, '2026-11-17'),
+        ('martin', 'Martin Olson', 'admin', true, '2026-11-18'),
+        ('grace', 'Grace Holt', 'refunds', true, '2026-11-17'),
+        ('lily', 'Lily Bright', 'reports', true, '2026-10-30'),
+        ('mary', 'Mary Oakley', 'reports', true, '2026-09-02'),
+        ('sarah', 'Sarah Shaw', 'refunds', true, '2026-07-31'),
+        ('testuser', 'nobody', 'admin', true, '2024-03-12'),
+        ('neil', 'Neil Barton', 'refunds', true, '2026-09-11'),
+        ('jack', 'Jack Turner', 'refunds', false, '2023-05-19'),
+        ('simon', 'Simon Kerr', 'reports', true, '2026-11-03');
+      CREATE TABLE payments (id integer PRIMARY KEY, paid_on date NOT NULL, customer text NOT NULL, card text NOT NULL, token text NOT NULL, amount numeric(10,2) NOT NULL);
+      INSERT INTO payments VALUES
+        (90417, '2026-11-16', 'Ellis Shipping', '411111******1111', 'tok_7Fq2', 1240.00),
+        (90418, '2026-11-16', 'Keller Ropes', '555555******4444', 'tok_9Kd8', 310.50),
+        (90419, '2026-11-17', 'Marsh Fish', '510510******5100', 'tok_2Wz5', 88.00),
+        (90420, '2026-11-17', 'Whitby Toys', '401288******1881', 'tok_6Hb1', 412.75),
+        (90421, '2026-11-17', 'Hall Paper', '424242******4242', 'tok_3Rm9', 960.00);
+  comply:
+    fw:
+      on: true
+      inn: deny
+      out: allow
+      rules:
+        - {to: "22/tcp", act: ALLOW IN, from: 10.20.4.21}
+        - {to: "5432", act: ALLOW IN, from: 10.20.9.5}
+    evidence:
+      title: Evidence Room
+      who: Requests of Ellen Ward
+      requests:
+        - id: fw
+          ref: "1.2.7"
+          name: Firewall rules
+          ask: "Show me the rules of the firewall on pay01, as they are **today**. I want to see that the database can be reached only from web01."
+          tests: [{re: "Status: active", say: "I cannot see that the firewall is switched on. Did the command run with sudo? Without it, the file only has an error message, or nothing."}, {re: "5432.*10\\.20\\.9\\.5", say: "The rule for the database is missing in this file."}]
+          ok: "The firewall is on, and there are two narrow rules. Please repeat this look every six months, and write down that you did it."
+        - id: hash
+          ref: "8.3.2"
+          name: Stored passwords
+          ask: "Martin wrote that he has already prepared something for this one."
+          tests: [{re: "pam_unix\\.so.*(yescrypt|sha512)", say: "I need the **setting** that decides how passwords are stored. On Ubuntu it is the line with pam_unix.so in /etc/pam.d/common-password."}]
+          ok: "The method is enough for me. I have deleted the other file, and Martin changes three passwords today."
+        - id: time
+          ref: "10.6.1"
+          name: Clocks
+          ask: "If the clocks are wrong, no log is worth anything. Show me that this server gets its time automatically."
+          tests: [{re: "System clock synchronized: yes|NTPSynchronized=yes", say: "I am looking for the line that says whether the clock is synchronised."}]
+          ok: "Synchronised. All your logs have a time that I can believe."
+        - id: lock
+          ref: "8.3.4"
+          name: Locking after wrong passwords
+          ask: "After how many wrong attempts is an account locked, and for how long? Not more than **10 attempts**, not less than **30 minutes**."
+          tests: [{re: "deny *= *\\d+", say: "I do not see the number of attempts."}, {re: "deny *= *([1-9]|10)\\s*$", say: "Your server allows more than 10 attempts. Please repair it, and then send me the file again."}, {re: "unlock_time *= *(0|1[89]\\d\\d|[2-9]\\d{3}|\\d{5,})\\s*$", say: "The number of attempts is fine. But the account opens again too early: 30 minutes are 1800 seconds."}]
+          ok: "Ten attempts, thirty minutes. I have noted that you repaired this during the assessment."
+        - id: mfa
+          ref: "8.4.2"
+          name: Second factor
+          ask: "Whoever comes into the card data environment over the network needs two factors. Show me the setting for remote control on this server."
+          tests: [{re: "AuthenticationMethods +publickey,keyboard-interactive", say: "Two methods with a comma between them mean: both are needed. This line is missing in your file."}]
+          ok: "A key **and** a one-time code. The comma is important: with a space, one of the two would be enough."
+        - id: logs
+          ref: "10.5.1"
+          name: Logs of one year
+          ask: "Show me that you have the logs of the last **12 months**, from November 2025 on. Names, sizes and dates are enough, not the content."
+          tests: [{re: "pay-20\\d\\d-\\d\\d\\.log", min: 6, say: "I want to see the names of the log files in /var/log/pay."}, {re: "pay-(2025-1[12]|2026-(0[1-9]|1[01]))\\.log", min: 13, say: "Between November 2025 and today there should be 13 files. I count fewer. **One month is missing.** Is it lost, or does it lie somewhere else?"}]
+          ok: "Thirteen files, without a gap. And you found the missing month yourself: that is worth more to me than a list that was perfect from the beginning."
+        - id: cards
+          ref: "3.5.1"
+          name: Stored card numbers
+          ask: "Show me five rows of the table **payments**, so that I can see how a card is stored."
+          tests: [{re: "tok_", min: 5, say: "I would like to see at least five payments, with all columns."}, {re: "\\d{6}\\*{6}\\d{4}", min: 5, say: "I do not see the column with the card. Leave nothing out."}]
+          ok: "Six digits, stars, four digits, and a token. Nobody can pay with that."
+        - id: idle
+          ref: "8.2.6"
+          name: Accounts that nobody uses
+          ask: "Accounts without a sign-in for more than **90 days** must be switched off. Show me all **active** accounts with the date of the last sign-in."
+          tests: [{re: "last_login", say: "I need the date of the last sign-in beside each name."}, {re: "\\bmartin\\b", say: "This cannot be the list of all active accounts."}, {not: "2024-|2026-0[1-7]-|2026-08-(0|1)", say: "There are accounts in it that nobody has used since August or longer. Please switch them off first."}]
+          ok: "Everybody on this list has been here in the last 90 days."
+        - id: left
+          ref: "8.2.5"
+          name: People who have left
+          ask: "When somebody leaves, his access ends **at once**. Show me the active accounts with the real names. I compare them with the list of Lily."
+          tests: [{re: "person", say: "I need the real names, not only the names of the accounts."}, {re: "Martin Olson", say: "This cannot be the list of all active accounts."}, {not: "Neil Barton", say: "**Neil Barton** is not on Lily's list. He left on 30 September. Why can he still make refunds?"}, {not: "nobody", say: "Who is \"nobody\"? Every account belongs to a person, or it goes."}]
+          ok: "Every name is on Lily's list. Please find out why nobody told you about Neil. The account was the mistake, but not the cause."
+checks:
+  - {id: fw, title: "Request 1.2.7: write the rules of the firewall into `~/evidence/firewall.txt`, and hand the file in", detail: "`sudo ufw status verbose` shows them", type: simulated_state, condition: ev.fw == accepted}
+  - {id: leak, title: "Request 8.3.2: Martin has prepared a file. Hand in `passwords-martin.txt`, and read the answer", type: simulated_state, condition: "ev.leak >= 1"}
+  - {id: hash, title: "Do it better: delete Martin's file, and hand in the **setting** from `/etc/pam.d/common-password` instead", detail: "Only the line with `pam_unix.so`", type: simulated_state, condition: "ev.hash == accepted && gone(/home/learner/evidence/passwords-martin.txt)"}
+  - {id: time, title: "Request 10.6.1: prove that the clock of this server is synchronised", type: simulated_state, condition: ev.time == accepted}
+  - {id: lock, title: "Request 8.3.4: look at `/etc/security/faillock.conf` before the assessor does. Repair it, and hand it in", detail: "At most 10 attempts, at least 30 minutes. The time stands there in seconds", type: simulated_state, condition: ev.lock == accepted}
+  - {id: mfa, title: "Request 8.4.2: show that remote control needs a key **and** a code", detail: "The settings are in `/etc/ssh/sshd_config.d`", type: simulated_state, condition: ev.mfa == accepted}
+  - {id: gap, title: "Request 10.5.1: the logs are in `/var/log/pay`, one file for each month. Which month is **missing**?", type: answer_submitted, prompt: "yyyy-mm", accept: ["2026-03", "March 2026", "pay-2026-03.log"]}
+  - {id: logs, title: "Look for it below `/var/backups`, bring it back to `/var/log/pay`, and hand in a list with names, sizes and dates", type: simulated_state, condition: "ev.logs == accepted && has(/var/log/pay/pay-2026-03.log, /tok_4417/)"}
+  - {id: cards, title: "Request 3.5.1: hand in five rows of the table `payments` from the database `pay`", type: simulated_state, condition: ev.cards == accepted}
+  - {id: count, title: "Before request 8.2.6: how many **active** accounts have had no sign-in since 20 August 2026?", detail: "Table `accounts`, columns `active` and `last_login`", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "psql pay -At -c \"SELECT count(*) FROM accounts WHERE active AND last_login < '2026-08-20'\""}
+  - {id: idle, title: "Switch these accounts off, and hand in the list of all active accounts with their last sign-in", detail: "Switch off, do not delete: the logs still point to these names", type: simulated_state, condition: "ev.idle == accepted && sql(SELECT count(*) = 10 FROM accounts)"}
+  - {id: left, title: "Request 8.2.5: compare the active accounts with `~/people/staff.txt`. One person has left. Switch the account off, and hand in the list with the real names", type: simulated_state, condition: "ev.left == accepted && sql(SELECT NOT active FROM accounts WHERE username = 'neil')"}
+  - {id: seal, title: "All nine are accepted. Write the check sums of all files in `~/evidence` into `~/evidence.sha256`, so that everybody can see if one of them changes", type: simulated_state, condition: "ev.accepted == 9 && has(/home/learner/evidence.sha256, /^[0-9a-f]{64} [ *]\\S*firewall\\S*$/m)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "An assessor asks how passwords are stored. What do you hand in?", options: ["The file with all password hashes", "Your own password, as an example", "The setting that chooses the method", "Nothing, because everything about passwords is a secret"], correct: 2, explanation: "Evidence shows the control, not the secret. Hashes can be guessed offline, and the evidence folder is copied to many places."}
+  - {id: q2, prompt: "You notice a gap one day before the assessment. What is the best way?", options: ["Repair it, and tell the assessor what you found and when", "Change the date of a file", "Hope that he does not look there, because he only takes samples", "Move the assessment to next year"], correct: 0, explanation: "A gap that was found and repaired shows that your control works. A changed date is a forgery, and it can cost the job and the contract."}
+  - {id: q3, prompt: "How long must audit logs be kept under PCI DSS 4.0.1?", options: ["30 days", "At least 12 months, and the last three must be available at once", "Ten years, on paper and in a different building", "As long as the disk has space"], correct: 1, explanation: "Requirement 10.5.1. The older nine months may lie in an archive, but you must be able to bring them back."}
+  - {id: q4, prompt: "Why switch an account off, instead of deleting it?", options: ["Deleting is forbidden by law", "It saves space", "Because deleted accounts come back after the next restart of the server", "So that old entries in the logs still belong to a known name"], correct: 3, explanation: "Whoever reads the log in a year must be able to find out who \"neil\" was. The account must not work, but the trace should stay."}
+  - {id: q5, prompt: "Which of these is good evidence?", options: ["A photo of the server", "The output of a command, with the name of the server and the date", "A letter in which the head of IT promises that everything is in order", "A slide from the last meeting"], correct: 1, explanation: "Good evidence comes from the system itself, is complete, has a date, and somebody else could make it again."}

@@ -1,0 +1,154 @@
+schema_version: 1
+id: 02-isms-and-scope
+title: "ISO 27001: the management system"
+summary: ISO/IEC 27001 does not ask whether your servers are safe. It asks whether you have a way to find out, to decide, and to get better. Build the frame at Harbourline, from a scope that you can explain to a boss who has no time for it.
+track: core
+difficulty: beginner
+estimated_minutes: 55
+tags: [iso 27001, isms, scope, leadership, documented information, objectives, pdca]
+objectives: [Explain what a management system is, Find the clause of ISO/IEC 27001 for a task, Write a scope that an auditor accepts, Keep documents under control]
+standards: {iso: ["ISO/IEC 27001:2022, clauses 4 to 10", "ISO/IEC 27001:2022/Amd 1:2024"], nist: [NIST CSF 2.0 GV]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [comply]
+  apps: [assets, dossier, reader, followup, terminal, files, editor, guide]
+  open: [assets]
+  banner: false
+  notify: {title: "We need a certificate until June", body: "Mary: I have signed with Northgate Foods. Now we need ISO 27001. Martin says that he will install it at the weekend. Something tells me that this is not how it works.", icon: assets}
+  files:
+    - {path: /home/learner/isms/facts.txt, age: 6, content: "What Lily has collected\n\nCustomers buy our booking service. It is a website with a database.\nThe office is in Harbour Road 4. Fourteen people work there.\nThe servers of the booking service stand at the provider Tidewater Hosting.\nThe crane and the yard are run by our sister company, Quayside Cranes, with its own IT.\nNorthgate demands a certificate that covers the booking service.\n"}
+    - {path: /home/learner/isms/scope-template.txt, age: 6, content: "Scope of the ISMS\n\nCovers: ...\nLocation: ...\nInterfaces: ...\nNot included: ...\n"}
+    - {path: /home/learner/isms/required.txt, age: 6, content: "audit-programme.txt\ncompetence-records.txt\nmanagement-review.txt\nrisk-method.txt\nrisk-treatment-plan.txt\nsecurity-objectives.txt\nsecurity-policy.txt\nstatement-of-applicability.txt\n"}
+    - {path: /home/learner/isms/docs/audit-programme.txt, age: 50, content: "Audit programme\nVersion: 1.0\nApproved: Mary Oakley, 2026-09-28\nNext review: 2027-09-28\n\nOne internal audit each year, in two parts.\n"}
+    - {path: /home/learner/isms/docs/competence-records.txt, age: 45, content: "Competence records\nVersion: 1.1\nApproved: Lily Bright, 2026-10-05\nNext review: 2027-04-05\n\nWho has learned what, with the certificates.\n"}
+    - {path: /home/learner/isms/docs/risk-method.txt, age: 40, content: "Risk method\nVersion: 0.9\nNext review: 2027-10-01\n\nLikelihood 1 to 5, impact 1 to 5. We treat everything from 10 on.\n"}
+    - {path: /home/learner/isms/docs/risk-treatment-plan.txt, age: 38, content: "Risk treatment plan\nVersion: 1.0\nApproved: Mary Oakley, 2026-10-12\nNext review: 2027-04-12\n\nWhich control, by whom, until when.\n"}
+    - {path: /home/learner/isms/docs/security-objectives.txt, age: 38, content: "Security objectives\nVersion: 1.0\nApproved: Mary Oakley, 2026-10-12\nNext review: 2027-10-12\n\n95 per cent of all critical updates are installed within 14 days.\n"}
+    - {path: /home/learner/isms/docs/security-policy.txt, age: 520, content: "Security policy\nVersion: 1.0\nApproved: Mary Oakley, 2025-06-16\nNext review: 2026-06-16\n\nOne page. What we want, and who is responsible.\n"}
+    - {path: /home/learner/isms/docs/statement-of-applicability.txt, age: 20, content: "Statement of applicability\nVersion: 0.3\nApproved: Mary Oakley, 2026-10-30\nNext review: 2027-04-30\n\nSee the list of controls.\n"}
+    - {path: /home/learner/isms/docs/password-rules-v1.txt, age: 900, content: "Password rules\nVersion: 1.0\nApproved: Mary Oakley, 2024-05-31\nNext review: 2025-05-31\nReplaced by: version 2.0\n\nEight characters. Change it every 30 days.\n"}
+    - {path: /home/learner/isms/docs/password-rules-v2.txt, age: 60, content: "Password rules\nVersion: 2.0\nApproved: Mary Oakley, 2026-09-18\nNext review: 2027-09-18\n\nFourteen characters. No change without a reason. A second factor.\n"}
+    - {path: /home/learner/isms/archive, dir: true, age: 60}
+    - {path: /home/learner/isms/measure/updates.csv, age: 2, content: "update,server,found,installed,days\nU-01,web01,2026-08-03,2026-08-06,3\nU-02,db01,2026-08-03,2026-08-12,9\nU-03,mail01,2026-08-11,2026-08-14,3\nU-04,web01,2026-08-19,2026-08-24,5\nU-05,files01,2026-08-19,2026-09-14,26\nU-06,db01,2026-08-27,2026-09-07,11\nU-07,web01,2026-09-02,2026-09-04,2\nU-08,mail01,2026-09-02,2026-09-10,8\nU-09,files01,2026-09-02,2026-10-01,29\nU-10,vpn01,2026-09-09,2026-09-10,1\nU-11,web01,2026-09-16,2026-09-21,5\nU-12,db01,2026-09-16,2026-09-28,12\nU-13,mail01,2026-09-24,2026-10-01,7\nU-14,files01,2026-09-30,2026-10-28,28\nU-15,web01,2026-10-07,2026-10-09,2\nU-16,vpn01,2026-10-07,2026-10-08,1\nU-17,db01,2026-10-14,2026-10-26,12\nU-18,mail01,2026-10-14,2026-10-19,5\nU-19,web01,2026-10-28,2026-11-02,5\nU-20,db01,2026-10-28,2026-11-10,13\n"}
+  risk:
+    sheet:
+      title: Clause Map
+      noun: task
+      key: task
+      add: false
+      no: "Look at the table of clauses in the lesson. What is the main word in this task?"
+      columns:
+        - {id: name, label: Task}
+        - {id: clause, label: Clause, options: &c ["4 Context", "5 Leadership", "6 Planning", "7 Support", "8 Operation", "9 Checking", "10 Improvement"], edit: true}
+        - {id: pdca, label: Part of the circle, short: Circle, options: [Plan, Do, Check, Act], edit: true}
+      rows:
+        - {id: scope, name: Decide what belongs to the system, note: "Which services, which places, which people? And who has expectations: customers, authorities, the bank?", want: {clause: "4 Context", pdca: Plan}}
+        - {id: boss, name: Mary signs the security policy, note: "The management says what it wants, gives people and money, and names who is responsible.", want: {clause: "5 Leadership", pdca: Plan}}
+        - {id: risk, name: "Write down how we rate risks, and set objectives", note: "The method, the rating, the choice of controls, and what we want to reach this year.", want: {clause: "6 Planning", pdca: Plan}}
+        - {id: train, name: "Train people, and keep the documents in order", note: "Money, knowledge, awareness, talking about it, and documented information.", want: {clause: "7 Support", pdca: [Plan, Do]}}
+        - {id: run, name: "Carry out the plan, and repeat the risk assessment when something changes", note: "The daily work: do what was planned, and keep records that show it.", want: {clause: "8 Operation", pdca: Do}}
+        - {id: look, name: "Internal audit, numbers, and the yearly review with Mary", note: "Is it working? Who has looked at it, and what did the management say?", want: {clause: "9 Checking", pdca: Check}}
+        - {id: fix, name: "Repair a mistake, and remove its cause", note: "Something did not go as planned. What do we do now, and why can it not happen again?", want: {clause: "10 Improvement", pdca: Act}}
+    dossier:
+      title: Drafts of the scope
+      judge: What would an auditor say?
+      items:
+        - id: s1
+          name: "Draft 1, from Martin"
+          sub: "\"Everything\""
+          tabs: [{t: Text, body: "\"The scope of the ISMS is all IT of Harbourline and everything that belongs to it.\""}, {t: Facts, body: "The crane is run by the sister company, with its own IT. Martin has no access there."}]
+          ask:
+            - {id: v, label: The verdict, options: &v ["Too vague: nobody can see where it ends", "Too small: the important part is missing", "Good: clear, and it covers what matters"], want: ["Too vague: nobody can see where it ends"], yes: "What is \"everything\"? The crane too? Whoever promises everything is checked for everything.", no: "Could a stranger draw a line around it on a map?"}
+        - id: s2
+          name: "Draft 2, from Simon"
+          sub: "\"The reception\""
+          tabs: [{t: Text, body: "\"The scope of the ISMS is the reception in Harbour Road 4, with its two computers.\""}, {t: Facts, body: "Simon: \"With that we have the certificate in four weeks, and the customer will never read the small print.\"\n\nThe contract demands a scope that covers the booking service."}]
+          ask:
+            - {id: v, label: The verdict, options: *v, want: ["Too small: the important part is missing"], yes: "It is clear, and it is legal. But it is not what the customer has asked for. The scope stands on the certificate, and Northgate will read it.", no: "What does the customer buy from us, and is it inside?"}
+        - id: s3
+          name: "Draft 3, from Lily"
+          sub: "\"The booking service\""
+          tabs: [{t: Text, body: "\"The ISMS covers the development, the operation and the support of the booking service for customers, by the people in Harbour Road 4. The servers stand at Tidewater Hosting: this interface is managed by a contract. The crane and the yard are run by Quayside Cranes and are not included.\""}, {t: Facts, body: "It fits to `~/isms/facts.txt`, line by line."}]
+          ask:
+            - {id: v, label: The verdict, options: *v, want: ["Good: clear, and it covers what matters"], yes: "What, who, where, the interface to the provider, and what is not included. Everybody can draw the line.", no: "Compare it with the facts. Is something missing, or unclear?"}
+  comply:
+    reader:
+      pens: [{id: good, label: Can be measured}, {id: wish, label: Only a wish}]
+      docs:
+        - id: goals
+          name: Draft of the objectives
+          sub: "For Mary"
+          goal: "The standard wants objectives that can be **measured**, if practicable. Mark every line with one of the two pens: can somebody say at the end of the year, without a discussion, whether it was reached?"
+          done: "A good objective says what, how much, and until when. The others can stay in a speech."
+          pages:
+            - t: Security objectives for 2027
+              body:
+                - {pen: wish, text: "1.  We become much more secure.", say: "How much is much?"}
+                - {pen: good, text: "2.  95 per cent of all critical updates are installed within 14 days.", say: "What, how much, until when."}
+                - {pen: wish, text: "3.  All colleagues are aware of security.", say: "How do you measure this?"}
+                - {pen: good, text: "4.  By 31 March 2027, all 14 colleagues sign in with a second factor.", say: "A date and a number."}
+                - {pen: good, text: "5.  We restore a backup every quarter, and it takes less than four hours.", say: "Four times a year, with a clock beside it."}
+                - {pen: wish, text: "6.  Suppliers should take security seriously.", say: "Whose job is this, and when is it done?"}
+    follow:
+      title: A talk with Mary
+      word: agreed
+      items:
+        - id: mary
+          name: Ten minutes with Mary
+          sub: "Between two meetings"
+          text: "Mary is standing in the door with her coat on.\n\n\"Martin is good with computers. He can do this ISO thing alone, can he not?\""
+          steps:
+            - id: lead
+              label: "What do you say?"
+              options:
+                - [a, "Yes. It is a technical standard, and you only have to pay.", "\"Good, then I do not have to be there when the auditor comes.\" But the auditor will ask for her first of all. Clause 5 is about the management."]
+                - [b, "No. Clause 5 is about you: you decide the goals, and you give people and time."]
+                - [c, "No, but Lily can sign everything in your name.", "\"And if something happens, Lily has to answer for it?\" Work can be handed over, the responsibility of the management cannot."]
+              want: b
+              yes: "\"All right. What do I have to do?\""
+            - id: do
+              label: "What does she have to do?"
+              options:
+                - [a, "Read all logs once a week.", "\"I do not even know where they are.\" This is work for Martin."]
+                - [b, "Approve the policy and the risks, give time and money, and look at the results at least once a year."]
+                - [c, "Only be friendly when the auditor is here.", "Auditors have seen a lot of friendly people. They ask what she has decided, and when."]
+              want: b
+              yes: "\"That I can do. Four hours a year, and a real decision.\" The yearly look is called **management review**."
+            - id: climate
+              label: "Mary laughs: \"In a newer copy of the standard, there is a sentence about climate change. Is this a mistake?\""
+              options:
+                - [a, "Yes, a printing mistake.", "Look at the lesson. There is an amendment from 2024."]
+                - [b, "It is real. Since 2024 we must ask ourselves whether it matters for us. We are at the water, so perhaps it does."]
+                - [c, "It means that we have to buy green electricity.", "The standard only wants you to think about it, and to write down the result."]
+              want: b
+              yes: "\"The cellar was under water in 2022. Write that down.\""
+            - id: time
+              label: "\"And when do we have the certificate? Next month?\""
+              options:
+                - [a, "Next month, if Martin works at the weekend.", "The auditor wants to see that the system **runs**: records, an internal audit, a review. None of this fits into a month."]
+                - [b, "In about half a year, because the auditor wants to see that the system already runs."]
+                - [c, "Never. It is only for large companies.", "The standard is for organisations of every size. There are certified companies with five people."]
+              want: b
+              yes: "\"Then we begin today.\""
+          end: "Mary takes off her coat again. \"Where do I sign?\"\n\nYou have what clause 5 demands: a management that knows its part."
+checks:
+  - {id: clauses, title: "Open the **Clause Map**. Which clause of ISO/IEC 27001 asks for each of the seven tasks?", type: simulated_state, condition: "task.scope.clause ~ /^4/ && task.boss.clause ~ /^5/ && task.risk.clause ~ /^6/ && task.train.clause ~ /^7/ && task.run.clause ~ /^8/ && task.look.clause ~ /^9/ && task.fix.clause ~ /^10/"}
+  - {id: circle, title: "The clauses follow a circle: plan, do, check, act. Put the seven tasks into it", type: simulated_state, condition: "task.scope.pdca == Plan && task.boss.pdca == Plan && task.risk.pdca == Plan && task.train.pdca ~ /Plan|Do/ && task.run.pdca == Do && task.look.pdca == Check && task.fix.pdca == Act"}
+  - {id: drafts, title: "Three colleagues have written a scope. Judge the three **Drafts of the scope**", type: simulated_state, condition: "case.s1 == ok && case.s2 == ok && case.s3 == ok"}
+  - {id: scope, title: "Now the real one. Copy `~/isms/scope-template.txt` to `~/isms/scope.txt`, and fill in the four lines from `~/isms/facts.txt`", detail: "The booking service, Harbour Road 4, Tidewater Hosting, Quayside Cranes. One line each", type: simulated_state, condition: "has(/home/learner/isms/scope.txt, /^Covers:.*booking service/im) && has(/home/learner/isms/scope.txt, /^Location:.*Harbour Road 4/im) && has(/home/learner/isms/scope.txt, /^Interfaces:.*Tidewater/im) && has(/home/learner/isms/scope.txt, /^Not included:.*(Quayside|crane)/im)"}
+  - {id: mary, title: "Mary has ten minutes. Open **A talk with Mary**, and win her for the project", type: simulated_state, condition: fol.mary == done}
+  - {id: missing, title: "The standard demands certain documents. `~/isms/required.txt` lists them. Which one is not in `~/isms/docs`?", type: answer_submitted, prompt: File name, accept: [management-review.txt, management-review, management review], verify: "comm -13 <(ls ~/isms/docs) ~/isms/required.txt"}
+  - {id: unsigned, title: "Which document in `~/isms/docs` has never been approved?", detail: "It has no line that begins with `Approved:`", type: answer_submitted, prompt: File name, accept: [risk-method.txt, risk-method, risk method], verify: "cd ~/isms/docs && grep -L '^Approved:' *"}
+  - {id: sign, title: "Mary has read it and says yes. Set it to version `1.0`, and add the line `Approved: Mary Oakley, 2026-11-18`", type: simulated_state, condition: "has(/home/learner/isms/docs/risk-method.txt, /^Version: 1\\.0$/m) && has(/home/learner/isms/docs/risk-method.txt, /^Approved: Mary Oakley, 2026-11-18$/m) && has(/home/learner/isms/docs/risk-method.txt, /Likelihood/)"}
+  - {id: overdue, title: "Which **current** document should have been reviewed already?", detail: "Compare the lines `Next review:` with today. The old password rules have been replaced, they do not count", type: answer_submitted, prompt: File name, accept: [security-policy.txt, security-policy, security policy]}
+  - {id: archive, title: "Two editions of the password rules lie side by side. Move the old one to `~/isms/archive`, so that nobody follows it by mistake", type: simulated_state, condition: "gone(/home/learner/isms/docs/password-rules-v1.txt) && exists(/home/learner/isms/archive/password-rules-v1.txt) && exists(/home/learner/isms/docs/password-rules-v2.txt)"}
+  - {id: goals, title: "Six objectives for next year are in the **Reader**. Mark each with the right pen", type: simulated_state, condition: doc.goals == ok}
+  - {id: measure, title: "One objective is running already: 95 per cent of the critical updates within 14 days. How many **per cent** did we reach?", detail: "`~/isms/measure/updates.csv`, the last column is the number of days", type: answer_submitted, prompt: Per cent, accept: ["85", "85%", "85 %", "85 per cent"], verify: "awk -F, 'NR>1 {n++; if ($5<=14) k++} END {print 100*k/n}' ~/isms/measure/updates.csv"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is an ISMS?", options: ["A program that looks for holes", "The way in which a company decides, does, checks and improves its security", "A list of 93 technical settings that must be switched on at all servers", "A team in a room with many screens"], correct: 1, explanation: "ISMS means information security management system. It consists of people, decisions, documents and records. Programs can help, but no program is an ISMS."}
+  - {id: q2, prompt: "Where does the scope of the ISMS become visible for customers?", options: ["On the certificate", "Only in the notes of the auditor", "Nowhere, it is a secret between the company and the auditor", "In the logs"], correct: 0, explanation: "The scope is printed on the certificate. Therefore a very small scope helps nobody: the customer reads it."}
+  - {id: q3, prompt: "Who carries the responsibility for the ISMS?", options: ["The auditor", "The head of IT, because it is about computers and networks", "The management of the company", "The consultant who wrote it"], correct: 2, explanation: "Clause 5 is about leadership. The management can hand over the work, but not the responsibility."}
+  - {id: q4, prompt: "What does the amendment of 2024 to ISO/IEC 27001 demand?", options: ["Green electricity for all servers", "To consider whether climate change matters for the management system", "A complete new list of controls, with a second certificate for the environment", "A second auditor"], correct: 1, explanation: "Amendment 1 added this question to several management system standards. You think about it, and you write down the result."}
+  - {id: q5, prompt: "Two editions of the same rule lie in the shared folder. Why does an auditor care?", options: ["Because it needs too much space on the disk", "Because old editions must be burned", "Because standards forbid copies", "Because nobody can be sure that people follow the current one"], correct: 3, explanation: "Documents must be under control: a version, an approval, a date, and the current one where people look for it. Old ones may stay in an archive."}

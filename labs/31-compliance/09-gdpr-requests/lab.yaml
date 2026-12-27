@@ -1,0 +1,138 @@
+schema_version: 1
+id: 09-gdpr-requests
+title: "GDPR: requests and breaches"
+summary: "\"What do you know about me?\" One mail, one month, and data in four places. Find out who is really asking, collect everything, take out what belongs to others, and answer. Then somebody has seen names that he should not have seen, and this time we are not the controller."
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [gdpr, data subject request, access, erasure, redaction, identity, breach register, processor, deadlines]
+objectives: [Check who is asking without asking for too much, Collect the data of one person from a database and from files, Take out the data of other people, Report a breach as a processor]
+standards: {eu: ["GDPR articles 12, 15 to 22, 33, 34"], nist: [SP 800-122], cwe: [CWE-359, CWE-639]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [comply, sql]
+  world: {host: db01, ip: 10.20.9.30}
+  apps: [mailbox, terminal, assets, dossier, followup, tablewright, editor, guide]
+  open: [mailbox]
+  banner: false
+  notify: {title: "Two people want to know everything", body: "Lily: Two requests came on Monday. One is from Peter Marsh, I know him well. The other one looks strange. The database is called harbour. Please put everything for Peter into ~/requests/marsh.", icon: mailbox}
+  files:
+    - {path: /home/learner/requests/README, age: 10, content: "One folder for each request. Write the day of arrival into log.csv.\n"}
+    - {path: /home/learner/requests/log.csv, age: 1, content: "arrived,person,kind,answered\n2026-09-02,Tom Ellis,access,2026-09-24\n2026-11-16,Peter Marsh,access,\n"}
+    - {path: /home/learner/requests/marsh, dir: true, age: 1}
+    - {path: /home/learner/support/calls.txt, age: 2, content: "2026-10-06 Peter Marsh asks for a cooled container. Offer sent.\n2026-10-06 Helen Stone, invoice 5519 is wrong. Corrected.\n2026-10-21 Peter Marsh complains: container three hours late. Friendly, but angry.\n2026-10-22 Peter Marsh and Ann Whitby want to share a container. Ann Whitby pays half, her telephone is 01632 960 104.\n2026-11-04 George Hall, new address.\n"}
+    - {path: /home/learner/breaches/README, age: 30, content: "register.csv   every breach, also the small ones (article 33, paragraph 5)\nshipsync.log   who has opened which driver in ShipSync, 17 November\n\nEach firm may only see its own drivers. The number of a driver begins with the letters of the firm: TH is Tern Haulage, FC is Fulmar Cargo.\n"}
+    - {path: /home/learner/breaches/register.csv, age: 30, content: "date,what,people,who_was_told\n2026-03-12,letter to a wrong address,1,nobody: no risk\n2026-09-08,laptop lost but encrypted,0,nobody: no risk\n"}
+    - {path: /home/learner/breaches/shipsync.log, age: 0, content: "2026-11-17 08:02:11 firm=Tern-Haulage driver=TH-01 ok\n2026-11-17 08:05:40 firm=Fulmar-Cargo driver=FC-03 ok\n2026-11-17 09:11:02 firm=Fulmar-Cargo driver=TH-01 ok\n2026-11-17 09:11:09 firm=Fulmar-Cargo driver=TH-02 ok\n2026-11-17 09:11:15 firm=Fulmar-Cargo driver=TH-03 ok\n2026-11-17 09:11:22 firm=Fulmar-Cargo driver=TH-02 ok\n2026-11-17 09:11:31 firm=Fulmar-Cargo driver=TH-04 ok\n2026-11-17 09:11:40 firm=Fulmar-Cargo driver=TH-05 ok\n2026-11-17 09:12:02 firm=Fulmar-Cargo driver=TH-06 ok\n2026-11-17 09:12:12 firm=Fulmar-Cargo driver=TH-01 ok\n2026-11-17 10:20:00 firm=Tern-Haulage driver=TH-02 ok\n2026-11-17 11:45:51 firm=Fulmar-Cargo driver=TH-07 denied\n2026-11-17 13:02:18 firm=Fulmar-Cargo driver=FC-01 ok\n"}
+  sql:
+    db: harbour
+    sets: []
+    run: |
+      CREATE TABLE customers (id integer PRIMARY KEY, name text NOT NULL, company text, email text, phone text);
+      INSERT INTO customers VALUES (1,'Tom Ellis','Ellis Shipping','tom.ellis@ellis-shipping.example','01632 960 101'),(2,'Helen Stone','Keller Ropes','helen@keller-ropes.example','01632 960 102'),(3,'Peter Marsh','Marsh Fish','peter@marsh-fish.example','01632 960 103'),(4,'Ann Whitby','Whitby Toys','ann@whitby-toys.example','01632 960 104');
+      CREATE TABLE bookings (id integer PRIMARY KEY, customer_id integer REFERENCES customers(id), container text, weight_kg integer, booked_on date);
+      INSERT INTO bookings VALUES (7101,1,'HLXU304400',24100,'2026-09-30'),(7102,3,'HLXU304468',21700,'2026-10-07'),(7103,4,'HLXU304417',8200,'2026-10-12'),(7104,3,'HLXU304485',19800,'2026-10-20'),(7105,2,'HLXU304502',11800,'2026-11-02'),(7106,3,'HLXU304519',20400,'2026-11-10');
+      CREATE TABLE newsletter (email text PRIMARY KEY, agreed_on date);
+      INSERT INTO newsletter VALUES ('tom.ellis@ellis-shipping.example','2024-02-11'),('ann@whitby-toys.example','2025-07-30');
+      CREATE TABLE visitors (id integer PRIMARY KEY, name text, company text, phone text, visited_on date);
+      INSERT INTO visitors VALUES (1,'Jack Turner','Lift Service','01632 960 172','2026-11-12'),(2,'Peter Marsh','Marsh Fish','01632 960 103','2026-10-29');
+  risk:
+    mail:
+      external: true
+      messages:
+        - {id: peter, name: Peter Marsh, addr: peter@marsh-fish.example, ip: 192.0.2.61, date: "Mon 16 Nov 2026 10:20", subject: "What do you know about me?", body: "Dear Harbourline,\n\nplease send me a copy of everything that you have stored about me. I am curious.\n\nPeter Marsh, Marsh Fish", replies: [{id: form, label: "Please fill in our form and send a copy of your passport", text: "We can only answer if you fill in form 12 and send us a copy of your passport."}, {id: ok, label: "Thank you, you get it within one month", text: "Thank you for your request. It arrived today, Monday, 16 November. We collect everything and answer within one month, probably earlier. It costs you nothing."}, {id: why, label: "Why do you want to know this?", text: "Before we begin: please tell us your reason."}]}
+        - {id: helen, name: Helen Stone, addr: helen.stone.private@quickmail.example, ip: 198.51.100.44, date: "Mon 16 Nov 2026 22:47", subject: "Urgent!!! All my data", body: "Hi,\n\nI am Helen Stone from Keller Ropes. I need all my data TODAY, with the bookings, the telephone number and the bank account for the refunds. This is my right under article 15!!!\n\nPlease send it to this address, my normal mailbox does not work.\n\nHelen", replies: [{id: send, label: "Here is everything, as you wish", text: "Attached you find all your data, your bookings and your bank account."}, {id: ask, label: "Please confirm it from the address that we know", text: "We gladly answer. But first we must be sure that it is you. We have sent a short question to the address that we know from your bookings. Please answer it from there, or call us, and we call back on the number in our files. The month begins when we know who you are."}, {id: no, label: "No. We give nothing to anybody", text: "We do not answer such mails."}]}
+        - {id: ann, name: Ann Whitby, addr: ann@whitby-toys.example, ip: 192.0.2.90, date: "Tue 17 Nov 2026 14:05", subject: "No more newsletter, please", body: "Hello Lily,\n\nplease take me off the newsletter, and delete me there. The bookings stay as they are, of course.\n\nBest regards,\nAnn"}
+        - {id: fulmar, name: Grace Holland, addr: grace@fulmar-cargo.example, ip: 192.0.2.115, date: "Tue 17 Nov 2026 13:30", subject: "I can see drivers of other firms", body: "Hello,\n\nI am from Fulmar Cargo. In ShipSync I have just looked at some drivers with the number TH. They are not ours! Name, telephone and licence. I have closed it again, and I thought that you should know.\n\nGrace"}
+    sheet:
+      title: Which right is it?
+      noun: sentence
+      key: right
+      add: false
+      no: "Look at the table of rights in the lesson. What does this person want to happen?"
+      columns:
+        - {id: name, label: What somebody writes}
+        - {id: r, label: The right, options: ["Access (15)", "Correction (16)", "Deletion (17)", "Restriction (18)", "Portability (20)", "Objection (21)"], edit: true}
+      rows:
+        - {id: a, name: "\"My name is spelled wrong on every invoice\"", want: {r: "Correction (16)"}}
+        - {id: b, name: "\"Send me my bookings as a file that my new carrier can read\"", note: "He does not only want to look at it. A machine shall be able to work with it.", want: {r: "Portability (20)"}, no: {r: "Not only to read it. Another company shall be able to work with it."}}
+        - {id: c, name: "\"Stop using my address for advertising\"", want: {r: "Objection (21)"}, yes: {r: "Against direct marketing, this right has no exception. You stop at once."}, no: {r: "The address may stay, for the bookings. What shall end is one use of it."}}
+        - {id: d, name: "\"What have you written about me after my last call?\"", want: {r: "Access (15)"}}
+        - {id: e, name: "\"The bill is wrong. Until this is clear, do not touch my data, but do not delete them either\"", want: {r: "Restriction (18)"}, no: {r: "The data shall stay, but nobody may work with them for now."}}
+        - {id: f, name: "\"I am no customer any more. Take me out of your list for calls\"", want: {r: "Deletion (17)"}, no: {r: "He does not only want the calls to stop. He wants his entry to be removed."}}
+    dossier:
+      title: Does Peter get this?
+      judge: Your decision
+      items:
+        - id: p1
+          name: A letter from our lawyer
+          sub: "About the late container"
+          tabs: [{t: The paper, body: "\"Confidential, from the lawyer to Mary Oakley. If Mr Marsh goes to court because of the three hours, our chances are...\""}]
+          ask:
+            - {id: v, label: Put it into the answer?, options: &g ["Yes", "Yes, but without the data of others", "No"], want: ["No"], yes: "What a lawyer writes to his client is protected in most countries. But you tell Peter that something was left out, and why.", no: "May the other side read what our lawyer thinks?"}
+        - id: p2
+          name: A note of Paige
+          sub: "\"Friendly, but angry\""
+          tabs: [{t: The paper, body: "\"21 October: Peter Marsh complains, container three hours late. Friendly, but angry.\"\n\nPaige finds it embarrassing."}]
+          ask:
+            - {id: v, label: Put it into the answer?, options: *g, want: ["Yes"], yes: "An opinion about a person is personal data. Embarrassing is no reason. So write every note in such a way that the customer may read it.", no: "It is about him, and about nobody else. Is embarrassment an exception?"}
+        - id: p3
+          name: The conversation about sharing a container
+          sub: "Peter and Ann"
+          tabs: [{t: The paper, body: "\"22 October: Peter Marsh and Ann Whitby want to share a container. Ann Whitby pays half, her telephone is 01632 960 104.\""}]
+          ask:
+            - {id: v, label: Put it into the answer?, options: *g, want: ["Yes, but without the data of others"], yes: "He has a right to his part, and Ann has a right to hers.", no: "There are two people in this line."}
+  comply:
+    follow:
+      title: Tern Haulage is on the telephone
+      word: finished
+      items:
+        - id: tern
+          name: "Frank Dawson, Tern Haulage"
+          sub: "Tuesday, 17 November, 14:10"
+          text: "Grace Holland of Fulmar Cargo has seen drivers of Tern Haulage. Martin has closed the hole at 13:50. The drivers belong to Frank's firm: **Tern Haulage is the controller, we are the processor**. You have called Frank."
+          steps:
+            - id: say
+              label: "\"What has happened?\""
+              options:
+                - [a, "Nothing important. We have a small technical thing.", "He finds out in a week, from somebody else. Then he has lost two things."]
+                - [b, "Another firm could see six of your drivers this morning: name, telephone, licence. It is closed since 13:50. We send you all details in writing today."]
+                - [c, "We do not know everything yet, so we call you next week.", "A processor must tell the controller without undue delay. You can say what you know now, and the rest later."]
+              want: b
+            - id: who
+              label: "\"And who tells the authority, you or I?\""
+              options:
+                - [a, "We do, because it was our mistake", "It was our mistake. But the duty towards the authority belongs to the controller, and he may ask us for help."]
+                - [b, "You decide that, because you are the controller. We give you everything that you need for it"]
+                - [c, "Nobody, because Grace is an honest person", "Perhaps the risk is small. But this is for the controller to decide, and to write down."]
+              want: b
+            - id: clock
+              label: "\"And when do my 72 hours begin?\""
+              options:
+                - [a, "On Monday, when the mistake came into the program", "Not the mistake counts, but the moment when he knows about it."]
+                - [b, "Now, because you have just become aware of it"]
+                - [c, "Tomorrow, because it is already afternoon", "The clock knows no office hours."]
+              want: b
+              yes: "\"Then I know until Friday, 14:10, what I have to do.\" That is why every hour counts that a processor loses."
+          end: "Frank: \"Thank you for calling at once. I have had other experiences.\""
+checks:
+  - {id: who, title: "Read the two requests in the **Mailbox**. Answer both: one of them you believe, for the other one you need a proof first", type: simulated_state, condition: "mail.peter.reply == ok && mail.helen.reply == ask"}
+  - {id: due, title: "Peter's request arrived on 16 November 2026. By which day must he have the answer?", detail: "One month. `date` knows months, too", type: answer_submitted, prompt: "yyyy-mm-dd", accept: ["2026-12-16", "16 December 2026", "December 16, 2026", "16 December"], verify: "date -d '2026-11-16 1 month' +%F"}
+  - {id: rights, title: "People do not write \"article 15\". In **Which right is it?**, find the right behind each sentence", type: simulated_state, condition: "right.a.r ~ /16/ && right.b.r ~ /20/ && right.c.r ~ /21/ && right.d.r ~ /15/ && right.e.r ~ /18/ && right.f.r ~ /17/"}
+  - {id: book, title: "Collect Peter's data. Write all his **bookings** from the database into `~/requests/marsh/bookings.csv`", detail: "He is customer number 3. `psql --csv` gives a file that other programs can read", type: simulated_state, condition: "has(/home/learner/requests/marsh/bookings.csv, /7102/) && has(/home/learner/requests/marsh/bookings.csv, /7104/) && has(/home/learner/requests/marsh/bookings.csv, /7106,3,HLXU304519/) && !has(/home/learner/requests/marsh/bookings.csv, /710[135]/)"}
+  - {id: more, title: "In which other **two** tables does he appear? One is `customers`. Give the other one", type: answer_submitted, prompt: Name of the table, accept: [visitors, public.visitors]}
+  - {id: decide, title: "Three papers are doubtful. Decide in **Does Peter get this?**", type: simulated_state, condition: "case.p1 == ok && case.p2 == ok && case.p3 == ok"}
+  - {id: calls, title: "Write the three lines about Peter from `~/support/calls.txt` into `~/requests/marsh/calls.txt`, but without the name and the telephone number of Ann Whitby", detail: "Put `[removed]` in their place", type: simulated_state, condition: "has(/home/learner/requests/marsh/calls.txt, /cooled container/) && has(/home/learner/requests/marsh/calls.txt, /Friendly, but angry/) && has(/home/learner/requests/marsh/calls.txt, /share a container/) && has(/home/learner/requests/marsh/calls.txt, /\\[removed\\]/) && !has(/home/learner/requests/marsh/calls.txt, /Whitby|960 104|Helen|George/)"}
+  - {id: erase, title: "Ann Whitby has written, too. Do in the database what she wants, and nothing more", type: simulated_state, condition: "sql(SELECT count(*) = 1 AND bool_and(email LIKE 'tom%') FROM newsletter) && sql(SELECT count(*) = 4 FROM customers) && sql(SELECT count(*) = 6 FROM bookings)"}
+  - {id: seen, title: "Now the breach. Read the mail of Grace Holland, and then `~/breaches/shipsync.log`. How many **different** drivers of Tern Haulage has Fulmar Cargo really seen?", type: answer_submitted, prompt: Number, accept: ["6", six], verify: "grep 'firm=Fulmar-Cargo driver=TH-.* ok' ~/breaches/shipsync.log | grep -o 'TH-[0-9]*' | sort -u | wc -l"}
+  - {id: tern, title: "These are not our drivers. Open **Tern Haulage is on the telephone**", type: simulated_state, condition: fol.tern == done}
+  - {id: write, title: "Every breach goes into our own list. Add one line to `~/breaches/register.csv`: the date `2026-11-17`, what happened, `6` people, and that Tern Haulage was told", detail: "In the same form as the other lines, with commas between the four parts", type: simulated_state, condition: "has(/home/learner/breaches/register.csv, /^2026-11-17,[^,\\n]+,6,[^,\\n]*Tern Haulage[^,\\n]*$/m) && has(/home/learner/breaches/register.csv, /^2026-03-12,/m)"}
+  - {id: done, title: "Peter's folder is complete. Pack it as `~/requests/marsh.tar.gz`, and write today's date, `2026-11-18`, into his line in `~/requests/log.csv`", type: simulated_state, condition: "exists(/home/learner/requests/marsh.tar.gz) && has(/home/learner/requests/log.csv, /^2026-11-16,Peter Marsh,access,2026-11-18$/m)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Somebody asks for his data and has no doubtful address. What may you demand?", options: ["A copy of the passport, always", "A fee of 20 pounds", "A reason, in writing, with the signature of a second person", "Normally nothing more"], correct: 3, explanation: "The first copy is free, nobody must give a reason, and more proof of identity is only allowed if there are reasonable doubts."}
+  - {id: q2, prompt: "When may you take longer than one month?", options: ["Never", "Whenever there is much to do in the office", "Up to two months more, if requests are complex or many, and you say so within the first month", "As long as the lawyer needs for the examination of the whole request"], correct: 2, explanation: "Article 12(3). In the UK, the clock also stops while you wait for a necessary proof of identity or, with large amounts of data, for a clarification."}
+  - {id: q3, prompt: "In a mail about Peter, there is also the telephone number of Ann. What does Peter get?", options: ["The mail with Ann's number made unreadable", "The complete mail", "Nothing, because the data of two people cannot be separated in a mail", "Only the subject"], correct: 0, explanation: "His right must not harm the rights of others (article 15(4)). Take out what belongs to Ann, and give him the rest."}
+  - {id: q4, prompt: "You are the processor, and you notice a breach. Whom do you tell?", options: ["The newspaper", "The data protection authority, within 72 hours", "The controller, without undue delay", "Every person concerned, by registered letter"], correct: 2, explanation: "Article 33(2). The controller decides whether the authority and the people must be told. His 72 hours begin when he becomes aware."}
+  - {id: q5, prompt: "A breach had no risk for anybody. What do you do?", options: ["Forget it", "Write it into your own register, with the reason", "Tell the authority all the same, or you will be fined for it", "Delete the logs"], correct: 1, explanation: "Article 33(5): every breach is documented, with its effects and what was done. The authority may ask for this list."}

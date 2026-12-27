@@ -1,0 +1,127 @@
+schema_version: 1
+id: 05-pci-scope
+title: "PCI DSS: where is the card data?"
+summary: "Card numbers spread like glitter: into logs, notes and old exports. Find them all, throw away what nobody may keep, draw the border of the card data environment, and then make this environment as small as possible."
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [pci dss, cardholder data, pan, cvv, scope, segmentation, saq, data discovery]
+objectives: [Find card numbers in files and sort out false alarms, Know what may never be stored, Decide which systems are in scope, Make the scope smaller with segmentation and a payment provider]
+standards: {pci: ["PCI DSS 4.0.1: 3.3.1, 3.4.1, 3.5.1, 11.4.5, 12.5.2"], cis: [Control 3, Control 12]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [comply]
+  world: {admin: true, host: pay01, ip: 10.20.9.10}
+  apps: [scopemap, followup, terminal, files, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "The bank wants an answer", body: "Mary: Harbour Bank asks which of our systems touch card data. Martin says one. Grace says that she has a list of refunds somewhere. You are on pay01, the payment server. The sudo password is shellschool. All card numbers in this lab are published test numbers.", icon: scopemap}
+  files:
+    - {path: /home/learner/share/README.txt, age: 30, content: "A copy of the shared folder, to look for card data.\n\nbookings   what customers have ordered\nexports    lists for the accounts\nlogs       from the website\nsupport    notes of the front desk\n"}
+    - {path: /home/learner/share/bookings/2026-10.csv, age: 18, content: "reference,container,weight_kg\n2026100118830017,HLXU304400,24100\n2026100518830024,HLXU304417,8200\n2026101218830031,HLXU304434,19900\n2026102018830048,HLXU304451,15300\n"}
+    - {path: /home/learner/share/bookings/2026-11.csv, age: 1, content: "reference,container,weight_kg\n2026110218830052,HLXU304468,21700\n2026110918830069,HLXU304485,6100\n2026111618830076,HLXU304502,11800\n"}
+    - {path: /home/learner/share/exports/refunds-2019.csv, age: 2500, content: "refund,customer,card,amount\n7001,Tom Ellis,4111111111111111,120.00\n7002,Ann Whitby,5555555555554444,64.50\n7003,George Hall,4012888888881881,310.00\n7004,Peter Marsh,5105105105105100,18.00\n"}
+    - {path: /home/learner/share/exports/refunds-2026.csv, age: 9, content: "refund,customer,card,amount\n9107,Tom Ellis,411111******1111,75.00\n9108,Helen Stone,555555******4444,40.00\n"}
+    - {path: /home/learner/share/logs/shop.log, age: 0, content: "2026-11-17 09:12:07 INFO  booking 2026111618830076 opened\n2026-11-17 09:12:44 INFO  payment page shown\n2026-11-17 09:13:20 INFO  payment ok, token tok_7Fq2, card ending 1111\n2026-11-17 10:40:02 INFO  payment ok, token tok_9Kd8, card ending 4444\n"}
+    - {path: /home/learner/share/logs/shop-debug.log, age: 400, content: "2025-10-14 15:02:11 DEBUG form {\"name\":\"T Ellis\",\"card\":\"4111 1111 1111 1111\",\"exp\":\"04/27\"}\n2025-10-14 15:02:12 DEBUG reply {\"ok\":true}\n2025-10-14 15:07:48 DEBUG form {\"name\":\"H Stone\",\"card\":\"4242 4242 4242 4242\",\"exp\":\"11/26\"}\n2025-10-14 15:07:49 DEBUG reply {\"ok\":true}\n"}
+    - {path: /home/learner/share/support/calls.txt, age: 60, content: "12 Sept  Mr Hall calls: where is his container? Sent him to planning.\n19 Sept  Ms Whitby calls: invoice twice. Grace looks at it.\n"}
+    - {path: /home/learner/share/support/phone-orders.txt, age: 75, content: "4 Sept  Mr Marsh pays by telephone. 5555-5555-5555-4444, valid 08/27, code on the back 737. Done.\n4 Sept  Ms Stone pays by telephone. 4012-8888-8888-1881, valid 02/28, code on the back 291. Done.\n"}
+  services:
+    - {unit: postgresql, state: active, since: 41d, enabled: true, id: postgres, name: postgres, ports: [{port: 5432}], hello: ["database system is ready to accept connections"]}
+  comply:
+    fw:
+      on: true
+      inn: deny
+      out: allow
+      rules:
+        - {to: "22/tcp", act: ALLOW IN, from: 10.20.4.21}
+        - {to: "5432", act: ALLOW IN, from: Anywhere}
+    scope:
+      title: Scope Map
+      intro: "Every system of Harbourline that has something to do with payments, or stands beside one that has."
+      guess: true
+      zones:
+        - {id: office, name: "Office 10.20.4.0/24", x: 8, y: 8, w: 250, h: 236}
+        - {id: yard, name: "Yard 10.20.7.0/24", x: 8, y: 258, w: 250, h: 152}
+        - {id: servers, name: "Servers 10.20.9.0/24", x: 272, y: 8, w: 240, h: 236}
+        - {id: apps, name: "Booking network, empty", x: 272, y: 258, w: 240, h: 152}
+        - {id: out, name: Other companies, x: 526, y: 8, w: 126, h: 402, apart: true}
+      view: "0 0 660 418"
+      systems:
+        - {id: laptop, name: Laptop of Martin, short: Martin, zone: office, cost: 900, about: "Martin looks after pay01 from here. He never sees card data. But his laptop stands in the same network as files01 and the front desk, with nothing in between.", no: {connected: "It has a way to pay01, yes. But look at its neighbours in the same network, without a wall between them."}, yes: "Same flat network as two systems with card data. So it counts as one of them."}
+        - {id: desk, name: Front desk computer, short: Front desk, zone: office, cost: 900, about: "Customers call and give their card number. The colleague types it into the form on the website.", yes: "Card numbers go through this keyboard: it processes card data.", swaps: [{id: paylink, label: "Send the customer a payment link instead of typing his card", say: "The customer types his card himself, on the page of the provider. Nobody at the front desk hears it any more."}]}
+        - {id: files01, name: File server files01, short: files01, zone: office, cost: 1200, about: "The shared folder of the office. Every night, a list of refunds with full card numbers arrives here. Since 2019, nobody has opened it.", yes: "It stores card data. That is all it needs."}
+        - {id: yardpc, name: Computers in the yard, short: Yard, zone: yard, cost: 1100, about: "Three old computers. They read the berth plan from files01. They have a network of their own, with a firewall in between.", yes: "No card data, but a permitted way to a system that has some."}
+        - {id: cam, name: Cameras, zone: yard, cost: 400, about: "Eight cameras with a recorder of their own. The firewall lets them reach nothing else.", yes: "No card data, no way to it."}
+        - {id: web, name: Booking website web01, short: web01, zone: servers, holds: pan, cost: 2600, about: "Our website has its own form for card numbers. It sends them on to pay01.", yes: "The form is ours, so card data goes through it.", swaps: [{id: hosted, label: "Send the customer to the payment page of Coinpier", holds: null, say: "The browser of the customer goes to Coinpier, pays there, and comes back with a token. Our website never sees a card number."}]}
+        - {id: db01, name: Booking database db01, short: db01, zone: servers, zones: [servers, apps], cost: 1500, about: "Bookings, customers, containers. No card data at all. But it stands in the same network as pay01.", no: {connected: "It is connected, yes. But look at its neighbours: no wall between it and pay01, so it counts as one of them."}, yes: "It has no card data itself. Its place is the problem: no wall between it and pay01."}
+        - {id: pay01, name: Payment server pay01, short: pay01, zone: servers, holds: pan, cost: 3200, about: "This is the computer you are sitting at. It stores the card numbers, encrypted, and talks to the bank.", yes: "The heart of it.", swaps: [{id: gone, label: "Delete the card data and switch the server off", gone: true, holds: null, say: "What does not exist cannot be stolen. First the website must have another way to take payments."}]}
+        - {id: backup, name: Backup server backup01, short: backup01, zone: servers, cost: 1300, about: "It gets a copy of everything every night, also from pay01.", no: {connected: "It is connected, yes. But look at what comes over this line every night, and stays there."}, yes: "A copy of card data is card data."}
+        - {id: bank, name: Harbour Bank, short: Harbour Bank, zone: out, outside: true, about: "Gets the payments from pay01. It has its own assessment.", yes: "Another company, with its own duties."}
+        - {id: psp, name: Coinpier, zone: out, outside: true, holds: pan, about: "A provider for payments. It shows a payment page, and has a proof that it keeps PCI DSS. At the moment, we use it only for refunds by hand.", yes: "Another company. We must check once a year that it still has its proof."}
+      links:
+        - {id: form, a: web, b: pay01, what: Card form, card: true, unless: hosted, need: "The website cannot take payments any more."}
+        - {id: orders, a: web, b: db01, what: Bookings, need: "The website shows no bookings any more."}
+        - {id: settle, a: pay01, b: bank, what: Settlement, card: true, lock: true}
+        - {id: copy, a: pay01, b: backup, what: Nightly backup, card: true, need: "If pay01 breaks tonight, all payments are lost."}
+        - {id: copy2, a: db01, b: backup, what: Backup of bookings, need: "If db01 breaks tonight, all bookings are lost."}
+        - {id: refunds, a: pay01, b: files01, what: List of refunds, card: true, off: "Nobody misses this list. The accounts use the page of the bank since 2019."}
+        - {id: phone, a: desk, b: web, what: Telephone orders, card: true, unless: paylink, need: "Customers on the telephone cannot pay any more. Is there another way for them?"}
+        - {id: ssh, a: laptop, b: pay01, what: Remote control, need: "Martin cannot look after the server any more."}
+        - {id: plans, a: yardpc, b: files01, what: Berth plan, need: "Nobody in the yard knows which ship comes next."}
+        - {id: redirect, a: web, b: psp, what: Way to the payment page, only: hosted, lock: true}
+    follow:
+      title: The bank calls
+      word: answered
+      items:
+        - id: bank
+          name: "Joan Barker, Harbour Bank"
+          sub: "About the yearly proof"
+          text: "\"Good morning. You send your customers to the page of Coinpier now, I hear. Let us look at your yearly proof for PCI DSS together.\""
+          steps:
+            - id: who
+              label: "\"You have about 9,000 card payments a year. Who has to check you?\""
+              options:
+                - [a, "An assessor who comes to us for two weeks", "That is for the largest merchants, normally above six million payments a year for one card brand, or after a breach."]
+                - [b, "We fill in a self-assessment questionnaire, and Mary signs it"]
+                - [c, "Nobody, because Coinpier does everything", "Coinpier looks after Coinpier. You still have duties, and the bank wants to see them."]
+              want: b
+              yes: "\"Right. The questionnaire is called **SAQ**, and the signed page is the **attestation of compliance**.\""
+            - id: psp
+              label: "\"And how do you know that Coinpier keeps the rules?\""
+              options:
+                - [a, "It says so on their website", "A sentence on a website is advertising."]
+                - [b, "We ask for its attestation every year, and we have it in the contract"]
+                - [c, "We trust them", "\"I like them too. But I need a paper.\""]
+              want: b
+              yes: "\"Good. Requirement 12.8: a list of all providers, a written agreement, and a look at their proof at least once a year.\""
+            - id: scan
+              label: "\"Your website sends customers to the payment page. Does it still need the scan from outside?\""
+              options:
+                - [a, "No, there is no card data on it", "If somebody changes your website, he can send your customers to a false payment page."]
+                - [b, "Yes. An approved scanning vendor looks at it at least every three months"]
+                - [c, "Only if something has happened", "The scan is there to find the hole before something happens."]
+              want: b
+              yes: "\"Exactly. Since version 4, this is part of SAQ A for web shops.\""
+          end: "\"That was the shortest call of this week,\" says Joan. \"Send me the SAQ until the end of January.\""
+checks:
+  - {id: long, title: "Card numbers have 13 to 19 digits, most of them 16. How many numbers with 16 digits **in a row** are in `~/share`?", detail: "`grep -rhoE '[0-9]{16}' ~/share` shows them, one per line", type: answer_submitted, prompt: Number, accept: ["12", twelve], verify: "grep -rhoE '[0-9]{16}' ~/share | wc -l"}
+  - {id: real, title: "Not every long number is a card. `cardscan` tests the check digit, and it also finds numbers with spaces. How many **real card numbers** are below `~/share`?", type: answer_submitted, prompt: Number, accept: ["8", eight], verify: "cardscan ~/share | tail -1 | grep -oE '[0-9]+ card' | grep -oE '[0-9]+'"}
+  - {id: sad, title: "One file holds something that nobody may keep after a payment, not even encrypted. Which file?", type: answer_submitted, prompt: File name, accept: [phone-orders.txt, support/phone-orders.txt, ~/share/support/phone-orders.txt, phone-orders, "/(^|\\/)phone-orders(\\.txt)?$/"]}
+  - {id: burn, title: "Delete this file, and overwrite it at the same time", type: simulated_state, condition: "gone(/home/learner/share/support/phone-orders.txt) && typed(/^shred .*(-[a-z]*u|--remove)/) && exists(/home/learner/share/support/calls.txt)"}
+  - {id: mask, title: "The accounts need `exports/refunds-2019.csv`, but not the card numbers. Keep the first six and the last four digits, and put `******` between them", type: simulated_state, condition: "has(/home/learner/share/exports/refunds-2019.csv, /7001,Tom Ellis,411111\\*{6}1111,120.00/) && has(/home/learner/share/exports/refunds-2019.csv, /7004,Peter Marsh,510510\\*{6}5100,18.00/) && nopan(/home/learner/share/exports)"}
+  - {id: clean, title: "One place is left. Deal with it, until `cardscan ~/share` finds no card number any more", detail: "Leave the bookings alone. Their numbers are long, but they are no cards", type: simulated_state, condition: "nopan(/home/learner/share) && exists(/home/learner/share/bookings/2026-11.csv) && exists(/home/learner/share/logs/shop.log) && has(/home/learner/share/bookings/2026-10.csv, /2026100118830017/)"}
+  - {id: sort, title: "Now the systems. Open the **Scope Map**, and sort all eleven of them", detail: "With card data, connected, out of scope, or a provider. A system in the same network as card data, without a wall between, counts like card data", type: simulated_state, condition: scope.sorted}
+  - {id: smaller, title: "Eight of our nine systems are in scope. Make it smaller: at most **five** systems in scope, and nobody may lose something that he needs for his work", detail: "Close ways that nobody needs, find another way for the front desk, and move the booking database into its own network", type: simulated_state, condition: "scope.in <= 5 && scope.broken == 0 && scope.files01 == out && scope.desk == out"}
+  - {id: wall, title: "A line on a map is no wall. Look at the firewall of this server: who may reach the database on port 5432? Change it, so that only web01 (`10.20.9.5`) can", detail: "`sudo ufw status numbered`. Leave the rule for Martin's remote control as it is", type: simulated_state, condition: "onlyfrom(5432, 10.20.9.5) && onlyfrom(22, 10.20.4.21)"}
+  - {id: provider, title: "The biggest step: use the payment page of Coinpier, and give up our own form and the payment server. No system of ours may have card data any more", type: simulated_state, condition: "scope.cde == 0 && scope.broken == 0 && scope.web.way == hosted"}
+  - {id: saq, title: "Which self-assessment questionnaire is the right one now? We sell over a website, and all card data is handled by a provider on its own page", type: answer_submitted, prompt: "SAQ ..", accept: ["SAQ A", "A"]}
+  - {id: bank, title: "Joan Barker from the bank is on the telephone. Open **The bank calls**", type: simulated_state, condition: fol.bank == done}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which of these may a shop store after the payment, if it is well protected?", options: ["The three digits on the back of the card", "The card number", "The complete magnetic stripe", "The PIN, as long as it is encrypted with a strong key and kept apart"], correct: 1, explanation: "The card number may be stored, if it is unreadable for strangers and there is a reason. The code, the stripe and the PIN may never be stored after authorisation, also not encrypted."}
+  - {id: q2, prompt: "A database without any card data stands in the same flat network as the payment server. Is it in scope?", options: ["No, because it has no card data", "Only if it is older than the payment server", "Yes, because nothing separates it from the card data", "Only on the days when payments are made, and not at the weekend"], correct: 2, explanation: "Whoever takes over the database can attack its neighbour. Without segmentation, the whole network is in scope."}
+  - {id: q3, prompt: "Is segmentation a requirement of PCI DSS?", options: ["No, but without it far more systems are in scope", "Yes, there must be at least three networks", "Yes, but only for shops that sell over the telephone and by mail", "No, it is forbidden"], correct: 0, explanation: "It is voluntary, and nearly always worth it. If you use it, you must test at least once a year that the wall really holds (11.4.5)."}
+  - {id: q4, prompt: "What does the check digit of a card number tell you?", options: ["That the card is valid and has money", "That the number is encrypted", "The country of the bank and the name of the person who owns the card", "Only that the number may be a card number"], correct: 3, explanation: "The Luhn formula finds typing mistakes. One in ten random numbers passes it by chance. It says nothing about the account."}
+  - {id: q5, prompt: "What is the cheapest way to protect card data?", options: ["A stronger encryption", "Not to have it", "A camera in the server room", "More people who read the logs every morning"], correct: 1, explanation: "Every system without card data and without a way to it is a system that nobody has to check. A payment page of a provider takes most of it away."}

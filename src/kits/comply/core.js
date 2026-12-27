@@ -1,0 +1,76 @@
+// The engine behind the windows of the compliance team, without any window, so that everything can be tested in node.
+// Notes go through the Biz object of the kit "risk" (B.set), and the conditions in lab.yaml read them.
+const arr = (x) => (x == null ? [] : Array.isArray(x) ? x : [x]);
+const csv = (t) => (/[",\n]/.test(t) ? `"${String(t).replace(/"/g, '""')}"` : String(t ?? ''));
+// things that never belong into evidence
+const SECRET = [[/-----BEGIN [A-Z ]*PRIVATE KEY-----/, 'There is a **private key** in this file. Whoever has it can sign in. Take it out, and change the key.'], [/^[a-z_][\w-]*:\$(y|6|5|2[aby]|1)\$/m, 'There are **password hashes** in this file. An auditor needs to see the setting, never the hashes. Hand in a file without them.']];
+export const luhn = (n) => { const d = String(n).replace(/\D/g, ''); if (d.length < 13 || d.length > 19) return false; let s = 0; [...d].reverse().forEach((c, i) => { let x = +c; if (i % 2) { x *= 2; if (x > 9) x -= 9; } s += x; }); return s % 10 === 0; };
+export const pans = (t) => [...String(t).matchAll(/(?<![\d.])\d(?:[ -]?\d){12,18}(?![\d.])/g)].map((m) => m[0]).filter((x) => /^[2-6]/.test(x) && luhn(x));
+
+export class Desk {
+  constructor(m, d, B) { this.m = m; this.d = d; this.B = B; for (const k of ['soa', 'evidence', 'reader', 'scope', 'policy', 'follow']) if (d[k]) this['init_' + k](d[k]); }
+  put(k, v) { this.B.state ? this.B.set(k, v) : (this.B.kv[k] = v); }
+  changed() { this.B.changed(); }
+  real(p) { return this.m.toVfs2 ? this.m.toVfs2(p) : p; }
+
+  // ---------- statement of applicability ----------
+  init_soa(D) { this.rows = D.controls.map((c) => ({ ...c, set: { use: '', why: '', state: '', ...c.start } })); this.soaKeys(); }
+  ctl(id) { return this.rows.find((x) => x.id === id); }
+  soaFields(c) { return ['use', 'why', 'state'].filter((k) => k === 'use' || c.set.use === 'yes' || (k === 'why' && c.set.use === 'no')); }
+  soaOk(c) { return ['use', 'why', 'state'].every((k) => c.want?.[k] == null || (k === 'state' && c.set.use === 'no') || arr(c.want[k]).includes(c.set[k])); }
+  soaKeys() { for (const c of this.rows) { for (const k of ['use', 'why', 'state']) this.put(`soa.${c.id}.${k}`, c.set[k]); this.put(`soa.${c.id}`, this.soaOk(c) ? 'ok' : 'open'); } this.put('soa.right', this.rows.filter((c) => this.soaOk(c)).length); this.soaFile(); }
+  setSoa(id, k, v) { const c = this.ctl(id); c.set[k] = v; if (k === 'use') { c.set.why = ''; if (v === 'no') c.set.state = ''; } this.soaKeys(); this.put('soa.gaps', ''); this.gaps = null; this.changed(); return this.judgeSoa(c, k); }
+  judgeSoa(c, k) { const w = c.want?.[k], v = c.set[k]; if (w == null || !v) return null; const ok = arr(w).includes(v); return { ok, text: ok ? c.yes?.[k] ?? (this.weak(c, k) ? this.d.soa.soft.text : '') : c.no?.[k] ?? { use: v === 'no' ? 'Read the facts again. Is there really nothing here that this control protects?' : 'Read the facts again. What would you do with this control here?', why: 'This may be true as well, but there is a closer reason. An auditor wants to see the risk, the law or the clause that is behind this control.', state: 'Compare it with what is really there today.' }[k] }; }
+  // "soft": a reason that is true for nearly everything. It is accepted, but not for more than soft.max controls that have a closer reason
+  weak(c, k = 'why') { const S = this.d.soa.soft; return k === 'why' && S && c.set.why === S.reason && arr(c.want?.why).some((x) => x !== S.reason); }
+  checkSoa() { const D = this.d.soa, out = []; for (const c of this.rows) { const s = c.set; if (!s.use) out.push([c, 'No decision. The standard demands one for every control of Annex A.']); else if (!s.why) out.push([c, s.use === 'yes' ? 'It applies, but nobody can see why.' : 'Left out without a reason. This is the first thing that an auditor asks.']); else if (s.use === 'yes' && !s.state) out.push([c, 'It applies. Is it in place, or not yet?']); else if (!this.soaOk(c)) { const k = ['use', 'why', 'state'].find((x) => this.judgeSoa(c, x)?.ok === false); out.push([c, this.judgeSoa(c, k).text]); } } const S = D.soft, W = S ? this.rows.filter((c) => c.set.use === 'yes' && this.weak(c)) : []; if (S && W.length > S.max) for (const c of W.slice(S.max)) if (!out.some((x) => x[0] === c)) out.push([c, S.many]); this.gaps = out; this.put('soa.gaps', out.length); this.put('soa.checked'); if (!out.length && D.done) this.B.tell(D.title ?? 'Statement of Applicability', D.done, 'soadesk'); this.changed(); return out; }
+  soaFile() { const D = this.d.soa; if (!D.file) return; this.B.file(D.file, ['control,name,applies,reason,status', ...this.rows.map((c) => [c.id, c.name, c.set.use, c.set.why, c.set.state].map(csv).join(','))].join('\n') + '\n'); }
+
+  // ---------- evidence: files that the learner made, handed in for a request ----------
+  init_evidence(D) { this.folder = this.real(D.folder ?? '/home/learner/evidence'); this.reqs = D.requests.map((r) => ({ ...r, state: 'open', tries: [] })); for (const r of this.reqs) this.put('ev.' + r.id, 'open'); this.put('ev.accepted', 0); if (!this.m.vfs.tryGet(this.folder)) this.m.vfs.put(this.folder, { type: 'd', owner: 'learner', mtime: this.m.now() }); }
+  evFiles() { const n = this.m.vfs.tryGet(this.folder); if (!n || n.t !== 'd') return []; const out = []; const walk = (node, p) => { for (const [k, x] of node.c ?? []) { if (out.length > 60) return; if (x.t === 'd') walk(x, p + k + '/'); else out.push({ name: p + k, size: (x.data ?? '').length, at: x.m }); } }; walk(n, ''); return out.sort((a, b) => (a.name < b.name ? -1 : 1)); }
+  evText(name) { const n = this.m.vfs.tryGet(this.folder + '/' + name); return n && n.t !== 'd' ? String(n.data ?? '').replace(/^\ufeff/, '') : null; }
+  handIn(id, name) {
+    const r = this.reqs.find((x) => x.id === id), t = this.evText(name), D = this.d.evidence; let say = null;
+    if (t == null) say = 'This file is not there any more.'; else if (!t.trim()) say = 'The file is **empty**. Look at it before you hand it in: perhaps the command printed an error, or found nothing.';
+    else { const T = t.replace(/\r\n?/g, '\n'); for (const [re, s] of SECRET) if (re.test(T)) { say = s; this.put('ev.leak', (this.B.kv['ev.leak'] ?? 0) + 1); break; } const P = pans(T); if (!say && P.length && !r.cards) { say = `There ${P.length === 1 ? 'is a full card number' : `are ${P.length} full card numbers`} in this file. Now my computer is in scope of PCI DSS too, thank you. Never send them: mask them first.`; this.put('ev.leak', (this.B.kv['ev.leak'] ?? 0) + 1); }
+      if (!say) for (const x of r.tests ?? []) { const n = x.not ? (new RegExp(x.not, x.flags ?? 'im').test(T) ? 1 : 0) : (T.match(new RegExp(x.re ?? '[^]+', (x.flags ?? 'im') + 'g')) ?? []).length; if (x.not ? n : n < (x.min ?? 1) || n > (x.max ?? Infinity)) { say = x.say; break; } } }
+    const ok = !say; r.state = ok ? 'accepted' : 'returned'; r.file = name; r.say = ok ? r.ok ?? 'Accepted.' : say; r.tries.push({ name, ok, at: this.m.now(), text: r.say }); this.put('ev.' + id, r.state); this.put(`ev.${id}.file`, name); this.put('ev.accepted', this.reqs.filter((x) => x.state === 'accepted').length); this.put('ev.returned', (this.B.kv['ev.returned'] ?? 0) + (ok ? 0 : 1)); void D; this.changed(); return { ok, text: r.say };
+  }
+
+  // ---------- reader: documents with pages, lines can be marked with a pen ----------
+  init_reader(D) { this.docs = D.docs.map((x) => { let n = 0; const pages = x.pages.map((p) => ({ t: p.t, lines: p.body.map((b) => { const o = typeof b === 'string' ? { text: b } : { ...b }; o.i = n++; return o; }) })); return { ...x, pages, all: pages.flatMap((p) => p.lines), marks: {} }; }); this.pen = D.pens?.[0]?.id; for (const x of this.docs) this.put('doc.' + x.id, 'open'); }
+  doc(id) { return this.docs.find((x) => x.id === id); }
+  openPage(id, p) { this.put('doc.open', id); this.put(`page.${id}.${p + 1}`, true); }
+  mark(id, i, pen = this.pen) { const x = this.doc(id); if (x.marks[i] === pen) delete x.marks[i]; else x.marks[i] = pen; x.checked = null; this.put(`doc.${id}.marks`, Object.keys(x.marks).length); this.put('doc.' + id, 'open'); this.changed(); }
+  checkDoc(id) { const x = this.doc(id), want = x.all.filter((l) => l.pen), right = want.filter((l) => arr(l.pen).includes(x.marks[l.i])), wrong = x.all.filter((l) => x.marks[l.i] && !arr(l.pen).includes(x.marks[l.i])); x.checked = { need: want.length, right: right.map((l) => l.i), wrong: wrong.map((l) => l.i) }; this.put(`doc.${id}.found`, right.length); this.put(`doc.${id}.wrong`, wrong.length); this.put('doc.' + id, right.length === want.length && !wrong.length ? 'ok' : 'open'); for (const l of right) if (l.k) this.put(`mark.${id}.${l.k}`, true); this.changed(); return x.checked; }
+  pageOf(x, i) { return x.pages.findIndex((p) => p.lines.some((l) => l.i === i)) + 1; }
+
+  // ---------- scope map: which systems does the standard reach? ----------
+  init_scope(D) { this.sys = D.systems.map((x) => ({ ...x, swap: '' })); this.links = D.links.map((x) => ({ ...x, on: x.on !== false })); this.guess = {}; this.reveal = !D.guess; this.scopeKeys(); }
+  holds(x) { const w = (x.swaps ?? []).find((y) => y.id === x.swap); return w && 'holds' in w ? w.holds : x.holds; }
+  gone(x) { return !!(x.swaps ?? []).find((y) => y.id === x.swap)?.gone; }
+  live(l) { const a = this.sys.find((x) => x.id === l.a), b = this.sys.find((x) => x.id === l.b); return l.on && !this.gone(a) && !this.gone(b) && !(l.unless && [a, b].some((x) => x.swap === l.unless)) && !(l.only && ![a, b].some((x) => x.swap === l.only)); }
+  classes() { // in the environment: stores, processes or carries card data, or stands in the same network zone without a wall between. Connected: a permitted way to such a system. Otherwise: out of scope
+    const S = this.sys.filter((x) => !this.gone(x)), hot = new Set(S.filter((x) => this.holds(x)).map((x) => x.id)); for (const l of this.links) if (l.card && this.live(l)) { hot.add(l.a); hot.add(l.b); } const flat = new Set(S.filter((x) => hot.has(x.id)).map((x) => x.zone)); for (const x of S) if (flat.has(x.zone) && !(this.d.scope.zones.find((z) => z.id === x.zone)?.apart)) hot.add(x.id);
+    const near = new Set(); for (const l of this.links) if (this.live(l)) { if (hot.has(l.a) && !hot.has(l.b)) near.add(l.b); if (hot.has(l.b) && !hot.has(l.a)) near.add(l.a); } return Object.fromEntries(this.sys.map((x) => [x.id, this.gone(x) ? 'gone' : hot.has(x.id) ? (x.outside ? 'provider' : 'cde') : near.has(x.id) ? (x.outside ? 'provider' : 'connected') : 'out'])); }
+  scopeKeys() { const C = this.classes(), V = Object.values(C), n = (k) => V.filter((x) => x === k).length; this.put('scope.cde', n('cde')); this.put('scope.connected', n('connected')); this.put('scope.in', n('cde') + n('connected')); this.put('scope.out', n('out')); for (const [k, v] of Object.entries(C)) this.put('scope.' + k, v); let broken = 0; for (const l of this.links) { this.put('link.' + l.id, l.on ? 'on' : 'off'); if (l.need && !l.on && !(l.unless && this.sys.some((x) => x.swap === l.unless))) broken++; } this.put('scope.broken', broken); this.cost = this.sys.reduce((a, x) => a + ({ cde: x.cost ?? 0, connected: Math.round((x.cost ?? 0) / 2) }[C[x.id]] ?? 0), 0); this.put('scope.cost', this.cost); return C; }
+  setLink(id, on) { const l = this.links.find((x) => x.id === id); l.on = on; this.scopeKeys(); this.changed(); return l.need && !on ? { ok: false, text: l.need } : on ? null : { ok: true, text: l.off ?? 'Closed. Nobody needs this way for the work.' }; }
+  moveSys(id, z) { const x = this.sys.find((y) => y.id === id); x.zone = z; this.put(`scope.${id}.zone`, z); this.scopeKeys(); this.changed(); }
+  swapSys(id, w) { const x = this.sys.find((y) => y.id === id); x.swap = x.swap === w ? '' : w; this.put(`scope.${id}.way`, x.swap); this.scopeKeys(); this.changed(); const s = x.swaps.find((y) => y.id === x.swap); return s ? { ok: !s.wrong, text: s.say } : null; }
+  setGuess(id, v) { this.guess[id] = v; const C = this.classes(); const ok = C[id] === v; const n = this.sys.filter((x) => this.guess[x.id] === C[x.id]).length; this.put('scope.guessed', n); if (n === this.sys.length) { this.reveal = true; this.put('scope.sorted'); } this.changed(); const x = this.sys.find((y) => y.id === id); return { ok, text: ok ? x.yes ?? '' : x.no?.[v] ?? (v === 'out' ? 'Follow the lines. Is there really no way to card data, and is it alone in its network?' : v === 'cde' ? 'Does card data really pass here, or does it stand beside a system with card data?' : 'Look again: which lines end here, and what goes over them?') }; }
+
+  // ---------- policy: choose the wording, then people have to live with it ----------
+  init_policy(D) { this.pol = Object.fromEntries(D.clauses.map((c) => [c.id, c.start ?? c.options[0].id])); this.meta = Object.fromEntries((D.meta ?? []).map((x) => [x.id, x.start ?? ''])); this.polKeys(); }
+  polKeys() { for (const [k, v] of Object.entries(this.pol)) this.put('pol.' + k, v); for (const x of this.d.policy.meta ?? []) this.put('polmeta.' + x.id, this.meta[x.id]); this.polFile(); }
+  setPol(id, v) { this.pol[id] = v; this.month = null; this.put('pol.bad', ''); this.polKeys(); this.changed(); }
+  setMeta(id, v) { this.meta[id] = v; this.polKeys(); this.changed(); const x = this.d.policy.meta.find((y) => y.id === id); if (!v || x.want == null) return null; const ok = arr(x.want).includes(v); return { ok, text: ok ? x.yes ?? '' : x.no ?? '' }; }
+  polText() { const D = this.d.policy; return [`# ${D.title}`, '', ...(D.meta ?? []).map((x) => `${x.label}: ${this.meta[x.id] || '(not set)'}`), '', ...D.clauses.flatMap((c, i) => [`${i + 1}. ${c.topic}`, `   ${c.options.find((o) => o.id === this.pol[c.id]).text}`, ''])].join('\n'); }
+  polFile() { if (this.d.policy.file) this.B.file(this.d.policy.file, this.polText()); }
+  tryPolicy() { this.month = this.d.policy.people.map((p) => { const x = p.by[this.pol[p.rule]] ?? { r: 'ok', say: 'Nothing special happened.' }; return { p, r: x.r, say: x.say }; }); const n = (r) => this.month.filter((x) => x.r === r).length; this.put('pol.bad', n('stuck') + n('broke')); this.put('pol.stuck', n('stuck')); this.put('pol.broke', n('broke')); this.put('pol.runs', (this.B.kv['pol.runs'] ?? 0) + 1); this.changed(); return this.month; }
+
+  // ---------- follow-up: one question after the other, for findings and for talks ----------
+  init_follow(D) { this.fol = D.items.map((x) => ({ ...x, at: 0, got: [], miss: 0 })); for (const x of this.fol) this.put('fol.' + x.id, 'open'); }
+  item(id) { return this.fol.find((x) => x.id === id); }
+  choose(id, opt) { const x = this.item(id), s = x.steps[x.at]; if (!s) return null; const o = s.options.find((y) => y[0] === opt), ok = arr(s.want).includes(opt); if (ok) { x.got.push({ q: s.label, a: o[1], say: s.yes ?? o[2] ?? '', id: s.id }); x.at++; this.put(`fol.${id}.${s.id}`, opt); if (x.at === x.steps.length) { this.put('fol.' + id, 'done'); this.put('fol.done', this.fol.filter((y) => y.at === y.steps.length).length); } } else { x.miss++; this.put(`fol.${id}.miss`, x.miss); this.put('fol.miss', this.fol.reduce((a, y) => a + y.miss, 0)); } this.changed(); return { ok, text: ok ? s.yes ?? '' : o[2] ?? 'That does not fit. Read the facts again.' }; }
+}

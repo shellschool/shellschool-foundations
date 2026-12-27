@@ -1,0 +1,173 @@
+schema_version: 1
+id: 03-controls-and-soa
+title: "Annex A: from risks to controls"
+summary: The standard offers 93 controls. You do not need all of them, but you must decide about every single one, and say why. Treat four risks, build the most important document of ISO 27001, and defend it against questions.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [iso 27001, annex a, statement of applicability, risk treatment, controls, treatment plan]
+objectives: [Choose controls for a risk, "Decide for each control whether it applies, and why", Find gaps between risks and controls, Make a treatment plan and freeze a version]
+standards: {iso: ["ISO/IEC 27001:2022, 6.1.3 and Annex A", "ISO/IEC 27002:2022"], nist: [SP 800-30r1]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [comply]
+  apps: [soadesk, register, followup, terminal, files, editor, guide]
+  open: [soadesk]
+  banner: false
+  notify: {title: "93 questions", body: "Lily: The auditor wants to see the Statement of Applicability first of all. I have prepared 22 controls for you, the difficult ones. For each: do we need it, why, and is it there already? Please do not write yes everywhere.", icon: soadesk}
+  files:
+    - {path: /home/learner/isms/risks.csv, age: 12, content: "id,risk,owner,score\nR1,Somebody signs in with a stolen password,Paige Riley,16\nR2,Ransomware locks the booking service and its backups,Martin Olson,15\nR3,A hole in our own booking service is attacked,Martin Olson,12\nR4,A former colleague still has access,Lily Bright,12\nR5,The cellar of the office is under water,Mary Oakley,10\nR6,A colleague loses a printed berth plan,Tyler Marsh,2\n"}
+  risk:
+    register:
+      appetite: 9
+      owners: [Mary Oakley, Martin Olson, Paige Riley, Lily Bright, Tyler Marsh]
+      reviews: [["2027-05", "May 2027"], ["2027-11", "November 2027"]]
+      risks:
+        - id: r1
+          nr: R1
+          title: Somebody signs in with a stolen password
+          asset: Mailboxes and booking service
+          threat: Criminals with a false sign-in page
+          weak: A password is enough
+          harm: A stranger reads and changes everything that the victim can
+          facts: "It happened in November. A **second factor** (control 8.5) would have stopped it.\n\nOwner: Paige."
+          l: 4
+          i: 4
+          want: {treat: reduce, opt: mfa}
+          no: {treat: "The score is 16, and we treat everything from 10 on. Can we make it less likely?"}
+          options:
+            - {id: mfa, treat: reduce, text: "A second factor for everybody (8.5), and training (6.3)", cost: 2600, l: 1, i: 4}
+            - {id: long, treat: reduce, text: "Only longer passwords", cost: 0, l: 4, i: 4}
+            - {id: ins, treat: share, text: "An insurance that pays for the damage", cost: 4200, l: 4, i: 3}
+        - id: r2
+          nr: R2
+          title: Ransomware locks the booking service and its backups
+          asset: Booking service
+          threat: Criminals who want money
+          weak: The backups can be reached from the same network
+          harm: No bookings for days, and perhaps no way back
+          facts: "The backups run every night, but with the same administrator account. A **copy that cannot be reached** (control 8.13) changes the damage, not the probability.\n\nOwner: Martin."
+          l: 3
+          i: 5
+          want: {treat: reduce, opt: off}
+          no: {treat: "15 points. An insurance does not bring back a booking. What brings it back?"}
+          options:
+            - {id: off, treat: reduce, text: "One copy of the backup offline, tested every quarter (8.13)", cost: 1400, l: 3, i: 2}
+            - {id: av, treat: reduce, text: "A second virus scanner", cost: 900, l: 3, i: 5}
+            - {id: stop, treat: avoid, text: "Close the booking service", cost: 0, l: 1, i: 1}
+        - id: r5
+          nr: R5
+          title: The cellar of the office is under water
+          asset: Old file server and paper archive
+          threat: High water, last in 2022
+          weak: Servers and paper stand in the cellar
+          harm: Contracts and old invoices are lost
+          facts: "Moving to the first floor costs 600 pounds. The new location is dry (control 7.5, protection against nature).\n\nOwner: Mary."
+          l: 2
+          i: 5
+          want: {treat: [avoid, reduce], opt: [up, pump]}
+          no: {treat: "10 points, and the water comes back. What costs 600 pounds?"}
+          options:
+            - {id: up, treat: avoid, text: "Move server and paper to the first floor (7.5)", cost: 600, l: 1, i: 1}
+            - {id: pump, treat: reduce, text: "A pump and a water alarm (7.5)", cost: 800, l: 2, i: 3}
+        - id: r6
+          nr: R6
+          title: A colleague loses a printed berth plan
+          asset: Berth plan of the day
+          threat: Forgetting it in the canteen
+          weak: Paper
+          harm: Somebody knows which ship lies where
+          facts: "Everybody can see the ships from the road. The score is 2.\n\nOwner: Tyler."
+          l: 2
+          i: 1
+          want: {treat: accept}
+          no: {treat: "Everything costs time. Is a score of 2 worth it? The limit is 10."}
+          yes: {treat: "Accepting is a decision too. It stays in the register, with the name of the owner."}
+          options:
+            - {id: ban, treat: avoid, text: "Forbid all printing", cost: 0, l: 1, i: 1}
+  comply:
+    soa:
+      title: Statement of Applicability
+      file: /home/learner/isms/soa.csv
+      done: "Lily: That is it. I can explain every line now."
+      reasons: ["R1 stolen password", "R2 ransomware", "R3 hole in our service", "R4 former colleague", "Law: UK GDPR", "Contract with Northgate", "Good practice for everybody", "We do not have this activity", "It costs too much", "Nobody likes it"]
+      status: ["Yes", "Partly", "Not yet"]
+      soft: {reason: "Good practice for everybody", max: 8, text: "Accepted. But look once more: is there a risk, a law or a clause behind it? A closer reason is easier to defend.", many: "\"Good practice\" is true for nearly everything, and you have used it more than eight times. Which risk, law or clause is behind this control?"}
+      controls:
+        - {id: "5.1", name: Policies for security, about: "Have written rules, approved by the management, known to everybody who needs them.", facts: "The security policy exists, but it is overdue for a review. Mary signs the new one this week.", want: {use: "yes", why: ["Good practice for everybody", "Contract with Northgate", "Law: UK GDPR"], state: Partly}, no: {state: "It exists, and it is overdue. What is that?"}}
+        - {id: "5.15", name: Access control, about: "Rules for who may reach what, based on the needs of the work.", facts: "In November, all rights were reviewed: everybody has only what the job needs. Lily repeats it every six months.", want: {use: "yes", why: ["R1 stolen password", "R4 former colleague", "Law: UK GDPR", "Contract with Northgate", "Good practice for everybody"], state: "Yes"}}
+        - {id: "5.19", name: Security with suppliers, about: "Know the risks that come with suppliers, and manage them.", facts: "Tidewater Hosting runs our servers. There is a contract, but nobody has ever checked them.", want: {use: "yes", why: ["Contract with Northgate", "Law: UK GDPR", "R2 ransomware", "Good practice for everybody"], state: Partly}}
+        - {id: "5.23", name: Use of cloud services, about: "New in 2022: choose, use and leave cloud services in a planned way.", facts: "Mail and calendar run in the cloud. Nobody has written down how we would get our data back if we left.", want: {use: "yes", why: ["Contract with Northgate", "Law: UK GDPR", "R1 stolen password", "Good practice for everybody"], state: ["Not yet", Partly]}}
+        - {id: "5.24", name: Planning for incidents, about: "Decide before an incident who does what.", facts: "There is a plan with telephone numbers. It was practised in October. The contract wants a report within 24 hours, and the plan has a page for it.", want: {use: "yes", why: ["Contract with Northgate", "Law: UK GDPR", "R2 ransomware", "Good practice for everybody"], state: "Yes"}}
+        - {id: "6.3", name: Awareness and training, about: "Everybody knows the rules and the usual tricks.", facts: "A stranger got the password of Paige in November, with a false sign-in page. A training is planned for January. The last one was in 2023.", want: {use: "yes", why: ["R1 stolen password", "Good practice for everybody", "Law: UK GDPR"], state: ["Not yet", Partly]}}
+        - {id: "6.5", name: Duties after somebody has left, about: "What still counts after the end of a contract, and what has to be taken back.", facts: "Lily has a checklist since September: account closed, key back, laptop back. The last three departures have a filled-in one.", want: {use: "yes", why: ["R4 former colleague", "Law: UK GDPR", "Good practice for everybody", "Contract with Northgate"], state: "Yes"}}
+        - {id: "6.7", name: Working away from the office, about: "Protect information when people work at home or on the way.", facts: "Paige and Simon work at home twice a week. Their laptops are encrypted. There are no rules for paper or for the family computer.", want: {use: "yes", why: ["R1 stolen password", "Law: UK GDPR", "Good practice for everybody"], state: Partly}}
+        - {id: "7.2", name: Entry to the building, about: "Only the right people come in.", facts: "The door has a card reader. Visitors sign the book and are brought to their host.", want: {use: "yes", why: ["Good practice for everybody", "R4 former colleague", "Law: UK GDPR", "Contract with Northgate"], state: "Yes"}}
+        - {id: "7.4", name: Watching the premises, about: "New in 2022: notice when somebody enters who should not.", facts: "An alarm system and a camera at the back door since 2024. The signs are there, and the pictures are deleted after 14 days.", want: {use: "yes", why: ["Good practice for everybody", "Contract with Northgate"], state: "Yes"}}
+        - {id: "7.6", name: Work in secure areas, about: "Rules for people who work in rooms with special protection, such as a server hall or a vault.", facts: "We have no such room. The servers of the service stand at Tidewater, and only their people go in.", want: {use: "no", why: "We do not have this activity"}, no: {use: "Which room at Harbourline would these rules be for?"}, yes: {why: "Correct. And the hall at Tidewater is covered by control 5.19, suppliers."}}
+        - {id: "7.10", name: Storage media, about: "Look after disks, sticks and tapes from the purchase to the destruction.", facts: "Old disks lie in a drawer, some of them with customer data. Nobody has destroyed one so far.", want: {use: "yes", why: ["Law: UK GDPR", "Contract with Northgate", "Good practice for everybody"], state: "Not yet"}}
+        - {id: "8.5", name: Secure sign-in, about: "Prove who you are in a way that a thief cannot easily repeat.", facts: "The second factor is switched on for eight of fourteen people. The other six follow until March.", want: {use: "yes", why: ["R1 stolen password", "Contract with Northgate", "Good practice for everybody", "Law: UK GDPR"], state: Partly}, no: {state: "Eight of fourteen. Is that yes, no, or something in between?"}}
+        - {id: "8.7", name: Protection against malware, about: "Programs, updates and people together keep malware out.", facts: "All laptops have a scanner with a central view. The last report shows 14 of 14 up to date.", want: {use: "yes", why: ["R2 ransomware", "Good practice for everybody", "Law: UK GDPR"], state: "Yes"}}
+        - {id: "8.8", name: Technical vulnerabilities, about: "Learn about holes, rate them, and repair them in time.", facts: "The scanner runs every week. But only 85 per cent of the critical updates come in time, and files01 is always late.", want: {use: "yes", why: ["R3 hole in our service", "R2 ransomware", "Contract with Northgate", "Good practice for everybody", "Law: UK GDPR"], state: Partly}}
+        - {id: "8.10", name: Deleting information, about: "New in 2022: delete data when nobody needs it any more.", facts: "The rule for the visitor book works. For bookings there is no rule: the oldest one is from 2009, with names and telephone numbers.", want: {use: "yes", why: ["Law: UK GDPR", "Good practice for everybody", "Contract with Northgate"], state: [Partly, "Not yet"]}}
+        - {id: "8.13", name: Backup, about: "Copies that work, and that somebody has tried to restore.", facts: "A backup every night. No copy is offline, and the last test was two years ago.", want: {use: "yes", why: ["R2 ransomware", "Contract with Northgate", "Good practice for everybody", "Law: UK GDPR"], state: Partly}}
+        - {id: "8.15", name: Logging, about: "Write down what happens on the systems, and protect these records.", facts: "All servers write logs. Since this week they are kept for 12 months, as the contract demands.", want: {use: "yes", why: ["Contract with Northgate", "R3 hole in our service", "R1 stolen password", "R4 former colleague", "Good practice for everybody", "Law: UK GDPR"], state: "Yes"}}
+        - {id: "8.23", name: Web filtering, about: "New in 2022: keep people away from dangerous websites.", facts: "The network of the office blocks known false sign-in pages since the incident in November. It works on the laptops at home, too.", want: {use: "yes", why: ["R1 stolen password", "R2 ransomware", "Good practice for everybody", "Law: UK GDPR"], state: "Yes"}}
+        - {id: "8.24", name: Use of cryptography, about: "Decide what is encrypted and how, and look after the keys.", facts: "The booking service uses TLS, the laptops are encrypted. The keys lie in a password safe with two owners.", want: {use: "yes", why: ["Law: UK GDPR", "Contract with Northgate", "Good practice for everybody"], state: "Yes"}}
+        - {id: "8.28", name: Secure coding, about: "New in 2022: write programs so that typical mistakes do not happen.", facts: "Martin has written the booking service himself, and he changes it nearly every week. Nobody reads his changes.", want: {use: "yes", why: ["R3 hole in our service", "Contract with Northgate", "Good practice for everybody", "Law: UK GDPR"], state: ["Not yet", Partly]}, no: {use: "We write a program ourselves, and customers use it. Whose mistakes are in it?"}}
+        - {id: "8.30", name: Development by others, about: "Watch over programs that another firm writes for you.", facts: "No other firm has ever written a program for us. Everything comes from Martin, or it is a finished product.", want: {use: "no", why: "We do not have this activity"}, no: {use: "Is there another firm that writes programs for Harbourline?"}}
+    follow:
+      title: The owner of the risk
+      word: decided
+      items:
+        - id: own
+          name: Who may say yes?
+          sub: "Risk R1, after the second factor"
+          text: "After the treatment, R1 still has a score of 4. The standard wants somebody to accept what is left. Martin offers: \"I sign everything. That is faster.\""
+          steps:
+            - id: who
+              label: Who has to approve the plan and the rest of the risk?
+              options:
+                - [a, "Martin, because he knows the technology", "He builds the control. But whose work suffers if it goes wrong?"]
+                - [b, "Paige, because she is the owner of this risk"]
+                - [c, "The auditor", "The auditor looks at your decision. He never decides for you, or he would check himself later."]
+              want: b
+              yes: "The **risk owner** is the person who can decide about it and has to live with the result. The standard asks for this approval."
+            - id: how
+              label: And how do you prove it in a year?
+              options:
+                - [a, "She has said it in the kitchen", "In a year, nobody knows what was said in the kitchen."]
+                - [b, "With her name, the date and the score in the register"]
+                - [c, "With a photo of the meeting", "A photo shows people, not a decision."]
+              want: b
+              yes: "One line is enough: who, when, what was accepted."
+            - id: more
+              label: "Simon asks: \"May we use a control that is not in Annex A?\""
+              options:
+                - [a, "No. Only the 93 are allowed", "Read the section about the Statement of Applicability. Is Annex A a fence or a checklist?"]
+                - [b, "Yes. Annex A is a checklist, so that nothing is forgotten"]
+                - [c, "Only with written permission from ISO", "ISO writes the standard. It does not look after single companies."]
+              want: b
+              yes: "You may take controls from anywhere, for example from the CIS list. Then you compare them with Annex A, to see whether you have forgotten something."
+          end: "Paige signs. The score, her name and the date stand in the register now."
+checks:
+  - {id: treat, title: "First the risks. Open the **Risk Register**: choose a treatment for R1, R2, R5 and R6, and for the first three also **how**", detail: "Harbourline treats everything from 10 points on. Below that, it may be accepted", type: simulated_state, condition: "risk.r1.opt == mfa && risk.r2.opt == off && risk.r5.opt ~ /up|pump/ && risk.r6.treat == accept"}
+  - {id: org, title: "Now the controls. In the **Statement of Applicability**, decide the five controls of theme 5: do they apply, why, and are they in place?", type: simulated_state, condition: "soa.5.1 == ok && soa.5.15 == ok && soa.5.19 == ok && soa.5.23 == ok && soa.5.24 == ok"}
+  - {id: people, title: "Theme 6, people: three controls", type: simulated_state, condition: "soa.6.3 == ok && soa.6.5 == ok && soa.6.7 == ok"}
+  - {id: places, title: "Theme 7, places: four controls. One of them does not apply to us", type: simulated_state, condition: "soa.7.2 == ok && soa.7.4 == ok && soa.7.6 == ok && soa.7.10 == ok"}
+  - {id: tech, title: "Theme 8, technology: ten controls. One of them does not apply to us", type: simulated_state, condition: "soa.8.5 == ok && soa.8.7 == ok && soa.8.8 == ok && soa.8.10 == ok && soa.8.13 == ok && soa.8.15 == ok && soa.8.23 == ok && soa.8.24 == ok && soa.8.28 == ok && soa.8.30 == ok"}
+  - {id: gaps, title: "Press **Check the statement**. It has to be complete, without a single gap", type: simulated_state, condition: "soa.checked && soa.gaps == 0 && soa.right == 22"}
+  - {id: new, title: "Four themes, 93 controls. Eleven of them were new in 2022. How many of these new ones are among your 22?", detail: "The description of a control says so", type: answer_submitted, prompt: Number, accept: ["5", five]}
+  - {id: out, title: "The tool has written the statement to `~/isms/soa.csv`. Which **two** controls are left out? Give their numbers", type: answer_submitted, prompt: "x.x and x.x", accept: ["7.6 and 8.30", "/^7\\.6\\s*(,|and|&|\\+)?\\s*8\\.30$/", "/^8\\.30\\s*(,|and|&|\\+)?\\s*7\\.6$/"]}
+  - {id: orphan, title: "Compare the list of reasons in the window with `~/isms/risks.csv`. One risk with 10 points or more is offered as a reason for **none** of the 22 controls, because none of them treats it. Which one?", type: answer_submitted, prompt: "R.", accept: [R5, "R 5", "/^r ?5\\b/"]}
+  - {id: plan, title: "The auditor will ask what is still missing. Write all lines with `Partly` or `Not yet` from the statement into `~/isms/plan.csv`", type: simulated_state, condition: "has(/home/learner/isms/plan.csv, /^8\\.13,Backup.*Partly/m) && has(/home/learner/isms/plan.csv, /^7\\.10,.*Not yet/m) && has(/home/learner/isms/plan.csv, /^5\\.1,/m) && !has(/home/learner/isms/plan.csv, /,Yes$/m) && !has(/home/learner/isms/plan.csv, /^7\\.6,/m)"}
+  - {id: owner, title: "Somebody must accept what is left of a risk. Open **The owner of the risk**", type: simulated_state, condition: fol.own == done}
+  - {id: freeze, title: "Freeze this version: copy the statement to `~/isms/soa-1.0.csv`, and take away the right to write from everybody", type: simulated_state, condition: "has(/home/learner/isms/soa-1.0.csv, /^8\\.30,.*,no,/m) && has(/home/learner/isms/soa-1.0.csv, /^8\\.5,.*,yes,/m) && (mode(/home/learner/isms/soa-1.0.csv, 444) || mode(/home/learner/isms/soa-1.0.csv, 440) || mode(/home/learner/isms/soa-1.0.csv, 400))"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Must a company put all 93 controls of Annex A in place?", options: ["Yes, or there is no certificate", "No, but it must decide about each of them and give a reason", "Only the 34 technical ones, because the others are not about information security", "Only those that the auditor likes"], correct: 1, explanation: "A control may be left out if there is nothing that it could protect. The decision and the reason stand in the Statement of Applicability."}
+  - {id: q2, prompt: "Which reason for leaving out a control does an auditor accept?", options: ["\"It costs too much\"", "\"We have never needed it so far\"", "\"No other firm writes programs for us\"", "\"The head of IT is against it, and he knows the systems best\""], correct: 2, explanation: "Leaving out is right if the activity or the risk does not exist. Money or taste are no reasons. If a control is not there yet, say so, and put it into the plan."}
+  - {id: q3, prompt: "What comes first?", options: ["The controls, then the risks that fit to them", "The certificate", "The Statement of Applicability", "The risks, then the controls that treat them"], correct: 3, explanation: "You rate the risks, choose a treatment, choose the controls for it, and then compare with Annex A."}
+  - {id: q4, prompt: "A control applies, but it is not in place yet. What do you write?", options: ["\"Applies, not yet in place\", with a date and a name in the treatment plan", "\"Does not apply\", until it is ready", "\"In place\", because it will be ready before the audit takes place", "Nothing"], correct: 0, explanation: "An honest gap with a plan is normal. A false yes is a finding, and it makes the auditor doubt all the others."}
+  - {id: q5, prompt: "What is the difference between ISO/IEC 27001 and ISO/IEC 27002?", options: ["27002 is the newer edition of 27001", "27001 has the requirements, 27002 explains how the controls can be done", "27001 is for Europe, 27002 is for all other parts of the world", "27002 is free of charge"], correct: 1, explanation: "Annex A of 27001 names each control in one sentence. 27002 gives a page or two about each of them. You are certified against 27001 only."}

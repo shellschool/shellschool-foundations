@@ -1,0 +1,124 @@
+schema_version: 1
+id: 01-law-standard-contract
+title: "Law, standard, contract, policy"
+summary: Four kinds of rules tell a company what to do, and each of them is enforced by somebody else. Sort the rules of Harbourline, read a real contract with a pen in your hand, and find out which rule wins when two of them disagree.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [compliance, law, standard, contract, policy, obligations register, shall, certification]
+objectives: ["Tell law, standard, contract and policy apart", Find the duties in a contract, "Decide which rule counts when two rules disagree", "Say in honest words what a company can prove"]
+standards: {iso: ["ISO/IEC 27002:2022, control 5.31"], nist: [NIST CSF 2.0 GV.OC-03]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [comply]
+  apps: [assets, reader, dossier, terminal, files, editor, guide]
+  open: [assets]
+  banner: false
+  notify: {title: "Welcome to the compliance desk", body: "Mary: Northgate Foods wants to sign, and their contract is eleven pages long. Before I sign anything: which rules count for us at all, and who decided that? (These labs explain ideas for beginners. They are no legal advice.)", icon: assets}
+  files:
+    - path: /home/learner/library/index.csv
+      age: 40
+      content: "document,edition,checked_on\nUK GDPR,as amended in 2026,2026-10-02\nPCI DSS,4.0.1,2026-10-02\nISO/IEC 27001,2013,2021-03-15\nHAS-7 Harbour security,3,2026-10-02\nContract Northgate Foods,draft 2,2026-11-16\n"
+    - path: /home/learner/library/has-7.txt
+      age: 200
+      content: "HAS-7  Security of small harbour companies                    edition 3\nPublished by the Harbour Association. Keeping it is voluntary.\n\n1  Scope\nThis document is for companies with fewer than 100 people.\n\n2  Access\n2.1  The company shall keep a list of all persons with access to its systems.\n2.2  The company shall review this list at least every six months.\n2.3  The review should be done by the head of each department.\n2.4  The list may be kept on paper.\n\n3  Logs\n3.1  The company shall keep the logs of its servers for at least 90 days.\n3.2  The logs should be stored on a second computer.\n\n4  Suppliers\n4.1  The company shall write down which suppliers can reach its data.\n4.2  A supplier may show a certificate instead of answering questions.\n\n5  People\n5.1  Each new colleague shall be trained in the first month.\n5.2  The training should be repeated every year.\n"
+    - path: /home/learner/policies/logging.txt
+      age: 900
+      content: "Harbourline policy: logs\nOwner: Martin Olson\n\n1. All servers write logs.\n2. Logs are kept for 30 days, then they are deleted.\n3. Only the IT team can read them.\n"
+    - path: /home/learner/register/requirements.csv
+      age: 5
+      content: "source,reference,topic\nUK GDPR,Article 32,access control\nUK GDPR,Article 33,incident reporting\nUK GDPR,Article 28,suppliers\nUK GDPR,Article 30,records\nPCI DSS,Requirement 7,access control\nPCI DSS,Requirement 8,access control\nPCI DSS,Requirement 10,logging\nPCI DSS,Requirement 12.8,suppliers\nPCI DSS,Requirement 12.10,incident reporting\nHAS-7,2.1,access control\nHAS-7,3.1,logging\nHAS-7,4.1,suppliers\nHAS-7,5.1,training\nNorthgate Foods,4.1,incident reporting\nNorthgate Foods,4.2,logging\nNorthgate Foods,4.3,access control\nNorthgate Foods,4.5,suppliers\n"
+    - path: /home/learner/website/trust.html
+      age: 30
+      content: "<h1>Your data is safe with us</h1>\n<p>Harbourline is ISO 27001 certified.</p>\n<p>Questions? Write to security@harbourline.example</p>\n"
+  risk:
+    sheet:
+      title: Obligations Register
+      noun: rule
+      key: rule
+      add: false
+      no: "Read the note again: who has written this rule, and what happens if you break it?"
+      columns:
+        - {id: name, label: Rule}
+        - {id: from, label: Written by}
+        - {id: kind, label: Kind, options: [Law, Standard, Contract, Policy], edit: true}
+        - {id: binds, label: "Why it counts for us", short: Why, options: ["A law says so", "We signed a contract", "We decided it ourselves", "It does not count for us"], edit: true}
+      rows:
+        - {id: gdpr, name: UK GDPR, from: "Parliament", note: "Rules about data of people. It counts for everybody in the UK who works with such data.\n\nThe Information Commission can punish: up to 17.5 million pounds, or 4 per cent of the turnover.", want: {kind: Law, binds: "A law says so"}, yes: {kind: "Written by a parliament, enforced by an authority and by courts."}}
+        - {id: bank, name: Card agreement with Harbour Bank, from: "Harbour Bank and us", note: "Mary signed it in 2019, so that customers can pay by card. Page 3 says: the merchant keeps PCI DSS and proves it every year.\n\nIf not: higher fees, and in the end no card payments.", want: {kind: Contract, binds: "We signed a contract"}, yes: {kind: "Two parties agreed, and both have signed."}}
+        - {id: pci, name: PCI DSS 4.0.1, from: "PCI Security Standards Council", note: "Rules for the protection of card data, written by the card industry. No parliament has decided them.\n\nThey count for us because of our agreement with Harbour Bank.", want: {kind: Standard, binds: "We signed a contract"}, no: {kind: "The card industry wrote it, not a parliament. It is a document that anybody can follow.", binds: "The standard itself cannot force anybody. Which paper on Mary's desk brings it to us?"}, yes: {binds: "A standard becomes a duty when a contract or a law points to it."}}
+        - {id: iso, name: ISO/IEC 27001, from: "ISO and IEC", note: "How a company manages its security. It is voluntary.\n\nAt the moment nobody can demand it from us. If Mary signs the contract with Northgate Foods, this changes.", want: {kind: Standard, binds: ["It does not count for us", "We decided it ourselves"]}, no: {binds: "Has Mary signed already? Today, this one is voluntary."}}
+        - {id: north, name: Contract with Northgate Foods, from: "Northgate Foods and us", note: "A draft. Mary has it on her desk. It is **not signed yet**.", want: {kind: Contract, binds: "It does not count for us"}, no: {binds: "Look at the note once more. Is it signed?"}, yes: {binds: "A draft binds nobody. This is the best time to read it, because now you can still change it."}}
+        - {id: pass, name: Password rules, from: "Martin Olson, IT", note: "Two pages about passwords and second factors. Mary has approved them for everybody who works at Harbourline.", want: {kind: Policy, binds: "We decided it ourselves"}, yes: {kind: "A company writes it for its own people."}}
+        - {id: hipaa, name: HIPAA, from: "Congress of the United States", note: "Protects health data at hospitals, health insurers and their partners in the USA.\n\nWe move containers. We have no American patients.", want: {kind: Law, binds: "It does not count for us"}, yes: {binds: "Write it down all the same, with the reason. Then nobody has to ask again next year."}}
+        - {id: has, name: HAS-7 Harbour security, from: "Harbour Association", note: "A voluntary document for small companies. Two years ago Mary decided that Harbourline follows it. No contract mentions it.", want: {kind: Standard, binds: "We decided it ourselves"}, no: {kind: "It is published for everybody in the trade, not only for our own people."}}
+    dossier:
+      title: Claims
+      judge: May we say this?
+      items:
+        - id: c1
+          name: "\"We are GDPR certified\""
+          sub: "Simon Kerr, sales"
+          tabs: [{t: The facts, body: "Simon wants to write it into an offer. We have an up to date record of our data and a good process for requests.\n\nNo certification body has ever checked us for anything."}]
+          ask:
+            - {id: v, label: Your answer, options: &cl ["Yes, this is true", "No, nobody has certified that", "Only with the scope beside it"], want: ["No, nobody has certified that"], yes: "The law knows certification schemes for single activities, but nobody can certify that a whole company keeps the GDPR. Write what you do instead.", no: "Who has checked it, and where is the paper?"}
+        - id: c2
+          name: "\"Our data centre is ISO 27001 certified\""
+          sub: "Paige Riley, IT"
+          tabs: [{t: The facts, body: "Our servers for customers stand at the provider Tidewater Hosting. **Tidewater** has a certificate from an accredited body, valid until March 2028. Its scope: \"operation of the data centre in building 2\". Our servers stand in building 2.\n\nHarbourline itself has no certificate."}]
+          ask:
+            - {id: v, label: Your answer, options: *cl, want: ["Only with the scope beside it"], yes: "Write: our provider Tidewater Hosting holds a certificate for the operation of its data centre. It says nothing about our own work.", no: "Whose certificate is it, and for what?"}
+        - id: c3
+          name: "\"We follow HAS-7 and check it ourselves every year\""
+          sub: "Lily Bright, personnel"
+          tabs: [{t: The facts, body: "Lily has the list of the last check, with the date and two open points. HAS-7 has no certificate. The Harbour Association asks its members to check themselves."}]
+          ask:
+            - {id: v, label: Your answer, options: *cl, want: ["Yes, this is true"], yes: "It says who has checked, and against what. An honest self-assessment is worth something, as long as you call it that.", no: "Does the sentence claim more than what Lily can show?"}
+  comply:
+    reader:
+      title: Reader
+      pens: [{id: duty, label: A security duty for us}]
+      docs:
+        - id: north
+          name: Contract with Northgate Foods
+          sub: "Draft 2, two pages for you"
+          stamp: "Northgate Foods Ltd / Harbourline, draft 2"
+          goal: "Mark every line that gives **us** a duty in security or proof. Leave alone what is about money, about Northgate, or only friendly words."
+          done: "Six duties. Each of them goes into the register, with a person who looks after it. Now Mary knows what she signs."
+          pages:
+            - t: "4  Security"
+              body:
+                - "4.0  Both parties know that security matters, and look forward to working together."
+                - {k: tell, pen: duty, text: "4.1  Harbourline shall tell Northgate about every breach that touches data of Northgate, at the latest **24 hours** after Harbourline has become aware of it.", say: "Shorter than the law. Somebody must be able to do this on a Sunday."}
+                - {k: logs, pen: duty, text: "4.2  Harbourline shall keep the logs of all systems with data of Northgate for at least 12 months.", say: "Our own policy says something else."}
+                - {k: mfa, pen: duty, text: "4.3  Access to data of Northgate shall need a second factor.", say: "A technical duty: Martin must build it."}
+                - "4.4  Northgate shall name a contact for security questions."
+                - {k: subs, pen: duty, text: "4.5  Harbourline shall not give data of Northgate to another company without written permission.", say: "This includes the cloud provider and the firm that repairs the printers."}
+            - t: "5  Proof and payment"
+              body:
+                - {k: cert, pen: duty, text: "5.1  Harbourline shall show a valid ISO/IEC 27001 certificate, with a scope that covers the booking service, by **30 June 2027**.", say: "The largest duty of all. A certificate takes many months."}
+                - {k: audit, pen: duty, text: "5.2  Once a year, Northgate may audit Harbourline. Harbourline shall answer within 30 days.", say: "May: a right of Northgate. Shall: the duty that follows for us."}
+                - "5.3  Northgate pays all invoices within 45 days."
+                - "5.4  The price list is in annex 2. It may be changed once a year."
+                - "5.5  A certificate of the ship owner is not needed."
+checks:
+  - {id: shall, title: "Standards use small words with a fixed meaning. How many requirements does `~/library/has-7.txt` have?", detail: "A requirement is a line with the word **shall**", type: answer_submitted, prompt: Number, accept: ["5", five], verify: "grep -c shall ~/library/has-7.txt"}
+  - {id: kinds, title: "Open the **Obligations Register**, and give each of the eight rules its **kind**", type: simulated_state, condition: "rule.gdpr.kind == Law && rule.bank.kind == Contract && rule.pci.kind == Standard && rule.iso.kind == Standard && rule.north.kind == Contract && rule.pass.kind == Policy && rule.hipaa.kind == Law && rule.has.kind == Standard"}
+  - {id: binds, title: "And now the more important question for the same eight: **why** does it count for us, or does it not?", detail: "Today, on 18 November 2026", type: simulated_state, condition: "rule.gdpr.binds ~ /law/ && rule.bank.binds ~ /signed/ && rule.pci.binds ~ /signed/ && rule.iso.binds ~ /not count|ourselves/ && rule.north.binds ~ /not count/ && rule.pass.binds ~ /ourselves/ && rule.hipaa.binds ~ /not count/ && rule.has.binds ~ /ourselves/"}
+  - {id: contract, title: "Take the pen in the **Reader**: mark all security duties for Harbourline in the contract, on both pages, and check your marks", type: simulated_state, condition: doc.north == ok}
+  - {id: date, title: "By which day must Harbourline show its certificate?", type: answer_submitted, prompt: "2027-..-..", accept: ["2027-06-30", "30 June 2027", "June 30, 2027", "/^30(th)? (of )?june( 2027)?$/"]}
+  - {id: day, title: "Suppose Mary has signed. On Wednesday, 18 November 2026, at 16:30, Martin finds out that somebody has read orders of Northgate. When must Northgate know it at the latest?", detail: "Let `date` calculate, and give day and time", type: answer_submitted, prompt: "2026-11-.. hh:mm", accept: ["2026-11-19 16:30", "/^2026-11-19[t ,]+16:30/", "/^(thu(rsday)?,? )?19(th)? nov(ember)?( 2026)?,? (at )?16:30$/"], verify: "date -d '2026-11-18 16:30 24 hours' '+%F %R'"}
+  - {id: wins, title: "Our own rule for logs in `~/policies/logging.txt` would break the contract. Change the number in the file, so that both fit together", detail: "Write `12 months`", type: simulated_state, condition: "has(/home/learner/policies/logging.txt, /kept for 12 months/) && !has(/home/learner/policies/logging.txt, /30 days/) && has(/home/learner/policies/logging.txt, /Only the IT team/)"}
+  - {id: topic, title: "`~/register/requirements.csv` lists what all our rules demand. Which **topic** do most rules ask for?", type: answer_submitted, prompt: Topic, accept: [access control], verify: "tail -n +2 ~/register/requirements.csv | cut -d, -f3 | sort | uniq -c | sort -rn | head -1 | sed 's/^ *[0-9]* //'"}
+  - {id: once, title: "Make a list for Martin: all lines about `logging` from this file, into `~/register/logging.csv`", detail: "One control, three rules that are happy with it", type: simulated_state, condition: "has(/home/learner/register/logging.csv, /Requirement 10,logging/) && has(/home/learner/register/logging.csv, /Northgate Foods,4.2,logging/) && has(/home/learner/register/logging.csv, /HAS-7,3.1,logging/) && !has(/home/learner/register/logging.csv, /suppliers|access control|training/)"}
+  - {id: old, title: "Rules get new editions. In `~/library/index.csv` one standard is an old edition. Which year is the **current** edition of it from?", type: answer_submitted, prompt: Year, accept: ["2022", "ISO/IEC 27001:2022", "27001:2022"]}
+  - {id: claims, title: "Three colleagues want to praise us. Open **Claims**, and decide for each sentence", type: simulated_state, condition: "case.c1 == ok && case.c2 == ok && case.c3 == ok"}
+  - {id: website, title: "Our website claims something as well: `~/website/trust.html`. Make the sentence true", detail: "Write `Harbourline is working towards ISO/IEC 27001.`", type: simulated_state, condition: "has(/home/learner/website/trust.html, /working towards ISO\\/IEC 27001/) && !has(/home/learner/website/trust.html, /certified/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "PCI DSS is not a law. Why must a small shop keep it all the same?", options: ["Because the police checks it", "Because its contract with the bank demands it", "Because every standard is a law in the end, only with another name", "It does not have to"], correct: 1, explanation: "Whoever wants to accept cards signs an agreement with a bank, and this agreement points to PCI DSS."}
+  - {id: q2, prompt: "A standard says: \"The review should be done by the head of the department.\" What does \"should\" mean?", options: ["It is a duty, like shall", "It is forbidden to do it in any other way", "It is recommended, and there can be good reasons for another way", "It is only a permission, and nobody expects it from you"], correct: 2, explanation: "Shall is a requirement, should is a recommendation, may is a permission, can is a possibility."}
+  - {id: q3, prompt: "The law gives you 72 hours for a report to the authority. Your contract gives you 24 hours for a report to the customer. What do you do?", options: ["Both: two readers, two clocks", "The law always wins, so 72 hours for everybody", "The average, 48 hours", "You choose the one that is easier, and write down the reason for this decision"], correct: 0, explanation: "These are two different duties to two different readers. A stricter contract adds something to the law, it does not replace it."}
+  - {id: q4, prompt: "What can a company policy never do?", options: ["Be stricter than the law", "Demand something from the management itself", "Allow something that a law forbids", "Point to a standard, instead of repeating it"], correct: 2, explanation: "A policy may add rules for your own people. It cannot give permission for something that the law or a contract forbids."}
+  - {id: q5, prompt: "A company writes \"ISO 27001 certified\" on its website. What do you ask first?", options: ["How many servers it has", "Who issued the certificate, and for which scope", "Whether it is also certified for all other standards of the same family", "What it has cost"], correct: 1, explanation: "A certificate counts for a scope. It can cover one office of a large company. And it is only worth something if an accredited body has issued it."}

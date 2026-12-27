@@ -1,0 +1,174 @@
+schema_version: 1
+id: 10-dpdp-act
+title: "India's DPDP Act"
+summary: "Harbourline opens an office in Mumbai, and a new law comes with it. Much looks like the GDPR, and that is the trap: other words, no legitimate interests, eighteen instead of thirteen, and no breach that is too small. Prepare everything for 13 May 2027."
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [dpdp act, dpdp rules, india, data fiduciary, data principal, consent, notice, breach]
+objectives: [Name the parts of the DPDP Act that count today and those that come in May 2027, Translate its words into those of the GDPR, Check a consent and a notice, Prepare a breach message for India]
+standards: {in: ["Digital Personal Data Protection Act, 2023", "Digital Personal Data Protection Rules, 2025 (G.S.R. 846(E))"], iso: [ISO/IEC 27701]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [comply, sql]
+  world: {host: db01, ip: 10.20.9.30}
+  apps: [assets, dossier, reader, followup, terminal, tablewright, editor, guide]
+  open: [assets]
+  banner: false
+  notify: {title: "An office in Mumbai", body: "Mary: From January, haulage firms in India use ShipSync, too, and Sarah moves to Mumbai. Our lawyer there says that we have time until May. I do not like this sentence. What do we have to change? The database is called india. (An exercise, no legal advice.)", icon: assets}
+  files:
+    - {path: /home/learner/india/shipsync.conf, age: 3, content: "# ShipSync, settings for India\nregion = india\nlog_retention_days = 90\ngrievance_answer_days = 120\nconsent_box_preselected = yes\nlanguage_choice = yes\nadverts_for_minors = no\n"}
+    - {path: /home/learner/india/breach-message.txt, age: 2, content: "Draft: message to every person concerned\n\nWhat happened: on 4 March, a stranger could read your name and telephone number for two hours.\nWhat it may mean for you: false calls in our name.\nWhat we have done: the hole is closed, and all passwords are changed.\n"}
+    - {path: /home/learner/india/rule7.txt, age: 2, content: "What the message to a person must contain (rule 7, in our words)\n\n1  what happened, how large it is, and when\n2  what it may mean for this person\n3  what we have done and still do about it\n4  what the person can do for his own safety\n5  whom he can ask: a business contact\n"}
+  sql:
+    db: india
+    sets: []
+    run: |
+      CREATE TABLE consents (id integer PRIMARY KEY, person text NOT NULL, born date NOT NULL, purpose text NOT NULL, given_on date, how text NOT NULL, withdrawn_on date);
+      INSERT INTO consents VALUES
+        (1,'Carol Finch','1988-03-02','tour messages','2026-10-05','ticked',NULL),
+        (2,'Harold Pike','1979-07-19','tour messages','2026-10-05','preselected',NULL),
+        (3,'Dora Lane','2009-05-14','tour messages','2026-10-06','ticked',NULL),
+        (4,'Victor Shaw','1992-12-08','tour messages','2026-10-07','ticked',NULL),
+        (5,'Emily Ross','1996-01-30','adverts','2026-10-07','preselected',NULL),
+        (6,'Leon Drake','2010-09-23','tour messages','2026-10-08','parent confirmed',NULL),
+        (7,'Irene Moss','1985-04-11','adverts','2026-10-09','ticked','2026-11-12'),
+        (8,'Philip Nash','1990-08-17','tour messages','2026-10-12','ticked',NULL),
+        (9,'Stella Grant','2009-02-27','adverts','2026-10-12','ticked',NULL),
+        (10,'Roy Bell','1983-10-05','tour messages','2026-10-14','ticked',NULL);
+      CREATE TABLE advert_list (person text PRIMARY KEY, phone text);
+      INSERT INTO advert_list VALUES ('Emily Ross','01632 960 301'),('Irene Moss','01632 960 302'),('Stella Grant','01632 960 303'),('Tom Ellis','01632 960 101');
+  risk:
+    sheet:
+      title: Two dictionaries
+      noun: word
+      key: word
+      add: false
+      no: "Read the note again. What does this person or office do? Then look for the same job in the GDPR."
+      columns:
+        - {id: name, label: Word in the DPDP Act}
+        - {id: eu, label: Nearest word in the GDPR, short: In the GDPR, options: [Controller, Processor, Data subject, Supervisory authority, "Nothing like it"], edit: true}
+      rows:
+        - {id: f, name: Data Fiduciary, note: "Decides, alone or with others, why and how personal data is processed. \"Fiduciary\" is somebody to whom something was entrusted.", want: {eu: Controller}}
+        - {id: p, name: Data Principal, note: "The person to whom the data relates. For a child, the parents are included.", want: {eu: Data subject}}
+        - {id: d, name: Data Processor, note: "Processes data on behalf of a Data Fiduciary, under a contract. The Act speaks nearly only to the Fiduciary: he answers for his processors.", want: {eu: Processor}}
+        - {id: b, name: Data Protection Board of India, note: "Examines breaches, decides about penalties, registers Consent Managers.", want: {eu: Supervisory authority}}
+        - {id: c, name: Consent Manager, note: "A registered company in India. Through its platform, people can give, look at and take back their consent to many companies.", want: {eu: "Nothing like it"}, no: {eu: "Does the GDPR know a registered company that looks after your consents?"}}
+    dossier:
+      title: Does it count, and since when?
+      judge: Your answer
+      items:
+        - id: t1
+          name: The Data Protection Board
+          sub: "Sections 18 to 26"
+          tabs: [{t: Question, body: "Sarah: \"Does this Board exist already?\"\n\nThe first notification was on 13 November 2025."}]
+          ask:
+            - {id: v, label: In force since when?, options: &w ["Since 13 November 2025", "Since 13 November 2026", "Only from 13 May 2027"], want: ["Since 13 November 2025"], yes: "On paper, it exists since the first day. In November 2026, no chairperson and no members had been named yet.", no: "Look at the three waves in the lesson."}
+        - id: t2
+          name: Registration of Consent Managers
+          sub: "Rule 4"
+          tabs: [{t: Question, body: "A firm called ConsentHub wants to sell us its platform. It says: \"We do not need a registration.\""}]
+          ask:
+            - {id: v, label: In force since when?, options: *w, want: ["Since 13 November 2026"], yes: "Since last Friday. Who works as a Consent Manager must be registered with the Board. We are not one, and we do not have to use one.", no: "This was the second wave, one year after the first."}
+        - id: t3
+          name: Consent, rights, breach messages, penalties
+          sub: "Nearly everything that concerns us"
+          tabs: [{t: Question, body: "Mary: \"So can somebody punish us today, if we do not report a breach to the Board?\""}]
+          ask:
+            - {id: v, label: In force since when?, options: *w, want: ["Only from 13 May 2027"], yes: "Not under this Act. But other Indian rules count today: security incidents must be reported to CERT-In within six hours.", no: "It is the third wave, 18 months after the first."}
+        - id: s1
+          name: ShipSync for firms in India
+          sub: "Our servers stand in the UK"
+          tabs: [{t: Question, body: "Martin: \"The computers are in England. So an Indian law cannot count for us.\""}]
+          ask:
+            - {id: v, label: Does the Act apply?, options: &a ["Yes", "No"], want: ["Yes"], yes: "It also counts outside of India, if goods or services are offered to people in India (section 3).", no: "To whom do we offer the service?"}
+        - id: s2
+          name: A paper list at the gate in Mumbai
+          sub: "Nobody types it into a computer"
+          tabs: [{t: Question, body: "Drivers sign on paper. After a week, the sheet goes into the shredder. It is never scanned."}]
+          ask:
+            - {id: v, label: Does the Act apply?, options: *a, want: ["No"], yes: "It counts for data in digital form, or data that is digitised later. The GDPR would look at an ordered paper file as well.", no: "Look at the first word of the name of the Act."}
+  comply:
+    reader:
+      pens: [{id: must, label: Demanded by the Rules}, {id: bad, label: Must not be in it}]
+      docs:
+        - id: notice
+          name: Notice for drivers in India
+          sub: "Draft by Simon"
+          stamp: ShipSync, draft
+          goal: "Before somebody says yes, he gets a **notice**. Mark the lines that rule 3 demands with the first pen, and those that must not be in it with the second. Two lines are neither."
+          done: "Five things that must be there, and three that make the consent worthless."
+          pages:
+            - t: Before you begin
+              body:
+                - "1.  Welcome to ShipSync!"
+                - {pen: must, text: "2.  We store: your name, your telephone number, the number of your licence.", say: "An itemised list, not \"some of your data\"."}
+                - {pen: must, text: "3.  What for: to send you the time and the gate of your next tour.", say: "The purpose, and the service that you get for it."}
+                - {pen: bad, text: "4.  By using the app, you also agree to advertising from our partners.", say: "Consent must be **specific**, and limited to what the purpose needs. This is a second purpose, hidden in the first."}
+                - {pen: must, text: "5.  You can take back your consent in the app, under \"My data\". It takes one click, like the yes.", say: "Taking it back must be as easy as giving it."}
+                - {pen: bad, text: "6.  You give up your right to complain to the Board.", say: "Nobody can give this away. This part of a consent is invalid (section 6)."}
+                - {pen: must, text: "7.  How to use your rights, and how to complain to the Data Protection Board: see this link.", say: "Demanded by section 5 and rule 3."}
+                - {pen: bad, text: "8.  More details stand in our general terms, pages 14 to 31.", say: "The notice must be understandable **on its own**."}
+                - {pen: must, text: "9.  You can read this notice in English or in any of the 22 languages of the Eighth Schedule.", say: "The person chooses the language (section 5)."}
+                - "10.  Have a good trip!"
+    follow:
+      title: The plan until May
+      word: agreed
+      items:
+        - id: plan
+          name: "Mary and Sarah"
+          sub: "\"Can we take our papers from Europe?\""
+          text: "Sarah: \"We have everything for the GDPR. I change the flag at the top of the page, and we are ready.\""
+          steps:
+            - id: li
+              label: "In Europe, the visitor book and the camera stand on **legitimate interests**. What do we do in India?"
+              options:
+                - [a, "The same. It is a good basis everywhere.", "The Indian Act has no such basis. Look at the two ways in the lesson."]
+                - [b, "Look at each activity again: consent, or one of the **legitimate uses** in section 7"]
+                - [c, "Ask everybody for consent for everything, to be safe", "For the employment there is a legitimate use of its own. And who asks must be able to live with a no."]
+              want: b
+            - id: small
+              label: "Sarah sends one mail with one telephone number to the wrong person. June 2027. What now?"
+              options:
+                - [a, "Nothing. The risk is too small, as in Europe.", "In India there is no threshold for the risk."]
+                - [b, "Tell the person and the Board, without delay, and the details within 72 hours"]
+                - [c, "Only write it down in our own list", "This is the European way for a small breach without a risk."]
+              want: b
+              yes: "Section 8 and rule 7 speak of **every** breach. How the Board will deal with thousands of tiny ones, nobody knows yet."
+            - id: transfer
+              label: "The data goes from Mumbai to our servers in the UK. What do we need under the DPDP Act?"
+              options:
+                - [a, "Standard contractual clauses, as for the USA", "That is the European system. India works the other way round."]
+                - [b, "A permission from the Board", "There is no such permission in the Act."]
+                - [c, "Nothing extra, as long as the government has not restricted this country. We watch the list"]
+              want: c
+              yes: "Allowed unless forbidden. As of December 2026, no country was on such a list."
+            - id: first
+              label: "What do we do first?"
+              options:
+                - [a, "Wait until April, it does not count before that", "Notices, consents and a process for breaches need months. And the old consents are bad, as you have seen."]
+                - [b, "Repair the consents, write the notice, and practise the breach process before May"]
+                - [c, "Register as a Data Fiduciary", "There is no such registration. Only Consent Managers must register."]
+              want: b
+          end: "Mary: \"So not the same law with another flag.\" Sarah takes the list with her to Mumbai."
+checks:
+  - {id: words, title: "Open **Two dictionaries**. Which word of the GDPR is nearest to each word of the Indian Act?", type: simulated_state, condition: "word.f.eu == Controller && word.p.eu ~ /subject/ && word.d.eu == Processor && word.b.eu ~ /authority/ && word.c.eu ~ /Nothing/"}
+  - {id: waves, title: "The Act comes in three waves. In **Does it count, and since when?**, answer the first three questions", type: simulated_state, condition: "case.t1 == ok && case.t2 == ok && case.t3 == ok"}
+  - {id: days, title: "How many **days** are left from today, 18 November 2026, until 13 May 2027?", type: answer_submitted, prompt: Days, accept: ["176", "176 days"], verify: "echo $(( ($(date -u -d 2027-05-13 +%s) - $(date -u -d 2026-11-18 +%s)) / 86400 ))"}
+  - {id: scope, title: "And for whom does it count? Answer the last two questions in the same window", type: simulated_state, condition: "case.s1 == ok && case.s2 == ok"}
+  - {id: notice, title: "Simon has written a notice for the drivers. Read it with two pens", type: simulated_state, condition: doc.notice == ok}
+  - {id: pre, title: "Now the consents that we have, in the table `consents`. How many of the ten were given by a box that was **ticked in advance** (`preselected`)?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "psql india -At -c \"SELECT count(*) FROM consents WHERE how = 'preselected'\""}
+  - {id: child, title: "In India, a child is everybody **under 18**. How many of the ten were under 18 on 18 November 2026, and have no confirmation of a parent?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "psql india -At -c \"SELECT count(*) FROM consents WHERE born > DATE '2008-11-18' AND how <> 'parent confirmed'\""}
+  - {id: list, title: "The table `advert_list` is used for advertising. Delete everybody from it whose consent is **not valid**: ticked in advance, taken back, or a child", detail: "Tom Ellis is a customer in the UK, with a good consent. He stays", type: simulated_state, condition: "sql(SELECT count(*) = 1 AND bool_and(person = 'Tom Ellis') FROM advert_list) && sql(SELECT count(*) = 10 FROM consents)"}
+  - {id: conf, title: "Three settings in `~/india/shipsync.conf` do not fit to the Rules: how long logs are kept, how long a grievance may take, and the box. Correct them", detail: "The shortest time for logs, the longest for an answer. Both stand in the lesson", type: simulated_state, condition: "has(/home/learner/india/shipsync.conf, /^log_retention_days = (36[5-9]|3[7-9]\\d|[4-9]\\d\\d)$/m) && has(/home/learner/india/shipsync.conf, /^grievance_answer_days = ([1-9]|[1-8]\\d|90)$/m) && has(/home/learner/india/shipsync.conf, /^consent_box_preselected = no$/m) && has(/home/learner/india/shipsync.conf, /^adverts_for_minors = no$/m)"}
+  - {id: message, title: "Compare the draft `~/india/breach-message.txt` with `~/india/rule7.txt`. Two points are missing. Add two lines, `What you can do: ...` and `Contact: ...`", type: simulated_state, condition: "has(/home/learner/india/breach-message.txt, /^What you can do: \\S+.{8,}/m) && has(/home/learner/india/breach-message.txt, /^Contact: \\S+.{5,}/m) && has(/home/learner/india/breach-message.txt, /^What happened:/m)"}
+  - {id: six, title: "Besides the DPDP Act, CERT-In wants to hear about security incidents within **6 hours**, already today. You notice one on 12 January 2027 at 21:15. When is the time over?", type: answer_submitted, prompt: "yyyy-mm-dd hh:mm", accept: ["2027-01-13 03:15", "/^2027-01-13[t ,]+0?3:15/", "/^13(th)? jan(uary)?( 2027)?,? (at )?0?3:15/"], verify: "date -d '2027-01-12 21:15 6 hours' '+%F %R'"}
+  - {id: plan, title: "Mary and Sarah make a plan. Open **The plan until May**", type: simulated_state, condition: fol.plan == done}
+flags: []
+quiz:
+  - {id: q1, prompt: "From when do most duties of companies under the DPDP Act count?", options: ["From 13 November 2025", "From 13 May 2027", "They count since the Act was passed in August 2023", "From 1 January 2030"], correct: 1, explanation: "The Rules were notified on 13 November 2025 and come in three waves: at once, after one year, and after eighteen months."}
+  - {id: q2, prompt: "Which basis of the GDPR does the Indian Act not have?", options: ["Consent", "Legal duties", "Medical emergencies", "Legitimate interests"], correct: 3, explanation: "The Act knows consent and a closed list of legitimate uses in section 7. A free balancing of interests does not exist."}
+  - {id: q3, prompt: "How large must the risk be, so that a breach has to be reported in India?", options: ["High", "It does not matter, every breach counts", "More than one hundred people must be concerned, or the data must be secret", "Medium"], correct: 1, explanation: "Section 8 and rule 7: the Board and every affected person are told, without delay. The Board gets the details within 72 hours."}
+  - {id: q4, prompt: "What is true for children?", options: ["Below 18, a parent must agree in a way that can be checked, and advertising aimed at them is forbidden", "The limit is 13 years", "Children can agree themselves, if the notice is written in simple words with pictures", "There is no special rule"], correct: 0, explanation: "Section 9. In the EU, the limit for online services is between 13 and 16, depending on the country."}
+  - {id: q5, prompt: "What is the largest penalty in the Act for missing security measures?", options: ["10,000 rupees", "4 per cent of the turnover worldwide", "250 crore rupees", "20 million euros or prison, whichever the court thinks is right"], correct: 2, explanation: "Up to 250 crore rupees, that is 2.5 billion, for a failure to take reasonable security safeguards. The Act has fixed amounts and no percentage."}

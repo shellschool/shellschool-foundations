@@ -1,0 +1,139 @@
+schema_version: 1
+id: 12-internal-audit
+title: The internal audit
+summary: "Seven rules, one server, and a colleague who says that everything is fine. You are the auditor this time. Compare what is written with what is really there, take a fair sample, write down facts instead of opinions, and touch nothing."
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [internal audit, iso 27001 9.2, sampling, access review, configuration review, working papers, independence]
+objectives: ["Plan an audit: criteria, scope, independence", Check accounts and settings against a rule, Take a sample and know its limits, Write results that others can repeat]
+standards: {iso: ["ISO/IEC 27001:2022, 9.2", "ISO 19011:2026"], nist: [SP 800-53A], cis: [Control 5, Control 11]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [comply]
+  world: {admin: true}
+  apps: [followup, dossier, terminal, files, editor, guide]
+  open: [followup, terminal]
+  banner: false
+  notify: {title: "You are the auditor", body: "Mary: Before the certification body comes, I want to know it myself. Please audit the server files01. The rules are in ~/audit/criteria.txt. Martin is a little nervous. (The sudo password is shellschool.)", icon: followup}
+  users:
+    jason: {uid: 1031, gecos: "Jason Webb", groups: [sudo], password: Quay-Lamp-31}
+    rose: {uid: 1032, gecos: "Rose Miller", password: Quay-Lamp-32}
+    grace: {uid: 1033, gecos: "Grace Holt", password: Quay-Lamp-33}
+  files:
+    - {path: /home/learner/audit/criteria.txt, age: 3, content: "Audit of files01, 18 November 2026\nCriteria: the rules of Harbourline, in the version that is in force today\n\nR1  New passwords have at least 14 characters.\nR2  Administrators (group sudo) are only the persons on the approved list.\nR3  When somebody leaves, the account is locked on the same day.\nR4  Remote sign-in works with a key, never with a password alone.\nR5  A backup runs every night. A failed one is repeated the next day.\nR6  A restore is tested at least every 6 months.\nR7  Only Lily and Mary can read the folder /srv/people.\n"}
+    - {path: /home/learner/audit/admins-approved.txt, age: 20, content: "Approved by Mary Oakley, 2026-10-29\n\nops\nlearner\n"}
+    - {path: /home/learner/audit/people.csv, age: 2, content: "login,person,status,last_day\ndeploy,(service account of Martin),active,\ngrace,Grace Holt,active,\njason,Jason Webb,active,\nlearner,(you),active,\nmartin,Martin Olson,active,\nops,(account of the IT team),active,\npaige,Paige Riley,active,\nrose,Rose Miller,left,2026-09-30\n"}
+    - {path: /home/learner/audit/working-paper.csv, age: 0, content: "rule,result,evidence\nR1,,\nR2,,\nR3,,\nR4,,\nR5,,\nR6,,\nR7,,\n"}
+    - {path: /etc/security/pwquality.conf, owner: root, age: 1, content: "# Configuration for systemwide password quality limits\nminlen = 14\ndictcheck = 1\n"}
+    - {path: /var/log/auth.log.2, owner: syslog, group: adm, mode: "640", age: 24, content: "Oct 12 08:01:22 files01 sshd[21104]: Accepted publickey for paige from 10.20.4.52 port 50112 ssh2: ED25519 SHA256:9fV2mQ0s1Hk7tWcXbR4uYpLzNaE8dJgT3oKiMwSvCqA\nOct 14 07:44:10 files01 sshd[21340]: Accepted password for grace from 10.20.4.58 port 50320 ssh2\nOct 19 09:20:41 files01 sshd[22007]: Accepted password for jason from 10.20.4.63 port 51877 ssh2\nOct 21 22:36:05 files01 sshd[22391]: Accepted password for rose from 192.0.2.140 port 40212 ssh2\nOct 21 22:36:05 files01 sshd[22391]: pam_unix(sshd:session): session opened for user rose(uid=1032) by rose(uid=0)\nOct 21 22:51:47 files01 sshd[22391]: pam_unix(sshd:session): session closed for user rose\nOct 23 08:02:13 files01 sshd[22730]: Accepted publickey for paige from 10.20.4.52 port 50408 ssh2: ED25519 SHA256:9fV2mQ0s1Hk7tWcXbR4uYpLzNaE8dJgT3oKiMwSvCqA\n"}
+    - {path: /var/log/backup-report.csv, owner: root, group: adm, mode: "640", age: 18, content: "night,server,result,minutes\n2026-08-01,files01,ok,57\n2026-08-02,files01,ok,46\n2026-08-03,files01,ok,61\n2026-08-04,files01,ok,49\n2026-08-05,files01,ok,60\n2026-08-06,files01,ok,61\n2026-08-07,files01,ok,58\n2026-08-08,files01,ok,54\n2026-08-09,files01,ok,38\n2026-08-10,files01,ok,52\n2026-08-11,files01,ok,45\n2026-08-12,files01,ok,58\n2026-08-13,files01,ok,39\n2026-08-14,files01,ok,43\n2026-08-15,files01,ok,41\n2026-08-16,files01,ok,49\n2026-08-17,files01,ok,53\n2026-08-18,files01,ok,45\n2026-08-19,files01,FAILED,4\n2026-08-20,files01,ok,55\n2026-08-21,files01,ok,41\n2026-08-22,files01,ok,56\n2026-08-23,files01,ok,45\n2026-08-24,files01,ok,38\n2026-08-25,files01,ok,61\n2026-08-26,files01,ok,44\n2026-08-27,files01,ok,51\n2026-08-28,files01,ok,46\n2026-08-29,files01,ok,43\n2026-08-30,files01,ok,50\n2026-08-31,files01,ok,43\n2026-09-01,files01,ok,40\n2026-09-02,files01,ok,42\n2026-09-03,files01,ok,57\n2026-09-04,files01,ok,57\n2026-09-05,files01,ok,52\n2026-09-06,files01,FAILED,2\n2026-09-07,files01,FAILED,2\n2026-09-08,files01,ok,38\n2026-09-09,files01,ok,38\n2026-09-10,files01,ok,44\n2026-09-11,files01,ok,44\n2026-09-12,files01,ok,43\n2026-09-13,files01,ok,43\n2026-09-14,files01,ok,47\n2026-09-15,files01,ok,48\n2026-09-16,files01,ok,44\n2026-09-17,files01,ok,55\n2026-09-18,files01,ok,59\n2026-09-19,files01,ok,58\n2026-09-20,files01,ok,44\n2026-09-21,files01,ok,43\n2026-09-22,files01,ok,60\n2026-09-23,files01,ok,44\n2026-09-24,files01,ok,50\n2026-09-25,files01,ok,47\n2026-09-26,files01,ok,38\n2026-09-27,files01,ok,49\n2026-09-28,files01,ok,51\n2026-09-29,files01,ok,43\n2026-09-30,files01,ok,42\n2026-10-01,files01,ok,46\n2026-10-02,files01,ok,40\n2026-10-03,files01,ok,48\n2026-10-04,files01,ok,47\n2026-10-05,files01,ok,57\n2026-10-06,files01,ok,56\n2026-10-07,files01,ok,38\n2026-10-08,files01,ok,57\n2026-10-09,files01,ok,59\n2026-10-10,files01,ok,60\n2026-10-11,files01,ok,48\n2026-10-12,files01,ok,40\n2026-10-13,files01,ok,47\n2026-10-14,files01,ok,49\n2026-10-15,files01,ok,47\n2026-10-16,files01,ok,53\n2026-10-17,files01,ok,60\n2026-10-18,files01,ok,48\n2026-10-19,files01,ok,43\n2026-10-20,files01,ok,53\n2026-10-21,files01,ok,53\n2026-10-22,files01,ok,60\n2026-10-23,files01,ok,43\n2026-10-24,files01,FAILED,1\n2026-10-25,files01,ok,46\n2026-10-26,files01,ok,38\n2026-10-27,files01,ok,61\n2026-10-28,files01,ok,49\n2026-10-29,files01,ok,50\n2026-10-30,files01,ok,38\n2026-10-31,files01,ok,55\n"}
+    - {path: /srv/it/restore-tests.txt, owner: ops, age: 700, content: "Tests of the backup\n\n2023-05-11  one file, ok (Martin)\n2024-02-20  folder manifests, ok (Martin)\n2024-11-07  whole share, 3 h 10 min, ok (Martin)\n"}
+    - {path: /srv/people, dir: true, owner: lily, group: analysts, mode: "755", age: 90}
+    - {path: /srv/people/contracts-2026.txt, owner: lily, group: analysts, mode: "644", age: 30, content: "(Contracts of work. The content is left out in this lab.)\n"}
+  risk:
+    dossier:
+      title: Who may audit what?
+      judge: Your decision
+      items:
+        - id: i1
+          name: Martin audits the backups
+          sub: "He knows them best"
+          tabs: [{t: The idea, body: "\"I have built the backups. Nobody can check them faster than I can.\""}]
+          ask:
+            - {id: v, label: Is he independent enough?, options: &i ["Yes", "No"], want: ["No"], yes: "Nobody audits his own work. He can explain it to the auditor.", no: "Who would he have to write a finding against?"}
+        - id: i2
+          name: Lily audits the IT department
+          sub: "She has had the training for auditors"
+          tabs: [{t: The idea, body: "Lily works in personnel. She has no job in IT, and she took a course for internal auditors in summer. She reports to Mary."}]
+          ask:
+            - {id: v, label: Is she independent enough?, options: *i, want: ["Yes"], yes: "Independent of the area that is audited, competent, and with a direct way to the management. That is enough in a small company.", no: "Does she check her own work here? Does she depend on Martin?"}
+        - id: i3
+          name: The consultant audits his own handbook
+          sub: "He wrote it in spring"
+          tabs: [{t: The idea, body: "\"I have written your ISMS documents. For 900 pounds I also do the internal audit of them.\""}]
+          ask:
+            - {id: v, label: Is he independent enough?, options: *i, want: ["No"], yes: "He would check his own text. Another consultant, or somebody from the company, can do it.", no: "Who has written what he would check?"}
+  comply:
+    last: ["rose     pts/2        192.0.2.140      Wed Oct 21 22:36 - 22:51  (00:15)"]
+    follow:
+      title: Talks during the audit
+      word: finished
+      items:
+        - id: open
+          name: The opening meeting
+          sub: "Martin, five minutes before you begin"
+          text: "Martin has made coffee. He says: \"Everything is in order here. Ask me, and I tell you. You need not look at the server at all.\""
+          steps:
+            - id: why
+              label: What do you say first?
+              options:
+                - [a, "\"I am looking for mistakes that you have made.\"", "Now he will hide something, although there is perhaps nothing to hide."]
+                - [b, "\"I compare seven rules with what is there. It is about the system, not about you.\""]
+                - [c, "\"Mary thinks that something is wrong with you.\"", "That is not true, and the audit is over before it has begun."]
+              want: b
+            - id: how
+              label: "\"And why do you have to look yourself?\""
+              options:
+                - [a, "\"What you tell me is a beginning. I need something that somebody else can check again.\""]
+                - [b, "\"Because I do not believe you.\"", "It is not about belief. An interview is evidence, too, but the weakest kind."]
+                - [c, "\"All right, then you just tell me.\"", "In the report, it would say: \"Martin says that everything is fine.\""]
+              want: a
+            - id: touch
+              label: "\"If you find something, will you repair it at once?\""
+              options:
+                - [a, "\"Yes, then nobody needs to know.\"", "Then the evidence is gone, and next year the same thing is back."]
+                - [b, "\"No. I change nothing. If it is dangerous, I tell you immediately, and you decide.\""]
+                - [c, "\"No, and I tell you at the end, in three weeks.\"", "And if the door is open? Something dangerous cannot wait for the report."]
+              want: b
+          end: "Martin puts a second cup on the table. \"Good. Where do we begin?\""
+        - id: close
+          name: The closing meeting
+          sub: "Martin and Mary"
+          after: "has(/home/learner/audit/working-paper.csv, /^R\\d,(ok|fail)/im)"
+          text: "You tell them what you have found, before the report is written. Nobody should be surprised by a report."
+          steps:
+            - id: rose
+              label: How do you say the point about Rose?
+              options:
+                - [a, "\"Martin has forgotten to lock Rose out.\"", "Do you know that? Perhaps nobody told him that she has left."]
+                - [b, "\"Security is not taken seriously here.\"", "This is an opinion about people. Which rule, which account, which date?"]
+                - [c, "\"R3: the account rose was still open on 18 November. Her last day was 30 September, and it was used on 21 October.\""]
+              want: c
+              yes: "Rule, fact, date. Martin nods: \"Nobody told me that she had left.\" There is already a trace to the cause."
+            - id: good
+              label: Martin is quiet. What else belongs into the talk?
+              options:
+                - [a, "\"R1 is kept, and 88 of 92 backups ran. This part works.\""]
+                - [b, "Nothing. An audit is about mistakes.", "An audit says whether rules are kept. A yes is a result, too."]
+                - [c, "\"It is not so bad. I leave half of it out.\"", "Then Mary decides without knowing it, and the certification auditor finds it in January."]
+              want: a
+            - id: next
+              label: "Mary: \"And what do we do now?\""
+              options:
+                - [a, "\"I repair it this evening.\"", "Then you would check your own work at the next audit."]
+                - [b, "\"You get the report by Friday. Then Martin and Lily say what they do about it, until when. And I look at it again.\""]
+                - [c, "\"Nothing, the audit is over.\"", "The audit is over. The work begins."]
+              want: b
+          end: "Mary: \"I have learned more about my company this morning than in the whole year.\""
+checks:
+  - {id: indep, title: "First the most important question of every audit. In **Who may audit what?**, decide who is independent enough", type: simulated_state, condition: "case.i1 == ok && case.i2 == ok && case.i3 == ok"}
+  - {id: open, title: "Martin is waiting. Hold **The opening meeting**", type: simulated_state, condition: fol.open == done}
+  - {id: r2, title: "Rule R2. Compare the group `sudo` with `~/audit/admins-approved.txt`. Who is an administrator **without** an approval?", type: answer_submitted, prompt: Login, accept: [jason], verify: "getent group sudo | cut -d: -f4 | tr ',' '\\n' | grep -vxFf ~/audit/admins-approved.txt"}
+  - {id: r3, title: "Rule R3. Which login of `~/audit/people.csv` belongs to somebody who has **left**, and still has an account on this server?", detail: "`getent passwd LOGIN` prints a line if the account exists", type: answer_submitted, prompt: Login, accept: [rose], verify: "for l in $(awk -F, '$3==\"left\" {print $1}' ~/audit/people.csv); do getent passwd $l | cut -d: -f1; done"}
+  - {id: used, title: "Was this only an open door, or did somebody walk through it? On which **day in October** was this account used for the last time?", detail: "Look into `/var/log/auth.log.2`", type: answer_submitted, prompt: "2026-10-..", accept: ["2026-10-21", "21 October", "October 21", "Oct 21", "21 October 2026"]}
+  - {id: r4, title: "Rule R4. Ask the running SSH service, not only the file: which value does `passwordauthentication` have?", detail: "`sudo sshd -T` prints all settings that really count", type: answer_submitted, prompt: yes or no, accept: ["yes"]}
+  - {id: sample, title: "Rule R5. `/var/log/backup-report.csv` has 92 nights. Take a random sample of **10** nights, without the heading, into `~/audit/sample.csv`", type: simulated_state, condition: "has(/home/learner/audit/sample.csv, /^(2026-\\d\\d-\\d\\d,files01,\\w+,\\d+\\n){10}$/)"}
+  - {id: failed, title: "In your sample, everything may look fine. Now test the whole list: how many nights have **failed**?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "grep -c FAILED /var/log/backup-report.csv"}
+  - {id: row, title: "The rule says: a failed backup is repeated the next day. One time, the next night failed as well. What is the date of this **second** night?", type: answer_submitted, prompt: "2026-..-..", accept: ["2026-09-07", "7 September 2026", "7 September"]}
+  - {id: r6, title: "Rule R6. When was a restore tested for the last time? Look at `/srv/it/restore-tests.txt`", type: answer_submitted, prompt: "yyyy-mm-dd", accept: ["2024-11-07", "7 November 2024"], verify: "tail -1 /srv/it/restore-tests.txt | cut -d' ' -f1"}
+  - {id: paper, title: "Check R1 and R7 as well. Then fill in `~/audit/working-paper.csv`: for each rule `ok` or `fail`, and a few words of evidence", detail: "For example `R1,ok,minlen = 14 in pwquality.conf`. Change nothing on the server: an auditor only looks", type: simulated_state, condition: "has(/home/learner/audit/working-paper.csv, /^R1,ok,.{4,}$/im) && has(/home/learner/audit/working-paper.csv, /^R2,fail,.{4,}$/im) && has(/home/learner/audit/working-paper.csv, /^R3,fail,.{4,}$/im) && has(/home/learner/audit/working-paper.csv, /^R4,fail,.{4,}$/im) && has(/home/learner/audit/working-paper.csv, /^R5,fail,.{4,}$/im) && has(/home/learner/audit/working-paper.csv, /^R6,fail,.{4,}$/im) && has(/home/learner/audit/working-paper.csv, /^R7,fail,.{4,}$/im) && mode(/srv/people, 755)"}
+  - {id: close, title: "Tell them before you write the report. Hold **The closing meeting**", detail: "It appears in the list as soon as your working paper has its first result", type: simulated_state, condition: fol.close == done}
+flags: []
+quiz:
+  - {id: q1, prompt: "What are the criteria of an audit?", options: ["The rules against which you compare", "The mood of the auditor", "The questions that somebody asks in the opening meeting", "The number of findings"], correct: 0, explanation: "Without a criterion there is no finding. \"I do not like it\" is no criterion. A policy, a contract, a law or a clause of a standard is one."}
+  - {id: q2, prompt: "During the audit you find an account of a former colleague that is still open. What do you do?", options: ["Lock it yourself, quickly and quietly", "Write it down with rule, fact and date, and tell the person in charge at once", "Sign in with it, to see how far you get", "Keep it for the report in three weeks"], correct: 1, explanation: "An auditor changes nothing. But a danger is not kept secret until the report is ready. Trying the account would be an attack without permission."}
+  - {id: q3, prompt: "Your sample of 10 nights shows no failed backup. What may you write?", options: ["No backup has ever failed", "The backups are perfect, and need not be looked at again next year", "In 10 of 92 nights, chosen at random, there was no failure", "Nothing at all"], correct: 2, explanation: "A sample says something about the sample. Say how large it was and how it was chosen, and the reader can judge it."}
+  - {id: q4, prompt: "Which evidence is the strongest?", options: ["Martin says that it is so", "A slide with a green light", "A policy that demands it, signed by the management last year", "The setting, read by you from the running system"], correct: 3, explanation: "What you have seen yourself, at the source, is stronger than what somebody tells you. A policy only shows what should be."}
+  - {id: q5, prompt: "Why does ISO/IEC 27001 demand internal audits, if a certification body comes anyway?", options: ["To save money for the certification", "So that the company finds its gaps itself and in time", "Because the certification body only looks at the documents and never at systems", "To keep the auditors busy"], correct: 1, explanation: "Clause 9.2. The certification body wants to see that your own check works. A company that finds nothing in its own audits is not perfect, it is not looking."}

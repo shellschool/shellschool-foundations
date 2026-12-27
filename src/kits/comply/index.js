@@ -1,0 +1,15 @@
+// Kit "comply": the desk of a compliance team. Add it with "kits: [comply]". It brings all windows of the kit "risk" too (mailbox, assets, register, access, dossier...), with their own data below desktop.risk.
+//   windows          soadesk, evroom, reader, scopemap, polshop, followup
+//   desktop.comply   soa:      {title, file, reasons: [text], status: [text], controls: [{id: "5.15", name, about, facts, want: {use, why, state}, no: {use, why, state}, yes, start: {use, why, state}}]}
+//                    evidence: {title, who, folder, requests: [{id, ref, ask, how, tests: [{re, flags, not, min, max, say}], ok, after}]}     a file from the folder is handed in and really checked
+//                    reader:   {title, pens: [{id, label}], docs: [{id, name, sub, goal, pages: [{t, body: [text | {k, pen, say} + text ...]}]}]}     lines can be marked
+//                    scope:    {title, intro, guess, zones: [{id, name, x, y, w, h}], systems: [{id, name, zone, zones: [..], holds, about, cost, swaps: [{id, label, holds, zone, say}]}], links: [{id, a, b, what, card, need, lock, unless: swap, only: swap}]}
+//                    policy:   {title, intro, file, meta: [{id, label, options, want, no}], clauses: [{id, topic, options: [{id, text}], start}], people: [{id, name, job, story, rule, by: {option: {r: ok | stuck | broke, say}}}]}
+//                    follow:   {title, items: [{id, ref, name, text, steps: [{id, label, options: [[id, text, answer]], want, yes}], end}]}     one step after the other
+//                    fw:       {on, inn, out, rules: [{to, act, from}]}     the firewall (ufw) of this computer
+//                    last:     [lines]     older sign-ins, shown by the command last
+//   commands         cardscan (data discovery for card numbers)      nopan(folder) as a condition: no complete card number below this folder
+//   conditions       every action leaves a note, see core.js: "soa.5.15.use == yes", "soa.right >= 8", "ev.pw == accepted", "doc.report == ok", "scope.cde <= 3", "pol.bad == 0", "fol.nc1 == done"
+import * as risk from '../risk/index.js'; import { Desk } from './core.js'; import { soadesk, evroom, reader } from './app-paper.js'; import { scopemap, polshop, followup } from './app-desk.js'; import { css as own } from './css.js'; import { commands, man, atoms as own2 } from './commands.js';
+export const apps = { ...risk.apps, soadesk, evroom, reader, scopemap, polshop, followup }; export const css = risk.css + own; export { commands, man }; export const atoms = { ...risk.atoms, ...own2 };
+export function setup(m, d) { risk.setup(m, d); const began = m.started; m.started = (x) => { began?.(x); const see = () => [...(m.desk31.fol ?? []), ...(m.desk31.reqs ?? [])].filter((e) => m.biz.when(e.after)).length; let n = see(); /* an entry with "after" appears as soon as its condition is true, also when only a file has changed */ x.state.on((t) => { if (t === 'idle' && n !== (n = see())) m.biz.changed(); }); }; m.desk31 = new Desk(m, d.comply ?? {}, m.biz); if (d.comply?.fw && m.sys) m.sys.fw = structuredClone(d.comply.fw); if (d.comply?.last) m.vfs.last = d.comply.last; }
