@@ -1,0 +1,41 @@
+schema_version: 1
+id: 02-filtering
+title: Filtering rows
+summary: Find exactly the rows that you need. Compare numbers, texts and dates, combine conditions, and learn why NULL makes rows disappear without a word.
+track: core
+difficulty: beginner
+estimated_minutes: 40
+tags: [sql, where, null, like]
+objectives: [Filter rows with WHERE, Combine conditions with AND and OR and brackets, Search in texts with LIKE, Handle missing values correctly]
+standards: {nist: [], cwe: []}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sql]
+  world: {host: db01, ip: 10.20.4.30}
+  apps: [terminal, tablewright, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Questions from the sales team", body: "Yusuf: my list of customers is wrong somewhere, and nobody can tell me why rows are missing. Can you ask the database directly? It is called harbour.", icon: report}
+  sql: {db: harbour, sets: [core]}
+checks:
+  - {id: eq, title: "Open `harbour`. Show `name` and `capacity` of the ships of the kind `container`", type: simulated_state, condition: "result(SELECT name, capacity FROM ships WHERE kind = 'container')"}
+  - {id: num, title: "Show `name` and `built` of the ships that were built before 2005", type: simulated_state, condition: "result(SELECT name, built FROM ships WHERE built < 2005)"}
+  - {id: and, title: "Show the `name` of the customers in `United Kingdom` with a credit limit above 5000", type: simulated_state, condition: "result(SELECT name FROM customers WHERE country = 'United Kingdom' AND credit_limit > 5000)"}
+  - {id: or, title: "Show the `ref` of all shipments from Hamburg (`DEHAM`) that carry `fish` or `wool`", type: simulated_state, condition: "result(SELECT ref FROM shipments WHERE origin = 'DEHAM' AND (cargo = 'fish' OR cargo = 'wool'))"}
+  - {id: inn, title: "Show `name` and `country` of the customers in Norway, Sweden and Denmark. Use a list", type: simulated_state, condition: "result(SELECT name, country FROM customers WHERE country IN ('Norway', 'Sweden', 'Denmark')) && ranLike(/\\bin\\s*\\(/i)"}
+  - {id: date, title: "Show `ref` and `booked_on` of everything that was booked in October 2026", type: simulated_state, condition: "result(SELECT ref, booked_on FROM shipments WHERE booked_on >= '2026-10-01' AND booked_on < '2026-11-01')"}
+  - {id: like, title: "One customer has an email address that ends in `harbourline.lab`. What is the name?", type: answer_submitted, prompt: Name, accept: [Test Customer], verify: "psql -At harbour -c \"SELECT name FROM customers WHERE email LIKE '%harbourline.lab'\""}
+  - {id: ilike, title: "Show the `name` of every customer with the letters `co` in it, big or small", type: simulated_state, condition: "result(SELECT name FROM customers WHERE name ILIKE '%co%')"}
+  - {id: quote, title: "Find the customer `O'Hara Wool`. Which `id` does it have?", type: answer_submitted, prompt: Number, accept: ["10"], verify: "psql -At harbour -c \"SELECT id FROM customers WHERE name = 'O''Hara Wool'\""}
+  - {id: nul, title: "How many shipments have no ship yet?", type: answer_submitted, prompt: Number, accept: ["12", twelve], verify: "psql -At harbour -c 'SELECT count(*) FROM shipments WHERE ship_id IS NULL'"}
+  - {id: gone, title: "There are 9 ships and 2 of them are at home in `DEHAM`. `WHERE home_port <> 'DEHAM'` finds only 6. Which ship is missing?", type: answer_submitted, prompt: Ship, accept: [Merlin], verify: "psql -At harbour -c 'SELECT name FROM ships WHERE home_port IS NULL'"}
+  - {id: safe, title: "Show the `name` of all 7 ships that are not at home in `DEHAM`, the forgotten one too", type: simulated_state, condition: "result(SELECT name FROM ships WHERE home_port IS DISTINCT FROM 'DEHAM')"}
+  - {id: not, title: "Show the `name` of the customers that are not active", type: simulated_state, condition: "result(SELECT name FROM customers WHERE NOT active)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `WHERE email = NULL` find?", options: ["All rows without an email", "All rows with the text NULL", "Nothing at all, never"], correct: 2, explanation: "A comparison with NULL is never true, not even NULL with NULL. Write `email IS NULL`."}
+  - {id: q2, prompt: "How does PostgreSQL read `a AND b OR c`?", options: ["(a AND b) OR c", "a AND (b OR c)", "It refuses it"], correct: 0, explanation: "AND binds more strongly than OR. When both are in one condition, write the brackets, also for the next person who reads it."}
+  - {id: q3, prompt: "What does the `_` in `LIKE 'HB-26-00_1'` stand for?", options: ["Any number of characters", "Exactly one character, whichever it is", "A space", "An underscore and nothing else"], correct: 1, explanation: "`%` stands for any number of characters, also none. `_` stands for exactly one."}
+  - {id: q4, prompt: "Why is `booked_on >= '2026-10-01' AND booked_on < '2026-11-01'` a good way to ask for October?", options: ["It is shorter", "It works even if the column has a time of day, and nobody has to know how many days the month has", "BETWEEN does not work with dates"], correct: 1, explanation: "With a time, the end `2026-10-31` means midnight at the start of that day, and almost the whole last day would be lost."}
+  - {id: q5, prompt: "What is `\"DEHAM\"` in double quotes?", options: ["A text", "The name of a column or table", "A comment", "The same as 'DEHAM'"], correct: 1, explanation: "Single quotes are for texts, double quotes for names. `WHERE origin = \"DEHAM\"` looks for a column called DEHAM and fails."}
