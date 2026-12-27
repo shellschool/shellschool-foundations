@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, editor, boxview, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Audit on Friday", body: "From Priya: the auditors want to see our containers on Friday. Please look at them before they do. Whatever could give a stranger the whole server has to go. You have my written permission for files01.", icon: report}
+  notify: {title: "Audit on Friday", body: "From Paige: the auditors want to see our containers on Friday. Please look at them before they do. Whatever could give a stranger the whole server has to go. You have my written permission for files01.", icon: report}
   files:
     - {path: /home/learner/gate/Dockerfile, content: "FROM python:latest\nENV API_TOKEN=hbl_7f3a91c2d8e04b56\nCOPY gate.py requirements.txt /app/\nRUN chmod -R 777 /app\nRUN pip install -r /app/requirements.txt\nEXPOSE 8000\nCMD [\"python\", \"/app/gate.py\"]\n"}
     - {path: /home/learner/gate/gate.py, content: "import os\nfrom flask import Flask\n\napp = Flask(__name__)\nTOKEN = os.environ.get(\"API_TOKEN\", \"\")\n\n@app.route(\"/\")\ndef home():\n    return \"Gate 1 is open\\n\"\n\nif __name__ == \"__main__\":\n    app.run(host=\"0.0.0.0\", port=8000)\n"}

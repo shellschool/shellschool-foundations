@@ -15,7 +15,7 @@ desktop:
   apps: [terminal, console, editor, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Open harbour day", body: "From Lena: on Saturday the harbour is open for everybody, and we need a small page for the visitors. Can you put it on a server at Skerry? The script for it is in ~/setup.sh. And our kiosk page is not reachable. Nobody knows why.", icon: report}
+  notify: {title: "Open harbour day", body: "From Lily: on Saturday the harbour is open for everybody, and we need a small page for the visitors. Can you put it on a server at Skerry? The script for it is in ~/setup.sh. And our kiosk page is not reachable. Nobody knows why.", icon: report}
   files:
     - {path: /home/learner/setup.sh, content: "#!/bin/bash\n# runs once, as root, when the server starts for the first time\napt-get update\napt-get install -y nginx\necho '<h1>Open harbour day</h1><p>Saturday, 10:00 to 17:00, pier 4</p>' > /var/www/html/index.html\n"}
   cloud:

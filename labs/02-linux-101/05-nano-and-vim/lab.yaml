@@ -16,7 +16,7 @@ desktop:
   files:
     - {path: /home/learner/shopping.txt, content: "coffee\nmilk\nrope\nlantern oil\n"}
     - {path: /home/learner/app.conf, content: "# berth display settings\nname=berth-display\nlisten_port=8080\nadmin_port=8080\nstatus_port=8080\ndebug=true\ncolour=green\n"}
-    - {path: /home/learner/letter.txt, content: "Dear harbour master,\n\nDELETE THIS LINE\nThe lantern on berth 4 is broken.\nPlease send somebody.\n\nYours, Mira\n"}
+    - {path: /home/learner/letter.txt, content: "Dear harbour master,\n\nDELETE THIS LINE\nThe lantern on berth 4 is broken.\nPlease send somebody.\n\nYours, Mary\n"}
 checks:
   - {id: n1, title: "Open `shopping.txt` in nano, add a line that says `biscuits`, and save", detail: "Ctrl+O then Enter saves. Ctrl+X leaves.", type: simulated_state, condition: "nano-saved && has(/home/learner/shopping.txt, /^biscuits$/m)"}
   - {id: n2, title: "In nano, search for a word with Ctrl+W", type: simulated_state, condition: nano-search}

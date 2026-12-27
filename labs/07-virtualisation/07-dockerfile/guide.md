@@ -36,7 +36,7 @@ An image proves nothing until it runs. The program listens on port 8000.
 ## ignore > Keep things out
 Removing the file in a later step would not help, because it stays in the layer below. It must not get in at all. `.dockerignore` lists what the builder never sees.
 ? The file lies next to the Dockerfile. One name for each line.
-? Write `.env` into it. The notes of Marcus may stay outside, too.
+? Write `.env` into it. The notes of Martin may stay outside, too.
 ? `echo .env > ~/board/.dockerignore`, then `docker build -t board:2 ~/board`
 ! printf '.env\nnotes.txt\n' > ~/board/.dockerignore
 ! docker build -t board:2 ~/board

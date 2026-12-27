@@ -16,7 +16,7 @@ desktop:
   apps: [slipway, vmwin, terminal, guide]
   open: [terminal, slipway]
   banner: false
-  notify: {title: "A shop in two parts", body: "From Marcus: the new web shop runs in two machines, shop-web and shop-db. Please connect them so that only shop-web can talk to the database. And nobody has checked the kiosk for a year.", icon: report}
+  notify: {title: "A shop in two parts", body: "From Martin: the new web shop runs in two machines, shop-web and shop-db. Please connect them so that only shop-web can talk to the database. And nobody has checked the kiosk for a year.", icon: report}
   vmm:
     hw: {threads: 8, mem: 16384, own: 3072, disk: 200}
     machines:

@@ -99,20 +99,20 @@ You have seen three things. Are there more? You cannot be sure, and so you do no
 ~ if vm-restored == "testbox clean": That one is clean as well, but its doors are open: the network and the shared folder. Go to `before sample`.
 # Make copies
 ## clone > Clones and templates
-A clone is a complete second machine. The original must not run, so that its disk stands still. A full clone is independent, and Priya can keep it even if you delete testbox.
+A clone is a complete second machine. The original must not run, so that its disk stands still. A full clone is independent, and Paige can keep it even if you delete testbox.
 ? Machine, Clone in the menu, or a right click on testbox. It is grey while testbox is running.
-? Name: priya-box. Choose Full clone, and let the manager generate a new MAC address.
-? `slipway clonevm testbox --name priya-box --register`
-! slipway clonevm testbox --name priya-box --register
-~ if vmLike(priya-box, linked, /testbox/): This is a linked clone. It dies when testbox is deleted. Remove it, and make a full one.
+? Name: paige-box. Choose Full clone, and let the manager generate a new MAC address.
+? `slipway clonevm testbox --name paige-box --register`
+! slipway clonevm testbox --name paige-box --register
+~ if vmLike(paige-box, linked, /testbox/): This is a linked clone. It dies when testbox is deleted. Remove it, and make a full one.
 ~ if vmstate(testbox, running): testbox is running. Shut it down first.
 ## name > Clones and templates
 The copy got a new MAC address. But inside, it still has the old name, and in the logs nobody could tell the two apart. The host name is set inside the machine.
-? Start priya-box, and look at its prompt: learner@testbox.
+? Start paige-box, and look at its prompt: learner@testbox.
 ? The command is `hostnamectl`, with `sudo`. The password is shellschool.
-? In the window of priya-box: `sudo hostnamectl set-hostname priya-box`
-! slipway startvm priya-box
-! [vmwin] sudo hostnamectl set-hostname priya-box
-~ if vm(priya-box) && !vmup(priya-box): priya-box is off. Start it first.
+? In the window of paige-box: `sudo hostnamectl set-hostname paige-box`
+! slipway startvm paige-box
+! [vmwin] sudo hostnamectl set-hostname paige-box
+~ if vm(paige-box) && !vmup(paige-box): paige-box is off. Start it first.
 ~ cmd /^hostnamectl set-hostname/: The name belongs to the system, so you need `sudo` in front.
 ~ cmd /^(sudo )?hostname [a-z]/: That works until the next restart. `hostnamectl set-hostname` writes it down.

@@ -16,7 +16,7 @@ desktop:
   apps: [slipway, vmwin, terminal, files, guide]
   open: [terminal, slipway]
   banner: false
-  notify: {title: "Is this file safe?", body: "From Priya: a customer sent us a program called Tide Viewer. Nobody dares to start it. Can you find out what it does, without risking your own computer? There is a copy in testbox.", icon: report}
+  notify: {title: "Is this file safe?", body: "From Paige: a customer sent us a program called Tide Viewer. Nobody dares to start it. Can you find out what it does, without risking your own computer? There is a copy in testbox.", icon: report}
   files:
     - {path: /home/learner/share, dir: true}
     - {path: /home/learner/share/berth-plan.csv, age: 4, content: "berth,ship,day\n2,Nordlys,2026-11-19\n4,Aurora,2026-11-18\n"}
@@ -52,8 +52,8 @@ checks:
   - {id: stay, title: "It also wants to start again at every login. Which file did it change for that?", detail: "`ls -lat ~` shows the newest files first.", type: answer_submitted, prompt: File name, accept: [.bashrc, "~/.bashrc", /home/learner/.bashrc]}
   - {id: call, title: "Read the program. Which server does it want to call?", type: answer_submitted, prompt: Name of the server, accept: [cargo-tracker.example, "http://cargo-tracker.example", cargo-tracker.example/hello]}
   - {id: undo, title: "Throw all of this away: go back to `before sample`", type: simulated_state, condition: "vm-restored == \"testbox before sample\" && noinvm(testbox, /home/learner/READ_ME.txt)"}
-  - {id: clone, title: "Priya wants a test machine too. Make a full clone of `testbox`, called `priya-box`", type: simulated_state, condition: "vm(priya-box) && vmis(priya-box, linked, null)"}
-  - {id: name, title: "Inside, the copy still believes that it is `testbox`. Start it, and give it its own host name, `priya-box`", type: simulated_state, condition: "vmhost(priya-box, priya-box)"}
+  - {id: clone, title: "Paige wants a test machine too. Make a full clone of `testbox`, called `paige-box`", type: simulated_state, condition: "vm(paige-box) && vmis(paige-box, linked, null)"}
+  - {id: name, title: "Inside, the copy still believes that it is `testbox`. Start it, and give it its own host name, `paige-box`", type: simulated_state, condition: "vmhost(paige-box, paige-box)"}
 flags: []
 quiz:
   - {id: q1, prompt: Why is a snapshot not a backup?, options: ["It is many times larger than the disk", "It lies on the same drive as the original disk", "It cannot be restored when the machine is off", "It is deleted by itself after a few days"], correct: 1, explanation: "If the drive dies, or the machine is deleted, the snapshot is gone as well. A backup is an independent copy in another place."}

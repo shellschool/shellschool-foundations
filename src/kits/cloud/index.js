@@ -12,7 +12,7 @@
 //                  volumes:   [{name, size, age}]   addresses: [{ip, inst}]   keypairs: [ops]
 //                  buckets:   [{name, block: true|false, policy: {...}, versioning: true, log, objects: [{key, body, size, public: true, age}]}]
 //                  events:    [{t: "2026-11-17 02:11:09", user, service, op, ip, region, res, params: {}, err, msg, key, agent}]
-//                  prepare:   [{user: marcus, service: storage, op: delete-object, args: {bucket: x, key: y}, ago: 1}]      really done, so many hours ago
+//                  prepare:   [{user: martin, service: storage, op: delete-object, args: {bucket: x, key: y}, ago: 1}]      really done, so many hours ago
 //                  costs:     {days: 48, base: {compute: 2, storage: .2}, spikes: [{service: compute, region: south-1, from: 5, to: 0, eur: 76}]}   budgets: [{name, limit, at: 80}]   trail: false | {on: false}
 // Conditions:    server(web)  noserver(web)  serveris(web, state, running)  serverLike(web, type, /s1/)  servers(3)      ruled(web-sg, 22, 203.0.113.20/32)  worldopen(web, 22)  worldclosed(web, 22)  sgclosed(db-sg, 5432)
 //                bucket(x)  nobucket(x)  bucketpublic(x)  bucketprivate(x)  bucketblock(x)  bucketis(x, versioning, Enabled)  object(x, key)  noobject(x, key)  objectLike(x, key, /re/)

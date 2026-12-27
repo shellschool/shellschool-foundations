@@ -53,7 +53,7 @@ Follow the key through the night. It was used from the same address as the conta
 ~ ans putbucketpolicy: This one worked, unfortunately. Look at the column with the errors.
 ~ ans accessdenied: That is the error. Which operation got it?
 ## bucket > The key and its trace
-DeletePublicAccessBlock, and then PutBucketPolicy: two commands, and the manifests of all ships were open for the world. This is what Priya has seen.
+DeletePublicAccessBlock, and then PutBucketPolicy: two commands, and the manifests of all ships were open for the world. This is what Paige has seen.
 ? You know both locks from lab 14. Turn all four settings on again.
 ? Then delete the policy as well. It has no purpose.
 ? The two commands are in the answer below.
@@ -94,7 +94,7 @@ A test that nobody ended. The plan has to change, not only the running container
 ! docker compose up -d --remove-orphans
 ~ if !has(/home/learner/board/compose.yaml, /docker\.sock/) && box(board-panel-1): The file is right. The old container still runs: compose calls it an orphan. Add `--remove-orphans`, or remove it by hand.
 ~ if nobox(board-panel-1) && has(/home/learner/board/compose.yaml, /docker\.sock/): The panel is gone, but it is still in the file. The next `up` brings it back.
-~ if nobox(board-web-1): The board is down. Lena will not like that. Bring it up with `docker compose up -d`.
+~ if nobox(board-web-1): The board is down. Lily will not like that. Bring it up with `docker compose up -d`.
 # The sample, and the report
 ## isolate > A safe place to look
 Never start an unknown program on a machine that you need. `labbox` is a virtual machine for this purpose. But it still has a way out, through NAT. Close it, and take a snapshot, so that you can go back.
@@ -113,7 +113,7 @@ The address is hidden in the program, in base64 and backwards, so that a quick l
 ~ ans 198.51.100.201: That is the address of the intruder. The program calls another one. Run it.
 ~ ans 203.0.113.20: That is your own office.
 ## report > The report
-Priya has to explain this to people who have never seen a terminal. So write down what is proven, in simple words, with times and addresses.
+Paige has to explain this to people who have never seen a terminal. So write down what is proven, in simple words, with times and addresses.
 ? Open Incident Report on the desktop. Every field has its evidence in this lab.
 ? Way in: the panel on port 9000, from 198.51.100.201. The whole disk was mounted. User: sync.
 ? The manifests were open since 22:07. Next time: no open panels, smaller rights.

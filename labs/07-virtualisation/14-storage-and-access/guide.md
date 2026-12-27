@@ -62,15 +62,15 @@ A website has to be public. So this time you open the two locks on purpose, and 
 ~ if denied put-bucket-policy ~ /Malformed/: The cloud does not understand the policy. Read the message, and compare with the example in the lesson. A bucket policy needs a `Principal`.
 # People and their rights
 ## user > Users, groups and roles
-A new user has no rights at all. You will not give them to Lena, but to the group. When the next colleague starts, you only put them into the group.
+A new user has no rights at all. You will not give them to Lily, but to the group. When the next colleague starts, you only put them into the group.
 ? Console: Identity, Groups, and Identity, Users. The form for a new user lets you choose a group.
 ? Terminal: `create-user`, `create-group`, `add-user-to-group`.
 ? The three commands are in the answer below.
-! skerry identity create-user --user-name lena
+! skerry identity create-user --user-name lily
 ! skerry identity create-group --group-name crew
-! skerry identity add-user-to-group --user-name lena --group-name crew
-~ if cuser(lena) && cgroup(crew) && !ingroup(lena, crew): Both are there. Now put her in: `add-user-to-group`.
-~ if ingroup(lena, office): The group `office` may read all buckets, also the wrong ones. She needs a group of her own, `crew`.
+! skerry identity add-user-to-group --user-name lily --group-name crew
+~ if cuser(lily) && cgroup(crew) && !ingroup(lily, crew): Both are there. Now put her in: `add-user-to-group`.
+~ if ingroup(lily, office): The group `office` may read all buckets, also the wrong ones. She needs a group of her own, `crew`.
 ## policy > Policies
 Your first own policy. The bucket and the objects in it are two resources, so it needs two statements: ListBucket on the bucket, and GetObject on everything in it.
 ? Take the example from the lesson. In the console: Identity, Policies, Create policy, and then the group `crew`, Attach policy.
@@ -80,27 +80,27 @@ Your first own policy. The bucket and the objects in it are two resources, so it
 ! skerry identity create-policy --policy-name ReadDocs --policy-document file:///home/learner/readdocs.json
 ! skerry identity attach-group-policy --group-name crew --policy-name ReadDocs
 ~ if haspolicy(crew, StorageReadOnlyAccess): StorageReadOnlyAccess opens **all** buckets, also the payroll. Detach it, and write a policy for one bucket.
-~ if can(lena, storage:DeleteObject, srn:skerry:storage:::harbourline-docs/x): Lena could delete the documents. Name the actions one by one: storage:ListBucket and storage:GetObject.
-~ if can(lena, storage:GetObject, srn:skerry:storage:::harbourline-manifests/aurora.csv): She can read other buckets, too. The resource must name `harbourline-docs`.
-~ if can(lena, storage:GetObject, srn:skerry:storage:::harbourline-docs/handbook/first-day.txt) && !can(lena, storage:ListBucket, srn:skerry:storage:::harbourline-docs): She can read, but not see the list. ListBucket needs the bucket itself as the resource, without `/*`.
-~ if can(lena, storage:ListBucket, srn:skerry:storage:::harbourline-docs) && !can(lena, storage:GetObject, srn:skerry:storage:::harbourline-docs/handbook/first-day.txt): She sees the list, but cannot open anything. GetObject needs the resource `srn:skerry:storage:::harbourline-docs/*`.
+~ if can(lily, storage:DeleteObject, srn:skerry:storage:::harbourline-docs/x): Lily could delete the documents. Name the actions one by one: storage:ListBucket and storage:GetObject.
+~ if can(lily, storage:GetObject, srn:skerry:storage:::harbourline-manifests/aurora.csv): She can read other buckets, too. The resource must name `harbourline-docs`.
+~ if can(lily, storage:GetObject, srn:skerry:storage:::harbourline-docs/handbook/first-day.txt) && !can(lily, storage:ListBucket, srn:skerry:storage:::harbourline-docs): She can read, but not see the list. ListBucket needs the bucket itself as the resource, without `/*`.
+~ if can(lily, storage:ListBucket, srn:skerry:storage:::harbourline-docs) && !can(lily, storage:GetObject, srn:skerry:storage:::harbourline-docs/handbook/first-day.txt): She sees the list, but cannot open anything. GetObject needs the resource `srn:skerry:storage:::harbourline-docs/*`.
 ~ if denied create-policy ~ /Malformed/: The cloud does not understand the policy. The message names the place. Often it is a comma too many or too few.
-~ if ingroup(lena, crew) && !haspolicy(crew, ReadDocs): If the policy exists already, attach it to the group: `attach-group-policy`.
+~ if ingroup(lily, crew) && !haspolicy(crew, ReadDocs): If the policy exists already, attach it to the group: `attach-group-policy`.
 ## sim > Policies
-You do not have to wait until Lena complains, or until she deletes something. The cloud can calculate its decision without doing anything.
+You do not have to wait until Lily complains, or until she deletes something. The cloud can calculate its decision without doing anything.
 ? The operation is `simulate-principal-policy`. It needs a user, an action and a resource.
-? `skerry identity simulate-principal-policy --user-name lena --action-names storage:DeleteObject --resource-srns 'srn:skerry:storage:::harbourline-docs/*'`
+? `skerry identity simulate-principal-policy --user-name lily --action-names storage:DeleteObject --resource-srns 'srn:skerry:storage:::harbourline-docs/*'`
 ? The decision is **implicitDeny**: no rule allows it, and no rule forbids it either.
 ~ ans explicitdeny: That would mean that a statement with Deny exists. Look at the answer again.
-~ ans allowed: Then Lena has too many rights. Look at the last task again.
+~ ans allowed: Then Lily has too many rights. Look at the last task again.
 ~ ans no: Nearly. The cloud has a special word for this kind of no. It is in the field EvalDecision.
-## marcus > Policies
+## martin > Policies
 Administrators have a policy that allows everything. But the bucket has a policy of its own, and a Deny always wins. So the salaries stay in the people office.
 ? Console: the bucket, Permissions. Terminal: `get-bucket-policy`.
 ? `skerry storage get-bucket-policy --bucket harbourline-payroll --query Policy --output text`
-? The statement is called **OnlyPeopleOffice**. It denies GetObject to everybody whose name is not priya.
+? The statement is called **OnlyPeopleOffice**. It denies GetObject to everybody whose name is not paige.
 ~ ans deny: That is its effect. The name of the statement is the Sid.
-~ ans priya: She is the exception. The Sid is the name of the statement.
+~ ans paige: She is the exception. The Sid is the name of the statement.
 ## role > Users, groups and roles
 The easy way would be an access key in a file on the server. Then it would be in the backup, in the next image, and one day in Git. A role gives the server temporary keys, and nobody has to keep a secret.
 ? Four steps: a policy with one statement, a role, attach the policy to the role, give the role to the server.

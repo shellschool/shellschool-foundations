@@ -77,10 +77,10 @@ The audit log keeps failed attempts, too. For a defender, they are gold: many re
 Before you complain about a strange server, ask the log. It knows who, when, and from which address.
 ? A new server is made with the operation RunInstances. Search for it in the event history.
 ? `skerry audit lookup-events --lookup-attributes AttributeKey=EventName,AttributeValue=RunInstances`
-? It was **marcus**, on 15 October.
+? It was **martin**, on 15 October.
 ~ ans ops: The team ops stopped `demo-2`. Look for RunInstances.
 ## money > What it costs
-A server that does nothing costs as much as one that works hard. This one has four processors and 16 GB, for a test that ended weeks ago. Mira will like this answer.
+A server that does nothing costs as much as one that works hard. This one has four processors and 16 GB, for a test that ended weeks ago. Mary will like this answer.
 ? Billing, Running costs, lists everything that exists, the most expensive first.
 ? You can also calculate: €0.20 an hour, and 730 hours.
 ? `old-test` costs about **146** euros a month.

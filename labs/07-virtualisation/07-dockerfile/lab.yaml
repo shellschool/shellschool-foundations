@@ -16,12 +16,12 @@ desktop:
   apps: [terminal, editor, boxview, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Works on my machine", body: "From Marcus: the new board is in ~/board. It works on my laptop, promised. Could you make an image of it? Two older projects, ~/tide and ~/pilot, need help as well.", icon: report}
+  notify: {title: "Works on my machine", body: "From Martin: the new board is in ~/board. It works on my laptop, promised. Could you make an image of it? Two older projects, ~/tide and ~/pilot, need help as well.", icon: report}
   files:
     - {path: /home/learner/board/app.py, content: "import os\nfrom flask import Flask\n\napp = Flask(__name__)\nHARBOUR = os.environ.get(\"HARBOUR\", \"Harbourline\")\n\n@app.route(\"/\")\ndef home():\n    return f\"Berth board of {HARBOUR}, version 1\\n\"\n\n@app.route(\"/health\")\ndef health():\n    return \"ok\\n\"\n\nif __name__ == \"__main__\":\n    app.run(host=\"0.0.0.0\", port=8000)\n"}
     - {path: /home/learner/board/requirements.txt, content: "flask==3.0.3\n"}
-    - {path: /home/learner/board/.env, mode: "600", content: "# only for my laptop. Marcus\nDB_PASSWORD=anchor-Rope-61\n"}
-    - {path: /home/learner/board/notes.txt, content: "colours: ask Lena\n"}
+    - {path: /home/learner/board/.env, mode: "600", content: "# only for my laptop. Martin\nDB_PASSWORD=anchor-Rope-61\n"}
+    - {path: /home/learner/board/notes.txt, content: "colours: ask Lily\n"}
     - {path: /home/learner/tide/Dockerfile, content: "FROM alpine:3.20\nRUN apk add --no-cache curl\nCOPPY tide.sh /usr/local/bin/tide.sh\nCMD [\"tide.sh\"]\n"}
     - {path: /home/learner/tide/tide.sh, mode: "644", content: "#!/bin/sh\necho \"High water at 14:20\"\n"}
     - {path: /home/learner/pilot/Dockerfile, content: "FROM golang:1.23-alpine\nWORKDIR /src\nCOPY . .\nRUN go build -o /pilot .\nCMD [\"/pilot\"]\n"}
@@ -34,7 +34,7 @@ checks:
   - {id: write, title: "Write `~/board/Dockerfile`: start from `python:3.12-slim`, work in `/app`, copy everything, install `requirements.txt` with pip, and start `python app.py`", type: simulated_state, condition: "has(/home/learner/board/Dockerfile, /^FROM\\s+python:3\\.12-slim/m) && has(/home/learner/board/Dockerfile, /^WORKDIR\\s+\\/app/m) && has(/home/learner/board/Dockerfile, /^COPY\\s/m) && has(/home/learner/board/Dockerfile, /^RUN\\s.*pip.*install/m) && has(/home/learner/board/Dockerfile, /^CMD\\s.*python.*app\\.py/m)"}
   - {id: build, title: "Build it, and call the image `board:1`", type: simulated_state, condition: "image(board:1) && imgLike(board:1, Config.Cmd, /app\\.py/)"}
   - {id: run, title: "Start a container `board` from it on port 8000 of files01, and open the page with `curl`", type: simulated_state, condition: "running(board) && web ~ /^200 board \\/ /"}
-  - {id: secret, title: "Marcus had a file `.env` in the folder. Look into your image: which password has everybody now who can pull it?", type: answer_submitted, prompt: Password, accept: [anchor-rope-61], verify: ["printf 'FROM python:3.12-slim\\nWORKDIR /app\\nCOPY . .\\n' > board/Dockerfile", "docker build -q -t t:1 board > /dev/null", "docker run --rm t:1 cat .env | grep DB_ | cut -d= -f2"]}
+  - {id: secret, title: "Martin had a file `.env` in the folder. Look into your image: which password has everybody now who can pull it?", type: answer_submitted, prompt: Password, accept: [anchor-rope-61], verify: ["printf 'FROM python:3.12-slim\\nWORKDIR /app\\nCOPY . .\\n' > board/Dockerfile", "docker build -q -t t:1 board > /dev/null", "docker run --rm t:1 cat .env | grep DB_ | cut -d= -f2"]}
   - {id: ignore, title: "Keep `.env` out of the image with a file `~/board/.dockerignore`, and build `board:2`", type: simulated_state, condition: "image(board:2) && notinimg(board:2, /app/.env) && has(/home/learner/board/.dockerignore, /\\.env/)"}
   - {id: order, title: "Every small change installs flask again. Copy `requirements.txt` and install first, then copy the rest. Build `board:3`", type: simulated_state, condition: "image(board:3) && imgLike(board:3, History, /COPY[^\\n]*requirements\\.txt[^\\n]*\\n[\\s\\S]*pip3? install[\\s\\S]*COPY \\. /) && notinimg(board:3, /app/.env)"}
   - {id: cached, title: "Change `version 1` to `version 2` in `app.py`, and build `board:4`. Which word stands in front of the step with pip now?", type: answer_submitted, prompt: One word, accept: [cached]}

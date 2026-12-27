@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, boxview, editor, files, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Where did the ships go?", body: "From Lena: somebody updated the database container last month, and all ships were gone. Please find out how that can happen, and set it up so that it never happens again.", icon: report}
+  notify: {title: "Where did the ships go?", body: "From Lily: somebody updated the database container last month, and all ships were gone. Please find out how that can happen, and set it up so that it never happens again.", icon: report}
   files:
     - {path: /home/learner/ships.sql, content: "CREATE TABLE ships (id int, name text, berth int);\nINSERT INTO ships VALUES (1, 'Aurora', 4), (2, 'Nordlys', 2), (3, 'Fulmar', 1), (4, 'Skua', 3);\n"}
     - {path: /home/learner/site/index.html, content: "<h1>Tide table</h1>\n<p>version 1</p>\n"}
@@ -30,7 +30,7 @@ desktop:
     ago: 5
 checks:
   - {id: count, title: "The container `db` runs PostgreSQL. How many ships are in its table `ships`?", detail: "`docker exec db psql -U postgres -c \"select * from ships\"`", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "docker exec db psql -U postgres -tA -c 'select count(*) from ships'"}
-  - {id: lose, title: "Do what Lena's colleague did: remove `db`, start a new one with the same command, and ask again. What does PostgreSQL say about `ships`?", detail: "`docker run -d --name db -e POSTGRES_PASSWORD=quay-88 postgres:16-alpine`", type: answer_submitted, prompt: The error message, accept: ["relation \"ships\" does not exist", "error: relation \"ships\" does not exist", does not exist, "/relation .?ships.? does not exist/"]}
+  - {id: lose, title: "Do what Lily's colleague did: remove `db`, start a new one with the same command, and ask again. What does PostgreSQL say about `ships`?", detail: "`docker run -d --name db -e POSTGRES_PASSWORD=quay-88 postgres:16-alpine`", type: answer_submitted, prompt: The error message, accept: ["relation \"ships\" does not exist", "error: relation \"ships\" does not exist", does not exist, "/relation .?ships.? does not exist/"]}
   - {id: anon, title: "The old data is not gone yet. It lies in a volume without a name. How many volumes are there now?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: ["docker rm -f db", "docker run -d --name db -e POSTGRES_PASSWORD=quay-88 postgres:16-alpine", "docker volume ls -q | wc -l"]}
   - {id: named, title: "Replace `db` once more. This time, its folder `/var/lib/postgresql/data` lies on a volume called `dbdata`", type: simulated_state, condition: "running(db) && boxLike(db, Mounts, /\"Name\":\"dbdata\"[^}]*\\/var\\/lib\\/postgresql\\/data/)"}
   - {id: load, title: "Load the ships from `~/ships.sql` into the new database", type: simulated_state, condition: "involLike(dbdata, base/cluster.json, /Skua/)"}
