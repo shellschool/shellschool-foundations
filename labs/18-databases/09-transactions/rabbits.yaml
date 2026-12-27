@@ -1,0 +1,21 @@
+- id: db-jimgray
+  title: "The man who invented COMMIT"
+  story: "Jim Gray worked out how transactions must behave, and got the Turing Award for it in 1998. In January 2007 he sailed out of San Francisco alone and never came back. Friends had satellites photograph the sea, and thousands of volunteers looked through the pictures. Nothing was found."
+  clue: "ACID has four letters. The D stands for the promise that a commit survives everything. Select that word."
+  when: "ranLike(/'[^']*\\bdurab(le|ility)\\b/i)"
+  try: ["psql harbour", "SELECT 'durable';"]
+  link: ["Jim Gray", "https://en.wikipedia.org/wiki/Jim_Gray_(computer_scientist)"]
+- id: db-philosophers
+  title: "Five philosophers, five forks"
+  story: "Five philosophers sit at a round table with spaghetti. Between two plates lies one fork, and each needs two of them to eat. All take the left fork at the same moment and wait for the right one. They starve, politely. Dijkstra gave this to his students as an exam question in 1965."
+  clue: "How long does the server wait before it looks for a circle? Ask for the setting with deadlock in its name."
+  when: "ranLike(/show\\s+deadlock_timeout|deadlock_timeout/i)"
+  try: ["psql harbour", "SHOW deadlock_timeout;"]
+  link: ["Dining philosophers", "https://en.wikipedia.org/wiki/Dining_philosophers_problem"]
+- id: db-generals
+  title: "Two generals and a valley"
+  story: "Two armies can only win together, and only messengers through the valley of the enemy connect them. Attack at nine? Did he get it? Did he get my answer? No number of messages makes both sure. It is proven. That is why a commit over two servers can never be perfect."
+  clue: "PostgreSQL can prepare a commit on two servers in two steps. The setting that allows it begins with max_prepared. Ask for it, even if this server does not know it."
+  when: "failedLike(/max_prepared/i) || ranLike(/max_prepared/i)"
+  try: ["psql harbour", "SHOW max_prepared_transactions;"]
+  link: ["Two Generals' Problem", "https://en.wikipedia.org/wiki/Two_Generals%27_Problem"]

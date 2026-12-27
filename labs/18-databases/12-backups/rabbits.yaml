@@ -1,0 +1,21 @@
+- id: db-domesday
+  title: "900 years against 15"
+  story: "In 1086, William the Conqueror had all of England written down in the Domesday Book. In 1986, the BBC made a new one, on laser discs for a special computer. By 2002, hardly any machine could still play them. The old one, on sheepskin, can be read today. A format is part of the backup."
+  clue: "How old is your oldest data? Put the year of William's great survey in front of the server, as a number to select."
+  when: "ranLike(/select\\s+[^;]*\\b1086\\b/i)"
+  try: ["psql harbour", "SELECT 2026 - 1086;"]
+  link: ["The BBC Domesday Project", "https://en.wikipedia.org/wiki/BBC_Domesday_Project"]
+- id: db-alexandria
+  title: "The library that kept the originals"
+  story: "Ships in the port of ancient Alexandria were searched for books. The scribes of the library made copies, so the story goes, and the owner got the copy back. The original stayed. It became the greatest library of its time, all in one city. Then came fires, wars and no money. No copy elsewhere."
+  clue: "Keep one copy somewhere else. Make a database with the name of the city in Egypt that had only one."
+  when: "ranLike(/alexandria/i) || failedLike(/alexandria/i) || tried(/alexandria/i)"
+  try: ["createdb alexandria"]
+  link: ["Library of Alexandria", "https://en.wikipedia.org/wiki/Library_of_Alexandria"]
+- id: db-sqlite
+  title: "A blessing instead of a licence"
+  story: "The most used database of the world has no server and no users. SQLite is one file, and it lives in every phone and browser. Its backup is a copy of a file. Where other programs have a licence, its source has a blessing: May you do good and not evil. May you share freely."
+  clue: "There is a small database in your pocket right now. Its program has almost the same name as the language. Is it on this server?"
+  when: "tried(/\\bsqlite3?\\b/i)"
+  try: ["sqlite3"]
+  link: ["SQLite is public domain", "https://www.sqlite.org/copyright.html"]

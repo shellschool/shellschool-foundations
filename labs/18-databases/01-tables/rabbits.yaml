@@ -1,0 +1,21 @@
+- id: db-sequel
+  title: "The language that lost its vowels"
+  story: "The first name of SQL was SEQUEL, for Structured English Query Language. An aircraft maker in Britain, Hawker Siddeley, already owned that word as a trademark. So the vowels had to go. Half of the world still says sequel, and the other half corrects them."
+  clue: "SQL once had a longer name, that sounds like the second part of a film. Try it as a command."
+  when: "failedLike(/sequel/i) || ranLike(/sequel/i)"
+  try: ["psql harbour", "sequel;"]
+  link: ["How SQL got its name", "https://en.wikipedia.org/wiki/SQL"]
+- id: db-nothing
+  title: "A question about nothing"
+  story: "The SQL standard says that SELECT must name at least one column. PostgreSQL shrugs, and answers with one row that has no columns. It is useful inside EXISTS, where nobody looks at the columns anyway. And it is the shortest question that a database will answer."
+  clue: "What is the shortest SELECT that you can send? Leave everything away."
+  when: "ranLike(/^\\s*select\\s*;?\\s*$/i)"
+  try: ["psql harbour", "SELECT;"]
+  link: ["Empty SELECT lists", "https://www.postgresql.org/docs/16/sql-select.html"]
+- id: db-apollo
+  title: "The database that flew to the moon"
+  story: "The Saturn V rocket and the Apollo ships had parts by the million, and the lists changed every day. IBM and its partners built a program to keep track of them. It went into service in 1968 under the name IMS. It is still sold, and banks still run on it."
+  clue: "One of the first big databases helped people to walk somewhere far away. Select the name of that space programme."
+  when: "ranLike(/'[^']*\\bapollo\\b/i)"
+  try: ["psql harbour", "SELECT 'apollo';"]
+  link: ["IBM Information Management System", "https://en.wikipedia.org/wiki/IBM_Information_Management_System"]

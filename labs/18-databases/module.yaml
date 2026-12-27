@@ -1,0 +1,7 @@
+id: 18-databases
+number: 18
+title: Databases and SQL
+tagline: Ask a database good questions, change data without fear, and keep it safe.
+skills: [SELECT and filters, Joins, Aggregates, Safe changes, Table design, Transactions, Indexes, Roles, Backups, Logs, SQL injection defence, NoSQL]
+summary: Nearly every secret that a company has sits in a database. You learn to read it, combine it, change it safely, design it well, make it fast, lock it down, back it up, and see an attack from its side.
+qc: [18, 18, 18, 13, 9, 9, 5]

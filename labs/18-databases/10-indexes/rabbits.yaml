@@ -1,0 +1,21 @@
+- id: db-btree
+  title: "Nobody knows what the B stands for"
+  story: "Rudolf Bayer and Edward McCreight invented the B-tree around 1970, at the research labs of Boeing. They never said what the B means. Balanced? Broad? Bushy? Bayer? Boeing? When people asked, they left it open. Nearly every database of the world runs on a letter without a meaning."
+  clue: "The usual kind of index has a name with one mysterious letter. Name it yourself, with USING, when you make one."
+  when: "ranLike(/create\\s+[^;]*index[^;]*using\\s+btree/i)"
+  try: ["psql harbour", "CREATE INDEX ON ships USING btree (kind);"]
+  link: ["B-tree", "https://en.wikipedia.org/wiki/B-tree"]
+- id: db-cards
+  title: "The ace of books"
+  story: "When the French Revolution took the libraries of the church, somebody had to count millions of books. In 1791, the new government sent out rules: one card for each book. Playing cards, with a blank back. So the first national index of books was written on hearts and spades."
+  clue: "What did a library use before computers? An index on paper. Select the word for it: card, and then the list of everything."
+  when: "ranLike(/'[^']*(card (catalog|catalogue|index)|index card)/i)"
+  try: ["psql harbour", "SELECT 'card catalogue';"]
+  link: ["Library catalogues", "https://en.wikipedia.org/wiki/Library_catalog"]
+- id: db-monks
+  title: "Five hundred friars and one index"
+  story: "Around 1230, the Dominican Hugh of Saint-Cher wanted to find any word in the Bible. There was no index. So a whole army of friars, 500 it is said, went through the text and wrote down each word with its place. You did it for 50,000 rows with one line."
+  clue: "PostgreSQL can also find words inside long texts. That kind of index is called like a drink with tonic. Try to make one."
+  when: "failedLike(/using\\s+gin/i) || ranLike(/using\\s+gin/i)"
+  try: ["psql harbour", "CREATE INDEX ON customers USING gin (name);"]
+  link: ["Concordances", "https://en.wikipedia.org/wiki/Concordance_(publishing)"]

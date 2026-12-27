@@ -1,0 +1,21 @@
+- id: db-billion
+  title: "The billion-dollar mistake"
+  story: "The null reference was invented in 1965 by Tony Hoare, because it was so easy to add. In 2009 he apologised on a stage in London and called it his billion-dollar mistake, for all the crashes and holes since then. In SQL, nothing is not even equal to nothing."
+  clue: "Ask the server whether nothing is the same as nothing."
+  when: "ranLike(/select\\s+null\\s*(=|<>|!=)\\s*null/i)"
+  try: ["psql harbour", "SELECT NULL = NULL;"]
+  link: ["Tony Hoare and his mistake", "https://en.wikipedia.org/wiki/Tony_Hoare"]
+- id: db-feb30
+  title: "The 30th of February"
+  story: "It existed once. Sweden wanted to change its calendar slowly from 1700 on, lost its way after one skipped day, and gave up. To get back in step it added a second leap day in 1712. PostgreSQL does not believe a word of it, and refuses the date."
+  clue: "In 1712, Sweden had a day that no other country ever had: the end of a very long February. Ask for that date."
+  when: "failedLike(/1712-0?2-30/)"
+  try: ["psql harbour", "SELECT date '1712-02-30';"]
+  link: ["February 30", "https://en.wikipedia.org/wiki/February_30"]
+- id: db-allballs
+  title: "All balls"
+  story: "PostgreSQL knows some special words for dates and times: epoch, infinity, tomorrow. And allballs. In radio slang a row of zeros on the clock is all balls, so 00:00:00 UTC got the name. It is in the official manual, in the table with the special values."
+  clue: "The manual has a list of special words for date and time. One of them sounds like a sport, and means midnight."
+  when: "ranLike(/allballs/i)"
+  try: ["psql harbour", "SELECT time 'allballs';"]
+  link: ["Special date and time inputs", "https://www.postgresql.org/docs/16/datatype-datetime.html"]

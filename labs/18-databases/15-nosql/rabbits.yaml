@@ -1,0 +1,21 @@
+- id: db-strozzi
+  title: "The first NoSQL was full of tables"
+  story: "Carlo Strozzi used the name NoSQL first, in 1998. His database had tables and relations like all the others. It only had no SQL. In 2009 the word came back, as the name of a meeting about databases without relations. Strozzi said they should have called theirs NoREL."
+  clue: "What if this shell understood SQL after all? Try to select something in Kelp."
+  when: "tried(/^\\s*select\\b/i) && kelp.error ~ /not SQL/"
+  try: ["kelpsh harbour", "select * from devices"]
+  link: ["NoSQL", "https://en.wikipedia.org/wiki/NoSQL"]
+- id: db-kelp
+  title: "It grows while you watch"
+  story: "Kelp is a seaweed, and giant kelp is one of the fastest growing living things. On a good day it gains half a metre. Whole forests of it stand in cold seas, up to 80 metres tall. A good name for a database that nobody ever cleans up."
+  clue: "How big is it already? Ask the shell for the list of all databases. It shows the size of each one."
+  when: "kelpranLike(/^\\s*show\\s+(dbs|databases)/)"
+  try: ["kelpsh harbour", "show dbs"]
+  link: ["Kelp", "https://en.wikipedia.org/wiki/Kelp"]
+- id: db-ransom
+  title: "Your data is safe with us"
+  story: "The name MongoDB comes from humongous, which means huge. In early 2017, that was also the size of the damage. Robots found open servers, deleted what was inside and left one new collection with a note: pay, and you get it back. Often nobody had made a copy. Paying was useless."
+  clue: "What does it look like when they have been here? Look for a collection called ransom_note. It is not an error when it does not exist."
+  when: "kelpranLike(/ransom|WARNING|README/i)"
+  try: ["kelpsh harbour", "db.ransom_note.find()"]
+  link: ["MongoDB and its security", "https://en.wikipedia.org/wiki/MongoDB"]

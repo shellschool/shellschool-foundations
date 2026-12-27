@@ -1,0 +1,21 @@
+- id: db-eanasir
+  title: "The oldest complaint in the world"
+  story: "Around 1750 BC, a man called Nanni in the city of Ur got copper of bad quality. He wrote an angry letter to the merchant Ea-nasir, on a tablet of clay. You can read it today in the British Museum. Ea-nasir kept it in his house, together with other complaints. He had a customer table."
+  clue: "Complaints about deliveries are as old as writing. The first one that we know was about a reddish metal. Look for it as a cargo."
+  when: "ranLike(/'%?copper%?'/i)"
+  try: ["psql harbour", "SELECT * FROM shipments WHERE cargo = 'copper';"]
+  link: ["Complaint tablet to Ea-nasir", "https://en.wikipedia.org/wiki/Complaint_tablet_to_Ea-n%C4%81%E1%B9%A3ir"]
+- id: db-mountweazel
+  title: "The photographer who never was"
+  story: "Lillian Virginia Mountweazel, says an encyclopedia of 1975, was a fountain designer who became famous for photographs of rural mailboxes. She died in an explosion, while working for the magazine Combustibles. She never existed. A false entry catches those who copy without asking."
+  clue: "Nordlicht Handel is not the only invented person in the world of data. Somebody with a very odd last name stood in an encyclopedia. She loved mailboxes: look for a customer with that word."
+  when: "ranLike(/mailbox|mountweazel/i)"
+  try: ["psql harbour", "SELECT * FROM customers WHERE name ILIKE '%mailbox%';"]
+  link: ["Fictitious entries", "https://en.wikipedia.org/wiki/Fictitious_entry"]
+- id: db-pacioli
+  title: "The monk who wrote everything twice"
+  story: "Your first query worked because one fact stood in two places. Merchants in Venice knew that long ago: each payment is written down twice, once where it leaves and once where it arrives. In 1494, the friar Luca Pacioli printed a book about it. If the two sides differ, somebody has to look."
+  clue: "Do both sides fit now? Put the sum of all invoices and the sum of the prices of their shipments side by side, in one query."
+  when: "ranLike(/sum\\s*\\(\\s*(\\w+\\.)?amount\\s*\\)[^;]*sum\\s*\\(\\s*(\\w+\\.)?price\\s*\\)|sum\\s*\\(\\s*(\\w+\\.)?price\\s*\\)[^;]*sum\\s*\\(\\s*(\\w+\\.)?amount\\s*\\)/i)"
+  try: ["psql harbour", "SELECT sum(i.amount), sum(s.price) FROM invoices i JOIN shipments s ON s.id = i.shipment_id;"]
+  link: ["Double-entry bookkeeping", "https://en.wikipedia.org/wiki/Double-entry_bookkeeping"]

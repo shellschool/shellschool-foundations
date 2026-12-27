@@ -1,0 +1,69 @@
+schema_version: 1
+id: 15-nosql
+title: Databases without tables
+summary: Not every database speaks SQL. Search a store of documents, learn when that is a good idea and when it is not, and close a server that stood open for the whole world.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [nosql, documents, json, hardening]
+objectives: [Name the main kinds of NoSQL databases, Search documents with filters, Change and group documents, Work with JSON in PostgreSQL, Switch on accounts and limit the network of a database server]
+standards: {mitre_attack: [T1190, T1213], nist: [SP 800-53 AC-3, SP 800-53 SC-7], cis: [Control 4], cwe: [CWE-306, CWE-1188]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sql]
+  world: {host: db01, ip: 10.20.4.30, admin: true}
+  apps: [terminal, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "The inventory lives somewhere else", body: "Paige: our list of devices is not in PostgreSQL. Somebody put it into Kelp two years ago, a document store. Please check what is in there, and whether it is safe. sudo works, the password is shellschool.", icon: report}
+  sql:
+    db: harbour
+    sets: [core]
+    run: |
+      CREATE TABLE old_inventory (id integer PRIMARY KEY, doc jsonb NOT NULL);
+      INSERT INTO old_inventory VALUES
+        (1, '{"name": "crane-ctl-1", "kind": "controller", "location": {"building": "C", "floor": 0}}'),
+        (2, '{"name": "scale-01", "kind": "scale", "location": {"building": "B", "floor": 0}, "calibrated": "2024-05-02"}'),
+        (3, '{"name": "scale-02", "kind": "scale", "location": {"building": "B", "floor": 0}}'),
+        (4, '{"name": "door-07", "kind": "door", "location": {"building": "A", "floor": 1}, "tags": ["badge", "outside"]}');
+  kelp:
+    data:
+      harbour:
+        devices:
+          - {name: cam-01, kind: camera, ip: 10.20.4.101, owner: ops, location: {building: A, floor: 0}, software: [{name: busybox, version: 1.36.1}, {name: openssl, version: 3.0.13}], lastSeen: {$date: "2026-11-18T08:51:00Z"}}
+          - {name: cam-02, kind: camera, ip: 10.20.4.102, owner: ops, location: {building: A, floor: 2}, software: [{name: busybox, version: 1.20.0}, {name: openssl, version: 1.0.2k}], lastSeen: {$date: "2026-11-18T08:50:00Z"}}
+          - {name: cam-03, kind: camera, ip: 10.20.4.103, location: {building: B, floor: 1}, software: [{name: busybox, version: 1.36.1}], lastSeen: {$date: "2026-08-02T17:12:00Z"}}
+          - {name: print-01, kind: printer, ip: 10.20.4.111, owner: it, location: {building: A, floor: 1}, pages: 48210, lastSeen: {$date: "2026-11-18T07:32:00Z"}}
+          - {name: print-02, kind: printer, ip: 10.20.4.112, owner: it, location: {building: A, floor: 2}, pages: 9120, lastSeen: {$date: "2026-11-17T16:05:00Z"}}
+          - {name: srv-files01, kind: server, ip: 10.20.4.17, owner: it, location: {building: A, floor: 0, rack: 2}, software: [{name: nginx, version: 1.24.0}, {name: openssl, version: 3.0.13}], tags: [linux, critical], lastSeen: {$date: "2026-11-18T09:10:00Z"}}
+          - {name: srv-db01, kind: server, ip: 10.20.4.30, owner: it, location: {building: A, floor: 0, rack: 2}, software: [{name: postgresql, version: "16.4"}, {name: openssl, version: 3.0.13}], tags: [linux, critical], lastSeen: {$date: "2026-11-18T09:11:00Z"}}
+          - {name: srv-gate, kind: server, ip: 10.20.4.41, location: {building: C, floor: 0}, software: [{name: openssl, version: 1.0.2k}, {name: gatectl, version: "4.1"}], tags: [windows], lastSeen: {$date: "2026-11-18T09:02:00Z"}}
+          - {name: lap-mary, kind: laptop, owner: mary, location: {building: A, floor: 2}, lastSeen: {$date: "2026-11-18T08:44:00Z"}}
+          - {name: lap-lily, kind: laptop, owner: lily, location: {building: A, floor: 2}, lastSeen: {$date: "2026-11-17T18:20:00Z"}}
+          - {name: lap-spare, kind: laptop, location: {building: A, floor: 1}, lastSeen: {$date: "2026-03-11T10:00:00Z"}}
+          - {name: tablet-dock, kind: tablet, ip: 10.20.4.133, owner: ops, location: {building: C, floor: 0}, lastSeen: {$date: "2026-11-18T06:58:00Z"}}
+        notes:
+          - {text: "Import from the old spreadsheet", by: martin, year: 2024}
+checks:
+  - {id: conn, title: "Open the database `harbour` with the shell of Kelp, `kelpsh`, and list its collections", type: simulated_state, condition: "kelpranLike(/^\\s*(show\\s+(collections|tables)|db\\.getCollectionNames)/)"}
+  - {id: count, title: "How many documents are in the collection `devices`?", type: answer_submitted, prompt: Number, accept: ["12", twelve], verify: "kelpsh harbour --eval 'db.devices.countDocuments()'"}
+  - {id: find, title: "Show all documents of the kind `camera`", type: simulated_state, condition: "kelp(db.devices.find({ kind: 'camera' }))"}
+  - {id: deep, title: "Show the devices on floor 2. The floor is inside of `location`", type: simulated_state, condition: "kelp(db.devices.find({ 'location.floor': 2 }))"}
+  - {id: old, title: "Show the devices that nobody has seen since 1 October 2026 (`lastSeen`)", type: simulated_state, condition: "kelp(db.devices.find({ lastSeen: { $lt: ISODate('2026-10-01') } }))"}
+  - {id: noown, title: "Show only the `name` and the `kind` of the devices that have no `owner` at all", type: simulated_state, condition: "kelp(db.devices.find({ owner: { $exists: false } }, { name: 1, kind: 1 }))"}
+  - {id: ssl, title: "OpenSSL 1.0.2k gets no public updates any more. Which device with this version has no owner?", type: answer_submitted, prompt: Name of the device, accept: [srv-gate], verify: "kelpsh harbour --eval \"db.devices.find({ software: { \\$elemMatch: { name: 'openssl', version: '1.0.2k' } }, owner: { \\$exists: false } })\" | grep -o 'srv-gate'"}
+  - {id: group, title: "Count the devices of each `kind` with `aggregate`", type: simulated_state, condition: "kelp(db.devices.aggregate([{ $group: { _id: '$kind', count: { $sum: 1 } } }]))"}
+  - {id: upd, title: "Give `srv-gate` the owner `it`, and change nothing else in the document", type: simulated_state, condition: "kelpis(db.devices.countDocuments({ name: 'srv-gate', owner: 'it', kind: 'server', 'location.building': 'C' }) == 1) && kelpis(db.devices.countDocuments({ owner: 'it' }) == 5)"}
+  - {id: typo, title: "Add a device with a mistake: `{ name: 'cam-04', kind: 'camera', onwer: 'ops' }`. Does the server accept it?", type: simulated_state, condition: "kelpis(db.devices.countDocuments({ name: 'cam-04', onwer: { $exists: true } }) == 1)"}
+  - {id: json, title: "Leave Kelp. PostgreSQL can store documents, too: show the `name` of the things in building `B` from the column `doc` of `old_inventory`", type: simulated_state, condition: "result(SELECT doc->>'name' FROM old_inventory WHERE doc->'location'->>'building' = 'B')"}
+  - {id: user, title: "Nobody had to log in so far. Back in Kelp, make a user `keeper` in `harbour` with the password `shellschool`, who may read and write", type: simulated_state, condition: "kelpset(user, keeper)"}
+  - {id: close, title: "Change `/etc/kelp.conf`: accounts are required, and only this computer may connect. Then restart the service `kelp`", type: simulated_state, condition: "kelpset(auth, on) && kelpset(bind, 127.0.0.1)"}
+  - {id: proof, title: "Log in as `keeper`, and count the devices once more", type: simulated_state, condition: "kelpset(auth, on) && kelpset(as, keeper) && kelpranLike(/devices\\.(count|estimated)/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is a document in a document store?", options: ["A scanned page or a PDF file, together with its text", "A record with named fields, which can hold lists", "A table with exactly one row and many columns"], correct: 1, explanation: "It looks like JSON. Two documents in the same collection can have different fields."}
+  - {id: q2, prompt: "What is the price for the freedom to store any field in any document?", options: ["The server is always slower than an SQL database", "The server never notices a wrong field name", "Each document needs a file of its own on the disk"], correct: 1, explanation: "`onwer` instead of `owner` is accepted without a word. The rules move into the program, or into a validator that you must write."}
+  - {id: q3, prompt: "Which kind of database fits best for sessions that must be found by one key, very fast?", options: ["A key-value store", "A graph database", "A time series database"], correct: 0, explanation: "Redis and Valkey are typical examples. They keep the data in memory and find it by its key."}
+  - {id: q4, prompt: "A database server listens on 0.0.0.0. What does that mean?", options: ["It is switched off", "It accepts connections from every network", "It accepts connections from itself only"], correct: 1, explanation: "Without accounts, that is an open door. 127.0.0.1 is the address for this computer only."}
+  - {id: q5, prompt: "Does a database without SQL protect you from injection?", options: ["Yes, because SQL injection cannot exist without SQL", "Yes, as long as the values are stored as documents", "No, input can still change the meaning of a filter"], correct: 2, explanation: "If a program passes on what it gets, a visitor can send `{ $ne: null }` instead of a password, and the filter fits everybody. Check that a value is a text."}
