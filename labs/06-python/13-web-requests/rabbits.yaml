@@ -1,6 +1,6 @@
 - id: py-leakedkey
-  title: "The key under the doormat"
-  story: "In 2016 attackers found a password-like key in a program of Uber, in a private folder on GitHub. It opened a store with the data of 57 million people. The company paid them 100,000 dollars and kept quiet for a year. A key in a program is a key under the doormat."
+  title: "One key, 57 million people"
+  story: "In 2016 attackers found a password-like key in a program of Uber, in a private folder on GitHub. It opened a store with the data of 57 million people. The company paid them 100,000 dollars and kept quiet for a year. Keys in programs do not stay secret, not even in private folders."
   clue: "Where do secrets live instead? List all variables of your environment, in the shell or with `os.environ`."
   when: "tried(/^\\s*(env|printenv)\\s*(\\||$)/) || replLike(/environ\\s*\\)?\\s*$/) || tried(/python3 -c .*environ\\)/)"
   try: ["printenv"]
