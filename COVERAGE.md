@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 28 modules, 408 labs, 5120 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 29 modules, 425 labs, 5336 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 11 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 21 | Module 23 | Module 24 | Module 25 | Module 26 | Module 27 | Module 28 | Module 29 | Module 30 | Module 31 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | 18 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 91 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 92 | 91 | 91 | 92 | 91 | 92 | 90 | 91 | 90 | 91 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 11 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 21 | Module 22 | Module 23 | Module 24 | Module 25 | Module 26 | Module 27 | Module 28 | Module 29 | Module 30 | Module 31 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 19 | 18 | 18 | 18 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 91 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 92 | 93 | 91 | 91 | 92 | 91 | 92 | 90 | 91 | 90 | 91 | |
 
 ## 1. How computers work
 
@@ -385,6 +385,28 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 14. The man who left in October | Compare a staff list with the accounts and find what does not fit. Close all ways of a leaver: sign-in, sessions, system account, keys, jobs and files. Take roles back when somebody moves. Lend an administrator role for a short time and watch the emergency account | SP 800-53 AC-2, SP 800-53 AC-6, CSF PR.AA-05, CWE-286, CWE-269, CIS 5.3, CIS 6.2, T1078, T1098.004, T1053.003 |
 | 15. Number 4101 is not yours | Find an object that is served without a check of its owner. Recognise a rule that exists only in the page or in the request. Write access checks on the server, and test that they refuse and allow. Read an attack on access control in a log | SP 800-53 AC-3, CWE-639, CWE-862, CWE-863, CWE-915, CWE-602, A01:2025, API1:2023, API3:2023, API5:2023, API9:2023, T1190, T1213 |
 | 16. The second Lily | Rebuild an attack on accounts from a log. Tell a password that was found from an account that was taken. Remove everything that an attacker left in an account. Change the rules and prove that the same attack fails now | SP 800-61 Rev. 3, SP 800-63B-4, CWE-307, CWE-1390, T1110.003, T1621, T1098.005, T1528, T1078 |
+
+## 22. OWASP Top 10
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. What the OWASP Top 10 is | Say what the OWASP Top 10 is and what it is not. Tell the difference between incidence and number of findings. Say what changed between 2021 and 2025. Take a mistake through five steps: see, read, trace, repair, prove | CWE-201, A01:2025 |
+| 2. A01: Broken access control | Tell the difference between who you are and what you may do. Find a missing check in the code and its trace in the log. Repair ownership, roles and outgoing requests. Prove a repair with good and bad cases | CWE-639, CWE-862, CWE-918, CWE-425, A01:2025 |
+| 3. A02: Security misconfiguration | Find settings that help an attacker. Turn off debug mode, default accounts and folder lists. Set the security headers of a site in nginx. Change keys that have leaked | CWE-489, CWE-1392, CWE-548, CWE-614, CWE-1004, A02:2025 |
+| 4. A03: Software supply chain failures | List all parts of a program with the parts of the parts. Find known holes with an audit. Recognise a look-alike package. Lock versions and hashes, and see what a lock stops. Write a list of parts (SBOM) | CWE-1395, CWE-1104, CWE-1357, CWE-494, A03:2025, SP 800-218 |
+| 5. A04: Cryptographic failures | Recognise passwords that are stored badly. Move to a slow hash without locking anybody out. Make codes that nobody can calculate. Send everything over https, and only what is needed | CWE-328, CWE-916, CWE-759, CWE-337, CWE-338, CWE-319, A04:2025 |
+| 6. A05: Injection | Explain injection in one sentence, for every interpreter. Repair SQL with parameters, and names with an allowlist. Start programs without a shell. Give templates data and never build them from input | CWE-89, CWE-78, CWE-1336, CWE-74, A05:2025 |
+| 7. A06: Insecure design | Tell a mistake in the design from a mistake in the code. Find misuse cases for a function. Keep decisions about money, numbers and time on the server. Set limits per customer and in time | CWE-602, CWE-472, CWE-841, CWE-799, A06:2025 |
+| 8. A07: Authentication failures | Find out what a sign-in tells strangers. Limit guesses without locking people out. Check new passwords by length and by a list, not by strange rules. Find a back door in the code, and end sessions on the server | CWE-204, CWE-307, CWE-521, CWE-798, CWE-613, A07:2025, SP 800-63B-4 |
+| 9. A08: Software or data integrity | Check scripts of others with SRI, or host them yourself. Sign what comes back from the browser. Read foreign data as data, never as objects. Verify the signature of a message before you use it | CWE-829, CWE-565, CWE-502, CWE-345, CWE-915, A08:2025 |
+| 10. A09: Security logging and alerting | Decide which events belong into a log. Keep secrets out of logs and clean old ones. Write lines that nobody can forge. Write a rule for an alarm and test it | CWE-778, CWE-532, CWE-117, CWE-223, A09:2025 |
+| 11. A10: Exceptional conditions | Say what failing open and failing closed mean. Do several steps completely, or not at all. Give back what you have borrowed. Tell the visitor little, and the log everything. Refuse strange input before the work begins | CWE-636, CWE-460, CWE-209, CWE-755, CWE-703, A10:2025 |
+| 12. Input validation | Check type, range, length and form of every value on the server. Keep a path inside of its folder. Accept uploads without giving visitors a page of their own. Recognise a pattern that never ends | CWE-20, CWE-22, CWE-434, CWE-1333, A01:2025, A05:2025, A06:2025 |
+| 13. Output encoding | Find every place where an input comes out again. Explain why the same text needs another encoding in another place. Repair templates, links, script blocks, browser code and tables. Say why encoding belongs to the output, not to the input | CWE-79, CWE-116, CWE-1236, A05:2025 |
+| 14. Secrets and parts of a project | Find secrets in files, in the history and in the browser. Give a program its keys from outside of the project. Change a leaked key without stopping the work. Stop new secrets with a hook. Keep the list of parts short and exact | CWE-798, CWE-540, CWE-532, CWE-1395, A07:2025, A03:2025, SP 800-218 |
+| 15. Reading code | Read code with a checklist. Follow an input from the door to the place where it is used. Sort the findings of a scanner into real, harmless and false. Repair a finding, or explain it in the code. Write a small scanner for the rules of your own house | CWE-95, CWE-22, CWE-306, CWE-79, CWE-1076, A01:2025, A05:2025, SP 800-218 |
+| 16. Security tests that run alone | Write a test that shows a hole, then repair the program. Test all addresses at once. Test a script for the browser with Node. Collect all checks in one command. Let a server run the checks, and protect the main branch with them | CWE-639, CWE-306, CWE-20, A01:2025, A08:2025, SP 800-218 |
+| 17. Case file: the golden watch | Put two logs into one story. Find the line of code behind each step. Contain first and repair in a good order. Prove each repair, and keep it with a test. Write a short and exact report | CWE-22, CWE-798, CWE-200, CWE-636, CWE-778, CWE-79, A01:2025, A07:2025, A09:2025, A10:2025, SP 800-61r3, SP 800-218 |
 
 ## 23. Vulnerability management
 

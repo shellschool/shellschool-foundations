@@ -333,6 +333,26 @@ The complete solution of every lab: each task, why it works, the commands and th
 15. [Number 4101 is not yours](./21-identity/15-broken-access.md)
 16. [The second Lily](./21-identity/16-case-file.md)
 
+## 22. OWASP Top 10
+
+1. [What the OWASP Top 10 is](./22-owasp-top-10/01-what-the-list-is.md)
+2. [A01: Broken access control](./22-owasp-top-10/02-broken-access-control.md)
+3. [A02: Security misconfiguration](./22-owasp-top-10/03-security-misconfiguration.md)
+4. [A03: Software supply chain failures](./22-owasp-top-10/04-supply-chain.md)
+5. [A04: Cryptographic failures](./22-owasp-top-10/05-cryptographic-failures.md)
+6. [A05: Injection](./22-owasp-top-10/06-injection.md)
+7. [A06: Insecure design](./22-owasp-top-10/07-insecure-design.md)
+8. [A07: Authentication failures](./22-owasp-top-10/08-authentication-failures.md)
+9. [A08: Software or data integrity](./22-owasp-top-10/09-integrity-failures.md)
+10. [A09: Security logging and alerting](./22-owasp-top-10/10-logging-and-alerting.md)
+11. [A10: Exceptional conditions](./22-owasp-top-10/11-exceptional-conditions.md)
+12. [Input validation](./22-owasp-top-10/12-input-validation.md)
+13. [Output encoding](./22-owasp-top-10/13-output-encoding.md)
+14. [Secrets and parts of a project](./22-owasp-top-10/14-secrets-in-a-project.md)
+15. [Reading code](./22-owasp-top-10/15-reading-code.md)
+16. [Security tests that run alone](./22-owasp-top-10/16-tests-that-run.md)
+17. [Case file: the golden watch](./22-owasp-top-10/17-case-file.md)
+
 ## 23. Vulnerability management
 
 1. [Weakness, vulnerability, CVE](./23-vulnerability-management/01-names-for-holes.md)
