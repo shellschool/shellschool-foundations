@@ -1,0 +1,21 @@
+- id: db-bogosort
+  title: "Shuffle until it is sorted"
+  story: "Bogosort throws the cards into the air, picks them up, and checks whether they are in order by accident. If not, again. For ten cards that takes 3.6 million tries on average. In SQL, a random order is a serious tool: it picks the winner of a raffle."
+  clue: "ORDER BY takes any expression. Let chance decide the order of the ships."
+  when: "ranLike(/order\\s+by\\s+random\\s*\\(/i)"
+  try: ["psql harbour", "SELECT name FROM ships ORDER BY random();"]
+  link: ["Bogosort", "https://en.wikipedia.org/wiki/Bogosort"]
+- id: db-iso
+  title: "The only right way to write a date"
+  story: "Is 01/02/2026 in January or in February? It depends on where you grew up. ISO 8601 ended the fight in 1988 with year, month, day. The nicest side effect: as plain text, such dates sort themselves. There is a cartoon about it that hangs in many offices."
+  clue: "Write the date of today as text, the American way, with slashes. The function is to_char."
+  when: "ranLike(/to_char\\s*\\([^)]*'(MM\\/DD\\/YYYY|DD\\/MM\\/YYYY)'/i)"
+  try: ["psql harbour", "SELECT to_char(current_date, 'MM/DD/YYYY');"]
+  link: ["The comic about ISO 8601", "https://xkcd.com/1179/"]
+- id: db-aarhus
+  title: "The city at the wrong end"
+  story: "Where is Aarhus in the phone book? In Denmark, near the end. The letters aa count as a way to write å, and å is the last letter there. A sort order for one country is called a collation. This server uses the simplest one: it sorts by the number of the character."
+  clue: "Sort order depends on the country. Compare the Danish city Aarhus with something in Z, with a smaller-than sign."
+  when: "ranLike(/aarhus/i)"
+  try: ["psql harbour", "SELECT 'Aarhus' < 'Zürich';"]
+  link: ["Danish and Norwegian alphabet", "https://en.wikipedia.org/wiki/Danish_and_Norwegian_alphabet"]
