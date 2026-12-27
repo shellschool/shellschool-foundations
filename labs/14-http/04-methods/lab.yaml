@@ -1,0 +1,45 @@
+schema_version: 1
+id: 04-methods
+title: Methods, the verbs of the web
+summary: Shipments disappear at night, and nobody deleted them. Learn what GET, POST, PUT, PATCH and DELETE promise, and what happens when a server breaks the promise.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [http, methods, get, post, put, patch, delete, idempotent]
+objectives: [Choose the right method for a job, Explain safe and idempotent, "Create, change and delete data with curl", Say why a link must never delete anything]
+standards: {rfc: [RFC 9110, RFC 5789], cwe: [CWE-650]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web]
+  apps: [terminal, tide, bench, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From Priya: shipments disappear", body: "Every night, one shipment vanishes from our list. Nobody was in the office. I put the log of the old list into your home folder: old-list.log. First learn how our shipping API works, then find out who it was.", icon: terminal}
+  files:
+    - {path: /home/learner/old-list.log, age: 0, content: "10.20.4.31 - - [17/Nov/2026:16:40:02 +0000] \"GET /old/list HTTP/1.1\" 200 1184 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) Tidebrowser/9.2\"\n10.20.4.31 - - [17/Nov/2026:16:40:19 +0000] \"GET /old/list HTTP/1.1\" 200 1184 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) Tidebrowser/9.2\"\n10.20.4.77 - - [18/Nov/2026:03:12:07 +0000] \"GET /robots.txt HTTP/1.1\" 404 153 \"-\" \"HarbourSearch/2.0 (internal search; ops@harbourline.lab)\"\n10.20.4.77 - - [18/Nov/2026:03:12:08 +0000] \"GET / HTTP/1.1\" 200 92 \"-\" \"HarbourSearch/2.0 (internal search; ops@harbourline.lab)\"\n10.20.4.77 - - [18/Nov/2026:03:12:08 +0000] \"GET /old/list HTTP/1.1\" 200 1184 \"-\" \"HarbourSearch/2.0 (internal search; ops@harbourline.lab)\"\n10.20.4.77 - - [18/Nov/2026:03:12:09 +0000] \"GET /old/delete?id=HL-4400 HTTP/1.1\" 200 16 \"https://api.harbourline.lab/old/list\" \"HarbourSearch/2.0 (internal search; ops@harbourline.lab)\"\n10.20.4.31 - - [18/Nov/2026:08:55:31 +0000] \"GET /old/list HTTP/1.1\" 200 1121 \"-\" \"Mozilla/5.0 (X11; Linux x86_64) Tidebrowser/9.2\"\n"}
+  web:
+    sites: [{use: api, legacy: true}, shop, echo]
+    bench: {host: api.harbourline.lab, port: 443}
+checks:
+  - {id: list, title: "Ask the API for all shipments: `https://api.harbourline.lab/v2/shipments`. How many are there?", type: answer_submitted, prompt: Number, accept: ["8", eight], verify: "curl -s https://api.harbourline.lab/v2/shipments | grep -c '\"id\"'"}
+  - {id: head, title: "Ask the same question with `HEAD`, so that only the headers come. Which header gives the number of shipments?", type: answer_submitted, prompt: Header, accept: [x-total-count, "x-total-count: 8"], verify: "curl -sI https://api.harbourline.lab/v2/shipments | grep -i count | cut -d: -f1"}
+  - {id: options, title: "Ask the server which methods it allows for the one shipment `/v2/shipments/HL-4403`", type: simulated_state, condition: "sentLike(/ OPTIONS \\S+\\/v2\\/shipments\\/HL-\\d+ 204/)"}
+  - {id: notall, title: "Try to delete the whole list. Which status do you get?", type: answer_submitted, prompt: Number, accept: ["405", "405 Method Not Allowed", "http/2 405"], verify: "curl -s -o /dev/null -w '%{http_code}' -X DELETE https://api.harbourline.lab/v2/shipments"}
+  - {id: post, title: "Book a new shipment with `POST`: from `Leith` to `Hull`, 40 kg", detail: "The fields are `from`, `to` and `kg`. `kg` is a number", type: simulated_state, condition: "store(api, shipments.HL-4409.to == Hull) && store(api, shipments.HL-4409.kg == 40)"}
+  - {id: twice, title: "Send exactly the same request again. Which number does the second shipment get?", type: answer_submitted, prompt: "HL-...", accept: [HL-4410, "4410"], verify: "for i in 1 2; do curl -s --json '{\"from\":\"Leith\",\"to\":\"Hull\",\"kg\":40}' https://api.harbourline.lab/v2/shipments; done | grep -o 'HL-[0-9]*' | tail -1"}
+  - {id: key, title: "Make a `POST` that you can repeat without harm: send a booking twice with the same `Idempotency-Key`", type: simulated_state, condition: "rawLike(/idempotency-key: ?\\S+[\\s\\S]*=>[\\s\\S]*idempotent-replayed: true/i)"}
+  - {id: patch, title: "`HL-4403` has left the harbour. Change only its `status` to `at sea`", type: simulated_state, condition: "sentLike(/ PATCH \\S+HL-4403 200/) && store(api, shipments.HL-4403.status == at sea) && store(api, shipments.HL-4403.kg == 2210)"}
+  - {id: put, title: "Now send the same small text with `PUT` to `HL-4404`. Which status do you get?", type: answer_submitted, prompt: Number, accept: ["422", "422 Unprocessable Content", "http/2 422"], verify: "curl -s -o /dev/null -w '%{http_code}' -X PUT --json '{\"status\":\"at sea\"}' https://api.harbourline.lab/v2/shipments/HL-4404"}
+  - {id: create, title: "Use `PUT` to create the shipment `HL-4500` yourself, from `Bergen` to `Leith`, 75 kg", type: simulated_state, condition: "sentLike(/ PUT \\S+HL-4500 201/) && store(api, shipments.HL-4500.from == Bergen)"}
+  - {id: del, title: "Delete the double booking `HL-4410`", type: simulated_state, condition: "sentLike(/ DELETE \\S+HL-4410 204/)"}
+  - {id: again, title: "Delete `HL-4410` a second time. Which status comes now?", type: answer_submitted, prompt: Number, accept: ["404", "404 Not Found", "http/2 404"], verify: "curl -s -o /dev/null -w '%{http_code}' -X DELETE https://api.harbourline.lab/v2/shipments/HL-4410"}
+  - {id: night, title: "Read `~/old-list.log`. Which program deleted the shipment in the night?", type: answer_submitted, prompt: Program, accept: [HarbourSearch, HarbourSearch/2.0, "/^harboursearch/"], verify: "grep delete ~/old-list.log | awk -F'\"' '{print $6}' | cut -d' ' -f1"}
+  - {id: prove, title: "Prove how it happened: open `https://api.harbourline.lab/old/list` in Tidebrowser and click one `delete`. Which method did the browser send?", type: answer_submitted, prompt: Method, accept: [GET], verify: "grep delete ~/old-list.log | cut -d'\"' -f2 | cut -d' ' -f1"}
+flags: []
+quiz:
+  - {id: q1, prompt: What does **safe** mean for a method?, options: [The connection is encrypted, "It only reads. Nothing on the server is supposed to change", Only staff may use it, It never gives an error], correct: 1, explanation: "GET, HEAD and OPTIONS are safe. Browsers, search engines and caches rely on it, and send them without asking you."}
+  - {id: q2, prompt: What does **idempotent** mean?, options: ["Sending it once or ten times has the same effect", It is faster than others, It has no body, The answer is always the same], correct: 0, explanation: "After the first DELETE the thing is gone. The second DELETE changes nothing more, although its answer may be 404."}
+  - {id: q3, prompt: The connection breaks after you sent an order with POST. What is the problem?, options: [POST is not encrypted, The order is always lost, The server is blocked, "You do not know if the order arrived, and sending it again may order twice"], correct: 3, explanation: "POST is not idempotent. That is why browsers ask before they repeat it, and why good APIs accept an idempotency key."}
+  - {id: q4, prompt: What is the difference between PUT and PATCH?, options: [PUT is older and forbidden, "PUT sends the complete new version, PATCH sends only the changes", PATCH deletes, PUT needs a password], correct: 1, explanation: "With PUT, a field that you leave out is gone, or the server refuses the request. PATCH touches only what you send."}
+  - {id: q5, prompt: "Why is a link such as `/delete?id=7` dangerous, even behind a login?", options: ["Whatever follows links, such as a robot, a preview or a trick page, will delete", Links are too long, It costs money, The server cannot read the id], correct: 0, explanation: "A link always sends GET, and GET must not change anything. Use a form with POST, or DELETE from a script, and check that the request comes from your own page."}
