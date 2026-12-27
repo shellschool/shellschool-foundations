@@ -7,7 +7,7 @@ difficulty: advanced
 estimated_minutes: 65
 tags: [cloud, misconfiguration, audit-log, leaked-keys, incident, budgets]
 objectives: [Read the signs of a stolen access key, Follow a stranger through the audit log, Throw them out in the right order, Find and repair the usual mistakes in a cloud account, Set up alarms for the next time]
-standards: {nist: [SP 800-61, SP 800-210], mitre_attack: [T1078.004, T1098.001, T1136.003, T1496, T1530, T1562.008], cwe: [CWE-798, CWE-732], cis: [Control 5, Control 6, Control 8]}
+standards: {nist: [SP 800-61, SP 800-210], mitre_attack: [T1078.004, T1098.001, T1136.003, T1496, T1530, T1685.002], cwe: [CWE-798, CWE-732], cis: [Control 5, Control 6, Control 8]}
 lesson: lesson.md
 desktop:
   machine: linux

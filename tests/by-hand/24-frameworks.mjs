@@ -1,0 +1,4 @@
+// Tasks of Frameworks and careers that are done in windows. The steps are in tests/mods/24-steps.mjs, where the node test uses them too.
+import { STEPS, V } from '../mods/24-steps.mjs';
+const api = (st, m, type) => { m.biz.type = type; m.biz.m = m; m.biz.state ??= st; return m.biz; };
+export default Object.fromEntries(Object.entries(STEPS).map(([k, L]) => [k, Object.assign(async (u, c) => { for (const [v, ...a] of L) { try { await V[v].ui(u, ...a); } catch (e) { throw new Error(`${v} ${JSON.stringify(a).slice(0, 120)}: ${e.message.slice(0, 900)}`); } } await u.sleep(60); if (c.answer.v !== undefined) await u.ans(c.id, c.answer.v); }, { sim: async ({ m, st, type }) => { const b = api(st, m, type); for (const [v, ...a] of L) { await V[v].api(b, ...a); await new Promise((r) => setTimeout(r, 2)); } } })]));

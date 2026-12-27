@@ -1,0 +1,102 @@
+schema_version: 1
+id: 10-attack-report
+title: A report that others can use
+summary: Martin has written a report about the night on WS-12. It is honest, angry, full of old numbers, and with live links to the attacker. Turn it into something that a manager, a partner and a colleague can work with.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [report, mitre att&ck, defanging, tlp, estimative language, markdown, sed, awk]
+objectives: ["Write a finding as behaviour, technique and evidence", Correct a wrong mapping, Make a table from a CSV file, Defang addresses before you pass them on, Choose the right TLP label, Say how sure you are]
+standards: {mitre_attack: [T1110.001, T1133, T1685, T1105, T1053.005, T1136.001, T1560.001, T1567.002], nist: [SP 800-61r3]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [risk, frames]
+  apps: [terminal, mapper, dossier, atlas, editor, report, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Can this go out like that?", body: "Paige: Martin has written down everything about the night on WS-12. It should go to Mary, to Northgate Foods and to the harbour association. But I do not think it can go out like that. Have a look at the folder report.", icon: report}
+  files:
+    - {path: /home/learner/report/draft.md, age: 0, content: "# The night on WS-12\n\nDate: 18 November 2026\n\n## What happened\n\nMartin made a stupid mistake in the router, and so the laptop WS-12 was open to the internet.\nSomebody guessed the password of Mary, which was much too weak as always.\nHe loaded his tool from http://203.0.113.50/kit and packed the documents.\nThen he sent them to https://box.cloudstore.example/u/8841/ and was gone.\n\n## Who did it\n\nThis was certainly a foreign state.\n\n## What we do now\n\nMore security.\n"}
+    - {path: /home/learner/report/iocs-raw.txt, age: 0, content: "203.0.113.50\n198.51.100.77\nhttp://203.0.113.50/kit\nhttps://box.cloudstore.example/u/8841/\n"}
+    - {path: /home/learner/report/README, age: 0, content: "draft.md       the report as Martin wrote it. final.md shall become the good version\niocs-raw.txt   addresses of the attacker, live\nmapping.csv    is written by the Mapping Table\n"}
+  frames:
+    resume:
+      map: {map: [guess, door, def, out]}
+      people: {files: [{path: ~/report/final.md, content: "# The night on WS-12\n\nDate: 18 November 2026\n\n## What happened\n\nA wrong rule in the router was not noticed, and so the laptop WS-12 was open to the internet.\nSomebody guessed the password of Mary, which was much too weak.\nHe loaded his tool from http://203.0.113.50/kit and packed the documents.\nThen he sent them to https://box.cloudstore.example/u/8841/ and was gone.\n\n## Who did it\n\nThis was certainly a foreign state.\n\n## What we do now\n\nMore security.\n"}]}
+      links: {files: [{path: ~/report/final.md, content: "# The night on WS-12\n\nDate: 18 November 2026\n\n## What happened\n\nA wrong rule in the router was not noticed, and so the laptop WS-12 was open to the internet.\nSomebody guessed the password of Mary, which was much too weak.\nHe loaded his tool from hxxp://203.0.113.50/kit and packed the documents.\nThen he sent them to hxxps://box.cloudstore.example/u/8841/ and was gone.\n\n## Who did it\n\nThis was certainly a foreign state.\n\n## What we do now\n\nMore security.\n"}]}
+    map:
+      title: Table of Martin
+      lead: "Martin has filled in the numbers by heart. Four of the nine are wrong or old. Read the lines, and correct them."
+      file: ~/report/mapping.csv
+      rows:
+        - {id: guess, time: "01:12", what: "41 passwords tried on the account mary, one after the other", src: "Security, 4625", start: T1110.003, want: T1110.001, yes: "One account, many passwords.", no: {T1110.003: "Spraying is one password for many accounts. Here it is one account and many passwords."}}
+        - {id: door, time: "01:21", what: "Sign-in from the internet through Remote Desktop", src: "Security, 4624", start: T1021.001, want: T1133, yes: "He came from outside.", no: {T1021.001: "This is the way from one computer inside to the next. He came from the internet: Initial Access.", T1078.003: "Right as an addition. But the line is about the open service."}}
+        - {id: def, time: "01:23", what: "A new exception in the antivirus for C:\\Users\\Public", src: "Defender, 5007", start: T1562.001, want: T1685, yes: "The new number since April 2026."}
+        - {id: tool, time: "01:24", what: "kit.exe is loaded from 203.0.113.50", src: "Security, 4688", start: T1105, want: T1105}
+        - {id: task, time: "01:26", what: "A scheduled task starts kit.exe every morning", src: "Security, 4698", start: T1053.005, want: T1053.005}
+        - {id: acc, time: "01:27", what: "A new local account svc_print", src: "Security, 4720", start: T1136.001, want: T1136.001}
+        - {id: pack, time: "01:40", what: "Documents are packed into m.zip with tar.exe", src: "Security, 4688", start: T1560.001, want: T1560.001}
+        - {id: out, time: "01:43", what: "m.zip goes to a public storage service", src: "Security, 4688", start: T1041, want: T1567.002, yes: "Not on the way of the orders, but to a normal service.", no: {T1041: "Then the data would go to the server from which the orders come. Here it is a storage service in the cloud."}}
+        - {id: del, time: "01:46", what: "m.zip is deleted on the laptop", src: "Security, 4688", start: T1070.004, want: T1070.004}
+  risk:
+    dossier:
+      title: Before it goes out
+      judge: Your choice
+      empty: Choose a question.
+      items:
+        - id: sentence
+          name: One finding, three versions
+          sub: Which one can others use?
+          tabs: [{t: Versions, body: "A: \"The attacker used T1053.005.\"\n\nB: \"He installed something so that he could come back.\"\n\nC: \"At 01:26 the attacker created the scheduled task `Tide Update Check`, which starts `kit.exe` every morning at 06:00 (Scheduled Task, T1053.005). Evidence: event 4698 on WS-12.\""}]
+          ask: [{id: d, label: Which version is the best one?, options: [A, B, C], want: [C], yes: "Time, action, purpose, number, evidence. Everybody finds what he needs.", no: {A: "A number alone says what kind of thing it was. What did he do here, when, and how do you know?", B: "Understandable, but nobody can search for it, check it or build an alarm from it."}}]
+        - id: sure
+          name: How sure are we?
+          sub: "\"This was certainly a foreign state\""
+          tabs: [{t: What we know, body: "- The sign-ins came from 198.51.100.77, a rented server.\n- He worked between 01:00 and 02:00.\n- The same tool and the same address were seen at Calder Marine.\n- Nobody knows a name."}]
+          ask: [{id: d, label: Which sentence may stand in the report?, options: ["This was certainly a foreign state.", "It is likely that the attack belongs together with the one on Calder Marine, because address and tool are the same. We do not know who sits behind it.", "Perhaps it was somebody, perhaps not."], want: ["It is likely that the attack belongs together with the one on Calder Marine, because address and tool are the same. We do not know who sits behind it."], yes: "A word for the certainty, a reason for it, and a clear limit.", no: "What do you know, what do you conclude from it, and what do you not know?"}]
+        - id: tlpall
+          name: "Version 1: for the harbour association"
+          sub: Who may read it?
+          tabs: [{t: The wish, body: "The way of working and the addresses of the attacker shall go to all members of the association, and they may pass them on to other companies of the harbour. But it shall not stand on a public website."}]
+          ask: [{id: d, label: Which label?, options: &tlp ["TLP:CLEAR", "TLP:GREEN", "TLP:AMBER", "TLP:AMBER+STRICT", "TLP:RED"], want: ["TLP:GREEN"], yes: "Green: within the community, but not in public.", no: "Members may pass it on in the harbour, but not to the whole world."}]
+        - id: tlpnorth
+          name: "Version 2: for Northgate Foods"
+          sub: Their data were in the documents
+          tabs: [{t: The wish, body: "The names of the files that were stolen. Northgate shall inform the people in its own company who need to know, and its own customers if they are affected. Nobody else."}]
+          ask: [{id: d, label: Which label?, options: *tlp, want: ["TLP:AMBER"], yes: "Amber: the organisation and its clients, on a need-to-know basis.", no: "Their own company, and their customers. With +STRICT, the customers would be left out."}]
+        - id: tlpred
+          name: "Version 3: for Mary, in the meeting"
+          sub: About a colleague
+          tabs: [{t: The wish, body: "Something about the private situation of a colleague that came up during the investigation. Only for the three people in the room."}]
+          ask: [{id: d, label: Which label?, options: *tlp, want: ["TLP:RED"], yes: "Red: only for the people who are there. Better say it, and do not write it.", no: "Who may hear it? Only the people in the room."}]
+report:
+  title: Page 1 for Mary
+  intro: "The first page. Mary has two minutes before her next meeting. Fill it in with what you know."
+  fields:
+    - {label: What happened? One sentence, options: ["A stranger used several ATT&CK techniques from the tactics Initial Access to Exfiltration", "A stranger got into the laptop of Mary at night and stole documents", "There was an incident with IT relevance"], accept: ["A stranger got into the laptop of Mary at night and stole documents"], wrong: "Mary has two minutes. Which sentence would she repeat correctly?"}
+    - {label: How did he get in?, options: ["Through a hole in Windows that nobody knew", "Through remote access that was open to the internet, with a guessed password", "Through an infected mail"], accept: ["Through remote access that was open to the internet, with a guessed password"], wrong: "Look at the first two lines of the table."}
+    - {label: How long was he there? In minutes, placeholder: Minutes, accept: ["25", 25 minutes], wrong: "From the sign-in at 01:21 to the last trace at 01:46."}
+    - {label: How many of his nine steps did we notice while they happened?, placeholder: Number, accept: ["0", none, zero], wrong: "Did any alarm ring in that night? Nobody noticed anything until the morning."}
+    - {label: What do we do first?, options: ["Buy more security", "Second proof for remote access, and close it to the internet", "A new laptop for Mary"], accept: ["Second proof for remote access, and close it to the internet"], wrong: "Which measure helps against the first two steps at the same time?"}
+  success: "Mary reads it, and asks one question: when is it done? Paige: \"This is the first report from us that she has read to the end.\""
+checks:
+  - {id: read, title: "Read the draft of Martin, `~/report/draft.md`", type: simulated_state, condition: "read(/home/learner/report/draft.md)"}
+  - {id: sentence, title: "What does a good finding look like? Choose the best of three versions in **Before it goes out**", type: simulated_state, condition: "case.sentence == ok"}
+  - {id: map, title: "Repair the table: four numbers in the **Mapping Table** are wrong or old", type: simulated_state, condition: "map.n == 9"}
+  - {id: table, title: "Make a Markdown table from `mapping.csv`, with time, number and name, and write it into `~/report/table.md`", type: simulated_state, condition: "has(/home/learner/report/table.md, /\\|\\s*01:21\\s*\\|\\s*T1133\\s*\\|\\s*External Remote Services\\s*\\|/) && has(/home/learner/report/table.md, /\\|\\s*T1567\\.002\\s*\\|/) && has(/home/learner/report/table.md, /^\\|?\\s*:?-{3,}/m)"}
+  - {id: mit, title: "Recommendations come from the mitigations. Which one is listed for the guessed password *and* for the open door?", detail: "Compare the pages of T1110.001 and T1133 in the **Technique Library**", type: answer_submitted, prompt: "M....", accept: [M1032, multi-factor authentication]}
+  - {id: defang, title: "Make the addresses harmless, so that nobody can click on them: write a defanged copy into `~/report/iocs.txt`", type: simulated_state, condition: "has(/home/learner/report/iocs.txt, /hxxp:\\/\\/203(\\[\\.\\]|\\.)0(\\[\\.\\]|\\.)113\\[\\.\\]50\\/kit/) && has(/home/learner/report/iocs.txt, /hxxps:\\/\\/box(\\[\\.\\]|\\.)cloudstore\\[\\.\\]example/) && !has(/home/learner/report/iocs.txt, /https?:/) && !has(/home/learner/report/iocs.txt, /\\d\\.\\d+$/m)"}
+  - {id: people, title: "Write `~/report/final.md`: the text of the draft, but without blaming anybody. No *Martin*, no *stupid*, no *as always*, and the router stays in", type: simulated_state, condition: "exists(/home/learner/report/final.md) && !has(/home/learner/report/final.md, /martin|stupid|as always/i) && has(/home/learner/report/final.md, /router/i) && has(/home/learner/report/final.md, /WS-12/)"}
+  - {id: links, title: "In `final.md`, the live links must go as well. Defang them there too", type: simulated_state, condition: "exists(/home/learner/report/final.md) && has(/home/learner/report/final.md, /hxxp:\\/\\//) && !has(/home/learner/report/final.md, /https?:\\/\\//)"}
+  - {id: sure, title: "*This was certainly a foreign state.* What may stand there instead?", type: simulated_state, condition: "case.sure == ok"}
+  - {id: cert, title: "Take the sentence with *certainly* out of `final.md`, and write which version of ATT&CK you used", detail: "The library has version 20.2", type: simulated_state, condition: "exists(/home/learner/report/final.md) && !has(/home/learner/report/final.md, /certainly/i) && has(/home/learner/report/final.md, /ATT&CK[^\\n]*20(\\.2)?\\b/i)"}
+  - {id: tlp, title: "Three versions for three readers. Give each one its **TLP** label", type: simulated_state, condition: "case.tlpall == ok && case.tlpnorth == ok && case.tlpred == ok"}
+  - {id: page, title: "Now page 1 for Mary: fill in the **Incident Report**", type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "What belongs to a good finding with ATT&CK?", options: ["The number, because everything else can be looked up", "What he did, when, the technique, and the evidence", "The number and the name of the group", "A picture of the whole matrix, with the field marked in red"], correct: 1, explanation: "The number connects your text with others. The behaviour and the evidence make it true."}
+  - {id: q2, prompt: "Why do you write `hxxp://203[.]0[.]113[.]50/kit` in a report?", options: ["Because the server speaks another protocol", "It is the official way to write IPv4 addresses since 2024", "So that nobody opens it by accident, not even a program", "So that the attacker cannot find his address in the report"], correct: 2, explanation: "Mail programs turn addresses into links and scanners open them. Defanged, it is only text."}
+  - {id: q3, prompt: "A document has the label TLP:AMBER. To whom may you pass it on?", options: ["To everybody who asks politely", "To nobody at all", "To the whole community, but not in public", "In your own organisation and to its clients, if they need to know"], correct: 3, explanation: "Community would be GREEN, only the organisation AMBER+STRICT, only the people present RED."}
+  - {id: q4, prompt: "\"Martin made a stupid mistake.\" What is wrong with this sentence in a report?", options: ["It names a person instead of the cause", "Mistakes must never be mentioned in a report, because of the insurance", "It is too short", "Martin should have written \"I\""], correct: 0, explanation: "Better: \"A rule in the router opened the laptop to the internet. Nobody checks such changes.\" Now something can be repaired."}
+  - {id: q5, prompt: "What does the word *likely* need in a report?", options: ["Nothing, it is clear by itself", "A reason: what makes it likely?", "A percentage with two places after the point", "The signature of the management, so that nobody else is responsible"], correct: 1, explanation: "\"Likely, because address and tool are the same.\" With the reason, a reader can check your thought."}

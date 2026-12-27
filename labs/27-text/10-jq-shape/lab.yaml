@@ -7,7 +7,7 @@ difficulty: advanced
 estimated_minutes: 60
 tags: [json, jq, cloud, reporting]
 objectives: [Build new objects from old ones, Group and add up, Write CSV from JSON, Use jq safely in a script]
-standards: {mitre_attack: [T1078.004, T1530, T1098.003, T1562.008], nist: [SP 800-61, SP 800-92]}
+standards: {mitre_attack: [T1078.004, T1530, T1098.003, T1685.002], nist: [SP 800-61, SP 800-92]}
 lesson: lesson.md
 desktop:
   machine: linux

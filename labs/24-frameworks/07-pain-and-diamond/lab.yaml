@@ -1,0 +1,136 @@
+schema_version: 1
+id: 07-pain-and-diamond
+title: Pain and diamonds
+summary: You block the address of an attacker, and tomorrow he has another one. Find out which of your alarms really hurt him. Then use the second classic of this work, the diamond, and discover that three companies were attacked by the same hand.
+track: core
+difficulty: intermediate
+estimated_minutes: 50
+tags: [pyramid of pain, diamond model, indicators, ioc, ttp, pivoting, threat intelligence]
+objectives: [Sort indicators by how much their loss hurts the attacker, Explain why a list of hashes gets old quickly, Describe an event with the four corners of the diamond model, Find connected attacks by pivoting, Say what a shared trace proves and what it does not]
+standards: {mitre_attack: [T1105, T1071.001, T1560.001, T1583.001]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [risk, frames]
+  apps: [pain, lanes, diamond, terminal, dossier, guide]
+  open: [pain]
+  banner: false
+  notify: {title: "He is back again", body: "Martin: I have blocked the fingerprint of kit.exe on Tuesday. On Wednesday the same thing came again, with another fingerprint. I have blocked this one as well. Guess what came today.", icon: pain}
+  files:
+    - {path: /home/learner/events/README, age: 0, content: "Attacks on members of the harbour association, one file each.\nThe same facts are in the window Diamond.\n"}
+    - {path: /home/learner/events/harbourline.txt, age: 0, content: "Harbourline, 18 November 2026, 01:12\nvictim          laptop WS-12\ninfrastructure  203.0.113.50\ncapability      kit.exe\ncapability      tar.exe\nadversary       works between 01:00 and 03:00\n"}
+    - {path: /home/learner/events/calder.txt, age: 20, content: "Calder Marine, 28 October 2026, 02:05\nvictim          two laptops in accounts\ninfrastructure  203.0.113.50\ninfrastructure  cdn.tide-update.example\ncapability      tidesvc.exe\n"}
+    - {path: /home/learner/events/seaham.txt, age: 15, content: "Seaham Freight, 3 November 2026, 02:40\nvictim          file server\ninfrastructure  cdn.tide-update.example\ncapability      document with a macro, delivery-note\n"}
+    - {path: /home/learner/events/fernhill.txt, age: 40, content: "Fernhill Bakery, 9 October 2026, 14:20\nvictim          the only computer in the office\ninfrastructure  192.0.2.144\ncapability      tar.exe\nadversary       a former employee, he has admitted it\n"}
+  frames:
+    lanes:
+      - id: levels
+        title: Trivial to tough
+        lead: Ten things that Martin knows about the attacker. Sort them by what the attacker has to do when you recognise them.
+        cols: [{id: hash, t: Hash values, sub: Trivial}, {id: ip, t: IP addresses, sub: Easy}, {id: domain, t: Domain names, sub: Simple}, {id: artifact, t: Network and host artefacts, sub: Annoying}, {id: tool, t: Tools, sub: Challenging}, {id: ttp, t: TTPs, sub: Tough}]
+        count: false
+        cards:
+          - {id: sha, t: "SHA-256 of kit.exe: 9f2c...", want: hash, no: "This is the fingerprint of one exact file."}
+          - {id: md, t: MD5 of the document delivery-note, want: hash, no: "MD5 is an old kind of fingerprint."}
+          - {id: addr, t: "203.0.113.50", want: ip, no: "Four numbers with points."}
+          - {id: net, t: "198.51.100.0/24", want: ip, no: "This is a whole block of addresses."}
+          - {id: dom, t: cdn.tide-update.example, want: domain, no: "This is a name that somebody has registered."}
+          - {id: ua, t: "His program calls itself \"Mozila/5.0\" in the web log, with one l", want: artifact, no: "A trace that his program leaves in the network."}
+          - {id: fold, t: "He always puts his files into C:\\Users\\Public\\tide", want: artifact, no: "A trace that he leaves on the computer. To change it, he must change his program."}
+          - {id: prog, t: "The program kit.exe in all its versions, recognised by its code", want: tool, no: "Not one file, but the whole tool, however he changes it."}
+          - {id: macro, t: "A program for documents starts a hidden shell", want: ttp, no: "No name, no address. This describes how he works."}
+          - {id: sched, t: "He packs data with normal tools and sends it to a storage service at night", want: ttp, no: "This is his way of working. To change it, he must learn something new."}
+      - id: model
+        title: Which model?
+        lead: You know four models now. Which one helps with which question?
+        cols: [{id: kc, t: Kill chain}, {id: att, t: ATT&CK}, {id: pain, t: Pyramid of Pain}, {id: dia, t: Diamond}]
+        count: false
+        cards:
+          - {id: far, t: How far did he get?, want: kc, no: "You need steps in an order."}
+          - {id: how, t: How exactly did he stay on the laptop?, want: att, no: "You need the exact way, with a number."}
+          - {id: worth, t: "Which of our 300 blocked values are worth the work?", want: pain, no: "You need to know what it costs him when he loses it."}
+          - {id: same, t: Were these two attacks the same people?, want: dia, no: "You need to compare who, with what, over what, against whom."}
+          - {id: cover, t: Which ways of attack do we not notice?, want: att, no: "You need the map with all ways."}
+          - {id: next, t: What else has used this server?, want: dia, no: "You go from one corner to other events. What was that called?"}
+    pain:
+      slots: 2
+      patience: 28800
+      lead: The same attacker sends you one wave after the other. Click on the levels that you want to recognise and block, then let the next wave come.
+      examples:
+        hash: "9f2c1e..., the fingerprint of kit.exe. He changes one byte."
+        ip: "203.0.113.50, his server. He rents another one."
+        domain: "cdn.tide-update.example. He registers a new name, and waits until it works."
+        artifact: "The word Mozila in his requests, the folder tide. He has to change his program."
+        tool: "kit.exe in all versions, recognised by its code. He needs another tool, and has to learn it."
+        ttp: "A document starts a hidden shell. He has to learn a new way of working."
+    diamond:
+      events:
+        - id: us
+          name: Harbourline
+          sub: 18 November, 01:12
+          text: "In the night, somebody signed in to a laptop, loaded a tool, packed documents and sent them away. He was there from 01:12 to 01:46."
+          cards:
+            - {id: v, t: Laptop WS-12, want: victim}
+            - {id: i, t: 203.0.113.50, want: infrastructure}
+            - {id: k, t: kit.exe, want: capability}
+            - {id: t, t: tar.exe, want: capability, yes: "Right. A normal program of Windows, but he used it as a tool."}
+            - {id: a, t: Works between 01:00 and 03:00, want: adversary, yes: "Right. Nobody knows his name. But when he works tells you something about him."}
+        - id: calder
+          name: Calder Marine
+          sub: 28 October, 02:05
+          hidden: true
+          text: "Two laptops in accounts called an unknown server every ten minutes. The tool was loaded from a second address."
+          cards: [{id: v, t: Two laptops in accounts, want: victim}, {id: i, t: 203.0.113.50, want: infrastructure}, {id: d, t: cdn.tide-update.example, want: infrastructure}, {id: k, t: tidesvc.exe, want: capability}]
+        - id: seaham
+          name: Seaham Freight
+          sub: 3 November, 02:40
+          hidden: true
+          text: "A mail with a delivery note that nobody had ordered. Three days later the file server was encrypted."
+          cards: [{id: v, t: File server, want: victim}, {id: d, t: cdn.tide-update.example, want: infrastructure}, {id: k, t: "Document with a macro, delivery-note", want: capability}]
+        - id: bakery
+          name: Fernhill Bakery
+          sub: 9 October, 14:20
+          hidden: true
+          text: "In the afternoon, somebody packed the recipes with tar.exe and took them away. A former employee has admitted it."
+          cards: [{id: v, t: The only computer in the office, want: victim}, {id: i, t: 192.0.2.144, want: infrastructure}, {id: k, t: tar.exe, want: capability}, {id: a, t: A former employee, want: adversary}]
+  risk:
+    dossier:
+      title: What follows from it?
+      judge: Your judgement
+      empty: Choose a question.
+      items:
+        - id: link
+          name: The bakery
+          sub: Same tool, same hand?
+          tabs: [{t: Facts, body: "Harbourline and Fernhill Bakery have one thing in common: `tar.exe`.\n\n`tar.exe` belongs to every Windows since 2018."}]
+          ask: [{id: d, label: Do these two attacks belong together?, options: ["Yes, they share a capability", "No. What everybody has connects nobody", "Yes, because both lie in October and November"], want: ["No. What everybody has connects nobody"], yes: "A shared trace is only worth something when it is rare. Before you connect two events, ask: how many others have this as well?", no: "How many computers in the world have tar.exe?"}]
+        - id: who
+          name: Who was it?
+          sub: The question of Mary
+          tabs: [{t: Mary, body: "\"So we know now who it was? The newspaper writes that attacks at night always come from the other side of the world.\""}]
+          ask: [{id: d, label: What do you answer?, options: ["Yes, the times prove the country", "We know that three attacks belong together. Who sits behind them, we do not know", "It was the former employee of the bakery"], want: ["We know that three attacks belong together. Who sits behind them, we do not know"], yes: "To name a culprit is called attribution. It needs much more than an address and a time, and both can be faked. For your defence you do not need the name.", no: "What do the shared server and the shared domain prove, and what do they not prove?"}]
+        - id: share
+          name: What do we pass on?
+          sub: The next member of the association
+          tabs: [{t: Drafts, body: "A: \"Block 203.0.113.50.\"\n\nB: \"A group attacks carriers. It sends delivery notes with macros, a hidden shell loads a tool to C:\\Users\\Public, small requests go out every ten minutes, and data leaves at night to a storage service. On 18 November it used 203.0.113.50 and cdn.tide-update.example.\"\n\nC: \"Be careful, there are attackers.\""}]
+          ask: [{id: d, label: Which warning helps the most?, options: [A, B, C], want: [B], yes: "The way of working lasts for months, the addresses perhaps for days. Together with the date, everybody knows what is what.", no: "How long will the warning be useful? And can somebody build an alarm from it?"}]
+checks:
+  - {id: hash, title: "Do as Martin did: in the **Pyramid of Pain**, block only *Hash values*, and let three waves come", type: simulated_state, condition: "pain.with.hash >= 3"}
+  - {id: through, title: "How many of these three waves got through?", type: answer_submitted, prompt: Number, accept: ["2", two]}
+  - {id: levels, title: "Ten things that Martin knows. Sort them by level on the **Sorting Board**", type: simulated_state, condition: "lane.levels == ok"}
+  - {id: gone, title: "Start again, and find the block after which the attacker gives up", detail: "You can look after two levels at the same time", type: simulated_state, condition: "pain.gone"}
+  - {id: cost, title: "How many days does he need to learn a new way of working? The log on the right says it", type: answer_submitted, prompt: Days, accept: ["21", 21 days]}
+  - {id: corners, title: "Now the **Diamond**. Describe the attack on Harbourline: put the five values to the four corners", type: simulated_state, condition: "dia.us == ok"}
+  - {id: pivot, title: "Go on from the corner Infrastructure: in how many attacks was `203.0.113.50` used?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "grep -l 203.0.113.50 ~/events/*.txt | wc -l"}
+  - {id: chain, title: "Follow the trail: which third company was attacked over a domain that the second one had met?", type: answer_submitted, prompt: Company, accept: [Seaham, Seaham Freight], verify: "grep -l cdn.tide-update.example ~/events/*.txt | grep -v calder | xargs head -1 | cut -d, -f1"}
+  - {id: common, title: "Pivot on `tar.exe` as well. Which company appears now?", type: answer_submitted, prompt: Company, accept: [Fernhill, Fernhill Bakery, bakery], verify: "grep -l tar.exe ~/events/*.txt | grep -v harbourline | xargs head -1 | cut -d, -f1"}
+  - {id: link, title: "Does this company belong to the same case? Judge it in **What follows from it?**", type: simulated_state, condition: "case.link == ok"}
+  - {id: tell, title: "Two more questions: who was it, and what do we pass on?", type: simulated_state, condition: "case.who == ok && case.share == ok"}
+  - {id: models, title: "Four models, six questions. Sort the second board", type: simulated_state, condition: "lane.model == ok"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You block the hash of a malicious file. What does the attacker need to get past it?", options: ["A new server in another country", "A new tool, which takes him weeks to write and to test", "One changed byte in the file", "The help of an employee"], correct: 2, explanation: "Any change gives another fingerprint. Programs do that automatically, for every single victim."}
+  - {id: q2, prompt: "Then why do people still collect hashes and addresses?", options: ["They are quick, exact and hardly give false alarms", "Because the law demands it", "Because they stay valid for years, once they are in the system", "Because there is nothing better"], correct: 0, explanation: "An indicator is not useless, only short-lived. It finds the known things at once. For everything new you need the upper levels."}
+  - {id: q3, prompt: "Which four corners does the diamond model have?", options: ["Who, when, where, why", "Adversary, capability, infrastructure, victim", "Tactic, technique, procedure, group", "Prevention, detection, response and recovery after it"], correct: 1, explanation: "An adversary uses a capability over an infrastructure against a victim. Every event has all four, even if you do not know one of them yet."}
+  - {id: q4, prompt: "Two attacks used the same program: PowerShell. What does this prove?", options: ["That it was the same group", "That both attackers bought it from the same seller", "That both victims had no updates", "Nearly nothing, because everybody uses it"], correct: 3, explanation: "Only rare things connect. A domain that somebody registered for himself is a strong link, a program of Windows is none."}
+  - {id: q5, prompt: "What does pivoting mean?", options: ["To block a value and wait for the next wave", "To go from one known value to other events that share it", "To turn an alarm off", "To change from one framework to another one, when the first one does not fit well"], correct: 1, explanation: "You stand on one corner and turn: what else was on this server? Which other victim met this tool? So one event becomes a campaign."}

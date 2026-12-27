@@ -1,0 +1,127 @@
+schema_version: 1
+id: 06-d3fend-detections
+title: D3FEND and good alarms
+summary: You know the ways of the attackers. Now learn the words for the ways of the defenders, and build three alarms yourself. An alarm has to find the attack, and it must not wake up Martin for every normal working day.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [d3fend, detection, sigma, false positives, threshold, alarms, tuning]
+objectives: [Sort defences into the seven tactics of D3FEND, Go from an attack to the defences that touch the same thing, Write a detection rule and test it on data, Remove false alarms without losing the attack, Count over time instead of looking at single lines]
+standards: {mitre_attack: [T1059.001, T1110.003, T1567.002], nist: [CSWP 29]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [risk, frames]
+  apps: [bench, shield, lanes, terminal, dossier, guide]
+  open: [shield]
+  banner: false
+  notify: {title: "214 alarms before lunch", body: "Martin: I have built an alarm for PowerShell. It works! It has called me 214 times today. The attack was number 97, I think. Can we do this better? Paige says there is a list for defenders as well, D3FEND.", icon: bench}
+  frames:
+    resume: {ps: {rule: {id: ps, where: [[command, contains, "-enc"]], not: [[parent, is, tideagent.exe]]}}, spray: {rule: {id: spray, where: [[result, is, fail]], group: {by: address, of: user, n: 6, mins: 10}}}, out: {rule: {id: out, where: [[host, is, box.cloudstore.example], [method, is, PUT]], not: [[user, is, backup], [agent, starts with, Tidebrowser]]}}}
+    lanes:
+      - id: d3
+        title: What we do
+        lead: Ten measures of Harbourline. Put each one into the tactic of D3FEND to which it belongs.
+        cols: [{id: Model, t: Model, sub: Know what you have}, {id: Harden, t: Harden, sub: Make it harder}, {id: Detect, t: Detect, sub: Notice it}, {id: Isolate, t: Isolate, sub: Keep apart}, {id: Deceive, t: Deceive, sub: Lay a trap}, {id: Evict, t: Evict, sub: Throw him out}, {id: Restore, t: Restore, sub: Bring it back}]
+        count: false
+        cards:
+          - {id: list, t: List of all computers and who uses them, want: Model, no: "It stops nobody. It tells you what is there."}
+          - {id: mfa, t: Second proof at the sign-in, want: Harden, no: "It is there before the attack, and makes it harder."}
+          - {id: patch, t: Updates every month, want: Harden, no: "A closed hole is harder to use. This happens before an attack."}
+          - {id: log, t: Alarm for many failed sign-ins, want: Detect, no: "It does not stop anything. It calls you."}
+          - {id: vlan, t: The cranes have a network of their own, want: Isolate, no: "A wall between two parts: what happens here does not reach over there."}
+          - {id: allowl, t: Only programs from a list may start, want: [Isolate, Harden], no: "In D3FEND, allowing and denying programs belongs to a wall around them."}
+          - {id: fake, t: "A file salaries-2026.xlsx that nobody needs, with an alarm on it", want: Deceive, no: "Nobody has a good reason to open it. What is it, then?"}
+          - {id: lock, t: Lock the account of Paige and end her sessions, want: Evict, no: "Somebody sits inside with her name. Now he is thrown out."}
+          - {id: kill, t: End the program tidesvc.exe and delete it, want: Evict, no: "The attacker is inside with this program. What happens to him now?"}
+          - {id: back, t: Bring back the files from the backup, want: Restore, no: "The attack is over. What do you do with the damage?"}
+    bench:
+      cases:
+        - id: ps
+          title: Hidden PowerShell
+          tab: 1 PowerShell
+          tag: T1059.001
+          file: ~/rules/hidden-powershell.yml
+          logsource: ["category: process_creation", "product: windows"]
+          when: one working day
+          lead: "Two documents with macros started PowerShell today, with an encoded command. Write a rule that finds both, and nothing else.\n\nTide Agent is our own program for updates. It is allowed to do what it does."
+          fields: [program, command, parent, user, computer]
+          show: [time, computer, user, parent, program, command]
+          max: 0
+          refuse:
+            - {in: "where", field: ["user", "computer"], text: "It names the user or the computer of this one attack. Tomorrow he sits at another laptop. Describe what he does, not where."}
+            - {in: "not", field: ["user", "computer"], text: "A whole person or computer gets an exception. Whoever takes over this account becomes invisible for the alarm. Which program starts the harmless ones?"}
+            - {in: "not", field: ["command"], text: "The attacker writes his own command, so he can write this into it as well. Which program starts the harmless ones? That is harder to imitate."}
+          events: [{"time": "07:02:11", "computer": "WS-02", "user": "lily", "parent": "explorer.exe", "program": "mailbox.exe", "command": "mailbox.exe"}, {"time": "07:15:40", "computer": "WS-12", "user": "martin", "parent": "tideagent.exe", "program": "powershell.exe", "command": "powershell.exe -NoProfile -EncodedCommand RwBlAHQALQBIAG8AdABGAGkAeAA="}, {"time": "07:16:02", "computer": "WS-02", "user": "lily", "parent": "tideagent.exe", "program": "powershell.exe", "command": "powershell.exe -NoProfile -EncodedCommand RwBlAHQALQBIAG8AdABGAGkAeAA="}, {"time": "07:16:09", "computer": "WS-07", "user": "owen", "parent": "tideagent.exe", "program": "powershell.exe", "command": "powershell.exe -NoProfile -EncodedCommand RwBlAHQALQBIAG8AdABGAGkAeAA="}, {"time": "07:40:25", "computer": "WS-07", "user": "owen", "parent": "explorer.exe", "program": "tidebrowser.exe", "command": "tidebrowser.exe"}, {"time": "08:01:13", "computer": "SRV-1", "user": "martin", "parent": "services.exe", "program": "powershell.exe", "command": "powershell.exe -File C:\\Scripts\\backup.ps1"}, {"time": "08:12:50", "computer": "WS-09", "user": "tyler", "parent": "mailbox.exe", "program": "docwriter.exe", "command": "docwriter.exe C:\\Users\\tyler\\Downloads\\offer-0812.docm"}, {"time": "08:12:58", "computer": "WS-09", "user": "tyler", "parent": "docwriter.exe", "program": "powershell.exe", "command": "powershell.exe -w hidden -enc SQBFAFgAIAAoAE4A...", "evil": "doc"}, {"time": "08:30:44", "computer": "WS-04", "user": "grace", "parent": "explorer.exe", "program": "tablewright.exe", "command": "tablewright.exe"}, {"time": "08:41:19", "computer": "WS-12", "user": "martin", "parent": "explorer.exe", "program": "powershell.exe", "command": "powershell.exe"}, {"time": "08:55:31", "computer": "WS-04", "user": "grace", "parent": "docwriter.exe", "program": "printui.exe", "command": "printui.exe /p \"2nd floor\""}, {"time": "09:05:02", "computer": "WS-02", "user": "lily", "parent": "explorer.exe", "program": "shipsync.exe", "command": "shipsync.exe"}, {"time": "09:05:04", "computer": "WS-02", "user": "lily", "parent": "shipsync.exe", "program": "powershell.exe", "command": "powershell.exe -NoProfile -Command Get-Date"}, {"time": "10:20:37", "computer": "WS-04", "user": "grace", "parent": "mailbox.exe", "program": "tablewright.exe", "command": "tablewright.exe C:\\Users\\grace\\Downloads\\prices.xlsm"}, {"time": "10:20:49", "computer": "WS-04", "user": "grace", "parent": "tablewright.exe", "program": "powershell.exe", "command": "powershell.exe -W Hidden -EncodedCommand JABjAD0A...", "evil": "table"}, {"time": "11:15:12", "computer": "WS-07", "user": "owen", "parent": "tideagent.exe", "program": "powershell.exe", "command": "powershell.exe -NoProfile -EncodedCommand RwBlAHQALQBEAGkAcwBrAA=="}, {"time": "13:02:55", "computer": "WS-09", "user": "tyler", "parent": "explorer.exe", "program": "docwriter.exe", "command": "docwriter.exe C:\\plans\\yard.docx"}, {"time": "14:44:08", "computer": "SRV-1", "user": "martin", "parent": "services.exe", "program": "powershell.exe", "command": "powershell.exe -File C:\\Scripts\\clean-temp.ps1"}, {"time": "15:10:21", "computer": "WS-02", "user": "lily", "parent": "explorer.exe", "program": "notepad.exe", "command": "notepad.exe C:\\notes\\encoder.txt"}]
+        - id: spray
+          title: Password spraying
+          tab: 2 Sign-ins
+          tag: T1110.003
+          file: ~/rules/password-spraying.yml
+          logsource: ["category: authentication"]
+          when: one morning
+          lead: "One address tried one password on many accounts. No single line is suspicious: everybody mistypes a password now and then. The alarm must count.\n\n10.20.4.9 is the computer in the canteen, where many people sign in. 10.20.4.21 is Martin, after his holidays."
+          fields: [result, user, address]
+          show: [time, user, address, result]
+          max: 0
+          refuse:
+            - {in: "where", field: ["user", "address"], text: "It names an address or a user of this one attack. Tomorrow he has another address. Count instead."}
+            - {in: "not", field: ["user", "address"], text: "This person or computer is invisible for the alarm from now on. Without an exception it works too, when you count the right thing."}
+            - {in: "group", field: ["user"], text: "It counts lines. Somebody who mistypes his own password again and again after the holidays makes as many of them. Count different users."}
+          events: [{"time": "06:58:12", "user": "mary", "address": "10.20.4.9", "result": "ok"}, {"time": "07:03:40", "user": "lily", "address": "10.20.4.9", "result": "ok"}, {"time": "07:21:09", "user": "owen", "address": "10.20.4.9", "result": "ok"}, {"time": "07:33:18", "user": "grace", "address": "10.20.4.9", "result": "ok"}, {"time": "07:41:02", "user": "martin", "address": "10.20.4.21", "result": "fail"}, {"time": "07:41:09", "user": "martin", "address": "10.20.4.21", "result": "fail"}, {"time": "07:41:15", "user": "martin", "address": "10.20.4.21", "result": "fail"}, {"time": "07:41:30", "user": "martin", "address": "10.20.4.21", "result": "fail"}, {"time": "07:41:44", "user": "martin", "address": "10.20.4.21", "result": "fail"}, {"time": "07:42:01", "user": "martin", "address": "10.20.4.21", "result": "fail"}, {"time": "07:42:20", "user": "martin", "address": "10.20.4.21", "result": "fail"}, {"time": "07:42:41", "user": "martin", "address": "10.20.4.21", "result": "fail"}, {"time": "07:43:05", "user": "martin", "address": "10.20.4.21", "result": "fail"}, {"time": "07:43:30", "user": "martin", "address": "10.20.4.21", "result": "fail"}, {"time": "07:44:02", "user": "martin", "address": "10.20.4.21", "result": "fail"}, {"time": "07:51:10", "user": "martin", "address": "10.20.4.21", "result": "ok"}, {"time": "08:00:12", "user": "tyler", "address": "10.20.4.9", "result": "fail"}, {"time": "08:02:40", "user": "jason", "address": "10.20.4.9", "result": "fail"}, {"time": "08:03:05", "user": "paige", "address": "10.20.4.9", "result": "fail"}, {"time": "08:03:20", "user": "paige", "address": "10.20.4.9", "result": "ok"}, {"time": "08:31:04", "user": "mary", "address": "198.51.100.140", "result": "fail", "evil": "spray"}, {"time": "08:31:24", "user": "martin", "address": "198.51.100.140", "result": "fail", "evil": "spray"}, {"time": "08:31:57", "user": "paige", "address": "198.51.100.140", "result": "fail", "evil": "spray"}, {"time": "08:32:23", "user": "lily", "address": "198.51.100.140", "result": "fail", "evil": "spray"}, {"time": "08:32:42", "user": "tyler", "address": "198.51.100.140", "result": "fail", "evil": "spray"}, {"time": "08:33:00", "user": "owen", "address": "198.51.100.140", "result": "fail", "evil": "spray"}, {"time": "08:33:22", "user": "jason", "address": "198.51.100.140", "result": "fail", "evil": "spray"}, {"time": "08:33:55", "user": "grace", "address": "198.51.100.140", "result": "fail", "evil": "spray"}, {"time": "08:34:24", "user": "dylan", "address": "198.51.100.140", "result": "fail", "evil": "spray"}, {"time": "08:34:52", "user": "ruth", "address": "198.51.100.140", "result": "fail", "evil": "spray"}, {"time": "08:35:10", "user": "colin", "address": "198.51.100.140", "result": "fail", "evil": "spray"}, {"time": "08:35:36", "user": "nora", "address": "198.51.100.140", "result": "fail", "evil": "spray"}, {"time": "09:10:51", "user": "jason", "address": "10.20.4.9", "result": "fail"}, {"time": "09:11:07", "user": "jason", "address": "10.20.4.9", "result": "ok"}, {"time": "11:25:03", "user": "tyler", "address": "10.20.4.9", "result": "fail"}]
+        - id: out
+          title: Data goes to a storage service
+          tab: 3 Uploads
+          tag: T1567.002
+          file: ~/rules/cloud-upload.yml
+          logsource: ["category: proxy"]
+          when: one day
+          lead: "Somebody sent files from the laptop of Grace to a storage service, twice, with two different programs. But the service is also used for good reasons: our backup goes there every night, and Ruth from marketing sends photos with the browser.\n\nWrite the rule on your own."
+          fields: [host, method, agent, user, computer]
+          show: [time, computer, user, agent, host, method, megabytes]
+          max: 0
+          refuse:
+            - {in: "where", field: ["user", "computer"], text: "It names the user or the computer of this one attack. Tomorrow he uses another laptop. Describe what he does."}
+            - {in: "not", field: ["user", "computer"], allow: ["backup", "SRV-1"], text: "A whole person gets an exception. Whoever takes over the account of Ruth can then upload everything. What does she use for her uploads, and the attacker does not?"}
+          events: [{"time": "02:00:11", "computer": "SRV-1", "user": "backup", "agent": "restic/0.17", "host": "box.cloudstore.example", "method": "PUT", "megabytes": "2210"}, {"time": "07:44:19", "computer": "WS-02", "user": "lily", "agent": "Tidebrowser/131", "host": "www.harbour-authority.example", "method": "GET", "megabytes": "0"}, {"time": "08:15:33", "computer": "WS-05", "user": "ruth", "agent": "Tidebrowser/131", "host": "box.cloudstore.example", "method": "PUT", "megabytes": "34"}, {"time": "08:40:02", "computer": "WS-05", "user": "ruth", "agent": "Tidebrowser/131", "host": "box.cloudstore.example", "method": "PUT", "megabytes": "28"}, {"time": "09:12:46", "computer": "WS-12", "user": "martin", "agent": "curl/8.7", "host": "packages.example", "method": "GET", "megabytes": "0"}, {"time": "09:58:20", "computer": "WS-09", "user": "tyler", "agent": "Tidebrowser/131", "host": "weather.example", "method": "GET", "megabytes": "0"}, {"time": "10:31:07", "computer": "WS-04", "user": "grace", "agent": "curl/8.7", "host": "box.cloudstore.example", "method": "PUT", "megabytes": "48", "evil": "curl"}, {"time": "11:02:15", "computer": "WS-07", "user": "owen", "agent": "Tidebrowser/131", "host": "box.cloudstore.example", "method": "GET", "megabytes": "0"}, {"time": "12:20:40", "computer": "WS-05", "user": "ruth", "agent": "Tidebrowser/131", "host": "box.cloudstore.example", "method": "PUT", "megabytes": "61"}, {"time": "13:37:52", "computer": "WS-04", "user": "grace", "agent": "PowerShell/5.1", "host": "box.cloudstore.example", "method": "PUT", "megabytes": "112", "evil": "ps"}, {"time": "15:08:09", "computer": "SRV-1", "user": "backup", "agent": "restic/0.17", "host": "box.cloudstore.example", "method": "GET", "megabytes": "1"}, {"time": "16:45:30", "computer": "WS-12", "user": "martin", "agent": "curl/8.7", "host": "tickets.harbourline.lab", "method": "POST", "megabytes": "1"}]
+  risk:
+    dossier:
+      title: The morning of Martin
+      judge: What do you say?
+      empty: Choose a question.
+      items:
+        - id: tired
+          name: 214 alarms
+          sub: The alarm works
+          tabs: [{t: Martin, body: "\"The rule says: call me for every PowerShell. It finds the attack for sure. After the tenth alarm I only click them away.\""}]
+          ask: [{id: d, label: What is the problem?, options: ["There is none, it finds the attack", "A rule that nobody reads any more finds nothing", "PowerShell should be deleted from every computer"], want: ["A rule that nobody reads any more finds nothing"], yes: "This is called alert fatigue. Real attacks have been missed because of it, although the alarm was there.", no: "Who reads alarm number 97?"}]
+        - id: silent
+          name: The silent alarm
+          sub: No alarm for three weeks
+          tabs: [{t: Paige, body: "\"The rule for new accounts has not said anything for three weeks. So nobody has made an account. Or is it broken? How would we know?\""}]
+          ask: [{id: d, label: What do you do?, options: ["Wait for an attack", "Make a test account yourself, and see whether the alarm comes", "Lower the threshold, until something comes"], want: ["Make a test account yourself, and see whether the alarm comes"], yes: "Test alarms like smoke detectors: press the button. Agree on it beforehand, so that nobody gets a fright, and write down the day.", no: "How do you find out whether a smoke detector works?"}]
+        - id: except
+          name: The exception
+          sub: "\"But none of these: user is martin\""
+          tabs: [{t: Owen, body: "\"Most false alarms came from Martin. So I wrote an exception: nothing that Martin does is reported any more. Now it is quiet.\""}]
+          ask: [{id: d, label: What is wrong with it?, options: ["Nothing, he is the administrator", "Whoever has the account of Martin becomes invisible", "The exception should also contain Mary"], want: ["Whoever has the account of Martin becomes invisible"], yes: "Make exceptions as narrow as possible: this program, started by that one, on these computers. Never a whole person, least of all the administrator.", no: "Which account does an attacker like most?"}]
+checks:
+  - {id: seven, title: "Look at all seven tactics in the **Defence Library**", type: simulated_state, condition: "d3.seen.Model && d3.seen.Harden && d3.seen.Detect && d3.seen.Isolate && d3.seen.Deceive && d3.seen.Evict && d3.seen.Restore"}
+  - {id: board, title: "What does Harbourline do already? Sort the ten measures on the **Sorting Board**", type: simulated_state, condition: "lane.d3 == ok"}
+  - {id: against, title: "Password spraying is T1110.003. Which defences work on the same thing? Open the second tab of the library, and enter the number", type: simulated_state, condition: "d3.for == T1110.003"}
+  - {id: trap, title: "One of these defences is a trap. What is its number?", type: answer_submitted, prompt: "D3-...", accept: [D3-DUC, DUC, decoy user credential, d3-duc decoy user credential]}
+  - {id: tired, title: "Before you build something better: what is wrong with the alarm of Martin? First question in **The morning of Martin**", type: simulated_state, condition: "case.tired == ok"}
+  - {id: naive, title: "**Rule Bench**, first tab. Let the rule *command contains -enc* run. How many false alarms does it give?", type: answer_submitted, prompt: Number, accept: ["4", four]}
+  - {id: ps, title: "Now make it good: both attacks, no false alarm", type: simulated_state, condition: "rule.ps == ok"}
+  - {id: single, title: "Second tab. Write the rule *result is fail*, without counting. How many lines does it find?", type: answer_submitted, prompt: Number, accept: ["28"]}
+  - {id: spray, title: "Use **Count over time**, so that only the attacker is found, and neither the canteen nor Martin", type: simulated_state, condition: "rule.spray == ok && rule.spray.kinds ~ /group/"}
+  - {id: out, title: "Third tab: write the rule for the uploads without help", type: simulated_state, condition: "rule.out == ok"}
+  - {id: text, title: "Every rule was also saved as text, in `~/rules`. In `hidden-powershell.yml`: which ATT&CK tag does it have?", detail: "The format is called Sigma", type: answer_submitted, prompt: "attack....", accept: [attack.t1059.001, t1059.001]}
+  - {id: care, title: "An alarm needs care. Answer the two other questions in **The morning of Martin**", type: simulated_state, condition: "case.silent == ok && case.except == ok"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is the difference between D3FEND and ATT&CK?", options: ["D3FEND is the paid version of ATT&CK, with more detail", "ATT&CK describes attacks, D3FEND describes defences", "D3FEND is only for the military", "ATT&CK is for Windows, D3FEND for Linux and for the cloud"], correct: 1, explanation: "Both are kept by MITRE. The link between them are the things that both touch, for example a password or a file."}
+  - {id: q2, prompt: "A rule finds every attack and gives 200 false alarms a day. How good is it?", options: ["Very good, because no attack is missed", "Good enough, if somebody works on weekends", "Bad, soon nobody will look at it", "That depends only on how fast the computer is"], correct: 2, explanation: "Alarms are read by people. Too many of them, and the real one drowns."}
+  - {id: q3, prompt: "Why do you count different *users* for each address when you look for password spraying?", options: ["Because the attacker tries each account only once or twice", "Because addresses are easier to sort", "Because users have shorter names than addresses", "Because failed sign-ins without a user are not written into the log"], correct: 0, explanation: "Somebody who forgot his password gives many failures for one user. Somebody who sprays gives one failure for each of many users."}
+  - {id: q4, prompt: "Which exception is the best one for a rule about PowerShell?", options: ["Everything that the administrator does", "Everything on servers", "Everything before nine o'clock, because then the updates run", "The update program, when it is the parent"], correct: 3, explanation: "The narrower, the better. But check that an attacker cannot use the same name: a good rule also looks at the full path of the program."}
+  - {id: q5, prompt: "You find the attacker, lock the account and delete his program. Which tactic of D3FEND is that?", options: [Harden, Evict, Restore, Deceive], correct: 1, explanation: "To evict means to throw somebody out. Restore comes afterwards: bringing back what he has broken."}

@@ -7,7 +7,7 @@ difficulty: beginner
 estimated_minutes: 50
 tags: [social engineering, phishing, spear phishing, bec, vishing, mail headers, spf, dkim, dmarc, security culture]
 objectives: [Recognise a false mail by address, "link and purpose", "Read the checks SPF, DKIM and DMARC in the source of a mail", Name the tricks that work on people, React well when somebody has clicked]
-standards: {nist: [SP 800-177r1, SP 800-50r1], mitre_attack: [T1566.001, T1566.002, T1598, T1656], cis: [Control 9, Control 14]}
+standards: {nist: [SP 800-177r1, SP 800-50r1], mitre_attack: [T1566.001, T1566.002, T1598, T1684.001], cis: [Control 9, Control 14]}
 lesson: lesson.md
 desktop:
   machine: linux

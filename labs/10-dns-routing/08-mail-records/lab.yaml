@@ -7,7 +7,7 @@ difficulty: intermediate
 estimated_minutes: 60
 tags: [spf, dkim, dmarc, mail, spoofing, phishing, dns]
 objectives: [Read the headers of a forged message, Write an SPF record and test it, Publish a DKIM key, Introduce DMARC step by step]
-standards: {mitre_attack: [T1566, T1656], nist: [SP 800-177, SP 800-81], cis: [Control 9]}
+standards: {mitre_attack: [T1566, T1684.001], nist: [SP 800-177, SP 800-81], cis: [Control 9]}
 lesson: lesson.md
 desktop:
   machine: net

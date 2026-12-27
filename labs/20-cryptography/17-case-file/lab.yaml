@@ -7,7 +7,7 @@ difficulty: advanced
 estimated_minutes: 60
 tags: [case, investigation, signature, hmac, certificates, incident response]
 objectives: [Combine hashes signatures and decryption in one investigation, Tell a valid signature from a trusted one, Find an account that was taken over, Close the case with a clear report]
-standards: {mitre_attack: [T1566.001, T1110.002, T1070.002, T1583.001, T1657], cwe: [CWE-347, CWE-521], nist: [SP 800-61, SP 800-86]}
+standards: {mitre_attack: [T1566.001, T1110.002, T1685.006, T1583.001, T1657], cwe: [CWE-347, CWE-521], nist: [SP 800-61, SP 800-86]}
 lesson: lesson.md
 desktop:
   machine: linux

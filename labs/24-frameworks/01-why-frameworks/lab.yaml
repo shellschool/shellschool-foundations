@@ -1,0 +1,127 @@
+schema_version: 1
+id: 01-why-frameworks
+title: One language for security
+summary: Four companies tell the same story, and every time it sounds different. Find out what common names are good for, which framework answers which question, and what none of them can promise.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [frameworks, mitre att&ck, nist csf, cis controls, kill chain, d3fend, nice]
+objectives: [Explain why security people use common names, Choose the framework that answers a question, "Tell a description, a goal, a to-do list and a duty apart", Recognise promises that no framework makes]
+standards: {mitre_attack: [T1566.001, T1059.001, T1078, T1486], nist: [CSWP 29, SP 800-181r1]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [risk, frames]
+  apps: [mailbox, terminal, atlas, lanes, dossier, guide]
+  open: [mailbox]
+  banner: false
+  notify: {title: "Three letters before nine", body: "Mary: The insurer, a customer and the harbour association want to know how safe we are. They all use other words. Can you tell me what they mean? Their mails are in your mailbox.", icon: mailbox}
+  files:
+    - {path: /home/learner/reports/README, age: 0, content: "Four short reports from members of the harbour association.\nThe names of the companies are invented by the association.\n"}
+    - {path: /home/learner/reports/seaham.txt, age: 2, content: "Report of Seaham Freight\n\nThe attack began with phishing (T1566.001).\nThe attachment started PowerShell (T1059.001).\nThe program came back after every restart through a Run key (T1547.001).\nOn the third day the file server was encrypted (T1486).\n"}
+    - {path: /home/learner/reports/tidewell.txt, age: 3, content: "Report of Tidewell Boats\n\nA clerk opened an infected attachment of an e-mail.\nA hidden script loaded something from the internet.\nTwo days later nobody could open a file any more, and there was a note on every desktop.\n"}
+    - {path: /home/learner/reports/calder.txt, age: 5, content: "Report of Calder Marine\n\nVector: maldoc via SMTP (T1566.001), opened by a user in accounts (T1204.002).\nPost-ex: local account discovery (T1087.001), collection with 7-Zip (T1560.001).\nExfil to a public storage service (T1567.002), 2.1 GB.\n"}
+    - {path: /home/learner/reports/moorfield.txt, age: 6, content: "Report of Moorfield Crane Hire\n\nSomebody signed in to our remote access with a real password (T1078).\nHe went on to the file server with Remote Desktop (T1021.001).\nThen everything was locked, and he wanted money for the key (T1486).\n"}
+  risk:
+    mail:
+      external: true
+      messages:
+        - {id: insurer, name: Harbour Mutual, addr: cyber@harbour-mutual.example, ip: 192.0.2.61, date: "Wed 18 Nov 2026 08:05", subject: "Your contract for next year", why: "This mail is genuine. Mary knows the sender.", body: "Dear Harbourline,\n\nfor the new contract we need a picture of your whole security: who is responsible, what you protect, how you notice an attack, and how you would come back after it. **Where do you stand today, and where do you want to be in a year?**\n\nWe do not need technical details. Two pages for the management are enough.\n\nHarbour Mutual"}
+        - {id: customer, name: Northgate Foods, addr: security@northgate-foods.example, ip: 192.0.2.74, date: "Wed 18 Nov 2026 08:21", subject: "Question of our security team", why: "This mail is genuine. Northgate is a customer since 2019.", body: "Hello,\n\nlast month a group attacked three carriers in our region. We know how these people work: false attachments, PowerShell, scheduled tasks, Remote Desktop.\n\n**Which of these ways of attack would you notice?** A list with the usual numbers helps us most.\n\nNorthgate Foods, security"}
+        - {id: harbour, name: Harbour association, addr: office@harbour-association.example, ip: 192.0.2.19, date: "Wed 18 Nov 2026 08:40", subject: "Where should small members begin?", why: "This mail is genuine.", body: "Dear members,\n\nmany of you are small and have nobody for security. You ask us every week: **what should we do first, second and third?** Has one of you worked with a list like that?\n\nWe would like to recommend one at the meeting in December.\n\nHarbour association"}
+        - id: mary
+          name: Mary Oakley
+          addr: mary.oakley@harbourline.lab
+          date: "Wed 18 Nov 2026 09:20"
+          after: "case.solved >= 3"
+          subject: Which one do we need?
+          why: "This is really Mary."
+          body: "Thank you, now I know what they want.\n\nBut tell me honestly: there are so many of these things. Which one do **we** need? Shall I buy the largest one, so that it is done?\n\nMary"
+          replies:
+            - {id: big, label: "Take ATT&CK, it has the most entries", text: "Let us take ATT&CK. It has more than 200 techniques, so nothing is missing.", then: "Mary: 200 techniques? And what do I do with them on Monday?"}
+            - {id: question, label: "First the question, then the framework", text: "None of them is a product. Each one answers one kind of question. For the insurer we describe our goals, for Northgate we name what we can notice, and for our own work next week we take a short list in a good order. Most of it is free.", then: "Mary: That I can explain to the others. So we begin with the question. Good."}
+            - {id: none, label: "None, we have a firewall", text: "We do not need any of this. We have a firewall and an antivirus.", then: "Mary: And what do I write to the insurer?"}
+    dossier:
+      title: Letters and promises
+      judge: Your answer
+      empty: Choose a letter or a promise.
+      items:
+        - id: insurer
+          name: "Letter: the insurer"
+          sub: Harbour Mutual, two pages for the management
+          tabs: [{t: What they want, body: "They want to see the whole security of a company, in words that a manager understands. And they want two pictures: today, and in a year."}]
+          ask: [{id: d, label: What do we send them?, options: ["A list of ATT&CK numbers", "A profile with the six functions of the NIST CSF", "The first six CIS Controls", "The kill chain of the last attack"], want: ["A profile with the six functions of the NIST CSF"], yes: "The CSF has exactly this: a profile of today and a profile of the goal. You make one in lab 8.", no: {"A list of ATT&CK numbers": "Two hundred technical numbers say nothing about who is responsible or how you come back.", any: "They ask about the whole company, today and in a year. Which framework sorts goals?"}}]
+        - id: customer
+          name: "Letter: the customer"
+          sub: Northgate Foods, security team
+          tabs: [{t: What they want, body: "They know how a certain group works, and ask which of these ways you would notice. The \"usual numbers\" look like this: T1566.001."}]
+          ask: [{id: d, label: What do we send them?, options: ["The names of our firewall and our antivirus", "A profile with the six functions of the NIST CSF", "A list of ATT&CK techniques that we can notice", "A list of the jobs in our team"], want: ["A list of ATT&CK techniques that we can notice"], yes: "Attack and defence meet at the same number. You make such a map in lab 5.", no: "They speak about ways of attack. In which framework do these have numbers?"}]
+        - id: harbour
+          name: "Letter: the harbour association"
+          sub: Small companies without a security team
+          tabs: [{t: What they want, body: "First, second, third. They need steps in a sensible order that a small company can really do."}]
+          ask: [{id: d, label: What do we recommend?, options: ["The CIS Controls, first group", "All techniques of ATT&CK, from left to right", "D3FEND, from A to Z", "Nothing, everybody must find his own way"], want: ["The CIS Controls, first group"], yes: "The CIS Controls have a first group that is made for small companies. Lab 9 is about it.", no: "Look for the framework that says what to do first."}]
+        - id: cert
+          name: "Promise 1: certified"
+          sub: From an advertisement
+          tabs: [{t: The text, body: "\"Our product **Wallkeeper** is officially MITRE ATT&CK certified. With it, your company meets ATT&CK completely.\""}]
+          ask: [{id: d, label: What is wrong with it?, options: ["Nothing, that is a good sign", "ATT&CK describes attackers. A company cannot meet it, and it gives no certificate to products", "Only the price is missing"], want: ["ATT&CK describes attackers. A company cannot meet it, and it gives no certificate to products"], no: "What does ATT&CK describe: what a company must do, or what attackers do?"}]
+        - id: full
+          name: "Promise 2: all green"
+          sub: From a presentation
+          tabs: [{t: The text, body: "\"We cover **100 per cent** of all techniques. All fields of the map are green. So you can sleep well.\""}]
+          ask: [{id: d, label: What do you ask?, options: ["How a green field was tested, and in how many ways the technique can be done", "Whether the map is also available in blue", "Whether the map can be printed for the office"], want: ["How a green field was tested, and in how many ways the technique can be done"], yes: "One technique can be done in many ways. One rule that finds one of them does not make the field green. MITRE itself says that full coverage of its list guarantees nothing.", no: "What must have happened before somebody may paint a field green?"}]
+        - id: safe
+          name: "Promise 3: therefore safe"
+          sub: From a letter to customers
+          tabs: [{t: The text, body: "\"We follow the NIST Cybersecurity Framework. **Therefore** your data cannot be stolen from us.\""}]
+          ask: [{id: d, label: What is wrong with it?, options: ["The CSF is only for authorities", "A framework helps to think of everything. It does not stop anybody", "The CSF is too old for such a promise"], want: ["A framework helps to think of everything. It does not stop anybody"], no: "The framework is used by all kinds of companies, and version 2.0 is from 2024. Look at the word \"therefore\"."}]
+  frames:
+    resume: {letters: {cases: [insurer, customer, harbour]}}
+    lanes:
+      - id: which
+        title: Which one answers it?
+        lead: Eight questions from the working week. Put each one to the framework that answers it.
+        cols: [{id: kc, t: Kill chain, sub: Steps of an attack}, {id: att, t: ATT&CK, sub: Ways of attack}, {id: d3, t: D3FEND, sub: Ways of defence}, {id: csf, t: NIST CSF, sub: Goals of a company}, {id: cis, t: CIS Controls, sub: Measures in order}, {id: nice, t: NICE, sub: Work and skills}]
+        count: false
+        cards:
+          - {id: far, t: How far did he get?, sub: "He was stopped before he could settle in", want: kc, no: "Think of a chain of steps, from the first look to the goal."}
+          - {id: how, t: How exactly did he get the passwords?, sub: "He tried one password on all accounts", want: att, no: "This asks for one exact way of attack."}
+          - {id: group, t: Which tricks does this group use?, sub: "We want to compare two groups", want: att, no: "Where do ways of attack have numbers, so that you can compare?"}
+          - {id: against, t: What can we set against password spraying?, sub: "We look for ideas for the defence", want: d3, no: "You know the attack already. Which framework collects defences?"}
+          - {id: whole, t: Have we forgotten a whole area?, sub: "For example, who decides, or how we come back", want: csf, no: "It is about the whole company, not about one attack."}
+          - {id: manage, t: How do we explain our security to the management?, sub: "In six words, on one page", want: csf, no: "Six words, one page: Govern, Identify, Protect, Detect, Respond, Recover."}
+          - {id: monday, t: What do we do on Monday?, sub: "We are twelve people and have done nothing yet", want: cis, no: "You need a list with an order, the first things first."}
+          - {id: job, t: What must a new colleague be able to do?, sub: "We write a job advertisement", want: nice, no: "This one is about people and their work."}
+      - id: kind
+        title: What kind of text is it?
+        lead: Some texts describe, some set goals, some tell you what to do, and some you must obey. Sort them.
+        cols: [{id: describe, t: Describes, sub: What attackers do}, {id: goal, t: Sets goals, sub: "What should be true, not how"}, {id: todo, t: Says what to do, sub: Concrete measures}, {id: must, t: You must, sub: "Law or contract"}]
+        count: false
+        cards:
+          - {id: attack, t: ATT&CK, sub: "\"Adversaries may send ...\"", want: describe, no: "Who acts in these sentences: you or the attacker?"}
+          - {id: chain, t: Cyber kill chain, sub: Seven steps of an intrusion, want: describe, no: "It tells how an attack runs."}
+          - {id: csf, t: NIST CSF 2.0, sub: "\"Backups of data are created, protected, maintained, and tested\"", want: goal, no: "It says what should be true. It does not say with which program, or how often."}
+          - {id: cis, t: CIS Controls, sub: "\"Do it every week\", \"after 45 days\"", want: todo, no: "Numbers of days, clear tasks: is that a goal or a measure?"}
+          - {id: gdpr, t: GDPR, sub: "Report a breach within 72 hours, where feasible", want: must, no: "What happens to a company in Europe that does not do it?"}
+          - {id: contract, t: The contract with Northgate, sub: "\"The carrier shall inform us within 24 hours\"", want: must, no: "Both sides have signed it."}
+checks:
+  - {id: mails, title: "Read the three letters in the **Mailbox**: the insurer, the customer and the harbour association", type: simulated_state, condition: "mail.insurer.read && mail.customer.read && mail.harbour.read"}
+  - {id: letters, title: "What do they want? Answer the three letters in **Letters and promises**", detail: "The window has the icon of a folder. In the list, choose the entries that begin with *Letter*", type: simulated_state, condition: "case.insurer == ok && case.customer == ok && case.harbour == ok"}
+  - {id: word, title: "The harbour association has collected four reports. In how many of them does the word *phishing* stand?", detail: "Folder: `~/reports`", type: answer_submitted, prompt: Number, accept: ["1", one], verify: "grep -il phishing ~/reports/*.txt | wc -l"}
+  - {id: mail, title: "Read all four. In how many cases did the attack really begin with a mail and its attachment?", type: answer_submitted, prompt: Number, accept: ["3", three]}
+  - {id: number, title: "Now search for a number instead of a word: how many reports have `T1566.001`?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "grep -l 'T1566.001' ~/reports/*.txt | wc -l"}
+  - {id: both, title: "Which number stands in the report of Seaham and also in the report of Moorfield?", type: answer_submitted, prompt: "T....", accept: [T1486], verify: "grep -ohE 'T[0-9]{4}(\\.[0-9]{3})?' ~/reports/seaham.txt ~/reports/moorfield.txt | sort | uniq -d"}
+  - {id: tidewell, title: "Tidewell used no numbers. Which one belongs to its first sentence, *a clerk opened an infected attachment of an e-mail*?", detail: "Look at the other reports, or search the **Technique Library** for the word attachment", type: answer_submitted, prompt: "T....", accept: [T1566.001, T1204.002]}
+  - {id: boards, title: "Which framework answers which question? Sort the first board in the **Sorting Board**", type: simulated_state, condition: "lane.which == ok"}
+  - {id: kinds, title: "And what kind of text is it? Sort the second board", type: simulated_state, condition: "lane.kind == ok"}
+  - {id: version, title: "These lists change. Which version of ATT&CK does the **Technique Library** have?", detail: "Page *About*", type: answer_submitted, prompt: Version, accept: ["20.2", v20.2, "version 20.2"]}
+  - {id: promises, title: "Three promises from advertisements. What is wrong with each of them? Answer in **Letters and promises**", type: simulated_state, condition: "case.cert == ok && case.full == ok && case.safe == ok"}
+  - {id: mary, title: "Mary has written again. Answer her question in the **Mailbox**", type: simulated_state, condition: "mail.mary.reply == question"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Two companies were attacked in the same way, but their reports use different words. What do numbers such as T1566.001 change?", options: ["Everybody who searches for the number finds both reports", "The reports get shorter, because the text is not needed any more", "The attack can be repeated by everybody who knows the number", "The number tells the police who did it"], correct: 0, explanation: "A number means the same everywhere, in every language and in every program. The text is still needed, because it tells what exactly happened here."}
+  - {id: q2, prompt: "Which framework would you use to show the management where the company stands today and where it should be in a year?", options: [ATT&CK, The cyber kill chain, NIST CSF, D3FEND], correct: 2, explanation: "The CSF sorts the goals of a whole company into six functions, and it has profiles for today and for the target."}
+  - {id: q3, prompt: "Somebody sells a product that is \"certified by ATT&CK\". What do you think?", options: ["Good, then it finds all techniques of the list without further work", "There is no such certificate, ATT&CK only describes attacks", "It must be new, because the certificate came with version 20", "It is only valid in the United States, because MITRE is an American organisation"], correct: 1, explanation: "ATT&CK is a free collection of observations. Nobody can pass or fail it."}
+  - {id: q4, prompt: "What is the difference between a law such as the GDPR and a framework such as the NIST CSF?", options: ["The law is always more technical", "There is none, both are only recommendations", "A law must be obeyed, a framework is chosen", "Frameworks are only for companies with more than 250 people"], correct: 2, explanation: "Nobody forces a private company to use the CSF, unless a contract, a customer or a regulator asks for it. A law applies without being asked."}
+  - {id: q5, prompt: "A company has nobody for security and wants to begin next week. What helps most?", options: ["A complete map of all ATT&CK techniques, printed and on the wall", "A short list of measures in a good order, such as the first group of the CIS Controls", "The definitions of D3FEND", "A second insurance"], correct: 1, explanation: "Descriptions of attacks are useful later. At the beginning, a few basic measures stop most of the everyday attacks."}

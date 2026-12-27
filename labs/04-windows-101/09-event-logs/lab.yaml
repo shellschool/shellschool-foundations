@@ -7,7 +7,7 @@ difficulty: intermediate
 estimated_minutes: 50
 tags: [windows, event logs, forensics, auditing, powershell]
 objectives: [Search the event logs quickly, Read failed and successful sign-ins, Follow an attack through the Security log, Switch on useful auditing]
-standards: {mitre_attack: [T1110.001, T1078.003, T1136.001, T1070.001, T1059.001], nist: [SP 800-92]}
+standards: {mitre_attack: [T1110.001, T1078.003, T1136.001, T1685.005, T1059.001], nist: [SP 800-92]}
 lesson: lesson.md
 desktop:
   machine: win

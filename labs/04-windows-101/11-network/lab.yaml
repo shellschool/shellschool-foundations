@@ -7,7 +7,7 @@ difficulty: intermediate
 estimated_minutes: 50
 tags: [windows, network, dns, firewall, ports]
 objectives: [Read and test the network settings, Repair a wrong DNS server, Match open ports to programs, Write and check firewall rules]
-standards: {mitre_attack: [T1557, T1219, T1562.004, T1049, T1016], nist: [SP 800-41]}
+standards: {mitre_attack: [T1557, T1219, T1686, T1049, T1016], nist: [SP 800-41]}
 lesson: lesson.md
 desktop:
   machine: win

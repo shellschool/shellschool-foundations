@@ -7,7 +7,7 @@ difficulty: advanced
 estimated_minutes: 50
 tags: [powershell, scripting, automation, audit, incident response]
 objectives: [Turn a list of manual checks into one script that others can run, Collect findings as objects and export them, Keep a script running when one check fails and say so, Signal the result with an exit code and run it on a schedule]
-standards: {mitre_attack: [T1078.003, T1098, T1547.001, T1053.005, T1110, T1562.001], nist: [SP 800-137, SP 800-53 CA-7]}
+standards: {mitre_attack: [T1078.003, T1098, T1547.001, T1053.005, T1110, T1685], nist: [SP 800-137, SP 800-53 CA-7]}
 lesson: lesson.md
 desktop:
   machine: win

@@ -7,7 +7,7 @@ difficulty: intermediate
 estimated_minutes: 60
 tags: [ntp, chrony, stratum, syslog, rsyslog, log server, timeline, forensics]
 objectives: [Read the state of a clock with chronyc, Set up several time servers, Send and receive log messages over the network, Compare UDP TCP and TLS for logs, Put events of several computers into one order]
-standards: {mitre_attack: [T1070.001, T1070.002, T1070.006], cwe: [CWE-778, CWE-223], nist: [SP 800-92], cis: [Control 8]}
+standards: {mitre_attack: [T1685.005, T1685.006, T1070.006], cwe: [CWE-778, CWE-223], nist: [SP 800-92], cis: [Control 8]}
 lesson: lesson.md
 desktop:
   machine: net

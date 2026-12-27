@@ -1,0 +1,116 @@
+schema_version: 1
+id: 12-skills-nice
+title: What can you really do?
+summary: "\"I know Linux\" can mean anything. With the statements of the NICE Framework you look at a person like a professional: what did he read, what did he do once, what can he show? Then you turn the gaps into a plan for twelve weeks."
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [nice framework, skills, knowledge, tasks, self-assessment, learning plan, jq]
+objectives: ["Tell task, knowledge and skill statements apart", Search the NICE Framework with jq, Rate a person by evidence and not by claims, Set a learning goal that can be checked, Write a plan that contains more practice than watching]
+standards: {nist: [SP 800-181r1]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [risk, frames]
+  apps: [roles, terminal, lanes, dossier, files, editor, guide]
+  open: [roles]
+  banner: false
+  notify: {title: "Be honest with me", body: "Owen: The early shift is what I want. Alison says that there may be a trial week. I have put everything that I have done so far into the folder owen. Could you look at it, and tell me honestly what is missing?", icon: roles}
+  files:
+    - {path: /home/learner/owen/README, age: 0, content: "What I have so far. Owen\n\nsignins/       my first own analysis\nserver.md      my server at home\nnetwork.md     what I learned about networks\ntalk.md        my talk for the office\nletter.txt     Martin wrote this for me\nlearning.csv   what I did in the last weeks, in minutes\n"}
+    - {path: /home/learner/owen/signins/analysis.md, age: 12, content: "# Failed sign-ins on the practice server\n\nData: auth.log of the practice server, 1 to 7 November, 4,212 lines\nQuestion: does somebody guess passwords?\n\nResult: 1,903 failed tries, 1,871 of them from two addresses. No success from there.\nMethod: grep, awk, sort, uniq. The script is count.sh, it can be repeated.\nWhat I was not sure about: 32 failures from the office. I asked, it was a printer.\n"}
+    - {path: /home/learner/owen/signins/count.sh, age: 12, mode: "755", content: "#!/bin/bash\n# failed sign-ins for each address\ngrep 'Failed password' \"$1\" | grep -oE 'from [0-9.]+' | sort | uniq -c | sort -rn\n"}
+    - {path: /home/learner/owen/server.md, age: 30, content: "# My server at home\n\n- Debian on an old laptop, since August\n- Sign-in only with a key, password sign-in is off\n- Updates by themselves. I checked the log: it works\n- Twice locked myself out. Now I keep a second window open when I change sshd_config\n- Backup every Sunday to a disk that I unplug. Restored it once, on 4 October\n"}
+    - {path: /home/learner/owen/network.md, age: 40, content: "# Networks\n\nCopied from a page on the internet:\n\nThe OSI model has seven layers. TCP is connection-oriented. UDP is connectionless.\nA switch works on layer 2, a router on layer 3.\n\nTODO: understand subnets\n"}
+    - {path: /home/learner/owen/talk.md, age: 20, content: "# Talk for the office, 29 October, 20 minutes\n\nHow false mails work, with five examples from our own mailbox. Eleven people were there.\nPaige helped me with the slides.\nTwo colleagues reported a false mail in the week after.\n"}
+    - {path: /home/learner/owen/letter.txt, age: 15, content: "On 14 September, while I was on holiday, Owen noticed that the mail service\nbehaved strangely. He called me at once, wrote down the times, and did not change anything.\nIt was the right thing to do. I had told him before how such a call works.\n\nMartin Olson\n"}
+    - {path: /home/learner/owen/learning.csv, age: 0, content: "week,topic,kind,minutes\n41,packet analysis,video,95\n41,linux,practice,120\n42,packet analysis,video,110\n42,sign-in logs,practice,180\n43,networks,read,60\n43,packet analysis,video,85\n44,phishing talk,practice,150\n44,windows events,video,130\n45,sign-in logs,practice,140\n45,windows events,video,120\n46,networks,video,90\n46,networks,read,45\n"}
+  frames:
+    data: {nice: ~/nice/nice.json}
+    roles:
+      self:
+        title: What Owen can show
+        lead: "Eight statements of the role Defensive Cybersecurity. For each one stands what Owen says. Look into his folder, and rate what is really there."
+        scale: [["0", "No trace"], ["1", "Heard or read"], ["2", "Done once"], ["3", "Can show it"]]
+        want: {S0866: ["3"], K0744: ["3"], T1428: ["2"], K0783: ["2"], K0689: ["1"], S0874: ["1"], T1112: ["0"], S0572: ["0"]}
+        proof:
+          S0866: "Owen: \"I can read logs.\"\n\nLook into `~/owen/signins`."
+          K0744: "Owen: \"I know Linux quite well.\"\n\nLook into `~/owen/server.md`."
+          T1428: "Owen: \"I know whom to call.\"\n\nLook into `~/owen/letter.txt`."
+          K0783: "Owen: \"I know how phishing works.\"\n\nLook into `~/owen/talk.md`."
+          K0689: "Owen: \"I know networks, too.\"\n\nLook into `~/owen/network.md`."
+          S0874: "Owen: \"I am doing packet analysis at the moment.\"\n\nLook into `~/owen/learning.csv`. What kind of learning was it?"
+          T1112: "Owen: \"I have not done that yet.\""
+          S0572: "Owen: \"What is a host-based intrusion?\""
+        yes: {S0866: "Own data, a question, a result, a script that others can run, and an honest doubt. That is a proof.", K0744: "He runs a server, has broken it and repaired it, and has tested a backup.", T1428: "Once, and well done. With somebody behind him who had explained it.", K0689: "Copied text, and an open TODO. That is a beginning, no more.", S0874: "290 minutes of video, and not a single packet of his own.", S0572: "It is good that he says so."}
+        no: {S0866: "Look at both files in the folder. Could a stranger repeat it and check it?", K0744: "Since August, with mistakes and repairs, and a restored backup. Is that only once?", T1428: "It happened one time, and it is confirmed by Martin.", K0783: "One talk, with help. That is more than reading, and less than routine.", K0689: "Read the first line of the file. Whose words are these?", S0874: "Filter his list for packet analysis. Which kind stands there?", T1112: "He says it himself.", S0572: "He does not know the word yet."}
+    lanes:
+      - id: tks
+        title: Task, knowledge, skill
+        lead: Nine statements from the NICE Framework. What kind is each one?
+        cols: [{id: T, t: Task, sub: What is done}, {id: K, t: Knowledge, sub: What one must know}, {id: S, t: Skill, sub: What one can do with it}]
+        count: false
+        cards:
+          - {id: t1, t: Document cybersecurity incidents, want: T, no: "Somebody gets this as an order: do it."}
+          - {id: t2, t: Prepare audit reports, want: T, no: "At the end there is a result on the table."}
+          - {id: t3, t: Remove malware, want: T, no: "A piece of work with an end."}
+          - {id: k1, t: "... of cybersecurity laws and regulations", want: K, no: "One can learn it from a book."}
+          - {id: k2, t: "... of computer networking protocols", want: K, no: "One can explain it without doing anything."}
+          - {id: k3, t: "... of cyber attack stages", want: K, no: "One can know the stages without ever having seen an attack."}
+          - {id: s1, t: "... in performing log file analysis", want: S, no: "Reading about it does not help. One must have done it."}
+          - {id: s2, t: "... in communicating in writing", want: S, no: "It is learned by doing, again and again."}
+          - {id: s3, t: "... in reading signatures", want: S, no: "The word in shows it: one is good IN something."}
+      - id: weeks
+        title: Twelve weeks
+        lead: "Owen has five hours a week until the trial week. Put his ideas into the plan. Each step needs the one before it."
+        cols: [{id: a, t: Weeks 1 to 4, sub: Close the basics}, {id: b, t: Weeks 5 to 8, sub: Use them}, {id: c, t: Weeks 9 to 12, sub: Show them}, {id: n, t: Not now, sub: Good, but later}]
+        count: false
+        cards:
+          - {id: sub, t: "Networks: calculate ten subnets by hand, explain a handshake to Lily", want: a, no: "Without the basics of networks, he will not understand a single packet."}
+          - {id: cap, t: "Record the traffic of his own server, and find his own sign-in in it", want: b, no: "First the basics of networks, then his own packets."}
+          - {id: ev, t: "Windows events: repeat the lab with sign-ins until it works without hints", want: [a, b], no: "This is a basis for the alarms."}
+          - {id: rule, t: "Write a rule for his own logs, and count its false alarms", want: b, no: "He needs logs that he understands, and time to show the result afterwards."}
+          - {id: write, t: "Write down two cases, and let Alison read them", want: c, no: "First he needs something to write about."}
+          - {id: day, t: "Practice day: ten alarms in two hours, with notes for the next shift", want: c, no: "This is the rehearsal. It comes at the end."}
+          - {id: exploit, t: "Learn to write own exploits", want: n, no: "Exciting, but the early shift does not need it."}
+          - {id: ten, t: "Watch 60 hours of video about ten different tools", want: n, no: "He has watched enough. What does he do with his hands?"}
+  risk:
+    dossier:
+      title: From knowing to showing
+      judge: Your advice
+      empty: Choose a question.
+      items:
+        - id: goal
+          name: A good goal
+          sub: Owen has written three
+          tabs: [{t: His goals, body: "A: \"Get better at networks.\"\n\nB: \"By 20 December I can record the traffic of my server and explain every packet of a sign-in to Lily, without notes.\"\n\nC: \"Become the best analyst of the country.\""}]
+          ask: [{id: d, label: Which goal helps him?, options: [A, B, C], want: [B], yes: "A day, an action, and somebody who can judge it. On 20 December he knows whether he has reached it.", no: "On which day will he know whether he has reached it, and how?"}]
+        - id: skill
+          name: Turn knowledge into a skill
+          sub: "K0689: networks"
+          tabs: [{t: Owen, body: "\"I have read the chapter about networks three times now. What else can I do?\""}]
+          ask: [{id: d, label: What do you recommend?, options: ["Read it a fourth time, slowly", "Look for a better book", "Draw the network of your flat, predict what a command will show, and then run it"], want: ["Draw the network of your flat, predict what a command will show, and then run it"], yes: "Predict first, then look. When you are wrong, you learn the most.", no: "Which of these three produces a mistake from which he can learn?"}]
+        - id: missing
+          name: Something is missing
+          sub: "The advertisement wants ten things, Owen has six"
+          tabs: [{t: Owen, body: "\"Then I do not need to apply at all. Or I say that I can do everything. The others do that too.\""}]
+          ask: [{id: d, label: What do you say?, options: ["Do not apply before you have all ten", "Say that you can do everything, you will learn it quickly", "Apply. Show the six, and say what you are doing about the others"], want: ["Apply. Show the six, and say what you are doing about the others"], yes: "Hardly anybody has everything. And a small lie comes out in the first interview, or in the first week.", no: "What happens in the interview when they ask about number seven?"}]
+checks:
+  - {id: roles, title: "How many work roles does the NICE Framework have?", detail: "`~/nice/nice.json`, or the page *About* in **Work Roles**", type: answer_submitted, prompt: Number, accept: ["42"], verify: "jq '.work_roles | length' ~/nice/nice.json"}
+  - {id: pd, title: "How many of them belong to the category `PD`, Protection and Defense?", type: answer_submitted, prompt: Number, accept: ["7", seven], verify: "jq '[.work_roles[] | select(.category == \"PD\")] | length' ~/nice/nice.json"}
+  - {id: max, title: "Which role of the category `PD` has the most knowledge statements?", type: answer_submitted, prompt: Name of the role, accept: [defensive cybersecurity, PD-WRL-001], verify: "jq -r '[.work_roles[] | select(.category == \"PD\")] | max_by(.knowledge).name' ~/nice/nice.json"}
+  - {id: tks, title: "Task, knowledge or skill? Sort the first board on the **Sorting Board**", type: simulated_state, condition: "lane.tks == ok"}
+  - {id: look, title: "Now Owen. Read his analysis, the letter of Martin and his notes about networks", detail: "Folder `~/owen`", type: simulated_state, condition: "read(/home/learner/owen/signins/analysis.md) && read(/home/learner/owen/letter.txt) && read(/home/learner/owen/network.md)"}
+  - {id: practice, title: "How many minutes of his learning were practice, and not reading or videos?", detail: "`~/owen/learning.csv`", type: answer_submitted, prompt: Minutes, accept: ["590"], verify: "awk -F, '$3 == \"practice\" {n += $4} END {print n}' ~/owen/learning.csv"}
+  - {id: packet, title: "And how many minutes of *packet analysis* has he only watched?", type: answer_submitted, prompt: Minutes, accept: ["290"], verify: "awk -F, '$2 == \"packet analysis\" && $3 == \"video\" {n += $4} END {print n}' ~/owen/learning.csv"}
+  - {id: rate, title: "Rate the eight statements in **Work Roles**, tab *What Owen can show*", type: simulated_state, condition: "self.n == 8"}
+  - {id: advice, title: "Give Owen three pieces of advice in **From knowing to showing**", type: simulated_state, condition: "case.solved == 3"}
+  - {id: weeks, title: "Twelve weeks until the trial. Sort his ideas on the second board", type: simulated_state, condition: "lane.weeks == ok"}
+  - {id: plan, title: "Write his first goal into `~/owen/plan.md`: with a date, the number of one statement, and the word *show*", detail: "For example S0874, and a day in the form 2026-12-20", type: simulated_state, condition: "has(/home/learner/owen/plan.md, /20\\d\\d-\\d\\d-\\d\\d/) && has(/home/learner/owen/plan.md, /\\b[TKS]\\d{4}\\b/) && has(/home/learner/owen/plan.md, /show/i)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "\"Skill in performing network traffic analysis\". How do you get it?", options: ["By reading about it until you can repeat it", "By analysing traffic yourself, again and again", "By buying the right program", "By watching how experts do it, for many hours"], correct: 1, explanation: "Knowledge comes from reading and listening. A skill comes from doing, with feedback."}
+  - {id: q2, prompt: "What is the best proof that somebody can read logs?", options: ["An own analysis that a stranger can repeat", "The sentence \"very good knowledge of log analysis\"", "A list of 14 log programs", "A certificate of attendance from a two-day event"], correct: 0, explanation: "A stranger can read it, repeat it and ask questions about it. Everything else is a claim."}
+  - {id: q3, prompt: "Which learning goal is written well?", options: ["Learn more about Windows", "Become a security expert as soon as possible", "By 20 December I find every failed sign-in in a Windows log without hints, and show it to Martin", "Every day a little bit"], correct: 2, explanation: "It has a day, an action, a limit and somebody who sees it. So you know whether it is done."}
+  - {id: q4, prompt: "You fulfil six of ten points in an advertisement. What do you do?", options: ["Wait for a year", "Write that you fulfil all ten", "Apply only if nobody else does", "Apply, show the six, and be open about the rest"], correct: 3, explanation: "Many advertisements describe a person who does not exist. Honest gaps with a plan are better than claims that fall apart after two questions."}
+  - {id: q5, prompt: "What is a work role in the NICE Framework?", options: ["A group of tasks with the knowledge and skills for them", "A job title that every company must use", "A salary level", "The rank of a person in the security team, from 001 to 017"], correct: 0, explanation: "One real job can contain two or three work roles, and one role can be shared by several people."}

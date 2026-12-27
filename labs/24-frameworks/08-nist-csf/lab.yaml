@@ -1,0 +1,117 @@
+schema_version: 1
+id: 08-nist-csf
+title: The NIST Cybersecurity Framework
+summary: Six words for the whole security of a company. Read the framework, look honestly at Harbourline today, decide where it should be in a year, and choose the three things that come first. At the end you have the two pages that the insurer asked for.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [nist csf, governance, profile, tiers, gap analysis, evidence]
+objectives: [Name the six functions of the CSF 2.0 and what belongs to them, "Read an identifier such as PR.DS-11", Rate a company with evidence instead of feelings, Choose priorities from a current and a target profile, Explain what the CSF does not do]
+standards: {nist: [CSWP 29]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [risk, frames]
+  apps: [csf, terminal, lanes, dossier, mailbox, guide]
+  open: [csf]
+  banner: false
+  notify: {title: "Two pages for the insurer", body: "Mary: Harbour Mutual wants to see where we stand today and where we want to be in a year. Paige says there is a framework for exactly this. I have collected what I know about nine points. The files are in the folder evidence.", icon: csf}
+  files:
+    - {path: /home/learner/evidence/README, age: 0, content: "inventory.csv   our list of computers, last changed in March\nnetwork.log     computers that were really in the network yesterday (date, time, name, hardware address, IP)\nbackup.log      backups since September\n"}
+    - {path: /home/learner/evidence/inventory.csv, age: 240, content: "name,user,bought\nWS-01,nora,2022\nWS-02,martin,2023\nWS-03,paige,2024\nWS-04,lily,2022\nWS-05,tyler,2022\nWS-06,owen,2021\nWS-07,jason,2021\nWS-08,grace,2022\nWS-09,dylan,2022\nWS-10,ruth,2025\nWS-11,colin,2022\nWS-12,mary,2024\nWS-13,frank,2021\nWS-14,helen,2024\nWS-15,peter,2024\nWS-16,susan,2024\nWS-17,walter,2024\nWS-18,edith,2024\nWS-19,simon,2025\nWS-20,carol,2022\nWS-21,roger,2024\nWS-22,alice,2021\nWS-23,keith,2024\nWS-24,joan,2022\nSRV-1,servers,2021\nSRV-2,servers,2023\nfiles01,servers,2025\nweb01,servers,2024\n"}
+    - {path: /home/learner/evidence/network.log, age: 0, content: "2026-11-17 08:55 WS-15 02:42:d0:a8:68:7c 10.20.4.100\n2026-11-17 15:29 WS-11 02:42:1c:af:68:80 10.20.4.101\n2026-11-17 17:37 WS-21 02:42:07:43:61:10 10.20.4.102\n2026-11-17 13:18 WS-07 02:42:df:a3:65:fe 10.20.4.103\n2026-11-17 14:22 WS-08 02:42:be:ab:65:03 10.20.4.104\n2026-11-17 12:08 WS-01 02:42:b9:a0:65:fc 10.20.4.105\n2026-11-17 08:48 WS-06 02:42:4c:a2:65:fd 10.20.4.106\n2026-11-17 15:06 files01 02:42:03:aa:e5:33 10.20.4.107\n2026-11-17 14:44 WS-16 02:42:89:ad:68:7f 10.20.4.108\n2026-11-17 11:44 WS-25 02:42:bb:3c:61:0c 10.20.4.109\n2026-11-17 11:41 PRN-3 02:42:33:27:92:15 10.20.4.110\n2026-11-17 13:32 WS-09 02:42:51:ad:65:04 10.20.4.111\n2026-11-17 15:12 WS-19 02:42:b4:bb:68:88 10.20.4.112\n2026-11-17 10:09 WS-13 02:42:42:b2:68:82 10.20.4.113\n2026-11-17 11:33 WS-20 02:42:74:41:61:0f 10.20.4.114\n2026-11-17 10:32 WS-12 02:42:d5:b3:68:83 10.20.4.115\n2026-11-17 16:04 WS-02 02:42:00:9c:65:f9 10.20.4.116\n2026-11-17 18:57 SRV-1 02:42:f4:3a:f7:b4 10.20.4.117\n2026-11-17 14:58 WS-23 02:42:2d:46:61:12 10.20.4.118\n2026-11-17 17:34 WS-22 02:42:9a:44:61:11 10.20.4.119\n2026-11-17 09:22 NAS-YARD 02:42:74:e5:fa:cb 10.20.4.120\n2026-11-17 09:58 WS-04 02:42:72:a5:65:ff 10.20.4.121\n2026-11-17 06:18 web01 02:42:e6:ca:74:72 10.20.4.122\n2026-11-17 11:14 WS-10 02:42:af:b0:68:81 10.20.4.123\n2026-11-17 10:02 WS-24 02:42:28:3b:61:0b 10.20.4.124\n2026-11-17 12:16 WS-05 02:42:05:a7:65:00 10.20.4.125\n2026-11-17 12:19 SRV-2 02:42:ad:3f:f7:b7 10.20.4.126\n2026-11-17 17:57 WS-14 02:42:63:aa:68:7d 10.20.4.127\n2026-11-17 12:11 WS-18 02:42:47:bd:68:89 10.20.4.128\n"}
+    - {path: /home/learner/evidence/backup.log, age: 0, content: "2026-09-01 02:00 backup files01 ok 212 GB\n2026-09-02 02:00 backup files01 ok 212 GB\n2026-09-03 02:00 backup files01 ok 212 GB\n2026-09-03 02:00 backup web01 failed, disk full\n2026-09-13 02:00 backup files01 ok 212 GB\n2026-09-14 02:00 backup files01 ok 212 GB\n2026-09-14 10:15 restore-test files01 ok 40 files compared, protocol signed by martin\n2026-09-15 02:00 backup files01 ok 212 GB\n2026-10-01 02:00 backup files01 ok 212 GB\n2026-10-02 02:00 backup files01 ok 212 GB\n2026-10-30 02:00 backup files01 ok 212 GB\n2026-10-31 02:00 backup files01 ok 212 GB\n2026-11-01 02:00 backup files01 ok 212 GB\n2026-11-02 02:00 backup files01 ok 212 GB\n2026-11-15 02:00 backup files01 ok 212 GB\n2026-11-16 02:00 backup files01 ok 212 GB\n2026-11-17 02:00 backup files01 ok 212 GB\n"}
+  frames:
+    resume: {now: {csf: {now: true}}, goal: {csf: {goal: true}}, plan: {csf: {plan: [aa, ma, rr]}}}
+    data: {csf: ~/csf/core.csv}
+    lanes:
+      - id: six
+        title: Six functions
+        lead: Eleven things that happen in a company. To which function of the CSF does each one belong?
+        cols: [{id: GV, t: Govern}, {id: ID, t: Identify}, {id: PR, t: Protect}, {id: DE, t: Detect}, {id: RS, t: Respond}, {id: RC, t: Recover}]
+        count: false
+        cards:
+          - {id: who, t: Mary decides who is responsible for security, want: GV, no: "Who decides, and how much risk do we accept? This is steering, not technique."}
+          - {id: sup, t: The contract with the software supplier says how he must report a breach, want: GV, no: "Rules for suppliers belong to steering since version 2.0: GV.SC."}
+          - {id: inv, t: A list of all computers, want: ID, no: "You find out what you have."}
+          - {id: risk, t: A meeting about what could happen to the cranes, want: ID, no: "You find out which risks there are."}
+          - {id: mfa, t: Second proof at the sign-in, want: PR, no: "It stands in the way of an attacker."}
+          - {id: train, t: Training for all colleagues, want: PR, no: "In the CSF this is Awareness and Training, PR.AT."}
+          - {id: copy, t: A backup is made every night, want: PR, no: "Careful: making backups is prevention, PR.DS. Using them is something else."}
+          - {id: alarm, t: An alarm for strange sign-ins, want: DE, no: "It notices something."}
+          - {id: cut, t: The infected laptop is taken off the network, want: RS, no: "An incident is running, and you limit it."}
+          - {id: tell, t: The authority is informed within 72 hours, want: RS, no: "This is communication during an incident, RS.CO."}
+          - {id: back, t: The files come back from the backup, want: RC, no: "Now the backup is used. The company comes back to normal."}
+    csf:
+      plan: 3
+      file: ~/profile.csv
+      lead: Nine outcomes. For each one, read what Mary has found out, and choose the current state and the goal.
+      planLead: "Choose three outcomes for this quarter. The largest gap is not always the first one. Read the prices, and remember what the insurer wrote."
+      items:
+        - {id: rr, outcome: GV.RR-02, name: Who is responsible, facts: "Martin takes care of security beside his other work. Nobody has ever written that down. When he was ill in August, nobody knew who decides.", need: "One name, one deputy, and Mary has signed it.", now: [0, 1], goal: [2, 3], price: "Price: one hour of Mary.", no: {now: "Is it established, communicated and understood? Nobody has written it down."}}
+        - {id: am, outcome: ID.AM-01, name: List of computers, facts: "There is a list, from March. Compare it with the network: `~/evidence`. Some computers are missing in it.", need: "Whoever does not know a computer does not update it. A list that is checked every month is enough.", now: [1], goal: [2, 3], price: "Price: half a day, then one hour a month.", no: {now: "There is a list, so it is more than nothing. But is it right? Compare it with the network."}}
+        - {id: aa, outcome: PR.AA-03, name: Sign-in, facts: "A second proof is needed for the mail service. It is not needed for the remote access and for the accounts of the administrators.", need: "The insurer writes: without a second proof for remote access, no contract.", now: [1], goal: [3], price: "Price: 1,900 pounds, two weeks.", no: {now: "For one service yes, for the two most dangerous ones no.", goal: "The insurer demands it. Mostly is not enough here."}}
+        - {id: at, outcome: PR.AT-01, name: Training, facts: "In 2024 there was one afternoon about passwords. Eleven of 24 people were there.", need: "Everybody should recognise a false mail and know whom to call. Two hours a year.", now: [0, 1], goal: [2, 3], price: "Price: 1,200 pounds a year."}
+        - {id: ds, outcome: PR.DS-11, name: Backups, facts: "A backup of the file server every night. One failed in September and was repeated. Look into `~/evidence/backup.log`: was a restore ever tested?", need: "The company cannot work without the bookings. It must stay as good as it is.", now: [3], goal: [3], price: "Price: nothing new.", no: {now: "Created, protected, maintained, tested. Search the log for the word restore.", goal: "Without the bookings nothing works. Do you want to become worse here?"}, yes: {now: "Made every night, tested on 14 September, with a protocol. That is evidence."}}
+        - {id: ps, outcome: PR.PS-02, name: Updates, facts: "Laptops get updates by themselves, and Martin has a report about it every month. The two servers are done by hand, sometimes later. The machine control of crane 1 has been too old for updates since 2023, and nobody has a plan for it.", need: "Servers within two weeks. For crane 1 a plan until next summer.", now: [1, 2], goal: [2, 3], price: "Price: 600 pounds, crane 1 not included."}
+        - {id: cm, outcome: DE.CM-01, name: Watching the network, facts: "The firewall writes a log. Nobody has looked into it since it was installed. There is no alarm.", need: "At least three alarms that reach somebody, also on weekends.", now: [0, 1], goal: [2, 3], price: "Price: 2,400 pounds a year.", no: {now: "The log is there, but monitored means that somebody looks."}}
+        - {id: ma, outcome: RS.MA-01, name: Plan for an incident, facts: "There is no plan. Everybody would call Martin. The telephone number of the bank and of the lawyer is in the head of Mary.", need: "The insurer writes: two pages with names and telephone numbers, also on paper, and one exercise a year.", now: [0], goal: [2, 3], price: "Price: two afternoons.", no: {now: "Everybody would call Martin. Is that a plan?"}}
+        - {id: co, outcome: RC.CO-03, name: Talking during the recovery, facts: "During the power cut in June, customers called for five hours, and nobody could tell them anything.", need: "One person informs the customers, with a prepared text.", now: [0], goal: [1, 2, 3], price: "Price: one afternoon."}
+  risk:
+    mail:
+      messages:
+        - {id: insurer, name: Harbour Mutual, addr: cyber@harbour-mutual.example, date: "Wed 18 Nov 2026 08:05", subject: "Your contract for next year", why: "This mail is genuine.", body: "Dear Harbourline,\n\nplease send us two profiles: today, and in a year. **Two points are conditions for the contract:**\n\n- a second proof for every access from outside,\n- a written plan for incidents.\n\nEverything else you decide yourselves.\n\nHarbour Mutual"}
+        - id: ask
+          name: Harbour Mutual
+          addr: cyber@harbour-mutual.example
+          date: "Wed 18 Nov 2026 11:30"
+          after: "csf.plan ~ /\\S+ \\S+ \\S+/ && csf.plan.aa && csf.plan.ma"
+          subject: "One question about your profile"
+          why: "This mail is genuine."
+          body: "Thank you, this is clear and readable.\n\nOne question: at several points you write \"No\" or \"Partly\". Other customers send us profiles in which everything is green. **Why should we believe yours?**\n\nHarbour Mutual"
+          replies:
+            - {id: sorry, label: "We can change it to green", text: "We are sorry. If it helps, we can change these points to \"Mostly\".", then: "Harbour Mutual: Please do not. If something happens and it was not true, we do not pay."}
+            - {id: proof, label: "Because there is evidence for every point", text: "For every point we have written down how we know it: a log, a list, a date. For the gaps there is a plan with three points until March and a name behind each of them. You can check all of it.", then: "Harbour Mutual: This is the best answer that we got this year. The contract is on its way."}
+            - {id: cert, label: "We are certified for the CSF", text: "Because we are certified for the NIST CSF.", then: "Harbour Mutual: NIST does not give such certificates. Would you like to tell us once more?"}
+    dossier:
+      title: Questions about the CSF
+      judge: Your answer
+      empty: Choose a question.
+      items:
+        - id: tier
+          name: Which tier are we?
+          sub: The four tiers of the CSF
+          tabs:
+            - {t: The tiers, kind: table, head: [Tier, Name, In short], rows: [["1", Partial, "Case by case, when something happens. Nobody has written it down"], ["2", Risk Informed, "The management knows the risks and agrees, but there is no rule for the whole company"], ["3", Repeatable, "Written rules, which are followed everywhere and renewed regularly"], ["4", Adaptive, "The company learns from every incident, and security is part of every decision"]]}
+            - {t: Harbourline, body: "Martin does it beside his work. Nothing is written down, except for the backups. When something happens, everybody calls him. Mary has begun to deal with it this week."}
+          ask: [{id: d, label: Which tier fits today?, options: ["Tier 1, Partial", "Tier 2, Risk Informed", "Tier 3, Repeatable", "Tier 4, Adaptive"], want: ["Tier 1, Partial"], yes: "And that is no shame. In March, with signed responsibilities, it can be tier 2.", no: "What is written down, and what happens case by case?"}]
+        - id: three
+          name: Everything to the highest level?
+          sub: An idea of Owen
+          tabs: [{t: Owen, body: "\"Let us write \"Yes, and checked\" as the goal everywhere. Then we have the best profile of all.\""}]
+          ask: [{id: d, label: What do you say?, options: ["Good idea, more is always better", "The goal follows from the need and from the money. A goal that nobody can reach helps nobody", "Goals are not part of the CSF"], want: ["The goal follows from the need and from the money. A goal that nobody can reach helps nobody"], no: "Who pays for it, and which risk becomes smaller?"}]
+        - id: order
+          name: One after the other?
+          sub: Martin
+          tabs: [{t: Martin, body: "\"So we do Govern in the first year, Identify in the second, Protect in the third ...\""}]
+          ask: [{id: d, label: Is that how it is meant?, options: ["Yes, the functions are steps", "No, all six run at the same time, all year", "Yes, but one may leave out Recover"], want: ["No, all six run at the same time, all year"], yes: "That is why they are drawn as a wheel. An attack does not wait until you have reached the year of Respond.", no: "Look at the picture in the Core. Is it a staircase?"}]
+checks:
+  - {id: core, title: "Read the Core: open all six functions in **CSF Profile**", type: simulated_state, condition: "csf.open.GV && csf.open.ID && csf.open.PR && csf.open.DE && csf.open.RS && csf.open.RC"}
+  - {id: six, title: "Eleven things that happen in a company. Sort them on the **Sorting Board**", type: simulated_state, condition: "lane.six == ok"}
+  - {id: count, title: "How many outcomes (subcategories) does the whole Core have?", detail: "The wheel shows them for each function. The whole list is in `~/csf/core.csv`, with one line as a heading", type: answer_submitted, prompt: Number, accept: ["106"], verify: "tail -n +2 ~/csf/core.csv | wc -l"}
+  - {id: find, title: "Which number has the outcome about creating, protecting, maintaining and testing backups?", type: answer_submitted, prompt: "XX.XX-00", accept: [PR.DS-11], verify: "grep -i 'backups of data' ~/csf/core.csv | cut -d, -f1"}
+  - {id: list, title: "Now the evidence. How many computers were in the network yesterday, but are missing in the inventory?", detail: "`~/evidence/inventory.csv` and `~/evidence/network.log`", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "comm -13 <(tail -n +2 ~/evidence/inventory.csv | cut -d, -f1 | sort) <(awk '{print $3}' ~/evidence/network.log | sort) | wc -l"}
+  - {id: tested, title: "On which day was it last tested whether the backup can be restored?", type: answer_submitted, prompt: "YYYY-MM-DD", accept: ["2026-09-14", 14 September 2026, 14 September], verify: "grep restore ~/evidence/backup.log | tail -1 | cut -d' ' -f1"}
+  - {id: now, title: "**Our profile**: choose the current state for all nine outcomes", type: simulated_state, condition: "csf.now == 9"}
+  - {id: goal, title: "And the goal for all nine", type: simulated_state, condition: "csf.goal == 9"}
+  - {id: none, title: "At which outcome is there no gap at all?", detail: "Third tab, *Gaps and plan*", type: answer_submitted, prompt: Number of the outcome, accept: [PR.DS-11, backups]}
+  - {id: plan, title: "Choose three outcomes for this quarter, so that the insurer signs", detail: "His letter is in the **Mailbox**", type: simulated_state, condition: "csf.plan.aa && csf.plan.ma && csf.plan ~ /\\S+ \\S+ \\S+/"}
+  - {id: asks, title: "Three questions of your colleagues: answer them in **Questions about the CSF**", type: simulated_state, condition: "case.solved == 3"}
+  - {id: reply, title: "The insurer has read your profile. Answer his question", type: simulated_state, condition: "mail.ask.reply == proof"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Which function came with version 2.0 of the CSF, and stands in the middle of the wheel?", options: [Identify, Govern, Recover, Improve], correct: 1, explanation: "Govern: who decides, which risks do we accept, what do we demand from suppliers. It steers the other five."}
+  - {id: q2, prompt: "What does PR.DS-11 mean?", options: ["Function Protect, category Data Security, outcome 11", "Priority 11 of the data security", "The eleventh version of the document, published for private companies", "Protect, on day 11 of the month"], correct: 0, explanation: "The two first letters are the function, the next two the category. The numbers have gaps, because old outcomes were moved."}
+  - {id: q3, prompt: "Making backups is Protect. Which function is it when you use them after an attack?", options: [Detect, Govern, Respond, Recover], correct: 3, explanation: "Recover brings back the operation of the company. The backup itself was made long before."}
+  - {id: q4, prompt: "A colleague rates an outcome as done. What do you ask?", options: ["How do we know that?", "Whether all other companies in the harbour have already done it as well", "Who had the idea?", "Nothing, he will know it"], correct: 0, explanation: "A log, a list, a date, a protocol. A profile without evidence is a wish."}
+  - {id: q5, prompt: "What is a target profile?", options: ["The list of the attackers", "A certificate of NIST that is valid for one year and must be paid", "The state that the company wants to reach, chosen by risk and money", "The profile of the best company in the industry"], correct: 2, explanation: "The difference between the current and the target profile is the gap. From the gaps comes a plan with priorities."}

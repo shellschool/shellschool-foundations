@@ -7,7 +7,7 @@ difficulty: intermediate
 estimated_minutes: 40
 tags: [linux, logs, journald, rsyslog, logrotate]
 objectives: [Filter the journal by service time and level, Find the reason for an old restart, Send messages to their own file, Rotate logs before they fill the disk]
-standards: {mitre_attack: [T1070.002, T1562.006], nist: [SP 800-92]}
+standards: {mitre_attack: [T1685.006, T1685], nist: [SP 800-92]}
 lesson: lesson.md
 desktop:
   machine: linux

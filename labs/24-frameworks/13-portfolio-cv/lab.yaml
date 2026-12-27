@@ -1,0 +1,151 @@
+schema_version: 1
+id: 13-portfolio-cv
+title: Portfolio, CV and the advertisement
+summary: Owen wants to apply. His best work contains the secrets of other people, his CV says "team player", and the advertisement asks for five years of experience in a beginner's job. Clean up, rewrite, and learn to read between the lines.
+track: core
+difficulty: beginner
+estimated_minutes: 60
+tags: [portfolio, cv, job advertisement, anonymise, secrets, application, scams]
+objectives: [Decide what may go into a public portfolio, Find and remove secrets and names from your own work, Describe a project so that a stranger understands it, Write a CV with evidence instead of adjectives, "Read an advertisement critically, and recognise a false one"]
+standards: {nist: [SP 800-181r1], cwe: [CWE-312]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [risk, frames]
+  apps: [cvdesk, terminal, dossier, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Can I put this online?", body: "Owen: Northgate Foods is looking for a junior analyst! I have put together a portfolio, it is in the folder portfolio. I would like to put it on the internet tonight. Would you have a look first?", icon: cvdesk}
+  files:
+    - {path: /home/learner/portfolio/analysis.md, age: 1, content: "# Failed sign-ins\n\nI looked at the log of files01.harbourline.lab (10.20.4.17) for one week.\n\nMost tries came from 203.0.113.9 and 198.51.100.140.\nThe account tyler.marsh@harbourline.lab was tried 412 times.\n32 failures came from the office, 10.20.4.9. It was a printer.\n\nCommand: grep 'Failed password' auth.log | grep -oE 'from [0-9.]+' | sort | uniq -c | sort -rn\n"}
+    - {path: /home/learner/portfolio/count.sh, age: 5, mode: "755", content: "#!/bin/bash\n# failed sign-ins for each address\ngrep 'Failed password' \"$1\" | grep -oE 'from [0-9.]+' | sort | uniq -c | sort -rn\n"}
+    - {path: /home/learner/portfolio/notes/ideas.txt, age: 8, content: "next: the same for Windows events\nask Paige whether the talk may go online\n"}
+    - {path: /home/learner/portfolio/notes/old-config.txt, age: 30, content: "# copied from the backup server, to look at it at home\nhost = backup01.harbourline.lab\nuser = backup\npassword = Lantern-Berth-3\n"}
+    - {path: /home/learner/ads/README, age: 0, content: "Six advertisements for beginners in security, collected by Owen in November.\nThe companies are invented.\n"}
+    - {path: /home/learner/ads/northgate.txt, age: 2, content: "Junior Security Analyst, Northgate Foods\nLinux and Windows basics, reading logs, clear writing. Python is a plus.\n"}
+    - {path: /home/learner/ads/bay-logistics.txt, age: 4, content: "Security Operations, beginner, Bay Logistics\nShifts. You know networks and Linux. You write down what you do. English.\n"}
+    - {path: /home/learner/ads/tidal-cloud.txt, age: 6, content: "Cyber Ninja, Tidal Cloud Services\nWindows, networks, logs, shifts. You like to explain things in writing.\n"}
+    - {path: /home/learner/ads/harbour-authority.txt, age: 9, content: "Assistant for information security, harbour authority\nRules, evidence, talking with departments. Very good writing. No programming.\n"}
+    - {path: /home/learner/ads/fern-bank.txt, age: 11, content: "Trainee SOC, Fern Bank\nLinux, networks, logs. Python or PowerShell. Writing reports. Check of your past.\n"}
+    - {path: /home/learner/ads/quay-software.txt, age: 12, content: "Junior Application Security, Quay Software\nYou can program (Python or Java) and like to look at code of others. Writing.\n"}
+  frames:
+    resume: {cv: {cv: true}}
+    cv:
+      name: Owen Price
+      contact: "owen.price@mail.example, Harbour Town, portfolio: owen-price.example"
+      lead: "Every line has three versions. Choose the one that a stranger can believe. The advertisement of Northgate wants: reading logs, Linux, clear writing."
+      file: ~/cv.txt
+      sections:
+        - title: Profile
+          lines:
+            - id: profile
+              label: First sentence
+              options:
+                - {id: a, text: "Highly motivated, dynamic team player with a passion for cyber security.", why: "It fits everybody, so it says nothing. What have you done?"}
+                - {id: b, text: "Planner at a shipping company, moving into security operations. I analyse logs on Linux, and I write down what I find.", good: true, why: "Who, where to, and what he can do. In two sentences."}
+                - {id: c, text: "Cyber security expert and ethical hacker.", why: "Expert in what? The first question in the interview will hurt."}
+            - id: personal
+              label: About the person
+              options:
+                - {id: a, text: "Born 4 May 1999, single, no children, 1.82 m.", why: "In the UK and the US this does not belong in a CV. It has nothing to do with the work, and a stranger can misuse it."}
+                - {id: b, text: "National insurance number and home address on request.", why: "Nobody needs that for an application. Give such numbers only to an employer who has hired you."}
+                - {id: c, text: "Harbour Town, ready for shift work, from February.", good: true, why: "Exactly what the other side needs to plan."}
+        - title: Projects
+          lines:
+            - id: logs
+              label: Analysis of sign-ins
+              options:
+                - {id: a, text: "Analysed 4,212 lines of a sign-in log with grep and awk. Found two addresses with 98 per cent of the failed tries. Script and report are in my portfolio.", good: true, why: "What, with what, result, proof. One can ask about every word of it."}
+                - {id: b, text: "Very good knowledge of log analysis (9/10).", why: "Nine of ten of what? Nobody can check that."}
+                - {id: c, text: "Hacked and analysed servers.", why: "It sounds like something that he had no permission for."}
+            - id: server
+              label: Own server
+              options:
+                - {id: a, text: "Linux, Debian, SSH, bash, cron, firewall, backup, Docker, Kubernetes, cloud", why: "A list of words. And three of them he has never used."}
+                - {id: b, text: "Run a Debian server at home since August: sign-in only with a key, automatic updates, weekly backup. Restore tested on 4 October.", good: true, why: "The restore test is the word at which a professional looks up."}
+                - {id: c, text: "Interested in Linux.", why: "Too modest. He runs a server and has repaired it twice."}
+        - title: Work
+          lines:
+            - id: job
+              label: "Harbourline, planning"
+              options:
+                - {id: a, text: "Responsible for various tasks in the area of planning.", why: "Which ones? And what came out of it?"}
+                - {id: b, text: "Plan 40 departures a week, together with four departments. When the mail service failed in September, I informed IT and wrote down the times.", good: true, why: "Another job, but it shows what a shift needs: overview, calm, writing."}
+                - {id: c, text: "Found a serious security incident at Harbourline: on 18 November, attackers stole customer data.", why: "He is telling the secrets of his employer. The next employer thinks: soon he will do that with ours."}
+            - id: talk
+              label: Talk for the office
+              options:
+                - {id: a, text: "Gave a talk about false mails for eleven colleagues. Two of them reported a real one in the week after.", good: true, why: "An action and an effect. This is the clear explaining that the advertisement wants."}
+                - {id: b, text: "Excellent presentation skills.", why: "Says who?"}
+                - {id: c, text: "Trained the whole company in security.", why: "Eleven people, 20 minutes, with help. One question, and the sentence is gone."}
+        - title: Learning
+          lines:
+            - id: learn
+              label: What is still missing
+              options:
+                - {id: a, text: "Learning now: network traffic. By 20 December I explain a recorded sign-in without notes.", good: true, why: "Open about a gap, and with a plan. This is rare, and it is remembered."}
+                - {id: b, text: "Expert knowledge in packet analysis.", why: "290 minutes of video. The first question will show it."}
+                - {id: c, text: "Unfortunately I do not know anything about networks yet.", why: "Honest, but he makes himself smaller than he is, and does not say what he does about it."}
+      advert:
+        firm: Northgate Foods, Security Operations
+        title: Junior Security Analyst
+        intro: "We are looking for somebody for our early and late shifts, from February."
+        lead: "Read every line and decide what it really says. Not everything that stands there is a condition."
+        kinds: [[must, Condition], [nice, Wish], [work, The work itself], [warn, Ask about it], [empty, Says nothing]]
+        lines:
+          - {id: log, t: "You can read log files on Linux and Windows and say what is unusual.", want: must, yes: "The heart of the job. Show an example.", no: "Could somebody do the job without it?"}
+          - {id: write, t: "You write so clearly that the next shift understands you.", want: must, yes: "Your application is the first sample of it.", no: "Think of the handover at the end of the shift. Is it possible without?"}
+          - {id: py, t: "Python would be a plus.", want: nice, yes: "\"Would be a plus\" means: tell us if you have it.", no: "Read the last three words."}
+          - {id: cloud, t: "Ideally you have seen a cloud environment before.", want: nice, yes: "\"Ideally\" is a wish.", no: "What does the first word say?"}
+          - {id: alarm, t: "You sort alarms, write down cases and hand over to the next shift.", want: work, yes: "This tells you how the day looks.", no: "It does not say what you must have. It says what you will do."}
+          - {id: shift, t: "We work in early and late shifts, also on weekends.", want: [work, must], yes: "Ask yourself honestly whether you want that.", no: "This describes the working life."}
+          - {id: five, t: "At least five years of experience in the same position.", want: warn, yes: "Junior and five years do not fit together. Perhaps a copied text. Ask, or apply all the same.", no: "Look at the title of the job once more."}
+          - {id: flex, t: "We expect you to be reachable at any time.", want: warn, yes: "Ask: how often, and how is it paid?", no: "What does that mean on a Sunday at three in the morning?"}
+          - {id: fam, t: "We are a young, dynamic family with flat hierarchies.", want: empty, yes: "Pretty, and without content.", no: "What do you know now that you did not know before?"}
+          - {id: rock, t: "You are a rock star with a hacker mindset.", want: empty, yes: "Nobody can check it, so nobody needs to fulfil it.", no: "Is there anything in it that one can do, or have?"}
+  risk:
+    dossier:
+      title: May I, and is it real?
+      judge: Your answer
+      empty: Choose an entry.
+      items:
+        - id: own
+          name: "Idea 1: my practice server"
+          sub: Analysis of sign-ins
+          tabs: [{t: The idea, body: "The analysis of failed sign-ins. The server belongs to the harbour school, which wrote: \"You may publish your work, if no names and addresses of us are in it.\""}]
+          ask: [{id: d, label: Into the portfolio?, options: &p ["Yes, after cleaning", "No, never", "Only with written permission of the owner"], want: ["Yes, after cleaning"], yes: "The permission is there, with one condition. Now fulfil it.", no: "Read what the school has written."}]
+        - id: work
+          name: "Idea 2: the case at work"
+          sub: The night on WS-12
+          tabs: [{t: The idea, body: "\"I could describe the real attack on Harbourline. That would impress everybody! I have the logs at home.\""}]
+          ask: [{id: d, label: Into the portfolio?, options: *p, want: ["Only with written permission of the owner"], yes: "It is not his story, but that of the company. Without a yes from Mary: no. And the logs do not belong at home.", no: "To whom do this story and these logs belong?"}]
+        - id: wifi
+          name: "Idea 3: the neighbour"
+          sub: His Wi-Fi
+          tabs: [{t: The idea, body: "\"The password of my neighbour's Wi-Fi was easy to guess. I could show how I did it, without his name.\""}]
+          ask: [{id: d, label: Into the portfolio?, options: *p, want: ["No, never"], yes: "He had no permission. That is a crime, and he would put the proof of it on the internet himself.", no: "Did the neighbour allow it? And does leaving out his name change that?"}]
+        - id: scam
+          name: "The other offer"
+          sub: "Remote Security Consultant, start at once"
+          tabs: [{t: The message, body: "\"Dear candidate,\n\nyour profile has convinced us **without an interview**. You will earn a lot from home.\n\nPlease send us a photo of your passport today and pay 180 pounds for your equipment. For the test, start the attached program `skills-test.exe` on your own computer. You must switch off your antivirus for it.\n\nHR Department, careers-northgate-foods.example\""}]
+          ask: [{id: d, label: What is this?, options: ["A lucky chance", "A normal offer with a small fee", "A fraud. Report it to the real Northgate, and do not open anything"], want: ["A fraud. Report it to the real Northgate, and do not open anything"], yes: "No interview, a passport, money, a program, a false domain. False job offers are a well-known way to spread malware, and people in security get them too.", no: "Who pays whom, when you get a job? And why should the antivirus be off?"}]
+checks:
+  - {id: may, title: "What may go into a public portfolio? Decide about Owen's three ideas in **May I, and is it real?**", type: simulated_state, condition: "case.own == ok && case.work == ok && case.wifi == ok"}
+  - {id: secret, title: "Before anything goes online: search the whole folder `~/portfolio` for passwords. In which file is one?", type: answer_submitted, prompt: File name, accept: [old-config.txt, notes/old-config.txt, "~/portfolio/notes/old-config.txt", /home/learner/portfolio/notes/old-config.txt], verify: "grep -ril passw ~/portfolio | grep notes | xargs basename"}
+  - {id: gone, title: "This file has no place here. Remove it from the portfolio", type: simulated_state, condition: "gone(/home/learner/portfolio/notes/old-config.txt) && exists(/home/learner/portfolio/analysis.md)"}
+  - {id: lines, title: "How many lines of `analysis.md` contain the name of the company, *harbourline*?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "grep -ci harbourline ~/portfolio/analysis.md"}
+  - {id: clean, title: "Clean `analysis.md`: no name of the company, no name of a person, no internal address (`10.20.4.`)", type: simulated_state, condition: "exists(/home/learner/portfolio/analysis.md) && !has(/home/learner/portfolio/analysis.md, /harbourline|tyler|marsh|10\\.20\\.4\\./i) && has(/home/learner/portfolio/analysis.md, /Failed password/) && has(/home/learner/portfolio/analysis.md, /412/)"}
+  - {id: readme, title: "Write a `README.md` for the portfolio with four headings: `## Question`, `## Method`, `## Result`, `## Limits`", type: simulated_state, condition: "has(/home/learner/portfolio/README.md, /^#+\\s*Question/mi) && has(/home/learner/portfolio/README.md, /^#+\\s*Method/mi) && has(/home/learner/portfolio/README.md, /^#+\\s*Result/mi) && has(/home/learner/portfolio/README.md, /^#+\\s*Limits/mi)"}
+  - {id: market, title: "Owen has collected six advertisements. In how many of them does *Linux* stand?", detail: "`~/ads`", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "grep -il linux ~/ads/*.txt | wc -l"}
+  - {id: all, title: "And which one ability is wanted in all six of them, in different words?", type: answer_submitted, prompt: One word, accept: [writing, write, to write, written, clear writing, writing clearly]}
+  - {id: ad, title: "Read the advertisement of Northgate line by line, in the **CV Desk**. What does each line really say?", type: simulated_state, condition: "ad == ok"}
+  - {id: cv, title: "Now his CV: choose the version of each line that a stranger can believe", type: simulated_state, condition: "cv == ok"}
+  - {id: view, title: "Look at the finished CV as others see it", type: simulated_state, condition: "cv == ok && cv.view == read"}
+  - {id: scam, title: "Owen has got another offer, and it sounds wonderful. What is it?", type: simulated_state, condition: "case.scam == ok"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You had a great case at work. May it go into your portfolio?", options: ["Yes, it was my work", "Yes, if I leave out the name of the company, everybody does it like that", "Only if the employer agrees in writing", "Yes, but only on weekends"], correct: 2, explanation: "The case belongs to the employer and his customers. And often one recognises the company without a name."}
+  - {id: q2, prompt: "Which sentence is the strongest one in a CV?", options: ["Analysed a week of logs, found two attackers, script online", "Excellent analytical skills and a high degree of motivation", "Log analysis: 9 of 10 points", "Passionate about logs since childhood, and always ready to learn more"], correct: 0, explanation: "What, result, proof. Adjectives and points cannot be checked."}
+  - {id: q3, prompt: "\"Python would be a plus\", says the advertisement, and you do not know it. What does this mean for you?", options: ["You must not apply", "You should write that you know it", "The advertisement is false", "You can apply, it is a wish and no condition"], correct: 3, explanation: "Must and can are different things. Mention what you have, and what you are learning."}
+  - {id: q4, prompt: "You have put a password online by mistake and delete the file an hour later. Is it over?", options: ["Yes, it is deleted", "No, the password must be changed, because somebody may have copied it", "Yes, if nobody has written to you until the evening", "No, you must delete your whole account"], correct: 1, explanation: "Programs search public pages for secrets within minutes. And in a Git repository, the old version is still in the history."}
+  - {id: q5, prompt: "Which sign shows most clearly that a job offer is a fraud?", options: ["You shall pay something first", "The company is small", "The job is in another city", "The first interview is by video, and somebody from the team is there too"], correct: 0, explanation: "An employer pays you, not the other way round. Passport photos before a contract and unknown programs are clear signs as well."}

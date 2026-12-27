@@ -7,7 +7,7 @@ difficulty: intermediate
 estimated_minutes: 45
 tags: [windows, defender, updates, bitlocker, execution policy, hardening]
 objectives: [Check and repair the virus protection, Explain what an exclusion does, Encrypt a drive and keep the key, Use execution policies for what they are]
-standards: {mitre_attack: [T1562.001, T1553.005, T1059.001, T1210], nist: [SP 800-123, SP 800-111], cwe: [CWE-311]}
+standards: {mitre_attack: [T1685, T1553.005, T1059.001, T1210], nist: [SP 800-123, SP 800-111], cwe: [CWE-311]}
 lesson: lesson.md
 desktop:
   machine: win

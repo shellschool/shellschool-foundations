@@ -1,0 +1,214 @@
+schema_version: 1
+id: 11-jobs
+title: Jobs in security, and how a day feels
+summary: Security is not one job, it is many. Spend a shift in an operations centre, a Tuesday with a penetration tester, and a day with somebody who asks for evidence. Then find out what the job titles really mean.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [careers, soc analyst, penetration tester, grc, security engineer, incident response, nice framework]
+objectives: [Name six fields of work in security and what people do there, "Make typical decisions of three jobs", Read a job title critically, Find the work role behind a job in the NICE Framework, Say which kind of work could suit you]
+standards: {nist: [SP 800-181r1]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [risk, frames]
+  apps: [talk, lanes, terminal, roles, dossier, guide]
+  open: [talk]
+  banner: false
+  notify: {title: "What do they do all day?", body: "Owen: I would like to work in security. But when I read about it, everybody wears a hood and types green letters. You know these people. What do they really do from nine to five?", icon: talk}
+  files:
+    - {path: /home/learner/weeks/README, age: 0, content: "One example week each, in minutes. Written down by three people for the career day of the harbour school.\nThis is what THEIR week looked like. It is no statistic.\n"}
+    - {path: /home/learner/weeks/soc-analyst.csv, age: 0, content: "activity,minutes\nlook at alarms,1080\nask colleagues and users,240\nwrite down cases,360\nimprove rules,210\nhand over the shift,150\nlearn,120\nmeetings,90\n"}
+    - {path: /home/learner/weeks/penetration-tester.csv, age: 0, content: "activity,minutes\nwrite the report,780\ntest,690\nprepare and agree on the scope,240\ntalk with the customer,210\nclean up and archive notes,120\nlearn,210\nmeetings,60\n"}
+    - {path: /home/learner/weeks/grc-analyst.csv, age: 0, content: "activity,minutes\ntalk with departments,660\ncheck evidence,480\nwrite rules and reports,540\nanswer customers and suppliers,360\nmeetings,240\nlearn,60\n"}
+    - {path: /home/learner/weeks/night-shift.log, age: 0, content: "2026-11-17 22:14 alarm=many-failed-signins result=false reason=\"user on holiday, forgot password\"\n2026-11-17 22:51 alarm=hidden-powershell result=false reason=\"update program\"\n2026-11-17 23:20 alarm=large-upload result=false reason=\"backup\"\n2026-11-17 23:58 alarm=port-scan result=false reason=\"own scanner\"\n2026-11-18 00:33 alarm=new-country result=false reason=\"colleague travels, confirmed by telephone\"\n2026-11-18 01:12 alarm=many-failed-signins result=real reason=\"password guessing from the internet, address blocked\"\n2026-11-18 01:49 alarm=hidden-powershell result=false reason=\"update program\"\n2026-11-18 02:26 alarm=new-admin-account result=false reason=\"planned change, ticket 4471\"\n2026-11-18 03:05 alarm=malware-found result=real reason=\"file in quarantine, laptop checked\"\n2026-11-18 03:40 alarm=large-upload result=false reason=\"backup\"\n2026-11-18 04:18 alarm=hidden-powershell result=false reason=\"update program\"\n2026-11-18 05:31 alarm=port-scan result=false reason=\"printer looks for its server\"\n"}
+  frames:
+    lanes:
+      - id: who
+        title: Whose work is it?
+        lead: Twelve pieces of work. Which of the six fields do they belong to?
+        cols: [{id: soc, t: Security operations, sub: Watch and sort alarms}, {id: ir, t: Incident response, sub: Act when it burns}, {id: pt, t: Penetration testing, sub: Look for holes with permission}, {id: eng, t: Security engineering, sub: Build and run the protection}, {id: grc, t: "Governance, risk, compliance", sub: "Rules, risks, evidence"}, {id: app, t: Application security, sub: Help developers}]
+        count: false
+        cards:
+          - {id: tri, t: "Decide in ten minutes whether an alarm is real", want: soc, no: "Who sits in front of the alarms, also at night?"}
+          - {id: hand, t: "Hand over open cases to the next shift", want: soc, no: "Which of these fields works in shifts?"}
+          - {id: evi, t: "Save the memory of an infected computer", want: ir, no: "The alarm was real. Who comes now?"}
+          - {id: war, t: "Lead the telephone call with everybody on the day of the attack", want: ir, no: "Who coordinates when it burns?"}
+          - {id: scope, t: "Agree with a customer what may be attacked, and what not", want: pt, no: "Who attacks with permission?"}
+          - {id: proof, t: "Show with a harmless example that a hole is real", want: pt, no: "Who looks for holes for a customer?"}
+          - {id: fw, t: "Set up a firewall, so that the cranes have their own network", want: eng, no: "Who builds?"}
+          - {id: mfa, t: "Bring the second proof to 400 accounts", want: eng, no: "This is a building project."}
+          - {id: aud, t: "Prepare the check of an auditor, and collect the evidence", want: grc, no: "Who deals with rules and proof?"}
+          - {id: sup, t: "Ask a supplier how he protects our data", want: grc, no: "Contracts, risks, questions."}
+          - {id: rev, t: "Look at new code with a developer, before it goes live", want: app, no: "Who works side by side with developers?"}
+          - {id: model, t: "Ask in the design of a new app: what could somebody do with it?", want: app, no: "It is about software that is still being made."}
+    talk:
+      scenes:
+        - id: soc
+          title: Early shift
+          with: Alison, shift lead
+          role: You are a SOC analyst. With
+          clock: "06:00"
+          intro: "Security operations centre of a company that looks after 60 others. Six screens, bad coffee, good colleagues. The night shift goes home."
+          pass: 1
+          done: {title: "14:00, end of the shift", clean: "The late shift reads your notes and knows everything. Alison: \"That was a good one.\"\n\nIn eight hours you have looked at 38 alarms. Two were real. The most important things you did were asking, writing down, and not deleting anything too early.", weak: "The late shift calls you at home, because they cannot find out what happened. Try it again: ask, write down, and act by the plan."}
+          nodes:
+            hand:
+              who: Night shift
+              say: "41 alarms, three still open. One is a sign-in of Lily Bright from Spain at 02:10. She is on holiday there. I think. Good night!"
+              options:
+                - {id: top, t: "I begin with my own list, from the top.", good: false, mins: 20, to: known, why: "An open case with \"I think\" stays open. If it was not her, somebody has been in her mailbox for four hours."}
+                - {id: check, t: "I look into the calendar, and call her in the morning.", good: true, mins: 15, to: known, say: "You find it in the calendar: Spain, until Friday. At nine she confirms it.", why: "\"I think\" is no result. It takes five minutes to turn it into one."}
+                - {id: close, t: "Holiday, so it is fine. I close the case.", good: false, mins: 2, to: known, why: "Perhaps. But you have closed it with a guess, and nobody will look again."}
+            known:
+              who: Alison
+              say: "Alarm: hidden PowerShell on WS-21. It is the update program again, for the fifth time this week."
+              options:
+                - {id: iso, t: "Cut WS-21 off the network, to be safe.", good: false, mins: 30, to: real, why: "Now somebody cannot work, because of a known update. Safe is something else."}
+                - {id: click, t: "Click it away, everybody knows it.", good: false, mins: 1, to: real, why: "On the day on which it is not the update program, you will click it away as well."}
+                - {id: note, t: "Check that it is really the update program, note it, and suggest an exception.", good: true, mins: 12, to: real, say: "Good idea. I will give it to the people who write the rules.", why: "You solve the case, and also the next fifty."}
+            real:
+              who: Alison
+              say: "Now look at this. A new administrator account on SRV-4 of a customer, made at 05:52. There is no ticket for it."
+              options:
+                - {id: plan, t: "Follow the plan for incidents: inform the response team and the customer, and save the traces.", good: true, mins: 25, to: boss, say: "The customer knows nothing about this account. It is an attack.", why: "You are not alone, and there is a plan. Whoever follows it at six in the morning makes fewer mistakes."}
+                - {id: del, t: "Delete the account at once.", good: false, mins: 5, to: boss, why: "Now the attacker knows that you have seen him, and the most important trace is gone."}
+                - {id: wait, t: "Wait until nine. Then somebody is there who knows the server.", good: false, mins: 180, to: boss, why: "Three hours are a long time for somebody with administrator rights."}
+            boss:
+              who: Manager of the customer
+              say: "I hear that we are being hacked! Is it ransomware? Is everything lost?"
+              options:
+                - {id: calm, t: "Do not worry, everything is under control.", good: false, mins: 5, to: end, why: "You do not know that. If it is worse, he will never believe you again."}
+                - {id: yes, t: "It looks like ransomware, prepare for the worst.", good: false, mins: 5, to: end, why: "There is no sign of it. Now he will make decisions out of fear."}
+                - {id: facts, t: "We know of one strange account on one server. We do not know yet how it was made. I will call you again at eight.", good: true, mins: 10, to: end, say: "Good. Eight o'clock. Thank you.", why: "What you know, what you do not know, and when he will hear from you again."}
+            end:
+              who: Alison
+              say: "Nearly two o'clock. The late shift is coming. How do you hand over?"
+              options:
+                - {id: write, t: "Every open case in writing: what is known, what was done, what is next.", good: true, mins: 30, why: "The late shift was not there. What is not written does not exist."}
+                - {id: talk, t: "I tell them at the coffee machine.", good: false, mins: 5, why: "And at four o'clock, nobody remembers which server it was."}
+        - id: pt
+          title: A tester's Tuesday
+          with: Karen, senior tester
+          role: You are a penetration tester. With
+          clock: "09:00"
+          intro: "Second day of a test for a shop on the internet. The contract says which systems you may touch, and until when. More about it in the module Pentest methodology."
+          pass: 1
+          done: {title: "17:30, end of the day", clean: "Three findings, all with proof, and nobody at the customer had a bad day because of you.\n\nYou have attacked for perhaps three hours. The rest was agreeing, writing and talking. Whoever likes only the attacking will not be happy here for long.", weak: "Karen: \"We have to talk. In this job, trust is everything that we sell.\" Try it again: stay inside of the permission, show as little as necessary, and write it down."}
+          nodes:
+            scope:
+              who: Customer, by telephone
+              say: "Good morning! While you are at it: could you also have a quick look at the server of our sister company? It is only one address."
+              options:
+                - {id: yes, t: "Of course, one address more does not matter.", good: false, mins: 60, to: hole, why: "The sister company has not agreed to anything. This would be an attack without permission."}
+                - {id: paper, t: "Gladly, when we have it in writing, also from the sister company. I will send you the form.", good: true, mins: 10, to: hole, say: "Oh. Yes, of course. That makes sense.", why: "Only in writing, and only from the owner. It protects both sides."}
+                - {id: no, t: "No, that is not in the contract. Goodbye.", good: false, mins: 2, to: hole, why: "Right in the matter. But the customer wanted to pay for more work, and now he is annoyed."}
+            hole:
+              who: Karen
+              say: "You have found a hole: with a changed number in the address, one sees the orders of other customers. What do you do now?"
+              options:
+                - {id: all, t: "Download all orders, so that the customer sees how bad it is.", good: false, mins: 45, to: slow, why: "Now you have the data of thousands of people on your laptop. The proof needed two of them."}
+                - {id: two, t: "Show it with two test accounts, take a picture, and stop.", good: true, mins: 25, to: slow, why: "The smallest proof is the best one."}
+                - {id: later, t: "Write it into the report in three weeks. It is not our problem.", good: false, mins: 5, to: slow, why: "Everybody can use this hole today. Serious things are reported at once."}
+            slow:
+              who: Customer, by telephone
+              say: "The shop is very slow since half past eleven. Is that you?"
+              options:
+                - {id: stop, t: "I stop everything at once and look into my notes. I will call you in ten minutes.", good: true, mins: 15, to: rate, say: "It was not you, our backup had started. But thank you for the quick answer!", why: "First stop, then look. And only somebody with notes can answer this question."}
+                - {id: deny, t: "That cannot be us.", good: false, mins: 1, to: rate, why: "Do you know that? You are attacking this system at the moment."}
+                - {id: quick, t: "I will be finished in half an hour, then it will be quicker again.", good: false, mins: 30, to: rate, why: "The customer loses money every minute, and you decide that for him."}
+            rate:
+              who: Customer, in the afternoon
+              say: "The hole with the orders ... could you write \"medium\" instead of \"high\"? My boss gets so angry."
+              options:
+                - {id: med, t: "No problem, I change it.", good: false, mins: 5, why: "Then the boss decides with a wrong number, and it carries your name."}
+                - {id: hard, t: "We never discuss our ratings.", good: false, mins: 5, why: "Perhaps he knows something that you do not know. Listen, and stay with the facts."}
+                - {id: why2, t: "The rating stays, and I explain why. But I will add that you repaired it within a day.", good: true, mins: 20, say: "That helps me. Thank you.", why: "The facts stay. What puts the customer in a good light may stand there too, if it is true."}
+        - id: grc
+          title: A day of questions
+          with: Helen, head of risk
+          role: You work in governance, risk and compliance. With
+          clock: "08:30"
+          intro: "An insurance company with 900 people. In six weeks, an auditor comes. No terminal today, but many conversations."
+          pass: 1
+          done: {title: "17:00, end of the day", clean: "You have not touched a single server today, and the company is safer than this morning. A risk has an owner now, a rule can be read, and a decision was made.\n\nThis work needs people who listen, ask again and write clearly.", weak: "Helen: \"On paper everything looks good. But is it true?\" Try it again: ask for evidence, and make it easy for people to do the right thing."}
+          nodes:
+            proof:
+              who: Head of a department
+              say: "Do we take away the rights of people who leave? Yes, of course. We always do that. You can tick it."
+              options:
+                - {id: tick, t: "Thank you! I tick it.", good: false, mins: 5, to: rule, why: "The auditor will ask for an example. Then you will both look bad."}
+                - {id: show, t: "Good. Could we look at the last three people who left?", good: true, mins: 40, to: rule, say: "Er ... one account is still open. Good that we have looked.", why: "Friendly, concrete, and with real examples. So you find out how it really is."}
+                - {id: doubt, t: "I do not believe that. Prove it.", good: false, mins: 15, to: rule, why: "You may think so. But next time, nobody will tell you anything."}
+            rule:
+              who: Helen
+              say: "Our rules for passwords have 38 pages. Nobody has read them. What do we do?"
+              options:
+                - {id: sign, t: "Everybody must sign that he has read them.", good: false, mins: 30, to: crane, why: "Now you have 900 signatures, and still nobody has read them."}
+                - {id: short, t: "One page for everybody, written with two people from the departments. The details go into the appendix.", good: true, mins: 60, to: crane, why: "A rule that nobody understands protects nobody."}
+                - {id: more, t: "Add a chapter about why passwords are important.", good: false, mins: 60, to: crane, why: "Page 39 will not be read either."}
+            crane:
+              who: Head of production
+              say: "The old control of the printing machine cannot be updated. If you forbid it, we stand still for four months."
+              options:
+                - {id: forbid, t: "Rules are rules. It must be switched off.", good: false, mins: 10, to: report, why: "You have reduced one risk and made a much larger one."}
+                - {id: look, t: "Then we did not see it.", good: false, mins: 5, to: report, why: "A risk that nobody knows is still a risk. And now it is yours."}
+                - {id: accept, t: "We write it down: its own network, a date for the new one, and you as the owner sign it.", good: true, mins: 45, to: report, say: "I can live with that.", why: "An exception with protection, with an end and with a name."}
+            report:
+              who: Management
+              say: "You have ten minutes. What do we have to know?"
+              options:
+                - {id: decide, t: "Two risks need a decision today: what they could cost, what the repair costs, and what I recommend.", good: true, mins: 10, say: "Clear. We take the first one now, the second one in January.", why: "They are there to decide. Give them what they need for it."}
+                - {id: colour, t: "I show them all 214 points in green, yellow and red.", good: false, mins: 10, why: "After point 12, nobody listens any more."}
+                - {id: fine, t: "Everything is on a good way.", good: false, mins: 1, why: "Then why are you there?"}
+        - id: me
+          title: What suits me?
+          with: Your own thoughts
+          role: No right or wrong here. With
+          intro: "Four questions, without a score. They do not test anything. They only show you which day sounded good to you."
+          done: {title: "And now?", clean: "Do not take it too seriously. People change their field, many of them several times. Everything that you learn in one of them helps in the others.\n\nThe best next step: talk to somebody who does this work, and ask how the last bad day was."}
+          nodes:
+            puzzle: {who: You, say: "A strange problem on the screen. What do I feel?", options: [{id: dig, t: "I want to know why, even if it takes until midnight.", to: people, say: "Investigating: incident response, forensics, penetration testing."}, {id: fix, t: "I want it to run again, and never happen a second time.", to: people, say: "Building: security engineering, operations."}, {id: who, t: "I ask myself whom it concerns, and what it means for them.", to: people, say: "Understanding: risk, compliance, awareness."}]}
+            people: {who: You, say: "How much do I want to talk to other people at work?", options: [{id: much, t: "A lot. I like to explain and to convince.", to: rhythm, say: "Good for governance, consulting, training, and for leading incidents."}, {id: some, t: "Some, but I also need hours with nobody around.", to: rhythm, say: "Good for testing, engineering, detection."}, {id: team, t: "Mostly with my own team.", to: rhythm, say: "Good for operations and engineering."}]}
+            rhythm: {who: You, say: "What about the hours?", options: [{id: shift, t: "Shifts are fine. I like it when work is over at the end of the shift.", to: write, say: "An operations centre works like that, and it is a frequent way in."}, {id: call, t: "I would rather be called at night now and then than work in shifts.", to: write, say: "Incident response and engineering know this well."}, {id: day, t: "Regular days, please.", to: write, say: "Governance, application security, and many internal teams."}]}
+            write: {who: You, say: "And writing?", options: [{id: like, t: "I like it when a text becomes clear.", say: "Then you have an advantage everywhere, and most of all in testing and governance."}, {id: must, t: "I do it because it must be done.", say: "Honest. It gets easier with practice, and no field in security is without it."}]}
+  risk:
+    dossier:
+      title: What stands behind the title?
+      judge: What is it really?
+      empty: Choose an advertisement.
+      items:
+        - id: ninja
+          name: "\"Cyber Ninja\""
+          sub: Tidal Cloud Services
+          tabs: [{t: Tasks, body: "- You watch the alarms of our customers and decide what is urgent\n- You write down every case, and hand over to the next shift\n- You suggest improvements for our rules\n- Early, late and night shifts"}]
+          ask: [{id: d, label: Which field is it?, options: &f ["Security operations", "Penetration testing", "Security engineering", "Governance, risk, compliance", "Not a security job, or only a small part of it"], want: ["Security operations"], yes: "A normal, good job in an operations centre. Only the title is silly.", no: "Alarms, cases, shifts. Where did you see this today?"}]
+        - id: engineer
+          name: "\"Security Engineer\""
+          sub: Bay Logistics
+          tabs: [{t: Tasks, body: "- You answer questionnaires of our customers about security\n- You prepare the yearly audit and collect the evidence\n- You keep the list of risks, and talk with the departments\n- You write our rules"}]
+          ask: [{id: d, label: Which field is it?, options: *f, want: ["Governance, risk, compliance"], yes: "Engineer stands in the title, but there is nothing to build here. Read the tasks, not the title.", no: "Is anything being built in these four lines?"}]
+        - id: expert
+          name: "\"IT Security Expert\""
+          sub: A shop with 30 people
+          tabs: [{t: Tasks, body: "- You look after printers, telephones and 30 laptops\n- You are the contact for the people in the shop\n- You also take care of the firewall and the antivirus\n- You order new devices"}]
+          ask: [{id: d, label: Which field is it?, options: *f, want: ["Not a security job, or only a small part of it"], yes: "It is IT support. That is a respectable job, and a frequent way into security. But you should know it beforehand.", no: "How many of the four lines are about security?"}]
+checks:
+  - {id: who, title: "Twelve pieces of work, six fields. Sort them on the **Sorting Board**", type: simulated_state, condition: "lane.who == ok"}
+  - {id: soc, title: "Work an early shift in a security operations centre: **Talk**, first tab. At most one weak decision", type: simulated_state, condition: "talk.soc == done && talk.soc.result ~ /clean|fine/"}
+  - {id: real, title: "In `~/weeks/night-shift.log` stand the alarms of one night. How many of them were real?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "grep -c 'result=real' ~/weeks/night-shift.log"}
+  - {id: pt, title: "Now a Tuesday as a penetration tester: second tab", type: simulated_state, condition: "talk.pt == done && talk.pt.result ~ /clean|fine/"}
+  - {id: most, title: "On what did the penetration tester spend the most time in her example week?", detail: "`~/weeks/penetration-tester.csv`", type: answer_submitted, prompt: Activity, accept: [write the report, writing the report, the report, report], verify: "sort -t, -k2 -n ~/weeks/penetration-tester.csv | tail -1 | cut -d, -f1"}
+  - {id: grc, title: "Third day: governance, risk and compliance", type: simulated_state, condition: "talk.grc == done && talk.grc.result ~ /clean|fine/"}
+  - {id: titles, title: "Three job titles that say little. What is really behind them?", detail: "**What stands behind the title?**", type: simulated_state, condition: "case.solved == 3"}
+  - {id: nice, title: "Titles are chosen by companies. The NICE Framework has common names. Which work role has the task *Perform authorized penetration testing on enterprise network assets*?", detail: "**Work Roles**, category Protection and Defense", type: answer_submitted, prompt: Name or number, accept: [vulnerability analysis, PD-WRL-007]}
+  - {id: soc2, title: "And which work role fits the early shift best: validating network alerts, finding their causes?", type: answer_submitted, prompt: Name or number, accept: [defensive cybersecurity, PD-WRL-001]}
+  - {id: grc2, title: "The day of questions, with controls and evidence: open the page of the role *Security Control Assessment*", type: simulated_state, condition: "nice.OG-WRL-012"}
+  - {id: me, title: "Last tab of **Talk**: four questions to yourself. There is no wrong answer", type: simulated_state, condition: "talk.me == done"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does an analyst in a security operations centre do most of the time?", options: ["Attack other companies with permission", "Decide which alarms are real, and write down why", "Write malware for tests", "Lead negotiations with attackers about the price of the key"], correct: 1, explanation: "Most alarms are false. The skill is to find the few real ones, and to leave notes that others can use."}
+  - {id: q2, prompt: "Which part of the work of a penetration tester do beginners usually underestimate?", options: ["The report and the talks with the customer", "The number of tools", "The dark room", "How seldom one needs permission for a small test"], correct: 0, explanation: "The customer pays for the report. A hole that nobody understands will not be repaired."}
+  - {id: q3, prompt: "How do you find out what a job really is?", options: ["From the title", "From the logo of the company", "From the tasks, and by asking about a normal week", "From the number of technical words in the first paragraph of the text"], correct: 2, explanation: "Titles are not protected. The same word means one thing here and another thing next door."}
+  - {id: q4, prompt: "Somebody likes to listen, to write and to put things in order, but does not want to program. Is there a place in security?", options: ["No, without programming nothing works", "Yes, for example in governance, risk and compliance", "Only in the sales department", "Only after ten years as an administrator"], correct: 1, explanation: "Understanding technique helps everywhere. But whole fields live from people who ask well and write clearly."}
+  - {id: q5, prompt: "What is the difference between security operations and incident response?", options: ["Operations sorts alarms, response takes over the real ones", "Operations works only on paper", "Response is only done by the police", "There is no difference, both words mean the same team in every company"], correct: 0, explanation: "In small companies the same people do both. In large ones there are two teams with a clear handover."}

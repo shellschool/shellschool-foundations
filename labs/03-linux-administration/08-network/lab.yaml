@@ -7,7 +7,7 @@ difficulty: intermediate
 estimated_minutes: 45
 tags: [linux, network, netplan, dns, ufw, firewall]
 objectives: [Test a connection step by step, Change addresses gateway and DNS for good, See which services listen to the world, Set up a firewall without locking yourself out]
-standards: {mitre_attack: [T1046, T1562.004], nist: [SP 800-41r1], cis: [Control 4, Control 12]}
+standards: {mitre_attack: [T1046, T1686], nist: [SP 800-41r1], cis: [Control 4, Control 12]}
 lesson: lesson.md
 desktop:
   machine: linux

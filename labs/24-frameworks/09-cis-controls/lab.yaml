@@ -1,0 +1,112 @@
+schema_version: 1
+id: 09-cis-controls
+title: The CIS Controls, put to work
+summary: Eighteen controls, and a first group that even a company of twelve people can manage. This time you do not only read. You check Harbourline against five measures, with lists and commands, and you repair what does not fit on the server.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [cis controls, implementation groups, dormant accounts, passwords, log retention, updates, audit, awk]
+objectives: [Explain the order of the CIS Controls and the three implementation groups, Check a company against a safeguard with real data, Lock dormant accounts and set the length of passwords, Calculate how long logs are kept and extend it, Turn a check into a short plan]
+standards: {cis: [Control 1, Control 2, Control 4, Control 5, Control 6, Control 7, Control 8], nist: [CSWP 29], mitre_attack: [T1078]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [risk, frames]
+  world: {admin: true}
+  apps: [terminal, lanes, dossier, files, editor, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "First, second, third", body: "Paige: The harbour association wants to recommend the CIS Controls to its small members. They ask us to try the first group ourselves, before December. The lists are in the folder audit. The sudo password of files01 is shellschool.", icon: terminal}
+  users:
+    dylan: {uid: 1041, gecos: "Dylan Shaw", password: "Anchor-Rope-12"}
+    summer: {uid: 1042, gecos: "Summer intern 2026", password: "Ice-Cream-Pier-4"}
+    jason: {uid: 1043, gecos: "Jason Webb", password: "Yellow-Gate-31"}
+  files:
+    - {path: /home/learner/audit/README, age: 0, content: "controls.csv    the 18 CIS Controls of version 8.1: how many safeguards, and how many of them in the first group\naccounts.csv    all accounts of the company, with the last sign-in\nprograms.csv    programs on the laptops\nallowed.txt     programs that we allow\nlaptops.csv     settings of the laptops. lock_after_minutes 0 means: never\n\nToday is 18 November 2026. 45 days ago was 4 October.\n"}
+    - {path: /home/learner/audit/controls.csv, age: 0, content: "number,name,safeguards,first_group\n1,Inventory and Control of Enterprise Assets,5,2\n2,Inventory and Control of Software Assets,7,3\n3,Data Protection,14,6\n4,Secure Configuration of Enterprise Assets and Software,12,7\n5,Account Management,6,4\n6,Access Control Management,8,5\n7,Continuous Vulnerability Management,7,4\n8,Audit Log Management,12,3\n9,Email and Web Browser Protections,7,2\n10,Malware Defenses,7,3\n11,Data Recovery,5,4\n12,Network Infrastructure Management,8,1\n13,Network Monitoring and Defense,11,0\n14,Security Awareness and Skills Training,9,8\n15,Service Provider Management,7,1\n16,Application Software Security,14,0\n17,Incident Response Management,9,3\n18,Penetration Testing,5,0\n"}
+    - {path: /home/learner/audit/accounts.csv, age: 0, content: "account,belongs_to,last_signin\ndylan,Dylan Shaw,2026-09-30\nedith,Edith Ross,2026-09-12\nsusan,Susan Blake,2026-11-02\nsvc_print,Program: printer,2026-11-17\npeter,Peter Hall,2026-11-16\nmary,Mary Oakley,2026-11-09\nroger,Roger Dean,2026-11-18\ncolin,Colin Frost,2026-11-09\nhelen,Helen Marsh,2026-11-18\nalice,Alice Cook,2026-11-09\njoan,Joan Miller,2026-11-18\nsvc_backup,Program: backup,2026-11-18\nkeith,Keith Barnes,2026-11-13\ncarol,Carol Winter,2026-11-13\nnora,Nora Field,2026-07-03\nsvc_oldscan,Program: old scanner,2025-12-11\njason,Jason Webb,2026-11-18\nruth,Ruth Parker,2026-11-02\nsummer,Summer intern 2026,2026-08-28\nfrank,Frank Mercer,2026-10-16\npaige,Paige Riley,2026-11-16\nsimon,Simon Hale,2026-11-18\nwalter,Walter Finch,2026-10-16\ntyler,Tyler Marsh,2026-11-18\nlily,Lily Bright,2026-11-17\nmartin,Martin Olson,2026-10-16\ngrace,Grace Holt,2026-11-16\nowen,Owen Price,2026-11-18\n"}
+    - {path: /home/learner/audit/programs.csv, age: 0, content: "computer,program\nWS-02,PDF Reader\nWS-11,Tidebrowser\nWS-02,Mailbox\nWS-22,Tablewright\nWS-08,Tablewright\nWS-12,Tide Agent\nWS-21,Tablewright\nWS-23,Mailbox\nWS-14,Tablewright\nWS-17,Tablewright\nWS-21,Tide Agent\nWS-15,Mailbox\nWS-04,PDF Reader\nWS-20,Mailbox\nWS-21,DocWriter\nWS-20,DocWriter\nWS-13,Tablewright\nWS-24,Mailbox\nWS-16,DocWriter\nWS-24,DocWriter\nWS-18,Tide Agent\nWS-06,CraneView\nWS-07,Tidebrowser\nWS-18,Tidebrowser\nWS-01,DocWriter\nWS-05,CraneView\nWS-12,Tablewright\nWS-05,ShipSync\nWS-23,Tablewright\nWS-03,Tide Agent\nWS-07,PDF Reader\nWS-14,Tide Agent\nWS-18,DocWriter\nWS-01,ShipSync\nWS-22,Tidebrowser\nWS-04,Tide Agent\nWS-08,Mailbox\nWS-01,Tide Agent\nWS-01,Mailbox\nWS-08,Tidebrowser\nWS-08,Tide Agent\nWS-19,Tidebrowser\nWS-19,Mailbox\nWS-07,Tide Agent\nWS-24,PDF Reader\nWS-09,DocWriter\nWS-17,Tide Agent\nWS-04,Mailbox\nWS-13,Mailbox\nWS-10,Mailbox\nWS-22,DocWriter\nWS-12,Mailbox\nWS-09,PDF Reader\nWS-06,Tide Agent\nWS-17,Mailbox\nWS-12,ShipSync\nWS-05,Tablewright\nWS-05,Tidebrowser\nWS-16,Tide Agent\nWS-12,CraneView\nWS-18,Mailbox\nWS-10,Tablewright\nWS-07,ShipSync\nWS-13,Tidebrowser\nWS-21,PDF Reader\nWS-06,Tidebrowser\nWS-17,DocWriter\nWS-14,Mailbox\nWS-06,ShipSync\nWS-08,CraneView\nWS-19,Tide Agent\nWS-17,ShipSync\nWS-10,Tide Agent\nWS-05,Tide Agent\nWS-09,Tide Agent\nWS-11,DocWriter\nWS-15,PDF Reader\nWS-17,PDF Reader\nWS-23,Tidebrowser\nWS-10,PDF Reader\nWS-16,PDF Reader\nWS-16,Mailbox\nWS-09,Mailbox\nWS-09,ShipSync\nWS-15,Tide Agent\nWS-04,ShipSync\nWS-01,Tablewright\nWS-05,DocWriter\nWS-03,CraneView\nWS-02,Tidebrowser\nWS-12,Tidebrowser\nWS-04,Tablewright\nWS-23,ShipSync\nWS-21,Mailbox\nWS-16,Tablewright\nWS-24,Tide Agent\nWS-20,ShipSync\nWS-22,ShipSync\nWS-23,CraneView\nWS-12,DocWriter\nWS-11,CraneView\nWS-15,DocWriter\nWS-18,CraneView\nWS-14,DocWriter\nWS-13,DocWriter\nWS-04,DocWriter\nWS-23,DocWriter\nWS-16,FreeConvert Toolbar\nWS-08,DocWriter\nWS-15,Tidebrowser\nWS-24,ShipSync\nWS-18,Tablewright\nWS-22,CraneView\nWS-03,ShipSync\nWS-09,Tablewright\nWS-20,Tablewright\nWS-02,Tablewright\nWS-20,Tidebrowser\nWS-13,Tide Agent\nWS-20,CraneView\nWS-19,DocWriter\nWS-22,Tide Agent\nWS-02,ShipSync\nWS-24,Tablewright\nWS-03,Tidebrowser\nWS-22,Mailbox\nWS-11,Tablewright\nWS-18,ShipSync\nWS-06,Tablewright\nWS-11,Mailbox\nWS-13,PDF Reader\nWS-20,Tide Agent\nWS-11,Tide Agent\nWS-15,Tablewright\nWS-08,ShipSync\nWS-17,Tidebrowser\nWS-03,Tablewright\nWS-23,Tide Agent\nWS-01,Tidebrowser\nWS-06,Mailbox\nWS-05,Mailbox\nWS-07,DocWriter\nWS-10,ShipSync\nWS-07,Mailbox\nWS-02,Tide Agent\nWS-02,DocWriter\nWS-10,Tidebrowser\nWS-07,Tablewright\nWS-11,ShipSync\nWS-06,DocWriter\nWS-14,Tidebrowser\nWS-24,Tidebrowser\nWS-14,ShipSync\nWS-19,ShipSync\nWS-15,ShipSync\nWS-04,Tidebrowser\nWS-09,Tidebrowser\nWS-16,Tidebrowser\nWS-03,Mailbox\nWS-21,ShipSync\nWS-10,DocWriter\nWS-13,ShipSync\nWS-19,Tablewright\nWS-16,ShipSync\nWS-21,Tidebrowser\nWS-14,CraneView\nWS-01,CraneView\nWS-03,DocWriter\nWS-19,CraneView\n"}
+    - {path: /home/learner/audit/allowed.txt, age: 90, content: "CraneView\nDocWriter\nMailbox\nPDF Reader\nShipSync\nTablewright\nTide Agent\nTidebrowser\n"}
+    - {path: /home/learner/audit/laptops.csv, age: 0, content: "computer,user,system,lock_after_minutes,last_update\nWS-01,nora,Windows 11,15,2026-11-10\nWS-02,martin,Windows 11,10,2026-11-17\nWS-03,paige,Windows 11,10,2026-11-10\nWS-04,lily,Windows 11,30,2026-11-10\nWS-05,tyler,Windows 11,5,2026-11-17\nWS-06,owen,Windows 11,10,2026-11-15\nWS-07,jason,Windows 11,10,2026-11-17\nWS-08,grace,Windows 11,5,2026-11-15\nWS-09,dylan,Windows 11,0,2026-09-22\nWS-10,ruth,Windows 11,5,2026-11-10\nWS-11,colin,Windows 11,15,2026-11-10\nWS-12,mary,Windows 11,10,2026-06-30\nWS-13,frank,Windows 11,5,2026-11-10\nWS-14,helen,Windows 11,10,2026-11-03\nWS-15,peter,Windows 11,5,2026-11-03\nWS-16,susan,Windows 11,60,2026-11-15\nWS-17,walter,Windows 11,5,2026-11-17\nWS-18,edith,Windows 11,10,2026-11-10\nWS-19,simon,Windows 11,10,2026-11-03\nWS-20,carol,Windows 11,10,2026-11-03\nWS-21,roger,Windows 11,0,2026-10-02\nWS-22,alice,Windows 11,15,2026-11-15\nWS-23,keith,Windows 11,10,2026-11-10\nWS-24,joan,Windows 11,5,2026-11-03\n"}
+    - {path: /etc/security/pwquality.conf, owner: root, mode: "644", age: 400, content: "# Configuration for systemwide password quality limits\n# Minimum acceptable size for the new password\nminlen = 8\n"}
+    - {path: /etc/logrotate.d/portal, owner: root, mode: "644", age: 400, content: "/var/log/portal/*.log {\n    weekly\n    rotate 4\n    compress\n    missingok\n}\n"}
+  frames:
+    lanes:
+      - id: which
+        title: Which control?
+        lead: Ten measures. Under which of these six controls do you find them?
+        cols: [{id: c1, t: "1 Enterprise assets"}, {id: c2, t: "2 Software"}, {id: c5, t: "5 and 6 Accounts and access"}, {id: c8, t: "8 Audit logs"}, {id: c11, t: "11 Data recovery"}, {id: c17, t: "17 Incident response"}]
+        count: false
+        cards:
+          - {id: wk, t: "Once a week: deal with computers that nobody knows", want: c1, no: "It is about devices."}
+          - {id: inv, t: "A list of all laptops, servers and telephones", want: c1, no: "Enterprise assets are the devices of a company."}
+          - {id: prog, t: "Remove programs that nobody has allowed", want: c2, no: "It is about programs, not about devices."}
+          - {id: eol, t: "Only programs that still get updates", want: c2, no: "Look for the control about programs."}
+          - {id: dorm, t: "Lock accounts that nobody has used for 45 days", want: c5, no: "Accounts have a control of their own."}
+          - {id: adm, t: "Administrators have a second account for daily work", want: c5, no: "Who may do what? This is about accounts."}
+          - {id: mfa, t: "Second proof for access from outside", want: c5, no: "It is about the way in: access."}
+          - {id: log, t: "Decide which logs are collected, and for how long", want: c8, no: "Audit logs."}
+          - {id: rest, t: "A backup that is kept apart from the network", want: c11, no: "What do you need when everything is encrypted? This is about getting data back."}
+          - {id: tel, t: "A list with the telephone numbers for the bad day", want: c17, no: "It is needed when something happens."}
+      - id: plan
+        title: The plan for small members
+        lead: The association asks for an order. Nine measures for a company with twelve people and no security team. What comes in the first month, what this year, what later?
+        cols: [{id: now, t: First month, sub: "Costs hours, not money"}, {id: year, t: This year, sub: "First group, needs some money or time"}, {id: later, t: Later, sub: "Second and third group"}]
+        count: false
+        cards:
+          - {id: list, t: "Write a list of all devices and accounts", want: now, no: "Without it, all the others work in the dark. And it costs an afternoon."}
+          - {id: lock, t: "Lock accounts of people who have left", want: now, no: "Ten minutes, and one of the most used ways in is closed."}
+          - {id: auto, t: "Switch on automatic updates on all laptops", want: now, no: "One switch for each laptop."}
+          - {id: phone, t: "Write down who is called when something happens", want: now, no: "One page of paper."}
+          - {id: mfa, t: "Second proof for mail and access from outside", want: [year, now], no: "It is in the first group."}
+          - {id: back, t: "Backups that are not connected to the network", want: year, no: "First group, but somebody has to buy and test something."}
+          - {id: train, t: "Two hours of training for everybody", want: year, no: "First group. It needs a date and a teacher."}
+          - {id: siem, t: "Collect all logs in one central place, with alarms", want: later, no: "Useful, but who looks at it in a company of twelve?"}
+          - {id: pen, t: "Order a penetration test", want: later, no: "Control 18 has no measure in the first group. First close what you know to be open."}
+  risk:
+    dossier:
+      title: Which group?
+      judge: Your recommendation
+      empty: Choose a company.
+      items:
+        - id: rope
+          name: Keller Ropes
+          sub: Nine people
+          tabs: [{t: The company, body: "Nine people, one of them looks after the computers beside his work. Orders, invoices, a small website. If everything stands still for two days, it is annoying."}]
+          ask: [{id: d, label: Which implementation group?, options: &g [IG1, IG2, IG3], want: [IG1], yes: "Little knowledge, little time, normal data: the first group is made for this.", no: "Small, no expert, no special data. Where does everybody begin?"}]
+        - id: port
+          name: The harbour authority
+          sub: 400 people
+          tabs: [{t: The company, body: "400 people in several departments, a team of six for computers, two of them for security. Personal data of all captains and crews. There are rules of the state."}]
+          ask: [{id: d, label: Which implementation group?, options: *g, want: [IG2], yes: "Several departments, own people for it, sensitive data and rules: the second group. It contains the first one.", no: "There are people for it, and sensitive data. But no attacker with unlimited means is waiting for them."}]
+        - id: grid
+          name: The electricity grid of the region
+          sub: 5,000 people
+          tabs: [{t: The company, body: "5,000 people, a security team that works day and night. If they fail, 600,000 people have no light, and hospitals run on emergency power. States are interested in such companies."}]
+          ask: [{id: d, label: Which implementation group?, options: *g, want: [IG3], yes: "Experts, very high damage and very capable attackers: all 153 safeguards.", no: "How large is the damage, and who could attack them?"}]
+        - id: night
+          name: The night at WS-12
+          sub: Look back
+          tabs: [{t: What happened, body: "In lab 4, somebody guessed the password of Mary, through Remote Desktop from the internet. Then he signed in, and nobody asked him for anything else."}]
+          ask: [{id: d, label: Which safeguard would have stopped it at the door?, options: ["6.4: second proof for remote access", "8.10: keep logs for 90 days", "11.2: automatic backups", "14.1: training for everybody"], want: ["6.4: second proof for remote access"], yes: "And it belongs to the first group. The other three are right too, but at this door they would not have helped.", no: "All four are good. Which one stands between the right password and the desktop?"}]
+checks:
+  - {id: groups, title: "Which group fits which company? Answer the first three entries in **Which group?**", type: simulated_state, condition: "case.rope == ok && case.port == ok && case.grid == ok"}
+  - {id: sum, title: "How many safeguards belong to the first group in total?", detail: "`~/audit/controls.csv`, last column. `awk` can add up", type: answer_submitted, prompt: Number, accept: ["56"], verify: "awk -F, 'NR > 1 {n += $4} END {print n}' ~/audit/controls.csv"}
+  - {id: zero, title: "How many of the 18 controls have nothing at all in the first group?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "awk -F, 'NR > 1 && $4 == 0' ~/audit/controls.csv | wc -l"}
+  - {id: which, title: "Ten measures, six controls. Sort the first board", type: simulated_state, condition: "lane.which == ok"}
+  - {id: soft, title: "**Safeguard 2.3.** One program on the laptops is not on the list of allowed ones. Which one?", detail: "`programs.csv` and `allowed.txt`", type: answer_submitted, prompt: Program, accept: [freeconvert toolbar, freeconvert], verify: "comm -23 <(tail -n +2 ~/audit/programs.csv | cut -d, -f2 | sort -u) ~/audit/allowed.txt"}
+  - {id: dorm, title: "**Safeguard 5.3.** How many accounts have not been used for more than 45 days?", detail: "Last sign-in before 4 October 2026", type: answer_submitted, prompt: Number, accept: ["5", five], verify: "awk -F, 'NR > 1 && $3 < \"2026-10-04\"' ~/audit/accounts.csv | wc -l"}
+  - {id: lock, title: "Two of them exist on this server, `dylan` and `summer`. Lock both, but do not delete them", type: simulated_state, condition: "locked(dylan) && locked(summer) && account(dylan) && account(summer) && !locked(jason)"}
+  - {id: len, title: "**Safeguard 5.2.** Without a second proof, a password should have at least 14 characters. Set this on the server", detail: "`/etc/security/pwquality.conf`", type: simulated_state, condition: "has(/etc/security/pwquality.conf, /^\\s*minlen\\s*=\\s*(1[4-9]|[2-9]\\d)\\s*$/m)"}
+  - {id: screen, title: "**Safeguard 4.3.** A laptop must lock itself after 15 minutes at the latest. How many do not?", detail: "Careful, 0 means never", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "awk -F, 'NR > 1 && ($4 > 15 || $4 == 0)' ~/audit/laptops.csv | wc -l"}
+  - {id: days, title: "**Safeguard 8.10.** The log of the portal is changed every week, and four old files are kept. How many days can you look back?", detail: "`/etc/logrotate.d/portal`", type: answer_submitted, prompt: Days, accept: ["28", 28 days]}
+  - {id: keep, title: "The safeguard demands at least 90 days. Change the settings", type: simulated_state, condition: "has(/etc/logrotate.d/portal, /weekly[\\s\\S]*rotate\\s+(1[3-9]|[2-9]\\d|\\d{3,})\\b|daily[\\s\\S]*rotate\\s+(9\\d|\\d{3,})\\b|monthly[\\s\\S]*rotate\\s+([4-9]|\\d{2,})\\b/) && has(/etc/logrotate.d/portal, /\\/var\\/log\\/portal/)"}
+  - {id: night, title: "Look back at the night on WS-12: which safeguard would have stopped it at the door?", type: simulated_state, condition: "case.night == ok"}
+  - {id: plan, title: "Write the recommendation for the small members: sort the second board, *The plan for small members*", type: simulated_state, condition: "lane.plan == ok"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why are the lists of devices and programs Controls 1 and 2?", options: ["Because attackers begin there", "You cannot protect or update what you do not know", "Because they are the most expensive ones and should be paid at the beginning", "The order is by chance"], correct: 1, explanation: "Nearly every other control needs these lists: which computers get updates, where a log is missing, which account belongs to whom."}
+  - {id: q2, prompt: "What is Implementation Group 1?", options: ["The 56 safeguards with which every company should begin", "The first of the 18 controls, about devices", "A team of experts of CIS that visits companies", "All safeguards that cost less than 100 pounds"], correct: 0, explanation: "IG1 takes pieces out of most controls. IG2 adds 74 to it, IG3 another 23. Together 153."}
+  - {id: q3, prompt: "An account has not been used for 60 days. Why lock it, and not delete it at once?", options: ["Deleting is forbidden by law", "A locked account is still a danger, so it stays visible", "The person may come back, and files hang on the account", "Because a deleted account can be guessed more easily by an attacker"], correct: 2, explanation: "Locked, it is useless for an attacker, but nothing is lost. Delete later, by a fixed rule."}
+  - {id: q4, prompt: "The logs are kept for 28 days. An attacker came in 60 days ago. What is the problem?", options: ["The logs are too large", "The beginning is gone, and nobody can say how he came in", "There is none, 28 days are the rule", "The attacker can read the logs of the first month and learn from them"], correct: 1, explanation: "Many attacks are noticed late. That is why safeguard 8.10 demands at least 90 days."}
+  - {id: q5, prompt: "What is the difference between the NIST CSF and the CIS Controls?", options: ["The CSF is for America, the CIS Controls are for Europe", "The CSF is technical, the Controls are for the management", "One of them is a law", "The CSF names goals, the Controls name concrete measures"], correct: 3, explanation: "\"Accounts are managed\" is a goal. \"Lock them after 45 days\" is a measure. Many companies use both."}

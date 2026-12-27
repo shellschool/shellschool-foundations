@@ -1,0 +1,175 @@
+schema_version: 1
+id: 14-interview
+title: The interview
+summary: Northgate Foods has invited Owen, and you practise with him. Prepare the stories, survive the question to which you do not know the answer, solve a small task on a real log, and ask good questions back.
+track: core
+difficulty: beginner
+estimated_minutes: 60
+tags: [interview, star, soft skills, log analysis, communication, application]
+objectives: [Prepare an interview with the help of the invitation and the company, "Tell your own story in four parts", Answer honestly when you do not know something, Solve a practical task and explain your way, Ask questions that tell you whether the job fits you]
+standards: {nist: [SP 800-181r1], mitre_attack: [T1110.001, T1078]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [risk, frames]
+  apps: [mailbox, talk, lanes, terminal, dossier, guide]
+  open: [mailbox]
+  banner: false
+  notify: {title: "They have invited me!", body: "Owen: Thursday, eleven o'clock! I have not slept much. Can we practise it once? I will send you the invitation. You play me, and I listen to what you say.", icon: mailbox}
+  files:
+    - {path: /home/learner/northgate/about.txt, age: 3, content: "From the website of Northgate Foods\n\nFresh food for 212 shops in the north. Four cold stores, 1,400 people.\nSince this year, security operations with its own team of seven, in Harbour Town.\n"}
+    - {path: /home/learner/northgate/news.txt, age: 3, content: "From the local newspaper, 6 October 2026\n\nNorthgate Foods: false invoices caught in time\n\nA fraud with changed bank accounts failed last week, because an employee called back.\n\"We want to notice such things earlier\", says Alison Grey, head of the new\nsecurity operations. \"That is why we are hiring.\"\n"}
+    - {path: /home/learner/test/README, age: 0, content: "Practical task, 15 minutes. You may use every command and also look things up.\n\nauth.log is from the server mail02, 17 November 2026.\n\n1. Has somebody got in who should not have got in? From where, with which account, when?\n2. Write your answer into answer.txt, as you would write it for the next shift.\n\nThe result is important to us, but your way is more important.\n"}
+    - {path: /home/learner/test/auth.log, age: 1, content: "Nov 17 01:10:00 mail02 sshd[4104]: Failed password for invalid user admin from 203.0.113.9 port 57272 ssh2\nNov 17 01:10:47 mail02 sshd[4109]: Failed password for invalid user oracle from 203.0.113.9 port 48381 ssh2\nNov 17 01:11:34 mail02 sshd[4114]: Failed password for invalid user admin from 203.0.113.9 port 54737 ssh2\nNov 17 01:12:21 mail02 sshd[4121]: Failed password for invalid user ubuntu from 203.0.113.9 port 52998 ssh2\nNov 17 01:13:08 mail02 sshd[4125]: Failed password for invalid user admin from 203.0.113.9 port 48634 ssh2\nNov 17 01:13:55 mail02 sshd[4130]: Failed password for invalid user oracle from 203.0.113.9 port 51732 ssh2\nNov 17 01:14:42 mail02 sshd[4133]: Failed password for invalid user oracle from 203.0.113.9 port 56917 ssh2\nNov 17 01:15:29 mail02 sshd[4138]: Failed password for invalid user test from 203.0.113.9 port 58066 ssh2\nNov 17 01:16:16 mail02 sshd[4140]: Failed password for invalid user test from 203.0.113.9 port 40347 ssh2\nNov 17 01:17:03 mail02 sshd[4146]: Failed password for invalid user admin from 203.0.113.9 port 59491 ssh2\nNov 17 01:17:50 mail02 sshd[4151]: Failed password for invalid user admin from 203.0.113.9 port 42726 ssh2\nNov 17 01:18:37 mail02 sshd[4158]: Failed password for invalid user test from 203.0.113.9 port 52513 ssh2\nNov 17 01:19:24 mail02 sshd[4160]: Failed password for invalid user guest from 203.0.113.9 port 54373 ssh2\nNov 17 01:20:11 mail02 sshd[4166]: Failed password for invalid user admin from 203.0.113.9 port 58965 ssh2\nNov 17 01:20:58 mail02 sshd[4174]: Failed password for invalid user test from 203.0.113.9 port 43102 ssh2\nNov 17 01:21:45 mail02 sshd[4179]: Failed password for invalid user guest from 203.0.113.9 port 46351 ssh2\nNov 17 01:22:32 mail02 sshd[4187]: Failed password for invalid user ubuntu from 203.0.113.9 port 47149 ssh2\nNov 17 01:23:19 mail02 sshd[4192]: Failed password for invalid user oracle from 203.0.113.9 port 56399 ssh2\nNov 17 01:24:06 mail02 sshd[4194]: Failed password for invalid user admin from 203.0.113.9 port 43970 ssh2\nNov 17 01:24:53 mail02 sshd[4196]: Failed password for invalid user oracle from 203.0.113.9 port 49196 ssh2\nNov 17 01:25:40 mail02 sshd[4203]: Failed password for invalid user admin from 203.0.113.9 port 45299 ssh2\nNov 17 01:26:27 mail02 sshd[4205]: Failed password for invalid user admin from 203.0.113.9 port 57228 ssh2\nNov 17 01:27:14 mail02 sshd[4208]: Failed password for invalid user ubuntu from 203.0.113.9 port 55742 ssh2\nNov 17 01:28:01 mail02 sshd[4216]: Failed password for invalid user guest from 203.0.113.9 port 52671 ssh2\nNov 17 01:28:48 mail02 sshd[4224]: Failed password for invalid user oracle from 203.0.113.9 port 55888 ssh2\nNov 17 01:29:35 mail02 sshd[4226]: Failed password for invalid user ubuntu from 203.0.113.9 port 53686 ssh2\nNov 17 01:30:22 mail02 sshd[4233]: Failed password for invalid user oracle from 203.0.113.9 port 55549 ssh2\nNov 17 01:31:09 mail02 sshd[4241]: Failed password for invalid user test from 203.0.113.9 port 54720 ssh2\nNov 17 01:31:56 mail02 sshd[4244]: Failed password for invalid user admin from 203.0.113.9 port 58648 ssh2\nNov 17 01:32:43 mail02 sshd[4252]: Failed password for invalid user ubuntu from 203.0.113.9 port 48742 ssh2\nNov 17 01:33:30 mail02 sshd[4259]: Failed password for invalid user admin from 203.0.113.9 port 53293 ssh2\nNov 17 01:34:17 mail02 sshd[4265]: Failed password for invalid user admin from 203.0.113.9 port 51386 ssh2\nNov 17 01:35:04 mail02 sshd[4271]: Failed password for invalid user ubuntu from 203.0.113.9 port 48635 ssh2\nNov 17 01:35:51 mail02 sshd[4275]: Failed password for invalid user oracle from 203.0.113.9 port 57369 ssh2\nNov 17 01:36:38 mail02 sshd[4283]: Failed password for invalid user admin from 203.0.113.9 port 58346 ssh2\nNov 17 01:37:25 mail02 sshd[4290]: Failed password for invalid user oracle from 203.0.113.9 port 43124 ssh2\nNov 17 01:38:12 mail02 sshd[4294]: Failed password for invalid user admin from 203.0.113.9 port 41139 ssh2\nNov 17 01:38:59 mail02 sshd[4295]: Failed password for invalid user oracle from 203.0.113.9 port 40825 ssh2\nNov 17 03:22:00 mail02 sshd[4304]: Failed password for backup from 198.51.100.140 port 59203 ssh2\nNov 17 03:22:50 mail02 sshd[4313]: Failed password for backup from 198.51.100.140 port 49259 ssh2\nNov 17 03:23:40 mail02 sshd[4318]: Failed password for backup from 198.51.100.140 port 51739 ssh2\nNov 17 03:24:30 mail02 sshd[4319]: Failed password for backup from 198.51.100.140 port 43728 ssh2\nNov 17 03:25:20 mail02 sshd[4323]: Failed password for backup from 198.51.100.140 port 44790 ssh2\nNov 17 03:26:10 mail02 sshd[4327]: Failed password for backup from 198.51.100.140 port 40058 ssh2\nNov 17 03:27:00 mail02 sshd[4336]: Failed password for backup from 198.51.100.140 port 48201 ssh2\nNov 17 03:27:50 mail02 sshd[4339]: Failed password for backup from 198.51.100.140 port 48668 ssh2\nNov 17 03:28:40 mail02 sshd[4343]: Failed password for backup from 198.51.100.140 port 48146 ssh2\nNov 17 03:29:30 mail02 sshd[4349]: Failed password for backup from 198.51.100.140 port 59789 ssh2\nNov 17 03:30:20 mail02 sshd[4355]: Failed password for backup from 198.51.100.140 port 49547 ssh2\nNov 17 03:31:10 mail02 sshd[4364]: Failed password for backup from 198.51.100.140 port 41033 ssh2\nNov 17 03:32:00 mail02 sshd[4367]: Failed password for backup from 198.51.100.140 port 59524 ssh2\nNov 17 03:32:50 mail02 sshd[4371]: Failed password for backup from 198.51.100.140 port 56651 ssh2\nNov 17 03:33:40 mail02 sshd[4379]: Failed password for backup from 198.51.100.140 port 52008 ssh2\nNov 17 03:34:30 mail02 sshd[4383]: Failed password for backup from 198.51.100.140 port 52586 ssh2\nNov 17 03:35:20 mail02 sshd[4392]: Failed password for backup from 198.51.100.140 port 52715 ssh2\nNov 17 03:36:10 mail02 sshd[4398]: Failed password for backup from 198.51.100.140 port 58141 ssh2\nNov 17 03:37:00 mail02 sshd[4399]: Failed password for backup from 198.51.100.140 port 55989 ssh2\nNov 17 03:37:50 mail02 sshd[4406]: Failed password for backup from 198.51.100.140 port 48103 ssh2\nNov 17 03:38:40 mail02 sshd[4412]: Failed password for backup from 198.51.100.140 port 55365 ssh2\nNov 17 03:39:30 mail02 sshd[4417]: Failed password for backup from 198.51.100.140 port 42936 ssh2\nNov 17 03:40:20 mail02 sshd[4420]: Failed password for backup from 198.51.100.140 port 43383 ssh2\nNov 17 03:41:33 mail02 sshd[4424]: Accepted password for backup from 198.51.100.140 port 51822 ssh2\nNov 17 06:58:04 mail02 sshd[4428]: Accepted publickey for alison from 10.8.0.21 port 44608 ssh2: ED25519 SHA256:q8Zr...\nNov 17 07:30:00 mail02 sshd[4433]: Failed password for peter from 10.8.0.34 port 50112 ssh2\nNov 17 07:31:32 mail02 sshd[4436]: Accepted publickey for peter from 10.8.0.34 port 54659 ssh2: ED25519 SHA256:Lm4t...\nNov 17 09:02:35 mail02 sshd[4437]: Accepted publickey for alison from 10.8.0.21 port 52468 ssh2: ED25519 SHA256:q8Zr...\nNov 17 13:44:07 mail02 sshd[4443]: Accepted publickey for peter from 10.8.0.34 port 48414 ssh2: ED25519 SHA256:Lm4t...\nNov 17 17:12:35 mail02 sshd[4450]: Accepted publickey for alison from 10.8.0.21 port 53926 ssh2: ED25519 SHA256:q8Zr...\n"}
+  risk:
+    mail:
+      external: true
+      messages:
+        - {id: invite, name: Alison Grey, addr: alison.grey@northgate-foods.example, ip: 192.0.2.74, date: "Tue 17 Nov 2026 16:20", subject: "Invitation: Junior Security Analyst", why: "This mail is genuine. It is the domain that Northgate has always used.", body: "Hello Owen,\n\nthank you for your application. The restore test made me smile. We would like to meet you:\n\n**Thursday, 26 November, 11:00, about 90 minutes**, at the cold store 2, Harbour Town.\n\n- 15 minutes with Judith from personnel\n- 45 minutes with me and Peter, one of our analysts. There will be a **small task on the computer**. You may use what you want\n- after that, time for your questions\n\nPlease bring nothing except yourself. If you need anything so that you can take part well, tell me.\n\nAlison Grey"}
+        - {id: result, name: Judith Lane, addr: judith.lane@northgate-foods.example, ip: 192.0.2.74, date: "Thu 10 Dec 2026 15:05", after: "talk.end == done", subject: "Your application", why: "This mail is genuine.", body: "Hello Owen,\n\nthank you for the good conversation. This time, we have chosen another person, who has already worked in a team with shifts.\n\nWe liked your analysis and the way in which you explained it. In spring we will be looking again.\n\nJudith Lane", replies: [{id: angry, label: "I do not understand this decision", text: "I do not understand this. I was certainly better. Please tell me the name of the other person.", then: "Judith does not answer any more."}, {id: feedback, label: "Thank you, and one question", text: "Thank you for telling me quickly. May I ask for one thing that I should work on until spring? I would like to apply again.", then: "Alison: Gladly. Your analysis was strong. Practise saying your steps aloud while you work. And come to our open day in January."}, {id: silent, label: "No answer", text: "(You do not answer.)", then: "Nothing happens. In spring, nobody remembers."}]}
+  frames:
+    resume: {end: {set: {talk.end: done}}}
+    lanes:
+      - id: star
+        title: One story in four parts
+        lead: "The question will come: \"Tell us about a difficult situation at work.\" Owen has the failure of the mail service in September. Bring his sentences into order."
+        cols: [{id: s, t: Situation, sub: "Where and when? Two sentences"}, {id: t, t: Task, sub: What was up to you?}, {id: a, t: Action, sub: "What did YOU do?"}, {id: r, t: Result, sub: "What came out? What did you learn?"}, {id: x, t: Leave out, sub: Helps nobody}]
+        count: false
+        cards:
+          - {id: s1, t: "In September the mail service behaved strangely, and our administrator was on holiday.", want: s, no: "This is where the story begins."}
+          - {id: t1, t: "Nobody else was there who could judge whether it was serious.", want: [t, s], no: "What made it your task?"}
+          - {id: a1, t: "I called him at once, and told him what I saw.", want: a, no: "This is something that he did."}
+          - {id: a2, t: "I wrote down the times, and changed nothing.", want: a, no: "Doing nothing on purpose is an action too."}
+          - {id: r1, t: "He found the cause within an hour, because he had the times.", want: r, no: "What came out of it?"}
+          - {id: r2, t: "Since then I have a list of whom to call for what.", want: r, no: "This is what remained, and what he learned."}
+          - {id: x1, t: "The colleague from accounting is always so slow, by the way.", want: x, no: "Does this say anything good about anybody?"}
+          - {id: x2, t: "I am not sure whether that was a good example, sorry.", want: x, no: "He makes his own story smaller."}
+      - id: ask
+        title: Your questions
+        lead: "At the end they ask: \"What would you like to know?\" Nine questions. Which ones do you ask on this day?"
+        cols: [{id: now, t: Ask it now, sub: "It tells you something, and shows interest"}, {id: later, t: Later, sub: "When there is an offer"}, {id: no, t: Not like this, sub: It stands on their website, or it hurts you}]
+        count: false
+        cards:
+          - {id: week, t: "What does a normal shift look like?", want: now, no: "It is the best question of all."}
+          - {id: learn, t: "Who will teach me in the first three months?", want: now, no: "For a beginner, this decides everything."}
+          - {id: bad, t: "What was the last bad day, and what did you change after it?", want: now, no: "The answer tells you how they deal with mistakes."}
+          - {id: good, t: "How will you know after half a year that I was the right person?", want: now, no: "So you learn what they really expect."}
+          - {id: money, t: "How is the weekend work paid, exactly?", want: [later, now], no: "An important question. But with an offer on the table, you have a better place for it."}
+          - {id: hol, t: "Can I take three weeks of holiday in the summer?", want: later, no: "Quite allowed. When they want you, it is easy to answer."}
+          - {id: what, t: "What does your company do?", want: no, no: "It stands on the first page of their website."}
+          - {id: boss, t: "How long does it take until I am the boss here?", want: no, no: "First show that you can do a shift."}
+          - {id: other, t: "Is it true that your firewall is old? I have looked at it from outside.", want: no, no: "He has scanned them without permission, and tells them so."}
+    talk:
+      scenes:
+        - id: hr
+          title: 1 Personnel
+          with: Judith, personnel
+          role: You are Owen. With
+          clock: "11:00"
+          intro: "A small room at the cold store. Water is on the table. Judith smiles, and has your CV in front of her."
+          pass: 1
+          done: {title: "11:15", clean: "Judith writes: \"Knows why he is here. Honest. Talks well about others.\" Then she fetches Alison and Peter.", weak: "Judith writes a question mark on the page. Try it again: concrete, honest, and never bad words about others."}
+          nodes:
+            you:
+              say: "Tell me something about yourself."
+              options:
+                - {id: life, t: "I was born in Harbour Town, then I went to school there, then I had a dog ...", good: false, mins: 6, to: why, why: "She wants to know why you are sitting here. That begins with today, not with the dog."}
+                - {id: short, t: "I plan departures at a shipping company. For a year I have been learning security in the evenings, and I like most to read logs. That is why I am here.", good: true, mins: 2, to: why, say: "That was short and clear. Tell me more about the logs in a moment.", why: "Today, the way here, the reason. One minute is enough."}
+                - {id: cv, t: "It is all in my CV.", good: false, mins: 1, to: why, why: "True. But she has asked you, because she wants to hear you speak."}
+            why:
+              say: "Why us?"
+              options:
+                - {id: near, t: "It is near my flat, and I need to get out of my job.", good: false, mins: 1, to: leave, why: "Honest, but it says nothing about them. Any other company nearby would do as well."}
+                - {id: best, t: "You are the best company in the world.", good: false, mins: 1, to: leave, why: "She knows that you do not believe that yourself."}
+                - {id: news, t: "I read in the newspaper that somebody called back and stopped a false invoice. I would like to work where such things are noticed. And your team is new, so one can still build something.", good: true, mins: 2, to: leave, say: "Oh, you have read that! That was my colleague at the next desk.", why: "Ten minutes of preparation, and you are the only one today who knows it."}
+            leave:
+              say: "Why do you want to leave Harbourline?"
+              options:
+                - {id: go, t: "I like it there, and I have learned a lot. But there is no job in security there. I want to do full-time what I do in the evenings.", good: true, mins: 1, to: weak, why: "Towards something, not away from something."}
+                - {id: chaos, t: "Between us: it is chaos there. The administrator makes mistakes, and last week they were even attacked.", good: false, mins: 3, to: weak, why: "In two sentences you have spoken badly about colleagues and told a secret. She thinks: what will he say about us?"}
+            weak:
+              say: "What are you not good at?"
+              options:
+                - {id: perfect, t: "I am too perfect.", good: false, mins: 1, why: "She has heard that four times this week."}
+                - {id: net, t: "I still know too little about network traffic. I noticed that when I looked at my own server. Since November I practise it, and until 20 December I want to be able to explain a sign-in.", good: true, mins: 2, say: "Thank you. That was an answer.", why: "A real gap, how you noticed it, and what you do about it."}
+                - {id: all, t: "To be honest, many things. I do not know whether I am good enough.", good: false, mins: 1, why: "She asked for one thing, and you doubt everything. They have invited you because of your work."}
+        - id: tech
+          title: 2 The team
+          with: Alison and Peter
+          role: You are Owen. With
+          clock: "11:15"
+          intro: "Alison leads the team. Peter has worked in the early shift for two years. The computer for the task is already running."
+          pass: 1
+          done: {title: "11:40", clean: "Peter whispers to Alison: \"He says how he comes to it. I like that.\" Now they show you the task on the computer.", weak: "Peter looks at Alison. Try it again: think aloud, say what you do not know, and never invent anything."}
+          nodes:
+            story:
+              who: Alison
+              say: "Your analysis of the sign-ins. How did you do it?"
+              options:
+                - {id: tool, t: "With grep.", good: false, mins: 1, to: alarm, why: "Right, and over after two words. They want to follow your thoughts."}
+                - {id: steps, t: "I first asked what is normal: who signs in, and when? Then I counted the failures for each address. Two stood out. And 32 came from the office, so I asked. It was a printer.", good: true, mins: 4, to: alarm, say: "Why did you ask, and not just write \"attack from inside\"?", why: "Question, way, result, and a doubt that you followed up."}
+                - {id: tale, t: "Well, I stopped a large attack there.", good: false, mins: 2, to: alarm, why: "You analysed a log of a practice server. If they ask once more, it falls apart."}
+            alarm:
+              who: Peter
+              say: "Imagine: 23 failed sign-ins for one account, then one success, all from the same address, at night. What do you think, what do you do?"
+              options:
+                - {id: del, t: "I delete the account.", good: false, mins: 1, to: know, why: "Quick, but you lose traces, and perhaps you stop an important program."}
+                - {id: sure, t: "That is certainly a hacker from abroad.", good: false, mins: 1, to: know, why: "Perhaps. But you know neither where he is nor who he is."}
+                - {id: think, t: "It looks like a guessed password. I would check whose account it is, whether the address is known, and what happened after the success. Then I follow the plan and inform somebody, because a success is no longer a small thing.", good: true, mins: 3, to: know, say: "And in which order?", why: "A guess with a reason, three checks, and then the plan."}
+            know:
+              who: Peter
+              say: "What is Kerberoasting?"
+              options:
+                - {id: make, t: "That is when somebody overheats the server with too many requests.", good: false, mins: 1, to: wifi, why: "Invented. Peter knows it, and now he doubts all your other answers as well."}
+                - {id: honest, t: "I do not know it. I know that Kerberos is the sign-in of Windows domains, so I guess it is an attack on that. I would look it up in ATT&CK, and then see what it leaves in the log.", good: true, mins: 2, to: wifi, say: "Good way. It is about the passwords of service accounts. You will learn it here.", why: "Say it, bring what you do know, and show how you find out. Nobody expects a beginner to know everything."}
+                - {id: no, t: "No idea.", good: false, mins: 1, to: wifi, why: "Honest, and still a door that you have closed. Show how you would find out."}
+            wifi:
+              who: Alison
+              say: "Last question. Could you get into the Wi-Fi of the shop across the street?"
+              options:
+                - {id: show, t: "Probably. Shall I try it?", good: false, mins: 1, why: "A test, and you have failed it. Without permission of the shop, the answer is always no."}
+                - {id: perm, t: "I would not touch it without a written permission of the shop. In my own network I have tried how a weak password falls.", good: true, mins: 1, say: "Exactly. Thank you.", why: "In this work, people get great rights. So they ask whether you know the limit."}
+                - {id: offended, t: "What do you think of me?", good: false, mins: 1, why: "The question was not meant badly. It is asked of everybody."}
+        - id: end
+          title: 3 The end
+          with: Alison and Judith
+          role: You are Owen. With
+          clock: "12:10"
+          intro: "The task is done, your questions have been answered. Everybody is a little tired. Now the last five minutes."
+          pass: 0
+          done: {title: "12:20", clean: "You leave, breathe out, and write down in the café which questions were asked. That is your preparation for the next time, wherever it will be.", weak: "Not quite. Stay friendly, stay clear, and take the time that you need. Try it again."}
+          nodes:
+            child:
+              who: Judith
+              say: "And in private ... are you planning a family soon?"
+              options:
+                - {id: tell, t: "Yes, next year probably.", good: false, mins: 1, to: task, why: "You may say it if you want to. But it has nothing to do with the job, and it must not play a role."}
+                - {id: kind, t: "I would like to stay with the job. The shifts from February are no problem for me.", good: true, mins: 1, to: task, say: "Of course. Excuse me, that did not belong here.", why: "Friendly, clear, and back to the work. In many countries, decisions because of such questions are forbidden."}
+                - {id: sue, t: "That is illegal! You will hear from my lawyer!", good: false, mins: 1, to: task, why: "You may be annoyed. But try the friendly way first. If they insist, you know enough about them."}
+            task:
+              who: Alison
+              say: "If we make you an offer: could you say yes today?"
+              options:
+                - {id: yes, t: "Yes, whatever it is!", good: false, mins: 1, why: "You do not know the contract yet. Joy is fine, signing blindly is not."}
+                - {id: time, t: "I would be very happy. When I have it in writing, I will read it and answer within three days.", good: true, mins: 1, say: "That is how we do it.", why: "Friendly, with interest, and with a clear time."}
+                - {id: play, t: "I have five other offers, you must hurry.", good: false, mins: 1, why: "If it is not true, it comes out. If it is true, one says it in another way."}
+checks:
+  - {id: read, title: "Read the invitation in the **Mailbox**. How many minutes will the whole appointment take?", type: answer_submitted, prompt: Minutes, accept: ["90", 90 minutes]}
+  - {id: news, title: "Prepare yourself: the folder `~/northgate` has two texts about the company. What did they catch in time?", type: answer_submitted, prompt: Two words, accept: [false invoices, "false invoice", "a false invoice", "a fraud with changed bank accounts", invoice fraud, fraud], verify: "grep -o 'false invoices' ~/northgate/news.txt"}
+  - {id: star, title: "Put the best story of Owen into four parts, on the **Sorting Board**. Two sentences do not belong in it", type: simulated_state, condition: "lane.star == ok"}
+  - {id: hr, title: "The first quarter of an hour: talk with Judith from personnel, in **Talk**", type: simulated_state, condition: "talk.hr == done && talk.hr.result ~ /clean|fine/"}
+  - {id: tech, title: "Now the team: Alison and Peter", type: simulated_state, condition: "talk.tech == done && talk.tech.result ~ /clean|fine/"}
+  - {id: from, title: "The practical task. In `~/test/auth.log`: from which address did somebody get in who should not have?", type: answer_submitted, prompt: IP address, accept: [198.51.100.140], verify: "grep 'Accepted password' ~/test/auth.log | grep -oE 'from [0-9.]+' | cut -d' ' -f2"}
+  - {id: acc, title: "With which account?", type: answer_submitted, prompt: User name, accept: [backup], verify: "grep 'Accepted password' ~/test/auth.log | awk '{print $9}'"}
+  - {id: tries, title: "How many times had he failed with this account before?", type: answer_submitted, prompt: Number, accept: ["23"], verify: "grep -c 'Failed password for backup from 198.51.100.140' ~/test/auth.log"}
+  - {id: note, title: "Write your answer into `~/test/answer.txt`: address, account, the time of the success, and what should happen next", detail: "For example, a sentence that begins with *Next:*", type: simulated_state, condition: "has(/home/learner/test/answer.txt, /198\\.51\\.100\\.140/) && has(/home/learner/test/answer.txt, /backup/) && has(/home/learner/test/answer.txt, /0?3:41/) && has(/home/learner/test/answer.txt, /next/i)"}
+  - {id: ask, title: "\"What would you like to know?\" Sort your questions on the second board", type: simulated_state, condition: "lane.ask == ok"}
+  - {id: end, title: "The last five minutes: third tab of **Talk**", type: simulated_state, condition: "talk.end == done && talk.end.result == clean"}
+  - {id: after, title: "Two weeks later, there is an answer in the **Mailbox**. React to it", type: simulated_state, condition: "mail.result.reply == feedback"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You are asked something that you do not know. What do you say?", options: ["Something that sounds good, with a firm voice", "That you do not know it, and how you would find out", "Nothing, and you wait for the next question, which will be easier", "That this question was not in the advertisement"], correct: 1, explanation: "In a shift, somebody who invents an answer is dangerous. Somebody who says it and looks it up is worth a lot."}
+  - {id: q2, prompt: "What does STAR stand for?", options: ["Situation, task, action, result", "Security, testing, analysis, report", "Strong, tidy, active, reliable", "Start, talk, answer, relax"], correct: 0, explanation: "With these four parts, a story stays short, and the listener learns what you did yourself."}
+  - {id: q3, prompt: "In a practical task you get stuck. What is the best thing to do?", options: ["Say nothing until you have the solution", "Give up at once, so that nobody loses time", "Say aloud what you have tried and what you would try next", "Ask for the solution, because the time is limited and the others want to go to lunch"], correct: 2, explanation: "They want to see how you think. Silence shows nothing, and a wrong way that is explained shows a lot."}
+  - {id: q4, prompt: "Which question to the company tells you the most?", options: ["What does your company do?", "How large is the car park?", "When can I become the head of the department?", "What was your last bad day, and what did you change after it?"], correct: 3, explanation: "If they tell it openly and without looking for somebody to blame, it is probably a good place to learn."}
+  - {id: q5, prompt: "You get a refusal. What helps you most?", options: ["A friendly question for one thing that you can improve", "A long letter that explains why the decision was wrong", "Not applying anywhere for half a year", "Writing about the company on the internet"], correct: 0, explanation: "Often another person fitted by a little more. Whoever reacts well is remembered, and sometimes called later."}

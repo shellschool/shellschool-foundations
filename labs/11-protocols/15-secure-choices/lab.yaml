@@ -7,7 +7,7 @@ difficulty: intermediate
 estimated_minutes: 60
 tags: [tls, starttls, certificates, downgrade, hardening, inventory, openssl]
 objectives: [Name the safe version of each protocol and its port, Test TLS with openssl for any service, Read the three classic certificate errors, Recognise a downgrade, Close or limit what has no safe version]
-standards: {mitre_attack: [T1040, T1557, T1562.010], cwe: [CWE-319, CWE-295, CWE-757], nist: [SP 800-52, SP 800-123], cis: [Control 3, Control 4, Control 12]}
+standards: {mitre_attack: [T1040, T1557, T1689], cwe: [CWE-319, CWE-295, CWE-757], nist: [SP 800-52, SP 800-123], cis: [Control 3, Control 4, Control 12]}
 lesson: lesson.md
 desktop:
   machine: net
