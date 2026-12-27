@@ -28,7 +28,7 @@ export function runSed(C, files, { quiet, sep = '\n', read, write, stdoutName = 
   main: while (keep || more()) {
     if (!keep) ps = take(); keep = false; let t = false;
     for (let pc = 0; pc < C.length; pc++) {
-      if (++steps > 3e6 || ((steps & 4095) === 0 && Date.now() - t0 > 8000)) too('it ran too long, or in a circle'); const c = C[pc]; if (sel(c) === !!c.not) { if (c.k === '{') pc = c.end - 1; continue; }
+      if (++steps > 3e6 || ((steps & 4095) === 0 && Date.now() - t0 > 5000)) too('it ran too long, or in a circle'); const c = C[pc]; if (sel(c) === !!c.not) { if (c.k === '{') pc = c.end - 1; continue; }
       switch (c.k) {
         case '{': break; case 'd': flush(); continue main; case 'D': { const i = ps.indexOf('\n'); flush(); if (i < 0) continue main; ps = ps.slice(i + 1); keep = true; continue main; }
         case 'p': put(ps, pn); break; case 'P': put(ps.split('\n')[0]); break; case '=': raw(n + '\n'); break;

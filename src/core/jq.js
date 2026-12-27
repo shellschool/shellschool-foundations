@@ -120,7 +120,7 @@ export class Jq {
     const pv = (P, e) => { const w = (p) => { if (p[0] === 'v') e = { v: p[1], up: e }; else if (p[0] === '[') p[1].forEach(w); else p[1].forEach(([k, s, n]) => { if (n) e = { v: n, up: e }; go(k, e); if (s) w(s); }); }; P.forEach(w); return e; }; go(n, env); }
   run(v, out) { this.ev(this.ast, v, null, this.env, (x) => out(x)); }
   ev(n, v, p, env, cb) {
-    if ((++this.steps & 8191) === 0 && (this.steps > 6e7 || Date.now() - this.t0 > 10000)) throw new Stop(); const ev = (a, b, c, d, e) => this.ev(a, b, c, d, e); const noP = () => { if (p) err('Invalid path expression'); };
+    if ((++this.steps & 8191) === 0 && (this.steps > 6e7 || Date.now() - this.t0 > 5000)) throw new Stop(); const ev = (a, b, c, d, e) => this.ev(a, b, c, d, e); const noP = () => { if (p) err('Invalid path expression'); };
     switch (n[0]) {
       case '.': return cb(v, p); case 'n': case 's': return this.lit(n[1], v, p, cb); case 'par': return ev(n[1], v, p, env, cb); case '|': return ev(n[1], v, p, env, (x, q2) => ev(n[2], x, q2, env, cb)); case ',': ev(n[1], v, p, env, cb); return ev(n[2], v, p, env, cb);
       case 'ix': if (n[1][0] === '.' && n[2][0] === 's') return cb(this.idx(v, n[2][1], p), p && [...p, n[2][1]]); return ev(n[1], v, p, env, (x, q2) => ev(n[2], v, null, env, (k) => cb(this.idx(x, k, q2), q2 && [...q2, k]))); case 'it': return ev(n[1], v, p, env, (x, q2) => { if (arr(x)) { for (let i = 0; i < x.length; i++) cb(x[i], q2 && [...q2, i]); } else if (obj(x)) { for (const [k, y] of [...x]) cb(y, q2 && [...q2, k]); } else if (!(q2 && x === null)) err(`Cannot iterate over ${typeOf(x)} (${short(x)})`); });
