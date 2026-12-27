@@ -1,0 +1,48 @@
+schema_version: 1
+id: 10-compose
+title: One file, many containers
+summary: Describe a whole application in one file. Start it, change it, stop it and repair it with a single command.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [docker, compose, yaml, healthcheck, configuration]
+objectives: [Read and write a compose file, Let services find each other, Keep a password out of the file, Start things in the right order with a health check, Read the errors of compose and repair a file]
+standards: {nist: [SP 800-190], cwe: [CWE-798], cis: [Control 4]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [containers]
+  world: {admin: true}
+  apps: [terminal, editor, boxview, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Four commands on a sticky note", body: "From Marcus: whenever files01 restarts, I type four long docker commands from a sticky note. Last week I forgot one option, and the ships were gone. There must be a better way. The start of one is in ~/berth.", icon: report}
+  files:
+    - {path: /home/learner/berth/compose.yaml, content: "# The berth board. Marcus\nservices:\n  api:\n    image: registry.harbourline.lab/berth-api:1.5\n    ports:\n      - \"8080:8080\"\n"}
+    - {path: /home/learner/berth/.env, mode: "600", content: "# Read by docker compose. Never put this file into Git.\nDB_PASSWORD=Quay-Lantern-42\n"}
+    - {path: /home/learner/berth/sticky-note.txt, content: "docker network create berth\ndocker run -d --name cache --network berth redis:7-alpine\ndocker run -d --name db --network berth -v dbdata:/var/lib/postgresql/data -e POSTGRES_PASSWORD=... postgres:16-alpine\ndocker run -d --name api --network berth -p 8080:8080 -e CACHE_HOST=cache -e DB_HOST=db -e DB_PASSWORD=... registry.harbourline.lab/berth-api:1.5\n"}
+    - {path: /home/learner/tug/compose.yaml, content: "# Page of the tug crew. It never started. Lena\nservices:\n  page:\n    image: nginx:1.27-alpine\n     ports:\n      - \"80:80\"\n    volumes:\n      - pages:/usr/share/nginx/html\n"}
+  docker:
+    images: ["registry.harbourline.lab/berth-api:1.5", "redis:7-alpine", "postgres:16-alpine", "nginx:1.27-alpine"]
+    ago: 2
+checks:
+  - {id: up, title: "Go to `~/berth`, read `compose.yaml`, and start what it describes, in the background", type: simulated_state, condition: "running(berth-api-1)"}
+  - {id: name, title: "You gave no name. How did compose call the container?", type: answer_submitted, prompt: Name, accept: [berth-api-1], verify: ["cd ~/berth", "docker compose up -d", "docker compose ps --format '{{.Name}}'"]}
+  - {id: net, title: "Compose also made a network for the project. What is its name?", type: answer_submitted, prompt: Name, accept: [berth_default], verify: ["cd ~/berth", "docker compose up -d", "docker network ls --format '{{.Name}}' | grep berth"]}
+  - {id: cache, title: "Add a service `cache` with `redis:7-alpine`, and give `api` the variable `CACHE_HOST`. Bring the project up again, and open `http://localhost:8080/count`", type: simulated_state, condition: "running(berth-cache-1) && boxLike(berth-api-1, Config.Env, /CACHE_HOST=cache/) && web ~ /^200 .*\\/count .*visits/"}
+  - {id: db, title: "Add the database: a service `db` with `postgres:16-alpine` and a volume `dbdata`. Take the password from `.env`, for `db` and for `api`", detail: "`api` needs `DB_HOST` and `DB_PASSWORD`, `db` needs `POSTGRES_PASSWORD`. The data of PostgreSQL is in `/var/lib/postgresql/data`.", type: simulated_state, condition: "running(berth-db-1) && volume(berth_dbdata) && boxLike(berth-db-1, Mounts, /berth_dbdata/) && boxLike(berth-api-1, Config.Env, /DB_HOST=db/) && boxLike(berth-api-1, Config.Env, /DB_PASSWORD=Quay-Lantern-42/) && !has(/home/learner/berth/compose.yaml, /Quay-Lantern/)"}
+  - {id: logs, title: "`api` was faster than the database. Read in its logs how it had to wait", type: simulated_state, condition: "typed(/^(sudo )?docker compose .*logs/)"}
+  - {id: health, title: "Give `db` a health check with `pg_isready`, and let `api` wait until `db` is healthy", type: simulated_state, condition: "healthy(berth-db-1) && running(berth-api-1) && has(/home/learner/berth/compose.yaml, /service_healthy/)"}
+  - {id: ship, title: "A ship arrives. Send `ship=Skua` and `berth=3` to `http://localhost:8080/berths`. Then find it in the table `berths`, with `psql` in the service `db`", type: simulated_state, condition: "typed(/docker compose .*exec .*db .*psql.*berths/i) && web ~ /201 .*Skua|berths/"}
+  - {id: down, title: "Take the whole project down. The data must stay", type: simulated_state, condition: "nobox(berth-api-1) && nobox(berth-db-1) && nobox(berth-cache-1) && nonetwork(berth_default) && volume(berth_dbdata)", after: ship}
+  - {id: again, title: "And up again, with one command. Is Skua still in the list of the API?", type: simulated_state, condition: "running(berth-api-1) && web ~ /^200 .*\\/berths .*Skua/", after: down}
+  - {id: scale, title: "Monday morning needs three copies of `api`. One port cannot serve three containers, so publish the range `8080-8082`, and start three", type: simulated_state, condition: "running(berth-api-1) && running(berth-api-2) && running(berth-api-3)"}
+  - {id: line, title: "Now `~/tug`. It never started. Ask compose to check the file. Which line does it complain about?", type: answer_submitted, prompt: Line number, accept: ["5", line 5], verify: ["cd ~/tug", "docker compose config 2>&1 | grep -o 'line [0-9]*' | head -1 | cut -d' ' -f2"]}
+  - {id: tug, title: "Repair it, until the page of the tug crew runs on port 8088", detail: "There is more than one mistake. Repair one, try again, and read the next message.", type: simulated_state, condition: "running(tug-page-1) && boxLike(tug-page-1, HostConfig.PortBindings, /8088/) && boxLike(tug-page-1, Mounts, /tug_pages/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You change one line of `compose.yaml` and type `docker compose up -d` again. What happens?", options: ["Everything is removed and made again", "Only the services that have changed are replaced", "Nothing, you need `restart`", "Compose asks which service you mean"], correct: 1, explanation: "Compose compares the file with what is running, and changes only the difference. `docker compose restart` does not read the file again."}
+  - {id: q2, prompt: "How does `api` reach the database, when the service is called `db`?", options: ["By the IP address in the file", "Through a published port", "By the container name only", "By the name `db`"], correct: 3, explanation: "All services of a project share a network, and the name of the service is its name in DNS."}
+  - {id: q3, prompt: "Which command also deletes the data in the volumes?", options: ["`docker compose down -v`", "`docker compose down`", "`docker compose stop`", "`docker compose rm`"], correct: 0, explanation: "`-v` stands for volumes. One letter, and the database is gone. Without it, volumes survive."}
+  - {id: q4, prompt: "What does `depends_on: [db]` do, without a health check?", options: ["It waits until the database answers", "It copies the settings of `db`", "It only makes sure that the container `db` is started first", "It restarts `api` when `db` stops"], correct: 2, explanation: "A started container is not a ready program. With `condition: service_healthy`, compose waits for the health check."}
+  - {id: q5, prompt: "Your compose file belongs into Git. Where should the password be?", options: ["In a comment", "In the image", "In the compose file, because the repository is private", "In a file such as `.env`, which stays out of Git"], correct: 3, explanation: "The file says `${DB_PASSWORD}`, and the value is somewhere else. For real servers, there are secret stores, and compose has `secrets:`."}
