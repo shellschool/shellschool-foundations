@@ -1,0 +1,64 @@
+schema_version: 1
+id: 17-case-file
+title: "Case 0063: the paid invoice"
+summary: A customer has paid 18,400 to an account that is not ours. The letter with the new bank details came from Mary, but Mary has never written it. You have one recording, one hour and a half, and everything that you have learned in this module.
+track: core
+difficulty: intermediate
+estimated_minutes: 75
+tags: [case file, incident response, phishing, mail, evidence, timeline]
+objectives: [Work on a case without step-by-step help, Prove where a letter was written and how the password was lost, "Tell people who are affected from people who are not", "Save the evidence, and write a report for people who read no packets"]
+standards: {mitre_attack: [T1566.002, T1078, T1114.002, T1656], nist: [SP 800-61, SP 800-86], cis: [Control 6, Control 9, Control 17]}
+lesson: lesson.md
+desktop:
+  machine: pcap
+  apps: [packets, terminal, report, files, guide]
+  open: [packets]
+  banner: false
+  notify: {title: "Case 0063", body: "Mary: Cranmore Timber has paid invoice 2031 to an account that I do not know. They say the letter came from me, from my address! I have not sent anything like that. The bank wants to know today what happened. Please help me.", icon: report}
+  files:
+    - {path: /srv/captures/README.txt, content: "case63.pcap   Thursday 14 January 2027, 08:30 to 10:00 (UTC), mirror port of sw1\ncase63.pcap.sha256   made by Martin directly after the recording\n\n10.20.4.2 dns1   .20 web01   .25 mail01 (mail, and webmail on 443)   .30 files01   .70 cam1\n.41 Mary   .42 Paige   .43 Martin   .44 Lily   .45 Tyler   .46 Owen\n198.51.100.150   mail server of Cranmore Timber\n198.51.100.80    updates of our browser\n\nmail01 writes into each letter where it was written: X-Originating-IP\nOrdered by Mary Oakley. Only for case 0063.\n", owner: root, age: 0}
+    - {path: /srv/captures/case63.pcap.sha256, content: "e94f2c292f26860b9cfb5e95316560a0678f8848d955dc0deb0d8e0490cfbbfe  /srv/captures/case63.pcap\n", owner: root, age: 0}
+  net:
+    me: pc1
+    lock: true
+    packets: {open: /srv/captures/case63.pcap}
+    devices:
+      pc1: {type: pc, at: [120, 90], ip: 10.20.4.21/24, gw: 10.20.4.1}
+      sw1: {type: switch, at: [300, 200]}
+      r1: {type: router, at: [480, 90], ip: 10.20.4.1/24}
+    cables: ["pc1 sw1", "r1 sw1"]
+    traces:
+      - {path: /srv/captures/case63.pcap, scene: letter, at: "2027-01-14T08:30:00Z"}
+report:
+  title: Incident report, case 0063
+  intro: For Mary and for the bank. Short, exact, and only what the evidence shows.
+  fields:
+    - {label: "How did the stranger get Mary's password?", options: ["He guessed it", "Mary typed it into a false login page", "It was read out of the encrypted webmail", "It was in a letter from Mary"], accept: ["Mary typed it into a false login page"], wrong: "Look at 08:52. What was sent with POST, and to whom?"}
+    - {label: "Where was the letter with the new account written?", options: ["On Mary's computer", "At Cranmore Timber", "Outside, at 203.0.113.90, through our webmail", "On the server relay7.postbox-hub.example"], accept: ["Outside, at 203.0.113.90, through our webmail"], wrong: "What does mail01 write into the header of this letter?"}
+    - {label: "Whose password must be changed at once?", options: ["Only Mary's", "Mary's and Lily's", "Of all four who got the letter", "Martin's, because he wrote to the same customer"], accept: ["Only Mary's"], wrong: "Who has only looked at the page, and who has sent something?"}
+    - {label: "What must we assume about the content of Mary's mailbox?", options: ["It is safe, because the connection was encrypted", "Somebody outside has copied parts of it, over 200 kilobytes went out", "It was deleted", "Nothing can be said about it"], accept: ["Somebody outside has copied parts of it, over 200 kilobytes went out"], wrong: "Compare both directions between mail01 and the stranger."}
+    - {label: "What do we know about the person at 203.0.113.90?", options: ["He lives where the address is registered", "He is an employee of Cranmore Timber", "He is the owner of relay7.postbox-hub.example", "Only the address and what was done from there. Not who it was"], accept: ["Only the address and what was done from there. Not who it was"], wrong: "Write only what you can prove. An address is not a person."}
+    - {label: "What would have stopped the stranger, even with the password?", options: ["A second factor for the webmail", "A longer password", "HTTPS for the webmail", "A larger mailbox"], accept: ["A second factor for the webmail"], wrong: "He knew the password, whatever its length, and the webmail was encrypted already."}
+    - {label: "And how can a customer notice such a letter?", options: ["By the address of the sender, because it is always false", "By a call to a known number before he pays to a new account", "By the encryption", "He cannot do anything"], accept: ["By a call to a known number before he pays to a new account"], wrong: "The address of the sender was real this time. Which other way is there to ask Mary?"}
+  success: "Mary: the bank has stopped the payment in time. Cranmore Timber sends its thanks. From today on, nobody opens the webmail without a second factor. Case closed."
+checks:
+  - {id: hash, title: "First the evidence itself. Is the recording still the one that Martin made? Check it against `/srv/captures/case63.pcap.sha256`", type: simulated_state, condition: "(typed(/sha256sum (-c|--check)/) && printed(/case63\\.pcap: OK/)) || (typed(/sha256sum .*case63\\.pcap/) && printed(/e94f2c292f26860b/))"}
+  - {id: letter, title: "Find the letter with the new bank details, on its way from mail01 to the customer. Which **account number** does it name?", type: answer_submitted, prompt: Number, accept: [5520-1187-03, "5520118703"], verify: "tshark -r /srv/captures/case63.pcap -q -z follow,tcp,ascii,$(tshark -r /srv/captures/case63.pcap -Y 'smtp && ip.addr == 198.51.100.150' -T fields -e tcp.stream | head -1) | grep -o 'account [0-9-]*' | cut -d' ' -f2"}
+  - {id: origin, title: "From which address was this letter **written**?", type: answer_submitted, prompt: IP address, accept: [203.0.113.90], verify: "tshark -r /srv/captures/case63.pcap -q -z follow,tcp,ascii,$(tshark -r /srv/captures/case63.pcap -Y 'smtp && ip.addr == 198.51.100.150' -T fields -e tcp.stream | head -1) | grep -o 'Originating-IP: .*' | tr -d '[]' | cut -d' ' -f2"}
+  - {id: first, title: "When did this address open the **webmail** (port 443 of mail01) for the first time? (UTC)", type: answer_submitted, prompt: "Time, like 08:45", accept: ["09:05", "/^0?9:05(:01.*)?$/"], verify: "tshark -r /srv/captures/case63.pcap -t ud -Y 'ip.src == 203.0.113.90 && tcp.dstport == 443 && tcp.flags.syn == 1' | head -1 | awk '{print $3}' | cut -c1-5"}
+  - {id: amount, title: "How many kilobytes went **from mail01 to this address** altogether? Round to a whole number, 1 kB = 1000 bytes", type: answer_submitted, prompt: Kilobytes, accept: ["232", "/^23[1-3]([.,]\\d+)?( ?kb)?$/", "/^22[67]([.,]\\d+)?( ?kib)?$/"], verify: "tshark -r /srv/captures/case63.pcap -q -z conv,ip | grep 203.0.113.90 | awk '{print $5}'"}
+  - {id: page, title: "He knew Mary's password. So how did he get it? Look at what Mary's computer did **before** 09:05. What is the name of the false website?", type: answer_submitted, prompt: Name, accept: [harbourline-mail.example, "http://harbourline-mail.example/signin", "http://harbourline-mail.example"], verify: "tshark -r /srv/captures/case63.pcap -Y 'http.request.method == \"POST\"' -T fields -e http.host"}
+  - {id: sent, title: "At what time (UTC) was her password sent to it?", type: answer_submitted, prompt: "Time, like 08:45", accept: ["08:52", "/^0?8:52(:\\d\\d.*)?$/"], verify: "tshark -r /srv/captures/case63.pcap -t ud -Y 'http.request.method == \"POST\"' | awk '{print $3}' | cut -c1-5"}
+  - {id: other, title: "Who **else** of our people has opened this page?", type: answer_submitted, prompt: IP address, accept: [10.20.4.44, lily], verify: "tshark -r /srv/captures/case63.pcap -Y 'http.host == \"harbourline-mail.example\" && ip.src != 10.20.4.41' -T fields -e ip.src | sort -u"}
+  - {id: bait, title: "What led them there? Find the letter with the link. From which **mail address** did it claim to come?", type: answer_submitted, prompt: Mail address, accept: [support@harbourline-mail.example], verify: "tshark -r /srv/captures/case63.pcap -Y 'smtp contains \"MAIL FROM\"' | head -1 | grep -o '<.*>' | tr -d '<>'"}
+  - {id: people, title: "How many people at Harbourline got this letter?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "tshark -r /srv/captures/case63.pcap -Y 'smtp contains \"RCPT TO\" && ip.src == 192.0.2.180' | wc -l"}
+  - {id: noise, title: "One more thing. At 08:35 another address, 192.0.2.201, knocked at ten ports of mail01. How many of them **answered**?", type: answer_submitted, prompt: Number, accept: ["0", none, zero, no], verify: "tshark -r /srv/captures/case63.pcap -Y 'ip.dst == 192.0.2.201' | wc -l"}
+  - {id: save, title: "Save the evidence for the bank and the police: only the packets with **203.0.113.90** or **198.51.100.66**, as `/home/learner/case63-evidence.pcapng`", type: simulated_state, condition: "pall(/home/learner/case63-evidence.pcapng, host 203.0.113.90 or host 198.51.100.66) && phas(/home/learner/case63-evidence.pcapng, host 203.0.113.90) && phas(/home/learner/case63-evidence.pcapng, host 198.51.100.66) && pcount(/home/learner/case63-evidence.pcapng, 300)"}
+  - {id: rep, title: "Write the **report** for Mary and the bank", type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "The letter to the customer came from the real address and the real server. What does this teach?", options: ["Mail addresses are always forged", "The customer's mail server was broken", "A real address does not prove the writer", "Only encrypted letters can be false"], correct: 2, explanation: "Whoever has the password writes with your name. This is called business email compromise, and it costs companies more than most other attacks."}
+  - {id: q2, prompt: "Why was the password in the recording readable?", options: ["The false page used HTTP without encryption", "tshark can open the passwords of all connections", "The webmail has no encryption", "Mary had sent it by mail"], correct: 0, explanation: "With HTTPS you would have seen only the name of the site and the time. Even that would have been enough to ask Mary."}
+  - {id: q3, prompt: "Lily opened the false page, but has sent nothing. What do you do?", options: ["Lock her account at once", "Report her to the police", "Nothing, because no password was sent to anybody", "Talk to her and watch her account"], correct: 3, explanation: "Without a POST there is no password in the wrong hands. But a page can do more than ask, so have a look at her computer, too."}
+  - {id: q4, prompt: "In which order do you work after such a find?", options: ["Delete the mailbox with all letters in it, set up the computer again, and only then look for causes", "Save evidence, change the password and end all sessions, warn others, then improve", "Write the report first, and lock the account next week", "Call the attacker, then the bank"], correct: 1, explanation: "Ending the sessions matters: somebody who is already logged in stays in, even with a new password."}
+  - {id: q5, prompt: "Ten knocks without an answer at 08:35. How do you treat them in the report?", options: ["They are the beginning of this attack, because they came six minutes before the letter", "Leave them out and tell nobody", "Mention them shortly: seen, no answer, no connection to the case found", "They prove that the firewall is broken"], correct: 2, explanation: "Scans happen on every public address, all day. Say what you have checked, and why it does not belong to the case."}

@@ -1,0 +1,51 @@
+schema_version: 1
+id: 16-wifi-frames
+title: "Forty seconds of air: Wi-Fi frames"
+summary: Lily is thrown off the Wi-Fi every day at lunch. The air in the canteen is full of frames that a normal recording never shows. Read who calls, who joins, who sends in plain text, and who shouts goodbye in a false name.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [wi-fi, 802.11, monitor mode, beacon, probe request, deauthentication, evil twin, wpa]
+objectives: [Say what monitor mode shows and a normal recording does not, "Read beacons, probe requests and the way into a network", Find a false access point and forged goodbye frames, "Explain what WPA2, WPA3 and protected management frames do"]
+standards: {mitre_attack: [T1557.004, T1040, T1499], nist: [SP 800-153, SP 800-97], cis: [Control 12, Control 13]}
+lesson: lesson.md
+desktop:
+  machine: pcap
+  apps: [packets, terminal, files, guide]
+  open: [packets]
+  banner: false
+  notify: {title: "Gone again", body: "Lily: every day at noon my laptop loses the Wi-Fi in the canteen, and when I am back, something feels odd. Martin has put a sensor there with permission of Mary. It has recorded forty seconds. Can you see anything?", icon: report}
+  files:
+    - {path: /srv/captures/README.txt, content: "air.pcap   Tuesday 22 December 2026, 12:00:00 to 12:00:40 (UTC), canteen, channel 6, monitor mode\n\nOur access point in the canteen (one device, two networks):\n  Harbourline-Staff   f0:9f:c2:10:04:06   WPA2\n  Harbourline-Guest   f2:9f:c2:10:04:06   open, for visitors\nLily's laptop         a4:83:e7:45:37:2c\nOwen's laptop         3c:52:82:93:45:2e\n\nMary has agreed to this recording. It may be used only for this fault.\n", owner: root, age: 0}
+  net:
+    me: pc1
+    lock: true
+    packets: {open: /srv/captures/air.pcap}
+    devices:
+      pc1: {type: pc, at: [120, 90], ip: 10.20.4.21/24, gw: 10.20.4.1}
+      sw1: {type: switch, at: [300, 200]}
+      r1: {type: router, at: [480, 90], ip: 10.20.4.1/24}
+    cables: ["pc1 sw1", "r1 sw1"]
+    traces:
+      - {path: /srv/captures/air.pcap, scene: air, at: "2026-12-22T12:00:00Z"}
+checks:
+  - {id: channel, title: "Choose the first frame. The sensor writes radio data before each frame. On which **channel** did it listen?", type: answer_submitted, prompt: Number, accept: ["6", channel 6], verify: "tshark -r /srv/captures/air.pcap -c 1 -T fields -e wlan_radio.channel"}
+  - {id: beacon, title: "Networks announce themselves with **beacons** (`wlan.fc.type_subtype == 8`). How many different access points (BSS Id) call here?", detail: "Wireless > WLAN Traffic counts them for you", type: answer_submitted, prompt: Number, accept: ["5", five], verify: "tshark -r /srv/captures/air.pcap -Y 'wlan.fc.type_subtype == 8' -T fields -e wlan.bssid | sort -u | wc -l"}
+  - {id: hidden, title: "One of them sends no name, because it is \"hidden\". What is its BSS Id?", type: answer_submitted, prompt: MAC address, accept: ["b0:39:56:81:0c:44"], verify: "tshark -r /srv/captures/air.pcap -Y 'wlan.fc.type_subtype == 8' -T fields -e wlan.bssid -e wlan.ssid | sort -u | awk '$2 == \"<MISSING>\" {print $1}'"}
+  - {id: twin, title: "Our staff network is called by **two** access points. One of them is not in the README. What is its BSS Id?", type: answer_submitted, prompt: MAC address, accept: ["00:c0:ca:9b:12:7e"], verify: "tshark -r /srv/captures/air.pcap -Y 'wlan.fc.type_subtype == 8 && wlan.ssid == \"Harbourline-Staff\"' -T fields -e wlan.bssid | sort -u | grep -v f0:9f"}
+  - {id: open, title: "Compare the beacons of the two. The real one demands encryption. What does the false one say about **Privacy**: `true` or `false`?", type: answer_submitted, prompt: true or false, accept: ["false", "no", "0", open, "not required", "data confidentiality not required"], verify: "tshark -r /srv/captures/air.pcap -Y 'wlan.fc.type_subtype == 8 && wlan.bssid == 00:c0:ca:9b:12:7e' -T fields -e wlan.fixed.capabilities.privacy | sort -u"}
+  - {id: probe, title: "An old laptop (00:21:6a:3c:90:17) calls for networks that it knows (`wlan.fc.type_subtype == 4`). In which **hotel** has its owner been?", type: answer_submitted, prompt: Name of the network, accept: [hotel-lighthouse-oban, "hotel lighthouse oban", "lighthouse oban"], verify: "tshark -r /srv/captures/air.pcap -Y 'wlan.fc.type_subtype == 4 && wlan.ssid contains \"Hotel\"' -T fields -e wlan.ssid | sort -u | xxd -r -p"}
+  - {id: join, title: "Lily's laptop joins at 4.6 seconds. After the association, both sides prove that they know the password. Filter `eapol`. How many messages does this need **for each join**?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "tshark -r /srv/captures/air.pcap -Y 'eapol && frame.time_relative < 10' | wc -l"}
+  - {id: guest, title: "The guest network is open. Everybody in the canteen can read what is not encrypted by itself. Filter `http`. Which **host** does the visitor's phone ask?", type: answer_submitted, prompt: Name, accept: [menu.galley-canteen.example], verify: "tshark -r /srv/captures/air.pcap -Y http.request -T fields -e http.host"}
+  - {id: deauth, title: "Now Lily's fault. `wlan.fc.type_subtype == 12` is **deauthentication**: \"you are logged off\". How many of these frames are there?", type: answer_submitted, prompt: Number, accept: ["64"], verify: "tshark -r /srv/captures/air.pcap -Y 'wlan.fc.type_subtype == 12' | wc -l"}
+  - {id: signal, title: "Half of them claim to come from our access point, which the sensor hears with -48 dBm. How strong are the deauthentication frames really?", type: answer_submitted, prompt: dBm, accept: ["-71", "71", "-71 dbm"], verify: "tshark -r /srv/captures/air.pcap -Y 'wlan.fc.type_subtype == 12' -T fields -e wlan_radio.signal_dbm | sort -u"}
+  - {id: mfp, title: "With **protected management frames**, such false frames would have no effect. Which network here **requires** them (`wlan.rsn.capabilities.mfpr == 1`)?", type: answer_submitted, prompt: Name of the network, accept: [cafe-anchor, "cafe anchor"], verify: "tshark -r /srv/captures/air.pcap -Y 'wlan.rsn.capabilities.mfpr == 1' -T fields -e wlan.ssid | sort -u | xxd -r -p"}
+  - {id: rule, title: "Next time you want to see the false access point at first sight. Open **View > Coloring Rules**, and add a rule with the filter `wlan.bssid == 00:c0:ca:9b:12:7e`", type: simulated_state, condition: "pk.rule ~ /00:c0:ca:9b:12:7e/i"}
+  - {id: save, title: "Save the evidence for Mary: only the deauthentication frames, as `/home/learner/deauth.pcapng`", type: simulated_state, condition: "dfall(/home/learner/deauth.pcapng, wlan.fc.type_subtype == 12) && pcount(/home/learner/deauth.pcapng, 64)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why does a recording on your laptop's normal Wi-Fi show no beacons?", options: ["Beacons are encrypted", "The card shows only its own data", "Beacons exist only at night", "Your laptop is too slow for them"], correct: 1, explanation: "Only monitor mode shows the frames of the air as they are. Not every card and system can do it."}
+  - {id: q2, prompt: "Two access points call the same network name. What does this mean?", options: ["It is always an attack", "The name can exist only once in one place, so one of the two access points is broken", "One of them is hidden", "Often normal in larger buildings, but check address, encryption and place"], correct: 3, explanation: "A company with ten access points has ten BSS Ids for one name. Suspicious is one that is not on the list, or has other security settings."}
+  - {id: q3, prompt: "Is a hidden network safer?", options: ["Hardly, its name is still sent", "Yes, nobody can find it", "Yes, it is encrypted twice", "Only if the name is long"], correct: 0, explanation: "And the devices that know it call for it everywhere they go. A good password and WPA3 help, hiding does not."}
+  - {id: q4, prompt: "Why could anybody send a goodbye in the name of the access point?", options: ["Because the password was too short", "Because the sensor was too far away to check who had sent the frames", "In WPA2 without protection, management frames are not signed", "Because the network was hidden"], correct: 2, explanation: "Protected management frames (802.11w) add a check. WPA3 requires them, in WPA2 they can be switched on."}
+  - {id: q5, prompt: "An attacker records the four messages of a WPA2 join. What can he do with them?", options: ["Read the password directly", "Join the network at once, because the messages work like a second password", "Nothing at all", "Try passwords at home, without anybody noticing, so a short one falls"], correct: 3, explanation: "This is the reason for throwing people off: they come back, and the messages can be recorded. A long password makes the guessing hopeless, WPA3 prevents it."}

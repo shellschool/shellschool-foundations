@@ -1,0 +1,50 @@
+schema_version: 1
+id: 02-first-capture
+title: The first recording with tcpdump
+summary: tcpdump is on almost every Linux server, and it needs no window. Start and stop it, read its lines word by word, and look into a packet down to the last byte.
+track: core
+difficulty: beginner
+estimated_minutes: 55
+tags: [tcpdump, packet capture, timestamps, hex dump]
+objectives: [Choose the right network card and stop a recording, Read a line of tcpdump, "Show names or numbers, more or less detail", Read the content of a packet as text and as hexadecimal]
+standards: {mitre_attack: [T1040], nist: [SP 800-86]}
+lesson: lesson.md
+desktop:
+  machine: pcap
+  apps: [terminal, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "A small program", body: "Paige: on the servers we have no windows, only the command line. There is one program for traffic that you find everywhere. Learn it once, and you can look into any Linux machine.", icon: terminal}
+  files:
+    - {path: /srv/captures/README.txt, content: "morning.pcap   Tuesday 1 December 2026, from 09:00:03 (UTC), two minutes\n               recorded with the permission of Mary Oakley, at the mirror port of sw1\n\n10.20.4.2  dns1       10.20.4.20 web01     10.20.4.60 printer\n10.20.4.41 Mary   .42 Paige   .43 Martin   .44 Lily   .45 Tyler   .46 Owen\n", owner: root, age: 0}
+  net:
+    me: pc1
+    lock: true
+    devices:
+      pc1: {type: pc, at: [120, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, hosts: {web01: 10.20.4.20, dns1: 10.20.4.2, printer: 10.20.4.60}, visits: [{to: 10.20.4.20, port: 80, every: 4, send: "GET /weather HTTP/1.1\r\nHost: web01\r\nConnection: close\r\n\r\n"}]}
+      sw1: {type: switch, at: [300, 200]}
+      web01: {type: server, at: [480, 90], ip: 10.20.4.20/24, gw: 10.20.4.1, services: {http: {paths: {/: "Harbourline intranet\n", /weather: "wind 4, rain later\n"}}}}
+    cables: ["pc1 sw1", "web01 sw1"]
+    traces:
+      - {path: /srv/captures/morning.pcap, scene: office, to: 120}
+checks:
+  - {id: cards, title: "Which network cards does this computer have? Ask with `tcpdump -D`", type: simulated_state, condition: "typed(/^(sudo )?tcpdump (-D|--list-interfaces)/)"}
+  - {id: right, title: "Try `tcpdump -i eth0 -c 5`. It is refused. Do it with administrator rights, so that you get **5 packets**", type: simulated_state, condition: "tcpdump == 5 && td.if == eth0"}
+  - {id: numbers, title: "The names in the output cost time and can mislead. Record 5 packets again, but with **numbers only**", type: simulated_state, condition: "tcpdump == 5 && typed(/^sudo tcpdump .*-[a-zA-Z#]*n/)"}
+  - {id: stop, title: "Now without a number of packets. Watch for some seconds, then stop the program with **Ctrl+C**", type: simulated_state, condition: "td.int >= 1"}
+  - {id: any, title: "Record 5 packets on **all** interfaces at once. The output names the card in every line", type: simulated_state, condition: "td.if == any && tcpdump >= 5"}
+  - {id: first, title: "Read a recording: `tcpdump -n -r /srv/captures/morning.pcap -c 8`. Which name does the first packet ask for?", type: answer_submitted, prompt: Name, accept: [web01.harbourline.lab], verify: "tcpdump -n -r /srv/captures/morning.pcap -c 1 2>/dev/null | grep -o 'A? [^ ]*' | cut -c4-"}
+  - {id: port, title: "In the third packet, Owen's computer opens a connection to the web server. Which port does **his** side use?", type: answer_submitted, prompt: Number, accept: ["49469"], verify: "tcpdump -n -r /srv/captures/morning.pcap -c 3 2>/dev/null | tail -1 | cut -d' ' -f3 | cut -d. -f5"}
+  - {id: total, title: "How many packets are in the whole recording? Let tcpdump count, do not print them", type: answer_submitted, prompt: Number, accept: ["135"], verify: "tcpdump -r /srv/captures/morning.pcap --count 2>/dev/null | cut -d' ' -f1"}
+  - {id: date, title: "The normal output shows only the time of day. With which option does tcpdump print the **date**, too?", type: answer_submitted, prompt: Option, accept: [-tttt, tttt, "/^(-n)?-?tttt$/"]}
+  - {id: mac, title: "Show the Ethernet header, too. Which MAC address does web01 (10.20.4.20) have?", type: answer_submitted, prompt: MAC address, accept: ["00:26:b9:4d:8f:14"], verify: "tcpdump -ne -r /srv/captures/morning.pcap -c 4 2>/dev/null | tail -1 | cut -d' ' -f2"}
+  - {id: ttl, title: "With `-v` you see more of the IP header. Windows sends with a TTL of 128, Linux and most other systems with 64. Which TTL do the packets of Owen's computer (10.20.4.46) have?", type: answer_submitted, prompt: Number, accept: ["128"], verify: "tcpdump -nv -r /srv/captures/morning.pcap -c 1 2>/dev/null | grep -o 'ttl [0-9]*' | cut -d' ' -f2"}
+  - {id: text, title: "Now look into the content. The start page of the intranet says when it is high water. What is the **second** time on it?", detail: "Packet 7 carries the page. `-A` shows the content as text", type: answer_submitted, prompt: "Time, like 07:30", accept: ["18:37"], verify: "tcpdump -n -A -r /srv/captures/morning.pcap -c 7 2>/dev/null | grep -o '[0-9:]*\\.</p>' | cut -c1-5"}
+  - {id: hexa, title: "Show packet 1 with `-X`, in hexadecimal and as text. The IP header begins with `45`. Which two digits stand at place 0x0009? They are the protocol, UDP", detail: "Counting begins with 0. Each group of four digits is two bytes", type: answer_submitted, prompt: Two digits, accept: ["11", "0x11"], verify: "tcpdump -n -X -r /srv/captures/morning.pcap -c 1 2>/dev/null | grep 0x0000 | awk '{print $6}' | cut -c3-4"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why do people almost always use tcpdump with -n?", options: ["Without it, tcpdump asks a name server for every address, and is slow", "Without it, nothing is written to a file", "It makes tcpdump record all the network cards of the computer at once", "It removes the packets of tcpdump itself"], correct: 0, explanation: "And these questions are traffic themselves. They appear in your recording, and tell others which addresses you look at."}
+  - {id: q2, prompt: "Which line is the first packet of a TCP connection?", options: ["Flags [S.], seq 41518, ack 42395, win 64240", "Flags [.], ack 1, win 1026, length 0", "Flags [S], seq 42395, win 64240, length 0", "Flags [P.], seq 1:130, ack 1, win 1026"], correct: 2, explanation: "S alone is the SYN. S with the dot is the answer, SYN and ACK. The dot always means ACK."}
+  - {id: q3, prompt: "What does -c 100 do?", options: ["It records for 100 seconds", "It stops after 100 packets", "It cuts every packet after 100 bytes", "It compresses the file to 100 kilobytes"], correct: 1, explanation: "A good habit on a busy server: without it, the lines run over the screen faster than you can read."}
+  - {id: q4, prompt: "tcpdump ends with 1200 packets captured, 1450 received by filter, 250 dropped by kernel. What does that tell you?", options: ["250 packets were damaged on the cable", "The firewall has blocked 250 packets of an attacker", "250 packets did not fit the filter", "The recording has gaps, tcpdump was too slow"], correct: 3, explanation: "The memory for new packets was full. Write to a file with -w, use a narrower filter, or a larger buffer with -B."}
+  - {id: q5, prompt: "You see 09:00:03.010451 IP 10.20.4.46.49469 > 10.20.4.20.80. Who is the client?", options: ["10.20.4.20, because it has the smaller port number", "10.20.4.46, it uses the high random port", "Both, TCP has no client", "Nobody can say that without the whole connection and its handshake"], correct: 1, explanation: "Servers wait at known, small numbers like 80. Clients take a high number for each connection."}

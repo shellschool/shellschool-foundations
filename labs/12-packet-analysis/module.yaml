@@ -1,0 +1,7 @@
+id: 12-packet-analysis
+number: 12
+title: Packet analysis
+tagline: Record network traffic, find what matters in it, and prove what happened.
+skills: [Where to capture, tcpdump, Capture filters, Display filters, Statistics, Following streams, Reading TLS, JA3 and JA4, Slow networks, Finding scans, Beacons and DNS tunnels, tshark, Zeek logs, Wi-Fi frames]
+summary: Logs tell you what a program wanted to say. Packets show what really happened. You learn where to listen and when you may, record with tcpdump, and work with a complete packet analyser. Then you use it for the questions of real work, from a slow file server to a stolen drawing.
+qc: [18, 18, 19, 14, 9, 9, 5]

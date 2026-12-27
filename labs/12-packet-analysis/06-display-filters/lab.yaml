@@ -1,0 +1,51 @@
+schema_version: 1
+id: 06-display-filters
+title: "Display filters: ask the recording"
+summary: The recording is there, and now you ask questions. Learn the filter language of the Packet Viewer, from a single address to patterns in names, and see why "is not" is the most dangerous of all filters.
+track: core
+difficulty: beginner
+estimated_minutes: 60
+tags: [display filter, wireshark, packet analysis]
+objectives: ["Filter by protocol, field and value", "Combine conditions, and use in, contains and matches", Avoid the traps with not and with flags, Build filters by clicking and keep the good ones]
+standards: {nist: [SP 800-86], nice: [T0212]}
+lesson: lesson.md
+desktop:
+  machine: pcap
+  apps: [packets, terminal, files, guide]
+  open: [packets]
+  banner: false
+  notify: {title: "Good questions", body: "Lily: a recording is like an archive. It answers everything, but you have to ask in its language. The line above the list is where you ask.", icon: packets}
+  files:
+    - {path: /srv/captures/README.txt, content: "office.pcap   Tuesday 1 December 2026, 09:00 to 09:20 (UTC)\n\n10.20.4.1  r1         10.20.4.2  dns1      10.20.4.20 web01     10.20.4.60 printer\n10.20.4.41 Mary   .42 Paige   .43 Martin   .44 Lily   .45 Tyler   .46 Owen\n", owner: root, age: 0}
+  net:
+    me: pc1
+    lock: true
+    packets: {open: /srv/captures/office.pcap}
+    devices:
+      pc1: {type: pc, at: [120, 90], ip: 10.20.4.21/24, gw: 10.20.4.1}
+      sw1: {type: switch, at: [300, 200]}
+      r1: {type: router, at: [480, 90], ip: 10.20.4.1/24}
+    cables: ["pc1 sw1", "r1 sw1"]
+    traces:
+      - {path: /srv/captures/office.pcap, scene: office}
+checks:
+  - {id: addr, title: "The recording is open. How many packets has Lily's computer, 10.20.4.44, sent or received?", detail: "The status line counts what is displayed", type: answer_submitted, prompt: Number, accept: ["269"], verify: "tshark -r /srv/captures/office.pcap -Y 'ip.addr == 10.20.4.44' | wc -l"}
+  - {id: click, title: "Build a filter with the mouse. Find a TLS packet with **Client Hello (SNI=www.quayweather.example)**, open its details down to **Server Name**, and use **Apply as Filter > Selected**", type: simulated_state, condition: "pk.filter ~ /tls\\.handshake\\.extensions_server_name *(==|eq) *\"?www\\.quayweather\\.example/"}
+  - {id: both, title: "How many DNS packets belong to Tyler's computer, 10.20.4.45?", type: answer_submitted, prompt: Number, accept: ["10", ten], verify: "tshark -r /srv/captures/office.pcap -Y 'dns && ip.addr == 10.20.4.45' | wc -l"}
+  - {id: not, title: "Compare two filters: `ip.addr != 10.20.4.20` and `!(ip.addr == 10.20.4.20)`. The second one shows 30 packets more. Which protocol do these 30 belong to?", type: answer_submitted, prompt: Protocol, accept: [arp], verify: "tshark -r /srv/captures/office.pcap -Y '!(ip.addr == 10.20.4.20) && !ip' -T fields -e _ws.col.Protocol | sort -u"}
+  - {id: set, title: "Most TCP traffic uses port 80 or 443. How many TCP packets use neither? Try it with `in`", type: answer_submitted, prompt: Number, accept: ["66"], verify: "tshark -r /srv/captures/office.pcap -Y 'tcp && !(tcp.port in {80, 443})' | wc -l"}
+  - {id: contains, title: "How many requests to the intranet are about berths? The address of the page contains `berth`", type: answer_submitted, prompt: Number, accept: ["5", five], verify: "tshark -r /srv/captures/office.pcap -Y 'http.request.uri contains \"berth\"' | wc -l"}
+  - {id: matches, title: "How many DNS **questions** are about names that end in `.example`, so names outside of the company?", detail: "A question has `dns.flags.response == 0`", type: answer_submitted, prompt: Number, accept: ["20"], verify: "tshark -r /srv/captures/office.pcap -Y 'dns.flags.response == 0 && dns.qry.name matches \"example$\"' | wc -l"}
+  - {id: flags, title: "Show the first packet of every TCP connection: SYN is set, ACK is not. How many are there?", type: answer_submitted, prompt: Number, accept: ["66"], verify: "tshark -r /srv/captures/office.pcap -Y 'tcp.flags.syn == 1 && tcp.flags.ack == 0' | wc -l"}
+  - {id: maker, title: "Which computer has a network card whose address begins with `a4:83:e7`? Filter for the first three bytes of the sender", type: answer_submitted, prompt: IP address, accept: [10.20.4.44, lily], verify: "tshark -r /srv/captures/office.pcap -Y 'eth.src[0:3] == a4:83:e7 && ip' -T fields -e ip.src | sort -u"}
+  - {id: window, title: "How many packets were recorded from 09:05:00 on, and before 09:10:00, on 1 December 2026?", type: answer_submitted, prompt: Number, accept: ["253"], verify: "tshark -r /srv/captures/office.pcap -Y 'frame.time >= \"2026-12-01 09:05:00\" && frame.time < \"2026-12-01 09:10:00\"' | wc -l"}
+  - {id: silent, title: "One ping got no answer. The viewer adds the field `icmp.resp_in` to every question that was answered. Which computer sent the one without it?", type: answer_submitted, prompt: IP address, accept: [10.20.4.45, tyler], verify: "tshark -2 -r /srv/captures/office.pcap -Y 'icmp.type == 8 && !icmp.resp_in' -T fields -e ip.src"}
+  - {id: slow, title: "The field `http.time` holds how long the server needed for an answer. One page needed **more than 8 milliseconds**. Which one?", detail: "The field is in seconds. The request stands in the details of the answer, as Request URI", type: answer_submitted, prompt: "Path, like /news", accept: [/tides], verify: "tshark -r /srv/captures/office.pcap -Y 'http.time > 0.008' -T fields -e http.response_for.uri | sed 's#.*lab##'"}
+  - {id: button, title: "The filter for new connections is worth keeping. Make a **filter button** of it", detail: "Type the filter, then the plus sign behind the line", type: simulated_state, condition: "pk.button ~ /^(?=.*tcp\\.flags\\.syn *(==|eq) *(1|true))(?=.*tcp\\.flags\\.ack *((==|eq) *(0|false)|(!=|ne) *(1|true)))|^tcp\\.flags *(==|eq) *(0x0*2|2)$|^tcp\\.flags *& *0x0*12 *(==|eq) *(0x0*2|2)$/i"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You want everything except the traffic of 10.20.4.20. Which filter is safest?", options: ["ip.src != 10.20.4.20", "!(ip.addr == 10.20.4.20)", "ip.addr = 10.20.4.20", "not 10.20.4.20 in any of the address fields of the packet"], correct: 1, explanation: "Say what you do not want, and turn it round. Then packets without any IP address stay visible, too."}
+  - {id: q2, prompt: "The filter tcp.flags.syn shows all TCP packets. Why?", options: ["Because every packet begins a connection", "The recording is damaged", "A field without a value asks only if the field exists", "Because syn must be written in capitals"], correct: 2, explanation: "Every TCP header has this bit, set or not. Compare it: tcp.flags.syn == 1."}
+  - {id: q3, prompt: "What is the difference between contains and matches?", options: ["contains looks for a fixed text, matches for a pattern", "contains is for text and matches is only for numbers and addresses", "matches is the older word for contains", "contains ignores capital letters, matches does not"], correct: 0, explanation: "matches takes a regular expression, and does not care about capital letters. contains does care."}
+  - {id: q4, prompt: "The filter line is red. What does that mean?", options: ["There is an attack in the recording", "No packet fits", "The packet list is not complete, please wait", "The filter is not valid"], correct: 3, explanation: "A valid filter is green, even if it finds nothing. The status line says which word is wrong."}
+  - {id: q5, prompt: "How do you find the name of a field most quickly?", options: ["Search the internet for a list of all fields", "Click the field in the details, the status line shows it", "Guess, all names begin with the port number", "Open the bytes and count the position of the field"], correct: 1, explanation: "Or right-click it and choose Prepare as Filter. Then name and value are written into the line for you."}

@@ -1,0 +1,62 @@
+schema_version: 1
+id: 13-theft-and-movement
+title: "One hour at night: from computer to computer, and out"
+summary: The drawings of the new quay were offered to somebody else. The recording of one night shows how they left. You read it backwards, from the exit to the first computer, and learn the pattern of moving inside a network.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [exfiltration, lateral movement, smb, timeline, incident response]
+objectives: [Find data that leaves the network and tell it from a backup, "Read SMB: shares, accounts, files and errors", Follow an intruder from computer to computer, Write a timeline that others can use]
+standards: {mitre_attack: [T1021.002, T1110, T1039, T1567, T1570], nist: [SP 800-61, SP 800-86], cis: [Control 3, Control 5, Control 12, Control 13]}
+lesson: lesson.md
+desktop:
+  machine: pcap
+  apps: [packets, report, terminal, files, guide]
+  open: [packets]
+  banner: false
+  notify: {title: "Somebody has our drawings", body: "Mary: a customer called. Somebody has offered him the drawings of Quay North. They are only on files01, in the share management, and only I can read it! I was at home on Friday night. Please look into the recording.", icon: report}
+  files:
+    - {path: /srv/captures/README.txt, content: "friday-night.pcap   Friday 11 December 2026, 01:00 to 02:00 (UTC), mirror port of sw1\n\n10.20.4.2 dns1   .20 web01   .30 files01   .70 cam1\n.41 Mary   .42 Paige   .43 Martin   .44 Lily   .45 Tyler   .46 Owen\nNobody was in the office. The computers stay on for updates.\n\nKnown and good:\n  198.51.100.210  vault.ropewalk-backup.example, backup of files01, every night at 01:05\nKnown and bad, from the days before:\n  198.51.100.177  cdn.tidewater-metrics.example\n  JA4 ends with   f57a46bbacb6_97f8aa674fd9\n\njason is the account of the administrator. He was on holiday.\n", owner: root, age: 0}
+  net:
+    me: pc1
+    lock: true
+    packets: {open: /srv/captures/friday-night.pcap}
+    devices:
+      pc1: {type: pc, at: [120, 90], ip: 10.20.4.21/24, gw: 10.20.4.1}
+      sw1: {type: switch, at: [300, 200]}
+      r1: {type: router, at: [480, 90], ip: 10.20.4.1/24}
+    cables: ["pc1 sw1", "r1 sw1"]
+    traces:
+      - {path: /srv/captures/friday-night.pcap, scene: theft, at: "2026-12-11T01:00:00Z"}
+report:
+  title: What happened on Friday night
+  intro: The chain in the right order, for Mary and for the people who set up the computers again.
+  fields:
+    - {label: "Which computer was the first, where the intruder already was?", options: ["10.20.4.41 (Mary)", "10.20.4.45 (Tyler)", "10.20.4.30 (files01)", "10.20.4.46 (Owen)"], accept: ["10.20.4.45 (Tyler)"], wrong: "Which computer reported to 198.51.100.177 from the beginning of the hour on?"}
+    - {label: "What was the first reaction to the order of 01:11?", options: ["The drawings were sent out", "Mary's computer was attacked", "Tyler's account tried the share management, and was refused", "The backup was started"], accept: ["Tyler's account tried the share management, and was refused"], wrong: "Look at the SMB packets at 01:13."}
+    - {label: "How did the intruder get onto Mary's computer?", options: ["With a hole in Windows", "With the password of Mary", "Mary opened an attachment", "With the account jason, whose password also worked there"], accept: ["With the account jason, whose password also worked there"], wrong: "Whose name stands in the successful Session Setup at 01:16?"}
+    - {label: "Why did files01 give the drawings away?", options: ["The request came from Mary's computer with Mary's account, and she is allowed to read them", "The share is open for everybody", "files01 had no password", "The firewall was switched off"], accept: ["The request came from Mary's computer with Mary's account, and she is allowed to read them"], wrong: "Which account read the files at 01:31? For the server, everything was in order."}
+    - {label: "Which computers must be set up again?", options: ["Only Tyler's", "Only Mary's", "Tyler's and Mary's", "All computers with a failed login"], accept: ["Tyler's and Mary's"], wrong: "On which computers does the unknown program report? A refused login leaves no program behind."}
+    - {label: "What would have stopped the jump to Mary's computer?", options: ["A larger disk on files01", "No common administrator password, and no SMB from one desk to another", "A longer password for Mary", "A backup at another time"], accept: ["No common administrator password, and no SMB from one desk to another"], wrong: "Which way did the intruder take, and with which account?"}
+  success: "Mary: thank you. Now I can tell the customer the truth. Jason has changed all passwords, and desks can no longer talk to desks."
+checks:
+  - {id: backup, title: "Data has left the house. Open **Statistics > Conversations**, IPv4, and sort by bytes. The largest amount goes to an address that is **known and good**. Which one?", type: answer_submitted, prompt: IP address, accept: [198.51.100.210], verify: "tshark -r /srv/captures/friday-night.pcap -q -z conv,ip | sed -n 6p | awk '{print $3}'"}
+  - {id: drop, title: "Another address outside received nearly 200 kilobytes, and nobody knows it. Which one?", type: answer_submitted, prompt: IP address, accept: [203.0.113.142], verify: "tshark -r /srv/captures/friday-night.pcap -q -z conv,ip | grep 203.0.113.142 | awk '{print $3}'"}
+  - {id: from, title: "Which computer of ours has sent the data there?", type: answer_submitted, prompt: IP address, accept: [10.20.4.41, mary], verify: "tshark -r /srv/captures/friday-night.pcap -q -z conv,ip | grep 203.0.113.142 | awk '{print $1}'"}
+  - {id: when, title: "At what time (UTC) did this upload begin?", type: answer_submitted, prompt: "Time, like 01:20", accept: ["01:44", "/^0?1:44(:\\d\\d.*)?$/"], verify: "tshark -r /srv/captures/friday-night.pcap -t ud -Y 'ip.addr == 203.0.113.142' | head -1 | awk '{print $3}' | cut -c1-5"}
+  - {id: share, title: "Now backwards. Thirteen minutes earlier this computer opened a share of files01. Filter `smb2 && ip.src == 10.20.4.41 && ip.dst == 10.20.4.30`. What is the name of the share?", type: answer_submitted, prompt: Share, accept: [management, "\\\\files01\\management", "files01\\management", "//files01/management"], verify: "tshark -r /srv/captures/friday-night.pcap -Y 'smb2.cmd == 3 && ip.src == 10.20.4.41 && ip.dst == 10.20.4.30' -T fields -e smb2.tree | head -1 | tr '\\134' '\\n' | tail -1"}
+  - {id: files, title: "How many files did it **read** there (Read Request, `smb2.cmd == 8`)?", type: answer_submitted, prompt: Number, accept: ["5", five], verify: "tshark -r /srv/captures/friday-night.pcap -Y 'smb2.cmd == 8 && ip.src == 10.20.4.41' | wc -l"}
+  - {id: infected, title: "Mary was at home. So is there a program? Look for the fingerprint: when did Mary's computer **first** say hello with a JA4 that ends with `97f8aa674fd9`?", type: answer_submitted, prompt: "Time, like 01:20", accept: ["01:24", "/^0?1:24(:\\d\\d.*)?$/"], verify: "tshark -r /srv/captures/friday-night.pcap -t ud -Y 'tls.handshake.ja4 contains \"97f8aa674fd9\" && ip.src == 10.20.4.41' | head -1 | awk '{print $3}' | cut -c1-5"}
+  - {id: source, title: "Who was on Mary's computer shortly **before** that? Filter `smb2 && ip.dst == 10.20.4.41 && tcp.dstport == 445`", type: answer_submitted, prompt: IP address, accept: [10.20.4.45, tyler], verify: "tshark -r /srv/captures/friday-night.pcap -Y 'smb2 && tcp.dstport == 445 && ip.dst == 10.20.4.41' -T fields -e ip.src | sort -u"}
+  - {id: account, title: "With which **account** did it sign in there?", type: answer_submitted, prompt: Account, accept: [jason, "harbourline\\jason"], verify: "tshark -r /srv/captures/friday-night.pcap -Y 'ntlmssp.auth.username && ip.dst == 10.20.4.41' -T fields -e ntlmssp.auth.username | tail -1"}
+  - {id: failed, title: "Before it worked, the password was wrong several times, on several computers. Count the answers with `STATUS_LOGON_FAILURE` (0xc000006d)", type: answer_submitted, prompt: Number, accept: ["7", seven], verify: "tshark -r /srv/captures/friday-night.pcap -Y 'smb2.nt_status == 0xc000006d' | wc -l"}
+  - {id: tool, title: "Then a file was **written** to Mary's computer, into the share `ADMIN$`. What is it called?", type: answer_submitted, prompt: File name, accept: [winhlp.exe, "temp\\winhlp.exe"], verify: "tshark -r /srv/captures/friday-night.pcap -Y 'smb2.cmd == 9 && ip.dst == 10.20.4.41' | grep -o 'winhlp.exe'"}
+  - {id: save, title: "Take this file out of the recording as evidence, to `/home/learner/winhlp.exe`: **File > Export Objects > SMB**. Never start such a file", type: simulated_state, condition: "has(/home/learner/winhlp.exe, /^This is not a program/)"}
+  - {id: rep, title: "Write the **report**: the whole chain in the right order", type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "The largest upload of the night was harmless. What is the lesson?", options: ["Large uploads are always harmless", "Know the normal traffic of your network, then look at the rest", "Backups should be forbidden", "Only small uploads are dangerous, because they are easy to hide"], correct: 1, explanation: "A list of known transfers, with time and destination, turns a guess into a search."}
+  - {id: q2, prompt: "What is lateral movement?", options: ["Moving a server into another room", "Data that leaves the network", "The change from one IP address to another", "An intruder goes from one computer inside to the next"], correct: 3, explanation: "The first computer is seldom the goal. From there the intruder looks for accounts and ways that lead further."}
+  - {id: q3, prompt: "SMB connections from one desk to another desk, at night. Why is this remarkable?", options: ["Desks normally talk to servers, seldom to each other", "SMB works only by day", "SMB is always an attack", "Desks lose their IP address at night, so it must be forged"], correct: 0, explanation: "This is why a rule that forbids SMB, RDP and SSH between desks costs little and stops much."}
+  - {id: q4, prompt: "The server let Mary's account read the drawings. Did it make a mistake?", options: ["Yes, it should have checked the time", "Yes, it was the wrong share", "No, it saw a valid account with the right permissions", "No, because the drawings were not secret"], correct: 2, explanation: "Permissions cannot tell who sits behind an account. That needs a second factor, or somebody who notices unusual access."}
+  - {id: q5, prompt: "You find a malicious program on one computer. What do you do before you set it up again?", options: ["Search the network for the same pattern on other computers", "Tell the attacker to stop", "Delete all recordings", "Copy the program to your own computer, and start it to see what it does"], correct: 0, explanation: "Here a second computer had the same program. Whoever cleans only one has to begin again next week."}

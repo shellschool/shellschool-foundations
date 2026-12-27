@@ -1,0 +1,61 @@
+schema_version: 1
+id: 10-slow-network
+title: "The network is slow. Is it?"
+summary: Five people say the same sentence, and mean five different faults. Packets carry a clock. Read it, and you can tell a slow server from a bad cable, a long way and a full disk.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [latency, retransmission, window, tcp analysis, response time, troubleshooting]
+objectives: [Tell the time of the network from the time of the server, "Read retransmissions, zero windows and missing DNS answers", Calculate what a window allows over a long way, Give the fault to the right team with proof]
+standards: {nist: [SP 800-86], cis: [Control 12, Control 13]}
+lesson: lesson.md
+desktop:
+  machine: pcap
+  apps: [packets, report, terminal, files, guide]
+  open: [packets]
+  banner: false
+  notify: {title: "Five complaints", body: "Tyler: Mary, Paige, Lily, Owen and Martin all say that the network is slow. I have recorded twelve minutes on Monday afternoon. Before I buy a new switch: what is it really?", icon: report}
+  files:
+    - {path: /srv/captures/README.txt, content: "monday.pcap   Monday 7 December 2026, 14:00 to 14:12 (UTC), mirror port of sw1\n\n10.20.4.2 dns1   .3 dns2 (old)   .20 web01   .30 files01   .35 nas1 (old storage)\n\nMary   10.20.4.41  the list of berths in the intranet takes for ever\nPaige  10.20.4.42  all downloads crawl, whatever I load\nMartin 10.20.4.43  the sea charts come slowly, and my line is fast!\nLily   10.20.4.44  each new website needs an age, then it is quick\nOwen   10.20.4.46  copying to nas1 stops again and again\n", owner: root, age: 0}
+  net:
+    me: pc1
+    lock: true
+    packets: {open: /srv/captures/monday.pcap}
+    devices:
+      pc1: {type: pc, at: [120, 90], ip: 10.20.4.21/24, gw: 10.20.4.1}
+      sw1: {type: switch, at: [300, 200]}
+      r1: {type: router, at: [480, 90], ip: 10.20.4.1/24}
+    cables: ["pc1 sw1", "r1 sw1"]
+    traces:
+      - {path: /srv/captures/monday.pcap, scene: slow, at: "2026-12-07T14:00:00Z"}
+report:
+  title: Five complaints, five causes
+  intro: Tyler wants to know who has to do something. Give each complaint its cause.
+  fields:
+    - {label: "Mary: the list of berths", options: ["Her cable is damaged", "The program on web01 needs three to five seconds to think", "The way to web01 is too long", "Her DNS server does not answer"], accept: ["The program on web01 needs three to five seconds to think"], wrong: "The server confirmed the request in under a millisecond. What did it do until the answer?"}
+    - {label: "Lily: each new website", options: ["The websites are overloaded", "Her window is too small", "The first DNS server in her settings does not answer", "Packets to her get lost"], accept: ["The first DNS server in her settings does not answer"], wrong: "What happens in the five seconds before the first connection to a new website?"}
+    - {label: "Paige: all downloads", options: ["Packets get lost on the last piece of the way, at her cable, port or network card", "files01 has a slow disk", "The line to the internet is full", "web01 needs a new version of nginx"], accept: ["Packets get lost on the last piece of the way, at her cable, port or network card"], wrong: "Three servers, inside and outside, and only her. What do these connections have in common?"}
+    - {label: "Owen: copying to nas1", options: ["His computer sends too slowly", "The switch throws his packets away", "nas1 is far away", "nas1 cannot store the data as fast as it arrives, and closes its window"], accept: ["nas1 cannot store the data as fast as it arrives, and closes its window"], wrong: "Who sends the Zero Window? This is the side that cannot follow."}
+    - {label: "Martin: the sea charts", options: ["The server of the charts is overloaded", "A long way together with a window of only 64 kilobytes", "Many packets get lost", "His line is too narrow"], accept: ["A long way together with a window of only 64 kilobytes"], wrong: "No losses, and the server answers at once. How much may be on the way at one time, and how long is one round trip?"}
+  success: "Tyler: so no new switch. Paige gets a new cable, Lily a new DNS setting, and I talk to the people of the intranet about their list."
+checks:
+  - {id: far, title: "First an overview: how far away are the servers? One of them needs more than 0.1 seconds for the first round trip (`tcp.analysis.initial_rtt`). What is its address?", type: answer_submitted, prompt: IP address, accept: [192.0.2.150], verify: "tshark -r /srv/captures/monday.pcap -Y 'tcp.analysis.initial_rtt > 0.1' -T fields -e ip.dst | grep -v ^10 | sort -u"}
+  - {id: column, title: "Now Mary. Choose any answer of web01 (`http.response`) and find the line **Time since request** at the end of the HTTP part. Make it a **column**", type: simulated_state, condition: "col.http.time"}
+  - {id: mary, title: "How many answers in the recording took longer than one second?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "tshark -r /srv/captures/monday.pcap -Y 'http.time > 1' | wc -l"}
+  - {id: blame, title: "Look at Mary's request for `/berths?week=50` and the two packets after it in this connection. web01 confirms the request at once. When does the answer begin? Is the **network** or the **server** slow?", type: answer_submitted, prompt: network or server, accept: [server, the server, web01, "the program", application]}
+  - {id: wait, title: "Lily: filter `dns && ip.addr == 10.20.4.44`. How many seconds does her computer wait before it asks another DNS server?", type: answer_submitted, prompt: Seconds, accept: ["5", "/^5([.,]0\\d*)?( ?s(ec(onds?)?)?)?$/", "five seconds", five], verify: "tshark -r /srv/captures/monday.pcap -Y 'dns.flags.response == 0 && ip.addr == 10.20.4.44' -T fields -e frame.time_relative | head -2 | tr '\\n' ' ' | awk '{print int($2 - $1)}'"}
+  - {id: silent, title: "Which DNS server never answers?", type: answer_submitted, prompt: IP address, accept: [10.20.4.3, dns2], verify: "tshark -r /srv/captures/monday.pcap -Y 'dns.flags.response == 0 && ip.src == 10.20.4.44' -T fields -e ip.dst | head -1"}
+  - {id: lost, title: "Paige: `tcp.analysis.retransmission` shows the pieces that had to be sent again. How many are there?", type: answer_submitted, prompt: Number, accept: ["27"], verify: "tshark -r /srv/captures/monday.pcap -Y 'tcp.analysis.retransmission' | wc -l"}
+  - {id: same, title: "All of them go to Paige. From how many **different servers** do they come?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "tshark -r /srv/captures/monday.pcap -Y 'tcp.analysis.retransmission' -T fields -e ip.src | sort -u | wc -l"}
+  - {id: zero, title: "Owen: one computer says \"stop, my buffer is full\" (`tcp.analysis.zero_window`). Which address?", type: answer_submitted, prompt: IP address, accept: [10.20.4.35, nas1], verify: "tshark -r /srv/captures/monday.pcap -Y 'tcp.analysis.zero_window' -T fields -e ip.src | sort -u"}
+  - {id: stop, title: "It opens the window again with a **Window Update**. How long did the longest stop last, in seconds?", detail: "Filter for both, and compare the times. One decimal place is enough", type: answer_submitted, prompt: Seconds, accept: ["3.2", "/^3[.,](1|2|18\\d*)( ?s(ec(onds?)?)?)?$/"], verify: "tshark -r /srv/captures/monday.pcap -Y '(tcp.analysis.zero_window && !tcp.analysis.zero_window_probe_ack) || tcp.analysis.window_update' -T fields -e frame.time_relative | tr '\\n' ' ' | awk '{print int(($6 - $5) * 10 + 0.5) / 10}'"}
+  - {id: window, title: "Martin and the server at 192.0.2.150: which **calculated window size** does Martin's computer offer, once the connection stands?", type: answer_submitted, prompt: Bytes, accept: ["65535", "65,535", "/^65[.,]?535 ?b(ytes)?$/"], verify: "tshark -r /srv/captures/monday.pcap -Y 'ip.dst == 192.0.2.150' -T fields -e tcp.window_size | tail -1"}
+  - {id: speed, title: "Only this many bytes may be on the way, and one round trip takes 0.18 seconds. How many **kilobytes per second** are possible at most?", detail: "Divide, and round to a whole number. 1 kilobyte = 1000 bytes", type: answer_submitted, prompt: Number, accept: ["364", "/^(36[0-9]|35[5-9])([.,]\\d+)?( ?(kb|kb\\/s|kbytes\\/s|kilobytes( per second)?))?$/i"], verify: "echo $(( 65535 * 100 / 18 / 1000 ))"}
+  - {id: rep, title: "Fill in the **report** for Tyler: five complaints, five causes", type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "The server confirms a request after 1 millisecond, and the answer begins after 4 seconds. Where was the time lost?", options: ["In the program on the server, or in its database", "On the way to the server, because the request got lost once", "On the way back", "In the DNS"], correct: 0, explanation: "The quick confirmation proves that the way there and back takes only a millisecond."}
+  - {id: q2, prompt: "What does a TCP Zero Window mean?", options: ["The connection was closed", "The sender has nothing more to send", "The receiver's buffer is full, please wait", "The sender has made its program window smaller"], correct: 2, explanation: "The receiver cannot process the data as fast as it arrives. Look there, not at the network."}
+  - {id: q3, prompt: "Many retransmissions, but only for one computer, with all servers. What do you check first?", options: ["The line to the internet, because it is used by everybody", "Its cable, its switch port and its network card", "The configuration of all servers", "The DNS server"], correct: 1, explanation: "Look for what all bad connections have in common. Here it is only the last piece of the way."}
+  - {id: q4, prompt: "A line has 1000 Mbit/s, but one download over 200 ms round trip reaches only 2.6 Mbit/s without any loss. Which explanation fits?", options: ["The packets are too large for a line of this kind", "The line is broken", "The server has the wrong time", "The window allows only 64 KB per round trip"], correct: 3, explanation: "64 KB per 0.2 seconds are about 330 KB/s, or 2.6 Mbit/s. More bandwidth does not help, a larger window does."}
+  - {id: q5, prompt: "How many retransmissions are normal?", options: ["A few, well below one percent", "None, each one shows a broken cable", "About every tenth packet", "One in every connection"], correct: 0, explanation: "TCP uses losses to find the right speed. From about one percent on, it clearly gets slower."}

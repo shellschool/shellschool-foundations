@@ -1,0 +1,55 @@
+schema_version: 1
+id: 14-tshark
+title: "Many files, one question: tshark in the shell"
+summary: Five days, five files, and Tyler has a long list of questions. With the mouse this takes an afternoon. With one line of tshark, sort and uniq each answer takes seconds, and tomorrow the same line works again.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [tshark, command line, automation, csv, statistics, loops]
+objectives: [Turn packets into columns with -T fields, Ask the same question of many files with a loop, Make statistics and tables for others, Cut out the packets that matter]
+standards: {nist: [SP 800-86, SP 800-92], cis: [Control 8, Control 13]}
+lesson: lesson.md
+desktop:
+  machine: pcap
+  apps: [terminal, packets, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Five days of recordings", body: "Tyler: I have twenty minutes from each day of the week, in /srv/captures/week. I need a few numbers by noon, and I will ask the same again next week. Can you do this without clicking through everything?", icon: report}
+  files:
+    - {path: /srv/captures/README.txt, content: "week/   14 to 18 December 2026, each day 10:00 to 10:20 (UTC), mirror port of sw1\n\n1-mon.pcapng  2-tue.pcapng  3-wed.pcapng  4-thu.pcapng  5-fri.pcapng\n\nOnly root may write into this folder. Put your own files into your home folder.\n", owner: root, age: 0}
+  net:
+    me: pc1
+    lock: true
+    packets: {open: /srv/captures/week/1-mon.pcapng}
+    devices:
+      pc1: {type: pc, at: [120, 90], ip: 10.20.4.21/24, gw: 10.20.4.1}
+      sw1: {type: switch, at: [300, 200]}
+      r1: {type: router, at: [480, 90], ip: 10.20.4.1/24}
+    cables: ["pc1 sw1", "r1 sw1"]
+    traces:
+      - {path: /srv/captures/week/1-mon.pcapng, scene: week, at: "2026-12-14T10:00:00Z", with: {day: 0}}
+      - {path: /srv/captures/week/2-tue.pcapng, scene: week, at: "2026-12-15T10:00:00Z", with: {day: 1}}
+      - {path: /srv/captures/week/3-wed.pcapng, scene: week, at: "2026-12-16T10:00:00Z", with: {day: 2}}
+      - {path: /srv/captures/week/4-thu.pcapng, scene: week, at: "2026-12-17T10:00:00Z", with: {day: 3}}
+      - {path: /srv/captures/week/5-fri.pcapng, scene: week, at: "2026-12-18T10:00:00Z", with: {day: 4}}
+checks:
+  - {id: table, title: "Begin with an overview of the five files in `/srv/captures/week`, with `capinfos -T`. How many packets are in the **largest** one?", type: answer_submitted, prompt: Number, accept: ["1162", "1,162"], verify: "capinfos -T -c /srv/captures/week/* | cut -f2 | sort -n | tail -1"}
+  - {id: field, title: "You need the names of fields. `tshark -G fields` prints all of them. What is the filter name of the field `User-Agent`?", type: answer_submitted, prompt: Field, accept: [http.user_agent], verify: "tshark -G fields | grep -i 'user-agent' | grep -P '\\thttp\\t' | cut -f3"}
+  - {id: top, title: "Monday: print only the names that were **asked for** in the DNS, and count equal ones with `sort | uniq -c`. Which name is asked for most often?", type: answer_submitted, prompt: Name, accept: [scan.old-office.harbourline.lab], verify: "tshark -r /srv/captures/week/1-mon.pcapng -Y 'dns.flags.response == 0' -T fields -e dns.qry.name | sort | uniq -c | sort -rn | head -1 | awk '{print $2}'"}
+  - {id: asker, title: "Which device asks for it? Print the source address next to the name", type: answer_submitted, prompt: IP address, accept: [10.20.4.60], verify: "tshark -r /srv/captures/week/1-mon.pcapng -Y 'dns.flags.response == 0 && dns.qry.name contains \"old-office\"' -T fields -e ip.src | sort -u"}
+  - {id: loop, title: "This name does not exist (`dns.flags.rcode == 3`). With a **loop** over all five files: how many such answers did the device get for it in the whole week?", type: answer_submitted, prompt: Number, accept: ["66"], verify: "for f in /srv/captures/week/*; do tshark -r $f -Y 'dns.flags.rcode == 3 && dns.qry.name contains \"old-office\"'; done | wc -l"}
+  - {id: agents, title: "Which **programs** speak HTTP? Print `http.user_agent` for all five files and count. One browser is far out of date. What stands before the bracket?", type: answer_submitted, prompt: "Name/version", accept: [tidebrowser/9.0, "tidebrowser 9.0"], verify: "for f in /srv/captures/week/*; do tshark -r $f -Y http.request -T fields -e http.user_agent; done | sort -u | grep -v 14.2 | grep browser | cut -d' ' -f1"}
+  - {id: whose, title: "On which address does this old browser run?", type: answer_submitted, prompt: IP address, accept: [10.20.4.44, lily], verify: "for f in /srv/captures/week/*; do tshark -r $f -Y 'http.user_agent contains \"/9.0\"' -T fields -e ip.src; done | sort -u"}
+  - {id: slow, title: "How many seconds did the **slowest** page of the week take (`http.time`)? One decimal place is enough", type: answer_submitted, prompt: Seconds, accept: ["6.2", "/^6[.,]24?\\d*( ?s(ec(onds?)?)?)?$/"], verify: "for f in /srv/captures/week/*; do tshark -r $f -Y http.time -T fields -e http.time; done | sort -n | tail -1 | cut -c1-3"}
+  - {id: once, title: "Now something rare. List the names in the Client Hellos of the whole week. Which one appears only **once**?", type: answer_submitted, prompt: Name, accept: [quick-paste.example], verify: "for f in /srv/captures/week/*; do tshark -r $f -Y 'tls.handshake.type == 1' -T fields -e tls.handshake.extensions_server_name; done | sort | uniq -u"}
+  - {id: cut, title: "It is in `4-thu.pcapng`, at 203.0.113.55. Save all packets with this address as `paste.pcapng` in your home folder", type: simulated_state, condition: "pall(/home/learner/paste.pcapng, host 203.0.113.55) && pcount(/home/learner/paste.pcapng, 200)"}
+  - {id: stat, title: "Let tshark count the bytes of Thursday for each minute: `-q -z io,stat,60`. At which second does the busiest minute begin?", type: answer_submitted, prompt: "Second, like 120", accept: ["420", "/^420( ?s(ec(onds?)?)?)?$/"], verify: "tshark -r /srv/captures/week/4-thu.pcapng -q -z io,stat,60 | grep '<>' | tr -d '|' | awk '{print $NF, $1}' | sort -n | tail -1 | cut -d' ' -f2"}
+  - {id: csv, title: "Mary wants a table. Write the DNS questions of Monday as `names.csv` into your home folder: `ip.src` and `dns.qry.name`, with a **title line**, separated by a **comma**", type: simulated_state, condition: "has(/home/learner/names.csv, /^\"?ip\\.src\"?,\"?dns\\.qry\\.name\"?\\r?\\n(\"?10\\.20\\.4\\.\\d+\"?,\\S+\\r?\\n){20}/)"}
+  - {id: week, title: "And for Tyler: one line for each day in `week.txt` in your home folder, with the **file name** and the **number** of DNS answers with rcode 3", type: simulated_state, condition: "has(/home/learner/week.txt, /1-mon\\S*[:,\\s]+18\\b[\\s\\S]*2-tue\\S*[:,\\s]+20\\b[\\s\\S]*3-wed\\S*[:,\\s]+21\\b[\\s\\S]*4-thu\\S*[:,\\s]+24\\b[\\s\\S]*5-fri\\S*[:,\\s]+17\\b/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does `-T fields -e ip.src -e dns.qry.name` do?", options: ["It shows only packets that have both of these fields", "It prints only these two values of each packet", "It writes two files", "It changes the two fields in the recording"], correct: 1, explanation: "Without a filter you even get empty lines for packets without these fields. Add -Y dns to avoid that."}
+  - {id: q2, prompt: "Why does `sort` stand before `uniq -c`?", options: ["uniq compares only neighbouring lines", "uniq cannot read from a pipe without sort", "It makes the counting faster", "Otherwise uniq prints an error"], correct: 0, explanation: "Without sort, the same name can appear many times in the result, each time with a small number."}
+  - {id: q3, prompt: "What does `-q` do together with `-z`?", options: ["It asks before each file", "It makes the statistics less exact, but much quicker for files of this size", "It leaves out the list of packets, so that only the statistics remain", "It quits after the first packet"], correct: 2, explanation: "Without -q, thousands of lines run over your screen before the table appears."}
+  - {id: q4, prompt: "You have 200 recordings and want to know in which of them an address appears. What is the best way?", options: ["Open them in the Packet Viewer one after the other", "Merge all of them, then scroll", "Search the files with grep for the address", "A loop with tshark -Y and the address"], correct: 3, explanation: "In a recording, an address is stored as four bytes, not as text, so grep does not find it."}
+  - {id: q5, prompt: "Rare things are often interesting. Which command shows lines that appear only once?", options: ["`sort | uniq -u`", "`sort | head -1`", "`uniq | wc -l`", "`sort -rn`"], correct: 0, explanation: "uniq -d is the opposite: only lines that appear several times. Both need sorted input."}

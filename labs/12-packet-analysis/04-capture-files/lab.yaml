@@ -1,0 +1,53 @@
+schema_version: 1
+id: 04-capture-files
+title: "Files: save, cut, split and protect"
+summary: Most recordings are read later, by somebody else, on another computer. Write files, let them rotate, cut the interesting minutes out of a long one, repair a damaged one, and keep the original safe as evidence.
+track: core
+difficulty: beginner
+estimated_minutes: 60
+tags: [tcpdump, pcap, pcapng, ring buffer, capinfos, editcap, mergecap, evidence]
+objectives: [Write recordings to files and read them again, Record for a long time without filling the disk, "Cut, split and merge recordings", Keep a recording as evidence]
+standards: {nist: [SP 800-86], mitre_attack: [T1040], cis: [Control 3]}
+lesson: lesson.md
+desktop:
+  machine: pcap
+  apps: [terminal, files, packets, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Please hand it over clean", body: "Paige: we want to give a recording to a specialist outside. She needs five minutes, not the whole day, and nothing about other people. And the original must stay as it is.", icon: files}
+  files:
+    - {path: /srv/captures/README.txt, content: "office.pcap    Tuesday 1 December 2026, 09:00 to 09:20 (UTC), mirror port of sw1\nyard-a.pcap    the same morning, sensor at the north gate, 09:00 to 09:02\nyard-b.pcap    the same morning, sensor at the south gate, 09:01 to 09:04\nbroken.pcap    copied from a server whose disk was full\n", owner: root, age: 0}
+  net:
+    me: pc1
+    lock: true
+    devices:
+      pc1: {type: pc, at: [120, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, hosts: {web01: 10.20.4.20}, visits: [{to: 10.20.4.20, port: 80, every: 3, send: "GET /weather HTTP/1.1\r\nHost: web01\r\nUser-Agent: weather-widget/2.1 (Harbourline desktop)\r\nConnection: close\r\n\r\n"}]}
+      sw1: {type: switch, at: [300, 200]}
+      web01: {type: server, at: [480, 90], ip: 10.20.4.20/24, gw: 10.20.4.1, services: {http: {paths: {/: "Harbourline intranet\n", /weather: "wind 4, rain later\n"}}}}
+    cables: ["pc1 sw1", "web01 sw1"]
+    traces:
+      - {path: /srv/captures/office.pcap, scene: office}
+      - {path: /srv/captures/yard-a.pcap, scene: office, seed: 21, with: {minutes: 4}, from: 0, to: 120}
+      - {path: /srv/captures/yard-b.pcap, scene: office, seed: 22, with: {minutes: 4}, from: 60, to: 240}
+      - {path: /srv/captures/broken.pcap, scene: office, seed: 23, with: {minutes: 4}, from: 0, to: 100, chop: 41}
+checks:
+  - {id: write, title: "Record 20 packets from `eth0` into the file `/tmp/web.pcap`", type: simulated_state, condition: "pcount(/tmp/web.pcap, 20, 20)"}
+  - {id: owner, title: "Look at the new file with `ls -l`. You used sudo, but it does not belong to root. To whom does it belong?", type: answer_submitted, prompt: User, accept: [tcpdump], verify: "ls -l /tmp/web.pcap | cut -d' ' -f3"}
+  - {id: short, title: "Record 20 packets into `/tmp/heads.pcap`, but keep only the first **96 bytes** of each: the headers, not the content", type: simulated_state, condition: "pcount(/tmp/heads.pcap, 20) && psnap(/tmp/heads.pcap, 96)"}
+  - {id: ring, title: "Let tcpdump start a new file every **10 seconds**, and stop after **3 files**. Give them names with the time: `/tmp/ring-%H%M%S.pcap`", type: simulated_state, condition: "pfiles(/tmp/ring-*.pcap, 3, 9)"}
+  - {id: facts, title: "Now `/srv/captures/office.pcap`. Ask `capinfos` for the facts. How large is a packet **on average**, in full bytes?", type: answer_submitted, prompt: Bytes, accept: ["457", "/^457([.,]\\d+)?( ?b(ytes)?)?$/"], verify: "capinfos -z /srv/captures/office.pcap | tail -1 | grep -o '[0-9]*' | head -1"}
+  - {id: minutes, title: "Cut the five minutes from **09:05 to 09:10** out of it, and save them as `five.pcapng` in your home folder", detail: "`editcap -A 'from' -B 'to' INFILE OUTFILE`", type: simulated_state, condition: "pdur(/home/learner/five.pcapng, 300) && pcount(/home/learner/five.pcapng, 100) && dfall(/home/learner/five.pcapng, frame.time >= \"2026-12-01 09:05:00\" and frame.time < \"2026-12-01 09:10:00\")"}
+  - {id: tyler, title: "The specialist needs only Tyler's computer, 10.20.4.45. Read the original with a filter, and write the result to `tyler.pcap` in your home folder", type: simulated_state, condition: "pall(/home/learner/tyler.pcap, host 10.20.4.45) && pcount(/home/learner/tyler.pcap, 219, 219)"}
+  - {id: split, title: "Make the folder `parts`, and split `office.pcap` into files of 500 packets there. How many files do you get?", detail: "`editcap -c 500 ...`", type: simulated_state, condition: "pfiles(/home/learner/parts/*, 3, 3)"}
+  - {id: merge, title: "Two sensors recorded the same morning: `yard-a.pcap` and `yard-b.pcap`. Put them together into `yard.pcapng`, sorted by time", type: simulated_state, condition: "typed(/^mergecap/) && pcapLike(/home/learner/yard.pcapng, /./) && pdur(/home/learner/yard.pcapng, 240) && phas(/home/learner/yard.pcapng, tcp)"}
+  - {id: broken, title: "`broken.pcap` was cut off when a disk was full. How many whole packets can still be read?", type: answer_submitted, prompt: Number, accept: ["56"], verify: "tcpdump -r /srv/captures/broken.pcap --count 2>/dev/null | cut -d' ' -f1"}
+  - {id: repair, title: "Save the packets that are still whole as `repaired.pcapng`, so that no program complains any more", type: simulated_state, condition: "pcount(/home/learner/repaired.pcapng, 56, 56)"}
+  - {id: hash, title: "Before the original leaves the house, write its SHA-256 into the file `office.sha256` in your home folder", type: simulated_state, condition: "has(/home/learner/office.sha256, /^[0-9a-f]{64} [ *]\\S*office\\.pcap/m)"}
+  - {id: lock, title: "Your files contain the traffic of colleagues. Let nobody but you read `tyler.pcap`", type: simulated_state, condition: "mode(/home/learner/tyler.pcap, 600) || mode(/home/learner/tyler.pcap, 400)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You open a file from -w with cat and see only signs without sense. Why?", options: ["The recording failed", "It is encrypted for your safety", "It holds the bytes of the packets, not text", "cat cannot open files of root"], correct: 2, explanation: "Read it with tcpdump -r, tshark or the Packet Viewer. The text output of tcpdump is made only when you read."}
+  - {id: q2, prompt: "What is a ring buffer good for?", options: ["The disk never fills up, the newest traffic replaces the oldest", "The recording runs faster, because it is kept in memory only", "Two people can write to the same file", "The packets are encrypted"], correct: 0, explanation: "With -C and -W you say: never more than 20 files of 100 megabytes. When the fault appears, the last hours are there."}
+  - {id: q3, prompt: "What do you lose with -s 96?", options: ["Nothing, it only compresses", "The packets that are longer than 96 bytes", "The time of the packets", "The content, the headers remain"], correct: 3, explanation: "Often that is even better: smaller files, and no private content. For questions about speed and connections, headers are enough."}
+  - {id: q4, prompt: "What does a SHA-256 of a recording prove?", options: ["Who recorded it, on which computer, and at what time", "That the file has not changed since the hash was made", "That everything in it is true", "That no packet is missing"], correct: 1, explanation: "Write it down at once, and keep it apart from the file. Later anybody can calculate it again and compare."}
+  - {id: q5, prompt: "What can pcapng do that pcap cannot?", options: ["Store packets with more than 1500 bytes", "Be read by tcpdump", "Keep comments, and name several interfaces", "Record without administrator rights on every system"], correct: 2, explanation: "For the exchange with old programs, pcap is the safe choice. editcap -F pcap converts."}

@@ -1,0 +1,51 @@
+schema_version: 1
+id: 11-scans-and-guesses
+title: "Somebody tries every door: scans and password guessing"
+summary: On Wednesday evening the meeting room was empty, but a small computer in it was busy. Follow it from the first question to the first door that opened. One of the patterns is so typical that you will recognise it from now on.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [port scan, arp sweep, syn scan, password spraying, brute force, ssh, detection]
+objectives: ["Recognise an ARP sweep and a port scan by their pattern", Read from the answers what the scanner has learned, "Tell a typing mistake, spraying and brute force apart", Find the one login that worked, and save the evidence]
+standards: {mitre_attack: [T1018, T1046, T1110.003, T1110.001, T1200], nist: [SP 800-61, SP 800-115], cis: [Control 1, Control 6, Control 13]}
+lesson: lesson.md
+desktop:
+  machine: pcap
+  apps: [packets, terminal, files, guide]
+  open: [packets]
+  banner: false
+  notify: {title: "Did you leave something running?", body: "Lily: the cleaning staff found a small box with a network cable behind the screen in the meeting room. It belongs to nobody. Tyler has pulled the plug, but he has the recording of Wednesday evening. What did it do?", icon: report}
+  files:
+    - {path: /srv/captures/README.txt, content: "wednesday-evening.pcap   Wednesday 9 December 2026, 18:20 to 18:52 (UTC), mirror port of sw1\n\n10.20.4.1 r1   .2 dns1   .20 web01   .25 mail01   .30 files01   .35 nas1   .60 printer   .70 cam1\n.41 Mary   .42 Paige   .43 Martin   .44 Lily   .45 Tyler   .46 Owen\nMary, Paige and Tyler had already gone home.\nOther addresses are not in our list.\n\nThe recording may contain passwords. Do not copy it anywhere else.\n", owner: root, age: 0}
+  net:
+    me: pc1
+    lock: true
+    packets: {open: /srv/captures/wednesday-evening.pcap}
+    devices:
+      pc1: {type: pc, at: [120, 90], ip: 10.20.4.21/24, gw: 10.20.4.1}
+      sw1: {type: switch, at: [300, 200]}
+      r1: {type: router, at: [480, 90], ip: 10.20.4.1/24}
+    cables: ["pc1 sw1", "r1 sw1"]
+    traces:
+      - {path: /srv/captures/wednesday-evening.pcap, scene: scans, at: "2026-12-09T18:20:00Z"}
+checks:
+  - {id: sweep, title: "Filter `arp.opcode == 1`. One computer asks for nearly every address of the network, one after the other. Which IP address has it?", type: answer_submitted, prompt: IP address, accept: [10.20.4.77], verify: "tshark -r /srv/captures/wednesday-evening.pcap -Y 'arp.opcode == 1' -T fields -e arp.src.proto_ipv4 | sort | uniq -c | sort -rn | head -1 | awk '{print $2}'"}
+  - {id: name, title: "It is not in Tyler's list. But it asked for its address by **DHCP**, and introduced itself. Under which name?", type: answer_submitted, prompt: Host name, accept: [meeting-pi], verify: "tshark -r /srv/captures/wednesday-evening.pcap -Y 'dhcp.option.hostname' -T fields -e dhcp.option.hostname"}
+  - {id: alive, title: "How many computers answered it? Filter the ARP **replies** to this address", type: answer_submitted, prompt: Number, accept: ["12", twelve], verify: "tshark -r /srv/captures/wednesday-evening.pcap -Y 'arp.opcode == 2 && arp.dst.proto_ipv4 == 10.20.4.77' | wc -l"}
+  - {id: graph, title: "Now the ports. Open **Statistics > I/O Graphs** and add a graph for beginnings of connections: `tcp.flags.syn == 1 && tcp.flags.ack == 0`. Look for the peak", type: simulated_state, condition: "pk.iof ~ /tcp\\.flags(\\.syn| ?==)/"}
+  - {id: targets, title: "On how many different computers did it knock? Filter the same SYN packets with the source 10.20.4.77", type: answer_submitted, prompt: Number, accept: ["6", six], verify: "tshark -r /srv/captures/wednesday-evening.pcap -Y 'tcp.flags.syn == 1 && tcp.flags.ack == 0 && ip.src == 10.20.4.77' -T fields -e ip.dst | sort -u | wc -l"}
+  - {id: open, title: "An open port answers with SYN and ACK. How many **different** ports of files01 (10.20.4.30) were open for the scanner?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "tshark -r /srv/captures/wednesday-evening.pcap -Y 'tcp.flags == 0x012 && ip.src == 10.20.4.30 && ip.dst == 10.20.4.77' -T fields -e tcp.srcport | sort -u | wc -l"}
+  - {id: half, title: "What does the scanner send after such an answer, instead of the ACK that everybody else sends? Give the name of the flag", type: answer_submitted, prompt: Flag, accept: [rst, reset, "tcp rst"], verify: "tshark -r /srv/captures/wednesday-evening.pcap -Y 'ip.src == 10.20.4.77 && ip.dst == 10.20.4.35 && tcp.srcport > 40000 && !(tcp.flags.syn == 1)' -T fields -e _ws.col.Info | head -1 | grep -o RST"}
+  - {id: mute, title: "Five of the six computers refuse closed ports with RST. One says **nothing** at all, because a firewall drops the packets. Which address?", type: answer_submitted, prompt: IP address, accept: [10.20.4.1, r1], verify: "tshark -r /srv/captures/wednesday-evening.pcap -Y 'tcp.flags.reset == 1 && ip.dst == 10.20.4.77' -T fields -e ip.src | sort -u | cut -d. -f4 | grep -c ^1$ | sed 's/^0$/10.20.4.1/'"}
+  - {id: posts, title: "At 18:31 it tries the login page of web01. How many times does it send the form (`http.request.method == \"POST\"`) altogether?", type: answer_submitted, prompt: Number, accept: ["28"], verify: "tshark -r /srv/captures/wednesday-evening.pcap -Y 'http.request.method == \"POST\" && ip.src == 10.20.4.77' | wc -l"}
+  - {id: words, title: "Look at the forms. Many names, but how many different **passwords**?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "tshark -r /srv/captures/wednesday-evening.pcap -Y 'http.request.method == \"POST\" && ip.src == 10.20.4.77' -T fields -e urlencoded-form.value | cut -d, -f2 | sort -u | wc -l"}
+  - {id: hit, title: "The server says 401 for wrong. Once it answers the device with **302** and sends it on to `/desk`. Which user name was it?", type: answer_submitted, prompt: User name, accept: [reception], verify: "tshark -r /srv/captures/wednesday-evening.pcap -Y 'http.request.method == \"POST\" && ip.src == 10.20.4.77' -T fields -e urlencoded-form.value | tail -1 | cut -d, -f1"}
+  - {id: ssh, title: "Then SSH on files01. It is encrypted, but 26 connections look alike, and one is much longer and larger. At what time did this one begin?", detail: "Statistics > Conversations, tab TCP. Or filter the SYN packets to port 22 and look at the last one", type: answer_submitted, prompt: "Time, like 18:55", accept: ["18:44", "/^18:44(:\\d\\d.*)?$/"], verify: "tshark -r /srv/captures/wednesday-evening.pcap -t ad -Y 'tcp.dstport == 22 && ip.dst == 10.20.4.30 && ip.src == 10.20.4.77 && tcp.flags.syn == 1' | tail -1 | awk '{print $3}' | cut -c1-5"}
+  - {id: save, title: "Save the evidence: only the packets of this device, by its **MAC address**, in `/home/learner/evidence.pcapng`", detail: "Filter `eth.addr == b8:27:eb:3a:51:07`, then File > Export Specified Packets", type: simulated_state, condition: "pall(/home/learner/evidence.pcapng, ether host b8:27:eb:3a:51:07) && pcount(/home/learner/evidence.pcapng, 2600)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "In a recording, one address sends a SYN to 1000 ports of one server within a second. What is this?", options: ["A port scan", "A browser with many tabs", "A backup", "A slow network"], correct: 0, explanation: "Normal programs know the port they want. Many ports in a short time is the pattern of a scan."}
+  - {id: q2, prompt: "Which answer tells the scanner that a firewall drops his packets?", options: ["SYN, ACK", "RST, ACK", "None at all", "FIN, ACK"], correct: 2, explanation: "Such ports are called filtered. A refusal with RST means: here is a computer, but no program at this port."}
+  - {id: q3, prompt: "One password, tried once with each of 200 user names. Why do attackers do this?", options: ["It is faster than guessing for one user", "No account is locked, because each one has only one wrong try", "The server writes an attempt into its log only after the third wrong password", "Passwords are the same for all users in most systems"], correct: 1, explanation: "This is password spraying. Count the wrong logins per source address, too, and not only per account."}
+  - {id: q4, prompt: "SSH is encrypted. How can you still see that a login probably worked?", options: ["The password is in the last packet", "The server sends the word Accepted in plain text", "You cannot see it in any way", "It lasts longer than the failed ones"], correct: 3, explanation: "Failed connections all have nearly the same size. The proof stands in the log of the server, so compare the time there."}
+  - {id: q5, prompt: "What would have stopped the box in the meeting room at the beginning?", options: ["A longer password for the Wi-Fi, which is changed for everybody each month", "Encryption on the intranet", "Unused wall ports switched off, or a login for each device (802.1X)", "A second mirror port"], correct: 2, explanation: "Without a network connection there is no scan. The other measures, such as lockouts and two factors, stop later steps."}

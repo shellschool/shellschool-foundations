@@ -1,0 +1,51 @@
+schema_version: 1
+id: 12-beacons-and-tunnels
+title: "A heartbeat in the traffic: beacons and DNS tunnels"
+summary: The program from Friday was blocked on Monday. On Thursday it is back, with a new address and a harmless name. Find it by its rhythm, tell it from honest rhythms, and read what leaves the house inside of names.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [beacon, command and control, dns tunnel, jitter, ja4, threat hunting]
+objectives: [Find a beacon by its rhythm and by its fingerprint, "Tell it from clocks, cameras and weather widgets", Recognise and decode data inside DNS names, Build a filter that finds the program next time]
+standards: {mitre_attack: [T1071.001, T1071.004, T1573, T1048, T1132.001], nist: [SP 800-61], cis: [Control 9, Control 13]}
+lesson: lesson.md
+desktop:
+  machine: pcap
+  apps: [packets, terminal, files, guide]
+  open: [packets]
+  banner: false
+  notify: {title: "Is it gone?", body: "Paige: after your find on Friday we blocked 203.0.113.199, and Owen's computer was set up again. For Tyler's we have no time until next week. Is it quiet now? Here are three hours of Thursday morning.", icon: report}
+  files:
+    - {path: /srv/captures/README.txt, content: "thursday-morning.pcap   Thursday 10 December 2026, 09:00 to 12:00 (UTC), mirror port of sw1\n\n10.20.4.2 dns1   .20 web01   .70 cam1 (camera at the gate)\n.41 Mary   .42 Paige   .43 Martin   .44 Lily   .45 Tyler   .46 Owen\n\nFrom Friday, about the unknown program:\n  address      203.0.113.199 (blocked since Monday)\n  JA4          t13i130800_f57a46bbacb6_97f8aa674fd9\n  certificate  issued by itself, localhost\n", owner: root, age: 0}
+  net:
+    me: pc1
+    lock: true
+    packets: {open: /srv/captures/thursday-morning.pcap}
+    devices:
+      pc1: {type: pc, at: [120, 90], ip: 10.20.4.21/24, gw: 10.20.4.1}
+      sw1: {type: switch, at: [300, 200]}
+      r1: {type: router, at: [480, 90], ip: 10.20.4.1/24}
+    cables: ["pc1 sw1", "r1 sw1"]
+    traces:
+      - {path: /srv/captures/thursday-morning.pcap, scene: beacon, at: "2026-12-10T09:00:00Z"}
+checks:
+  - {id: back, title: "The address is blocked, but the program still says hello in the same way. Filter `tls.handshake.ja4 contains \"f57a46bbacb6_97f8aa674fd9\"`. Which address **outside** does it use now?", type: answer_submitted, prompt: IP address, accept: [198.51.100.177], verify: "tshark -r /srv/captures/thursday-morning.pcap -Y 'tls.handshake.ja4 contains \"f57a46bbacb6_97f8aa674fd9\"' -T fields -e ip.dst | sort -u"}
+  - {id: name, title: "This time it uses a name, so that it looks harmless. Which one?", type: answer_submitted, prompt: Name, accept: [cdn.tidewater-metrics.example], verify: "tshark -r /srv/captures/thursday-morning.pcap -Y 'tls.handshake.type == 1 && ip.dst == 198.51.100.177' -T fields -e tls.handshake.extensions_server_name | sort -u"}
+  - {id: count, title: "How many connections did it open in the three hours?", type: answer_submitted, prompt: Number, accept: ["36"], verify: "tshark -r /srv/captures/thursday-morning.pcap -Y 'tls.handshake.type == 1 && ip.dst == 198.51.100.177' | wc -l"}
+  - {id: graph, title: "Make the rhythm visible: **Statistics > I/O Graphs**, interval **1 min**, and a graph with the filter `ip.addr == 198.51.100.177`", type: simulated_state, condition: "pk.iof ~ /198\\.51\\.100\\.177/ && pk.iostep == 60"}
+  - {id: every, title: "Every how many minutes does the program report, on average?", type: answer_submitted, prompt: Minutes, accept: ["5", five, "/^(about |every )?5( min.*)?$/"], verify: "echo $(( 10800 / $(tshark -r /srv/captures/thursday-morning.pcap -Y 'tls.handshake.type == 1 && ip.dst == 198.51.100.177' | wc -l) / 60 ))"}
+  - {id: jitter, title: "It is not exact, and that is on purpose. How long is the **shortest** pause between two reports, in whole seconds?", detail: "Filter the Client Hellos to this address, and show the time since the previous **displayed** packet", type: answer_submitted, prompt: Seconds, accept: ["273", "274", "/^27[34]([.,]\\d+)?( ?s(ec(onds?)?)?)?$/"], verify: "tshark -r /srv/captures/thursday-morning.pcap -t dd -Y 'tls.handshake.type == 1 && ip.dst == 198.51.100.177' | awk '{print $2}' | sort -n | sed -n 2p | cut -d. -f1"}
+  - {id: order, title: "Nearly all connections have the same size. In one of them the server sent much more. At what time (UTC)?", type: answer_submitted, prompt: "Time, like 09:35", accept: ["10:41", "/^10:41(:\\d\\d.*)?$/"], verify: "tshark -r /srv/captures/thursday-morning.pcap -t ud -Y 'ip.src == 198.51.100.177 && frame.len > 1500' | head -1 | awk '{print $3}' | cut -c1-5"}
+  - {id: honest, title: "Rhythm alone is no crime. Which of our computers asks www.quayweather.example **every ten minutes**, because of a weather widget?", type: answer_submitted, prompt: IP address, accept: [10.20.4.44, lily], verify: "tshark -r /srv/captures/thursday-morning.pcap -Y 'tls.handshake.extensions_server_name == \"www.quayweather.example\"' -T fields -e ip.src | sort | uniq -c | sort -rn | head -1 | awk '{print $2}'"}
+  - {id: long, title: "Twenty minutes after the order, something odd happens in the DNS. Filter `dns.qry.name.len > 60`. Which **record type** do these questions ask for?", type: answer_submitted, prompt: Record type, accept: [txt], verify: "tshark -r /srv/captures/thursday-morning.pcap -Y 'dns.qry.name.len > 60' | head -1 | grep -o TXT"}
+  - {id: chars, title: "How many characters does the longest of these names have (`dns.qry.name.len`)?", type: answer_submitted, prompt: Number, accept: ["145"], verify: "tshark -r /srv/captures/thursday-morning.pcap -Y dns -T fields -e dns.qry.name.len | sort -n | tail -1"}
+  - {id: decode, title: "The first two parts of each name are hexadecimal text. Put them together in the terminal and decode them with `xxd -r -p`. What is the **name of the file** in the first line?", type: answer_submitted, prompt: File name, accept: [customers-2027.csv], verify: "tshark -r /srv/captures/thursday-morning.pcap -Y 'dns.qry.name.len > 60 && dns.flags.response == 0' -T fields -e dns.qry.name | sed 's/\\.x\\..*//' | tr -d '.\\n' | xxd -r -p | head -1"}
+  - {id: lines, title: "How many **customers** are in the decoded list? The first two lines are the file name and the titles", type: answer_submitted, prompt: Number, accept: ["40", forty], verify: "tshark -r /srv/captures/thursday-morning.pcap -Y 'dns.qry.name.len > 60 && dns.flags.response == 0' -T fields -e dns.qry.name | sed 's/\\.x\\..*//' | tr -d '.\\n' | xxd -r -p | tail -n +3 | wc -l"}
+  - {id: button, title: "Next time you want to see it with one click. Make a **filter button** for the fingerprint (`tls.handshake.ja4 contains ...`), or for long DNS names", type: simulated_state, condition: "pk.button ~ /ja4|dns\\.qry\\.name\\.len/"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is a beacon?", options: ["A flood of packets that stops a whole server", "A program that asks its owner for orders", "The first packet of each connection", "A harmless signal of the switch"], correct: 1, explanation: "Most of the time the answer is: nothing to do. This rhythm is what you look for."}
+  - {id: q2, prompt: "Why do such programs wait a slightly different time after each report?", options: ["Their clock is not exact", "The line to the server is not always equally fast", "Servers refuse exact intervals", "Because an exact rhythm would be found too easily"], correct: 3, explanation: "This is called jitter. In a graph or in a list of pauses, the average still stands out."}
+  - {id: q3, prompt: "A computer connects to the same server every 60 seconds, exactly. What do you do first?", options: ["Find out what the server is, and which program connects to it", "Unplug the computer", "Block all traffic every 60 seconds", "Nothing, because rhythms that are so exact are always harmless"], correct: 0, explanation: "Cameras, clocks, monitoring and widgets do this all day. The destination, the name, the certificate and the program make the difference."}
+  - {id: q4, prompt: "How can data leave a network inside DNS questions, if the computers may talk only to their own name server?", options: ["It cannot", "The computer sends the data to port 53 of the router", "The own name server passes the question on to the server of the domain", "The data stands in the source address"], correct: 2, explanation: "Whoever owns the domain gets all questions for names below it. So the own name server does the delivery, without wanting to."}
+  - {id: q5, prompt: "Which sign points most clearly to a DNS tunnel?", options: ["Many questions for www names in the morning", "Many long names with random-looking parts below one domain", "Answers with several addresses", "A question that is repeated after five seconds, at another server"], correct: 1, explanation: "Long, never repeated, all below the same domain, and often of the type TXT or NULL."}

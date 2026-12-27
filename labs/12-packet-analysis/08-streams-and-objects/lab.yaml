@@ -1,0 +1,60 @@
+schema_version: 1
+id: 08-streams-and-objects
+title: "Follow a stream, take out the files"
+summary: A conversation is cut into many packets. Put it together again, read what was said, and save the files that were sent. You also see what a stranger on the way gets for free when nobody encrypts.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [follow stream, export objects, http, ftp, smtp, base64, plaintext passwords]
+objectives: ["Follow a TCP conversation and read each side on its own", "Export files from HTTP and FTP", Check exported files with a hash, "Recognise passwords and attachments in plain protocols, and say what protects them"]
+standards: {mitre_attack: [T1040, T1552], nist: [SP 800-86], cwe: [CWE-319], owasp: [A02:2021]}
+lesson: lesson.md
+desktop:
+  machine: pcap
+  apps: [packets, terminal, files, guide]
+  open: [packets]
+  banner: false
+  notify: {title: "Is it really that bad?", body: "Mary: Paige says our old services send passwords through the house so that everybody can read them. I do not believe it. Please show me, with a recording of a quarter of an hour.", icon: report}
+  files:
+    - path: /srv/captures/hashes.txt
+      content: |
+        # Files on web01, SHA-256, made on the server itself on 3 December 2026, 12:00
+        d77e2fad05958ed3918b0b196b83bc96e32c28788107199b18e9e88b4f557277  harbour.png
+        28765b85c6ff778aeddb67eb7c68acf55efd7168f0e0cd2c036d16c4e1a2ef3f  tide-table-december.pdf
+        f040effc633c8a4fdaa7ed149b61439c2156aa10786a91d7a4763f743e2601ea  rates-2027.csv
+        9b0c5d2e4f18a76630b1d27ce55a10f3387c1e92d4460baf7de08c4419a5e6d1  crane-tool.zip
+      owner: root
+      age: 0
+    - {path: /srv/captures/README.txt, content: "thursday.pcap   Thursday 3 December 2026, 13:10 to 13:25 (UTC), mirror port of sw1\n                recorded with the permission of Mary Oakley. All passwords were changed afterwards.\n\n10.20.4.20 web01      10.20.4.25 mail01     10.20.4.35 nas1       10.20.4.60 printer\n10.20.4.41 Mary   .42 Paige   .43 Martin   .44 Lily   .45 Tyler   .46 Owen\n", owner: root, age: 0}
+  net:
+    me: pc1
+    lock: true
+    packets: {open: /srv/captures/thursday.pcap}
+    devices:
+      pc1: {type: pc, at: [120, 90], ip: 10.20.4.21/24, gw: 10.20.4.1}
+      sw1: {type: switch, at: [300, 200]}
+      r1: {type: router, at: [480, 90], ip: 10.20.4.1/24}
+    cables: ["pc1 sw1", "r1 sw1"]
+    traces:
+      - {path: /srv/captures/thursday.pcap, scene: streams, at: "2026-12-03T13:10:00Z"}
+checks:
+  - {id: login, title: "Lily (10.20.4.44) signs in on the intranet. Find her `POST` request, and follow the TCP stream. Which password does she use?", type: answer_submitted, prompt: Password, exact_case: true, accept: [Seagull-and-chips-9], verify: "tshark -r /srv/captures/thursday.pcap -Y 'urlencoded-form.key == \"password\"' -T fields -E aggregator=/s -e urlencoded-form.value | cut -d' ' -f2"}
+  - {id: basic, title: "Owen opens the page of the printer. His browser sends name and password in the line **Authorization: Basic**. What is his password?", detail: "It is written in Base64. Look at the details of the packet, or decode it with `base64 -d`", type: answer_submitted, prompt: Password, accept: [pier-seven], verify: "tshark -r /srv/captures/thursday.pcap -Y http.authorization -T fields -e http.authorization | cut -d' ' -f2 | base64 -d | cut -d: -f2"}
+  - {id: ftp, title: "Martin (10.20.4.43) uses FTP. Follow the connection to port 21. Which file does he **download**?", type: answer_submitted, prompt: Name of the file, accept: [berths-week49.csv], verify: "tshark -r /srv/captures/thursday.pcap -Y 'ftp contains \"RETR\"' -T fields -e _ws.col.Info | awk '{print $3}' | head -1"}
+  - {id: save, title: "Get this file out of the recording. Save its content as `/home/learner/berths-week49.csv`", detail: "Follow the data connection and save it as Raw, or use File > Export Objects > FTP-DATA", type: simulated_state, condition: "has(/home/learner/berths-week49.csv, /^berth,ship,arrival\\r?\\n1,Curlew/)"}
+  - {id: list, title: "Open the list of all files that were sent over HTTP: **File > Export Objects > HTTP**", type: simulated_state, condition: "pk.objects == http || typed(/tshark .*--export-objects[ =]http/)"}
+  - {id: size, title: "How many bytes does the file `tide-table-december.pdf` have?", type: answer_submitted, prompt: Number, accept: ["766", 766 bytes], verify: "tshark -r /srv/captures/thursday.pcap -q --export-objects http,/tmp/o8 ; stat -c %s /tmp/o8/tide-table-december.pdf"}
+  - {id: picture, title: "Save the picture `harbour.png` in your home folder", type: simulated_state, condition: "has(/home/learner/harbour.png, /^.PNG/) || has(/home/learner/objects/harbour.png, /^.PNG/)"}
+  - {id: hash, title: "Tyler downloaded a program, and the server published the hashes of its files in `/srv/captures/hashes.txt`. Save all objects, and compare. Which file is **not** the one from the server?", type: answer_submitted, prompt: Name of the file, accept: [crane-tool.zip]}
+  - {id: mail, title: "Martin sends a mail through mail01. To which address?", type: answer_submitted, prompt: Address, accept: [anna@freightpost.example], verify: "tshark -r /srv/captures/thursday.pcap -Y 'smtp contains \"RCPT\"' -T fields -e _ws.col.Info | grep -o '<.*>' | tr -d '<>'"}
+  - {id: attachment, title: "The mail has an attachment. Follow the stream, copy the block of letters and decode it. What is the **word of the day** for the gate?", type: answer_submitted, prompt: Word, accept: [lantern], verify: "tshark -r /srv/captures/thursday.pcap -q -z follow,tcp,ascii,$(tshark -r /srv/captures/thursday.pcap -Y smtp -T fields -e tcp.stream | head -1) | grep -A1 '^TWVl' | tr -d '\\r\\n' | base64 -d | tail -1 | grep -o '[A-Z]*$'"}
+  - {id: side, title: "Tyler and Owen use a small chat on port 4000. Follow it, and show **only the side of Owen** (10.20.4.46)", type: simulated_state, condition: "pk.followside == 1 && pk.follow == 27"}
+  - {id: out, title: "You have seen this conversation. Take it out of the list with **Filter Out This Stream**, and go on with the rest", type: simulated_state, condition: "pk.filter ~ /^!\\(tcp\\.stream (eq|==) \\d+\\)|tcp\\.stream != \\d+/"}
+  - {id: shell, title: "The same on the command line: save all HTTP objects of the recording into the folder `~/evidence` with **tshark**", type: simulated_state, condition: "exists(/home/learner/evidence/harbour.png) && typed(/tshark .*--export-objects[ =]http,/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does Follow TCP Stream do?", options: ["It records new packets of this connection", "It joins the content of all segments of one connection, in the right order", "It shows the way of the packets through the routers", "It repeats the whole connection with the server, and shows its new answer once more"], correct: 1, explanation: "Repeated segments are counted only once, and gaps are noticed. So you read what the programs have read."}
+  - {id: q2, prompt: "Base64 looks like an encryption. Why is it none?", options: ["The key is too short", "Because it is no longer allowed by law", "Everybody can turn it round, there is no key", "It works only for pictures"], correct: 2, explanation: "It writes any bytes with 64 harmless characters, so that mail and web can carry them. It hides nothing."}
+  - {id: q3, prompt: "An exported file has another hash than on the server. What do you know?", options: ["That somebody attacked the computer of the user", "That the server was hacked last week", "That the export has failed, because hashes never fit after a recording", "The bytes are different, not yet why"], correct: 3, explanation: "It can be a newer version, an incomplete recording, or a change on the way. That is the next question, not the answer."}
+  - {id: q4, prompt: "Which measure protects Lily's password best?", options: ["HTTPS for the intranet", "A longer password", "A password that she changes every month", "A filter that forbids recordings in the office"], correct: 0, explanation: "Over HTTP, the longest password is as readable as the shortest. TLS encrypts the way."}
+  - {id: q5, prompt: "You exported a program from a suspicious recording. What now?", options: ["Start it, to see what it does", "Send it to all colleagues as a warning", "Hash it, and do not open it", "Delete it, and the recording, too"], correct: 2, explanation: "What was dangerous for the victim is dangerous for you. The hash is enough to look it up or to share it."}

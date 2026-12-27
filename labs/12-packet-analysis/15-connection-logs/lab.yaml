@@ -1,0 +1,51 @@
+schema_version: 1
+id: 15-connection-logs
+title: "One line per connection: Zeek logs"
+summary: Nobody can keep all packets for a year. But one line for each connection fits on every disk, and answers most questions. Turn six hours of a Saturday into logs, and jump from one log to the next.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [zeek, connection logs, network monitoring, conn_state, uid, json]
+objectives: [Turn a recording into logs with Zeek, "Read conn.log: service, duration, bytes and state", Follow one connection through several logs with its uid, "Find odd things: long connections, wrong ports, false file types"]
+standards: {mitre_attack: [T1571, T1572, T1036.008], nist: [SP 800-92, SP 800-94], cis: [Control 8, Control 13]}
+lesson: lesson.md
+desktop:
+  machine: pcap
+  apps: [terminal, packets, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "What happened on Saturday?", body: "Paige: we want to keep a memory of our network, but Tyler says the disk is full after two days of packets. A friend told me about Zeek. Can you try it with this Saturday, and tell me what you see?", icon: report}
+  files:
+    - {path: /srv/captures/README.txt, content: "saturday.pcap   Saturday 19 December 2026, 08:00 to 14:00 (UTC), mirror port of sw1\n\n10.20.4.2 dns1   .20 web01   .21 pc1 (you)   .25 mail01   .30 files01   .60 printer   .70 cam1\n.41 Mary   .42 Paige   .43 Martin   .44 Lily   .45 Tyler   .46 Owen\nMartin, Lily and Owen worked on Saturday.\nfiles01 copies its data to 198.51.100.210 at noon.\n", owner: root, age: 0}
+  net:
+    me: pc1
+    lock: true
+    packets: {open: /srv/captures/saturday.pcap}
+    devices:
+      pc1: {type: pc, at: [120, 90], ip: 10.20.4.21/24, gw: 10.20.4.1}
+      sw1: {type: switch, at: [300, 200]}
+      r1: {type: router, at: [480, 90], ip: 10.20.4.1/24}
+    cables: ["pc1 sw1", "r1 sw1"]
+    traces:
+      - {path: /srv/captures/saturday.pcap, scene: weekend, at: "2026-12-19T08:00:00Z"}
+checks:
+  - {id: run, title: "Zeek writes its logs into the **current folder**. So make the folder `logs` in your home folder, go into it, and run `zeek -C -r /srv/captures/saturday.pcap`", type: simulated_state, condition: "has(/home/learner/logs/conn.log, /^#separator/) && has(/home/learner/logs/http.log, /^#separator/)"}
+  - {id: count, title: "`conn.log` has one line for each connection. Pick one column with `zeek-cut uid < conn.log`, and count. How many connections were there in six hours?", type: answer_submitted, prompt: Number, accept: ["283"], verify: "cd /home/learner/logs; zeek-cut uid < conn.log | wc -l"}
+  - {id: service, title: "The column `service` names the protocol that Zeek has recognised. Count them. Which one is the most frequent (after the lines with `-`, unknown)?", type: answer_submitted, prompt: Service, accept: [ssl, tls], verify: "cd /home/learner/logs; zeek-cut service < conn.log | grep -v ^- | sort | uniq -c | sort -rn | head -1 | awk '{print $2}'"}
+  - {id: state, title: "`conn_state` tells how a connection ended. **S0** means: a SYN and never an answer. Which address do these connections want to reach?", type: answer_submitted, prompt: IP address, accept: [10.20.4.9], verify: "cd /home/learner/logs; zeek-cut conn_state id.resp_h < conn.log | grep ^S0 | sort -u | cut -f2"}
+  - {id: rej, title: "**REJ** means: refused. One device tries it on mail01 every half hour. Which one?", type: answer_submitted, prompt: IP address, accept: [10.20.4.60, printer], verify: "cd /home/learner/logs; zeek-cut conn_state id.orig_h < conn.log | grep ^REJ | sort -u | cut -f2"}
+  - {id: long, title: "Now `duration`. Which address **outside** belongs to the longest connection of the day? It lasts more than four hours", type: answer_submitted, prompt: IP address, accept: [198.51.100.23], verify: "cd /home/learner/logs; zeek-cut duration id.resp_h < conn.log | sort -rn | head -1 | cut -f2"}
+  - {id: port, title: "It goes to port 8443, which looks like a website. What does Zeek say, which service is it really?", type: answer_submitted, prompt: Service, accept: [ssh], verify: "cd /home/learner/logs; zeek-cut id.resp_h service < conn.log | grep 198.51.100.23 | cut -f2"}
+  - {id: bytes, title: "Who sent the most bytes (`orig_bytes`) on this day? Add them up for each `id.orig_h`", type: answer_submitted, prompt: IP address, accept: [10.20.4.30, files01], verify: "cd /home/learner/logs; zeek-cut id.orig_h orig_bytes < conn.log | awk '{s[$1] += $2} END {for (h in s) print s[h], h}' | sort -rn | head -1 | awk '{print $2}'"}
+  - {id: mime, title: "`files.log` lists every file that Zeek has seen, with its **real** type. One of them is `application/zip`. What is the `uid` of its connection?", type: answer_submitted, prompt: uid, accept: [CzYN1KcMEFac7caDJH], verify: "cd /home/learner/logs; zeek-cut mime_type uid < files.log | grep zip | cut -f2"}
+  - {id: uri, title: "With this uid you can jump. Look for it in `http.log`. Under which name was the file fetched (`uri`)?", type: answer_submitted, prompt: "Path, like /form.txt", accept: [/invoice-1188.pdf, invoice-1188.pdf], verify: "cd /home/learner/logs; grep $(zeek-cut mime_type uid < files.log | grep zip | cut -f2) http.log | zeek-cut uri 2>/dev/null; zeek-cut resp_mime_types uri < http.log | grep zip | cut -f2"}
+  - {id: time, title: "At what time (UTC) was it? `zeek-cut -u` turns the seconds of `ts` into a readable time", type: answer_submitted, prompt: "Time, like 09:35", accept: ["10:17", "/^10:17(:\\d\\d)?$/"], verify: "cd /home/learner/logs; zeek-cut -u ts mime_type < files.log | grep zip | cut -c12-16"}
+  - {id: after, title: "What did Martin's computer do afterwards? In `dns.log`, look for `NXDOMAIN` from 10.20.4.43. How many names below `free-forms.example` did it ask for in vain?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "cd /home/learner/logs; zeek-cut id.orig_h rcode_name query < dns.log | grep NXDOMAIN | grep -c free-forms"}
+  - {id: json, title: "The program that collects logs wants **JSON**. Make the folder `json` in your home folder, and run Zeek there again with `LogAscii::use_json=T` at the end", type: simulated_state, condition: "has(/home/learner/json/conn.log, /^\\{\"ts\":/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What do connection logs not contain?", options: ["Who talked to whom, at what time and for how long", "The complete content of the connections", "How many bytes went in each direction", "The recognised protocol"], correct: 1, explanation: "That makes them small, and less delicate than packets. For the content you need the recording."}
+  - {id: q2, prompt: "What is the `uid` good for?", options: ["It names the user who was logged in on the computer at that time", "It encrypts the line", "It is the number of the packet", "It connects lines about the same connection in all logs"], correct: 3, explanation: "conn.log has the bytes, http.log the address of the page, files.log the file. The same uid stands in all of them."}
+  - {id: q3, prompt: "How does Zeek know that SSH runs on port 8443?", options: ["It looks at how the conversation begins, not at the port", "Port 8443 is reserved for SSH", "The administrator has entered this port in its settings before", "It has tried to log in"], correct: 0, explanation: "An SSH server greets with SSH-2.0. This is called protocol detection. A port is only a habit."}
+  - {id: q4, prompt: "Hundreds of lines with conn_state S0 from one address, to many ports. What do you think of?", options: ["A slow download", "A broken disk", "A port scan", "A normal backup"], correct: 2, explanation: "Many questions, no answers. With closed ports instead of a firewall, you would see REJ."}
+  - {id: q5, prompt: "A file is called report.pdf, and files.log says application/x-dosexec. What does that mean?", options: ["The file is damaged", "It is a Windows program", "Zeek does not know PDF", "The server is very old"], correct: 1, explanation: "Zeek looks at the first bytes. A false ending is a popular disguise."}

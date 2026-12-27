@@ -1,0 +1,75 @@
+schema_version: 1
+id: 01-where-to-listen
+title: Where to listen, and when you may
+summary: A switch sends you only your own traffic. Find out what you can hear at your own computer, at a hub, at a mirror port and at a tap, and read the letter that allows it before you start.
+track: core
+difficulty: beginner
+estimated_minutes: 55
+tags: [packet capture, span, mirror port, tap, promiscuous mode, privacy, authorisation]
+objectives: [Say what a computer can record at its own network card, Set up a mirror port on a switch and remove it again, Choose the place that fits the question, Know which permission and which care a recording needs]
+standards: {mitre_attack: [T1040], nist: [SP 800-86, SP 800-94], cis: [Control 13]}
+lesson: lesson.md
+desktop:
+  machine: pcap
+  apps: [terminal, packets, netlab, old1, sw1, sensor]
+  open: [terminal]
+  banner: false
+  notify: {title: "A letter from Mary Oakley", body: "You will get permission to record traffic in our office. The letter is in your home folder: permission.txt. Please read it before you do anything else.", icon: report}
+  files:
+    - path: /home/learner/permission.txt
+      content: |
+        PERMISSION TO RECORD NETWORK TRAFFIC                     Harbourline, 16 November 2026
+
+        For:       you, trainee in the team ops
+        Purpose:   training, and finding out why the office network is slow
+        Where:     network 10.20.4.0/24 (office), the old test room 10.20.5.0/24,
+                   and the cable between our router and the internet provider
+        Not:       10.20.30.0/24 (guest Wi-Fi). Our guests have not agreed to it.
+        From, to:  Wednesday 18 November 2026, 08:00, until Friday 20 November 2026, 18:00
+        Storage:   only on the computers pc1 and sensor. Delete everything by 18 December 2026.
+        Content:   look at private messages only if the purpose cannot be reached without it.
+                   Do not tell anybody what you read by chance.
+        Questions: Mary Oakley, Paige Riley (data protection)
+
+        Signed: Mary Oakley, managing director
+  net:
+    me: pc1
+    lock: devices
+    title: Harbourline, office and test room
+    about: Who hears what depends on the place where you listen.
+    devices:
+      pc1: {type: pc, at: [80, 60], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {web01: 10.20.4.20, sensor: 10.20.4.9}, services: {8080: {body: "Notes of today: 3 open, 1 done\n", addr: 127.0.0.1, name: notesd}}}
+      paige: {type: pc, os: windows, user: paige, at: [80, 180], ip: 10.20.4.42/24, gw: 10.20.4.1, info: "Paige's computer. It loads the rota from web01 all day", visits: [{to: 10.20.4.20, port: 80, every: 12, send: "GET /rota HTTP/1.1\r\nHost: web01\r\nConnection: close\r\n\r\n"}]}
+      martin: {type: pc, at: [80, 300], ip: 10.20.4.43/24, gw: 10.20.4.1, info: "Martin's computer. It asks a website for the tides", visits: [{to: 203.0.113.20, port: 80, every: 10, send: "GET /tides HTTP/1.1\r\nHost: www.quayweather.example\r\nConnection: close\r\n\r\n"}]}
+      web01: {type: server, at: [250, 330], ip: 10.20.4.20/24, gw: 10.20.4.1, info: The intranet, services: {http: {paths: {/: "Harbourline intranet\n", /rota: "early: Paige, late: Owen\n"}}, ssh: true}}
+      sensor: {type: server, at: [430, 330], ifs: {eth0: {ip: 10.20.4.9/24}, eth1: {}, eth2: {}}, gw: 10.20.4.1, info: "A computer for recording. eth0 is for you, to log in. eth1 and eth2 only listen and have no address"}
+      sw1: {type: switch, at: [250, 180], info: "The switch of the office. Gi0/1 goes to the router, Gi0/2 to Paige, Gi0/3 to you, Gi0/4 to Martin, Gi0/5 to web01"}
+      r1: {type: router, at: [430, 180], ifs: {eth0: {ip: 10.20.4.1/24}, eth1: {ip: 192.0.2.2/30}}, gw: 192.0.2.1, nat: eth1, info: The way to the internet}
+      tap1: {type: hub, at: [570, 180], info: "A tap. It sits in the cable between the router and the provider, and gives a copy of everything to a third plug. In the picture it looks like a hub"}
+      isp: {type: internet, at: [700, 180], ifs: {eth0: {ip: 192.0.2.1/30}}, hosts: {203.0.113.20: {name: www.quayweather.example, ms: 18, services: {http: {paths: {/tides: "06:12 high, 12:20 low\n"}}}}}}
+      hub1: {type: hub, at: [430, 50], info: "A hub from 1998, in the old test room"}
+      old1: {type: pc, at: [580, 50], ip: 10.20.5.11/24, info: "Test room. It does nothing, but it can listen"}
+      old2: {type: pc, at: [290, 40], ip: 10.20.5.12/24, info: "Test room. It loads the stock list again and again", visits: [{to: 10.20.5.13, port: 80, every: 9, send: "GET /stock HTTP/1.1\r\nHost: old3\r\nConnection: close\r\n\r\n"}]}
+      old3: {type: server, at: [700, 60], ip: 10.20.5.13/24, info: "Test room. The stock list", services: {http: {paths: {/stock: "48 ropes, 12 lamps\n"}}}}
+    cables: ["sw1:1 r1:eth0", "sw1:2 paige", "sw1:3 pc1", "sw1:4 martin", "sw1:5 web01", "sw1:6 sensor:eth0", "sw1:8 sensor:eth1", "r1:eth1 tap1:1", "tap1:2 isp", "old1 hub1:1", "old2 hub1:2", "old3 hub1:3"]
+checks:
+  - {id: letter, title: "Read the letter `permission.txt` in your home folder", type: simulated_state, condition: "read(/home/learner/permission.txt)"}
+  - {id: limits, title: "Which network must you **not** record?", type: answer_submitted, prompt: Network, accept: [10.20.30.0/24, 10.20.30.0, guest wi-fi, guest wifi, the guest wi-fi], verify: "grep '^Not' permission.txt | grep -o '10[0-9./]*'"}
+  - {id: own, title: "Record your own visit. Start a capture on `eth0` of pc1 in the Packet Viewer, then type `curl http://web01/` in the terminal", type: simulated_state, condition: "pk.source == pc1:eth0 && typed(/^curl .*(web01|10\\.20\\.4\\.20)/)"}
+  - {id: blind, title: "Paige's computer (10.20.4.42) loads a page from web01 every few seconds. Let your capture run, and filter for `http && ip.addr == 10.20.4.42`. How many of these packets can you see?", type: answer_submitted, prompt: Number, accept: ["0", none, zero, no packets]}
+  - {id: local, title: "A program on your own computer answers at `http://localhost:8080/`. Record this conversation. On which interface must you listen?", detail: "Start the capture there, then ask with curl", type: simulated_state, condition: "pk.source == pc1:lo && typed(/^curl .*(localhost|127\\.0\\.0\\.1):8080/)"}
+  - {id: hub, title: "In the test room, `old1` hangs on an old hub. Record 5 packets there: `sudo tcpdump -n -i eth0 -c 5 port 80`. Which **server** address do you see, although old1 has nothing to do with it?", type: answer_submitted, prompt: Address, accept: [10.20.5.13]}
+  - {id: mirror, title: "Back in the office. Tell the switch to copy everything of Paige's port (Gi0/2) to the port of the sensor (Gi0/8)", detail: "`monitor session 1 source interface ...` and `monitor session 1 destination interface ...`, in configuration mode", type: simulated_state, condition: "devLike(sw1, /\"mirror\":\\{\"from\":\\[\"p2\"\\],\"to\":\"p8\"/)"}
+  - {id: sensor, title: "Listen with the sensor: 6 packets of Paige's computer on the card `eth1`", type: simulated_state, condition: "typed(/tcpdump .*eth1/) && td.if == eth1 && tcpdump >= 1"}
+  - {id: page, title: "Which page does Paige's computer ask for?", type: answer_submitted, prompt: "Path, like /news", accept: [/rota]}
+  - {id: uplink, title: "New question from Mary: what leaves the company? Remove the session, and mirror the one port through which **all** traffic to the internet passes", type: simulated_state, condition: "devLike(sw1, /\"mirror\":\\{\"from\":\\[\"p1\"\\],\"to\":\"p8\"/)"}
+  - {id: tap, title: "The cable between router and provider has a tap. Connect the free card `eth2` of the sensor to `tap1` in the Network Lab", type: simulated_state, condition: "cable(sensor, tap1)"}
+  - {id: nat, title: "Record some packets of the website 203.0.113.20 on `eth2`. Which address of **our** side do you see here?", detail: "Compare: on eth1, the same packets come from 10.20.4.43", type: answer_submitted, prompt: Address, accept: [192.0.2.2]}
+  - {id: tidy, title: "You are done. Remove the mirror session from the switch", type: simulated_state, after: uplink, condition: "typed(/^no monitor session 1/) && !devLike(sw1, /\"mirror\":/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You record at your desk, on a network with a switch. Why do you see hardly anything of your colleagues?", options: ["Their computers encrypt every frame for the switch", "The switch sends a frame only to the port of its receiver", "Your network card is too slow for the traffic of a whole office network", "tcpdump hides other people's packets"], correct: 1, explanation: "Your card can only record what arrives at it. Broadcasts reach you, the rest does not."}
+  - {id: q2, prompt: "What does promiscuous mode do?", options: ["It breaks the encryption of a wireless network", "It makes the switch send you a copy of all frames", "The card also takes frames that are for others", "It hides your computer from the network"], correct: 2, explanation: "Normally a card throws away frames for other MAC addresses. In this mode it keeps them, if they reach it at all."}
+  - {id: q3, prompt: "Four busy ports of 1 Gbit/s are mirrored to one port of 1 Gbit/s. What happens?", options: ["The switch drops copies, and the recording has gaps", "The switch slows the four ports down to a quarter of their speed", "The copies are compressed", "Nothing, copies need no bandwidth"], correct: 0, explanation: "The users notice nothing, but your recording is not complete. A tap with its own ports does not have this problem."}
+  - {id: q4, prompt: "What is the great advantage of a tap over a mirror port?", options: ["It can decrypt TLS", "It needs no permission from the owner of the network", "It costs nothing and can be installed while everything is running", "It works in the cable and copies everything, even if the switch is busy"], correct: 3, explanation: "It does not depend on the settings or the load of a switch. But somebody has to unplug the cable once to install it."}
+  - {id: q5, prompt: "You record with permission to find a fault, and by chance you read a private message. What do you do?", options: ["Delete the whole recording at once and say nothing", "Send it to the person, so that they know about it", "Ignore it, tell nobody, and go on looking for the fault", "Add it to the report as an example of private use at work"], correct: 2, explanation: "The permission covers the fault, not the private life of your colleagues. If you find signs of a crime, go to the person named in the permission."}

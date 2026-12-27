@@ -40,7 +40,7 @@ export const scope6 = (a) => { const b = ip6bytes(a); return b[0] === 0xff ? 'mu
 // ---------- helpers ----------
 export const cat = (...L) => { const A = L.map((x) => (x instanceof Uint8Array ? x : Uint8Array.from(x ?? []))); const o = new Uint8Array(A.reduce((n, x) => n + x.length, 0)); let i = 0; for (const x of A) { o.set(x, i); i += x.length; } return o; };
 export const utf = (s) => new TextEncoder().encode(s), text = (b) => new TextDecoder().decode(b);
-export const hex = (b) => Array.from(b, (x) => hx(x)).join('');
+const H2 = Array.from({ length: 256 }, (_, i) => hx(i)); export const hex = (b) => { const o = new Array(b.length); for (let i = 0; i < b.length; i++) o[i] = H2[b[i]]; return o.join(''); };
 export const unhex = (s) => Uint8Array.from((s.replace(/[^0-9a-f]/gi, '').match(/../g) ?? []).map((x) => parseInt(x, 16)));
 const u16 = (n) => [(n >>> 8) & 255, n & 255], u32 = (n) => [(n >>> 24) & 255, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]; const g16 = (b, o) => (b[o] << 8) | b[o + 1], g32 = (b, o) => ((b[o] << 24) | (b[o + 1] << 16) | (b[o + 2] << 8) | b[o + 3]) >>> 0; export { g16, g32, u16, u32 };
 // The Internet checksum (RFC 1071): add 16-bit words, put the carry back in, flip all bits

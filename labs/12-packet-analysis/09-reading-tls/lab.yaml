@@ -1,0 +1,51 @@
+schema_version: 1
+id: 09-reading-tls
+title: "Encrypted, and still telling: reading TLS"
+summary: Most traffic is encrypted today. You cannot read the content, but you can see names, versions, certificates and the fingerprint of the program. And with the keys of your own browser you can open your own connections.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [tls, sni, certificates, ja3, ja4, key log, sslkeylogfile]
+objectives: [Say what stays visible in TLS 1.2 and 1.3, "Find names, versions and certificates in a recording", Compare programs by their JA4 fingerprint, Open your own connections with a key log]
+standards: {mitre_attack: [T1071.001, T1573.002], nist: [SP 800-52], cis: [Control 13]}
+lesson: lesson.md
+desktop:
+  machine: pcap
+  apps: [packets, terminal, files, guide]
+  open: [packets]
+  banner: false
+  notify: {title: "Nothing to see?", body: "Paige: you showed us how open the old protocols are. Now nearly everything uses TLS. Does a recording help us at all then? Look at twenty minutes of Friday, and tell me what you can still find out.", icon: report}
+  files:
+    - {path: /srv/captures/README.txt, content: "friday.pcap   Friday 4 December 2026, 10:00 to 10:20 (UTC), mirror port of sw1\n\n10.20.4.20 web01      10.20.4.21 pc1 (you)   10.20.4.60 printer\n10.20.4.41 Mary   .42 Paige   .43 Martin   .44 Lily   .45 Tyler   .46 Owen\n\nAt 10:09 you asked for the tides with curl yourself. The variable SSLKEYLOGFILE was set,\nso curl wrote the keys of this connection into the file keys.log in your home folder.\n", owner: root, age: 0}
+  net:
+    me: pc1
+    lock: true
+    packets: {open: /srv/captures/friday.pcap}
+    devices:
+      pc1: {type: pc, at: [120, 90], ip: 10.20.4.21/24, gw: 10.20.4.1}
+      sw1: {type: switch, at: [300, 200]}
+      r1: {type: router, at: [480, 90], ip: 10.20.4.1/24}
+    cables: ["pc1 sw1", "r1 sw1"]
+    traces:
+      - {path: /srv/captures/friday.pcap, scene: encrypted, at: "2026-12-04T10:00:00Z", keylog: /home/learner/keys.log}
+checks:
+  - {id: hello, title: "Every TLS connection begins with a **Client Hello**. How many of them are in the recording?", detail: "The field is `tls.handshake.type`, and a Client Hello has the number 1", type: answer_submitted, prompt: Number, accept: ["23"], verify: "tshark -r /srv/captures/friday.pcap -Y 'tls.handshake.type == 1' | wc -l"}
+  - {id: sni, title: "The Client Hello names the website in plain text (SNI). Which website did Paige (10.20.4.42) visit **twice**?", type: answer_submitted, prompt: Name, accept: [news.harbourtimes.example], verify: "tshark -r /srv/captures/friday.pcap -Y 'tls.handshake.type == 1 && ip.src == 10.20.4.42' -T fields -e tls.handshake.extensions_server_name | sort | uniq -d"}
+  - {id: old, title: "One device still speaks **TLS 1.0**, which nobody should use any more. In the Server Hello, `tls.handshake.version` is 0x0301. Which address of ours is the client?", type: answer_submitted, prompt: IP address, accept: [10.20.4.60, printer, "the printer"], verify: "tshark -r /srv/captures/friday.pcap -Y 'tls.handshake.type == 2 && tls.handshake.version == 0x0301' -T fields -e ip.dst"}
+  - {id: modern, title: "How many connections use **TLS 1.3**? The real version stands in the extension supported_versions of the Server Hello: `tls.handshake.extensions.supported_version == 0x0304`", type: answer_submitted, prompt: Number, accept: ["13"], verify: "tshark -r /srv/captures/friday.pcap -Y 'tls.handshake.type == 2 && tls.handshake.extensions.supported_version == 0x0304' | wc -l"}
+  - {id: issuer, title: "With TLS 1.2, the certificate can be read. Martin visits booking.pilotage.example (198.51.100.40). Who has **issued** the certificate of this website? Give the common name", type: answer_submitted, prompt: Name, accept: [Harbour Trust CA 3], verify: "tshark -r /srv/captures/friday.pcap -Y 'tls.handshake.certificate && ip.src == 198.51.100.40' -T fields -e x509sat.uTF8String | head -1 | cut -d, -f2"}
+  - {id: until, title: "Until which day is this certificate valid?", type: answer_submitted, prompt: "Date, like 2027-01-31", accept: ["2027-04-01", "1 April 2027", "/^2027-04-01/"], verify: "tshark -r /srv/captures/friday.pcap -Y 'tls.handshake.certificate && ip.src == 198.51.100.40' -T fields -e x509af.utcTime | head -1 | cut -d, -f2 | cut -d' ' -f1"}
+  - {id: self, title: "Another server shows a certificate for `localhost`, which it has issued itself. Which address **outside** is it?", type: answer_submitted, prompt: IP address, accept: [203.0.113.199], verify: "tshark -r /srv/captures/friday.pcap -Y 'x509sat.uTF8String == \"localhost\"' -T fields -e ip.src | sort -u"}
+  - {id: nosni, title: "Browsers always send the name of the website. Which **two** of our computers open connections to this server without any name? Tyler's is one. Which is the other?", type: answer_submitted, prompt: IP address, accept: [10.20.4.46, owen], verify: "tshark -r /srv/captures/friday.pcap -Y 'tls.handshake.type == 1 && !tls.handshake.extensions_server_name && ip.dst == 203.0.113.199' -T fields -e ip.src | sort -u | tail -1"}
+  - {id: ja4, title: "Look at the fingerprint **JA4** of these Client Hellos, at the end of the handshake in the details. What is it?", type: answer_submitted, prompt: JA4, accept: [t13i130800_f57a46bbacb6_97f8aa674fd9], verify: "tshark -r /srv/captures/friday.pcap -Y 'tls.handshake.type == 1 && ip.dst == 203.0.113.199' -T fields -e tls.handshake.ja4 | sort -u"}
+  - {id: hunt, title: "Turn it round: hunt for this fingerprint in the whole recording. How many connections has this program opened?", type: answer_submitted, prompt: Number, accept: ["7", seven], verify: "tshark -r /srv/captures/friday.pcap -Y 'tls.handshake.ja4 == \"t13i130800_f57a46bbacb6_97f8aa674fd9\"' | wc -l"}
+  - {id: keys, title: "Now your own connection. Give the viewer the key log `/home/learner/keys.log`: **Edit > Preferences > Protocols: TLS**", type: simulated_state, condition: "pk.decrypted && pk.keylog == /home/learner/keys.log"}
+  - {id: read, title: "Filter for `http` and read what you sent yourself. Which `X-Api-Key` was in the request?", type: answer_submitted, prompt: Key, accept: [hl-4471-blue-buoy], verify: "tshark -r /srv/captures/friday.pcap -o tls.keylog_file:keys.log -q -z follow,tls,ascii,$(tshark -r /srv/captures/friday.pcap -Y 'tls.handshake.type == 1 && ip.src == 10.20.4.21' -T fields -e tcp.stream) | grep X-Api-Key | cut -d' ' -f2"}
+  - {id: shell, title: "Do the same with **tshark**: the option is `-o tls.keylog_file:keys.log`. Print only the field `http.request.full_uri` of your request", type: simulated_state, condition: "typed(/tshark .*tls\\.keylog_file:.*full_uri/) && printed(/quayweather\\.example\\/api\\/tides/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What can somebody on the way still see of a visit over HTTPS with TLS 1.3?", options: ["The address of the server, usually its name, the time and the amount", "Nothing at all", "The pages, but not the passwords", "Everything, if the recording is long enough and the computer is fast"], correct: 0, explanation: "Addresses are needed for the delivery, and the name stands in the Client Hello. Pages, forms and cookies are encrypted."}
+  - {id: q2, prompt: "Why do you see no certificate in a TLS 1.3 connection?", options: ["TLS 1.3 works without certificates", "It is sent only at the first visit of the day", "It is sent encrypted", "The certificate is part of the DNS answer"], correct: 2, explanation: "After the Server Hello, both sides have keys, and everything after it is encrypted, the certificate included."}
+  - {id: q3, prompt: "What does a JA4 fingerprint describe?", options: ["The certificate of the server", "The user of the computer", "The content of the encrypted data, in a short form", "The way in which a program says hello"], correct: 3, explanation: "Versions, ciphers and extensions, in a short form. The same program makes the same fingerprint, on every computer and for every server."}
+  - {id: q4, prompt: "The fingerprint fits a known malicious program. Is that a proof?", options: ["Yes, fingerprints are unique worldwide", "No, but a good reason to look closer", "No, fingerprints are chosen by chance", "Yes, if it appears at least three times on the same day"], correct: 1, explanation: "Programs with the same library look the same, and attackers imitate browsers. Combine it with the address, the certificate and the rhythm."}
+  - {id: q5, prompt: "Where do the keys in a key log come from?", options: ["They are calculated from the recording", "From the private key in the certificate of the server", "The program at one end wrote them down itself", "From the provider of the internet connection"], correct: 2, explanation: "That is why it works only for your own programs. Without the help of one end, TLS 1.3 stays closed."}
