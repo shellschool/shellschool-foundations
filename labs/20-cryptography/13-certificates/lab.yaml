@@ -1,0 +1,58 @@
+schema_version: 1
+id: 13-certificates
+title: "Certificates: who vouches for whom"
+summary: Read a certificate like a passport, follow the chain up to the authority, and run a small certificate authority of your own.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [x509, certificate, ca, pki, csr, revocation]
+objectives: [Read the important fields of a certificate, Explain and check a chain of trust, Request and issue a certificate, Find revoked expired and wrong certificates]
+standards: {mitre_attack: [T1588.004, T1553.004], cwe: [CWE-295, CWE-296, CWE-297, CWE-298, CWE-299], nist: [SP 1800-16, SP 800-57]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [crypto]
+  start: /home/learner/certs
+  apps: [terminal, certview, files, editor, guide]
+  open: [certview]
+  banner: false
+  notify: {title: "From Mira", body: "Our time server needs a certificate, and somebody should finally sort the folder with the old ones. That would be you!", icon: certview}
+  crypto:
+    make:
+      - {key: "@int.key", type: ec, curve: P-256, name: meridian-int}
+      - {cert: /home/learner/certs/site/chain.crt, key: "@int.key", subject: "/C=IE/O=Meridian Trust Ltd/CN=Meridian TLS CA 3", ca: "@meridian", cakey: "@meridian.key", isca: true, pathlen: 0, from: -700, days: 3000, age: 40}
+      - {key: "@www.key", type: ec, curve: P-256, name: www-site}
+      - {cert: /home/learner/certs/site/harbourline.crt, key: "@www.key", subject: "/C=IE/O=Harbourline Logistics/CN=www.harbourline.lab", ca: /home/learner/certs/site/chain.crt, cakey: "@int.key", san: "DNS:www.harbourline.lab,DNS:harbourline.lab,DNS:booking.harbourline.lab", from: -40, days: 90, age: 40}
+      - {cert: /home/learner/certs/site/fullchain.crt, key: "@www.key", subject: "/C=IE/O=Harbourline Logistics/CN=www.harbourline.lab", ca: /home/learner/certs/site/chain.crt, cakey: "@int.key", san: "DNS:www.harbourline.lab,DNS:harbourline.lab,DNS:booking.harbourline.lab", from: -40, days: 90, with: [/home/learner/certs/site/chain.crt], age: 40}
+      - {cert: /home/learner/certs/old/wiki.crt, key: "@www.key", subject: "/O=Harbourline Logistics/CN=wiki.harbourline.lab", ca: /home/learner/certs/site/chain.crt, cakey: "@int.key", san: "DNS:wiki.harbourline.lab", from: -400, days: 365, age: 400}
+      - {key: "@nas.key", type: rsa, name: r4}
+      - {cert: /home/learner/certs/old/nas.crt, key: "@nas.key", subject: "/O=Harbourline Logistics/CN=nas.harbourline.lab", san: "DNS:nas.harbourline.lab", from: -100, days: 3650, age: 100}
+      - {cert: /home/learner/certs/old/mail.crt, key: "@www.key", subject: "/O=Harbourline Logistics/CN=mail.harbourline.lab", ca: /home/learner/certs/site/chain.crt, cakey: "@int.key", san: "DNS:mail.harbourline.lab", from: -20, days: 90, age: 20}
+      - {key: /home/learner/certs/keys/key-a.pem, type: ec, curve: P-256, name: other-one, age: 40}
+      - {key: /home/learner/certs/keys/key-b.pem, type: ec, curve: P-256, name: www-site, age: 40}
+      - {key: /home/learner/certs/ca/ca.key, type: ec, curve: P-256, name: hl-ca, age: 300}
+      - {cert: /home/learner/certs/ca/ca.crt, key: /home/learner/certs/ca/ca.key, subject: "/O=Harbourline Logistics/CN=Harbourline Internal CA", isca: true, from: -300, days: 3650, age: 300}
+      - {cert: /home/learner/certs/ca/crane-1.crt, key: "@nas.key", subject: "/O=Harbourline Logistics/CN=crane-1.harbourline.lab", ca: /home/learner/certs/ca/ca.crt, cakey: /home/learner/certs/ca/ca.key, san: "DNS:crane-1.harbourline.lab", from: -30, days: 365, age: 30}
+      - {cert: /home/learner/certs/ca/crane-2.crt, key: "@nas.key", subject: "/O=Harbourline Logistics/CN=crane-2.harbourline.lab", ca: /home/learner/certs/ca/ca.crt, cakey: /home/learner/certs/ca/ca.key, san: "DNS:crane-2.harbourline.lab", from: -30, days: 365, age: 30}
+      - {crl: /home/learner/certs/ca/revoked.crl, ca: /home/learner/certs/ca/ca.crt, cakey: /home/learner/certs/ca/ca.key, revoked: [{cert: /home/learner/certs/ca/crane-2.crt, reason: keyCompromise, ago: 4}], age: 1}
+checks:
+  - {id: issuer, title: "Open `site/harbourline.crt` in the Certificate Viewer. Which authority issued it? Give the common name", type: answer_submitted, prompt: Issued by, accept: [meridian tls ca 3], verify: "openssl x509 -in site/harbourline.crt -noout -issuer | sed 's/.*CN = //'"}
+  - {id: names, title: "For which name besides `www.harbourline.lab` and `harbourline.lab` is it valid?", type: answer_submitted, prompt: Name, accept: [booking.harbourline.lab, booking], verify: "openssl x509 -in site/harbourline.crt -noout -ext subjectAltName | grep -o 'booking[a-z.]*'"}
+  - {id: root, title: "Open `site/fullchain.crt` and look at the hierarchy. What is the name of the root at the top?", type: answer_submitted, prompt: Root authority, accept: [meridian global root g2, meridian global root], verify: "openssl x509 -in site/chain.crt -noout -issuer | sed 's/.*CN = //'"}
+  - {id: end, title: "In the terminal: on which day does `harbourline.crt` expire?", type: answer_submitted, prompt: "Day and month, for example 5 Mar", accept: ["7 jan", "jan 7", "7 january", "january 7", "7.1.", "2027-01-07", "7 jan 2027", "jan 7 2027", "7 january 2027"], verify: "openssl x509 -in site/harbourline.crt -noout -enddate | sed 's/notAfter=//' | awk '{print $1,$2}'"}
+  - {id: gap, title: "Check it with `openssl verify`, only this one file. It fails. Read why", type: simulated_state, condition: "said(/openssl verify (?!.*-untrusted).*harbourline\\.crt/, /unable to get local issuer certificate/)"}
+  - {id: chain, title: "Give openssl the missing certificate from `site/chain.crt`, so that the check succeeds", type: simulated_state, condition: "said(/openssl verify .*-untrusted \\S*chain\\.crt.*harbourline\\.crt/, /harbourline\\.crt: OK/)"}
+  - {id: expired, title: "Three certificates in `old`. Which one is out of date?", type: answer_submitted, prompt: File, accept: [wiki.crt, wiki, old/wiki.crt], verify: "for f in wiki nas mail; do openssl x509 -in old/$f.crt -noout -checkend 0 | grep -q 'will expire' && echo $f.crt; done"}
+  - {id: self, title: "And which one did its owner sign himself?", type: answer_submitted, prompt: File, accept: [nas.crt, nas, old/nas.crt], verify: "for f in wiki nas mail; do openssl verify -untrusted site/chain.crt old/$f.crt 2>&1 | grep -q 'self-signed' && echo $f.crt; done"}
+  - {id: match, title: "Two private keys in `keys`, and nobody knows which one belongs to `harbourline.crt`. Find out", type: answer_submitted, prompt: File, accept: [key-b.pem, key-b, b, keys/key-b.pem], verify: "p=$(openssl x509 -in site/harbourline.crt -noout -pubkey | sha256sum); for k in a b; do [ \"$(openssl pkey -in keys/key-$k.pem -pubout | sha256sum)\" = \"$p\" ] && echo key-$k.pem; done"}
+  - {id: csr, title: "Make a new key `time.key`, and a request `time.csr` for the name `time.harbourline.lab`", detail: "The name must be in the subjectAltName as well.", type: simulated_state, condition: "key(/home/learner/certs/time.key, ec) && csrLike(/home/learner/certs/time.csr, /DNS:time\\.harbourline\\.lab/) || key(/home/learner/certs/time.key, rsa, 2048) && csrLike(/home/learner/certs/time.csr, /DNS:time\\.harbourline\\.lab/)"}
+  - {id: issue, title: "Be the authority: sign the request with `ca/ca.crt` and `ca/ca.key`, for 90 days. Save it as `time.crt`", type: simulated_state, condition: "certok(/home/learner/certs/time.crt, /home/learner/certs/ca/ca.crt, time.harbourline.lab) && keycert(/home/learner/certs/time.key, /home/learner/certs/time.crt)"}
+  - {id: trust, title: "Let this computer trust the Harbourline authority, so that `openssl verify time.crt` works without any option", type: simulated_state, condition: "trusts(Harbourline Internal CA) && certok(/home/learner/certs/time.crt, system)"}
+  - {id: crl, title: "The key of one crane was stolen, and its certificate was called back. Read `ca/revoked.crl`. Which certificate is it?", type: answer_submitted, prompt: File, accept: [crane-2.crt, crane-2, ca/crane-2.crt], verify: "s=$(openssl crl -in ca/revoked.crl -noout -text | awk '/Serial Number/{print $3}'); for n in 1 2; do openssl x509 -in ca/crane-$n.crt -noout -serial | grep -q $s && echo crane-$n.crt; done"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What does a certificate say?", options: ["This website is honest", "This public key belongs to this name, says the authority", "This server has no holes", "This company pays its taxes"], correct: 1, explanation: "Nothing more. A fraud can have a perfectly valid certificate for the name of his own fraud."}
+  - {id: q2, prompt: "Why does your computer trust a root certificate?", options: ["Because it is signed by the government", "Because its key is very long", "It asks on the internet each time", "Because it is in the list that came with the system or the browser"], correct: 3, explanation: "A root signs itself, so its signature proves nothing. The makers of systems and browsers choose which roots are in the list."}
+  - {id: q3, prompt: "What do you send to an authority when you want a certificate?", options: ["A request with your public key and the name, signed by you", "Your private key", "Your password", "The old certificate only"], correct: 0, explanation: "The private key never leaves your server. If an authority wants to have it, something is wrong."}
+  - {id: q4, prompt: "A website works in one browser, but another program says: unable to get local issuer certificate. What is likely?", options: ["The certificate is a fake", "The program is too old", "The server does not send the intermediate certificate", "The name is wrong"], correct: 2, explanation: "Some browsers remember or fetch the missing one by themselves. Other programs do not. Repair the server."}
+  - {id: q5, prompt: "Why do public certificates live shorter and shorter?", options: ["To earn more money", "A stolen key or a wrong certificate then does harm for a shorter time", "Because of the size", "Long ones are slower"], correct: 1, explanation: "Calling back does not work reliably. So the limit falls from 398 days to 47 days by 2029, and renewal must run by itself."}

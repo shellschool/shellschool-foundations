@@ -49,5 +49,7 @@ export default {
   '11-curves/order': async (u, c) => { await u.app('curve'); for (let i = 0; i < 17; i++) await u.p.locator('.app-curve .btn', { hasText: '+ G' }).click(); if (!/19 × GO/.test(await u.text('.app-curve .cy-kv'))) throw new Error(await u.text('.app-curve .cy-kv')); await u.ans('order', c.answer.v); },
   '11-curves/riddle': async (u) => { await u.app('curve'); await u.p.locator('.app-curve .btn', { hasText: 'riddle' }).click(); for (let i = 0; i < 18 && !(await u.p.$('.app-curve .cy-say.ok')); i++) await u.p.locator('.app-curve .btn', { hasText: '- G' }).click(); },
   '12-signatures/trust': async (u) => { await u.app('terminal'); await u.t('gpg --lsign-key release@gantry.example', 'y'); },
+  '13-certificates/issuer': async (u, c) => { await u.app('certview'); await open(u, 'certview', 'certs/site/harbourline.crt'); if (!/Meridian TLS CA 3/.test(await u.text('.app-certview .cy'))) throw new Error('no issuer'); await u.ans('issuer', c.answer.v); },
+  '13-certificates/root': async (u, c) => { await u.app('certview'); await open(u, 'certview', 'certs/site/fullchain.crt'); const t = await u.p.locator('.app-certview .ce-t button').first().textContent(); if (!/Global Root G2/.test(t)) throw new Error('top is ' + t); await u.ans('root', c.answer.v); },
 };
 void report;
