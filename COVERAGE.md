@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 7 modules, 94 labs, 1151 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 8 modules, 110 labs, 1343 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 8 | Module 14 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 18 | 19 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 14 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 92 | 93 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 8 | Module 14 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 19 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 93 | |
 
 ## 1. How computers work
 
@@ -103,6 +103,27 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 10. PowerShell logic, loops and objects | Compare and filter with the right operator and know when case matters. Decide with if and switch and repeat with every kind of loop. Count with hash tables and build objects in a loop. Sort group and measure objects. Save results as CSV and JSON that others can trust | T1059.001, NICE K0068, SP 800-53 AU-6 |
 | 11. Advanced functions and errors | Build an advanced function with typed and checked parameters. Take input from the pipeline with begin process and end. Return objects that other commands can sort and filter. Tell terminating from non-terminating errors and catch them on purpose. Run slow work as a background job | T1059.001, T1046, T1021.006, NICE K0068, SP 800-53 SI-11 |
 | 12. Case file: the morning audit | Turn a list of manual checks into one script that others can run. Collect findings as objects and export them. Keep a script running when one check fails and say so. Signal the result with an exit code and run it on a schedule | T1078.003, T1098, T1547.001, T1053.005, T1110, T1562.001, SP 800-137, SP 800-53 CA-7 |
+
+## 6. Python for security
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. Your first program | Use the interactive prompt. Write and run a program. Ask the user for something. Read an error message | SP 800-181 |
+| 2. Text and numbers | Tell text from numbers and change one into the other. Cut parts out of a text. Clean text that people typed. Print results in a neat form | SP 800-181 |
+| 3. Decisions and loops | Let a program choose with if and elif and else. Repeat with for and while. Leave a loop at the right moment. Find mistakes in conditions | SP 800-181, CWE-835, CWE-307 |
+| 4. Lists, dictionaries and sets | Keep many values in a list and sort them. Look things up in a dictionary. Count with a dictionary. Compare two states with sets | SP 800-181, CIS Control 1, CIS Control 4 |
+| 5. Functions | Write functions that take arguments and return a result. Use default values and named arguments. Understand which names a function can see. Make a file that is both a tool and a module | SP 800-181, SP 800-218 |
+| 6. Files and paths | Read and write text files. Walk through folders with pathlib. Deal with missing files and strange encodings. Find and close a path traversal hole | SP 800-181, CWE-22, A01:2021 |
+| 7. Errors and debugging | Read a traceback with several functions. Catch exactly the errors that you expect. Raise errors of your own. Use the debugger and the logging module | SP 800-181, SP 800-218, CWE-209, CWE-390 |
+| 8. Modules and environments | Find and use modules of the standard library. Make a package of your own. Work in a virtual environment. Install packages with fixed versions and check their names | T1195.001, SP 800-218, CWE-338, CWE-1357 |
+| 9. Regular expressions | Read and write patterns. Take parts out of a line with groups. Replace text safely. Avoid patterns that match too much or never finish | SP 800-92, CWE-1333, CWE-777 |
+| 10. JSON, CSV and logs | Read and write JSON. Read and write CSV without breaking it. Count events in structured logs. Calculate with times | T1070, SP 800-92, CWE-1236 |
+| 11. Bytes and hashes | Change between text and bytes and hex and Base64. Recognise files by their first bytes. Find changed files with checksums. Store passwords with salt and a slow function | T1036.008, T1027, T1110.002, SP 800-63B, FIPS 180-4, CWE-261, CWE-759, CWE-916 |
+| 12. Sockets: talk to a server | Connect to a TCP port and exchange bytes. Tell open and closed and silent ports apart. Keep a tool inside its scope. Ask many computers at the same time | T1046, SP 800-115 |
+| 13. Web requests | Send requests and read answers. Use an API with a token. Log in and keep a session. Handle everything that can go wrong on the way | SP 800-115, CWE-798, CWE-693, A05:2021, A07:2021 |
+| 14. Command-line tools | Read options and arguments with argparse. Work in pipes and with exit codes. Write output for people and for programs. Start other programs safely | T1059.004, SP 800-218, CWE-78, A03:2021 |
+| 15. Tests and safe code | Run and write unit tests. Write code against tests that exist already. Build a small class. Find and replace dangerous code | SP 800-218, CWE-95, CWE-617, CWE-502, A03:2021, A08:2021 |
+| 16. Case file: the night visitor | Check evidence before you use it. Follow an intruder through several logs. Read a hidden setting without running the file. Find regular connections in network data. Write a report that others can act on | T1110.001, T1078, T1105, T1027, T1071.001, T1041, SP 800-61r3, SP 800-86, SP 800-92 |
 
 ## 8. Networking fundamentals
 

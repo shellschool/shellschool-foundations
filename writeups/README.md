@@ -79,6 +79,25 @@ The complete solution of every lab: each task, why it works, the commands and th
 11. [Advanced functions and errors](./05-scripting/11-advanced-functions.md)
 12. [Case file: the morning audit](./05-scripting/12-case-morning-audit.md)
 
+## 6. Python for security
+
+1. [Your first program](./06-python/01-first-program.md)
+2. [Text and numbers](./06-python/02-text-and-numbers.md)
+3. [Decisions and loops](./06-python/03-decisions-and-loops.md)
+4. [Lists, dictionaries and sets](./06-python/04-lists-and-dictionaries.md)
+5. [Functions](./06-python/05-functions.md)
+6. [Files and paths](./06-python/06-files-and-paths.md)
+7. [Errors and debugging](./06-python/07-errors-and-debugging.md)
+8. [Modules and environments](./06-python/08-modules-and-environments.md)
+9. [Regular expressions](./06-python/09-regular-expressions.md)
+10. [JSON, CSV and logs](./06-python/10-json-csv-and-logs.md)
+11. [Bytes and hashes](./06-python/11-bytes-and-hashes.md)
+12. [Sockets: talk to a server](./06-python/12-sockets.md)
+13. [Web requests](./06-python/13-web-requests.md)
+14. [Command-line tools](./06-python/14-command-line-tools.md)
+15. [Tests and safe code](./06-python/15-tests-and-safe-code.md)
+16. [Case file: the night visitor](./06-python/16-case-night-visitor.md)
+
 ## 8. Networking fundamentals
 
 1. [What is a network?](./08-networking/01-what-is-a-network.md)
