@@ -2,7 +2,7 @@
 
 The code is clean. Between the code and the customer there are still a wrong setting, a forgotten part and a stranger who changes a file. Look at the running shop, write its parts list, and sign what you deliver.
 
-[Open the lab](https://shellschool.net/foundations/#/m/29-threat-modelling/11-release-chain) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/29-threat-modelling/11-release-chain) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

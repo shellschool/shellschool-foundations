@@ -2,7 +2,7 @@
 
 A studio has built the ticket shop for the harbour tours, and the posters are already hanging. It is Wednesday. You have the design, the code and the rules of the house. May it go to the customers?
 
-[Open the lab](https://shellschool.net/foundations/#/m/29-threat-modelling/14-saturday) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/29-threat-modelling/14-saturday) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

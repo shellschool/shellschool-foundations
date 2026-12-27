@@ -2,7 +2,7 @@
 
 A sailmaker with one server asks for help. Nobody gives you a drawing this time. Find out from her files how the shop really works, model it from an empty page, and repair the two worst things.
 
-[Open the lab](https://shellschool.net/foundations/#/m/29-threat-modelling/07-small-shop) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/29-threat-modelling/07-small-shop) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

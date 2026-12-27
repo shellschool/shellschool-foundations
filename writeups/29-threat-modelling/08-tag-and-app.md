@@ -2,7 +2,7 @@
 
 A small box on a container sends its position, and an app shows it on a map. Now a part of your system hangs on a lorry in another country, and another one lives in the pocket of a customer. What changes?
 
-[Open the lab](https://shellschool.net/foundations/#/m/29-threat-modelling/08-tag-and-app) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/29-threat-modelling/08-tag-and-app) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

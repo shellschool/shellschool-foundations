@@ -2,7 +2,7 @@
 
 STRIDE asks what can go wrong everywhere. An attack tree asks about one goal, and shows all ways to it. Build one, put prices on it, and close the ways that a thief would really take.
 
-[Open the lab](https://shellschool.net/foundations/#/m/29-threat-modelling/06-attack-trees) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/29-threat-modelling/06-attack-trees) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

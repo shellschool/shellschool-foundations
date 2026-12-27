@@ -2,7 +2,7 @@
 
 Three small programs read every change of the shop and look for keys, dangerous code and old parts. Repair what they find, tell them what is harmless, and let the server stop everything else.
 
-[Open the lab](https://shellschool.net/foundations/#/m/29-threat-modelling/10-pipeline) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/29-threat-modelling/10-pipeline) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

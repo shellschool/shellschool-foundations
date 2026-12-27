@@ -2,7 +2,7 @@
 
 A web shop was built in four months, and somebody asked about security one week before the opening. Find out what that cost, then plan the project again with security in every phase.
 
-[Open the lab](https://shellschool.net/foundations/#/m/29-threat-modelling/01-how-software-is-made) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/29-threat-modelling/01-how-software-is-made) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

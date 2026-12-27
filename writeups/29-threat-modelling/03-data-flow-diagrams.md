@@ -2,7 +2,7 @@
 
 Nobody can protect what nobody has drawn. Repair a wrong picture of the web shop, complete it with five simple shapes, and mark the lines where trust ends.
 
-[Open the lab](https://shellschool.net/foundations/#/m/29-threat-modelling/03-data-flow-diagrams) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/29-threat-modelling/03-data-flow-diagrams) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

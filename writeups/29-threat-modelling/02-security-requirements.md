@@ -2,7 +2,7 @@
 
 "The shop must be secure" is a wish that nobody can test. Learn to think like somebody who means harm, and turn each bad idea into one sentence that a tester can check.
 
-[Open the lab](https://shellschool.net/foundations/#/m/29-threat-modelling/02-security-requirements) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/29-threat-modelling/02-security-requirements) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Jason has written three pages about version 2. Read them like a friend with sharp eyes, name the principle that each weak point breaks, and recommend something that Nora can build.
 
-[Open the lab](https://shellschool.net/foundations/#/m/29-threat-modelling/09-design-review) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/29-threat-modelling/09-design-review) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

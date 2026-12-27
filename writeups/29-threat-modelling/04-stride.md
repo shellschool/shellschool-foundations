@@ -2,7 +2,7 @@
 
 Six letters help you to find threats without waiting for a brilliant idea. Sort the notes of a workshop, element by element, and then write threats of your own.
 
-[Open the lab](https://shellschool.net/foundations/#/m/29-threat-modelling/04-stride) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/29-threat-modelling/04-stride) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

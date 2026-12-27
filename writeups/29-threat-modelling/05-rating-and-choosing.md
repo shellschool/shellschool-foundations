@@ -2,7 +2,7 @@
 
 Seven threats, two developers and a release in two weeks. Give every threat two numbers, choose one of four answers for each, and close only what is proved.
 
-[Open the lab](https://shellschool.net/foundations/#/m/29-threat-modelling/05-rating-and-choosing) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/29-threat-modelling/05-rating-and-choosing) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 The pull request is green, and three things in it are wrong. Read it like a reviewer, ask for changes, write the test that would have caught them, and make sure that done means done.
 
-[Open the lab](https://shellschool.net/foundations/#/m/29-threat-modelling/12-code-review) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/29-threat-modelling/12-code-review) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 
