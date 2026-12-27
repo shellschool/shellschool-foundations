@@ -1,0 +1,21 @@
+- id: git-1970
+  title: "A commit from before the moon landing"
+  story: "A commit date is only a number: the seconds since 1 January 1970. Anybody can set it. There are repositories with commits from 1970 and from the year 2106. One well-known prank painted a big word into the calendar of green squares on a profile page, with commits dated just right."
+  clue: "Print only the dates of the commits, as seconds. The format has a letter for that."
+  when: "typed(/^git log .*(%[ac]t|--date=(unix|raw))/)"
+  try: ["git log --format=%at"]
+  link: ["gitfiti, art with commit dates", "https://github.com/gelstudios/gitfiti"]
+- id: git-shortest
+  title: "How short can a hash be?"
+  story: "Seven characters were the standard for years. The Linux kernel has so many objects that seven are no longer unique, so its developers were told to write twelve. Git now chooses the length by itself, from the size of the repository."
+  clue: "Ask Git for a very short hash, for example with four characters."
+  when: "typed(/^git (rev-parse --short=[4-6]|log .*--abbrev=[4-6])/)"
+  try: ["git rev-parse --short=4 HEAD"]
+  link: ["Linus Torvalds on short names", "https://git-scm.com/book/en/v2/Git-Tools-Revision-Selection"]
+- id: git-praise
+  title: "Blame, or praise?"
+  story: "Some people find `git blame` a rude name for a helpful command. Another version control system, Subversion, offers the same command under three names: blame, annotate and praise. In Git, many people add the third one themselves, as an alias."
+  clue: "Try the friendlier word in place of blame."
+  when: "tried(/^git (praise|annotate)\\b/)"
+  try: ["git annotate README.md"]
+  link: ["svn blame, also known as praise", "https://svnbook.red-bean.com/en/1.7/svn.ref.svn.c.blame.html"]
