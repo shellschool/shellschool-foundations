@@ -1,10 +1,10 @@
 - id: db-phrack
   title: "Christmas 1998"
-  story: "On 25 December 1998, the hacker magazine Phrack printed an article by rain forest puppy about web servers with Microsoft software. In the middle, he showed how to add your own SQL to somebody else's. He told the maker before. The answer, he wrote: it is not a problem, do not worry about it."
+  story: "On 25 December 1998, the hacker magazine Phrack published an article signed by rain.forest.puppy. His real name is Jeff Forristal. It is known as the first public description of what we call SQL injection today. The magazine is named after phreak and hack. The trick is still in the top lists."
   clue: "The first public article about this trick is older than most shops. Search the shop for the magazine. Its name sounds like phone and hack."
   when: "shop.search ~ /phrack/i"
   try: ["@js __lab.machine.shop.search('phrack')"]
-  link: ["Phrack 54, article 8", "https://phrack.org/issues/54/8"]
+  link: ["The magazine Phrack", "https://en.wikipedia.org/wiki/Phrack"]
 - id: db-dariusz
   title: "A company called DROP TABLE"
   story: "In 2014, a man in Poland registered his business under the name Dariusz Jakubowski x'; DROP TABLE users; SELECT '1. The court accepted it. He hoped that the robots of the advertising industry, which copy names from the official list, would swallow it. And delete themselves."
