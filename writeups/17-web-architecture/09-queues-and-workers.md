@@ -2,7 +2,7 @@
 
 Customers wait two seconds after each booking, because the portal makes a PDF first. Move slow work into a queue, wake up a worker that nobody started, and deal with a job that can never succeed.
 
-[Open the lab](https://shellschool.net/foundations/#/m/17-web-architecture/09-queues-and-workers) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/17-web-architecture/09-queues-and-workers) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

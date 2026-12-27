@@ -2,7 +2,7 @@
 
 Logs, lists and settings live in files. Read them line by line, write results that stay, walk through whole folders, and close the hole that lets a visitor read files he should not see.
 
-[Open the lab](https://shellschool.net/foundations/#/m/06-python/06-files-and-paths) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/06-python/06-files-and-paths) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

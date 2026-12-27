@@ -2,7 +2,7 @@
 
 A new account is a Domain Admin, and nobody has made it. Follow the traces back through the night, close every way in, and write the report.
 
-[Open the lab](https://shellschool.net/foundations/#/m/28-active-directory/18-case-file) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/28-active-directory/18-case-file) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

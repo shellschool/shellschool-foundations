@@ -2,7 +2,7 @@
 
 Every answer has a best-before date. Watch it run down, find out why a new name does not exist for you, and move a web server so that nobody notices.
 
-[Open the lab](https://shellschool.net/foundations/#/m/10-dns-routing/04-ttl-and-caches) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/10-dns-routing/04-ttl-and-caches) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

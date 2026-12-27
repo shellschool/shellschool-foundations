@@ -2,7 +2,7 @@
 
 Four messages, and a computer has an address, a gateway and a name server. Run the service yourself, bring it across a router, and throw out a stranger who gives false answers.
 
-[Open the lab](https://shellschool.net/foundations/#/m/10-dns-routing/10-dhcp) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/10-dns-routing/10-dhcp) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

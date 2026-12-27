@@ -2,7 +2,7 @@
 
 How do you know that your tool works, also next month? Let tests watch over it, throw random input at it, and learn the handful of Python functions that hand your computer to a stranger.
 
-[Open the lab](https://shellschool.net/foundations/#/m/06-python/15-tests-and-safe-code) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/06-python/15-tests-and-safe-code) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

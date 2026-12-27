@@ -2,7 +2,7 @@
 
 Not every database speaks SQL. Search a store of documents, learn when that is a good idea and when it is not, and close a server that stood open for the whole world.
 
-[Open the lab](https://shellschool.net/foundations/#/m/18-databases/15-nosql) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/18-databases/15-nosql) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

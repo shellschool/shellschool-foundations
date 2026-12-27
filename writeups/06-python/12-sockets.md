@@ -2,7 +2,7 @@
 
 Open connections yourself, one byte at a time. Greet a server, speak HTTP by hand, build a small port checker that knows its limits, and use it to find a door that should be closed.
 
-[Open the lab](https://shellschool.net/foundations/#/m/06-python/12-sockets) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/06-python/12-sockets) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 A server has moved to another room, and now nothing finds it. Repair its network, then decide which doors stay open.
 
-[Open the lab](https://shellschool.net/foundations/#/m/03-linux-administration/08-network) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/03-linux-administration/08-network) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

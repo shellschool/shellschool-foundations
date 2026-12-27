@@ -2,7 +2,7 @@
 
 A slow computer, a dead one, a server that loses packets, and a laptop without signal. Test the cables, lay a glass fibre, and find a free channel in the air.
 
-[Open the lab](https://shellschool.net/foundations/#/m/08-networking/02-cables-and-wifi) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/08-networking/02-cables-and-wifi) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

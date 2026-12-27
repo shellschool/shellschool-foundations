@@ -2,7 +2,7 @@
 
 The network has its own messenger. Learn what every message of ping and traceroute means, and use them to find out why small packets arrive and large ones do not.
 
-[Open the lab](https://shellschool.net/foundations/#/m/08-networking/11-icmp) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/08-networking/11-icmp) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

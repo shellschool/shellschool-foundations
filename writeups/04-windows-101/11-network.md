@@ -2,7 +2,7 @@
 
 The web does not work, a program is listening that nobody ordered, and the firewall has a hole. Repair all three.
 
-[Open the lab](https://shellschool.net/foundations/#/m/04-windows-101/11-network) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/04-windows-101/11-network) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

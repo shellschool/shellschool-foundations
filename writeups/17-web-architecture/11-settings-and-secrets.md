@@ -2,7 +2,7 @@
 
 An error page prints the password of the database for everybody. Switch it off, then follow the password through the whole server, change it without a long break, and make sure that the test system never touches real data.
 
-[Open the lab](https://shellschool.net/foundations/#/m/17-web-architecture/11-settings-and-secrets) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/17-web-architecture/11-settings-and-secrets) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

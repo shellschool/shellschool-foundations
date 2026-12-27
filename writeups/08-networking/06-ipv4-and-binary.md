@@ -2,7 +2,7 @@
 
 An IP address is a number with 32 bits. Flip them yourself, practise until binary is easy, and learn which addresses are private, public or special.
 
-[Open the lab](https://shellschool.net/foundations/#/m/08-networking/06-ipv4-and-binary) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/08-networking/06-ipv4-and-binary) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

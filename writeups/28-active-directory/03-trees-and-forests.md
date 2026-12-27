@@ -2,7 +2,7 @@
 
 Every object has a long, exact name. Domains form trees, trees form forests, and forests can trust each other. Read the names, count the domains, and close a door that nobody needs any more.
 
-[Open the lab](https://shellschool.net/foundations/#/m/28-active-directory/03-trees-and-forests) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/28-active-directory/03-trees-and-forests) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Lily signed out at five. At half past nine she was in the portal again, but it was not Lily. No password was used, and nothing was broken. Follow the session through the log, the evidence and the proxy, stop it, repair the portal and write the report.
 
-[Open the lab](https://shellschool.net/foundations/#/m/15-cookies/14-the-borrowed-session) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/15-cookies/14-the-borrowed-session) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

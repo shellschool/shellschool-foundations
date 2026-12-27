@@ -2,7 +2,7 @@
 
 Five risks, four ways to treat each of them, and somebody who has to answer for the decision. Then ask the hard question of every company - how long can we live without it?
 
-[Open the lab](https://shellschool.net/foundations/#/m/19-security-concepts/09-risk-register) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/19-security-concepts/09-risk-register) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

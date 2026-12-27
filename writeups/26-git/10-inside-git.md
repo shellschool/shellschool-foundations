@@ -2,7 +2,7 @@
 
 Open the hidden folder, make a commit without git commit, bring back a branch that nobody can find, and see why a website must never publish this folder.
 
-[Open the lab](https://shellschool.net/foundations/#/m/26-git/10-inside-git) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/26-git/10-inside-git) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

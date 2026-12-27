@@ -2,7 +2,7 @@
 
 Office, cameras and guests hang on the same switches, and everybody can reach everybody. Separate them without a single new cable, and then decide who may talk to whom.
 
-[Open the lab](https://shellschool.net/foundations/#/m/08-networking/13-vlans) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/08-networking/13-vlans) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

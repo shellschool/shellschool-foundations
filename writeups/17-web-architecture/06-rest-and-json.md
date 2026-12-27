@@ -2,7 +2,7 @@
 
 A page is made for people, an API for programs. Find your way through an API that you have never seen, read JSON, turn pages, filter, and cut out exactly the values that you need.
 
-[Open the lab](https://shellschool.net/foundations/#/m/17-web-architecture/06-rest-and-json) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/17-web-architecture/06-rest-and-json) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

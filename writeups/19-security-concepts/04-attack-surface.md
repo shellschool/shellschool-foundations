@@ -2,7 +2,7 @@
 
 Ten ways lead into Harbourline, and half of them are there for nobody. Find them on the server, in the building and among the people, and close what nobody needs, while the work goes on.
 
-[Open the lab](https://shellschool.net/foundations/#/m/19-security-concepts/04-attack-surface) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/19-security-concepts/04-attack-surface) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

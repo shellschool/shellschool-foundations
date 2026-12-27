@@ -2,7 +2,7 @@
 
 A token should die young, but nobody wants to sign in every quarter of an hour. So there are two of them. Use the pair, steal the long one, let the server notice the theft, and find out why a sign-out is not so easy with tokens.
 
-[Open the lab](https://shellschool.net/foundations/#/m/15-cookies/11-refresh-tokens) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/15-cookies/11-refresh-tokens) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

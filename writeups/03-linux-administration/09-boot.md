@@ -2,7 +2,7 @@
 
 A server does not come up after a restart. Bring it back from emergency mode, then learn to control what the kernel does.
 
-[Open the lab](https://shellschool.net/foundations/#/m/03-linux-administration/09-boot) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/03-linux-administration/09-boot) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

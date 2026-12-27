@@ -2,7 +2,7 @@
 
 Containers come and go, data must not. Lose a database once on purpose, then use volumes and bind mounts, and make a backup.
 
-[Open the lab](https://shellschool.net/foundations/#/m/07-virtualisation/08-volumes) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/07-virtualisation/08-volumes) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

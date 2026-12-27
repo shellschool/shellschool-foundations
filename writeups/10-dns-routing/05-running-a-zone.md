@@ -2,7 +2,7 @@
 
 You look after the names of a company. Write records into a zone file, find the mistakes of a colleague, keep two servers in step, and stop giving the whole list to strangers.
 
-[Open the lab](https://shellschool.net/foundations/#/m/10-dns-routing/05-running-a-zone) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/10-dns-routing/05-running-a-zone) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

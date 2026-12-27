@@ -2,7 +2,7 @@
 
 One stolen password should not open the whole company. Take away what nobody uses, separate what must not be in one hand, and write a policy that checks instead of trusts.
 
-[Open the lab](https://shellschool.net/foundations/#/m/19-security-concepts/07-principles) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/19-security-concepts/07-principles) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

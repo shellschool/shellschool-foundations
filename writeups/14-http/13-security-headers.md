@@ -2,7 +2,7 @@
 
 A stranger's page shows your shop in a frame, reads what customers search for, and runs a script on every page. Six lines on the server put an end to it. Add them, and avoid the trap that catches almost everybody.
 
-[Open the lab](https://shellschool.net/foundations/#/m/14-http/13-security-headers) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/14-http/13-security-headers) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

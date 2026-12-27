@@ -2,7 +2,7 @@
 
 The laptop WS-30 stands alone. Give it the right DNS server, join it to the domain, sign in with a domain account, and repair it when the domain does not believe it any more.
 
-[Open the lab](https://shellschool.net/foundations/#/m/28-active-directory/04-join-a-computer) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/28-active-directory/04-join-a-computer) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

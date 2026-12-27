@@ -2,7 +2,7 @@
 
 Send a mail by hand, forge a sender, find a password in a recording, and close a mail server that carries the post of strangers.
 
-[Open the lab](https://shellschool.net/foundations/#/m/11-protocols/06-smtp) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/11-protocols/06-smtp) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Go back in time, copy whole machines, close every bridge to your own computer, and only then start a program that nobody trusts.
 
-[Open the lab](https://shellschool.net/foundations/#/m/07-virtualisation/02-snapshots) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/07-virtualisation/02-snapshots) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

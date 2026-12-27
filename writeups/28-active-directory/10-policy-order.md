@@ -2,7 +2,7 @@
 
 Several policies say different things about the same setting. Learn the order, the exceptions, and how to find out in one minute why a policy does not arrive.
 
-[Open the lab](https://shellschool.net/foundations/#/m/28-active-directory/10-policy-order) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/28-active-directory/10-policy-order) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

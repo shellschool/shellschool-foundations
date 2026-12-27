@@ -2,7 +2,7 @@
 
 This morning, Mary opened an invoice. Find out what happened after that click, stop it, clean up, and write the report.
 
-[Open the lab](https://shellschool.net/foundations/#/m/04-windows-101/14-break-in) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/04-windows-101/14-break-in) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

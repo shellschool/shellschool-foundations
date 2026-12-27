@@ -2,7 +2,7 @@
 
 SSH encrypts everything, but with whom? Read the greeting and the key exchange, compare fingerprints, and decide twice what a changed key means. Once it is harmless, once it is not.
 
-[Open the lab](https://shellschool.net/foundations/#/m/11-protocols/04-ssh) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/11-protocols/04-ssh) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

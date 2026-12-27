@@ -2,7 +2,7 @@
 
 Behind every line in a table is a person. Find out where Harbourline keeps data about people, sort it, throw away what is too old, answer a customer who wants to know everything, and watch the 72 hours after a breach.
 
-[Open the lab](https://shellschool.net/foundations/#/m/19-security-concepts/11-privacy) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/19-security-concepts/11-privacy) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

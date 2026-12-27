@@ -2,7 +2,7 @@
 
 A customer reads you a number over the phone, and you find his request among thousands. Give every request one number for all logs, let a program read them, and teach the portal to say honestly whether it is well.
 
-[Open the lab](https://shellschool.net/foundations/#/m/17-web-architecture/12-logs-and-health) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/17-web-architecture/12-logs-and-health) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

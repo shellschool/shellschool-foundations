@@ -2,7 +2,7 @@
 
 Be the scheduler, spread work over cores, and lose money to a race condition.
 
-[Open the lab](https://shellschool.net/foundations/#/m/01-how-computers-work/07-threads-and-scheduling) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/01-how-computers-work/07-threads-and-scheduling) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 One big tree of folders. Learn to move through it, list it properly and spot what is hidden.
 
-[Open the lab](https://shellschool.net/foundations/#/m/02-linux-101/02-finding-your-way) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/02-linux-101/02-finding-your-way) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

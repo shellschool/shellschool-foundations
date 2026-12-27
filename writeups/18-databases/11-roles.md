@@ -2,7 +2,7 @@
 
 Decide who may read and change what. Take a dangerous right away from an application, give a colleague exactly the columns that he needs, and close a door that let everybody in without a password.
 
-[Open the lab](https://shellschool.net/foundations/#/m/18-databases/11-roles) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/18-databases/11-roles) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

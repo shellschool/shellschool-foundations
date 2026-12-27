@@ -2,7 +2,7 @@
 
 Five logs of one night, and every clock says something else. Bring them all to UTC, meet a day with 25 hours, and correct a clock that runs ahead.
 
-[Open the lab](https://shellschool.net/foundations/#/m/27-text/12-time) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/27-text/12-time) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 A request is only a few lines of text. Write it by hand, break it on purpose, and learn why a server needs every single part.
 
-[Open the lab](https://shellschool.net/foundations/#/m/14-http/03-the-request) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/14-http/03-the-request) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

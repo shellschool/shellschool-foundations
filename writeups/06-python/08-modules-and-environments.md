@@ -2,7 +2,7 @@
 
 Do not write what others have written well. Use the standard library, split your own code into modules, and install packages from the internet without breaking your system or trusting a stranger.
 
-[Open the lab](https://shellschool.net/foundations/#/m/06-python/08-modules-and-environments) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/06-python/08-modules-and-environments) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

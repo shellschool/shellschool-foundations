@@ -2,7 +2,7 @@
 
 Forged answers, secrets smuggled out in questions, and names that lead into nothing. Find all three in the traces of one night, and close the doors behind them.
 
-[Open the lab](https://shellschool.net/foundations/#/m/10-dns-routing/07-attacks-on-names) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/10-dns-routing/07-attacks-on-names) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

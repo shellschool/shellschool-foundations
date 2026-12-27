@@ -2,7 +2,7 @@
 
 No greeting, no receipt, no goodbye. See how little UDP does, why that is a strength, what happens to lost datagrams, and how old UDP services become a weapon.
 
-[Open the lab](https://shellschool.net/foundations/#/m/09-tcp-udp/03-udp) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/09-tcp-udp/03-udp) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

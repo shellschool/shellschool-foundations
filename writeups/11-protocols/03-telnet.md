@@ -2,7 +2,7 @@
 
 Log in to a computer from far away, in plain text. Watch every keystroke travel through the network, replace Telnet by SSH, and lock away the one machine that cannot learn anything new.
 
-[Open the lab](https://shellschool.net/foundations/#/m/11-protocols/03-telnet) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/11-protocols/03-telnet) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

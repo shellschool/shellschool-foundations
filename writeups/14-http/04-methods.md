@@ -2,7 +2,7 @@
 
 Shipments disappear at night, and nobody deleted them. Learn what GET, POST, PUT, PATCH and DELETE promise, and what happens when a server breaks the promise.
 
-[Open the lab](https://shellschool.net/foundations/#/m/14-http/04-methods) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/14-http/04-methods) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

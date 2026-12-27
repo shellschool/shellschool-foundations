@@ -2,7 +2,7 @@
 
 Let scripts decide. Test strings, numbers and files, match patterns and regular expressions, and pick the right branch with if and case.
 
-[Open the lab](https://shellschool.net/foundations/#/m/05-scripting/03-tests-and-decisions) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/05-scripting/03-tests-and-decisions) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Style sheets decide what you see, and that makes them interesting. You read selectors, find out which rule wins, lift a grey layer off a button, and learn which hidden things are protected and which are only out of sight.
 
-[Open the lab](https://shellschool.net/foundations/#/m/16-html-js/04-css-for-testers) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/16-html-js/04-css-for-testers) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Turn thousands of rows into a few numbers. Count, add up and average, for the whole table and for each group, and learn where such numbers quietly lie.
 
-[Open the lab](https://shellschool.net/foundations/#/m/18-databases/05-aggregates) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/18-databases/05-aggregates) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

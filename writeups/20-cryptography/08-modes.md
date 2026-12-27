@@ -2,7 +2,7 @@
 
 Encrypt a picture and still see the ship, change a payment without knowing the key, and choose a mode that prevents both.
 
-[Open the lab](https://shellschool.net/foundations/#/m/20-cryptography/08-modes) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/20-cryptography/08-modes) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

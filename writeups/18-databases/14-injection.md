@@ -2,7 +2,7 @@
 
 Watch how a quote in a search field becomes a command, seen from the side of the database. Then repair the shop so that data stays data, and make sure that even a mistake does little harm.
 
-[Open the lab](https://shellschool.net/foundations/#/m/18-databases/14-injection) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/18-databases/14-injection) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Mary wanted a boat, and got a new email address. A foreign page can send requests in your name, because your browser adds your cookie. See three ways to do it to our own portal, and build the four defences that stop them.
 
-[Open the lab](https://shellschool.net/foundations/#/m/15-cookies/07-csrf) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/15-cookies/07-csrf) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

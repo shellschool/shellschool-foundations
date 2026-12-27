@@ -2,7 +2,7 @@
 
 One copy of the portal is not enough any more, so now there are three. Let nginx share the work, tell the application who the visitor really is, take one copy out without anybody noticing, and cure the strange sign-out that follows.
 
-[Open the lab](https://shellschool.net/foundations/#/m/17-web-architecture/04-proxies-and-balancers) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/17-web-architecture/04-proxies-and-balancers) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

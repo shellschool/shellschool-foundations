@@ -2,7 +2,7 @@
 
 You have 11,000 pounds and a year full of trouble in front of you. Learn what kinds of controls there are, buy some, press start, and see what the year costs you.
 
-[Open the lab](https://shellschool.net/foundations/#/m/19-security-concepts/08-controls) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/19-security-concepts/08-controls) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

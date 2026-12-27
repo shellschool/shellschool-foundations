@@ -2,7 +2,7 @@
 
 Cloud services and modern tools write JSON. Find your way through it, pick what you need, repair a broken file, and spot a service account that works at night.
 
-[Open the lab](https://shellschool.net/foundations/#/m/27-text/09-jq-first) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/27-text/09-jq-first) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

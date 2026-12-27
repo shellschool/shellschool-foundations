@@ -2,7 +2,7 @@
 
 Two locks hang on every shared folder, and the stricter one wins. Find out why Jack cannot save his report, build a clean share for the lawyer, and close one that is open to everybody.
 
-[Open the lab](https://shellschool.net/foundations/#/m/28-active-directory/12-file-shares) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/28-active-directory/12-file-shares) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

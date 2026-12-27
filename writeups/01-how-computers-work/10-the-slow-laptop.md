@@ -2,7 +2,7 @@
 
 Mary's laptop is hot, loud and slow. Use everything you have learned to find out why.
 
-[Open the lab](https://shellschool.net/foundations/#/m/01-how-computers-work/10-the-slow-laptop) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/01-how-computers-work/10-the-slow-laptop) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

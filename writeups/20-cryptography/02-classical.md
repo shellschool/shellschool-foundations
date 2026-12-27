@@ -2,7 +2,7 @@
 
 Break the ciphers of Caesar, of spies and of the Spartans, and learn why modern ciphers look nothing like them.
 
-[Open the lab](https://shellschool.net/foundations/#/m/20-cryptography/02-classical) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/20-cryptography/02-classical) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

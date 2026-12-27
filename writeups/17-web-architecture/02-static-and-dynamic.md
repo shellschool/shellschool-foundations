@@ -2,7 +2,7 @@
 
 Some pages lie finished on the disk, others are made anew for each visitor. Build both kinds, mix them on one server, find a file that should never have been there, and turn a page with data into a file.
 
-[Open the lab](https://shellschool.net/foundations/#/m/17-web-architecture/02-static-and-dynamic) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/17-web-architecture/02-static-and-dynamic) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

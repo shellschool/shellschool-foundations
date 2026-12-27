@@ -2,7 +2,7 @@
 
 A newspaper, a cooking page and a tide table do not know each other. Still, somebody who sits on all three knows what you read. Look at your own file, block the cookies, and find out what breaks and what goes on.
 
-[Open the lab](https://shellschool.net/foundations/#/m/15-cookies/04-third-party-cookies) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/15-cookies/04-third-party-cookies) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

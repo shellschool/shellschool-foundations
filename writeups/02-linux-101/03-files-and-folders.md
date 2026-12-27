@@ -2,7 +2,7 @@
 
 Turn a messy inbox into a tidy case folder, and handle the file names that trip everyone up.
 
-[Open the lab](https://shellschool.net/foundations/#/m/02-linux-101/03-files-and-folders) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/02-linux-101/03-files-and-folders) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

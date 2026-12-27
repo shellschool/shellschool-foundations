@@ -2,7 +2,7 @@
 
 Let Windows work while you sleep. Then search all the places where a program can hide so that it always comes back.
 
-[Open the lab](https://shellschool.net/foundations/#/m/04-windows-101/10-autostart) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/04-windows-101/10-autostart) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

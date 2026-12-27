@@ -2,7 +2,7 @@
 
 Save a database, prove that the copy works, then lose data on purpose and bring it back. Find out which of last week's backups would have let you down.
 
-[Open the lab](https://shellschool.net/foundations/#/m/18-databases/12-backups) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/18-databases/12-backups) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

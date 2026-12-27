@@ -2,7 +2,7 @@
 
 The order desk checks everything, and all of it in your browser. You find the rules, walk around each of them in a different way, delete all orders as a member of the crew, and then write the rules where they belong. On the server.
 
-[Open the lab](https://shellschool.net/foundations/#/m/16-html-js/11-checks-in-the-page) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/16-html-js/11-checks-in-the-page) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

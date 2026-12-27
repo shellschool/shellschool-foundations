@@ -2,7 +2,7 @@
 
 The website is gone, but the server is not down. Its waiting room is full. Find out which kind of overload it is, and get the real visitors back in.
 
-[Open the lab](https://shellschool.net/foundations/#/m/09-tcp-udp/12-overload) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/09-tcp-udp/12-overload) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

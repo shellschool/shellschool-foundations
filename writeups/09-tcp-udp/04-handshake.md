@@ -2,7 +2,7 @@
 
 SYN, SYN-ACK, ACK. Before the first byte of data, two computers agree that both can hear each other. Watch it packet by packet, and learn what it looks like when it fails.
 
-[Open the lab](https://shellschool.net/foundations/#/m/09-tcp-udp/04-handshake) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/09-tcp-udp/04-handshake) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

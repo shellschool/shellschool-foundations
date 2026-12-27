@@ -2,7 +2,7 @@
 
 Decide who may read, change and share a folder, repair one that nobody can open, and close a hole that would hand over the computer.
 
-[Open the lab](https://shellschool.net/foundations/#/m/04-windows-101/08-permissions) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/04-windows-101/08-permissions) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

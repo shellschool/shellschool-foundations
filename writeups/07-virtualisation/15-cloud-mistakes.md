@@ -2,7 +2,7 @@
 
 The bill has grown overnight. Find out who is in your cloud, throw them out, and repair the mistakes that let them in.
 
-[Open the lab](https://shellschool.net/foundations/#/m/07-virtualisation/15-cloud-mistakes) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/07-virtualisation/15-cloud-mistakes) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

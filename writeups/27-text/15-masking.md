@@ -2,7 +2,7 @@
 
 A software company needs your logs to find a bug. They do not need your customers. Mask, replace and round, and learn why a hash is not a hiding place.
 
-[Open the lab](https://shellschool.net/foundations/#/m/27-text/15-masking) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/27-text/15-masking) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

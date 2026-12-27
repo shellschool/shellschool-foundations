@@ -2,7 +2,7 @@
 
 The network loses packets, and still your file arrives without a single wrong byte. Watch how TCP notices a gap, repairs it, and why one bad cable makes everything slow.
 
-[Open the lab](https://shellschool.net/foundations/#/m/09-tcp-udp/07-lost-and-found) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/09-tcp-udp/07-lost-and-found) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 A film of 24 kB would be nothing in the office. On a ship it breaks off in the middle, every time. Load it in pieces, save bytes with compression, and prove that nothing is damaged.
 
-[Open the lab](https://shellschool.net/foundations/#/m/14-http/10-transfer) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/14-http/10-transfer) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Put the powerful accounts behind their own walls. Tiers, Protected Users, stricter passwords, Windows LAPS, and a log that sees what matters.
 
-[Open the lab](https://shellschool.net/foundations/#/m/28-active-directory/17-protect-the-domain) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/28-active-directory/17-protect-the-domain) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

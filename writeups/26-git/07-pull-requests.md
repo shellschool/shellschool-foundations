@@ -2,7 +2,7 @@
 
 Propose a change, read what the automatic check says, answer a review, merge, and find the dangerous line in the work of a colleague.
 
-[Open the lab](https://shellschool.net/foundations/#/m/26-git/07-pull-requests) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/26-git/07-pull-requests) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

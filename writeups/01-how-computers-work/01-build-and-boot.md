@@ -2,7 +2,7 @@
 
 Fit every part by hand, then follow the machine from the power button to the login screen.
 
-[Open the lab](https://shellschool.net/foundations/#/m/01-how-computers-work/01-build-and-boot) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/01-how-computers-work/01-build-and-boot) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

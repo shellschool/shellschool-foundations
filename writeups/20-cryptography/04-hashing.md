@@ -2,7 +2,7 @@
 
 Give every file a fingerprint, notice the smallest change, check a download, and see why MD5 is finished.
 
-[Open the lab](https://shellschool.net/foundations/#/m/20-cryptography/04-hashing) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/20-cryptography/04-hashing) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

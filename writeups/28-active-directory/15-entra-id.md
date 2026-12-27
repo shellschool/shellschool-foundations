@@ -2,7 +2,7 @@
 
 The same people, a second directory, this time in the cloud. See how accounts get there, give them the right names, and put two rules in front of the door.
 
-[Open the lab](https://shellschool.net/foundations/#/m/28-active-directory/15-entra-id) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/28-active-directory/15-entra-id) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

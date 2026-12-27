@@ -2,7 +2,7 @@
 
 One address, many programs. Learn how a number between 0 and 65535 leads a packet to the right one, and which numbers everybody should know.
 
-[Open the lab](https://shellschool.net/foundations/#/m/09-tcp-udp/01-ports) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/09-tcp-udp/01-ports) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

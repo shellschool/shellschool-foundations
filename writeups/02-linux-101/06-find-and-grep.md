@@ -2,7 +2,7 @@
 
 Search a whole server by name, size, age and owner, then search inside files with grep.
 
-[Open the lab](https://shellschool.net/foundations/#/m/02-linux-101/06-find-and-grep) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/02-linux-101/06-find-and-grep) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

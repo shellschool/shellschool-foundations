@@ -2,7 +2,7 @@
 
 Something on the web server calls a stranger every ten minutes. You have four files of evidence and Python. Find out who came in, how, what he left behind and what he took, with tools that work in the next case too.
 
-[Open the lab](https://shellschool.net/foundations/#/m/06-python/16-case-night-visitor) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/06-python/16-case-night-visitor) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

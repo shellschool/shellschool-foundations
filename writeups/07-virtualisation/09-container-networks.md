@@ -2,7 +2,7 @@
 
 Let containers find each other by name, open only the doors that you need, and lock a database away from the rest of the world.
 
-[Open the lab](https://shellschool.net/foundations/#/m/07-virtualisation/09-container-networks) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/07-virtualisation/09-container-networks) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

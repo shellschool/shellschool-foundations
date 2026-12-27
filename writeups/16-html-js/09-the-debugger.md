@@ -2,7 +2,7 @@
 
 The best tool in DevTools, and the one that most people never open. You stop a running page at any line, look into every variable, go on step by step, and change a value while the page holds its breath. Then the mistakes find themselves.
 
-[Open the lab](https://shellschool.net/foundations/#/m/16-html-js/09-the-debugger) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/16-html-js/09-the-debugger) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 The staff desk answers with many numbers, and Lily calls every one of them an error. Read what each number says, and find out whose turn it is to do something.
 
-[Open the lab](https://shellschool.net/foundations/#/m/14-http/05-responses) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/14-http/05-responses) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

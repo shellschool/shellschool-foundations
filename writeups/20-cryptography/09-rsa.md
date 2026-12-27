@@ -2,7 +2,7 @@
 
 Build a key pair with small primes, break one, and then use real RSA keys to send a file to somebody you never met.
 
-[Open the lab](https://shellschool.net/foundations/#/m/20-cryptography/09-rsa) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/20-cryptography/09-rsa) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

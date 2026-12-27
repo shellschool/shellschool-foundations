@@ -2,7 +2,7 @@
 
 Turn a messy branch into a clear story before others read it, copy single commits, and force-push without hurting anybody.
 
-[Open the lab](https://shellschool.net/foundations/#/m/26-git/08-rewriting) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/26-git/08-rewriting) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Open a leaked password list from the old system in seconds, then store passwords so that the same attack takes years.
 
-[Open the lab](https://shellschool.net/foundations/#/m/20-cryptography/05-passwords) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/20-cryptography/05-passwords) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

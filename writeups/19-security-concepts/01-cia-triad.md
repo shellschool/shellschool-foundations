@@ -2,7 +2,7 @@
 
 Three things went wrong in one morning, and each of them hurts in a different way. Find out what was read, what was changed and what was missing, and repair it.
 
-[Open the lab](https://shellschool.net/foundations/#/m/19-security-concepts/01-cia-triad) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/19-security-concepts/01-cia-triad) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

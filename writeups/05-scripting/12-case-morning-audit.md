@@ -2,7 +2,7 @@
 
 IT never wants to find out by luck again. Write one PowerShell script that checks WS-12 every morning for the things that went wrong last month, reports objects and a CSV, keeps going when a check fails, and says with its exit code whether somebody has to look.
 
-[Open the lab](https://shellschool.net/foundations/#/m/05-scripting/12-case-morning-audit) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/05-scripting/12-case-morning-audit) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Sit in front of a computer that stands somewhere else. Then see who else could do that, lock the Windows computer at the pier properly, and send VNC through an SSH tunnel.
 
-[Open the lab](https://shellschool.net/foundations/#/m/11-protocols/13-rdp-vnc) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/11-protocols/13-rdp-vnc) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

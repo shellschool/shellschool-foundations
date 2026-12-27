@@ -2,7 +2,7 @@
 
 Routers that tell each other the way. Let three of them find a detour by themselves, then watch how one false message leads a part of the internet to the wrong place, and stop it.
 
-[Open the lab](https://shellschool.net/foundations/#/m/10-dns-routing/13-ospf-and-bgp) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/10-dns-routing/13-ospf-and-bgp) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

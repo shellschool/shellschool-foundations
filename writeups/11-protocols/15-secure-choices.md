@@ -2,7 +2,7 @@
 
 Almost every old protocol has a safe successor. Make an inventory of a small network, check three certificates, find a removed STARTTLS in a recording, and decide for each service. Replace it, encrypt it, or close it.
 
-[Open the lab](https://shellschool.net/foundations/#/m/11-protocols/15-secure-choices) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/11-protocols/15-secure-choices) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

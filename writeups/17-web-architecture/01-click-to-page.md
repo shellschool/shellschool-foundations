@@ -2,7 +2,7 @@
 
 You click, and a page appears. In between, four programs on two computers work for you. Follow one click through all of them, and see what is left of the page when one of them stops.
 
-[Open the lab](https://shellschool.net/foundations/#/m/17-web-architecture/01-click-to-page) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/17-web-architecture/01-click-to-page) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

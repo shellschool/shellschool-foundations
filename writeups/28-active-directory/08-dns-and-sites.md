@@ -2,7 +2,7 @@
 
 Without DNS nobody finds the domain. Read the service records, throw out the ghost of a dead server, add new names, and tell a new office which domain controller is near.
 
-[Open the lab](https://shellschool.net/foundations/#/m/28-active-directory/08-dns-and-sites) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/28-active-directory/08-dns-and-sites) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

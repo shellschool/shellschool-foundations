@@ -2,7 +2,7 @@
 
 Work on several things at once without mixing them, join them again, and tidy up what is finished.
 
-[Open the lab](https://shellschool.net/foundations/#/m/26-git/04-branches) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/26-git/04-branches) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

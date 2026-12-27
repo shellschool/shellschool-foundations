@@ -2,7 +2,7 @@
 
 Three checks decide today if a sender may use a name. Read their results in real cases, let the server refuse forgeries, sign your own mail, and see what none of the three can stop.
 
-[Open the lab](https://shellschool.net/foundations/#/m/11-protocols/07-spf-dkim-dmarc) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/11-protocols/07-spf-dkim-dmarc) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

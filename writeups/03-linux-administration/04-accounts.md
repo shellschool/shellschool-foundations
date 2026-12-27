@@ -2,7 +2,7 @@
 
 A new colleague starts, another one has left, and somebody has far too many rights. Put it in order.
 
-[Open the lab](https://shellschool.net/foundations/#/m/03-linux-administration/04-accounts) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/03-linux-administration/04-accounts) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

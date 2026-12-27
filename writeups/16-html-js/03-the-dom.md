@@ -2,7 +2,7 @@
 
 The text that arrives and the page that you see are not the same. In between, the browser repairs mistakes and scripts add, move and hide things. You learn to look at the living page, and to change it with a few words in the console.
 
-[Open the lab](https://shellschool.net/foundations/#/m/16-html-js/03-the-dom) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/16-html-js/03-the-dom) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

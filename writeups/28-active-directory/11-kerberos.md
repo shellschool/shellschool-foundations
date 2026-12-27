@@ -2,7 +2,7 @@
 
 You type your password once in the morning, and all servers believe you. Look at the tickets that make this possible, find the old way next to it, and read both in the log of the domain controller.
 
-[Open the lab](https://shellschool.net/foundations/#/m/28-active-directory/11-kerberos) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/28-active-directory/11-kerberos) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

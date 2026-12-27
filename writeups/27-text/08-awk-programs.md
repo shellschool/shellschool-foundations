@@ -2,7 +2,7 @@
 
 With a memory, awk becomes a detective. Group, look up names, catch a guessed password, and find the minutes that are missing in a log.
 
-[Open the lab](https://shellschool.net/foundations/#/m/27-text/08-awk-programs) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/27-text/08-awk-programs) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

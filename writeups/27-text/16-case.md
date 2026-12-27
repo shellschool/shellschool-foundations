@@ -2,7 +2,7 @@
 
 Since this morning, gift cards of the shop are empty, and nobody knows why. You have two days of requests, the orders, a list from the warehouse and angry mails. Find out what happened, stop what can be stopped, and write the report.
 
-[Open the lab](https://shellschool.net/foundations/#/m/27-text/16-case) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/27-text/16-case) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

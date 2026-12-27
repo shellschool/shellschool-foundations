@@ -2,7 +2,7 @@
 
 Give a version a name, sign it, publish it with checksums, and unmask a commit that only pretends to be from Mary.
 
-[Open the lab](https://shellschool.net/foundations/#/m/26-git/11-releases) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/26-git/11-releases) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

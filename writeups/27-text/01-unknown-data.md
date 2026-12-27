@@ -2,7 +2,7 @@
 
 Seven systems sent you seven files. Find out what each one really is, repair the encodings and line ends, and catch a login name that only looks right.
 
-[Open the lab](https://shellschool.net/foundations/#/m/27-text/01-unknown-data) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/27-text/01-unknown-data) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

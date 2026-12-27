@@ -2,7 +2,7 @@
 
 Linux servers share folders with NFS, and the classic version trusts what the client says about its users. Mount a folder, become somebody else, find one wrong space, and repair the exports.
 
-[Open the lab](https://shellschool.net/foundations/#/m/11-protocols/10-nfs) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/11-protocols/10-nfs) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

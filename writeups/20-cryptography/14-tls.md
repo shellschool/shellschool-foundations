@@ -2,7 +2,7 @@
 
 Watch a secure connection being made message by message, find out what a listener still sees, and repair a web server that makes three mistakes.
 
-[Open the lab](https://shellschool.net/foundations/#/m/20-cryptography/14-tls) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/20-cryptography/14-tls) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

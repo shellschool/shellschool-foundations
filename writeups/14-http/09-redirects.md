@@ -2,7 +2,7 @@
 
 The tracking site has moved four times. Some links go in circles, a damage report gets lost on the way, and one link of ours leads to strangers. Follow every step.
 
-[Open the lab](https://shellschool.net/foundations/#/m/14-http/09-redirects) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/14-http/09-redirects) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

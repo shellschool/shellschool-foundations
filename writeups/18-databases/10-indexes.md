@@ -2,7 +2,7 @@
 
 Find out why a query is slow, and make it a hundred times faster with one line. Read the plan of the server, choose the right index, and remove the ones that only cost.
 
-[Open the lab](https://shellschool.net/foundations/#/m/18-databases/10-indexes) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/18-databases/10-indexes) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

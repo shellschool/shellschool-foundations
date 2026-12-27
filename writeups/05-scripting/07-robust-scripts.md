@@ -2,7 +2,7 @@
 
 Grow a draft into a tool that others can trust. It explains how to use it, takes options with getopts, checks its input, cleans up after itself, reports errors clearly and can safely run twice.
 
-[Open the lab](https://shellschool.net/foundations/#/m/05-scripting/07-robust-scripts) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/05-scripting/07-robust-scripts) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

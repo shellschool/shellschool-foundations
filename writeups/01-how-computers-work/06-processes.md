@@ -2,7 +2,7 @@
 
 Read a live process list like an analyst, follow who started what, and learn which ones never to touch.
 
-[Open the lab](https://shellschool.net/foundations/#/m/01-how-computers-work/06-processes) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/01-how-computers-work/06-processes) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

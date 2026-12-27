@@ -2,7 +2,7 @@
 
 One change on the server, and every computer follows. Make better password rules, lock unattended screens, connect a drive for a department, and watch it all arrive on a laptop.
 
-[Open the lab](https://shellschool.net/foundations/#/m/28-active-directory/09-group-policy) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/28-active-directory/09-group-policy) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

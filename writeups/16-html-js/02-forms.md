@@ -2,7 +2,7 @@
 
 A form is the place where a visitor talks to a server. You see what really goes over the wire, find fields that nobody shows you, change a price that was never meant to be changed, and build a form of your own.
 
-[Open the lab](https://shellschool.net/foundations/#/m/16-html-js/02-forms) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/16-html-js/02-forms) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

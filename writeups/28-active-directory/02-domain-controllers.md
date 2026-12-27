@@ -2,7 +2,7 @@
 
 The directory lives on servers called domain controllers. See what is inside one, which roles it has, how two of them stay equal, and find out what is wrong with DC01.
 
-[Open the lab](https://shellschool.net/foundations/#/m/28-active-directory/02-domain-controllers) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/28-active-directory/02-domain-controllers) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

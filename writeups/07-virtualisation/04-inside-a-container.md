@@ -2,7 +2,7 @@
 
 Start your first containers, then take the magic apart. Namespaces, control groups and layers are normal parts of Linux, and you can use them with your own hands.
 
-[Open the lab](https://shellschool.net/foundations/#/m/07-virtualisation/04-inside-a-container) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/07-virtualisation/04-inside-a-container) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

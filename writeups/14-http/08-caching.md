@@ -2,7 +2,7 @@
 
 The shop became very fast on Monday. Since then customers see old prices, and one of them saw the account of somebody else. Learn who keeps copies, and who may.
 
-[Open the lab](https://shellschool.net/foundations/#/m/14-http/08-caching) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/14-http/08-caching) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

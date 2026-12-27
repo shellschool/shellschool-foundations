@@ -2,7 +2,7 @@
 
 Five past eight, and the alarm rings. Every step costs minutes, and the attacker does not wait. Contain it, keep the evidence, talk to the right people, and bring the company back.
 
-[Open the lab](https://shellschool.net/foundations/#/m/19-security-concepts/10-incident-response) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/19-security-concepts/10-incident-response) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

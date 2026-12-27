@@ -2,7 +2,7 @@
 
 A whole company behind one address. Set up the translation, read its table, open one door from outside, and see why none of this is a firewall.
 
-[Open the lab](https://shellschool.net/foundations/#/m/10-dns-routing/11-nat) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/10-dns-routing/11-nat) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Turn a messy folder with files called final2 into a repository that remembers every version, and learn the three places where a change can be.
 
-[Open the lab](https://shellschool.net/foundations/#/m/26-git/01-first-commits) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/26-git/01-first-commits) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

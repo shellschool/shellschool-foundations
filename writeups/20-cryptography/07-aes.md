@@ -2,7 +2,7 @@
 
 Lock files with a password, look inside the most used cipher in the world, and see one changed bit spread over a whole block.
 
-[Open the lab](https://shellschool.net/foundations/#/m/20-cryptography/07-aes) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/20-cryptography/07-aes) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

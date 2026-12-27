@@ -2,7 +2,7 @@
 
 At half past one in the night, somebody pushed to main with the names of Mary and Paige. Find out who it was, what was taken, throw them out, and repair the repository.
 
-[Open the lab](https://shellschool.net/foundations/#/m/26-git/15-case-file) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/26-git/15-case-file) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

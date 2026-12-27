@@ -2,7 +2,7 @@
 
 Headers choose the language, name the program and tell where you come from. One of them opens the door of the control room to anybody. Find it, and close it.
 
-[Open the lab](https://shellschool.net/foundations/#/m/14-http/06-headers) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/14-http/06-headers) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

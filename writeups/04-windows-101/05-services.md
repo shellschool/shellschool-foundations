@@ -2,7 +2,7 @@
 
 Repair a service that does not start, stop what nobody needs, and find the one that was installed for the wrong reasons.
 
-[Open the lab](https://shellschool.net/foundations/#/m/04-windows-101/05-services) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/04-windows-101/05-services) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

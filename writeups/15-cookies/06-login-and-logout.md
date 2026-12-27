@@ -2,7 +2,7 @@
 
 A session has a birth, a life and an end, and the portal makes a mistake at each of them. Plant a session id on Mary, use a session after the sign-out, and let one live for days. Then repair all three.
 
-[Open the lab](https://shellschool.net/foundations/#/m/15-cookies/06-login-and-logout) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/15-cookies/06-login-and-logout) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

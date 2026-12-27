@@ -2,7 +2,7 @@
 
 Find exactly the rows that you need. Compare numbers, texts and dates, combine conditions, and learn why NULL makes rows disappear without a word.
 
-[Open the lab](https://shellschool.net/foundations/#/m/18-databases/02-filtering) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/18-databases/02-filtering) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

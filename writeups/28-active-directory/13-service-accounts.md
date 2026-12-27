@@ -2,7 +2,7 @@
 
 Programs need accounts, too, and theirs are the ones that nobody looks at. Find a backup account with too much power, and replace it with one whose password changes by itself.
 
-[Open the lab](https://shellschool.net/foundations/#/m/28-active-directory/13-service-accounts) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/28-active-directory/13-service-accounts) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

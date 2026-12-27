@@ -2,7 +2,7 @@
 
 Turn a colleague's script with hard-coded values into a real tool, with parameters, checked input, honest exit codes and output that can be saved. And learn why the execution policy stops you, and why it does not stop an attacker.
 
-[Open the lab](https://shellschool.net/foundations/#/m/05-scripting/09-powershell-scripts) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/05-scripting/09-powershell-scripts) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 A guest book shows the words of strangers. In this one, the words can become a program that runs in the browser of every reader. You see how it happens, repair it in three places, and put a second belt around the whole site.
 
-[Open the lab](https://shellschool.net/foundations/#/m/16-html-js/12-input-becomes-html) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/16-html-js/12-input-becomes-html) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

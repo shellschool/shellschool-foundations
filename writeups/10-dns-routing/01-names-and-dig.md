@@ -2,7 +2,7 @@
 
 People use names, packets use addresses. Learn how names are built, who is responsible for which part, and how to read every line of an answer from dig.
 
-[Open the lab](https://shellschool.net/foundations/#/m/10-dns-routing/01-names-and-dig) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/10-dns-routing/01-names-and-dig) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

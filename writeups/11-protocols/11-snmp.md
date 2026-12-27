@@ -2,7 +2,7 @@
 
 Switches, printers and servers answer questions about themselves, and some obey orders. Ask them, see who else can, and move the monitoring to the version with real passwords.
 
-[Open the lab](https://shellschool.net/foundations/#/m/11-protocols/11-snmp) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/11-protocols/11-snmp) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

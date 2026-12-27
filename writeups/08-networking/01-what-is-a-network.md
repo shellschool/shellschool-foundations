@@ -2,7 +2,7 @@
 
 Look inside a small office. Send your first packets, stop the time while they travel, pull a cable, and follow the way out to the internet.
 
-[Open the lab](https://shellschool.net/foundations/#/m/08-networking/01-what-is-a-network) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/08-networking/01-what-is-a-network) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

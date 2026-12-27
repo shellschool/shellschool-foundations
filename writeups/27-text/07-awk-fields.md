@@ -2,7 +2,7 @@
 
 grep finds lines, awk understands them. Take columns, compare numbers, add them up, and find out which machine talks too much.
 
-[Open the lab](https://shellschool.net/foundations/#/m/27-text/07-awk-fields) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/27-text/07-awk-fields) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

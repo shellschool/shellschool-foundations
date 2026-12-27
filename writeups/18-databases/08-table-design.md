@@ -2,7 +2,7 @@
 
 Turn a messy visitor list into clean tables. Choose types, set keys, and write rules that no program and no tired person can break.
 
-[Open the lab](https://shellschool.net/foundations/#/m/18-databases/08-table-design) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/18-databases/08-table-design) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

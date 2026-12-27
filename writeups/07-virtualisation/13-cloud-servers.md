@@ -2,7 +2,7 @@
 
 Rent a server, open exactly the doors it needs, log in, find out why another one does not answer, and leave nothing behind that costs money.
 
-[Open the lab](https://shellschool.net/foundations/#/m/07-virtualisation/13-cloud-servers) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/07-virtualisation/13-cloud-servers) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

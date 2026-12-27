@@ -2,7 +2,7 @@
 
 A forged invoice knows too much. Follow one stranger through mail, SSH and shared folders, find what he has left behind, lock him out, and write the report.
 
-[Open the lab](https://shellschool.net/foundations/#/m/11-protocols/16-case-file) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/11-protocols/16-case-file) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

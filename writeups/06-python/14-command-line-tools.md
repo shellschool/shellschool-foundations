@@ -2,7 +2,7 @@
 
 Turn a script into a tool that others like to use. Options with help, pipes, exit codes, JSON for other programs, and commands of its own, without the hole that lets a guest run anything he likes.
 
-[Open the lab](https://shellschool.net/foundations/#/m/06-python/14-command-line-tools) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/06-python/14-command-line-tools) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

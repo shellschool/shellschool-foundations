@@ -2,7 +2,7 @@
 
 In the cookie bakery you write the Set-Cookie line yourself, and the browser is the judge. How long does it live, which pages get it, which hosts get it, and how do you get rid of it again?
 
-[Open the lab](https://shellschool.net/foundations/#/m/15-cookies/02-set-cookie) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/15-cookies/02-set-cookie) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

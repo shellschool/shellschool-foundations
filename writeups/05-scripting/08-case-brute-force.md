@@ -2,7 +2,7 @@
 
 The SOC wants a script for the morning shift. Build a tool that reads auth.log, counts failed logins per address, catches the one that got in, writes a CSV and tells cron with its exit code. Then use it on last night's log.
 
-[Open the lab](https://shellschool.net/foundations/#/m/05-scripting/08-case-brute-force) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/05-scripting/08-case-brute-force) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

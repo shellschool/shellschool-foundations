@@ -2,7 +2,7 @@
 
 Programs fail, and good programs fail well. Read long tracebacks, catch only what you expect, look inside a running program with the debugger, and never tell a visitor too much.
 
-[Open the lab](https://shellschool.net/foundations/#/m/06-python/07-errors-and-debugging) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/06-python/07-errors-and-debugging) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

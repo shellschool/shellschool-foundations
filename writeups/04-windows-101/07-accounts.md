@@ -2,7 +2,7 @@
 
 Decide who may use this laptop, and how much each of them may do. Somebody has more rights than they should.
 
-[Open the lab](https://shellschool.net/foundations/#/m/04-windows-101/07-accounts) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/04-windows-101/07-accounts) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

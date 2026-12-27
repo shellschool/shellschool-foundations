@@ -2,7 +2,7 @@
 
 The fastest answer is one that nobody has to make again. Let nginx remember answers, use a CDN, see old data come out of a cache, and then close a hole that shows the account of one customer to everybody.
 
-[Open the lab](https://shellschool.net/foundations/#/m/17-web-architecture/05-caches-and-cdns) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/17-web-architecture/05-caches-and-cdns) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

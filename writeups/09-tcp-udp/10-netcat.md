@@ -2,7 +2,7 @@
 
 No menus, no protocol, only a line between two programs. Read what servers say about themselves, chat, move a file, send a mail by hand, and test a firewall with a listener of your own.
 
-[Open the lab](https://shellschool.net/foundations/#/m/09-tcp-udp/10-netcat) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/09-tcp-udp/10-netcat) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

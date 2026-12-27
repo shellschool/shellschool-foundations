@@ -2,7 +2,7 @@
 
 The cookie of the staff portal travels in plain text, every script can read it, and nobody has thought about other sites. Change one setting after the other, and watch each time what the browser does differently.
 
-[Open the lab](https://shellschool.net/foundations/#/m/15-cookies/03-cookie-protection) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/15-cookies/03-cookie-protection) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

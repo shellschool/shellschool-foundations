@@ -2,7 +2,7 @@
 
 Let a machine check every commit, first on your own computer and then on the server, and see how a workflow can be tricked into running the words of a stranger.
 
-[Open the lab](https://shellschool.net/foundations/#/m/26-git/12-automation) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/26-git/12-automation) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

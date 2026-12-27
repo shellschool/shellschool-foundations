@@ -2,7 +2,7 @@
 
 Connect your repository with a hosting site, exchange commits with colleagues, and get past the famous message "rejected".
 
-[Open the lab](https://shellschool.net/foundations/#/m/26-git/06-remotes) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/26-git/06-remotes) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

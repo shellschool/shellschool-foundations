@@ -2,7 +2,7 @@
 
 Move, copy, search and delete with PowerShell, then find out where a download came from and whether it is genuine.
 
-[Open the lab](https://shellschool.net/foundations/#/m/04-windows-101/02-files) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/04-windows-101/02-files) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

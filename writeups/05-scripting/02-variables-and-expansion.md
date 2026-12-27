@@ -2,7 +2,7 @@
 
 Store values, quote them so they survive spaces, do sums, and cut, trim and rewrite text with nothing but bash itself.
 
-[Open the lab](https://shellschool.net/foundations/#/m/05-scripting/02-variables-and-expansion) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/05-scripting/02-variables-and-expansion) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Open, closed, filtered. Scan your own company network with nmap, with permission, see what each scan leaves behind in the logs, and read a scan that somebody else has made at night.
 
-[Open the lab](https://shellschool.net/foundations/#/m/09-tcp-udp/11-port-scans) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/09-tcp-udp/11-port-scans) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

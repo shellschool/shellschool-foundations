@@ -2,7 +2,7 @@
 
 An empty office with one computer and a router on the wall. Add devices, connect cables, give out addresses, make a classic mistake on purpose, and go online.
 
-[Open the lab](https://shellschool.net/foundations/#/m/08-networking/03-build-a-network) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/08-networking/03-build-a-network) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

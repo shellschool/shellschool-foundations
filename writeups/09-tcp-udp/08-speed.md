@@ -2,7 +2,7 @@
 
 A fast server must not drown a slow logger, and ten thousand downloads must not choke the internet. TCP has two brakes for that. Find out which one is slowing you down.
 
-[Open the lab](https://shellschool.net/foundations/#/m/09-tcp-udp/08-speed) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/09-tcp-udp/08-speed) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

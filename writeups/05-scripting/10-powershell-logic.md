@@ -2,7 +2,7 @@
 
 Decide, repeat and count. Turn a gate log and a weighing list into tables, counts and reports that a colleague or another program can read.
 
-[Open the lab](https://shellschool.net/foundations/#/m/05-scripting/10-powershell-logic) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/05-scripting/10-powershell-logic) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

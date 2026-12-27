@@ -2,7 +2,7 @@
 
 Our own office page may not read our own prices. The browser wants a permission from the server first. Open exactly the right doors, watch the browser ask before it sends, and see how one lazy line gives everything to a stranger.
 
-[Open the lab](https://shellschool.net/foundations/#/m/15-cookies/13-cors) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/15-cookies/13-cors) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 The portal is down. nginx is running, and still every visitor sees 502. Find the program behind it, read why it refuses to start, repair it, and learn to tell 502 from 504.
 
-[Open the lab](https://shellschool.net/foundations/#/m/17-web-architecture/03-web-and-app-servers) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/17-web-architecture/03-web-and-app-servers) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

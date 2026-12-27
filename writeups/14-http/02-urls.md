@@ -2,7 +2,7 @@
 
 An address on the web has up to seven parts, and each has its own rules. Take addresses apart, encode them correctly, and unmask the ones that lie.
 
-[Open the lab](https://shellschool.net/foundations/#/m/14-http/02-urls) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/14-http/02-urls) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Between your browser and the server there is a place where you can stop every message, read it and change it. Book a transport for one pound, and then make sure that nobody else can.
 
-[Open the lab](https://shellschool.net/foundations/#/m/14-http/15-the-proxy) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/14-http/15-the-proxy) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Join small commands into tools nobody has written yet, and decide where every byte goes.
 
-[Open the lab](https://shellschool.net/foundations/#/m/02-linux-101/07-pipes-and-redirection) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/02-linux-101/07-pipes-and-redirection) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

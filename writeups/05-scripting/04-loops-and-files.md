@@ -2,7 +2,7 @@
 
 Repeat a job for every file, every line and every server. Read files line by line without losing spaces or backslashes, and find out why a counter in a pipe stays at zero.
 
-[Open the lab](https://shellschool.net/foundations/#/m/05-scripting/04-loops-and-files) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/05-scripting/04-loops-and-files) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

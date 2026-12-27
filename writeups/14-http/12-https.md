@@ -2,7 +2,7 @@
 
 Five servers of Harbourline show a warning, and everybody clicks it away. Find out what each warning really says, repair what you can, and see how a browser remembers to be careful.
 
-[Open the lab](https://shellschool.net/foundations/#/m/14-http/12-https) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/14-http/12-https) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

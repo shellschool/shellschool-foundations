@@ -2,7 +2,7 @@
 
 Meet the command line of Windows, find commands you have never seen, and let the computer explain them.
 
-[Open the lab](https://shellschool.net/foundations/#/m/04-windows-101/01-first-steps) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/04-windows-101/01-first-steps) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

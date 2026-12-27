@@ -2,7 +2,7 @@
 
 The cookie holds only a number. Everything else lies on the server, in a file that you can open. Find out why the numbers of the staff portal can be guessed, who has guessed them already, and make them impossible to guess.
 
-[Open the lab](https://shellschool.net/foundations/#/m/15-cookies/05-server-sessions) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/15-cookies/05-server-sessions) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

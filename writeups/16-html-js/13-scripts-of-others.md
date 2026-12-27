@@ -2,7 +2,7 @@
 
 A chat, a countdown, a counter for visitors. Each of them is one line in the page, and each of them may do everything that the page can. One has begun to copy telephone numbers last night. You find it, pin it, check it with a hash, and limit what is left.
 
-[Open the lab](https://shellschool.net/foundations/#/m/16-html-js/13-scripts-of-others) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/16-html-js/13-scripts-of-others) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

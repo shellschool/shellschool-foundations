@@ -2,7 +2,7 @@
 
 Yesterday night a search robot visited the shop, very politely, one page every few seconds. It was no search robot. Read the log, find out what it took, close the doors and write the report.
 
-[Open the lab](https://shellschool.net/foundations/#/m/14-http/16-the-quiet-robot) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/14-http/16-the-quiet-robot) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

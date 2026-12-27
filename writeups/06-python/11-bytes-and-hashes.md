@@ -2,7 +2,7 @@
 
 Below every text are bytes. Look at files without trusting their names, peel off encodings, break a toy cipher, check files with hashes, and store passwords the way it should be done.
 
-[Open the lab](https://shellschool.net/foundations/#/m/06-python/11-bytes-and-hashes) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/06-python/11-bytes-and-hashes) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

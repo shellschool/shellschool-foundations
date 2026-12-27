@@ -2,7 +2,7 @@
 
 The ferry greets you by name, and one click later it does not know you any more. Find out why HTTP forgets, how a cookie helps, and why a price should never stand in one.
 
-[Open the lab](https://shellschool.net/foundations/#/m/15-cookies/01-the-web-forgets) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/15-cookies/01-the-web-forgets) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

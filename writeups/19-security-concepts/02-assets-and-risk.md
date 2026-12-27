@@ -2,7 +2,7 @@
 
 You cannot protect what you do not know. Complete the inventory of the company, find the box that nobody wrote down, and build your first risks out of four parts.
 
-[Open the lab](https://shellschool.net/foundations/#/m/19-security-concepts/02-assets-and-risk) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/19-security-concepts/02-assets-and-risk) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

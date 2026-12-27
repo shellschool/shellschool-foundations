@@ -2,7 +2,7 @@
 
 Part of [Shell School](https://shellschool.net), free, hands-on cybersecurity training in the browser.
 
-**Start here: [shellschool.net/foundations](https://shellschool.net/foundations/)**
+**Start here: [shellschool.net/tracks/foundations](https://shellschool.net/tracks/foundations/)**
 
 Every lab opens a complete simulated computer: windows you can drag, snap and resize, a terminal, a file manager, and tools that all share the same files and processes. Nothing to install, no account, and progress stays in your browser.
 
@@ -51,7 +51,7 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 - **Lesson, mission, quiz**, in this order. A lab counts as 100% when the lesson is read, every task is done and every question is answered.
 - **Write-ups** for every lab are in [writeups](./writeups/README.md). Try the lab first.
 
-The Linux terminal supports 252 commands, with pipes, redirection, variables, scripts, jobs, nano, vim, ssh and more.
+The Linux terminal supports 253 commands, with pipes, redirection, variables, scripts, jobs, nano, vim, ssh and more.
 
 ## Run it yourself
 

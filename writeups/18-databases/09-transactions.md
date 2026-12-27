@@ -2,7 +2,7 @@
 
 Two people change the same data at the same moment. Play both of them in two windows, see what the other one sees, run into a deadlock, and free a table that somebody has blocked for hours.
 
-[Open the lab](https://shellschool.net/foundations/#/m/18-databases/09-transactions) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/18-databases/09-transactions) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

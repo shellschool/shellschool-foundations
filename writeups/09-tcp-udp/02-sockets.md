@@ -2,7 +2,7 @@
 
 Hundreds of people use port 443 of one server, and nobody gets the page of another. Open real connections and see which four numbers keep them apart.
 
-[Open the lab](https://shellschool.net/foundations/#/m/09-tcp-udp/02-sockets) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/09-tcp-udp/02-sockets) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

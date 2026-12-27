@@ -2,7 +2,7 @@
 
 Every real script is made of these three. You write small functions, dig values out of nested data as it comes from a server, and read the short style in which programmers write lists, so that no script looks foreign any more.
 
-[Open the lab](https://shellschool.net/foundations/#/m/16-html-js/06-functions-and-data) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/16-html-js/06-functions-and-data) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

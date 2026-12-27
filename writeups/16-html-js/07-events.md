@@ -2,7 +2,7 @@
 
 A click, a key, a pasted word. A page can listen to everything that you do in it, and it does not have to tell you. You find every listener on a busy page, discover one that sends your words before you press the button, and write listeners of your own.
 
-[Open the lab](https://shellschool.net/foundations/#/m/16-html-js/07-events) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/16-html-js/07-events) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

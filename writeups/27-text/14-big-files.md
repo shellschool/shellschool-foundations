@@ -2,7 +2,7 @@
 
 A log with 40,000 lines is the small sister of one with 400 million. Learn habits that work for both, find a bad half hour, and measure what users really feel.
 
-[Open the lab](https://shellschool.net/foundations/#/m/27-text/14-big-files) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/27-text/14-big-files) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

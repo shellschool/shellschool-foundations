@@ -2,7 +2,7 @@
 
 Decide who may read, change and run. Fix five real mistakes, and use root without fear.
 
-[Open the lab](https://shellschool.net/foundations/#/m/02-linux-101/09-permissions) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/02-linux-101/09-permissions) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

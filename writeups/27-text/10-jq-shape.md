@@ -2,7 +2,7 @@
 
 Group, add up, convert and join JSON. Turn 400 cloud events into a report about one stolen key, with files that other people can open.
 
-[Open the lab](https://shellschool.net/foundations/#/m/27-text/10-jq-shape) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/27-text/10-jq-shape) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 How does a switch know where to send a frame? Watch it learn, make it forget, use its command line, and lock a socket in the waiting room.
 
-[Open the lab](https://shellschool.net/foundations/#/m/08-networking/04-mac-and-switches) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/08-networking/04-mac-and-switches) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

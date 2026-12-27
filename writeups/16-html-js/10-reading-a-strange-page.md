@@ -2,7 +2,7 @@
 
 Real scripts arrive as one endless line. You make them readable, get the original files back through a source map, and search them for what should never have been published: test servers, forgotten addresses and a key that still works. Then you close the leak in the right order.
 
-[Open the lab](https://shellschool.net/foundations/#/m/16-html-js/10-reading-a-strange-page) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/16-html-js/10-reading-a-strange-page) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

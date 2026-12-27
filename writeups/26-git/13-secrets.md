@@ -2,7 +2,7 @@
 
 A cloud key and a private key were pushed, and somebody has already used one of them. Stop the damage first, then clean the history, then make sure that it cannot happen again.
 
-[Open the lab](https://shellschool.net/foundations/#/m/26-git/13-secrets) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/26-git/13-secrets) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

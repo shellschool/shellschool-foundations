@@ -2,7 +2,7 @@
 
 Tools talk to each other in a few formats. Read inventories, staff lists and logs the way they are meant to be read, write files that others can use, and find the hour that somebody cut out of a log.
 
-[Open the lab](https://shellschool.net/foundations/#/m/06-python/10-json-csv-and-logs) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/06-python/10-json-csv-and-logs) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

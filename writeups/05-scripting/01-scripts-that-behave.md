@@ -2,7 +2,7 @@
 
 Run scripts the right way, read their exit codes, and turn a script that lies about success into one you can trust.
 
-[Open the lab](https://shellschool.net/foundations/#/m/05-scripting/01-scripts-that-behave) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/05-scripting/01-scripts-that-behave) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Our ships have an API, and it asks for a token instead of a cookie. Get one, use it, and take it apart by hand until only three small pieces are left. Then find out why everybody can read it, but nobody can change it.
 
-[Open the lab](https://shellschool.net/foundations/#/m/15-cookies/09-tokens) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/15-cookies/09-tokens) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

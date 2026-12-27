@@ -2,7 +2,7 @@
 
 Take back a wrong change, a wrong commit and a wrong undo, and know which commands can really destroy work.
 
-[Open the lab](https://shellschool.net/foundations/#/m/26-git/03-undo) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/26-git/03-undo) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

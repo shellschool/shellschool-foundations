@@ -2,7 +2,7 @@
 
 Five systems saw five pieces of one night. Bring them into one form, sort them, and read the story that no single log can tell.
 
-[Open the lab](https://shellschool.net/foundations/#/m/27-text/13-timeline) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/27-text/13-timeline) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

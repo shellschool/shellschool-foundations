@@ -2,7 +2,7 @@
 
 Five containers run on files01, and nobody has checked them. Find the ones that give away the whole computer, and replace them with safe ones.
 
-[Open the lab](https://shellschool.net/foundations/#/m/07-virtualisation/11-container-security) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/07-virtualisation/11-container-security) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

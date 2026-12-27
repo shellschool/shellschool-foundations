@@ -2,7 +2,7 @@
 
 Radio does not stop at the fence. Look at what is in the air around Harbourline, replace weak protection, keep guests apart, and find an access point that nobody has bought.
 
-[Open the lab](https://shellschool.net/foundations/#/m/08-networking/14-wifi-security) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/08-networking/14-wifi-security) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Your mailbox is full, and half of it wants something from you. Read addresses, links and headers, keep the honest mails, stop a false invoice, and help a colleague who clicked.
 
-[Open the lab](https://shellschool.net/foundations/#/m/19-security-concepts/05-phishing) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/19-security-concepts/05-phishing) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

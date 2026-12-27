@@ -2,7 +2,7 @@
 
 A program becomes useful when it can choose and repeat. Sort ports, count failed logins, stop a program that runs for ever, and find the PIN of a toy lock.
 
-[Open the lab](https://shellschool.net/foundations/#/m/06-python/03-decisions-and-loops) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/06-python/03-decisions-and-loops) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

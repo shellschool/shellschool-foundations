@@ -2,7 +2,7 @@
 
 Pier Notes keeps things in your browser that never travel to the server by themselves. That is handy for dark colours, and a gift for a thief when it is the key to your account. Compare localStorage, sessionStorage and cookies, and move the key to a better place.
 
-[Open the lab](https://shellschool.net/foundations/#/m/15-cookies/08-web-storage) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/15-cookies/08-web-storage) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Talk to Python at its prompt, write a program in the editor, run it, and learn to read the message when it breaks.
 
-[Open the lab](https://shellschool.net/foundations/#/m/06-python/01-first-program) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/06-python/01-first-program) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

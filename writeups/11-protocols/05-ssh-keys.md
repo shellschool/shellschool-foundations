@@ -2,7 +2,7 @@
 
 Leave the password at home. Make a key pair, clear out the keys of others, reach a hidden server through a jump host, open a private tunnel, and then forbid passwords altogether.
 
-[Open the lab](https://shellschool.net/foundations/#/m/11-protocols/05-ssh-keys) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/11-protocols/05-ssh-keys) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 A customer paid 18,400 to the wrong account, although the invoice was signed. Use everything from this module to find out how, and to stop the next one.
 
-[Open the lab](https://shellschool.net/foundations/#/m/20-cryptography/17-case-file) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/20-cryptography/17-case-file) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

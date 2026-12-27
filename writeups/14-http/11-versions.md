@@ -2,7 +2,7 @@
 
 The same page comes over three versions of HTTP. See with your own eyes why the old one queues, why the new one shares a line, and why bad Wi-Fi changes the winner.
 
-[Open the lab](https://shellschool.net/foundations/#/m/14-http/11-versions) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/14-http/11-versions) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

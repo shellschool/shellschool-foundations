@@ -2,7 +2,7 @@
 
 See why a hash is not enough against an attacker, and protect orders, webhooks and login tokens with HMAC.
 
-[Open the lab](https://shellschool.net/foundations/#/m/20-cryptography/06-mac) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/20-cryptography/06-mac) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

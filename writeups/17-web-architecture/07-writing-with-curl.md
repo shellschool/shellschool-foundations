@@ -2,7 +2,7 @@
 
 Reading is harmless, writing is not. Use a key, make a booking, change it, lose a note by accident, and find out why a good program never sends the same order twice.
 
-[Open the lab](https://shellschool.net/foundations/#/m/17-web-architecture/07-writing-with-curl) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/17-web-architecture/07-writing-with-curl) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

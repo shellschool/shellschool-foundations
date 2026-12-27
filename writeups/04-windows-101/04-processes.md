@@ -2,7 +2,7 @@
 
 See what is running, who started it and from where. One program on this laptop pretends to be part of Windows.
 
-[Open the lab](https://shellschool.net/foundations/#/m/04-windows-101/04-processes) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/04-windows-101/04-processes) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

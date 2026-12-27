@@ -2,7 +2,7 @@
 
 A competitor knows the new prices before the customers do. Nobody broke in, and nothing is missing. Read the recording of one night, find the door that was open, close it, and write the report.
 
-[Open the lab](https://shellschool.net/foundations/#/m/09-tcp-udp/14-case-file) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/09-tcp-udp/14-case-file) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

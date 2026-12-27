@@ -2,7 +2,7 @@
 
 Wednesday morning, three calls at once. A customer sees the bills of another one, the portal stumbles again and again, and a booking has appeared that nobody made. Find the three causes in the three layers, and put everything right.
 
-[Open the lab](https://shellschool.net/foundations/#/m/17-web-architecture/15-the-wrong-account) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/17-web-architecture/15-the-wrong-account) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

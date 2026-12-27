@@ -2,7 +2,7 @@
 
 Somebody was busy on this laptop last night. Windows wrote it all down. Learn to ask for the right lines, and switch on the recording that is missing.
 
-[Open the lab](https://shellschool.net/foundations/#/m/04-windows-101/09-event-logs) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/04-windows-101/09-event-logs) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Every byte of a TCP stream has a number. Take the header apart, follow the counting on both sides, and read a segment from nothing but hexadecimal digits.
 
-[Open the lab](https://shellschool.net/foundations/#/m/09-tcp-udp/05-header) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/09-tcp-udp/05-header) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

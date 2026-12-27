@@ -2,7 +2,7 @@
 
 One editor you can use right away, and one that is on every server. Learn to leave both.
 
-[Open the lab](https://shellschool.net/foundations/#/m/02-linux-101/05-nano-and-vim) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/02-linux-101/05-nano-and-vim) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

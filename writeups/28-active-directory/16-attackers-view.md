@@ -2,7 +2,7 @@
 
 With one ordinary account you can read almost everything in a directory. See what attackers search for there, which traces they leave in the log, and close each hole yourself.
 
-[Open the lab](https://shellschool.net/foundations/#/m/28-active-directory/16-attackers-view) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/28-active-directory/16-attackers-view) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

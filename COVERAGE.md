@@ -493,7 +493,7 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 - **Text processing:** `sort` `uniq` `cut` `tr` `paste` `tee` `column` `sed` `awk` `jq` `join` `split` `shuf` `iconv` `dos2unix` `unix2dos` `od` `numfmt` `expand` `unexpand` `gawk` `zgrep` `base64` `md5sum` `sha1sum` `sha256sum`
 - **Permissions and users:** `chmod` `chown` `chgrp` `umask` `whoami` `id` `groups` `sudo` `su` `passwd` `who` `w` `last`
 - **Processes and jobs:** `ps` `pstree` `top` `kill` `pkill` `killall` `pgrep` `jobs` `fg` `bg` `wait` `nohup` `nice` `renice` `sleep` `time` `timeout` `watch` `ionice` `strace` `ulimit` `nproc`
-- **Shell and scripting:** `echo` `printf` `export` `declare` `local` `readonly` `getopts` `trap` `let` `mapfile` `readarray` `shopt` `exec` `env` `printenv` `set` `unset` `alias` `unalias` `source` `history` `type` `read` `test` `seq` `true` `false` `bash` `exit` `yes`
+- **Shell and scripting:** `echo` `printf` `export` `declare` `local` `readonly` `getopts` `trap` `let` `mapfile` `readarray` `shopt` `exec` `env` `printenv` `set` `unset` `alias` `unalias` `source` `history` `type` `read` `test` `seq` `true` `false` `bash` `exit` `yes` `shellcheck`
 - **Archives:** `tar` `gzip` `gunzip` `zcat` `zip` `unzip`
 - **Packages:** `apt` `dpkg` `apt-cache` `apt-mark`
 - **Network:** `ip` `ping` `ss` `curl` `wget` `dig` `host` `nslookup` `traceroute` `ssh` `scp` `netplan` `resolvectl` `ufw` `telnet`

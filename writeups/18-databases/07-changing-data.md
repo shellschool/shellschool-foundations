@@ -2,7 +2,7 @@
 
 Add, change and remove rows without fear. Build the habits that save you on the day when the WHERE is missing, and import a file that somebody else made.
 
-[Open the lab](https://shellschool.net/foundations/#/m/18-databases/07-changing-data) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/18-databases/07-changing-data) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

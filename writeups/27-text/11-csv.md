@@ -2,7 +2,7 @@
 
 The simplest format of all, and the most misread one. Names with commas, cells with line ends, a sum that is a hundred times too big, and a formula that steals data.
 
-[Open the lab](https://shellschool.net/foundations/#/m/27-text/11-csv) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/27-text/11-csv) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

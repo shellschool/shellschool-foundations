@@ -2,7 +2,7 @@
 
 Agree on a secret while everybody listens, first with colours, then with numbers, then with real keys, and catch the one in the middle.
 
-[Open the lab](https://shellschool.net/foundations/#/m/20-cryptography/10-key-exchange) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/20-cryptography/10-key-exchange) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

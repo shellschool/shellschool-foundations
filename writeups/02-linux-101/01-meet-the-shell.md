@@ -2,7 +2,7 @@
 
 Your first commands, how to get help for any command, and the keys that make you fast.
 
-[Open the lab](https://shellschool.net/foundations/#/m/02-linux-101/01-meet-the-shell) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/02-linux-101/01-meet-the-shell) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

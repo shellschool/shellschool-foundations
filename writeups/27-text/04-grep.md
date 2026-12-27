@@ -2,7 +2,7 @@
 
 The booking service crashed this morning, and there is a stranger in the logs of three servers. Find the cause and every trace, with one tool and the right options.
 
-[Open the lab](https://shellschool.net/foundations/#/m/27-text/04-grep) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/27-text/04-grep) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

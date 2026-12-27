@@ -2,7 +2,7 @@
 
 DNSSEC proves that an answer is genuine. DNS over TLS hides what you ask. Check a chain of signatures from the root down, repair the settings of a resolver, and see what a listener can still read.
 
-[Open the lab](https://shellschool.net/foundations/#/m/10-dns-routing/09-dnssec-and-privacy) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/10-dns-routing/09-dnssec-and-privacy) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

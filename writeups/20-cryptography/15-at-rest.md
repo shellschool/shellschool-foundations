@@ -2,7 +2,7 @@
 
 Read a lost stick without any password, build an encrypted disk that survives such a loss, and look after its keys.
 
-[Open the lab](https://shellschool.net/foundations/#/m/20-cryptography/15-at-rest) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/20-cryptography/15-at-rest) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

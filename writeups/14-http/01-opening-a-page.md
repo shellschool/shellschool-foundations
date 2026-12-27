@@ -2,7 +2,7 @@
 
 You type an address and a page appears. Look behind it with the developer tools, and find out why the shop is slow and which picture is missing.
 
-[Open the lab](https://shellschool.net/foundations/#/m/14-http/01-opening-a-page) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/14-http/01-opening-a-page) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

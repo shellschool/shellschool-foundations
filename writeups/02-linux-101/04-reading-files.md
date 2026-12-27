@@ -2,7 +2,7 @@
 
 Peek at huge logs without drowning in them, compare two versions, and read what is hidden in a program.
 
-[Open the lab](https://shellschool.net/foundations/#/m/02-linux-101/04-reading-files) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/02-linux-101/04-reading-files) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

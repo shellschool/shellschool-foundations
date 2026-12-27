@@ -2,7 +2,7 @@
 
 The bills have moved out of Moorings into a service of their own. Now one slow neighbour stops the whole account page. Teach Moorings to wait less and to do without, then split off a second service and count the price.
 
-[Open the lab](https://shellschool.net/foundations/#/m/17-web-architecture/13-monolith-and-microservices) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/17-web-architecture/13-monolith-and-microservices) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

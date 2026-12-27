@@ -2,7 +2,7 @@
 
 Two ways to the same place, and one is slow. Find out why packets take the wrong one, build a backup line that takes over by itself, and end a game of ping-pong between two routers.
 
-[Open the lab](https://shellschool.net/foundations/#/m/10-dns-routing/12-routing) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/10-dns-routing/12-routing) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Two people changed the same line. Read the markers, decide, test the result, and learn why a merge without a conflict can still be wrong.
 
-[Open the lab](https://shellschool.net/foundations/#/m/26-git/05-merging) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/26-git/05-merging) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

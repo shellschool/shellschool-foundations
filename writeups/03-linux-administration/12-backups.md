@@ -2,7 +2,7 @@
 
 A contract has disappeared, and only the backup can help. Bring it back, then build a backup with history, encryption and a copy outside the house.
 
-[Open the lab](https://shellschool.net/foundations/#/m/03-linux-administration/12-backups) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/03-linux-administration/12-backups) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

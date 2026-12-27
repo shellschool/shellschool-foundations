@@ -2,7 +2,7 @@
 
 Passengers have paid for the ferry, and the ferry has no money. The page on the server is right, and still everybody sees a wrong account number. Follow it through the page, the data and the logs, find the hole, close it in three places and write the report.
 
-[Open the lab](https://shellschool.net/foundations/#/m/16-html-js/14-the-wrong-account) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/16-html-js/14-the-wrong-account) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

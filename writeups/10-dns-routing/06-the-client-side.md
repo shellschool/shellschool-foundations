@@ -2,7 +2,7 @@
 
 Before a question leaves your computer, a file, a search list and a cache have their say. Find three faults that no name server can see, on Linux and on Windows.
 
-[Open the lab](https://shellschool.net/foundations/#/m/10-dns-routing/06-the-client-side) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/10-dns-routing/06-the-client-side) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

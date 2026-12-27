@@ -2,7 +2,7 @@
 
 A service that listens on 0.0.0.0 talks to everybody, one on 127.0.0.1 only to its own computer. Look through a database server, and give every service only the audience that it needs.
 
-[Open the lab](https://shellschool.net/foundations/#/m/09-tcp-udp/09-listening) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/09-tcp-udp/09-listening) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

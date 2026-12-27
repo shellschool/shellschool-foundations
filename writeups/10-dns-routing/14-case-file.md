@@ -2,7 +2,7 @@
 
 At seven in the morning nobody can reach Harbourline, and Harbourline can reach nobody. Six faults in different places, and behind them one visitor in the night. Find them all.
 
-[Open the lab](https://shellschool.net/foundations/#/m/10-dns-routing/14-case-file) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/10-dns-routing/14-case-file) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

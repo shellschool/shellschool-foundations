@@ -2,7 +2,7 @@
 
 Store files in a bucket, share one of them for ten minutes, bring a deleted one back, and write the rules that say who may read what.
 
-[Open the lab](https://shellschool.net/foundations/#/m/07-virtualisation/14-storage-and-access) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/07-virtualisation/14-storage-and-access) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

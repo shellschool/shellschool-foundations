@@ -2,7 +2,7 @@
 
 Somebody knew when a ship would lie at the pier without a guard. The only witness is the network itself, with a recording of one night. Find out who listened, stop it, and write the report.
 
-[Open the lab](https://shellschool.net/foundations/#/m/08-networking/16-case-file) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/08-networking/16-case-file) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

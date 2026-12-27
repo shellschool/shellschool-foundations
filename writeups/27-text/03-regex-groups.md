@@ -2,7 +2,7 @@
 
 Patterns for real data. Match addresses and times properly, take only the part that you need, and meet a pattern that never comes back.
 
-[Open the lab](https://shellschool.net/foundations/#/m/27-text/03-regex-groups) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/27-text/03-regex-groups) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

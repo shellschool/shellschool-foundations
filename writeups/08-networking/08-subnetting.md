@@ -2,7 +2,7 @@
 
 Cut one network into many. Learn the trick with the block size, train until it is fast, then plan a real site and build it on the router.
 
-[Open the lab](https://shellschool.net/foundations/#/m/08-networking/08-subnetting) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/08-networking/08-subnetting) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

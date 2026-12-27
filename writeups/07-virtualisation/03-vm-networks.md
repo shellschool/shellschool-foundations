@@ -2,7 +2,7 @@
 
 NAT, bridged, host-only and internal networks. Decide who can reach a virtual machine, and prove it with ping and curl.
 
-[Open the lab](https://shellschool.net/foundations/#/m/07-virtualisation/03-vm-networks) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/07-virtualisation/03-vm-networks) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

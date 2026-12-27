@@ -2,7 +2,7 @@
 
 Every part of a web application believes something about its neighbours. Stand outside, find four things that Moorings believes too easily, and move each check to the place where it belongs.
 
-[Open the lab](https://shellschool.net/foundations/#/m/17-web-architecture/14-trust-boundaries) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/17-web-architecture/14-trust-boundaries) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

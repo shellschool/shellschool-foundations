@@ -2,7 +2,7 @@
 
 Shared folders are the heart of every office network, and the favourite target of ransomware. Look at a file server as a guest, find what should not be open, and make it a safe one.
 
-[Open the lab](https://shellschool.net/foundations/#/m/11-protocols/09-smb) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/11-protocols/09-smb) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

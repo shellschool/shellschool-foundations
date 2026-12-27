@@ -2,7 +2,7 @@
 
 Sign a notice so that everybody can check it and nobody can fake it, find a false update, and trust a key for a good reason.
 
-[Open the lab](https://shellschool.net/foundations/#/m/20-cryptography/12-signatures) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/20-cryptography/12-signatures) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

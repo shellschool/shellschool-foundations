@@ -2,7 +2,7 @@
 
 You have changed pages with single lines. Now you read and write small programs. Numbers, texts, comparisons, conditions and loops, and the odd corners of the language that attackers know better than most authors.
 
-[Open the lab](https://shellschool.net/foundations/#/m/16-html-js/05-javascript-values) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/16-html-js/05-javascript-values) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

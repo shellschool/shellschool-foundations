@@ -2,7 +2,7 @@
 
 Record real traffic, open a packet envelope by envelope, and see where OSI and TCP/IP live in the bytes. Your first steps with a packet analyser.
 
-[Open the lab](https://shellschool.net/foundations/#/m/08-networking/05-layers) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/08-networking/05-layers) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

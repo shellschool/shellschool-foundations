@@ -2,7 +2,7 @@
 
 A recipe for an image. Write one, make it fast and small, keep secrets out of it, and read the errors when it fails.
 
-[Open the lab](https://shellschool.net/foundations/#/m/07-virtualisation/07-dockerfile) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/07-virtualisation/07-dockerfile) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

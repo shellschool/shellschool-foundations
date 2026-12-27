@@ -2,7 +2,7 @@
 
 Everybody complains, and nobody knows why. Find out whether it is the processor, the memory or the disk, and help without switching anything off.
 
-[Open the lab](https://shellschool.net/foundations/#/m/03-linux-administration/10-performance) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/03-linux-administration/10-performance) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

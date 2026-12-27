@@ -2,7 +2,7 @@
 
 SMTP brings the mail, two other protocols hand it out. Read a mailbox by hand in both languages, find the trap that deletes mails, and let nobody log in without encryption.
 
-[Open the lab](https://shellschool.net/foundations/#/m/11-protocols/08-imap-pop3) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/11-protocols/08-imap-pop3) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

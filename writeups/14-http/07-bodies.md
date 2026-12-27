@@ -2,7 +2,7 @@
 
 Martin wants to send a damage report, and every try fails with another number. Learn the three ways to pack data, and how a server checks what you send.
 
-[Open the lab](https://shellschool.net/foundations/#/m/14-http/07-bodies) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/14-http/07-bodies) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 A pattern describes text instead of naming it. Build your first ten in a tester that shows every match while you type, then use them on the door log.
 
-[Open the lab](https://shellschool.net/foundations/#/m/27-text/02-regex-first) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/27-text/02-regex-first) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

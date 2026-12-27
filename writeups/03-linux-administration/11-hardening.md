@@ -2,7 +2,7 @@
 
 An auditor gives this server a terrible score. Close what nobody needs, watch what matters, and raise the score above 85.
 
-[Open the lab](https://shellschool.net/foundations/#/m/03-linux-administration/11-hardening) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/03-linux-administration/11-hardening) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

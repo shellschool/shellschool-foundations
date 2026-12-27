@@ -2,7 +2,7 @@
 
 A gate opens for the wrong ships since some day in autumn. Forty-eight commits, one of them is guilty. Find it by halving, by searching and by asking the lines.
 
-[Open the lab](https://shellschool.net/foundations/#/m/26-git/09-detective) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/26-git/09-detective) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

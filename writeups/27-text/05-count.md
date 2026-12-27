@@ -2,7 +2,7 @@
 
 The classic chain of small tools. Turn 2,000 log lines into a top list, compare two days, and join two lists that belong together.
 
-[Open the lab](https://shellschool.net/foundations/#/m/27-text/05-count) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/27-text/05-count) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

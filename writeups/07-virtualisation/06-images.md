@@ -2,7 +2,7 @@
 
 Names, layers and fingerprints. Fetch the right version, publish an image of your own, and learn why latest is a trap.
 
-[Open the lab](https://shellschool.net/foundations/#/m/07-virtualisation/06-images) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/07-virtualisation/06-images) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

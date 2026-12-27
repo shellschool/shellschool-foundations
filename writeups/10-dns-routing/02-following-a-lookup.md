@@ -2,7 +2,7 @@
 
 One question to your name server sets three others in motion. Walk the way yourself, from the root to the server that really knows, and see what happens when one of them fails.
 
-[Open the lab](https://shellschool.net/foundations/#/m/10-dns-routing/02-following-a-lookup) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/10-dns-routing/02-following-a-lookup) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 What a cloud is, where it is, what it costs, and who is responsible for what. A first tour with the console and the command line.
 
-[Open the lab](https://shellschool.net/foundations/#/m/07-virtualisation/12-cloud-basics) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/07-virtualisation/12-cloud-basics) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

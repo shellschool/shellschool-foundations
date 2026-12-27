@@ -2,7 +2,7 @@
 
 A web page is a text file. You read the one that every colleague opens in the morning, find what the author forgot in it, and write a page of your own with links, a picture, a style sheet and a script.
 
-[Open the lab](https://shellschool.net/foundations/#/m/16-html-js/01-what-a-page-is-made-of) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/16-html-js/01-what-a-page-is-made-of) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

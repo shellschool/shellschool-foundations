@@ -2,7 +2,7 @@
 
 One laptop keeps its own list of accounts. A company needs one list for everybody. Look at both, and see what happens when somebody leaves.
 
-[Open the lab](https://shellschool.net/foundations/#/m/28-active-directory/01-why-a-directory) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/28-active-directory/01-why-a-directory) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

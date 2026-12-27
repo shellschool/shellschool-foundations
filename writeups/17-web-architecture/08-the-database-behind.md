@@ -2,7 +2,7 @@
 
 Each click becomes a question to the database. Watch these questions, find a page that asks 73 times for one list, repair a search that reads a whole table, and check what the application is allowed to do.
 
-[Open the lab](https://shellschool.net/foundations/#/m/17-web-architecture/08-the-database-behind) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/17-web-architecture/08-the-database-behind) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

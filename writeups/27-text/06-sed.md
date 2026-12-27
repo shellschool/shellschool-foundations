@@ -2,7 +2,7 @@
 
 Change text while it flows past. Repair configurations, turn dates around, and cut a crash out of a log, without opening a single file.
 
-[Open the lab](https://shellschool.net/foundations/#/m/27-text/06-sed) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/27-text/06-sed) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

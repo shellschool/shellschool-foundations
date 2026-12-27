@@ -2,7 +2,7 @@
 
 Every tool turns text into numbers and back. Cut banners and mail addresses apart, clean what people typed, calculate with it, and print a result that somebody can read.
 
-[Open the lab](https://shellschool.net/foundations/#/m/06-python/02-text-and-numbers) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/06-python/02-text-and-numbers) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

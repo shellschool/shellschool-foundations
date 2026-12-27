@@ -2,7 +2,7 @@
 
 A page asks the server for data while you look at it, and the answer comes later. You learn how programs wait, talk to an API from the console, and see how a modern page is put together from many small files.
 
-[Open the lab](https://shellschool.net/foundations/#/m/16-html-js/08-promises-and-fetch) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/16-html-js/08-promises-and-fetch) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

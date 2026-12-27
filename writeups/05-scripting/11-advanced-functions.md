@@ -2,7 +2,7 @@
 
 Turn a quick function into a tool that behaves like a real cmdlet, with checked parameters, pipeline input and objects, and handle errors so that one failure does not stop the whole job.
 
-[Open the lab](https://shellschool.net/foundations/#/m/05-scripting/11-advanced-functions) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/05-scripting/11-advanced-functions) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

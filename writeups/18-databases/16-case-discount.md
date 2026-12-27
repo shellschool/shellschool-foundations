@@ -2,7 +2,7 @@
 
 Three invoices became smaller overnight, and a customer appeared that nobody knows. Follow the numbers from the table to the log and to the hole in the web page, repair the data, and close the case.
 
-[Open the lab](https://shellschool.net/foundations/#/m/18-databases/16-case-discount) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/18-databases/16-case-discount) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

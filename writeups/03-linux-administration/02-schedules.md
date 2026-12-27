@@ -2,7 +2,7 @@
 
 Plan work for the middle of the night, move the clock to test it, and find out why a job that works by hand fails in cron.
 
-[Open the lab](https://shellschool.net/foundations/#/m/03-linux-administration/02-schedules) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/03-linux-administration/02-schedules) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 

@@ -2,7 +2,7 @@
 
 Customers hand in papers, and half of the time the papers are gone again. Move them from the disks of the servers into an object storage, give out links that end by themselves, and close a bucket that the whole world can read.
 
-[Open the lab](https://shellschool.net/foundations/#/m/17-web-architecture/10-files-and-storage) | [All write-ups](../README.md)
+[Open the lab](https://shellschool.net/tracks/foundations/#/m/17-web-architecture/10-files-and-storage) | [All write-ups](../README.md)
 
 > Everything here is simulated and fictional. Use these skills only on systems you own or have written permission to test.
 
