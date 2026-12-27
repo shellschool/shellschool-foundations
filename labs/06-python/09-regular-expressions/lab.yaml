@@ -1,0 +1,213 @@
+schema_version: 1
+id: 09-regular-expressions
+title: Regular expressions
+summary: Describe what a text looks like and let Python find it. Pull addresses and accounts out of logs, black out passwords, and repair two patterns that would let an attacker in.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [python, regex, re, logs, redaction, redos]
+objectives: [Read and write patterns, Take parts out of a line with groups, Replace text safely, Avoid patterns that match too much or never finish]
+standards: {nist: [SP 800-92], cwe: [CWE-1333, CWE-777]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [python]
+  apps: [terminal, pyedit, files, guide]
+  open: [terminal, pyedit]
+  banner: false
+  files:
+    - path: /home/learner/samples.py
+      age: 2
+      content: |
+        # Texts for practice. Load them with: python3 -i samples.py
+        import re
+
+        line = "Nov 18 03:11:20 files01 sshd[4161]: Failed password for invalid user admin from 203.0.113.45 port 50112 ssh2"
+        phones = "Priya has 555-0142 and Lena 555-0177. The numbers 55-0142 and 5555-01423 are wrong."
+        page = '<a href="/schedule">Schedule</a> <a href="/contact">Contact</a> <a href="/tides">Tides</a>'
+    - path: /home/learner/logs/auth.log
+      age: 0.2
+      content: |
+        Nov 18 01:02:11 files01 sshd[4105]: Failed password for root from 203.0.113.45 port 44905 ssh2
+        Nov 18 01:02:32 files01 sshd[4109]: Failed password for root from 203.0.113.45 port 39096 ssh2
+        Nov 18 01:02:42 files01 sshd[4112]: Invalid user admin from 203.0.113.45 port 37252
+        Nov 18 01:02:42 files01 sshd[4112]: Failed password for invalid user admin from 203.0.113.45 port 37252 ssh2
+        Nov 18 01:03:05 files01 sshd[4117]: Invalid user oracle from 203.0.113.45 port 48739
+        Nov 18 01:03:05 files01 sshd[4117]: Failed password for invalid user oracle from 203.0.113.45 port 48739 ssh2
+        Nov 18 01:03:30 files01 sshd[4119]: Failed password for root from 203.0.113.45 port 45898 ssh2
+        Nov 18 01:04:02 files01 sshd[4122]: Failed password for ops from 203.0.113.45 port 45911 ssh2
+        Nov 18 03:11:20 files01 sshd[4161]: Failed password for marcus from 198.51.100.23 port 50112 ssh2
+        Nov 18 03:11:27 files01 sshd[4161]: Failed password for marcus from 198.51.100.23 port 50112 ssh2
+        Nov 18 03:17:42 files01 sshd[4170]: Accepted password for marcus from 198.51.100.23 port 50140 ssh2
+        Nov 18 07:58:10 files01 sshd[4302]: Accepted publickey for priya from 10.20.4.52 port 51822 ssh2
+        Nov 18 08:01:55 files01 sshd[4311]: Failed password for mira from 10.20.4.31 port 52001 ssh2
+        Nov 18 08:02:03 files01 sshd[4311]: Accepted password for mira from 10.20.4.31 port 52001 ssh2
+    - path: /home/learner/logs/app.log
+      age: 0.2
+      content: |
+        09:01 start, version 2.14.0, config db=ships password=Quay-Lantern-42 host=10.20.4.17
+        09:02 login user=mira token=hl_live_7QxM2vRt9KpLw ok
+        09:02 GET /v2/status?token=hl_live_7QxM2vRt9KpLw&full=1 200
+        09:05 reset user=lena Password=blue-crane-9 done
+    - path: /home/learner/trusted.py
+      age: 9
+      content: |
+        # Only our web server may ask for the ship list
+        import re
+
+
+        def is_trusted(host):
+            return bool(re.match("web01.harbourline.lab", host))
+    - path: /home/learner/address.py
+      age: 9
+      content: |
+        # Checks the first part of a mail address: words with points between them
+        import re
+
+
+        def is_name(text):
+            return bool(re.search(r"^(\w+\.?)+$", text))
+
+
+        if __name__ == "__main__":
+            print(is_name(input("Name: ")))
+  python:
+    open: samples.py
+    tests:
+      ips:
+        file: ips.py
+        title: "ips.py FILE prints every different address once"
+        solution: |
+          import re
+          import sys
+
+          seen = []
+          with open(sys.argv[1]) as f:
+              for line in f:
+                  for ip in re.findall(r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", line):
+                      if ip not in seen:
+                          seen.append(ip)
+          for ip in seen:
+              print(ip)
+        cases:
+          - {name: the auth log, args: [logs/auth.log], has: ["/^203\\.0\\.113\\.45\\s*\\n198\\.51\\.100\\.23\\s*\\n10\\.20\\.4\\.52\\s*\\n10\\.20\\.4\\.31\\s*$/"], want: "203.0.113.45\n198.51.100.23\n10.20.4.52\n10.20.4.31", say: "Each address once, in the order in which it first appears."}
+          - {name: two in one line, args: [t.txt], files: {t.txt: "from 192.0.2.1 to 192.0.2.99, version 2.14.0\n"}, has: ["/^192\\.0\\.2\\.1\\s*\\n192\\.0\\.2\\.99\\s*$/"], want: "192.0.2.1\n192.0.2.99", say: "Several addresses can stand in one line. And 2.14.0 is a version, not an address."}
+      failed:
+        file: failed.py
+        title: "failed.py FILE prints time, account and address of every failed login"
+        solution: |
+          import re
+          import sys
+
+          pattern = re.compile(r"(\d\d:\d\d:\d\d) .*Failed password for (?:invalid user )?(\S+) from (\S+)")
+          with open(sys.argv[1]) as f:
+              for line in f:
+                  hit = pattern.search(line)
+                  if hit:
+                      time, user, address = hit.groups()
+                      print(time, user, address)
+        cases:
+          - {name: normal and invalid users, args: [t.log], files: {t.log: "Nov 18 01:02:11 files01 sshd[1]: Failed password for root from 192.0.2.7 port 1 ssh2\nNov 18 01:02:42 files01 sshd[2]: Failed password for invalid user admin from 192.0.2.8 port 2 ssh2\nNov 18 01:03:00 files01 sshd[2]: Accepted password for mira from 10.20.4.31 port 2 ssh2\n"}, has: ["/^01:02:11 root 192\\.0\\.2\\.7\\s*\\n01:02:42 admin 192\\.0\\.2\\.8\\s*$/"], want: "01:02:11 root 192.0.2.7\n01:02:42 admin 192.0.2.8"}
+          - {name: the auth log, args: [logs/auth.log], has: ["08:01:55 mira 10.20.4.31", "01:03:05 oracle 203.0.113.45"], not: ["03:17:42", "invalid"]}
+      redact:
+        file: redact.py
+        title: "redact.py FILE blacks out passwords and tokens"
+        solution: |
+          import re
+          import sys
+
+          with open(sys.argv[1]) as f:
+              text = f.read()
+          print(re.sub(r"(password|token)=[^\s&]+", r"\1=***", text, flags=re.IGNORECASE), end="")
+        cases:
+          - {name: the app log, args: [logs/app.log], has: ["password=***", "token=***", "host=10.20.4.17", "user=mira", "09:05"], not: ["Quay", "hl_live", "blue-crane"]}
+          - {name: in a web address, args: [t.txt], files: {t.txt: "GET /x?token=abc123&full=1 200\n"}, has: ["token=***&full=1 200"], say: "Stop at the & sign: what comes after it is not part of the token."}
+          - {name: capitals, args: [t.txt], files: {t.txt: "PASSWORD=Secret1 ok\n"}, not: ["Secret1"], has: ["=*** ok"]}
+      defang:
+        file: defang.py
+        title: "defang(text) makes links harmless"
+        solution: |
+          import re
+
+
+          def defang(text):
+              text = re.sub(r"http(s?)://", r"hxxp\1://", text)
+              return re.sub(r"\.(?=\w)", "[.]", text)
+        cases:
+          - {name: a link, calls: [["defang('http://login.bank.example')", "hxxp://login[.]bank[.]example"], ["defang('https://evil.example')", "hxxps://evil[.]example"]]}
+          - {name: an address, calls: [["defang('203.0.113.45')", "203[.]0[.]113[.]45"]]}
+          - {name: the end of a sentence, calls: [["defang('Do not open it.')", "Do not open it."]], say: "Only points between two signs of a name. The point at the end of a sentence stays."}
+      trusted:
+        file: trusted.py
+        title: "Trusts web01.harbourline.lab and nobody else"
+        solution: |
+          # Only our web server may ask for the ship list
+          import re
+
+
+          def is_trusted(host):
+              return bool(re.fullmatch(r"web01\.harbourline\.lab", host))
+        cases:
+          - {name: the right host, calls: [["is_trusted('web01.harbourline.lab')", "True"]]}
+          - {name: more behind it, calls: [["is_trusted('web01.harbourline.lab.evil.example')", "False"]], say: "match() only looks at the beginning. This host belongs to evil.example."}
+          - {name: another sign for the point, calls: [["is_trusted('web01-harbourline.lab')", "False"], ["is_trusted('web01xharbourline.lab')", "False"]], say: "In a pattern, a point means any character."}
+          - {name: something in front, calls: [["is_trusted('evil-web01.harbourline.lab')", "False"], ["is_trusted('')", "False"]]}
+      address:
+        file: address.py
+        title: "is_name(text) always finishes"
+        solution: |
+          # Checks the first part of a mail address: words with points between them
+          import re
+
+
+          def is_name(text):
+              return bool(re.fullmatch(r"\w+(\.\w+)*", text))
+
+
+          if __name__ == "__main__":
+              print(is_name(input("Name: ")))
+        cases:
+          - {name: good names, calls: [["is_name('mira')", "True"], ["is_name('mira.okafor')", "True"]]}
+          - {name: bad names, calls: [["is_name('mira okafor')", "False"], ["is_name('')", "False"], ["is_name('mira..okafor')", "False"]]}
+          - {name: 60 letters and a !, calls: [["is_name('a' * 60 + '!')", "False"]], say: "One plus inside of another one lets Python try billions of ways to split the letters."}
+      search:
+        file: search.py
+        title: "search.py PATTERN FILE is your own small grep"
+        solution: |
+          import re
+          import sys
+
+          try:
+              pattern = re.compile(sys.argv[1])
+          except re.error as error:
+              print("bad pattern:", error, file=sys.stderr)
+              sys.exit(2)
+
+          with open(sys.argv[2]) as f:
+              for number, line in enumerate(f, start=1):
+                  if pattern.search(line):
+                      print(f"{number}: {line.rstrip()}")
+        cases:
+          - {name: finds lines, args: ["b+", t.txt], files: {t.txt: "abc\nxyz\nabbb\n"}, has: ["/^1: abc\\s*\\n3: abbb\\s*$/"], want: "1: abc\n3: abbb"}
+          - {name: anchors work, args: ["^x.*z$", t.txt], files: {t.txt: "axyz\nxyz\n"}, has: ["/^2: xyz\\s*$/"], want: "2: xyz"}
+          - {name: a broken pattern, args: ["(ab", t.txt], files: {t.txt: "ab\n"}, code: 2, noerr: true, err: "/bad pattern/", want: "bad pattern: ..., and the exit code 2", say: "The person who types the pattern will make mistakes. Catch re.error."}
+checks:
+  - {id: nums, title: "Load `samples.py` with `python3 -i samples.py`. How many groups of digits does `re.findall(r\"\\d+\", line)` find?", type: answer_submitted, prompt: Groups, accept: ["12", twelve], verify: "python3 -c 'from samples import *; print(len(re.findall(r\"\\d+\", line)))'"}
+  - {id: phone, title: "Find the two correct phone numbers in `phones`: three digits, a dash, four digits, and no more", type: simulated_state, condition: "replOutLike(/^\\['555-0142', '555-0177'\\]\\s*$/)"}
+  - {id: groups, title: "Take the account and the address out of `line` with two groups. The result should be `('admin', '203.0.113.45')`", type: simulated_state, condition: "replLike(/re\\.\\w+\\(/) && replOutLike(/^(\\[)?\\('admin', '203\\.0\\.113\\.45'\\)(\\])?\\s*$/)"}
+  - {id: lazy, title: "Get the three links out of `page`: `['/schedule', '/contact', '/tides']`", type: simulated_state, condition: "replLike(/re\\.\\w+\\(/) && replOutLike(/^\\['\\/schedule', '\\/contact', '\\/tides'\\]\\s*$/)"}
+  - {id: ips, title: "Write `ips.py FILE`: it prints every IPv4 address in a file, each one only once, in the order of the file", type: simulated_state, condition: passes(ips)}
+  - {id: failed, title: "Write `failed.py FILE`: for every failed password it prints time, account and address, like `01:02:42 admin 203.0.113.45`", type: simulated_state, condition: passes(failed)}
+  - {id: redact, title: "`logs/app.log` should go to a supplier. Write `redact.py FILE`: it prints the file, and every value after `password=` and `token=` becomes `***`", detail: "In capitals too. Everything else stays as it is.", type: simulated_state, condition: passes(redact)}
+  - {id: defang, title: "Write `defang.py` with `defang(text)`: `http://evil.example` becomes `hxxp://evil[.]example`", type: simulated_state, condition: passes(defang)}
+  - {id: trusted, title: "`trusted.py` should accept only `web01.harbourline.lab`. It accepts `web01.harbourline.lab.evil.example` as well. Repair it", type: simulated_state, condition: passes(trusted)}
+  - {id: address, title: "Start `address.py` and type 40 times the letter a and a `!`. Then repair the pattern, so that it always finishes", detail: "mira.okafor is good, mira..okafor is not.", type: simulated_state, condition: passes(address)}
+  - {id: search, title: "Write `search.py PATTERN FILE`: it prints matching lines with their numbers, like `3: text`. A broken pattern gives the message `bad pattern` and the exit code 2", type: simulated_state, condition: passes(search)}
+  - {id: tried, title: "How many different accounts did 203.0.113.45 try in `logs/auth.log`? Use your own tools", type: answer_submitted, prompt: Accounts, accept: ["4", four], verify: "grep Failed logs/auth.log | grep 203.0.113.45 | sed 's/.*for //; s/invalid user //; s/ from.*//' | sort -u | wc -l"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why do patterns in Python begin with an r, as in `r\"\\d+\"`?", options: ["r stands for regex, and re needs it", "In a raw string, Python leaves the backslashes alone", "It makes the search faster"], correct: 1, explanation: "Without the r, Python itself would read `\\b` as a control character before re ever sees it."}
+  - {id: q2, prompt: "What does `.*` in `<b>.*</b>` do with `<b>a</b> <b>c</b>`?", options: ["It takes as much as it can: everything up to the last </b>", "It takes only a", "It finds both separately"], correct: 0, explanation: "Quantifiers are greedy. `.*?` takes as little as possible, and `[^<]*` cannot run past the next sign <."}
+  - {id: q3, prompt: "Which one checks the whole text?", options: ["re.match", "re.search", "re.findall", "re.fullmatch"], correct: 3, explanation: "`match` is only tied to the beginning, and `search` to nothing. For checks of input, take `fullmatch`."}
+  - {id: q4, prompt: "What does `re.search` give when nothing fits?", options: ["An empty text", "None", "An error"], correct: 1, explanation: "So ask `if hit:` before you use `hit.group()`. Otherwise you get an AttributeError about NoneType."}
+  - {id: q5, prompt: "What is ReDoS?", options: ["Input that makes a badly built pattern run nearly for ever", "A virus for log files", "A faster way to search"], correct: 0, explanation: "Regular expression denial of service. Patterns like `(a+)+` have countless ways to split the same letters."}
