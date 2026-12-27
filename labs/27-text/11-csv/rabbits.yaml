@@ -12,7 +12,7 @@
 - id: debt
   title: "The formula that forgot some countries"
   story: "A famous study said that countries with high debt do not grow. Governments used it to justify hard cuts. In 2013, the student Thomas Herndon got the spreadsheet for his homework, and found that a formula had left out several countries. The growth was 2.2 percent, not minus 0.1."
-  clue: "Lena's spreadsheet shows nonsense, and she is not alone. Print the average of the orders with `csvstat --mean`, and wonder which rows are in it."
+  clue: "Lily's spreadsheet shows nonsense, and she is not alone. Print the average of the orders with `csvstat --mean`, and wonder which rows are in it."
   when: "tried(/csvstat.*--mean/)"
   try: ["csvstat --mean -c order orders.csv"]
   link: ["Growth in a Time of Debt", "https://en.wikipedia.org/wiki/Growth_in_a_Time_of_Debt"]

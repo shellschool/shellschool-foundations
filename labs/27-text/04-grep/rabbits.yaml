@@ -14,7 +14,7 @@
   story: "GNU grep does not look at every character. If you search for a word of ten letters and the tenth character does not fit, it can jump ahead. So longer words are found faster than shorter ones. Mike Haertel, its author, says: the key is to do less."
   clue: "Measure how long a search through all logs takes, with `time`."
   when: "tried(/^time (z|e|f)?grep/)"
-  try: ["time grep -r marcus ."]
+  try: ["time grep -r martin ."]
   link: ["Why GNU grep is fast", "https://lists.freebsd.org/pipermail/freebsd-current/2010-August/019310.html"]
 
 - id: verb

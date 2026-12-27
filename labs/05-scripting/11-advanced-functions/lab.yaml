@@ -16,15 +16,15 @@ desktop:
   open: [powershell]
   policy: {exec: {LocalMachine: RemoteSigned}}
   users:
-    marcus: {full: Marcus Webb, pw: harbour2024, last: 412d, set: 700d, desc: Left the company in October 2025}
-    jonas: {full: Jonas Berg, pw: Crane-Lift-31, last: 40d, set: 90d, desc: Crane contractor}
+    martin: {full: Martin Webb, pw: harbour2024, last: 412d, set: 700d, desc: Left the company in October 2025}
+    jason: {full: Jason Berg, pw: Crane-Lift-31, last: 40d, set: 90d, desc: Crane contractor}
     oldkiosk: {full: "", pw: Kiosk-Lobby-9, last: 300d, set: 500d, on: false, desc: Lobby kiosk, replaced}
   files:
-    - {path: 'C:\Scripts\Tools.ps1', content: "# Tools for the Harbourline IT team.\n# Write your functions here, save, then load them into PowerShell with:\n#   . C:\\Scripts\\Tools.ps1\n", age: 5, owner: mira}
-    - {path: 'C:\Scripts\hosts.txt', content: "web01\nfiles01\nmail\nprinter2\ndc01\n", age: 5, owner: mira}
-    - {path: 'C:\Scripts\evidence.txt', content: "C:\\Windows\\System32\\drivers\\etc\\hosts\nC:\\Users\\mira\\Documents\\gate-log.txt\nC:\\Users\\Public\\notes-old.txt\nC:\\ProgramData\\Harbourline\\agent.log\nC:\\Users\\mira\\Documents\\shift-notes.txt\n", age: 1, owner: mira}
-    - {path: 'C:\Users\mira\Documents\gate-log.txt', content: "06:02 north gate open\n06:40 truck HLX-221 in\n07:15 truck HLX-221 out\n", age: 1}
-    - {path: 'C:\Users\mira\Documents\shift-notes.txt', content: "Night shift: camera 3 offline 02:10 to 02:25. Ticket 2311.\n", age: 1}
+    - {path: 'C:\Scripts\Tools.ps1', content: "# Tools for the Harbourline IT team.\n# Write your functions here, save, then load them into PowerShell with:\n#   . C:\\Scripts\\Tools.ps1\n", age: 5, owner: mary}
+    - {path: 'C:\Scripts\hosts.txt', content: "web01\nfiles01\nmail\nprinter2\ndc01\n", age: 5, owner: mary}
+    - {path: 'C:\Scripts\evidence.txt', content: "C:\\Windows\\System32\\drivers\\etc\\hosts\nC:\\Users\\mary\\Documents\\gate-log.txt\nC:\\Users\\Public\\notes-old.txt\nC:\\ProgramData\\Harbourline\\agent.log\nC:\\Users\\mary\\Documents\\shift-notes.txt\n", age: 1, owner: mary}
+    - {path: 'C:\Users\mary\Documents\gate-log.txt', content: "06:02 north gate open\n06:40 truck HLX-221 in\n07:15 truck HLX-221 out\n", age: 1}
+    - {path: 'C:\Users\mary\Documents\shift-notes.txt', content: "Night shift: camera 3 offline 02:10 to 02:25. Ticket 2311.\n", age: 1}
     - {path: 'C:\ProgramData\Harbourline\agent.log', content: "2026-11-18 02:10 agent: camera 3 lost\n2026-11-18 02:25 agent: camera 3 back\n", age: 1, acl: ['system:F', 'admins:F']}
 checks:
   - {id: plain, title: "Write a plain function `Test-Port` with two parameters, a computer and a port, that answers True or False. Ask it about web01 on port 443", detail: "`Test-NetConnection` with `-InformationLevel Quiet` gives just True or False.", type: simulated_state, condition: "said(/^\\s*Test-Port\\b.*web01/i, /^\\s*True\\s*$/m)"}
@@ -35,7 +35,7 @@ checks:
   - {id: proc, title: "Put the work into a `process` block, and give back one object per computer with ComputerName, Service, Port and Open. Pipe the three names again", type: simulated_state, condition: "said(/\\|\\s*Test-Port/i, /ComputerName[\\s\\S]*Open[\\s\\S]*web01[\\s\\S]*files01[\\s\\S]*mail/)"}
   - {id: rdp, title: "Feed it every name in `C:\\Scripts\\hosts.txt`, and keep only the open ones. Which computer answers on rdp?", type: answer_submitted, prompt: Computer, accept: [dc01, dc01.harbourline.lab]}
   - {id: splat, title: "Put the parameters for `Test-NetConnection` into a hash table and splat it: mail, port 587", type: simulated_state, condition: "said(/^\\s*Test-NetConnection\\s+@\\w+/i, /TcpTestSucceeded\\s*:\\s*True/)"}
-  - {id: stale, title: "Write `Get-StaleAccount` with a `-Days` parameter, 90 by default, that returns enabled accounts whose last sign-in is older. Make it `throw` for less than 1. Which account does it find with the default?", type: answer_submitted, prompt: Account, accept: [marcus, "WS-12\\marcus"], verify: "(Get-LocalUser | Where-Object { $_.Enabled -and $_.LastLogon -lt (Get-Date).AddDays(-90) }).Name"}
+  - {id: stale, title: "Write `Get-StaleAccount` with a `-Days` parameter, 90 by default, that returns enabled accounts whose last sign-in is older. Make it `throw` for less than 1. Which account does it find with the default?", type: answer_submitted, prompt: Account, accept: [martin, "WS-12\\martin"], verify: "(Get-LocalUser | Where-Object { $_.Enabled -and $_.LastLogon -lt (Get-Date).AddDays(-90) }).Name"}
   - {id: kind, title: "Run `try { Get-Item C:\\Evidence\\nope.txt } catch { 'caught' }`. It prints red text, not caught. Ask `$Error[0]` which exception type it was", type: answer_submitted, prompt: Type, accept: [System.Management.Automation.ItemNotFoundException, ItemNotFoundException], verify: "Get-Item C:\\Evidence\\nope.txt 2>$null; $Error[0].Exception.GetType().FullName"}
   - {id: stop, title: "Make the error terminating, catch exactly that type, and print your own short line with `$_.Exception.Message`", type: simulated_state, condition: "said(/catch\\s*\\[[\\w.]*ItemNotFoundException\\]/i, /^(?![\\s\\S]*At line:)[\\s\\S]*Cannot find path/) && (typed(/-ErrorAction\\s+Stop|-ea\\s+stop/i) || typed(/\\$ErrorActionPreference\\s*=\\s*['\"]?stop/i))"}
   - {id: copy, title: "Write `Copy-Evidence`: it copies each path from the pipeline into `-Destination`, and reports a failure as an object instead of stopping. Copy the list in `C:\\Scripts\\evidence.txt` to `C:\\Evidence\\2311`", detail: "Two of the five files will fail. The last one must still be copied.", type: simulated_state, condition: "wexists(C:\\Evidence\\2311\\gate-log.txt) && wexists(C:\\Evidence\\2311\\shift-notes.txt) && said(/\\|\\s*Copy-Evidence/i, /False[\\s\\S]*False/)"}

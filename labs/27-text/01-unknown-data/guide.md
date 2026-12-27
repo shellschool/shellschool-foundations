@@ -68,7 +68,7 @@ A black question mark means: this byte is not valid UTF-8. `file` says ISO-8859,
 ? `iconv -f WINDOWS-1252 -t UTF-8 visitors.csv > ~/clean/visitors.csv`.
 ! iconv -f WINDOWS-1252 -t UTF-8 visitors.csv > ~/clean/visitors.csv
 ! cat ~/clean/visitors.csv
-~ if exists(/home/learner/clean/visitors.csv) && !has(/home/learner/clean/visitors.csv, /René/): Look at the names in your new file. They are not right yet. Try `-f WINDOWS-1252`.
+~ if exists(/home/learner/clean/visitors.csv) && !has(/home/learner/clean/visitors.csv, /Renée/): Look at the names in your new file. They are not right yet. Try `-f WINDOWS-1252`.
 ~ cmd /iconv .*-t (WINDOWS-1252|LATIN1)/i: You mixed up from and to. `-f` is what the file is now, `-t` is what you want.
 # What nobody sees
 ## bom > The byte order mark
@@ -88,13 +88,13 @@ You know that exactly three bytes are too many. `tail -c +4` prints everything f
 ~ if has(/home/learner/clean/staff.csv, /^(d|,|login)/): You cut off too much. Start at byte 4: `tail -c +4`.
 ~ if has(/home/learner/clean/staff.csv, /^101/): Now the whole header is gone. Remove only three bytes, not a line.
 ## twin > Letters that lie
-Unicode has letters that look the same but are different characters. Whoever creates an account `mira` with a foreign a can hide behind the real Mira. A search for everything outside ASCII brings it to light.
+Unicode has letters that look the same but are different characters. Whoever creates an account `mary` with a foreign a can hide behind the real Mary. A search for everything outside ASCII brings it to light.
 ? Search the staff list for characters that are not ASCII. The lesson has the pattern.
 ? `grep -nP '[^\x00-\x7F]' staff.csv`. Line 1 may also appear, because of the BOM.
 ? `grep -nP '[^\x00-\x7F]' ~/clean/staff.csv` shows the account with the id **108**.
-~ ans 101: That is the real Mira. The other one has the strange letter.
+~ ans 101: That is the real Mary. The other one has the strange letter.
 ~ ans 9: That is the number of the line. The id stands behind it.
-~ cmd /^grep (-\w+ )*mira/: This finds only the real one, because you typed a normal a. Search for characters that are **not** ASCII.
+~ cmd /^grep (-\w+ )*mary/: This finds only the real one, because you typed a normal a. Search for characters that are **not** ASCII.
 ## space > Make the invisible visible
 For a computer, `harbour-guest` and `harbour-guest` plus a space are two different texts. Such spaces come from copying and from sloppy exports, and they spoil every count.
 ? Look at the ends of the lines, as you did with gates.txt.

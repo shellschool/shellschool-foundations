@@ -81,7 +81,7 @@ A service account belongs to a program. This one normally works from inside, fro
 ? The address stands in `source_ip`. The name is one level deeper, in `user`.
 ? `select(.source_ip == "198.51.100.201") | .user.name`
 ? `jq -r 'select(.source_ip == "198.51.100.201") | .user.name' cloud.json | sort -u` prints **svc-deploy**.
-~ ans marcus: That was on the gateway. In the cloud, the stranger uses another account.
+~ ans martin: That was on the gateway. In the cloud, the stranger uses another account.
 ~ cmd /\.user' cloud|\| \.user$/: That is the whole object. The name is in `.user.name`.
 ## made > Reading an audit log
 An intruder does not want to depend on a stolen key. So they create an account of their own, with a harmless name. If you only change the stolen key, they are still inside.

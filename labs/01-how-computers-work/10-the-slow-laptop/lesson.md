@@ -1,7 +1,7 @@
 # Case file: the slow laptop
 
 ## The situation
-It is 09:14 on Wednesday. Mira from operations opened an invoice this morning. Since then the fan has not stopped and everything takes forever. You have her laptop in front of you.
+It is 09:14 on Wednesday. Mary from operations opened an invoice this morning. Since then the fan has not stopped and everything takes forever. You have her laptop in front of you.
 
 This is a **capstone**: fewer instructions, more thinking. You have already used every tool you need.
 

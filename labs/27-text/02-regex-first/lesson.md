@@ -79,7 +79,7 @@ Always put the pattern in single quotes. Otherwise the shell changes characters 
 To describe a line of a log, copy one line and replace the parts that change:
 
 ```
-2026-11-16 17:32:44 door=server-room badge=4431 name="Marcus Oduya" result=DENIED
+2026-11-16 17:32:44 door=server-room badge=4431 name="Martin Olson" result=DENIED
             17:32:.*door=server-room.*DENIED$
 ```
 

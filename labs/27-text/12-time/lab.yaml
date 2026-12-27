@@ -16,16 +16,16 @@ desktop:
   apps: [terminal, editor, files, guide]
   open: [terminal]
   banner: false
-  notify: {title: "From: Priya", body: "I tried to put last night in order and gave up. The VPN is run from India, the mail provider sits in America, the cameras in Rotterdam. Can you bring it all to one time?", icon: report}
+  notify: {title: "From: Paige", body: "I tried to put last night in order and gave up. The VPN is run from India, the mail provider sits in America, the cameras in Rotterdam. Can you bring it all to one time?", icon: report}
 checks:
   - {id: now, title: "Print the time of this moment in UTC, in the form `2026-11-18T09:14:06Z`", type: simulated_state, condition: "said(/\\bdate\\b/, /^2026-11-18T\\d\\d:\\d\\d:\\d\\d(Z|\\+00:00)$/m)"}
   - {id: epoch, title: "A database shows the time `1794968232`. Which time is that in UTC?", type: answer_submitted, prompt: "Time, HH:MM:SS", accept: ["02:17:12", "2026-11-18T02:17:12Z", "2026-11-18 02:17:12"], verify: "date -u -d @1794968232 +%T"}
   - {id: secs, title: "How many seconds after 1970 is `2026-11-18 02:41:39 UTC`?", type: answer_submitted, prompt: Seconds, accept: ["1794969699"], verify: "date -u -d '2026-11-18 02:41:39 UTC' +%s"}
-  - {id: vpn, title: "`vpn.log`: when did marcus connect, in UTC?", type: answer_submitted, prompt: "Time, HH:MM:SS", accept: ["02:11:30", "2026-11-18T02:11:30Z"], verify: "date -u -d \"$(head -1 vpn.log | cut -d' ' -f1)\" +%T"}
+  - {id: vpn, title: "`vpn.log`: when did martin connect, in UTC?", type: answer_submitted, prompt: "Time, HH:MM:SS", accept: ["02:11:30", "2026-11-18T02:11:30Z"], verify: "date -u -d \"$(head -1 vpn.log | cut -d' ' -f1)\" +%T"}
   - {id: mail, title: "`mail.txt`: when was the mail about the new login sent, in UTC?", type: answer_submitted, prompt: "Time, HH:MM:SS", accept: ["02:18:05", "2026-11-18T02:18:05Z"], verify: "date -u -d 'Tue, 17 Nov 2026 21:18:05 -0500' +%T"}
   - {id: cam, title: "`camera.txt` has local time and no zone. When did camera 7 see the first movement, in UTC?", detail: "Rotterdam uses the zone `Europe/Amsterdam`.", type: answer_submitted, prompt: "Time, HH:MM:SS", accept: ["02:16:40", "2026-11-18T02:16:40Z"], verify: "date -u -d 'TZ=\"Europe/Amsterdam\" 2026-11-18 03:16:40' +%T"}
   - {id: order, title: "Now compare. What came first?", detail: "The VPN connection, the movement at gate 2, the login on the portal at 02:17:12 UTC, or the mail?", type: answer_submitted, prompt: "vpn, camera, login or mail", accept: [vpn, "vpn connection", "the vpn", "the vpn connection"]}
-  - {id: meet, title: "Mira invites the VPN team in India to a call on 20 November at 15:00 UTC. What time is that for them?", detail: "The zone is `Asia/Kolkata`.", type: answer_submitted, prompt: "Time, HH:MM", accept: ["20:30", "8:30 pm", "20:30:00"], verify: "TZ=Asia/Kolkata date -d '2026-11-20 15:00 UTC' +%H:%M"}
+  - {id: meet, title: "Mary invites the VPN team in India to a call on 20 November at 15:00 UTC. What time is that for them?", detail: "The zone is `Asia/Kolkata`.", type: answer_submitted, prompt: "Time, HH:MM", accept: ["20:30", "8:30 pm", "20:30:00"], verify: "TZ=Asia/Kolkata date -d '2026-11-20 15:00 UTC' +%H:%M"}
   - {id: long, title: "In Rotterdam, 25 October 2026 was a strange day. How many hours did it have?", type: answer_submitted, prompt: Hours, accept: ["25", "25 hours"], verify: "echo $(( ($(TZ=Europe/Amsterdam date -d 2026-10-26 +%s) - $(TZ=Europe/Amsterdam date -d 2026-10-25 +%s)) / 3600 ))"}
   - {id: year, title: "`old-auth.log` has no year. In which year was the line of `Dec 31 23:59:58` written?", detail: "The date of the file helps: `ls -l`.", type: answer_submitted, prompt: Year, accept: ["2025"]}
   - {id: skew, title: "The clock of the kiosk is wrong: read `kiosk.txt`. When did the upload really start, in UTC?", type: answer_submitted, prompt: "Time, HH:MM:SS", accept: ["02:24:32", "2026-11-18T02:24:32Z"], verify: "date -u -d '2026-11-18 02:28:44 UTC - 252 seconds' +%T"}

@@ -12,7 +12,7 @@
 | Case | Rule | Example |
 |---|---|---|
 | A normal value | As it is | `3001` |
-| A value with a comma | In double quotes | `"Lindqvist, Berg AB"` |
+| A value with a comma | In double quotes | `"Lawson, Burke Ltd"` |
 | A value with a quote | In quotes, and the quote doubled | `"The ""Blue Anchor"""` |
 | A value with a line end | In quotes, over several lines | `"Call before 10:00,` ... |
 

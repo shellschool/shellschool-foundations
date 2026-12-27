@@ -87,9 +87,9 @@ Many programs want a list in one line. `paste -s` joins all lines, and `-d,` put
 Data from people is messy. If you count before you clean, one person becomes three. `tr` changes every capital letter into a small one, and then the numbers are right.
 ? `tr` replaces characters. It reads from standard input, so use `<`.
 ? `tr A-Z a-z < logins.txt`, and then count as usual.
-? `tr A-Z a-z < logins.txt | sort | uniq -c` shows **8** for mira.
+? `tr A-Z a-z < logins.txt | sort | uniq -c` shows **8** for mary.
 ~ cmd /^tr \S+ \S+ logins/: `tr` does not open files. Write `< logins.txt`.
-~ cmd /^sort logins.txt \| uniq -c$/: Mira, MIRA and mira are counted one by one. Change them to small letters first.
+~ cmd /^sort logins.txt \| uniq -c$/: Mary, MARY and mary are counted one by one. Change them to small letters first.
 # Two lists
 ## twice > The top list
 Each badge should exist once. If a number was printed twice, two people can open the same doors, and the log cannot tell them apart. `uniq -d` shows exactly these cases.

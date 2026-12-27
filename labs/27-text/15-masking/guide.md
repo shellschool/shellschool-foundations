@@ -70,7 +70,7 @@ If the support finds something about user-05, you need to know who that is. This
 ~ if exists(/home/learner/share/map.csv): Not into the shared folder! With this list, everything is open again. Move it: `mv ~/share/map.csv ~/`.
 ~ if lines(/home/learner/map.csv, 7) && !mode(/home/learner/map.csv, 600): The list is right. Now nobody else should read it: `chmod 600 ~/map.csv`.
 ## hash > Why a hash is not a hiding place
-Marcus is right that nobody can calculate a hash backwards. But you can go forwards: calculate the hash of all 200 badges, and compare. For a computer that is nothing. The badge even turns out to be his own.
+Martin is right that nobody can calculate a hash backwards. But you can go forwards: calculate the hash of all 200 badges, and compare. For a computer that is nothing. The badge even turns out to be his own.
 ? A loop over all numbers: `for n in $(seq 4400 4599)`.
 ? In the loop: `printf %s $n | sha256sum` gives the hash. Compare the first 64 characters with the file.
 ? `for n in $(seq 4400 4599); do h=$(printf %s $n | sha256sum | cut -d' ' -f1); grep -q $h badge.txt && echo $n; done` prints **4431**.
@@ -95,6 +95,6 @@ Rounding the age and leaving out the site makes the groups bigger. Now nobody is
 You have cleaned your own files. But the folder is sent as a whole. So at the end, search the folder, and not your memory. A friendly note from a colleague is the classic mistake.
 ? Search all files in the folder for the beginning of a phone number.
 ? `grep -rnE '\+[0-9]' ~/share`
-? It finds the home number of Lena Brandt in **case.txt**. Remove the line before you send anything.
+? It finds the home number of Lily Bright in **case.txt**. Remove the line before you send anything.
 ~ ans app.log: You have hidden the numbers there. Look at the files that you did not write.
 ~ cmd /^grep (?!.*-\w*r).*share$/: For a whole folder, grep needs `-r`.

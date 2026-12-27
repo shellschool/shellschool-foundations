@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, files, editor, guide]
   open: [terminal]
   banner: false
-  notify: {title: "From: Priya", body: "Here is the log of the customer portal since yesterday, plus a few lists from the office. I need numbers, not lines. Thank you!", icon: report}
+  notify: {title: "From: Paige", body: "Here is the log of the customer portal since yesterday, plus a few lists from the office. I need numbers, not lines. Thank you!", icon: report}
 checks:
   - {id: first, title: "Cut the first column out of `access.log`: the addresses. Which address sent the most requests?", type: answer_submitted, prompt: Address, accept: ["192.0.2.83"], verify: "cut -d' ' -f1 access.log | sort | uniq -c | sort -rn | head -1 | tr -s ' ' | cut -d' ' -f3"}
   - {id: distinct, title: "How many different addresses are in the log?", type: answer_submitted, prompt: Number, accept: ["37"], verify: "cut -d' ' -f1 access.log | sort -u | wc -l"}
@@ -29,7 +29,7 @@ checks:
   - {id: sizes, title: "`folders.txt` shows how much space each folder takes. Sort it properly. Which folder is the third biggest?", type: answer_submitted, prompt: Folder, accept: [/srv/share, srv/share, share], verify: "sort -rh folders.txt | sed -n 3p | cut -f2"}
   - {id: ips, title: "Sort `blocked.txt` so that .9 comes before .23, and save it as `~/blocked-sorted.txt`", type: simulated_state, condition: "has(/home/learner/blocked-sorted.txt, /^192\\.0\\.2\\.45\\n192\\.0\\.2\\.250\\n198\\.51\\.100\\.9\\n198\\.51\\.100\\.23\\n198\\.51\\.100\\.100\\n198\\.51\\.100\\.201\\n203\\.0\\.113\\.9\\n203\\.0\\.113\\.77\\n203\\.0\\.113\\.142\\n$/)"}
   - {id: line, title: "The firewall wants them in one line with commas between them. Write it to `~/blocked-line.txt`", type: simulated_state, condition: "has(/home/learner/blocked-line.txt, /^(?=.*203\\.0\\.113\\.9(,|$))(?=.*192\\.0\\.2\\.45(,|$))\\d+(\\.\\d+){3}(,\\d+(\\.\\d+){3}){8}\\n?$/)"}
-  - {id: case, title: "In `logins.txt`, people write their names as they like. How many logins did `mira` really have?", type: answer_submitted, prompt: Number, accept: ["8"], verify: "tr A-Z a-z < logins.txt | grep -cx mira"}
+  - {id: case, title: "In `logins.txt`, people write their names as they like. How many logins did `mary` really have?", type: answer_submitted, prompt: Number, accept: ["8"], verify: "tr A-Z a-z < logins.txt | grep -cx mary"}
   - {id: twice, title: "One badge number in `printed-badges.txt` was printed twice. Which one?", type: answer_submitted, prompt: Badge number, accept: ["4502"], verify: "sort printed-badges.txt | uniq -d"}
   - {id: new, title: "`seen-monday.txt` and `seen-tuesday.txt` list the computers on our network. How many were there on Tuesday but not on Monday?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "comm -13 <(sort seen-monday.txt) <(sort seen-tuesday.txt) | wc -l"}
   - {id: orphan, title: "`people.csv` has numbers and names, `badges.csv` has badges and the numbers of people. Join them. Which badge belongs to nobody?", detail: "Both files must be sorted by the number of the person.", type: answer_submitted, prompt: Badge number, accept: ["4599"], verify: "join -t, -1 1 -2 2 -v 2 <(sort people.csv) <(sort -t, -k2,2 badges.csv) | cut -d, -f2"}

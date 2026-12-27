@@ -75,8 +75,8 @@ People with failed events should hear from you: was that you? The log knows name
 ? `jq -r --slurpfile p people.json '($p[0] | INDEX(.name)) as $dir | select(.ok | not) | $dir[.user.name].mail // empty' cloud.json | sort -u > ~/mails.txt`
 ! jq -r --slurpfile p people.json '($p[0] | INDEX(.name)) as $dir | select(.ok | not) | $dir[.user.name].mail // empty' cloud.json | sort -u > ~/mails.txt
 ~ if has(/home/learner/mails.txt, /null/): Services have no mail address, so you get null. Leave them out with `// empty`.
-~ if has(/home/learner/mails.txt, /lena/): Lena has no failed event. Choose with `select(.ok | not)` first.
-~ if has(/home/learner/mails.txt, /(mira@\S+\n)[\s\S]*\1/): Each address only once, please: `| sort -u`.
+~ if has(/home/learner/mails.txt, /lily/): Lily has no failed event. Choose with `select(.ok | not)` first.
+~ if has(/home/learner/mails.txt, /(mary@\S+\n)[\s\S]*\1/): Each address only once, please: `| sort -u`.
 ## safe > Build a new object
 Real logs make the best exercises, but they tell a lot about real people. So remove what is not needed, and replace what identifies somebody. You will learn much more about this in lab 15.
 ? One filter deletes a key, another one sets a value.

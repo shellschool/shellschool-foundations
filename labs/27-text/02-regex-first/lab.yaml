@@ -16,7 +16,7 @@ desktop:
   apps: [tester, terminal, files, guide]
   open: [tester]
   banner: false
-  notify: {title: "From: Priya", body: "You will need patterns every day here. Start with the ten exercises in the Regex Tester. Then help me with ~/door.log, please.", icon: report}
+  notify: {title: "From: Paige", body: "You will need patterns every day here. Start with the ten exercises in the Regex Tester. Then help me with ~/door.log, please.", icon: report}
   regexText: "2026-11-16 17:32:44 door=server-room badge=4431 result=DENIED\n2026-11-16 17:33:11 door=server-room badge=4431 result=GRANTED\n2026-11-16 17:41:02 door=gate-2 badge=7003 result=GRANTED\n"
   regex:
     - {id: word, title: "1. Plain text", goal: "Most characters stand for themselves. Find every line with the word `DENIED`.", yes: ["badge=4431 result=DENIED", "DENIED at gate-1"], no: ["badge=4431 result=GRANTED", "result=denied", "result=DENY"]}

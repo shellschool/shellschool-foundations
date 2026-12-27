@@ -94,5 +94,5 @@ Three refusals within seconds, and then it worked. Such a burst is always worth 
 ? Describe three things in the right order: the time, the door, the result.
 ? `11-16 17:32:`, then `.*`, then `server-room`, and so on.
 ? `grep -E '11-16 17:32:.*server-room.*DENIED' door.log` shows three lines with the badge **4431**.
-~ ans Marcus: That is the name. The question asks for the number of the badge.
+~ ans Martin: That is the name. The question asks for the number of the badge.
 ~ cmd /server-room.*17:32/: The order matters. In the log, the time stands before the door.

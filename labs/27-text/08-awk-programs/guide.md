@@ -58,10 +58,10 @@ Now you build a real detection rule: many failures and then a success, from the 
 ~ cmd /^(\.\/|~\/)guess\.awk/: awk has to run it: `awk -f ~/guess.awk auth.log`.
 ## stay > Time
 What could the intruder do in that time? To answer this, you need to know how long the session was open. Turn both times into seconds, or calculate in your head. For a script, only the first way works.
-? Search for the two lines: `grep marcus auth.log | grep session`.
+? Search for the two lines: `grep martin auth.log | grep session`.
 ? 02:15:04 to 02:41:39. How many full minutes is that?
 ? From 02:15:04 to 02:41:39 it is **26** minutes and 35 seconds.
-~ cmd /^grep marcus auth\.log$/: Too many lines. Add `| grep session`.
+~ cmd /^grep martin auth\.log$/: Too many lines. Add `| grep session`.
 ## beat > Rhythm and holes
 A person clicks irregularly. A program calls at fixed times. `mktime` turns the time of each line into seconds, and then you compare each call with the one before.
 ? First look only at these lines: `grep 'dst=198.51.100.77' fw.log | head`.

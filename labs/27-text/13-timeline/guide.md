@@ -1,10 +1,10 @@
 # One form for all
 ## auth > The tool for each kind
 Start with the login. syslog writes the month as a word and no year, so you write that part yourself. The message has a different length each time. A loop puts its words together again, from field 6 to the end.
-? Which lines do you need? `grep marcus logs/auth.log | grep -E 'Accepted password|session'`.
+? Which lines do you need? `grep martin logs/auth.log | grep -E 'Accepted password|session'`.
 ? The time is `"2026-11-" $2 "T" $3 "Z"`. Then come `,auth,gw01,` and the message.
-? `awk '/marcus/ && /Accepted password|session/ {m = $6; for (i = 7; i <= NF; i++) m = m " " $i; print "2026-11-" $2 "T" $3 "Z,auth,gw01," m}' logs/auth.log > ~/tl/auth.csv`
-! awk '/marcus/ && /Accepted password|session/ {m = $6; for (i = 7; i <= NF; i++) m = m " " $i; print "2026-11-" $2 "T" $3 "Z,auth,gw01," m}' logs/auth.log > ~/tl/auth.csv
+? `awk '/martin/ && /Accepted password|session/ {m = $6; for (i = 7; i <= NF; i++) m = m " " $i; print "2026-11-" $2 "T" $3 "Z,auth,gw01," m}' logs/auth.log > ~/tl/auth.csv`
+! awk '/martin/ && /Accepted password|session/ {m = $6; for (i = 7; i <= NF; i++) m = m " " $i; print "2026-11-" $2 "T" $3 "Z,auth,gw01," m}' logs/auth.log > ~/tl/auth.csv
 ! cat ~/tl/auth.csv
 ~ if has(/home/learner/tl/auth.csv, /^Nov/m): The time has to be in the form 2026-11-18T02:15:04Z. Build it from `$2` and `$3`.
 ~ if has(/home/learner/tl/auth.csv, /T\d\d:\d\d:\d\d,/): The `Z` for UTC is missing behind the time.
@@ -13,10 +13,10 @@ Start with the login. syslog writes the month as a word and no year, so you writ
 26 lines with the same text do not tell more than one line with a number. Keep the time of the first one, because it says when the attack began. `>>` adds the line to your file.
 ? `if (!n++) t = $3` remembers the time only for the first line, and counts all of them.
 ? At the `END`, print the time, `,auth,gw01,` and the number.
-? `awk '/Failed password for marcus/ {if (!n++) t = $3} END {print "2026-11-18T" t "Z,auth,gw01," n " failed passwords for marcus"}' logs/auth.log >> ~/tl/auth.csv`
-! awk '/Failed password for marcus/ {if (!n++) t = $3} END {print "2026-11-18T" t "Z,auth,gw01," n " failed passwords for marcus"}' logs/auth.log >> ~/tl/auth.csv
+? `awk '/Failed password for martin/ {if (!n++) t = $3} END {print "2026-11-18T" t "Z,auth,gw01," n " failed passwords for martin"}' logs/auth.log >> ~/tl/auth.csv`
+! awk '/Failed password for martin/ {if (!n++) t = $3} END {print "2026-11-18T" t "Z,auth,gw01," n " failed passwords for martin"}' logs/auth.log >> ~/tl/auth.csv
 ~ if has(/home/learner/tl/auth.csv, /26 failed/) && !has(/home/learner/tl/auth.csv, /Accepted/): The three other lines are gone. Use `>>` to add a line, `>` replaces the file.
-~ if has(/home/learner/tl/auth.csv, /\D27\D.*failed/i): One line too many. Count only the failures for marcus.
+~ if has(/home/learner/tl/auth.csv, /\D27\D.*failed/i): One line too many. Count only the failures for martin.
 ~ if has(/home/learner/tl/auth.csv, /02:14:\d\dZ.*26/) && !has(/home/learner/tl/auth.csv, /02:14:02Z/): This is the time of another line. Take the first one, 02:14:02.
 ## web > The tool for each kind
 80 requests to `/api/` are one automatic row, so leave them out here. The four others change the story: the page with the form, the login, the download, the logout. sed takes the pieces out and puts them into the new order.
@@ -82,7 +82,7 @@ If you only repair what you noticed first, the stranger stays. The timeline show
 ? Look at the events before 02:14. Which account did the stranger use in the cloud?
 ? It is in the column host of the lines with cloud.
 ? Since 01:20:11, the stranger used **svc-deploy**.
-~ ans marcus: His password was guessed at 02:15. Which account was used before that?
+~ ans martin: His password was guessed at 02:15. Which account was used before that?
 ~ ans support-tmp: This one was created by the stranger. With which account?
 ## mins > Read the story
 Such numbers show how fast you would have to be. If an alarm needs ten minutes, the data are gone. That is an argument for alarms that act on their own.

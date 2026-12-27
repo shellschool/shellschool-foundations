@@ -85,7 +85,7 @@ Now with a real log. Most attacks try names that do not exist here. A failed pas
 The rule at Harbourline is: keys only. So a login with a password should not exist. `-o` prints only the match, and `\K` cuts off the label. Then nothing remains but the name.
 ? The line begins with "Accepted password for". What comes behind it is the name.
 ? `grep -oP 'Accepted password for \K\w+'` and the name of the file.
-? `grep -oP 'Accepted password for \K\w+' auth.log` prints **marcus**.
+? `grep -oP 'Accepted password for \K\w+' auth.log` prints **martin**.
 ~ cmd /Accepted publickey/: Those are the normal logins with a key. Search for `Accepted password`.
 ~ ans 198.51.100.201: That is where the login came from. Remember it. The question asks for the name.
 ## net > An address in a pattern

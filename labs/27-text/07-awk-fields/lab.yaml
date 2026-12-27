@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, files, editor, guide]
   open: [terminal]
   banner: false
-  notify: {title: "From: Mira", body: "The line to the internet was full last night. The firewall log is ~/fw.log. I also have three small questions about other files.", icon: report}
+  notify: {title: "From: Mary", body: "The line to the internet was full last night. The firewall log is ~/fw.log. I also have three small questions about other files.", icon: report}
 checks:
   - {id: cols, title: "Print only the address and the status code of every line in `access.log`", detail: "These are columns 1 and 9.", type: simulated_state, condition: "said(/^\\s*g?awk .*access\\.log/, /^\\d+(\\.\\d+){3} \\d{3}\\n\\d+(\\.\\d+){3} \\d{3}\\n/)"}
   - {id: last, title: "The columns in `connections.txt` are not aligned. Which address, with port, does the process `update-svc` talk to?", type: answer_submitted, prompt: "Address:port", accept: ["198.51.100.77:8443"], verify: "awk '$6 == \"update-svc\" {print $5}' connections.txt"}

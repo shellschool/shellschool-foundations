@@ -46,11 +46,11 @@ An **alias** is a short name for a longer command: `alias ll='ls -la'`. It is go
 A **script** is a text file with commands. The first line says which program should read it. Whatever you type after the script's name arrives as `$1`, `$2` and so on.
 ? The script needs only two lines. Write it with `nano hello.sh`, or in the Text Editor.
 ? Line 1 is `#!/bin/bash`. Line 2 prints a greeting that contains `$1`, which is the first word after the script's name.
-? The file: `#!/bin/bash` and `echo "Hello, $1"`. Save it. Then `chmod +x hello.sh`, and `./hello.sh Mira`.
+? The file: `#!/bin/bash` and `echo "Hello, $1"`. Save it. Then `chmod +x hello.sh`, and `./hello.sh Mary`.
 ! printf '#!/bin/bash\necho "Hello, $1"\n' > hello.sh
 ! chmod +x hello.sh
-! ./hello.sh Mira
-~ cmd /^\.\/hello\.sh$/: It runs, but you gave it no name. Try `./hello.sh Mira`.
+! ./hello.sh Mary
+~ cmd /^\.\/hello\.sh$/: It runs, but you gave it no name. Try `./hello.sh Mary`.
 ~ cmd /^hello\.sh/: Add `./` in front, so the shell looks in this folder.
 ~ if has(/home/learner/hello.sh, /echo/) && !has(/home/learner/hello.sh, /\$\{?1/): The script does not use the name you give it yet. Put `$1` in the greeting.
 ~ if has(/home/learner/hello.sh, /\$\{?1/) && !has(/home/learner/hello.sh, /^#!/): Add `#!/bin/bash` as the very first line.
@@ -79,18 +79,18 @@ A **loop** does the same thing for each item in a list. `if` chooses what happen
 When a script does something odd, let it show its work. With `-x`, bash prints each line just before it runs.
 ? You start the script through bash and add an option.
 ? The option is `-x`. The lines with a plus sign show what is about to run.
-? `bash -x hello.sh Mira`
-! bash -x hello.sh Mira
-~ cmd /^\.\/\w+\.sh/: Start it through bash this time: `bash -x hello.sh Mira`.
+? `bash -x hello.sh Mary`
+! bash -x hello.sh Mary
+~ cmd /^\.\/\w+\.sh/: Start it through bash this time: `bash -x hello.sh Mary`.
 ## path > Variables
 You had to type `./` because your folder is not in `PATH`. Add your own `bin` folder and your scripts work like any other command. Keep the old list, or `ls` will stop working.
 ? Three steps: make the folder, move the script, tell the shell about the folder.
 ? PATH is a list with colons. Put your folder in front and keep the rest: `"$HOME/bin:$PATH"`.
-? `mkdir -p bin`, `mv hello.sh bin/`, `export PATH="$HOME/bin:$PATH"`, then `hello.sh Mira` without the `./`.
+? `mkdir -p bin`, `mv hello.sh bin/`, `export PATH="$HOME/bin:$PATH"`, then `hello.sh Mary` without the `./`.
 ! mkdir -p bin
 ! mv hello.sh bin/
 ! export PATH="$HOME/bin:$PATH"
-! hello.sh Mira
+! hello.sh Mary
 ~ cmd /^(export )?PATH=(?!.*\$PATH)/: The old list is gone, so most commands are missing now. Repair it with `export PATH="$HOME/bin:/usr/local/bin:/usr/bin:/bin"`.
 ~ if exists(/home/learner/bin/hello.sh) && !path-changed: It is in the right folder. Now add that folder to PATH.
 ~ if path-changed && !exists(/home/learner/bin/hello.sh): PATH is ready. Now move the script: `mkdir -p bin`, then `mv hello.sh bin/`.

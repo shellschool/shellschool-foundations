@@ -17,7 +17,7 @@ desktop:
   apps: [terminal, jsontree, editor, files, guide]
   open: [jsontree, terminal]
   banner: false
-  notify: {title: "From: Priya", body: "~/inventory.json is the list of our servers, ~/cloud.json the audit log of our cloud account. Something in the log worries me. Learn to read JSON first, then look.", icon: report}
+  notify: {title: "From: Paige", body: "~/inventory.json is the list of our servers, ~/cloud.json the audit log of our cloud account. Something in the log worries me. Learn to read JSON first, then look.", icon: report}
 checks:
   - {id: pretty, title: "`inventory.json` is one endless line. Print it in a form that people can read", type: simulated_state, condition: "said(/\\bjq\\b/, /^\\{\\n {2}\"generated\"[\\s\\S]*\\n {2}\"servers\": \\[/)"}
   - {id: path, title: "Open the **JSON Explorer**. Find the server `db01`, and click on its used disk space, `used_gb`", detail: "Above the tree, you see the path to the value.", type: simulated_state, condition: "jt-path == .servers[3].disk.used_gb"}

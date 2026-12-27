@@ -76,7 +76,7 @@ Two groups remember the two parts of the name. In the new text, you call them by
 ? `sed -E 's/(.+) (.+)/\2, \1/' staff.txt > ~/staff-list.txt`
 ! sed -E 's/(.+) (.+)/\2, \1/' staff.txt > ~/staff-list.txt
 ~ cmd /^sed (?!.*-\w*[Er]).*\(\.\+\)/: Without `-E`, the brackets are normal characters. Add `-E`.
-~ if has(/home/learner/staff-list.txt, /^Brandt Lena/): The comma is missing between the names.
+~ if has(/home/learner/staff-list.txt, /^Bright Lily/): The comma is missing between the names.
 ## dates > Reuse what you found
 If the year comes first, then the month, then the day, a plain sort puts the dates in order. Look at the first line too: `05/40` also has a slash and must not change. So describe the date exactly, and pin it to the start of the line.
 ? Three groups: two digits, two digits, four digits. Use `#` as the separator.

@@ -122,7 +122,7 @@ Such a chart needs no program and no permission, and it shows at once when somet
 5. `awk '/Failed password/ {c[$1 " " $2 " " substr($3, 1, 5)]++} END {for (m in c) print c[m], m}' auth.log | sort -rn`
 6. The loop for `from`, with `f[$(i+1)]++`
 7. `~/guess.awk` from this lesson
-8. `grep marcus auth.log | grep session`, and calculate
+8. `grep martin auth.log | grep session`, and calculate
 9. `mktime` for the lines with 198.51.100.77
 10. The program for holes
 11. The chart

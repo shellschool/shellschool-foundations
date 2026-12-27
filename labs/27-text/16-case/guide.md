@@ -69,7 +69,7 @@ Semicolons, and one of them inside an address. csvkit can read that. First make 
 ? What do 11 of them have in common, that the first two do not? Look at the delivery address.
 ? Add `| csvgrep -c ship_to -m 'Locker 14' > case/fraud.csv`.
 ! csvformat -d ';' evidence/orders.csv | csvgrep -c card -f case/found.txt | csvgrep -c ship_to -m 'Locker 14' > case/fraud.csv
-~ if has(/home/learner/case/fraud.csv, /Dahl|Koch/): The first two orders are from Monday and Tuesday, by the real owners. The attack had not even begun. Leave them out.
+~ if has(/home/learner/case/fraud.csv, /Dale|Cook/): The first two orders are from Monday and Tuesday, by the real owners. The attack had not even begun. Leave them out.
 ~ if lines(/home/learner/case/fraud.csv, 11) && !has(/home/learner/case/fraud.csv, /order/): The orders are right. The header is missing.
 ## loss > Orders from Europe
 Finance will ask this first. In this file, the comma is the decimal point, so awk would only read the part before it. Change it, and then add.

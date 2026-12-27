@@ -73,7 +73,7 @@ jq -r '.servers[] | "\(.ip) \(.name)"' inventory.json
 |---|---|
 | `select(.ok == false)` | Events that failed |
 | `select(.ok \| not)` | The same |
-| `select(.user.name == "mira")` | Events of mira |
+| `select(.user.name == "mary")` | Events of mary |
 | `select(.disk.used_gb > 400)` | Servers with more than 400 GB in use |
 | `select(.ports \| index(445))` | Servers with 445 in the list |
 | `select(.action \| startswith("iam."))` | Actions that begin with iam. |

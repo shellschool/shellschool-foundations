@@ -11,7 +11,7 @@ Each of these programs does one small thing. The pipe `|` hands the output of on
 
 ## Cut out columns
 ```
-192.0.2.83 - priya [18/Nov/2026:09:09:02 +0000] "GET /track HTTP/1.1" 200 6188 "-" "Mozilla/5.0 ..."
+192.0.2.83 - paige [18/Nov/2026:09:09:02 +0000] "GET /track HTTP/1.1" 200 6188 "-" "Mozilla/5.0 ..."
 1          2 3     4                     5       6    7      8         9   10   11  12
 ```
 
@@ -86,7 +86,7 @@ The order also depends on the **language settings**. In English, upper and lower
 | `tr -s ' '` | Several spaces become one |
 | `tr ',' '\n'` | One entry per line |
 
-Clean first, then count. Otherwise Mira, MIRA and mira are three people.
+Clean first, then count. Otherwise Mary, MARY and mary are three people.
 
 `paste -sd,` does the opposite of the last line: it joins all lines into one, with commas.
 

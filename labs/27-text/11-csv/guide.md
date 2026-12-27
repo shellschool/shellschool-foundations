@@ -14,12 +14,12 @@ A value in quotes may contain a line end. So one customer can take two lines, an
 ! csvlook customers.csv
 ~ cmd /^column -s,/: `column` also splits at commas inside of quotes. Use `csvlook`.
 ## mails > csvkit
-`cut` sees a comma and cuts, also in the middle of "Lindqvist, Berg AB". Then an address of a customer disappears, and nobody notices. `csvcut` takes columns by name and respects the quotes.
+`cut` sees a comma and cuts, also in the middle of "Lawson, Burke Ltd". Then an address of a customer disappears, and nobody notices. `csvcut` takes columns by name and respects the quotes.
 ? First compare: `cut -d, -f3 customers.csv`. Which line is wrong?
 ? `csvcut -c` takes the name of a column.
 ? `csvcut -c email customers.csv > ~/emails.txt`
 ! csvcut -c email customers.csv > ~/emails.txt
-~ if has(/home/learner/emails.txt, /Berg AB"/): Here you see it: a piece of a name instead of an address. Use `csvcut -c email`.
+~ if has(/home/learner/emails.txt, /Burke Ltd"/): Here you see it: a piece of a name instead of an address. Use `csvcut -c email`.
 ~ if has(/home/learner/emails.txt, /then send/): The note over two lines got into it. Use `csvcut -c email`.
 ## german > csvkit
 grep would find DE anywhere in the line, and lose the header. `csvgrep` looks only into one column and keeps the first line, so the result is a complete CSV file again.
@@ -52,18 +52,18 @@ This mistake has cost real money. `csvstat` takes the comma for a thousands sepa
 The program that wrote this file forgot the quotes. Two names contain a comma, so their rows have one column too many, and a part of the name slips into the next column. Counting columns finds them.
 ? How many columns does the header have? Which rows have another number?
 ? `awk -F, 'NF != 3' import.csv` prints the rows that do not have three.
-? It prints the rows of Lindqvist and Müller. These are **2**.
+? It prints the rows of Lawson and Miller. These are **2**.
 ~ ans 3: The Blue Anchor has strange quotes, but they are right, and it has three columns.
 ## fix > Broken rows
 Only the quotes are missing. You can set them in an editor or with sed, where `&` stands for the text that was found. Do not remove the commas: they belong to the names.
 ? `cp import.csv ~/import-fixed.csv`, and then repair the copy with nano or in the Text Editor. Or use sed.
 ? The two names need double quotes around them, from the first letter to the last.
-? `sed -e 's/Lindqvist, Berg AB/"&"/' -e 's/Müller, Söhne & Co\./"&"/' import.csv > ~/import-fixed.csv`
-! sed -e 's/Lindqvist, Berg AB/"&"/' -e 's/Müller, Söhne & Co\./"&"/' import.csv > ~/import-fixed.csv
+? `sed -e 's/Lawson, Burke Ltd/"&"/' -e 's/Miller, Sons & Co\./"&"/' import.csv > ~/import-fixed.csv`
+! sed -e 's/Lawson, Burke Ltd/"&"/' -e 's/Miller, Sons & Co\./"&"/' import.csv > ~/import-fixed.csv
 ! csvlook ~/import-fixed.csv
-~ if exists(/home/learner/import-fixed.csv) && has(/home/learner/import-fixed.csv, /Lindqvist Berg/): You removed the comma. It is a part of the name. Put quotes around it instead.
-~ if exists(/home/learner/import-fixed.csv) && has(/home/learner/import-fixed.csv, /3007,M/): Müller, Söhne & Co. still needs its quotes.
-~ if exists(/home/learner/import-fixed.csv) && has(/home/learner/import-fixed.csv, /3002,L/): Lindqvist, Berg AB still needs its quotes.
+~ if exists(/home/learner/import-fixed.csv) && has(/home/learner/import-fixed.csv, /Lawson Burke/): You removed the comma. It is a part of the name. Put quotes around it instead.
+~ if exists(/home/learner/import-fixed.csv) && has(/home/learner/import-fixed.csv, /3007,M/): Miller, Sons & Co. still needs its quotes.
+~ if exists(/home/learner/import-fixed.csv) && has(/home/learner/import-fixed.csv, /3002,L/): Lawson, Burke Ltd still needs its quotes.
 ## ghost > Join
 An order without a customer is a mistake or a fraud. `--left` keeps every order, even if no customer fits, and then the name of the company is empty. An empty cell matches the pattern `^$`.
 ? Use your file `~/orders-std.csv`. The columns are called `customer` in one file and `id` in the other one.

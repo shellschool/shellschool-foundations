@@ -82,7 +82,7 @@ This replaces the port, but only between `[database]` and `[mail]`. The square b
 
 ```
 s/^debug/#&/                          debug = on     becomes  #debug = on
-s/(.+) (.+)/\2, \1/                   Lena Brandt    becomes  Brandt, Lena
+s/(.+) (.+)/\2, \1/                   Lily Bright    becomes  Bright, Lily
 s#^(..)/(..)/(....)#\3-\2-\1#         16/11/2026     becomes  2026-11-16
 ```
 
