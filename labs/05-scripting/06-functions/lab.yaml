@@ -1,0 +1,177 @@
+schema_version: 1
+id: 06-functions
+title: Functions and libraries
+summary: Turn repeated lines into functions, keep their variables to themselves, separate status from data, and share helpers between scripts with a small library.
+track: core
+difficulty: intermediate
+estimated_minutes: 40
+tags: [bash, scripting, functions, local, return codes, source, libraries]
+objectives: [Define functions and pass them arguments, Keep variables inside a function with local, Use return for success or failure and output for data, Write log and die helpers that use stderr, Share functions between scripts with a library loaded by source]
+standards: {mitre_attack: [T1059.004], nist: [NICE K0068, NICE S0257]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  apps: [terminal, editor, files, guide]
+  open: [terminal]
+  files:
+    - path: /home/learner/scripts/fn-args.sh
+      mode: "755"
+      age: 2
+      content: |
+        #!/bin/bash
+        # Who sees which arguments?
+        show() {
+          echo "function: \$1=$1, \$#=$#"
+        }
+        echo "script:   \$1=$1, \$#=$#"
+        show berth4 gate7 crane2
+    - path: /home/learner/scripts/leak.sh
+      mode: "755"
+      age: 2
+      content: |
+        #!/bin/bash
+        # The list has 10 containers. The helper counts names.
+        count=10
+        tally() {
+          count=0
+          for name in "$@"; do
+            count=$((count + 1))
+          done
+          echo "tally saw $count names"
+        }
+        tally gate7 crane2
+        echo "containers to check: $count"
+    - path: /home/learner/scripts/ret.sh
+      mode: "755"
+      age: 2
+      content: |
+        #!/bin/bash
+        # Status or data?
+        half() {
+          echo $(( $1 / 2 ))
+        }
+        too_heavy() {
+          (( $1 > 30 ))
+        }
+        weight=$(half 64)
+        echo "half of 64 is $weight"
+        if too_heavy 42; then
+          echo "42 t is too heavy for crane 2"
+        fi
+        odd() {
+          return 300
+        }
+        odd
+        echo "odd returned $?"
+    - path: /home/learner/scripts/walk.sh
+      mode: "755"
+      age: 2
+      content: |
+        #!/bin/bash
+        # Print a folder and everything below it, one level deeper per indent
+        set -euo pipefail
+        walk() {
+          local dir="$1" indent="$2"
+          local entry
+          for entry in "$dir"/*; do
+            [[ -e $entry ]] || continue
+            echo "${indent}${entry##*/}"
+            if [[ -d $entry ]]; then
+              walk "$entry" "$indent  "
+            fi
+          done
+        }
+        echo "${1:?usage: walk.sh FOLDER}"
+        walk "$1" "  "
+    - path: /home/learner/scripts/gate-check.sh
+      mode: "755"
+      age: 1
+      content: |
+        #!/bin/bash
+        # Morning check of the gate log
+        set -euo pipefail
+        logfile=${1:-/srv/gate/gate.log}
+        echo "Checking $logfile"
+        opened=$(grep -c ' OPEN ' "$logfile")
+        echo "Gate opened $opened times"
+        echo "Done"
+    - path: /home/learner/scripts/sort-ips.sh
+      mode: "755"
+      age: 1
+      content: |
+        #!/bin/bash
+        # Mark every visitor address as internal or external
+        set -euo pipefail
+        while IFS= read -r ip; do
+          if is_internal_ip "$ip"; then
+            echo "$ip internal"
+          else
+            echo "$ip external"
+          fi
+        done < /srv/gate/visitors.txt
+    - path: /home/learner/scripts/shell-helpers.sh
+      mode: "755"
+      age: 1
+      content: |
+        #!/bin/bash
+        # Helpers for your own shell, not a program.
+        mkcd() {
+          mkdir -p "$1" && cd "$1"
+        }
+    - {path: /srv/gate, dir: true, owner: root, mode: "755", age: 40}
+    - path: /srv/gate/gate.log
+      owner: root
+      mode: "644"
+      age: 0
+      content: |
+        2026-11-18 05:58:12 gate7 OPEN truck HL-4471
+        2026-11-18 06:02:40 gate7 CLOSE
+        2026-11-18 06:15:03 gate7 OPEN truck HL-2208
+        2026-11-18 06:16:44 gate7 CLOSE
+        2026-11-18 06:40:19 gate7 OPEN staff badge 2231
+        2026-11-18 06:41:02 gate7 CLOSE
+    - path: /srv/gate/visitors.txt
+      owner: root
+      mode: "644"
+      age: 0
+      content: |
+        10.20.4.52
+        203.0.113.45
+        192.168.7.20
+        198.51.100.23
+        172.20.1.9
+        10.20.9.14
+        203.0.113.200
+        192.0.2.61
+    - {path: /srv/gate/archive, dir: true, owner: root, mode: "755", age: 30}
+    - {path: /srv/gate/archive/2025, dir: true, owner: root, mode: "755", age: 30}
+    - {path: /srv/gate/archive/2025/gate-2025-12.log.gz, owner: root, mode: "644", binary: true, content: "\x1f\x8b\x08\0%NOISE3%", age: 30}
+    - {path: /srv/gate/archive/2026, dir: true, owner: root, mode: "755", age: 20}
+    - {path: /srv/gate/archive/2026/10, dir: true, owner: root, mode: "755", age: 18}
+    - {path: /srv/gate/archive/2026/10/gate-2026-10-31.log, owner: root, mode: "644", content: "2026-10-31 06:01:10 gate7 OPEN truck HL-1102\n", age: 18}
+    - {path: /srv/gate/archive/2026/11, dir: true, owner: root, mode: "755", age: 6}
+    - {path: /srv/gate/archive/2026/11/gate-2026-11-01.log, owner: root, mode: "644", content: "2026-11-01 05:59:41 gate7 OPEN truck HL-3390\n", age: 17}
+    - {path: /srv/gate/archive/2026/11/week46, dir: true, owner: root, mode: "755", age: 6}
+    - {path: /srv/gate/archive/2026/11/week46/gate-2026-11-12.log, owner: root, mode: "644", content: "2026-11-12 06:12:05 gate7 OPEN truck HL-4471\n", age: 6}
+checks:
+  - {id: def, title: "Define a function `berth` in your shell that prints `Berth` and its first argument. Call it as `berth 4`", detail: "It should print Berth 4.", type: simulated_state, condition: "said(/^berth\\s+4\\s*$/, /Berth 4/)"}
+  - {id: args, title: "Run `scripts/fn-args.sh crane`. Inside the function, what is `$1`?", type: answer_submitted, prompt: "Value of $1", accept: [berth4], verify: "./scripts/fn-args.sh crane | grep '^function' | grep -o '1=[a-z0-9]*' | cut -d= -f2"}
+  - {id: leak, title: "Run `scripts/leak.sh`. How many containers does the last line say there are?", type: answer_submitted, prompt: Containers, accept: ["2", two], verify: "./scripts/leak.sh | tail -1 | grep -o '[0-9]*$'"}
+  - {id: local, title: "Fix `leak.sh` so that the helper keeps its counter to itself, then run it again", detail: "The last line must say 10 again.", type: simulated_state, condition: "has(/home/learner/scripts/leak.sh, /\\blocal\\s+(-\\w+\\s+)?count\\b/) && said(/leak\\.sh/, /containers to check: 10/)"}
+  - {id: ret, title: "Run `scripts/ret.sh`. The function `odd` asks for `return 300`. What does `$?` really give?", type: answer_submitted, prompt: "Exit status", accept: ["44"], verify: "./scripts/ret.sh | tail -1 | grep -o '[0-9]*$'"}
+  - {id: walk, title: "`walk.sh` calls itself for every folder it meets. Run it on `/srv/gate`. Which file lies deepest?", type: answer_submitted, prompt: File name, accept: [gate-2026-11-12.log, "/(^|\\/)gate-2026-11-12\\.log$/"], verify: "find /srv/gate -type f | awk -F/ '{print NF, $NF}' | sort -n | tail -1 | cut -d' ' -f2"}
+  - {id: log, title: "Give `gate-check.sh` a `log` function that writes a time stamp and the message to stderr, and use it for the status lines", detail: "Only the result, Gate opened 3 times, stays on stdout. Prove it with `scripts/gate-check.sh 2>/dev/null`.", type: simulated_state, condition: "has(/home/learner/scripts/gate-check.sh, /^\\s*(function\\s+)?log\\b/m) && said(/gate-check\\.sh\\s*$/, /\\d\\d:\\d\\d:\\d\\d[\\s\\S]*Gate opened 3 times/) && said(/gate-check\\.sh\\s+2>\\s*\\/dev\\/null/, /^Gate opened 3 times\\s*$/)"}
+  - {id: die, title: "Add a `die` function that logs an ERROR line and ends the script with exit code 1. Stop early when the log cannot be read", detail: "Try it with `scripts/gate-check.sh /srv/gate/nope.log`.", type: simulated_state, condition: "has(/home/learner/scripts/gate-check.sh, /^\\s*(function\\s+)?die\\b/m) && has(/home/learner/scripts/gate-check.sh, /exit 1/) && said(/gate-check\\.sh\\s+\\S*nope\\.log/, /ERROR/)"}
+  - {id: ip, title: "`sort-ips.sh` calls `is_internal_ip`, which does not exist yet. Write it, so that private addresses return 0 and all others 1", detail: "Private means 10.x.x.x, 172.16.x.x to 172.31.x.x, and 192.168.x.x.", type: simulated_state, condition: "has(/home/learner/scripts/sort-ips.sh, /is_internal_ip\\s*\\(\\)|function\\s+is_internal_ip/) && said(/sort-ips\\.sh/, /10\\.20\\.4\\.52 internal[\\s\\S]*203\\.0\\.113\\.45 external[\\s\\S]*172\\.20\\.1\\.9 internal/)"}
+  - {id: count, title: "How many addresses in `visitors.txt` are internal?", type: answer_submitted, prompt: Addresses, accept: ["4", four], verify: "grep -cE '^(10\\.|192\\.168\\.|172\\.(1[6-9]|2[0-9]|3[01])\\.)' /srv/gate/visitors.txt"}
+  - {id: lib, title: "Move `log`, `die` and `is_internal_ip` into `scripts/harbour-lib.sh`, and let both scripts load it with `source`", detail: "Delete the copies in the two scripts, then run both.", type: simulated_state, condition: "has(/home/learner/scripts/harbour-lib.sh, /is_internal_ip/) && has(/home/learner/scripts/harbour-lib.sh, /^\\s*(function\\s+)?log\\b/m) && has(/home/learner/scripts/harbour-lib.sh, /^\\s*(function\\s+)?die\\b/m) && has(/home/learner/scripts/sort-ips.sh, /^\\s*(source|\\.)\\s.*harbour-lib\\.sh/m) && has(/home/learner/scripts/gate-check.sh, /^\\s*(source|\\.)\\s.*harbour-lib\\.sh/m) && !has(/home/learner/scripts/sort-ips.sh, /is_internal_ip\\s*\\(\\)|function\\s+is_internal_ip/) && !has(/home/learner/scripts/gate-check.sh, /^\\s*(function\\s+)?(log|die)\\s*(\\(\\)|\\{)/m) && sourced ~ /harbour-lib\\.sh/ && said(/sort-ips\\.sh/, /203\\.0\\.113\\.45 external/) && said(/gate-check\\.sh/, /Gate opened 3 times/)"}
+  - {id: type, title: "Load the library into your own shell. What does `type -t is_internal_ip` print?", type: answer_submitted, prompt: Answer, accept: [function], verify: ["source scripts/harbour-lib.sh 2>/dev/null || is_internal_ip() { :; }", "type -t is_internal_ip"]}
+  - {id: guard, title: "Running `scripts/shell-helpers.sh` does nothing useful. Guard it, so that it refuses to run and says how to load it", detail: "Compare `${BASH_SOURCE[0]}` with `$0`, print a message to stderr and exit with 1.", type: simulated_state, condition: "has(/home/learner/scripts/shell-helpers.sh, /BASH_SOURCE/) && said(/^(\\.\\/|bash\\s+|~\\/)?\\S*shell-helpers\\.sh\\s*$/, /source/)"}
+  - {id: bashrc, title: "Load `shell-helpers.sh` from your `~/.bashrc`, reload it, and let `mkcd` make and enter `~/case/2026-11`", type: simulated_state, condition: "has(/home/learner/.bashrc, /^\\s*(source|\\.)\\s+\\S*shell-helpers\\.sh/m) && typed(/^(source|\\.)\\s+\\S*\\.bashrc/) && typed(/^mkcd\\s/) && at(/home/learner/case/2026-11)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A function sets `count=0` without `local`. What happens to a `count` that the script already had?", options: ["Nothing, functions have their own variables", "It is overwritten, because variables in bash are global unless you say local", "bash stops with an error", "Only arrays are shared"], correct: 1, explanation: "Every variable is global by default. Put `local` in front of every variable a function uses for itself."}
+  - {id: q2, prompt: "Which line hands a result back from a function so that `x=$(f)` can catch it?", options: ["return 42", "echo 42", "exit 42", "local 42"], correct: 1, explanation: "`$( )` captures what the function prints. `return` only sets the status in `$?`, a number from 0 to 255 that means success or failure."}
+  - {id: q3, prompt: "Why do `log` and `die` write to stderr with `>&2`?", options: ["stderr is faster", "So the messages reach the person even when stdout goes into a file or a pipe", "Because echo cannot write to stdout in a function", "So the messages are hidden"], correct: 1, explanation: "stdout is for data that other programs read. Messages for people go to stderr, so `> report.csv` keeps the file clean and the warnings still show."}
+  - {id: q4, prompt: "What does `source harbour-lib.sh` do that `bash harbour-lib.sh` does not?", options: ["Checks the syntax", "Runs the file in the current shell, so its functions stay defined afterwards", "Makes the file executable", "Copies the file"], correct: 1, explanation: "`bash file` runs it in a new shell that ends at once and takes the functions with it. `source` defines them where you need them."}
+  - {id: q5, prompt: "Why put `mkcd` in `~/.bashrc` as a function instead of writing a script `mkcd.sh`?", options: ["Scripts cannot use mkdir", "A script runs in its own shell, so its cd would not change your folder", "Functions are always faster than programs", "Scripts cannot take arguments"], correct: 1, explanation: "A function runs inside your shell, so it can change the folder, set variables and define aliases there. A script can only change its own copy."}

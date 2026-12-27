@@ -109,6 +109,16 @@ nproc|print the number of processor cores|nproc||nproc~Compare it with the load 
 echo|print text|echo [option]... [text]...|-n~no new line at the end;-e~understand \n and \t|echo "Hello, $USER"~Double quotes expand variables;echo '$USER'~Single quotes do not
 printf|print text in an exact format|printf format [value]...|%s~text;%d~whole number;%-10s~pad to 10 columns|printf '%-10s %5d\n' logs 42~Neat columns
 export|give a variable to the programs you start|export NAME[=value]||export EDITOR=vim~Child programs can now see it;export PATH="$HOME/bin:$PATH"~Add a folder to the search path
+declare|set variables and their attributes|declare [-aAilrux] [-p] [name[=value]]...|-a~an indexed array;-A~an associative array, with text as keys;-i~an integer: assignments are calculated;-r~read-only;-x~export it;-l~store in lower case;-u~store in upper case;-p~print the variable the way bash would recreate it;-f~print functions|declare -A owner=([web01]=Priya)~A table from host to person;declare -i n=2*8~n is 16;declare -p owner~Show a variable exactly
+local|make a variable that only lives inside a function|local [option] name[=value]...|-a~an array;-r~read-only|f() { local tmp="$1"; }~tmp vanishes when f returns
+readonly|make a variable that cannot change|readonly name[=value]...|-p~list read-only variables|readonly LOG=/var/log/app.log~Protect a setting from a typo later
+getopts|read options like -v or -f file in a script|getopts optstring name [arg...]|:~at the start: report errors yourself through name;a:~a colon after a letter: the option takes a value in $OPTARG|while getopts "vf:" o; do case $o in v) v=1;; f) file=$OPTARG;; esac; done~The usual loop;shift $((OPTIND - 1))~Drop the options, keep the rest
+trap|run a command when the script ends or gets a signal|trap [command] signal...|EXIT~when the script ends, for any reason;ERR~after a command fails;INT~when stopped with Ctrl+C;TERM~when stopped with kill;-~reset to normal;-p~list the traps|trap 'rm -f "$tmp"' EXIT~Always clean up a temporary file;trap 'echo "stopped"; exit 1' INT~React to Ctrl+C
+let|calculate with whole numbers|let expression...||let n=n+1~Same as (( n++ ));let "a = 4 * 5"~Quote it when it has spaces
+mapfile|read lines into an array|mapfile [-t] [-n count] [-d delim] array|-t~remove the new line at the end of each line;-n N~only the first N lines|mapfile -t hosts < servers.txt~One host per element;mapfile -t L < <(grep -c x *.log)~The output of a command
+readarray|another name for mapfile|readarray [-t] array||readarray -t lines < file~One line per element
+shopt|switch shell options on and off|shopt [-s|-u] [option]...|-s~switch on;-u~switch off;nullglob~a pattern that matches nothing becomes nothing;nocasematch~ignore case in [[ == ]] and case;dotglob~patterns also match hidden files|shopt -s nullglob~Loops over *.log are safe when there are none
+exec|replace the shell with a command|exec command [arg]...||exec bash~Start a fresh shell in the same window
 env|print the environment, or run with a changed one|env [NAME=value]... [command]||env | sort~Every exported variable
 printenv|print one exported variable|printenv [name]...||printenv HOME~Prints your home folder
 set|show every shell variable|set||set | less~A long list

@@ -1,0 +1,7 @@
+id: 05-scripting
+number: 5
+title: Bash and PowerShell scripting
+tagline: Let the computer do the boring part, and do it safely.
+skills: [Bash scripts, Strict mode, Expansion, Tests and loops, Arrays, Functions, getopts and trap, ShellCheck, PowerShell scripts, Advanced functions, Error handling, Automation]
+summary: Every security job has the same chores, and a good script does them the same way every time. You write scripts in bash and PowerShell that check their input, stop on errors, clean up after themselves and produce reports that others can trust.
+qc: [20, 18, 18, 14, 9, 9, 5]
