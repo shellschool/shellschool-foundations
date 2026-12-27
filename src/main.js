@@ -17,6 +17,6 @@ async function route() {
     clear(root).append(nav('cmds'), h('main.wrap.ref', {}, h('h1', {}, `${name} command reference`), h('p.lead', {}, `${Object.keys(book?.MAN ?? MAN).length} commands with their options and examples. All of them work in the labs.`), tabs, g.el), foot()); scrollTo(0, 0); return;
   }
   const M = a === 'm' && MODS.find((x) => x.id === b); if (M) { document.title = `${M.title} | Shell School`; moduleView(root, M); return; }
-  document.title = 'Foundations | Shell School'; leave = homeView(root, go);
+  document.title = 'Foundations | Shell School'; homeView(root, go);
 }
 addEventListener('hashchange', route); route();

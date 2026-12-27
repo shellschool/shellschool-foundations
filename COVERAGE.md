@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 12 modules, 174 labs, 2153 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 13 modules, 190 labs, 2359 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 14 | Module 18 | Module 20 | Module 26 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 19 | 18 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 19 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 13 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 93 | 90 | 92 | 91 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 14 | Module 18 | Module 20 | Module 26 | Module 27 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 19 | 18 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 93 | 90 | 92 | 91 | 92 | |
 
 ## 1. How computers work
 
@@ -251,6 +251,27 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 14. Protect a repository | Clean up sessions keys and tokens. Use two-factor authentication. Give people the smallest role. React to a hole in a dependency. Pin foreign actions. Protect a branch and prove it. Read the audit log | CICD-SEC-1, CICD-SEC-2, CICD-SEC-3, CICD-SEC-10, SP 800-218, SP 800-63B, CWE-1104, CWE-284, CWE-308, T1078, T1195.001, T1195.002 |
 | 15. Case file: the night shift | Separate names from facts. Use Git history and audit log together. Find every trace of an intruder. Contain and repair in the right order. Write a report that prevents the next case | SP 800-61, SP 800-218, T1552.001, T1078, T1098.004, T1195.002, T1036, T1677, CICD-SEC-1, CICD-SEC-6, CICD-SEC-10, CWE-506, CWE-798 |
 
+## 27. Text and data wrangling
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. Look at unknown data | Find out what is in a file without guessing. Recognise and convert UTF-16, Windows-1252 and a BOM. Repair Windows line ends. Find characters that cannot be seen | T1036, SP 800-92 |
+| 2. Regular expressions from zero | Read and write simple patterns. Use classes, anchors and quantifiers. Escape characters that mean something. Search a log with grep -E | SP 800-92 |
+| 3. Groups, choices and traps | Use groups and alternatives. Match numbers in a range. Avoid greedy matches. Look ahead and behind with grep -P. Recognise patterns that can hang a program | CWE-1333, CWE-185, CWE-777, SP 800-92 |
+| 4. grep in depth | Search many files at once. Show what happened before and after a line. Search for a whole list of indicators. Use grep in a script | T1078, T1552.001, SP 800-92, SP 800-61 |
+| 5. Cut, sort and count | Cut columns out of lines. Build a top list with sort and uniq. Sort numbers and sizes and addresses properly. Compare and join two lists | T1595.002, T1530, SP 800-92 |
+| 6. sed, the editor without hands | Replace text and patterns. Change files safely with a copy. Limit a change to certain lines. Rearrange a line with groups | SP 800-92, CWE-489 |
+| 7. awk, columns that can count | Print and rearrange columns. Choose lines by their numbers. Add up and calculate averages. Read CSV and key=value logs | T1041, T1048, SP 800-92 |
+| 8. awk, small programs | Count and add per group with arrays. Combine two files. Follow events that belong together. Find gaps in a log | T1110.001, T1071.001, T1070, T1041, SP 800-92, SP 800-61 |
+| 9. jq, read JSON | Read objects and arrays. Write a path to any value. Filter with select. Find the error in a broken file | T1078.004, T1136.003, T1087.004, SP 800-92 |
+| 10. jq, reshape and report | Build new objects from old ones. Group and add up. Write CSV from JSON. Use jq safely in a script | T1078.004, T1530, T1098.003, T1562.008, SP 800-61, SP 800-92 |
+| 11. CSV done right | Read and write CSV with proper tools. Convert between separators. Find and repair broken rows. Recognise and disarm formulas in cells | CWE-1236, CSV Injection, T1204.002 |
+| 12. Dates and time zones | Read the common ways to write a time. Convert between time zones and seconds. Bring logs to UTC. Correct a wrong clock | SP 800-92, SP 800-86, T1070.006 |
+| 13. One timeline from many logs | Bring different logs into one simple form. Sum up repeated events. Merge and check a timeline. Read a story from it and find the holes | T1110.001, T1078, T1041, T1070, SP 800-86, SP 800-61 |
+| 14. Big files without waiting | Look into a huge file without opening it. Take a fair sample. Split, pack and search in packed files. Use averages and percentiles | SP 800-92 |
+| 15. Clean before you share | Find personal data and secrets in a log. Mask values and keep the log useful. Replace names consistently. Notice when anonymous data are not anonymous | SP 800-122, SP 800-188, CWE-532, CWE-598, CWE-359 |
+| 16. Case file: the empty gift cards | Choose the right tool for each kind of file. Find an attack that hides behind many addresses. Join logs and orders and calculate the damage. Share evidence without the data of customers. Write a short report from numbers that you can prove | T1110, T1090, SP 800-61r3, SP 800-86, CWE-799, CWE-307 |
+
 ## Commands in the Linux terminal
 
 - **Getting around:** `pwd` `cd` `ls` `tree` `pushd` `popd` `dirs` `realpath` `readlink` `basename` `dirname` `clear`
@@ -258,7 +279,7 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 - **Reading files:** `cat` `less` `more` `head` `tail` `wc` `nl` `tac` `rev` `fold` `diff` `cmp` `comm` `strings` `xxd` `hexdump`
 - **Editing:** `nano` `vim` `vi`
 - **Searching:** `find` `locate` `grep` `which` `whereis` `xargs`
-- **Text processing:** `sort` `uniq` `cut` `tr` `paste` `tee` `column` `sed` `awk` `base64` `md5sum` `sha1sum` `sha256sum`
+- **Text processing:** `sort` `uniq` `cut` `tr` `paste` `tee` `column` `sed` `awk` `jq` `join` `split` `shuf` `iconv` `dos2unix` `unix2dos` `od` `numfmt` `expand` `unexpand` `gawk` `zgrep` `base64` `md5sum` `sha1sum` `sha256sum`
 - **Permissions and users:** `chmod` `chown` `chgrp` `umask` `whoami` `id` `groups` `sudo` `su` `passwd` `who` `w` `last`
 - **Processes and jobs:** `ps` `pstree` `top` `kill` `pkill` `killall` `pgrep` `jobs` `fg` `bg` `wait` `nohup` `nice` `renice` `sleep` `time` `timeout` `watch` `ionice` `strace` `ulimit` `nproc`
 - **Shell and scripting:** `echo` `printf` `export` `declare` `local` `readonly` `getopts` `trap` `let` `mapfile` `readarray` `shopt` `exec` `env` `printenv` `set` `unset` `alias` `unalias` `source` `history` `type` `read` `test` `seq` `true` `false` `bash` `exit` `yes`

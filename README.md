@@ -22,6 +22,7 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 18 | Databases and SQL | 16 | Ready |
 | 20 | Cryptography | 17 | Ready |
 | 26 | Git and GitHub | 15 | Ready |
+| 27 | Text and data wrangling | 16 | Ready |
 | 9 | TCP, UDP and ports | | In build |
 | 10 | DNS, DHCP, NAT and routing | | In build |
 | 11 | Common protocols | | In build |
@@ -36,7 +37,6 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 | 23 | Vulnerability management | | In build |
 | 24 | Frameworks and careers | | In build |
 | 25 | Pentest methodology | | In build |
-| 27 | Text and data wrangling | | In build |
 | 28 | Active Directory | | In build |
 | 29 | Secure SDLC and threat modelling | | In build |
 | 30 | Security operations | | In build |
@@ -51,7 +51,7 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 - **Lesson, mission, quiz**, in this order. A lab counts as 100% when the lesson is read, every task is done and every question is answered.
 - **Write-ups** for every lab are in [writeups](./writeups/README.md). Try the lab first.
 
-The Linux terminal supports 239 commands, with pipes, redirection, variables, scripts, jobs, nano, vim, ssh and more.
+The Linux terminal supports 252 commands, with pipes, redirection, variables, scripts, jobs, nano, vim, ssh and more.
 
 ## Run it yourself
 

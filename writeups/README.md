@@ -211,3 +211,22 @@ The complete solution of every lab: each task, why it works, the commands and th
 13. [Secrets in the history](./26-git/13-secrets.md)
 14. [Protect a repository](./26-git/14-protect.md)
 15. [Case file: the night shift](./26-git/15-case-file.md)
+
+## 27. Text and data wrangling
+
+1. [Look at unknown data](./27-text/01-unknown-data.md)
+2. [Regular expressions from zero](./27-text/02-regex-first.md)
+3. [Groups, choices and traps](./27-text/03-regex-groups.md)
+4. [grep in depth](./27-text/04-grep.md)
+5. [Cut, sort and count](./27-text/05-count.md)
+6. [sed, the editor without hands](./27-text/06-sed.md)
+7. [awk, columns that can count](./27-text/07-awk-fields.md)
+8. [awk, small programs](./27-text/08-awk-programs.md)
+9. [jq, read JSON](./27-text/09-jq-first.md)
+10. [jq, reshape and report](./27-text/10-jq-shape.md)
+11. [CSV done right](./27-text/11-csv.md)
+12. [Dates and time zones](./27-text/12-time.md)
+13. [One timeline from many logs](./27-text/13-timeline.md)
+14. [Big files without waiting](./27-text/14-big-files.md)
+15. [Clean before you share](./27-text/15-masking.md)
+16. [Case file: the empty gift cards](./27-text/16-case.md)
