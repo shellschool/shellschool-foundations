@@ -3,19 +3,19 @@
   story: "In April 2005, the Linux kernel lost the right to use its version control system for free. Linus Torvalds started to write his own. Work began on 3 April, and four days later the project kept its own history in itself. Its first commit says: the information manager from hell."
   clue: "Make a commit that changes nothing at all. Git needs a special option for that."
   when: "typed(/^git commit .*--allow-empty/)"
-  try: ["cd ~/berth-board && git init -q && git -c user.name=a -c user.email=a@b.example commit --allow-empty -m hello"]
+  try: ["cd ~/berth-board && git init -q", "git config user.name Sam && git config user.email sam@harbourline.lab", "git commit --allow-empty -m hello"]
   link: ["The first commit of Git", "https://github.com/git/git/commit/e83c5163316f89bfbde7d9ab23ca2e25604af290"]
 - id: git-toyou
   title: "To someone who is not there"
   story: "Git does not check who you are. To show how easy that is, people have made commits in the name of famous programmers. On the web page they look real, with the right picture next to them. Only a signature proves who made a commit."
   clue: "Commit something in the name of another person. There is an option for the author."
   when: "typed(/^git commit .*--author/)"
-  try: ["cd ~/berth-board && git init -q && git -c user.name=a -c user.email=a@b.example commit --allow-empty -m hi --author='Mira Okafor <mira@harbourline.lab>'"]
+  try: ["cd ~/berth-board && git init -q", "git config user.name Sam && git config user.email sam@harbourline.lab", "git commit --allow-empty -m hi --author='Mira Okafor <mira@harbourline.lab>'"]
   link: ["How anyone can fake it", "https://dev.to/martiliones/how-i-got-linus-torvalds-in-my-contributors-on-github-3k4g"]
 - id: git-swear
   title: "Try again, whatthecommit"
   story: "Bad commit messages are an old sport. One website does nothing but invent them. Reload it, and it offers another honest one, collected from real tired programmers. In a real project, your colleagues will find you. Your name is in the commit."
   clue: "Use a message that says nothing, such as wip, stuff or asdf."
   when: "typed(/^git commit .*-m *[\"']?(wip|stuff|asdf|update|fix|changes|test|foo)[\"']?$/i)"
-  try: ["cd ~/berth-board && git init -q && git -c user.name=a -c user.email=a@b.example commit --allow-empty -m wip"]
+  try: ["cd ~/berth-board && git init -q", "git config user.name Sam && git config user.email sam@harbourline.lab", "git commit --allow-empty -m wip"]
   link: ["whatthecommit.com", "https://whatthecommit.com/"]

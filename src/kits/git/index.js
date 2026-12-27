@@ -5,13 +5,16 @@
 //   hub         the content of Boatyard: {me, users, repos, react...}, see hub.js
 // Files: bytes.js (hashes, zlib), diff.js, repo.js (objects, refs, index, config), work.js (folder, merge), cmd.js + flow.js + seq.js + tags.js + hist.js + plumb.js + net.js (the commands), sign.js, seed.js, hub.js (server), ci.js (workflows), site.js (its pages), graph.js, auth.js.
 import { git } from './cmd.js'; import './flow.js'; import './seq.js'; import './tags.js'; import './hist.js'; import './plumb.js'; import './sign.js'; import { ssh } from './net.js';
-import { local, whoOf } from './seed.js'; import { setConf } from './repo.js'; import { atoms } from './atoms.js'; import { graph, css as gcss } from './graph.js';
+import { small } from '../../ui/dom.js'; import { local, whoOf } from './seed.js'; import { setConf } from './repo.js'; import { atoms } from './atoms.js'; import { graph, css as gcss } from './graph.js';
 import { MAN, CATS, readMan } from '../../core/man.js'; import * as book from './man.js'; import { KEYS } from '../../apps/guide.js';
 export { atoms }; export const man = book.default; let hub = null; const wrap = (f) => (c) => { c.sh.hub = hub; return f(c); };
 export const commands = { git: wrap(git), ssh: wrap(ssh) };
 export const apps = { gitgraph: graph };
 export const css = gcss;
+function arrange(desk) { // the picture above, the terminal below
+  let n = 0; const t = setInterval(() => { const W = desk.wm?.wins ?? []; const a = W.find((w) => w.app === 'gitgraph'), b = W.find((w) => w.app === 'terminal'); if (++n > 50 || !desk.wm) clearInterval(t); if (!a || !b) return; clearInterval(t); if (small()) return; const A = desk.wm.area(); const x = A.x + 100, w = Math.min(A.w - 116, 1000), h1 = Math.max(240, Math.floor(A.h * 0.4)); if (A.w < 700) return; for (const [q, r] of [[a, { x, y: A.y + 6, w, h: h1 }], [b, { x, y: A.y + h1 + 14, w, h: Math.max(250, A.h - h1 - 92) }]]) { Object.assign(q, r); desk.wm.place(q); } }, 40); }
 export function setup(m, d) {
+  if ((d.open ?? []).includes('gitgraph') && (d.open ?? []).includes('terminal')) m.started = ({ desk }) => arrange(desk);
   const o = d.git ?? {}; m.user ??= d.user ?? 'learner'; const who = whoOf(m, m.user); hub = m.hub = null;
   if (o.config !== false) { let t = ''; for (const [k, v] of Object.entries(o.config ?? { 'user.name': 'Learner', 'user.email': 'learner@harbourline.lab', 'init.defaultBranch': 'main' })) t = setConf(t, k, String(v)); if (t) m.vfs.put(who.home + '/.gitconfig', { data: t, owner: m.user, mode: 0o664 }); }
   for (const r of o.repos ?? []) local(m, r, hub); m.gitDir = o.show ?? o.repos?.[0]?.path ?? null;
