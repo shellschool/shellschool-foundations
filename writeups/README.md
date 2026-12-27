@@ -78,3 +78,22 @@ The complete solution of every lab: each task, why it works, the commands and th
 10. [PowerShell logic, loops and objects](./05-scripting/10-powershell-logic.md)
 11. [Advanced functions and errors](./05-scripting/11-advanced-functions.md)
 12. [Case file: the morning audit](./05-scripting/12-case-morning-audit.md)
+
+## 8. Networking fundamentals
+
+1. [What is a network?](./08-networking/01-what-is-a-network.md)
+2. [Cables, Wi-Fi and hardware](./08-networking/02-cables-and-wifi.md)
+3. [Build a network](./08-networking/03-build-a-network.md)
+4. [MAC addresses and switches](./08-networking/04-mac-and-switches.md)
+5. [Layers and packets](./08-networking/05-layers.md)
+6. [IPv4 addresses and binary](./08-networking/06-ipv4-and-binary.md)
+7. [Masks and CIDR](./08-networking/07-masks-and-cidr.md)
+8. [Subnetting in practice](./08-networking/08-subnetting.md)
+9. [ARP, from IP to MAC](./08-networking/09-arp.md)
+10. [Routers and the way between networks](./08-networking/10-routers.md)
+11. [ICMP, ping and traceroute](./08-networking/11-icmp.md)
+12. [IPv6 without fear](./08-networking/12-ipv6.md)
+13. [VLANs, many networks on one switch](./08-networking/13-vlans.md)
+14. [Wi-Fi security](./08-networking/14-wifi-security.md)
+15. [Finding network faults](./08-networking/15-troubleshooting.md)
+16. [Case file: the quiet box](./08-networking/16-case-file.md)

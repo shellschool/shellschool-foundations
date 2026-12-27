@@ -1,0 +1,51 @@
+schema_version: 1
+id: 05-layers
+title: Layers and packets
+summary: Record real traffic, open a packet envelope by envelope, and see where OSI and TCP/IP live in the bytes. Your first steps with a packet analyser.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [osi model, tcp/ip model, encapsulation, packet capture, display filter]
+objectives: [Name the layers and what each one does, Record traffic and read it in a packet analyser, Use display filters, Explain which addresses change on the way]
+standards: {mitre_attack: [T1040], nist: [SP 800-86, NICE K0221]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [packets, terminal, netlab, files, guide]
+  open: [packets]
+  banner: false
+  notify: {title: "What is really on the cable?", body: "Priya: people talk about layers all the time. Record a few packets with the Packet Viewer and take them apart. Then it makes sense.", icon: packets}
+  net:
+    me: pc1
+    title: The way of a packet
+    about: The computer pc1 records what passes its own network card.
+    lock: true
+    devices:
+      pc1: {type: pc, at: [110, 100], ip: 10.20.4.21/24, gw: 10.20.4.1, mac: "00:1b:21:3a:4f:10", dns: 10.20.4.20, info: Your computer}
+      web01: {type: server, at: [290, 280], ip: 10.20.4.20/24, gw: 10.20.4.1, mac: "00:50:56:0a:14:20", info: The web server, services: {http: {paths: {/: "<!-- old note: the spare key is in locker 7 -->\n<h1>Harbourline intranet</h1>\n<p>Welcome aboard.</p>\n", /tide.txt: "High tide 14:20\nLow tide  20:35\n"}}}, zone: {web01.harbourline.lab: 10.20.4.20, www.example: 198.51.100.10}}
+      sw1: {type: switch, at: [290, 120]}
+      r1: {type: router, at: [460, 120], ifs: {eth0: {ip: 10.20.4.1/24, mac: "00:1b:21:77:00:01"}, eth1: {ip: 203.0.113.2/30}}, gw: 203.0.113.1, nat: eth1, info: The router of the office}
+      isp: {type: internet, at: [630, 120], label: internet, ifs: {eth0: {ip: 203.0.113.1/30}}, hosts: {198.51.100.10: {name: www.example, ms: 24, services: {http: {body: "Hello from the other side of the sea.\n"}}}}}
+    cables: ["pc1 sw1", "web01 sw1", "r1:eth0 sw1:p8", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}]]
+checks:
+  - {id: start, title: Start a capture on your network card `eth0` in the Packet Viewer, type: simulated_state, condition: "pk.live && pk.source == pc1:eth0"}
+  - {id: first, title: "Ping `web01` once. Then open the first **ICMP** packet in the list", type: simulated_state, condition: "pk.frame == ICMP || frame.ICMP"}
+  - {id: eth, title: "Open the line **Ethernet II**. Which type number stands for IPv4?", type: answer_submitted, prompt: "Number, with 0x", accept: ["0x0800", "0x800", "0800"]}
+  - {id: ttl, title: "Open **Internet Protocol Version 4**, and click the field Time to Live", type: simulated_state, condition: "field.ip.ttl"}
+  - {id: filter, title: "Hide everything except ping: use the display filter `icmp`", type: simulated_state, condition: "pk.filter ~ /^icmp$/i"}
+  - {id: http, title: "Clear the filter, get the page with `curl http://web01/`, and open the packet with **GET**", type: simulated_state, condition: "typed(/^curl .*web01/) && frame.HTTP"}
+  - {id: four, title: "Look at the tree of this packet from top to bottom. Which protocol stands between IP and HTTP?", type: answer_submitted, prompt: Three letters, accept: [tcp, "transmission control protocol", "tcp (transmission control protocol)"]}
+  - {id: port, title: To which port of the server is the request sent?, type: answer_submitted, prompt: Number, accept: ["80"]}
+  - {id: envelopes, title: "How many bytes of envelope are around the HTTP request? Add Ethernet, IPv4 and TCP", type: answer_submitted, prompt: Bytes, accept: ["54", "54 bytes"]}
+  - {id: follow, title: "Follow the TCP stream of this connection. In which locker is the spare key?", type: answer_submitted, prompt: Number, accept: ["7", "locker 7"]}
+  - {id: far, title: "Ping `www.example`, and open the request. The IP address belongs to a server far away. To which device does the **destination MAC address** belong?", type: answer_submitted, prompt: Device, accept: [r1, router, the router, router r1, the router r1, 10.20.4.1, gateway, the gateway, default gateway]}
+  - {id: stats, title: "Which protocols are in your capture? Open the Protocol Hierarchy in the menu Statistics", type: simulated_state, condition: "pk.stats == hierarchy"}
+  - {id: save, title: Save the capture as `~/capture.pcap`, type: simulated_state, condition: "exists(/home/learner/capture.pcap)"}
+flags: []
+quiz:
+  - {id: q1, prompt: On which layer does a router work?, options: [Physical, Data link, Network, Application], correct: 2, explanation: "A router reads IP addresses, and they belong to layer 3, the network layer. A switch reads MAC addresses on layer 2."}
+  - {id: q2, prompt: What is encapsulation?, options: ["Each layer puts its own header around the data of the layer above", "Each layer encrypts the data, so that the layer below cannot read it", "Cutting a packet into pieces", "A kind of cable"], correct: 0, explanation: "HTTP goes into TCP, TCP into IP, IP into Ethernet. The receiver opens the envelopes in the opposite order."}
+  - {id: q3, prompt: "A packet travels through three routers. Which addresses stay the same?", options: ["The MAC addresses of both network cards", "The IP addresses (without NAT)", "Both", "None"], correct: 1, explanation: "The MAC addresses are written new for every cable. The IP addresses name the two ends."}
+  - {id: q4, prompt: "Somebody says: that is a layer 1 problem. What do you check?", options: ["The password", "The firewall rules and the open ports", "The website", "The cable, the plug and the power"], correct: 3, explanation: "Layer 1 is everything that you can touch. It is a good idea to begin there."}
+  - {id: q5, prompt: "You type `ip.addr == 10.20.4.20` into the filter field. What happens?", options: ["The list shows only packets from or to this address", "The packets from or to this address are deleted for ever", "The computer blocks this address", "A new capture starts"], correct: 0, explanation: "A display filter hides packets, but keeps them. Clear it, and everything is back."}
+  - {id: q6, prompt: Why could you read the web page in the capture?, options: ["The Packet Viewer knows the key of every web server", "HTTP is not encrypted, so anybody can read it", "Because you are root", "It was stored on your disk"], correct: 1, explanation: "This is what HTTPS prevents. With encryption, the envelope stays visible, but the letter does not."}

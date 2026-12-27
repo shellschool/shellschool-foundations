@@ -1,0 +1,21 @@
+- id: evilbit
+  title: "The evil bit"
+  story: "One bit in every IPv4 header is reserved and always 0. On 1 April 2003, an official internet document gave it a purpose: attackers must set it to 1, so that firewalls can recognise evil packets. If only everybody followed the standards."
+  clue: "Open the Flags of an IPv4 header, and click the bit that nobody uses."
+  when: "field.ip.flags.rb"
+  try: ["@js (() => { const a = __lab.desk.wm.wins.find((w) => w.app === 'packets').inst.api; a.start('pc1:eth0'); })()", "ping -c 1 web01", "@js (() => { const a = __lab.desk.wm.wins.find((w) => w.app === 'packets').inst.api; a.pick(a.cap().L.find((p) => p.proto === 'ICMP').no); a.sel('ip.flags.rb'); })()"]
+  link: ["RFC 3514", "https://www.rfc-editor.org/rfc/rfc3514"]
+- id: layer8
+  title: "Layer 8"
+  story: "The OSI model ends with layer 7. Support people have added one more on top: layer 8, the user. A layer 8 problem means that everything works, except the person in front of the screen. Some go on: layer 9 is the budget, layer 10 politics."
+  clue: "Ask the system for help with a layer that does not exist."
+  when: "tried(/layer ?(8|9|10)/i)"
+  try: ["man layer8"]
+  link: ["Layer 8", "https://en.wikipedia.org/wiki/Layer_8"]
+- id: ether
+  title: "Named after nothing"
+  story: "Ethernet is named after the ether, an invisible substance that was supposed to carry light through space. Physicists proved long ago that it does not exist. Bob Metcalfe liked the name anyway when he drew the first plan in 1973."
+  clue: "A display filter that shows every frame: three letters."
+  when: "pk.filter == eth"
+  try: ["@js __lab.desk.wm.wins.find((w) => w.app === 'packets').inst.api.apply('eth')"]
+  link: ["History of Ethernet", "https://en.wikipedia.org/wiki/Ethernet"]

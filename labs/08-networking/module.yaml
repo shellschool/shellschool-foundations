@@ -1,0 +1,7 @@
+id: 08-networking
+number: 8
+title: Networking fundamentals
+tagline: Build networks, watch every packet travel, and find out why one never arrives.
+skills: [Cables and Wi-Fi, Ethernet and switches, Layers, IPv4 and IPv6, Subnetting, ARP, Routing, ICMP, VLANs, Wi-Fi security, Troubleshooting]
+summary: Every attack and every defence travels through a network. You build small networks by hand, take real packets apart, calculate subnets without fear, separate what must not meet, and solve a case where the network itself is the witness.
+qc: [19, 18, 18, 14, 9, 9, 5]

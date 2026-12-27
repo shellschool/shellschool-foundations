@@ -1,0 +1,58 @@
+schema_version: 1
+id: 13-vlans
+title: VLANs, many networks on one switch
+summary: Office, cameras and guests hang on the same switches, and everybody can reach everybody. Separate them without a single new cable, and then decide who may talk to whom.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [vlan, trunk, 802.1q, segmentation, router on a stick]
+objectives: [Explain why networks are separated, Create VLANs and assign ports, "Connect switches with a trunk, and read a tag", Let a router connect VLANs]
+standards: {nist: [SP 800-53 SC-7, SP 800-53 AC-4], cis: [Control 12, Control 13]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [netlab, sw1, sw2, r1, terminal, guest1, packets, guide]
+  open: [netlab]
+  banner: false
+  notify: {title: "Three networks, please", body: "Mira: a visitor told me that he could see our computers from the guest socket. That must not happen. Please separate office, cameras and guests. The plan is in your home folder.", icon: netsw}
+  files:
+    - {path: /home/learner/vlan-plan.txt, content: "VLAN plan\n=========\nVLAN  Name      Network          Router\n10    office    10.20.10.0/24    10.20.10.1\n20    cameras   10.20.20.0/24    10.20.20.1\n30    guests    (internet only, comes later. No way into the house!)\n\nSwitch  Port    What                VLAN\nsw1     Gi0/1   pc1, office         10\nsw1     Gi0/2   socket, office      10\nsw1     Gi0/3   cam1, camera        20\nsw1     Gi0/4   nothing             off\nsw1     Gi0/5   socket for guests   30\nsw1     Gi0/6   nothing             off\nsw1     Gi0/7   to sw2              trunk\nsw1     Gi0/8   to the router r1    trunk\n\nsw2 was set up by a colleague. Only its port to sw1 (Gi0/7) is still missing.\n", age: 1}
+  net:
+    me: pc1
+    title: One switch for everything
+    about: Everything is in one network. That should change.
+    lock: true
+    ports: true
+    packets: {ports: ["sw1:7"]}
+    devices:
+      pc1: {type: pc, at: [100, 80], ip: 10.20.10.21/24, gw: 10.20.10.1, info: Your computer, hosts: {pc2: 10.20.10.22, nvr1: 10.20.20.10, cam1: 10.20.20.77}}
+      cam1: {type: camera, at: [100, 220], ip: 10.20.20.77/24, gw: 10.20.20.1, info: A camera in the yard}
+      guest1: {type: laptop, at: [100, 360], ip: 10.20.10.66/24, info: "The laptop of a visitor. It has given itself an address of the office"}
+      sw1: {type: switch, at: [310, 220], info: The switch on the ground floor}
+      sw2: {type: switch, at: [530, 220], vlans: {10: office, 20: cameras, 30: guests}, access: {1: 10, 3: 20}, shut: [2, 4, 5, 6, 8], info: The switch on the first floor}
+      r1: {type: router, at: [310, 60], ifs: {eth0: {ip: []}, eth1: {up: false}}, info: The router}
+      pc2: {type: pc, at: [690, 130], os: windows, user: priya, ip: 10.20.10.22/24, gw: 10.20.10.1, info: The computer of Priya}
+      nvr1: {type: server, at: [690, 330], ip: 10.20.20.10/24, gw: 10.20.20.1, info: Records the pictures of the cameras, services: {http: {body: "Recorder: 3 cameras, all fine\n"}}}
+    cables: ["pc1 sw1:1", "cam1 sw1:3", "guest1 sw1:5", "sw1:7 sw2:7", "sw1:8 r1:eth0", "pc2 sw2:1", "nvr1 sw2:3"]
+checks:
+  - {id: flat, title: "Is it true? From the laptop of the visitor, `guest1`, ping your computer `10.20.10.21`", type: simulated_state, condition: "pinged(guest1, pc1)"}
+  - {id: before, title: "Look at the VLANs of `sw1`. In which VLAN are all ports now?", type: answer_submitted, prompt: Number, accept: ["1", one, "vlan 1", default]}
+  - {id: make, title: "Create the VLANs `10`, `20` and `30` on `sw1`, with the names from `~/vlan-plan.txt`", type: simulated_state, condition: "devLike(sw1, /\"10\":\"office\"/i) && devLike(sw1, /\"20\":\"cameras\"/i) && devLike(sw1, /\"30\":\"guests\"/i)"}
+  - {id: office, title: "Put the ports Gi0/1 and Gi0/2 into the VLAN of the office", type: simulated_state, condition: "vlan(sw1, 1, 10) && vlan(sw1, 2, 10)"}
+  - {id: others, title: "Put the camera on Gi0/3 and the guest socket Gi0/5 into their VLANs", type: simulated_state, condition: "vlan(sw1, 3, 20) && vlan(sw1, 5, 30)"}
+  - {id: apart, title: "Repeat the ping from `guest1`. Now it must fail", type: simulated_state, condition: "vlan(sw1, 1, 10) && vlan(sw1, 5, 30) && pingfail(guest1, pc1) && noreach(guest1, pc1)"}
+  - {id: trunk, title: "`pc1` has lost `pc2` on the other switch. Make the cable between the switches a **trunk**, on both ends", type: simulated_state, condition: "trunk(sw1, 7, 10, 20) && trunk(sw2, 7, 10, 20) && reach(pc1, pc2)"}
+  - {id: tag, title: "Record on `sw1: Gi0/7`, ping `pc2`, and open the ICMP packet. Which **Type** stands in the line Ethernet II now?", type: answer_submitted, prompt: "Number, 0x....", accept: ["0x8100", "8100", "802.1q", "802.1q virtual lan (0x8100)", "vlan (0x8100)"]}
+  - {id: limit, title: "Allow only the VLANs `10,20,30` on the trunk, on both switches", type: simulated_state, condition: "trunk(sw1, 7, 10, 20, 30) && trunk(sw2, 7, 10, 20, 30) && notrunk(sw1, 7, 1) && notrunk(sw2, 7, 1)"}
+  - {id: stick, title: "Office and cameras need a router. Make Gi0/8 of `sw1` a trunk, too, but only for `10,20`", type: simulated_state, condition: "trunk(sw1, 8, 10, 20) && notrunk(sw1, 8, 1) && notrunk(sw1, 8, 30)"}
+  - {id: sub, title: "Give `r1` one interface for each: Gi0/0.10 for VLAN 10, and Gi0/0.20 for VLAN 20", detail: "Addresses: see the plan", type: simulated_state, condition: "addr(r1, 10.20.10.1/24) && addr(r1, 10.20.20.1/24) && reach(pc1, 10.20.10.1) && reach(nvr1, 10.20.20.1)"}
+  - {id: across, title: "Reach the recorder `nvr1` in the other VLAN from `pc1`", type: simulated_state, condition: "pinged(pc1, nvr1) || typed(/^curl .*(nvr1|10\\.20\\.20\\.10)/)"}
+  - {id: hop, title: "Which device carries the packets from one VLAN to the other? Give the address in line 1 of `traceroute -n nvr1`", type: answer_submitted, prompt: IP address, accept: [10.20.10.1], verify: "traceroute -n nvr1 | awk '$1==1{print $2}'"}
+  - {id: unused, title: "Switch off the ports of `sw1` that nobody uses, Gi0/4 and Gi0/6", type: simulated_state, condition: "port(sw1, 4, off) && port(sw1, 6, off)"}
+flags: []
+quiz:
+  - {id: q1, prompt: What is a VLAN?, options: [A wireless network, "A separate network on the same switches", A faster cable, A kind of virus], correct: 1, explanation: "Ports of the same VLAN form one network. Broadcasts stay inside. For the devices it is as if each VLAN had its own switch."}
+  - {id: q2, prompt: What is the difference between an access port and a trunk?, options: ["An access port belongs to one VLAN, a trunk carries several", "An access port needs a password, and a trunk works without one", "A trunk is only for telephones", "There is none"], correct: 0, explanation: "Computers hang on access ports. Trunks connect switches and routers, and mark each frame with the number of its VLAN."}
+  - {id: q3, prompt: "Two computers on the same switch are in VLAN 10 and VLAN 20. How do they reach each other?", options: ["Directly, because the switch knows both of them", "Only with Wi-Fi", "Only through a router or firewall", "Never"], correct: 2, explanation: "Exactly that is the point. At the router you can decide, with rules, what may pass."}
+  - {id: q4, prompt: Why should VLAN 1 not be used for computers?, options: ["It is reserved for the provider of the internet line", "Every port is in it from the start", "It is slower", "It is only for cameras"], correct: 1, explanation: "A new or forgotten port would be in the middle of your network. Use your own numbers, and switch unused ports off."}
+  - {id: q5, prompt: "An attacker has taken over a camera. What does the separation bring?", options: ["Nothing", "The switch notices it, and switches the camera off at once", "The camera repairs itself", "He has to get past the router for everything else"], correct: 3, explanation: "Moving on from one device to the next is called lateral movement. Segmentation makes it hard and visible."}

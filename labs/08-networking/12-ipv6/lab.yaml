@@ -1,0 +1,58 @@
+schema_version: 1
+id: 12-ipv6
+title: IPv6 without fear
+summary: Your computer already speaks IPv6, even if nobody has set it up. Read the long addresses, switch the network on, and catch a laptop that pretends to be a router.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [ipv6, link-local, slaac, neighbour discovery, router advertisement, ra guard]
+objectives: ["Read, shorten and classify IPv6 addresses", "Explain how a computer gets its address by itself", "Switch IPv6 on at a router, and test it", Find and stop a false router]
+standards: {mitre_attack: [T1557], nist: [SP 800-119, SP 800-53 SC-7], cis: [Control 12, Control 13]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, r1, packets, sw1, netlab, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "IPv6 for the office", body: "ops: our provider gives us IPv6 now, and web01 is ready for it. Please switch it on in the router r1. The plan is in your home folder.", icon: netrt}
+  files:
+    - {path: /home/learner/ipv6-plan.txt, content: "IPv6 plan for the office\n========================\nFrom the provider   2001:db8:4::/48\nOffice              2001:0db8:0004:0000::/64\nr1, Gi0/0           2001:0db8:0004:0000:0000:0000:0000:0001/64\nweb01               2001:0db8:0004:0000:0000:0000:0000:0020/64\n\nThe line from r1 to the provider (Gi0/1) is ready.\nComputers get their addresses by themselves.\n\nDevice   MAC address         Port of sw1\npc1      00:1b:21:3a:4f:10   Gi0/1\npc2      00:1b:21:3a:4f:22   Gi0/2\nweb01    00:50:56:0a:14:20   Gi0/3\nr1       00:1b:21:77:00:01   Gi0/8\n", age: 1}
+  net:
+    me: pc1
+    title: The office
+    about: IPv4 works. IPv6 is to be switched on.
+    lock: true
+    ports: true
+    v6: true
+    events: [{after: out, on: lap9}]
+    devices:
+      pc1: {type: pc, at: [110, 80], ip: 10.20.4.21/24, gw: 10.20.4.1, dns: 10.20.4.20, mac: "00:1b:21:3a:4f:10", info: Your computer}
+      pc2: {type: pc, at: [110, 220], ip: 10.20.4.22/24, gw: 10.20.4.1, dns: 10.20.4.20, mac: "00:1b:21:3a:4f:22", info: The computer of Marcus}
+      web01: {type: server, at: [290, 330], ifs: {eth0: {ip: 10.20.4.20/24, ip6: "2001:db8:4::20/64", mac: "00:50:56:0a:14:20"}}, gw: 10.20.4.1, gw6: "2001:db8:4::1", info: The web server and DNS server, services: {http: {body: "Harbourline intranet\n"}}, zone: {web01.harbourline.lab: {A: 10.20.4.20, AAAA: "2001:db8:4::20"}, www.example: {A: 198.51.100.10, AAAA: "2001:db8:99::10"}}}
+      lap9: {type: laptop, at: [450, 330], power: false, forward: true, ifs: {eth0: {mac: "08:00:27:5b:11:c3", ip6: "2001:db8:66::1/64", ra: 6}}, info: Somebody has put a laptop on the table in the meeting room}
+      sw1: {type: switch, at: [290, 150]}
+      r1: {type: router, at: [460, 150], ifs: {eth0: {ip: 10.20.4.1/24, mac: "00:1b:21:77:00:01"}, eth1: {ip: 203.0.113.2/30, ip6: "2001:db8:ffff::2/64"}}, gw: 203.0.113.1, gw6: "2001:db8:ffff::1", nat: eth1, info: The router of the office}
+      isp: {type: internet, at: [630, 150], label: internet, ifs: {eth0: {ip: 203.0.113.1/30, ip6: "2001:db8:ffff::1/64"}}, routes: ["2001:db8:4::/48 via 2001:db8:ffff::2"], hosts: {198.51.100.10: {name: www.example, ms: 24, ip6: "2001:db8:99::10", services: {http: {body: "Hello from the other side of the sea.\n"}}}}}
+    cables: ["pc1 sw1:1", "pc2 sw1:2", "web01 sw1:3", "lap9 sw1:6", "sw1:8 r1:eth0", ["r1:eth1", "isp:eth0", {cat: fibre, len: 900}]]
+checks:
+  - {id: own, title: "Nobody has set up IPv6 yet, but `eth0` already has an address. Which one?", detail: "`ip -6 a`", type: answer_submitted, prompt: IPv6 address, accept: ["fe80::21b:21ff:fe3a:4f10", "fe80::21b:21ff:fe3a:4f10/64"], verify: "ip -6 a show dev eth0 | awk '/fe80/{print $2}' | cut -d/ -f1"}
+  - {id: short, title: "Read `~/ipv6-plan.txt`. Write the address of `web01` as short as possible", type: answer_submitted, prompt: IPv6 address, accept: ["2001:db8:4::20", "2001:db8:4::20/64", "2001:DB8:4::20"]}
+  - {id: local, title: "Ping the neighbour `pc2` at `fe80::21b:21ff:fe3a:4f22`, through your card `eth0`", type: simulated_state, condition: "pinged(pc1, fe80::21b:21ff:fe3a:4f22)"}
+  - {id: mac, title: "Look at your IPv6 neighbours. Which MAC address does `pc2` have?", type: answer_submitted, prompt: MAC address, accept: ["00:1b:21:3a:4f:22", "00-1b-21-3a-4f-22"], verify: "ping -c 1 fe80::21b:21ff:fe3a:4f22%eth0 > /dev/null; ip -6 n | awk '/4f22/{print $5}'"}
+  - {id: routing, title: "On `r1`, switch on routing for IPv6", type: simulated_state, condition: v6-routing}
+  - {id: addr, title: "Give Gi0/0 of `r1` its address from the plan", type: simulated_state, condition: "v6(r1, 2001:db8:4::1) && router6(r1, eth0)"}
+  - {id: slaac, title: "Look at `ip -6 a` on your computer again. Which global address has it made for itself?", type: answer_submitted, prompt: IPv6 address, accept: ["2001:db8:4:0:21b:21ff:fe3a:4f10", "2001:db8:4:0:21b:21ff:fe3a:4f10/64", "2001:db8:4::21b:21ff:fe3a:4f10", "2001:db8:4::21b:21ff:fe3a:4f10/64"], verify: "ip -6 a show dev eth0 | awk '/2001:db8:4:/{print $2}' | cut -d/ -f1"}
+  - {id: gateway, title: "To which address does your default route for IPv6 point?", type: answer_submitted, prompt: IPv6 address, accept: ["fe80::21b:21ff:fe77:1"], verify: "ip -6 r | awk '/^default/{print $3}' | head -1"}
+  - {id: name, title: "Ask DNS for the IPv6 address of `www.example`", detail: "The type of record is AAAA", type: answer_submitted, prompt: IPv6 address, accept: ["2001:db8:99::10"], verify: "dig AAAA www.example +short"}
+  - {id: out, title: "Get the page of `www.example` with `curl`, over IPv6", type: simulated_state, condition: "typed(/^curl .*(-6|\\[2001:db8:99::10\\])/) && sent(ip6 and tcp port 80)"}
+  - {id: second, title: "Suddenly `ping -6 www.example` gets no answer. Look at `ip -6 r`: a second router has appeared. Which address?", type: answer_submitted, prompt: IPv6 address, accept: ["fe80::a00:27ff:fe5b:11c3"], verify: "ip -6 r | awk '/^default/{print $3}' | grep -v fe77"}
+  - {id: port, title: "Its MAC address is hidden in the address. Behind which port of `sw1` is it?", type: answer_submitted, prompt: Port, accept: [gi0/6, g0/6, gigabitethernet0/6, "0/6", "gi 0/6"]}
+  - {id: guard, title: "Forbid Router Advertisements on this port", detail: "The protection is called RA guard", type: simulated_state, condition: "raguard(sw1, 6) && !raguard(sw1, 8)"}
+  - {id: clean, title: "Your computer still believes the lie. Restart its connection, then ping `www.example` over IPv6", detail: "`sudo nmcli con up \"Wired connection 1\"`", type: simulated_state, condition: "raguard(sw1, 6) && noroute6(pc1, default, fe80::a00:27ff:fe5b:11c3) && route6(pc1, default) && typed(/^sudo (nmcli|ip) /) && reach(pc1, 2001:db8:99::10)"}
+flags: []
+quiz:
+  - {id: q1, prompt: How long is an IPv6 address?, options: ["32 bits", "48 bits", "256 bits", "128 bits"], correct: 3, explanation: "Eight groups of 16 bits. IPv4 has 32 bits, and a MAC address 48."}
+  - {id: q2, prompt: "Which address is only valid on your own cable?", options: ["2001:db8:4::20", "fe80::21b:21ff:fe3a:4f10", "::1", "2001:db8:4:0:21b:21ff:fe3a:4f10"], correct: 1, explanation: "fe80:: marks a link-local address. No router passes it on. ::1 does not even leave the computer."}
+  - {id: q3, prompt: "How does a computer get its address with SLAAC?", options: ["It takes the prefix from the router, and makes the rest itself", "It takes its IPv4 address, and fills the rest of it up with zeros", "The administrator types it", "It buys one"], correct: 0, explanation: "The router announces the first 64 bits in a Router Advertisement. The computer adds 64 bits of its own."}
+  - {id: q4, prompt: What has replaced ARP in IPv6?, options: [Nothing. MAC addresses are not needed, DHCP, "Neighbour Discovery, with ICMPv6 messages", NAT], correct: 2, explanation: "Neighbour Solicitation asks, Neighbour Advertisement answers. This is why nobody may block all of ICMPv6."}
+  - {id: q5, prompt: "A company says: we do not use IPv6, so we do not have to care. What is wrong with that?", options: ["Nothing, because routers block IPv6 by themselves", "The computers speak it all the same, and nobody watches it", "IPv4 is switched off next year, and then the company is offline", "IPv6 is required by law"], correct: 1, explanation: "Windows, macOS and Linux have IPv6 switched on. A firewall that only knows rules for IPv4 leaves this door open."}
