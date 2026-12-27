@@ -105,6 +105,7 @@ One gap is left: the very first request with http. An attacker in the Wi-Fi can 
 ! sudo systemctl reload nginx
 ! curl -I https://booking.harbourline.lab
 ~ if hsts(booking.harbourline.lab): The server sends it. Now look at the header yourself: `curl -I https://booking.harbourline.lab`.
+~ if has(/etc/nginx/sites-available/booking, /max-age=\d{1,7}\b/): That is less than a year. A year has 31536000 seconds.
 ~ if has(/etc/nginx/sites-available/booking, /Strict-Transport-Security/): It is in the file. Test it and load it: `sudo nginx -t`, `sudo systemctl reload nginx`.
 ## watch > Test a server
 Finally, make sure that this never surprises anybody again. The file on the disk is not enough: ask the running server, because that is what the customers get. Two commands that you know, with a pipe between them.

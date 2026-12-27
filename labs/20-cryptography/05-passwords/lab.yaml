@@ -22,7 +22,7 @@ desktop:
       - {pw: /home/learner/passwords/old/users.txt, alg: md5, users: {lena: harbour, marcus: dragon, mira: "sPq4-vlZ9-tide", priya: sunshine, tom: password1, zoe: harbour}}
       - {pw: /home/learner/passwords/new/users.txt, alg: sha512crypt, users: {lena: Anchor7, marcus: starwars, priya: "kelp-Ninety-otter-4", zoe: "9wR!e2mmQ-x"}}
       - {pw: /home/learner/passwords/strong/users.txt, alg: bcrypt, cost: 12, users: {marcus: starwars, zoe: "9wR!e2mmQ-x"}}
-      - {pw: /home/learner/passwords/web/.htpasswd, alg: md5crypt, users: {ops: "Quay-Sunday-1"}}
+      - {pw: /home/learner/passwords/web/.htpasswd, alg: apr1, users: {ops: "Quay-Sunday-1"}}
   files:
     - {path: /home/learner/passwords/permission.txt, content: "Hash audit, 18 November 2026\nScope: the files in this folder. Nothing else.\nAllowed by: Mira Okafor, head of IT\nResults go to Mira only. Delete the found passwords afterwards.\n", age: 0}
     - {path: /home/learner/passwords/proposals.txt, content: "pier-moss-violin-tuesday-9\nlighthouse\nvR7#kd02!mQp\n", age: 0}
@@ -33,7 +33,7 @@ checks:
   - {id: count, title: "Show the result again with `--show`. How many of the six passwords fell?", type: answer_submitted, prompt: Number, accept: ["5", five], verify: "john --format=raw-md5 old/users.txt >/dev/null 2>&1; john --show --format=raw-md5 old/users.txt | tail -1 | cut -d' ' -f1"}
   - {id: salt, title: "The new list looks different. What is the salt of priya in `new/users.txt`?", type: answer_submitted, prompt: Salt, accept: ["z8DLUch4mPMmYXcu"], verify: "grep priya new/users.txt | cut -d'$' -f3"}
   - {id: twice, title: "Hash the word `ship` twice with `mkpasswd -m sha512crypt`. Save both results in `twice.txt`", type: simulated_state, condition: "has(/home/learner/passwords/twice.txt, /^(\\$6\\$\\S{40,})\\n(?!\\1)\\$6\\$\\S{40,}/)"}
-  - {id: rules, title: "Lena follows the rule `one capital, one digit`. Try the new list with `--rules`. What is her password?", type: answer_submitted, prompt: Password, accept: [Anchor7], verify: "john --rules new/users.txt 2>/dev/null | awk '/lena/{print $1}'"}
+  - {id: rules, title: "Lena follows the rule `one capital, one digit`. Try the word list on `new/users.txt`, with `--rules`. What is her password?", type: answer_submitted, prompt: Password, accept: [Anchor7], verify: "john --wordlist=/usr/share/john/password.lst --rules new/users.txt 2>/dev/null | awk '/lena/{print $1}'"}
   - {id: cost, title: "Now `strong/users.txt`, made with bcrypt and cost 12. How many rounds are done for one single guess?", type: answer_submitted, prompt: Rounds, accept: ["4096", "4,096", "2^12"], verify: "john strong/users.txt 2>&1 | awk '/^Cost 1/{print $6}'"}
   - {id: years, title: "Guess Calculator: 8 random small letters fall in a second with MD5. How many years with bcrypt, cost 12?", type: answer_submitted, prompt: Years, accept: ["2.3", "2.3 years", "2", "2,3"]}
   - {id: argon, title: "Store a password with today's best method, Argon2id: 3 rounds, 64 MB. Save the line in `argon.txt`", type: simulated_state, condition: "has(/home/learner/passwords/argon.txt, /\\$argon2id\\$v=19\\$m=65536,t=([3-9]|1\\d),p=\\d+\\$/)"}

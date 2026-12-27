@@ -85,6 +85,9 @@ An attacker who has one message and its tag can guess keys at home: calculate, c
 - not in the source code, and a different key for each partner
 - replace it at once if it leaks
 
+## Compare without a hint
+Programs do not compare two tags with `==`. A normal comparison stops at the first wrong byte, so the time that it takes tells an attacker how many bytes were right. This is a **timing attack**. Libraries have a comparison that always takes the same time, for example `hmac.compare_digest` in Python.
+
 ## Walkthrough
 1. `cd orders`, `sha256sum -c SHA256SUMS`: all OK, and that is the problem
 2. Hash Viewer, With a key: change the text in the lower box

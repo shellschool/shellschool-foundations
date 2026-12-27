@@ -84,10 +84,10 @@ Now aim. You know what the message looks like, but you do not have the key. The 
 ~ prog gpg
 ## broken > In the terminal
 Play the attacker once more, and damage the file. A tool with a good check does not shrug. It says loudly that somebody touched the message.
-? `printf X | dd of=contract.txt.gpg bs=1 seek=60 conv=notrunc` writes one X into the middle.
+? `printf X | dd of=contract.txt.gpg bs=1 seek=165 conv=notrunc` writes one X near the end.
 ? Then open it: `gpg -d contract.txt.gpg`, with the right passphrase.
 ? gpg says: encrypted message has been manipulated.
-! printf X | dd of=contract.txt.gpg bs=1 seek=60 conv=notrunc
+! printf X | dd of=contract.txt.gpg bs=1 seek=165 conv=notrunc
 ! gpg -d contract.txt.gpg
 ~ if gpg.fail == key: That was a wrong passphrase. Use the one from the last task.
 ~ cmd /^dd .*contract(?!.*notrunc)|\| *dd .*contract(?!.*notrunc)/: Add `conv=notrunc`, or `dd` cuts the file off.

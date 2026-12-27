@@ -1,6 +1,6 @@
 - id: two-fifty-five
   title: "Why 25519?"
-  story: "The curve got its name from its prime number: 2 to the power of 255, minus 19. Daniel J. Bernstein searched for a prime close to a power of two, because computers calculate faster with such numbers. He published the curve in 2006, and named it after the prime."
+  story: "The curve got its name from its prime number: 2 to the power of 255, minus 19. Daniel J. Bernstein searched for a prime close to a power of two, because computers calculate faster with such numbers. He released the curve in 2005, and named it after the prime."
   clue: "What is 2 to the power of 255, minus 19? The name of the curve comes from it. Try it in the shell, even if the number is too large."
   when: "tried(/2 *\\*\\* *255|2\\^255/)"
   try: ["echo 2^255-19"]

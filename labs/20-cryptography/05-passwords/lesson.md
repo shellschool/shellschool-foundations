@@ -73,18 +73,18 @@ The number of repeats is called rounds or **cost**. For bcrypt, the cost is an e
 ## The commands
 | Command | Does |
 |---|---|
-| `john --format=raw-md5 file` | Tries the built-in word list |
-| `john --wordlist=words.txt file` | Your own list |
-| `john --rules file` | Changes each word as well |
+| `john --format=raw-md5 file` | Tries easy guesses and its own word list with rules. The real program then goes on with every combination, until you stop it with `q` |
+| `john --wordlist=words.txt file` | Only the words of this list |
+| `john --wordlist=words.txt --rules file` | Changes each word as well. `--rules` works only together with `--wordlist` |
 | `john --show file` | Shows what was found before |
 | `john --test` | Measures the speed |
 | `mkpasswd -m sha512crypt` | Makes a hash and asks for the password |
-| `htpasswd -B file user` | Password file of a web server, with bcrypt |
+| `htpasswd -B -C 12 file user` | Password file of a web server, with bcrypt and cost 12. Without `-C`, the cost is only 5 |
 | `echo -n PASSWORD \| argon2 SALT -id -t 3 -m 16 -e` | Argon2id. `-m 16` means 2^16 KB, which is 64 MB |
 
 Give `john` the format whenever you know it. Many hashes look alike: 32 hex digits could be MD5 or something else. Found passwords go into `~/.john/john.pot`. That file is as secret as the passwords.
 
-This `john` shows the time that the real program would need, but it does not make you wait for it.
+This `john` shows the time that the real program would need, but it does not make you wait for it. It stops after the word list.
 
 Do not type a real password into a command line. It stays in the history, and others can see it in the list of processes. Let the program ask you.
 
@@ -103,11 +103,11 @@ The standard NIST SP 800-63B says:
 4. `john --show --format=raw-md5 old/users.txt`: 5 of 6
 5. `grep priya new/users.txt`: the part between the second and the third `$`
 6. `mkpasswd -m sha512crypt ship`, twice, into twice.txt
-7. `john --rules new/users.txt`: Anchor7
+7. `john --wordlist=/usr/share/john/password.lst --rules new/users.txt`: Anchor7
 8. `john strong/users.txt`: 4096 rounds
 9. Guess Calculator: 8 characters a-z, bcrypt cost 12: 2.3 years
 10. `echo -n "my long password" | argon2 "$(openssl rand -hex 8)" -id -t 3 -m 16 -e > argon.txt`
-11. `htpasswd -B web/.htpasswd ops`
+11. `htpasswd -B -C 12 web/.htpasswd ops`
 12. `grep -xf proposals.txt /usr/share/john/password.lst`: lighthouse
 13. `rm ~/.john/john.pot`
 

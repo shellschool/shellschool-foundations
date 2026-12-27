@@ -36,11 +36,11 @@ checks:
   - {id: pic, title: "Look at that perfect file in the Noise Viewer, as a picture", type: simulated_state, condition: "noise.pic:random/samples/b.bin"}
   - {id: pairs, title: "Compare `a.bin` and `c.bin` in the view **Pairs**. Which one is really random?", type: answer_submitted, prompt: File, accept: [a.bin, a, samples/a.bin]}
   - {id: pred, title: "Read `token.sh` and `reset.log`. Which token did the script make for Lena?", type: answer_submitted, prompt: 12 characters, accept: ["f1e673813366"], verify: "printf %s $(date -d \"$(grep lena reset.log | cut -c1-19)\" +%s) | sha256sum | cut -c1-12"}
-  - {id: fix, title: "Repair `token.sh`: the token must have 16 random bytes or more, and must not depend on the time", type: simulated_state, condition: "has(/home/learner/random/token.sh, /openssl\\s+rand\\s.*\\b(1[6-9]|[2-9]\\d)\\b|(head|dd)\\b.*\\/dev\\/u?random/) && !has(/home/learner/random/token.sh, /^[^#]*\\bdate\\b/m)"}
+  - {id: fix, title: "Repair `token.sh`: the token must have 16 random bytes or more, and must not depend on the time", type: simulated_state, condition: "has(/home/learner/random/token.sh, /openssl\\s+rand\\s.*\\b(1[6-9]|[2-9]\\d|\\d{3,})\\b|(head|dd)\\b.*\\/dev\\/u?random/) && !has(/home/learner/random/token.sh, /^[^#]*\\bdate\\b/m)"}
   - {id: dup, title: "Every number in `nonces.log` must be used only once. One was used twice. Which one? Its first six characters are enough", type: answer_submitted, prompt: First six characters, accept: ["e88e94", "e88e94a41df7e80a3f4883d2"], verify: "sort nonces.log | uniq -d | cut -c1-6"}
   - {id: words, title: "Make a passphrase: six random words from `/usr/share/dict/dice.txt`, saved in `phrase.txt`", type: simulated_state, condition: "has(/home/learner/random/phrase.txt, /^\\s*([a-z]{4}\\s+){5}[a-z]{4}\\s*$/)"}
-  - {id: bits, title: "How many bits is such a passphrase worth? The Guess Calculator knows", type: answer_submitted, prompt: Bits, accept: ["77.5", "77", "78", "77.6"], verify: "awk 'BEGIN{printf \"%.1f\", 6*log(7776)/log(2)}'"}
-  - {id: pin, title: "And a PIN with four digits?", type: answer_submitted, prompt: Bits, accept: ["13.3", "13", "13.2877", "13.29"], verify: "awk 'BEGIN{printf \"%.1f\", log(10000)/log(2)}'"}
+  - {id: bits, title: "How many bits is such a passphrase worth? The Guess Calculator knows", type: answer_submitted, prompt: Bits, accept: ["/^77([.,][56]\\d*)?( bits)?$/", "77.5", "78"], verify: "awk 'BEGIN{printf \"%.1f\", 6*log(7776)/log(2)}'"}
+  - {id: pin, title: "And a PIN with four digits?", type: answer_submitted, prompt: Bits, accept: ["/^13([.,][23]\\d*)?( bits)?$/", "13.3"], verify: "awk 'BEGIN{printf \"%.1f\", log(10000)/log(2)}'"}
   - {id: prime, title: "RSA needs random prime numbers. Make one with 256 bits, and save it in `prime.txt`", type: simulated_state, condition: "has(/home/learner/random/prime.txt, /^\\d{76,78}\\s*$/)"}
 flags: []
 quiz:

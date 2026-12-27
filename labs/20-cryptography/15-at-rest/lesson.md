@@ -113,4 +113,4 @@ And do not leave the passphrase on a sticker under the laptop.
 ## Further reading
 - [The cryptsetup project and its FAQ](https://gitlab.com/cryptsetup/cryptsetup)
 - [NIST SP 800-111, storage encryption](https://csrc.nist.gov/pubs/sp/800/111/final)
-- [NIST SP 800-88, how to erase media](https://csrc.nist.gov/pubs/sp/800/88/r1/final)
+- [NIST SP 800-88, how to erase media](https://csrc.nist.gov/pubs/sp/800/88/r2/final)

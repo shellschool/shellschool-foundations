@@ -40,7 +40,7 @@ checks:
   - {id: pay, title: "`payment.ctr` says PAY 0100 EUR. Make it 9100, without the key. `./bank.sh` shows what the bank reads", detail: "The digit is byte 4, counted from 0. To turn a 0 into a 9, the byte must be combined with `0x09` by XOR.", type: simulated_state, condition: "openLike(/home/learner/modes/payment.ctr aes-128-ctr 8f1d6c40a2b97e530c4e21d7fa3b6895 0f1e2d3c4b5a69788796a5b4c3d2e1f0, /^PAY 9100 EUR TO TIDEWATER/)"}
   - {id: gcm, title: "Try the same attack in the Mode Viewer against GCM", type: simulated_state, condition: modes.flip.gcm}
   - {id: gpg, title: "Lock `contract.txt` with `gpg -c`. gpg adds a check against changes by itself", type: simulated_state, condition: "made(/home/learner/modes/contract.txt.gpg, kind, gpg) || made(/home/learner/modes/contract.txt.asc, kind, gpg)"}
-  - {id: broken, title: "Change one byte in the middle of `contract.txt.gpg`, and try to open it", type: simulated_state, condition: "gpg.fail == mdc"}
+  - {id: broken, title: "Change one byte near the end of `contract.txt.gpg`, and try to open it", type: simulated_state, condition: "gpg.fail == mdc"}
   - {id: conf, title: "Repair `shipsync.conf`: choose a mode that hides patterns **and** notices changes", type: simulated_state, condition: "has(/home/learner/modes/shipsync.conf, /^cipher *= *(aes-(128|256)-gcm|chacha20-poly1305) *$/im) && has(/home/learner/modes/shipsync.conf, /^keyfile/m)"}
 flags: []
 quiz:

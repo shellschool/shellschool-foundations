@@ -52,12 +52,12 @@ The log server has its own copy, and nobody could delete anything there. What wa
 ~ ans priya: She is in both files. Who is only in the copy?
 ## crack > Ask the right questions
 The log shows one wrong try, and then the right password. So the attacker did not guess for hours. The password must have been very easy to guess, or known from somewhere else. The ticket allows you to test it.
-? `john` with its own word list and the rules.
-? `john --rules accounts/users.txt`
+? `john` with a word list and the rules, as in lab 5. The list is `/usr/share/john/password.lst`.
+? `john --wordlist=/usr/share/john/password.lst --rules accounts/users.txt`
 ? zoe had **Lighthouse7**. A word from every list, a capital, a digit.
-! john --rules accounts/users.txt
+! john --wordlist=/usr/share/john/password.lst --rules accounts/users.txt
 ~ ans lighthouse: Nearly. The rules changed it a little. Look at the output again.
-~ cmd /^john accounts/: The plain word list does not find it. Add `--rules`.
+~ cmd /^john --wordlist\S* accounts/: The plain word list does not find it. Add `--rules`.
 # The stick
 ## hidden > Ask the right questions
 Four files: a list, a picture, a font and a song. Names prove nothing. One of them begins with the eight letters that you saw in lab 7. Files made by `openssl enc` always do.

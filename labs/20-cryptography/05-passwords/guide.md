@@ -52,12 +52,13 @@ See it for yourself. Same word, same method, two completely different results. A
 ~ cmd /mkpasswd -m sha512crypt ship > /: A single `>` replaces the file. Use `>>` to add a line.
 ## rules > The attack: guess, hash, compare
 "One capital and one digit" sounds strict. But nearly everybody puts the capital at the start and the digit at the end. Attackers know that. The option `--rules` makes such changes to every word.
-? First without: `john new/users.txt` finds one of them. Then with the rules.
-? `john --rules new/users.txt`
+? First without rules: `john --wordlist=/usr/share/john/password.lst new/users.txt` finds one of them.
+? Add the option: `john --wordlist=/usr/share/john/password.lst --rules new/users.txt`
 ? lena has **Anchor7**.
-! john --rules new/users.txt
+! john --wordlist=/usr/share/john/password.lst --rules new/users.txt
 ~ ans starwars: That one belongs to marcus. Try again with `--rules`.
-~ cmd /^john new\/users/: The plain word list is not enough. Add `--rules`.
+~ cmd /^john --wordlist\S* new\/users/: The plain word list is not enough. Add `--rules`.
+~ cmd /^john --rules (?!.*--wordlist)/: `--rules` changes the words of a list, so it needs one: `--wordlist=/usr/share/john/password.lst`.
 # Make it slow
 ## cost > Slow on purpose
 marcus has the same weak password here. It still falls, because it is in every list. But look at the time that john needed. **bcrypt** repeats its work for each guess, and the **cost** says how often.
@@ -72,7 +73,7 @@ Same password, same attacker, other storage. The user did nothing better. The de
 ? Open the Guess Calculator. Random characters, length 8, only a-z.
 ? "The attacker has": choose **bcrypt, cost 12**. Or read the list at the bottom.
 ? It says **2.3** years, on average.
-~ ans 0.7: That is cost 10. Look at cost 12.
+~ ans 210: That is cost 10, in days. Look at cost 12.
 ~ if guess.how == bcrypt12 && guess.len != 8: Set the length to 8, with only a-z.
 ## argon > Slow on purpose
 **Argon2id** is the first choice for new systems. It is slow, and it needs a lot of memory for every guess. Graphics cards are bad at that. The options say how much: `-t` for the rounds, `-m` for the memory as a power of 2.
@@ -88,9 +89,9 @@ Same password, same attacker, other storage. The user did nothing better. The de
 ## web > The commands
 Web servers such as nginx and Apache keep names and hashes in a file called `.htpasswd`. The one here begins with `$apr1$`, a variant of MD5. The tool has an option for bcrypt.
 ? The command is `htpasswd`, with the option `-B`, the file and the user.
-? `htpasswd -B web/.htpasswd ops`. It asks for the new password twice.
+? `htpasswd -B -C 12 web/.htpasswd ops`. It asks for the new password twice.
 ? Choose any new password. After that, `cat web/.htpasswd` begins with `ops:$2y$`.
-! htpasswd -B web/.htpasswd ops
+! htpasswd -B -C 12 web/.htpasswd ops
 ~ cmd /^htpasswd web/: That uses the old MD5 method again. Add `-B`.
 ~ cmd /^htpasswd -\w*c/: `-c` creates the file again and throws all other users away. Leave it out.
 # Good habits

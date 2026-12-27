@@ -30,7 +30,7 @@ In a real case:
 |---|---|---|
 | What does this strange text say? | `base64 -d`, Galley | 1 |
 | Was this file changed? | `sha256sum`, HMAC | 4, 6 |
-| Is this password weak? | `john --rules` | 5 |
+| Is this password weak? | `john --wordlist=LIST --rules` | 5 |
 | What kind of file is it really? | `file`, `xxd`, `head -c 8` | 1, 7 |
 | Can I open it? | `openssl enc -d` | 7 |
 | Who signed it? | `openssl dgst -verify` | 12 |
@@ -77,7 +77,7 @@ A report is short, and says what you know, how you know it, and what you do not 
 4. Compare the fingerprints of both keys with keys/handbook.txt
 5. HMAC of the logs, compare with logs/tags.txt: login.log
 6. `diff logs/login.log logs/log-server/login.log`: zoe
-7. `john --rules accounts/users.txt`: Lighthouse7
+7. `john --wordlist=/usr/share/john/password.lst --rules accounts/users.txt`: Lighthouse7
 8. `file stick/*`: song.mp3
 9. `openssl enc -d -aes-256-cbc -pbkdf2 -in stick/song.mp3`: Northgate
 10. `openssl s_client -connect billing-harbourline.example:443 </dev/null 2>/dev/null | openssl x509 -noout -dates`: 15 November

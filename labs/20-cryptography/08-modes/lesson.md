@@ -84,6 +84,8 @@ GCM has one strict rule: the start value, here called **nonce**, must never come
 gpg: WARNING: encrypted message has been manipulated!
 ```
 
+The real gpg compresses the text before it encrypts it. So a change further to the front can also end with `zlib inflate problem`. In both cases, gpg refuses the file.
+
 ## Walkthrough
 1. Mode Viewer, ECB: a ship
 2. Press CBC, then New IV
@@ -96,7 +98,7 @@ gpg: WARNING: encrypted message has been manipulated!
 9. The three lines from the lesson change the payment to 9100
 10. GCM, click: refused
 11. `gpg -c contract.txt`
-12. `printf X | dd of=contract.txt.gpg bs=1 seek=60 conv=notrunc`, then `gpg -d contract.txt.gpg`
+12. `printf X | dd of=contract.txt.gpg bs=1 seek=165 conv=notrunc`, then `gpg -d contract.txt.gpg`
 13. In shipsync.conf: `cipher = aes-256-gcm`
 
 ## Further reading

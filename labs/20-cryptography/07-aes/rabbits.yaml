@@ -18,4 +18,4 @@
   clue: "Which song title of the Beatles, with its space, has exactly 16 bytes? Count them in the terminal."
   when: "tried(/yellow submarine/i)"
   try: ["echo -n 'YELLOW SUBMARINE' | wc -c"]
-  link: ["The cryptopals challenges", "https://cryptopals.com/"]
+  link: ["Yellow Submarine", "https://en.wikipedia.org/wiki/Yellow_Submarine_(song)"]

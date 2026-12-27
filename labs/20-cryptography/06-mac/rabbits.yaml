@@ -14,7 +14,7 @@
   link: ["SMS Magdeburg", "https://en.wikipedia.org/wiki/SMS_Magdeburg"]
 - id: console-clock
   title: "Listening to a comparison"
-  story: "In 2007, hackers opened a game console with a stopwatch. It compared a 16-byte tag from left to right, and stopped at the first wrong byte. A right byte took about two milliseconds longer. So they found the tag byte by byte, in a few hours."
+  story: "In 2007, hackers opened a game console with a stopwatch. It compared a 16-byte tag from left to right, and stopped at the first wrong byte. A right byte took about two milliseconds longer. So they found the tag byte by byte, in about an hour."
   clue: "How long does a comparison take? Measure one with `time`."
   when: "tried(/^time (cmp|diff|openssl dgst|grep|test|\\[)/)"
   try: ["time cmp orders/order-1.txt orders/order-2.txt"]

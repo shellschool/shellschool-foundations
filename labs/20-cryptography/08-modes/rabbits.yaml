@@ -1,6 +1,6 @@
 - id: penguin
   title: "The most famous penguin of cryptography"
-  story: "The picture of the Linux penguin, encrypted in ECB, is shown in nearly every course on cryptography. You can see it perfectly well. In 2013, one engineer even had it printed on posters, and sold them, as art for people who should know better."
+  story: "The picture of the Linux penguin, encrypted in ECB, is shown in nearly every course on cryptography. You can see it perfectly well. In 2013, one engineer made it again in high resolution, because the famous picture was too coarse to print."
   clue: "Linux has a bird. Encrypted in ECB, it became famous. Name the bird, or call it Tux."
   when: "tried(/\\b(penguin|tux)\\b/i)"
   try: ["echo tux"]
