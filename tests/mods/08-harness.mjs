@@ -4,9 +4,9 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs'; im
 import { Shell, Incomplete, SyntaxErr } from '../../src/core/shell.js'; import { cmds, withHelp } from '../../src/core/commands.js'; import { MAN, readMan } from '../../src/core/man.js';
 globalThis.addEventListener ??= () => {}; globalThis.localStorage ??= { getItem: () => null, setItem() {} };
 const G = new URL('../../src/gen/', import.meta.url); if (!existsSync(new URL('kits.js', G))) { mkdirSync(G, { recursive: true }); writeFileSync(new URL('kits.js', G), 'export const ICONS = {}, BOOKS = {}, TITLES = {};\n'); } if (!existsSync(new URL('load.js', G))) writeFileSync(new URL('load.js', G), 'export const MODULES = {}, KITS = {};\n');
-const { build, linuxMachine, isLinux } = await import('../../src/kits/net/machines.js'); const { atoms } = await import('../../src/kits/net/atoms.js'); const { commands } = await import('../../src/kits/net/commands.js'); const { ufw } = await import('../../src/kits/net/machines.js'); const { winLang, devLang } = await import('../../src/kits/net/consoles.js'); const { cliLang, isCli } = await import('../../src/kits/net/cli.js'); const manText = (await import('../../src/kits/net/mantext.js')).default;
+const { build, linuxMachine, isLinux, happen } = await import('../../src/kits/net/machines.js'); const { atoms } = await import('../../src/kits/net/atoms.js'); const { commands } = await import('../../src/kits/net/commands.js'); const { ufw } = await import('../../src/kits/net/machines.js'); const { winLang, devLang } = await import('../../src/kits/net/consoles.js'); const { cliLang, isCli } = await import('../../src/kits/net/cli.js'); const manText = (await import('../../src/kits/net/mantext.js')).default;
 Object.assign(cmds, commands, { ufw }); Object.assign(MAN, readMan(manText)); withHelp(); const { LabState } = await import('../../src/core/labstate.js');
-export { atoms, readFileSync, yaml };
+export { atoms, readFileSync, yaml, happen };
 const strip = (s) => s.replace(/\x1b\[[\d;]*m/g, ''); const texts = (x) => (typeof x === 'string' ? x : [x].flat(9).map((y) => (typeof y === 'string' ? y : y?.textContent ?? '')).join(''));
 export function lab(desktop, L = { checks: [] }) {
   const m = build(desktop); const net = m.netsim, st = new LabState(L, m); const T = {}; const answers = [];

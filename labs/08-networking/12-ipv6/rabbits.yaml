@@ -1,0 +1,21 @@
+- id: facebooc
+  title: "A face in the address"
+  story: "Hexadecimal has six letters, and people play with them. When Facebook got its IPv6 addresses, engineers noticed the words face:b00c in the middle. Others have used cafe, dead:beef and even c0ff:ee. It works because nobody reads addresses for fun, except you."
+  clue: "With the letters a to f, you can write words into an address. Try to ping one, with cafe, beef or face."
+  when: "tried(/^(ping6?|traceroute|curl) .*:(cafe|face|beef|f00d|babe|c0de|dead|b00c)\\b/i)"
+  try: ["ping -c 1 2001:db8:4::cafe"]
+  link: ["Can IPv6 addresses be fun?", "https://www.internetsociety.org/blog/2012/03/can-ipv6-addresses-be-fun/"]
+- id: ipv5
+  title: "The missing number five"
+  story: "After IPv4 came IPv6. So where is IPv5? The number was taken: an experiment from 1979 for sending sound and pictures, the Internet Stream Protocol, marked its packets with a 5. It never became popular, but nobody could use the number again."
+  clue: "We have -4 and we have -6. What about the one in between?"
+  when: "tried(/ipv5|^(ping|ip|curl|traceroute)5? .*-5\\b|^(ping|ip)5/i)"
+  try: ["ping -5 web01"]
+  link: ["What happened to all the other numbers?", "https://www.arin.net/blog/2022/05/12/other-ip-version-numbers/"]
+- id: cake
+  title: "Please connect with us"
+  story: "In 2009, two large providers did not exchange IPv6 traffic, so parts of the new internet could not see each other. At a conference, one of them, Hurricane Electric, brought a cake. The icing invited the other, Cogent, to connect. The cake was eaten. The dispute went on."
+  clue: "How do you persuade another network? With something sweet. Ask the network for it."
+  when: "tried(/cake/i)"
+  try: ["ping -6 cake"]
+  link: ["Peering Disputes Migrate to IPv6", "https://www.datacenterknowledge.com/archives/2009/10/22/peering-disputes-migrate-to-ipv6"]
