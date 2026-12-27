@@ -1,9 +1,9 @@
 import { h, clear } from './ui/dom.js';
-import { homeView, nav, foot } from './ui/home.js';
+import { homeView, moduleView, nav, foot } from './ui/home.js';
 import { labView } from './ui/labview.js';
 import { guideView, bookOf } from './apps/guide.js';
 import { MAN } from './core/man.js';
-import { findLab, loadModule } from './ui/chrome.js';
+import { MODS, findLab, loadModule } from './ui/chrome.js';
 import { useKits, dropKits } from './core/kits.js';
 import { BOOKS, TITLES } from './gen/kits.js';
 const root = document.getElementById('app'); let leave = null, turn = 0;
@@ -16,6 +16,7 @@ async function route() {
     const tabs = Object.keys(BOOKS).length ? h('nav.books', { ariaLabel: 'References' }, [['linux', 'Linux', '#/commands'], ...Object.entries(BOOKS).map(([k]) => [k, TITLES[k] ?? k, `#/reference/${k}`])].map(([k, t, u]) => h('a', { href: u, class: k === id ? 'on' : '', ariaCurrent: k === id ? 'page' : null }, t))) : '';
     clear(root).append(nav('cmds'), h('main.wrap.ref', {}, h('h1', {}, `${name} command reference`), h('p.lead', {}, `${Object.keys(book?.MAN ?? MAN).length} commands with their options and examples. All of them work in the labs.`), tabs, g.el), foot()); scrollTo(0, 0); return;
   }
-  document.title = 'Foundations | Shell School'; leave = homeView(root, go, a === 'm' ? b : null);
+  const M = a === 'm' && MODS.find((x) => x.id === b); if (M) { document.title = `${M.title} | Shell School`; moduleView(root, M); return; }
+  document.title = 'Foundations | Shell School'; leave = homeView(root, go);
 }
 addEventListener('hashchange', route); route();
