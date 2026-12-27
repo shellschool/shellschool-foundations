@@ -11,7 +11,7 @@ This is `cmd`, the Command Prompt. No objects, no verbs, only short words. Optio
 What is `cat` in Linux and `Get-Content` in PowerShell is called `type` here.
 ? The command is `type`, followed by the file.
 ? In Documents: `type ship-list.txt`
-! cd C:\Users\miso\Documents
+! cd C:\Users\mira\Documents
 ! type ship-list.txt
 ~ cmd /^(cat|gc|get-content)/i: Here it is called `type`.
 ## find > Search
@@ -78,8 +78,8 @@ You have read it, it is harmless: it connects a drive, makes a folder if it is m
 ## own > Batch files
 Now your own. `%1` stands for the first word that comes after the name of the script. You can write the file with the editor, or with `echo` and `>`.
 ? The file needs one or two lines: `@echo off` and `echo Hello %1`.
-? In one step: `echo @echo Hello %1 > C:\Scripts\hello.cmd`. Then run it: `C:\Scripts\hello.cmd Miso`.
+? In one step: `echo @echo Hello %1 > C:\Scripts\hello.cmd`. Then run it: `C:\Scripts\hello.cmd Mira`.
 ! echo @echo Hello %1 > C:\Scripts\hello.cmd
-! C:\Scripts\hello.cmd Miso
-~ if wexists(C:\Scripts\hello.cmd) && !script == /C/Scripts/hello.cmd: The file is there. Run it with a name: `C:\Scripts\hello.cmd Miso`.
+! C:\Scripts\hello.cmd Mira
+~ if wexists(C:\Scripts\hello.cmd) && !script == /C/Scripts/hello.cmd: The file is there. Run it with a name: `C:\Scripts\hello.cmd Mira`.
 ~ if script == /C/Scripts/hello.cmd: It runs, but it does not use the name yet. `%1` is the first argument.

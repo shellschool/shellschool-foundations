@@ -1,9 +1,9 @@
 # Bytes and encodings
 ## count > Text and bytes
-For people, `Blümpf` has 6 letters. On the disk it is longer, because UTF-8 needs two bytes for ü. Forms that count letters and databases that count bytes disagree about this, and names get cut off.
+For people, `Müller` has 6 letters. On the disk it is longer, because UTF-8 needs two bytes for ü. Forms that count letters and databases that count bytes disagree about this, and names get cut off.
 ? A text has a method that turns it into bytes.
-? `"Blümpf".encode()` shows them. `len()` counts them.
-? `len("Blümpf".encode())` is **7**: five plain letters and two bytes for ü. You can type ü as `\u00fc` if your keyboard has none.
+? `"Müller".encode()` shows them. `len()` counts them.
+? `len("Müller".encode())` is **7**: five plain letters and two bytes for ü. You can type ü as `\u00fc` if your keyboard has none.
 ~ ans 6: These are the letters. How many bytes? Use `encode()`.
 ~ ans 12: That would be two bytes for every letter. UTF-8 needs two only for ü.
 ## hex > Hex

@@ -15,7 +15,7 @@ desktop:
   apps: [terminal, planner, editor, files, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Ticket 2360: a contract is missing", body: "From Prism: the contract of the east terminal is not in /srv/share/contracts any more. The lawyers need it today! We do have backups in /srv/archive, don't we?", icon: report}
+  notify: {title: "Ticket 2360: a contract is missing", body: "From Priya: the contract of the east terminal is not in /srv/share/contracts any more. The lawyers need it today! We do have backups in /srv/archive, don't we?", icon: report}
   disks:
     - {name: vdc, size: 50G, kb: 52428800, parts: [{name: vdc1, size: 50G, kb: 52427776, fs: ext4, label: archive, uuid: 7be41c90-5d2f-4e0a-9c37-1a6f80d2e4b1, used: 184320}]}
   mounts: {vdc1: /srv/archive}
@@ -26,15 +26,15 @@ desktop:
         - {path: /backup/files01, dir: true, owner: learner}
         - {path: /backup/README, owner: root, content: "This server stands in another building.\nIt accepts new files. It has no connection to the internet.\n", age: 100}
   files:
-    - {path: /srv/share/contracts/terminal-east.txt, owner: prism, group: analysts, content: "CONTRACT, TERMINAL EAST\nBetween Harbourline Logistics and the port authority\nBerths 4 to 9, from 2026-01-01 to 2031-12-31\nSigned: P. Rivet\n", age: 300}
-    - {path: /srv/share/contracts/terminal-north.txt, owner: prism, group: analysts, content: "CONTRACT, TERMINAL NORTH\nBerths 1 to 3, from 2024-01-01 to 2028-12-31\nSigned: P. Rivet\n", age: 600}
+    - {path: /srv/share/contracts/terminal-east.txt, owner: priya, group: analysts, content: "CONTRACT, TERMINAL EAST\nBetween Harbourline Logistics and the port authority\nBerths 4 to 9, from 2026-01-01 to 2031-12-31\nSigned: P. Raman\n", age: 300}
+    - {path: /srv/share/contracts/terminal-north.txt, owner: priya, group: analysts, content: "CONTRACT, TERMINAL NORTH\nBerths 1 to 3, from 2024-01-01 to 2028-12-31\nSigned: P. Raman\n", age: 600}
     - {path: /usr/local/sbin/backup.sh, owner: root, mode: "644", content: "#!/bin/bash\n# Nightly backup of files01. Started by ops, never finished.\ntoday=$(date +%F)\nlast=$(ls -d /srv/archive/daily/* | tail -1)\n\n# TODO: copy /srv/share/ to /srv/archive/daily/$today, and link unchanged files to $last\n\nlogger -t backup \"backup $today finished\"\n", age: 30}
   copies:
     - {from: /srv/share, to: [/srv/archive/daily/2026-11-09, /srv/archive/daily/2026-11-10, /srv/archive/daily/2026-11-11, /srv/archive/daily/2026-11-12, /srv/archive/daily/2026-11-13, /srv/archive/daily/2026-11-14, /srv/archive/daily/2026-11-15, /srv/archive/daily/2026-11-16, /srv/archive/daily/2026-11-17]}
   removed: [/srv/share/contracts/terminal-east.txt, /srv/archive/daily/2026-11-15/contracts/terminal-east.txt, /srv/archive/daily/2026-11-16/contracts/terminal-east.txt, /srv/archive/daily/2026-11-17/contracts/terminal-east.txt]
 checks:
   - {id: when, title: "The archive has a folder for every day. Which is the newest one that still has the contract of the east terminal?", type: answer_submitted, prompt: 2026-11-..., accept: ["2026-11-14", "14", "/srv/archive/daily/2026-11-14", "2026-11-14/"], verify: "ls -d /srv/archive/daily/*/contracts/terminal-east.txt | tail -1 | cut -d/ -f5"}
-  - {id: back, title: "Bring it back to `/srv/share/contracts`. It must still belong to prism", type: simulated_state, condition: "has(/srv/share/contracts/terminal-east.txt, /Berths 4 to 9/) && owner(/srv/share/contracts/terminal-east.txt, prism)"}
+  - {id: back, title: "Bring it back to `/srv/share/contracts`. It must still belong to priya", type: simulated_state, condition: "has(/srv/share/contracts/terminal-east.txt, /Berths 4 to 9/) && owner(/srv/share/contracts/terminal-east.txt, priya)"}
   - {id: links, title: "Nine full copies need hardly more space than one. Look at `ls -l` of one `shipments.csv` in the archive: how many names does the file have?", type: answer_submitted, prompt: Number, accept: ["9", nine], verify: "ls -l /srv/archive/daily/2026-11-17/shipments.csv | awk '{print $2}'"}
   - {id: snap, title: "Make the folder for today, `/srv/archive/daily/2026-11-18`. Link everything that did not change since yesterday", type: simulated_state, condition: "exists(/srv/archive/daily/2026-11-18/shipments.csv) && exists(/srv/archive/daily/2026-11-18/contracts/terminal-east.txt) && rsync-linked"}
   - {id: keep, title: "Keep only the newest 7 folders, and delete the older ones", type: simulated_state, condition: "gone(/srv/archive/daily/2026-11-09) && gone(/srv/archive/daily/2026-11-10) && gone(/srv/archive/daily/2026-11-11) && exists(/srv/archive/daily/2026-11-12) && exists(/srv/archive/daily/2026-11-17) && exists(/srv/archive/daily/2026-11-18)"}

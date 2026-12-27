@@ -41,7 +41,7 @@ desktop:
         ]
 
         # who looks after which server
-        owners = {"files01": "ops", "web01": "marble", "api": "prism", "backup01": "ops"}
+        owners = {"files01": "ops", "web01": "marcus", "api": "priya", "backup01": "ops"}
 
         # the computers that answered yesterday and today
         yesterday = {"files01", "web01", "api", "backup01", "printer", "laptop7"}
@@ -50,10 +50,10 @@ desktop:
         # days since the last update
         servers = [
             {"name": "files01", "owner": "ops", "days": 16},
-            {"name": "web01", "owner": "marble", "days": 96},
-            {"name": "api", "owner": "prism", "days": 19},
+            {"name": "web01", "owner": "marcus", "days": 96},
+            {"name": "api", "owner": "priya", "days": 19},
             {"name": "backup01", "owner": "ops", "days": 162},
-            {"name": "printer", "owner": "lens", "days": 41},
+            {"name": "printer", "owner": "lena", "days": 41},
         ]
     - path: /home/learner/services.py
       age: 4
@@ -132,15 +132,15 @@ desktop:
           for s in late:
               print(f"{s['name']} ({s['owner']}): {s['days']} days")
         cases:
-          - {name: today, has: ["/^backup01 \\(ops\\): 162 days\\s*\\nweb01 \\(marble\\): 96 days\\s*\\nprinter \\(lens\\): 41 days\\s*$/"], want: "backup01 (ops): 162 days\nweb01 (marble): 96 days\nprinter (lens): 41 days"}
-          - {name: exactly 30 days, files: {inventory.py: "servers = [{'name': 'x1', 'owner': 'miso', 'days': 30}, {'name': 'x2', 'owner': 'lens', 'days': 31}]\n"}, has: ["/^x2 \\(lens\\): 31 days\\s*$/"], want: "x2 (lens): 31 days", say: "More than 30 means that 30 is still fine."}
+          - {name: today, has: ["/^backup01 \\(ops\\): 162 days\\s*\\nweb01 \\(marcus\\): 96 days\\s*\\nprinter \\(lena\\): 41 days\\s*$/"], want: "backup01 (ops): 162 days\nweb01 (marcus): 96 days\nprinter (lena): 41 days"}
+          - {name: exactly 30 days, files: {inventory.py: "servers = [{'name': 'x1', 'owner': 'mira', 'days': 30}, {'name': 'x2', 'owner': 'lena', 'days': 31}]\n"}, has: ["/^x2 \\(lena\\): 31 days\\s*$/"], want: "x2 (lena): 31 days", say: "More than 30 means that 30 is still fine."}
 checks:
   - {id: srt, title: "Load `inventory.py` into the prompt with `python3 -i inventory.py`. Show `open_ports` sorted, the biggest first", type: simulated_state, condition: "replOutLike(/^\\[8080, 5432, 3389, 443, 443, 80, 22, 22\\]\\s*$/)"}
   - {id: uniq, title: "How many different addresses are in `visitors`?", type: answer_submitted, prompt: Addresses, accept: ["8", eight], verify: "python3 -c 'from inventory import *; print(len(set(visitors)))'"}
   - {id: comp, title: "Make a list of all entries in `visitors` that begin with `10.`, with one line at the prompt", type: simulated_state, condition: "replOutLike(/^\\['10\\.20\\.4\\.31', '10\\.20\\.4\\.66', '10\\.20\\.4\\.31', '10\\.20\\.4\\.31', '10\\.20\\.4\\.52', '10\\.20\\.4\\.66', '10\\.20\\.4\\.31'\\]\\s*$/)"}
   - {id: alias, title: "Type `a = [22, 80]`, then `b = a`, then `b.append(443)`. How many entries does `a` have now?", type: answer_submitted, prompt: Entries, accept: ["3", three], verify: "python3 -c 'a = [22, 80]; b = a; b.append(443); print(len(a))'"}
   - {id: extra, title: "Write `extra.py`: it prints every port of `open_ports` that is not in `allowed`, one per line, the smallest first", type: simulated_state, condition: passes(extra)}
-  - {id: owner, title: "Who looks after `web01`? Ask the dictionary `owners`", type: answer_submitted, prompt: Owner, accept: [marble], verify: "python3 -c 'from inventory import *; print(owners[\"web01\"])'"}
+  - {id: owner, title: "Who looks after `web01`? Ask the dictionary `owners`", type: answer_submitted, prompt: Owner, accept: [marcus], verify: "python3 -c 'from inventory import *; print(owners[\"web01\"])'"}
   - {id: safe, title: "Ask `owners` for `printer`, so that you get `'nobody'` and not an error", type: simulated_state, condition: "replLike(/owners\\.get\\(/) && replOutLike(/^'?nobody'?\\s*$/)"}
   - {id: services, title: "`services.py` stops at a port that it does not know. Let it print `unknown` instead and go on", detail: "Try it with: 22 9100 80", type: simulated_state, condition: passes(services)}
   - {id: tally, title: "Write `tally.py`: it counts how often each address is in `failed` and prints `address count`, the highest count first", type: simulated_state, condition: passes(tally)}

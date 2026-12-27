@@ -89,10 +89,10 @@ When a call has many parameters, a hash table reads better than a long line. The
 Accounts of people who left are a favourite way in. Your function compares each last sign-in with a date `$Days` ago. `throw` stops it early with your own message when the number makes no sense.
 ? `Get-LocalUser` gives Enabled and LastLogon. `(Get-Date).AddDays(-$Days)` is the date to compare with.
 ? `function Get-StaleAccount { param([int]$Days = 90) if ($Days -lt 1) { throw "Days must be 1 or more, not $Days" } Get-LocalUser | Where-Object { $_.Enabled -and $_.LastLogon -lt (Get-Date).AddDays(-$Days) } }`
-? `Get-StaleAccount` finds **marble**. He left in October 2025 and his account still works. `Get-StaleAccount -Days 0` throws your message.
+? `Get-StaleAccount` finds **marcus**. He left in October 2025 and his account still works. `Get-StaleAccount -Days 0` throws your message.
 ~ ans oldkiosk: That account is old, but it is already disabled. The function keeps only enabled ones.
-~ ans jolly: Jolly signed in 40 days ago. Try the default of 90 days.
-~ ans prism: Prism signed in nine days ago. Who has been gone longest?
+~ ans jonas: Jonas signed in 40 days ago. Try the default of 90 days.
+~ ans priya: Priya signed in nine days ago. Who has been gone longest?
 # Errors that do not surprise you
 ## kind > Two kinds of errors
 `Get-Item` reports a missing file and carries on, so `try` sees nothing to catch. The error is kept anyway, in `$Error`, and it knows its own type. That type is what you write after `catch`.

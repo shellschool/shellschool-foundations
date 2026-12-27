@@ -16,13 +16,13 @@ You know that the load is above 4, so programs are waiting in a queue. Now find 
 ? Or `ps aux --sort=-%cpu | head -3`. The minus sign means: the largest first.
 ? It is **tide-model**, with more than 300%, so more than 3 cores.
 ## nice > Who uses the processor?
-The **nice value** says how politely a program waits. With 19, it takes only what nobody else wants. Prism's calculation goes on, and the others do not notice it. It belongs to Prism, so you need root rights.
+The **nice value** says how politely a program waits. With 19, it takes only what nobody else wants. Priya's calculation goes on, and the others do not notice it. It belongs to Priya, so you need root rights.
 ? The command to change a running program is `renice`. You need its process ID.
 ? `ps aux | grep tide` shows the ID in the second column. Everything from 10 to 19 is fine.
 ? `sudo renice -n 19 -p 51207`
 ! sudo renice -n 19 -p 51207
 ~ if noproc(tide-model): You stopped it, and hours of work are lost. Use "Reset", and only change its priority.
-~ cmd /^renice /: It belongs to Prism. You need `sudo` in front.
+~ cmd /^renice /: It belongs to Priya. You need `sudo` in front.
 # Is it the disk?
 ## wait > Who uses the disk?
 `vmstat` puts everything on one line. The part on the right is about the processor: how much it works, how much it does nothing, and how much it can only wait for data from a disk.

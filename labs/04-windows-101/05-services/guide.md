@@ -6,7 +6,7 @@ A **service** works in the background, without a window. The **Print Spooler** c
 ! [powershell] Get-Service Spooler
 ~ cmd /^get-service\s*$/i: That is the whole list. Add the name: `Get-Service Spooler`.
 ## denied > Control them
-Everybody may look at services, but only administrators may change them. Miso is an administrator, and still her normal window is not allowed to. Windows gives the full rights only to a window that asked for them.
+Everybody may look at services, but only administrators may change them. Mira is an administrator, and still her normal window is not allowed to. Windows gives the full rights only to a window that asked for them.
 ? Use the blue window that is already open, and the verb `Restart`.
 ? In the normal window, type `Restart-Service Spooler`. It fails, and that is the point.
 ! [powershell] Restart-Service Spooler

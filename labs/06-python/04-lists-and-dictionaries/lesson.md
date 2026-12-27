@@ -11,7 +11,7 @@
 |---|---|---|
 | `list` | `[22, 80, 443]` | A row of values with an order. You can change it |
 | `tuple` | `("10.20.4.20", 443)` | A small fixed group. You cannot change it |
-| `dict` | `{"web01": "marble"}` | Pairs: a **key** and its **value**. Look up by key |
+| `dict` | `{"web01": "marcus"}` | Pairs: a **key** and its **value**. Look up by key |
 | `set` | `{"web01", "api"}` | Different values without an order. Good for comparing |
 
 `len(x)` counts the entries of all four, `v in x` asks whether something is there, and `for v in x:` goes through them. With a dictionary, both work on the keys.
@@ -69,18 +69,18 @@ Leave out the `if` when you want all of them. If the line gets too long to read,
 A **dictionary** gives you a value for a key, as a phone book gives you a number for a name.
 
 ```python
-room = {"miso": 12, "prism": 7}
-room["miso"]             # 12
-room["lens"] = 3         # adds a pair, or changes the old value
-del room["prism"]
-"lens" in room           # True
+room = {"mira": 12, "priya": 7}
+room["mira"]             # 12
+room["lena"] = 3         # adds a pair, or changes the old value
+del room["priya"]
+"lena" in room           # True
 ```
 
 | You write | You get |
 |---|---|
-| `room["marble"]` | `KeyError: 'marble'`, when there is no such key |
-| `room.get("marble")` | `None` |
-| `room.get("marble", 0)` | The second value, here `0` |
+| `room["marcus"]` | `KeyError: 'marcus'`, when there is no such key |
+| `room.get("marcus")` | `None` |
+| `room.get("marcus", 0)` | The second value, here `0` |
 | `for name in room:` | All keys |
 | `for name, number in room.items():` | Keys and values together |
 
@@ -91,9 +91,9 @@ This pattern is in half of all log tools:
 
 ```python
 counts = {}
-for user in ["root", "miso", "root"]:
+for user in ["root", "mira", "root"]:
     counts[user] = counts.get(user, 0) + 1
-# {'root': 2, 'miso': 1}
+# {'root': 2, 'mira': 1}
 ```
 
 `counts.get(user, 0)` means: the number so far, or 0 when we see this user for the first time. To print the highest first, sort the keys by their value:
@@ -145,7 +145,7 @@ hosts.sort(key=lambda h: h["name"])
 3. `[v for v in visitors if v.startswith("10.")]`
 4. `a` has 3 entries, because `b` is the same list
 5. `extra.py`: a loop over `sorted(open_ports)` with `if port not in allowed`
-6. `owners["web01"]`: marble
+6. `owners["web01"]`: marcus
 7. `owners.get("printer", "nobody")`
 8. `services.py`: `names.get(int(port), "unknown")`
 9. `tally.py`: count with `counts.get(address, 0) + 1`, print with `sorted(counts, key=counts.get, reverse=True)`

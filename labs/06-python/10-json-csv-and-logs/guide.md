@@ -20,7 +20,7 @@ A comma means: something follows. After the last entry nothing follows. Python f
 ! python3 -m json.tool settings.json
 ! sed -i 's/\],$/]/' settings.json
 ! python3 -m json.tool settings.json
-~ if has(/home/learner/settings.json, /"prism"\]\n\}/) && !typed(/json\.tool.*settings/): The file looks right. Run the check again: `python3 -m json.tool settings.json`.
+~ if has(/home/learner/settings.json, /"priya"\]\n\}/) && !typed(/json\.tool.*settings/): The file looks right. Run the check again: `python3 -m json.tool settings.json`.
 ~ cmd /^rm settings/: Repair it, please. ShipSync needs these settings.
 ## old > Dates as text
 Which servers have waited too long for their updates? Dates in the form year, month, day can be compared like text. This is a good reason to use this form everywhere, in names of files too.
@@ -69,8 +69,8 @@ Load, change, save: that is how you maintain an inventory. Remote desktop on por
 ~ if pyLike(close.py, /write\(str\(/): `str()` writes Python, with single quotes. Use `json.dump(hosts, f, indent=2)`.
 # CSV
 ## pieces > CSV
-The quick way is the wrong way here. "Bright, Lens" is one value with a comma inside. After `split(",")`, every column behind it has moved by one, and the room becomes the account. Nobody gets an error message.
-? Look at the line first: `grep lens staff.csv`.
+The quick way is the wrong way here. "Brandt, Lena" is one value with a comma inside. After `split(",")`, every column behind it has moved by one, and the room becomes the account. Nobody gets an error message.
+? Look at the line first: `grep lena staff.csv`.
 ? Copy the line into Python, in single quotes, and call `.split(",")`. Count the pieces with `len()`.
 ? The name breaks into two pieces, so there are **6** and not 5.
 ~ ans 5: That is right for the table. But `split` does not know what quotes mean. Try it.
@@ -112,7 +112,7 @@ Now the other way: from a log to a table that your boss can open. Let `csv.write
 ! EOF
 ! python3 logins.py logs/auth.log
 ! cat logins.csv
-~ if failed(logins, the auth log) && pyLike(logins.py, /password for/): prism came in with a key: the log says "Accepted publickey". Use `\w+` in place of `password`.
+~ if failed(logins, the auth log) && pyLike(logins.py, /password for/): priya came in with a key: the log says "Accepted publickey". Use `\w+` in place of `password`.
 ~ if failed(logins, a name with a comma) && !failed(logins, the auth log): Do not glue the columns yourself. `csv.writer` sets quotes where they are needed.
 ## cells > When a cell is a formula
 Somebody opens your export in a spreadsheet. If a user name begins with an equals sign, the program calculates instead of showing it. With **CSV injection**, a name in your log can attack your own colleague. One sign in front stops it.

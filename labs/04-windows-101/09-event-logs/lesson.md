@@ -34,7 +34,7 @@ The filter in `@{...}` is a **hashtable**: names with values, separated by semic
 | `Id` | `4625`, or several: `4624,4625` |
 | `StartTime`, `EndTime` | `(Get-Date).AddHours(-12)` |
 | `Level` | `2` for errors, `3` for warnings |
-| a field of the event | `TargetUserName='prism'`, `IpAddress='10.20.4.66'` |
+| a field of the event | `TargetUserName='priya'`, `IpAddress='10.20.4.66'` |
 
 A table shows only the first line of the message. For everything, add `| Format-List`:
 ```
@@ -124,7 +124,7 @@ Clearing the Security log always leaves event 1102, with a name. There is nearly
 8. `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624; IpAddress='10.20.4.66'}`: 02:31
 9. `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4720} | Format-List`: helpdesk2
 10. The same with 4732: Administrators
-11. The same with 1102: marble
+11. The same with 1102: marcus
 12. `auditpol /set /subcategory:"Process Creation" /success:enable`
 13. The two lines for the command line, then `ipconfig`, then `Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4688} -MaxEvents 1 | Format-List`
 14. The two lines for script block logging

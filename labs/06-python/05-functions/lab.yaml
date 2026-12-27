@@ -67,7 +67,7 @@ desktop:
         # Another program that uses the function from report.py
         from report import worst
 
-        print("Printer jobs:", worst({"miso": 12, "lens": 31, "marble": 7}))
+        print("Printer jobs:", worst({"mira": 12, "lena": 31, "marcus": 7}))
   python:
     open: shout.py
     tests:
@@ -167,9 +167,9 @@ desktop:
               return [line for line in lines if test(line)]
         cases:
           - {name: with a method of text, calls: [["pick(['22', 'ssh', '80'], str.isdigit)", "['22', '80']"]]}
-          - {name: with a lambda, calls: [["pick(['Failed root', 'Accepted miso'], lambda s: 'Failed' in s)", "['Failed root']"], ["pick([], len)", "[]"]], say: "`test` is a function that somebody gives you. Call it with each line: test(line)."}
+          - {name: with a lambda, calls: [["pick(['Failed root', 'Accepted mira'], lambda s: 'Failed' in s)", "['Failed root']"], ["pick([], len)", "[]"]], say: "`test` is a function that somebody gives you. Call it with each line: test(line)."}
       alone: {file: report.py, title: "report.py prints its report when you start it", cases: [{name: started directly, has: ["Report of the night", "/Worst: *198\\.51\\.100\\.23/"]}]}
-      morning: {file: morning.py, title: "morning.py uses report.py and gets no report", cases: [{name: only its own line, has: ["/Printer jobs: *lens/"], not: ["Report of the night", "Worst:"], say: "An import should give functions, and not start a program."}]}
+      morning: {file: morning.py, title: "morning.py uses report.py and gets no report", cases: [{name: only its own line, has: ["/Printer jobs: *lena/"], not: ["Report of the night", "Worst:"], say: "An import should give functions, and not start a program."}]}
 checks:
   - {id: none, title: "Load `shout.py` with `python3 -i shout.py` and type `x = shout(\"ship ahoy\")`. What is `x` now? Look with `print(x)`", type: answer_submitted, prompt: Value of x, accept: ["None"], verify: "python3 -c 'from shout import shout; x = shout(\"ship ahoy\"); print(x)' | tail -1"}
   - {id: net, title: "Write `net.py` with a function `is_internal(address)`: it returns True for addresses that begin with `10.20.4.` and False for all others", detail: "Run the file once, and the tests start.", type: simulated_state, condition: passes(net)}

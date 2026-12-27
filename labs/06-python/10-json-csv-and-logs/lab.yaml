@@ -21,8 +21,8 @@ desktop:
       content: |
         [
           {"name": "files01", "ip": "10.20.4.17", "owner": "ops", "patched": "2026-11-02", "ports": [22, 80, 445]},
-          {"name": "web01", "ip": "10.20.4.20", "owner": "marble", "patched": "2026-08-14", "ports": [22, 80, 3389]},
-          {"name": "api", "ip": "10.20.4.25", "owner": "prism", "patched": "2026-10-30", "ports": [80]},
+          {"name": "web01", "ip": "10.20.4.20", "owner": "marcus", "patched": "2026-08-14", "ports": [22, 80, 3389]},
+          {"name": "api", "ip": "10.20.4.25", "owner": "priya", "patched": "2026-10-30", "ports": [80]},
           {"name": "backup01", "ip": "10.20.4.60", "owner": "ops", "patched": "2026-06-09", "ports": [21, 22, 873]}
         ]
     - path: /home/learner/settings.json
@@ -32,25 +32,25 @@ desktop:
           "host": "files01",
           "port": 8873,
           "interval": 15,
-          "owners": ["ops", "prism"],
+          "owners": ["ops", "priya"],
         }
     - path: /home/learner/staff.csv
       age: 12
       content: |
         name,account,room,admin,mfa
-        "Oddley, Miso",miso,12,no,yes
-        "Rivet, Prism",prism,7,yes,yes
-        "Bright, Lens",lens,3,no,no
-        Marble,marble,7,yes,no
-        "Klöckwerk ""Tick"" Tockö",tocko,9,yes,no
+        "Okafor, Mira",mira,12,no,yes
+        "Raman, Priya",priya,7,yes,yes
+        "Brandt, Lena",lena,3,no,no
+        Marcus,marcus,7,yes,no
+        "Nyström ""Nils"" Björn",bjorn,9,yes,no
     - path: /home/learner/logs/auth.log
       age: 0.2
       content: |
         Nov 18 01:02:11 files01 sshd[4105]: Failed password for root from 203.0.113.45 port 44905 ssh2
         Nov 18 01:02:42 files01 sshd[4112]: Failed password for invalid user admin from 203.0.113.45 port 37252 ssh2
-        Nov 18 03:17:42 files01 sshd[4170]: Accepted password for marble from 198.51.100.23 port 50140 ssh2
-        Nov 18 07:58:10 files01 sshd[4302]: Accepted publickey for prism from 10.20.4.52 port 51822 ssh2
-        Nov 18 08:01:55 files01 sudo:    prism : TTY=pts/1 ; PWD=/home/prism ; USER=root ; COMMAND=/usr/bin/apt update
+        Nov 18 03:17:42 files01 sshd[4170]: Accepted password for marcus from 198.51.100.23 port 50140 ssh2
+        Nov 18 07:58:10 files01 sshd[4302]: Accepted publickey for priya from 10.20.4.52 port 51822 ssh2
+        Nov 18 08:01:55 files01 sudo:    priya : TTY=pts/1 ; PWD=/home/priya ; USER=root ; COMMAND=/usr/bin/apt update
     - path: /home/learner/logs/api.jsonl
       age: 0.2
       content: |
@@ -65,7 +65,7 @@ desktop:
     - path: /home/learner/logs/door.log
       age: 0.2
       content: |
-        2026-11-17 22:04:10 gate north closed by miso
+        2026-11-17 22:04:10 gate north closed by mira
         2026-11-17 22:31:55 round 1 all quiet
         2026-11-17 23:02:07 round 2 all quiet
         2026-11-17 23:31:12 round 3 all quiet
@@ -73,7 +73,7 @@ desktop:
         2026-11-18 02:46:40 round 9 all quiet
         2026-11-18 03:16:02 round 10 all quiet
         2026-11-18 03:47:31 round 11 all quiet
-        2026-11-18 04:15:00 gate north opened by lens
+        2026-11-18 04:15:00 gate north opened by lena
   python:
     open: hosts.json
     tests:
@@ -125,8 +125,8 @@ desktop:
                   if row["admin"] == "yes" and row["mfa"] == "no":
                       print(row["account"], "-", row["name"])
         cases:
-          - {name: the staff list, args: [staff.csv], has: ["/^marble - Marble\\s*\\ntocko - Klöckwerk \"Tick\" Tockö\\s*$/"], want: "marble - Marble\ntocko - Klöckwerk \"Tick\" Tockö"}
-          - {name: columns in another order, args: [t.csv], files: {t.csv: "mfa,account,admin,name\nno,ziggle,yes,\"Fuzz, Ziggle\"\nyes,bloop,yes,Bloop\nno,moxle,no,Moxle\n"}, has: ["/^ziggle - Fuzz, Ziggle\\s*$/"], want: "ziggle - Fuzz, Ziggle", say: "Use the names of the columns, not their numbers."}
+          - {name: the staff list, args: [staff.csv], has: ["/^marcus - Marcus\\s*\\nbjorn - Nyström \"Nils\" Björn\\s*$/"], want: "marcus - Marcus\nbjorn - Nyström \"Nils\" Björn"}
+          - {name: columns in another order, args: [t.csv], files: {t.csv: "mfa,account,admin,name\nno,ann,yes,\"Lee, Ann\"\nyes,bob,yes,Bob\nno,cy,no,Cy\n"}, has: ["/^ann - Lee, Ann\\s*$/"], want: "ann - Lee, Ann", say: "Use the names of the columns, not their numbers."}
       logins:
         file: logins.py
         title: "logins.py FILE writes logins.csv"
@@ -144,7 +144,7 @@ desktop:
                   if hit:
                       writer.writerow(hit.groups())
         cases:
-          - {name: the auth log, args: [logs/auth.log], file: {path: logins.csv, has: ["/^time,result,account,address\\r?\\n01:02:11,Failed,root,203\\.0\\.113\\.45\\r?\\n01:02:42,Failed,admin,203\\.0\\.113\\.45\\r?\\n03:17:42,Accepted,marble,198\\.51\\.100\\.23\\r?\\n07:58:10,Accepted,prism,10\\.20\\.4\\.52\\r?\\n$/"]}, want: "a first line time,result,account,address and four rows"}
+          - {name: the auth log, args: [logs/auth.log], file: {path: logins.csv, has: ["/^time,result,account,address\\r?\\n01:02:11,Failed,root,203\\.0\\.113\\.45\\r?\\n01:02:42,Failed,admin,203\\.0\\.113\\.45\\r?\\n03:17:42,Accepted,marcus,198\\.51\\.100\\.23\\r?\\n07:58:10,Accepted,priya,10\\.20\\.4\\.52\\r?\\n$/"]}, want: "a first line time,result,account,address and four rows"}
           - {name: a name with a comma, args: [t.log], files: {t.log: "Nov 18 01:00:00 x sshd[1]: Failed password for invalid user a,b from 192.0.2.1 port 1 ssh2\n"}, file: {path: logins.csv, has: ["01:00:00,Failed,\"a,b\",192.0.2.1"]}, say: "An attacker may use a comma in a name. csv.writer puts such a value into quotes."}
       cells:
         file: cells.py
@@ -156,7 +156,7 @@ desktop:
               return text
         cases:
           - {name: formulas, calls: [["safe_cell('=1+1') == \"'=1+1\"", "True"], ["safe_cell('@SUM(A1)') == \"'@SUM(A1)\"", "True"], ["safe_cell('+4912') == \"'+4912\"", "True"], ["safe_cell('-2+3') == \"'-2+3\"", "True"]]}
-          - {name: normal text, calls: [["safe_cell('marble')", "marble"], ["safe_cell('a=b')", "a=b"]], say: "Only the first character counts."}
+          - {name: normal text, calls: [["safe_cell('marcus')", "marcus"], ["safe_cell('a=b')", "a=b"]], say: "Only the first character counts."}
           - {name: an empty cell, calls: [["safe_cell('')", "''"]], say: "text[0] is an error for an empty text."}
       errors:
         file: errors.py
@@ -203,8 +203,8 @@ checks:
   - {id: fix, title: "Repair `settings.json` and check it again", type: simulated_state, condition: "said(/json\\.tool\\s+(<\\s*)?\\S*settings\\.json/, /\"owners\": \\[/) && has(/home/learner/settings.json, /8873/)"}
   - {id: old, title: "Write `old.py DATE`: it reads `hosts.json` and prints date and name of all servers that were last patched before this day, the oldest first", type: simulated_state, condition: passes(old)}
   - {id: close, title: "Write `close.py HOST PORT`: it removes a port from the list of this server and saves `hosts.json`. Then close 3389 on web01", type: simulated_state, condition: "passes(close) && !has(/home/learner/hosts.json, /3389/) && has(/home/learner/hosts.json, /\"873\"|873/)"}
-  - {id: pieces, title: "How many pieces do you get from the line of Lens Bright in `staff.csv` with `line.split(\",\")`?", detail: "The file has 5 columns. That is the problem.", type: answer_submitted, prompt: Pieces, accept: ["6", six], verify: "python3 -c 'print(len([l for l in open(\"staff.csv\") if \"lens\" in l][0].split(\",\")))'"}
-  - {id: nomfa, title: "Write `nomfa.py FILE`: it prints account and name of every administrator without MFA, like `marble - Marble`", type: simulated_state, condition: passes(nomfa)}
+  - {id: pieces, title: "How many pieces do you get from the line of Lena Brandt in `staff.csv` with `line.split(\",\")`?", detail: "The file has 5 columns. That is the problem.", type: answer_submitted, prompt: Pieces, accept: ["6", six], verify: "python3 -c 'print(len([l for l in open(\"staff.csv\") if \"lena\" in l][0].split(\",\")))'"}
+  - {id: nomfa, title: "Write `nomfa.py FILE`: it prints account and name of every administrator without MFA, like `marcus - Marcus`", type: simulated_state, condition: passes(nomfa)}
   - {id: logins, title: "Write `logins.py FILE`: it turns an auth log into `logins.csv` with the columns time, result, account, address", detail: "The result is Failed or Accepted.", type: simulated_state, condition: passes(logins)}
   - {id: cells, title: "Write `cells.py` with `safe_cell(text)`: a text that begins with `=`, `+`, `-` or `@` gets a `'` in front", type: simulated_state, condition: passes(cells)}
   - {id: errors, title: "`logs/api.jsonl` has one JSON object in each line. Write `errors.py FILE`: it counts answers with status 500 and higher for each path, like `3 /v2/tickets`", type: simulated_state, condition: passes(errors)}
@@ -214,6 +214,6 @@ flags: []
 quiz:
   - {id: q1, prompt: "What is wrong with `{'port': 22}` as JSON?", options: ["The number must stand in quotes", "JSON has no braces", "JSON wants double quotes"], correct: 2, explanation: "That is Python, not JSON. `json.dumps()` writes it correctly, `str()` does not."}
   - {id: q2, prompt: "`json.load` and `json.loads`: what is the s for?", options: ["String: it reads from a text, not a file", "Safe: it refuses data from strangers", "Several: it reads many objects at once", "Slow: it checks every sign two times"], correct: 0, explanation: "`load` and `dump` work with files, `loads` and `dumps` with text."}
-  - {id: q3, prompt: "Why do you not read CSV with `split(\",\")`?", options: ["split() is too slow for files with more than a few lines", "Values in quotes may contain commas and line ends", "split() works with spaces, but not with other signs"], correct: 1, explanation: "`\"Bright, Lens\"` is one value. The module csv knows the rules for quotes."}
+  - {id: q3, prompt: "Why do you not read CSV with `split(\",\")`?", options: ["split() is too slow for files with more than a few lines", "Values in quotes may contain commas and line ends", "split() works with spaces, but not with other signs"], correct: 1, explanation: "`\"Brandt, Lena\"` is one value. The module csv knows the rules for quotes."}
   - {id: q4, prompt: "Why are times like 2026-11-18T08:00:02Z good for logs?", options: ["They are short to write", "They hide the time zone, so that logs look the same", "Nobody can forge them, because they end with a Z", "They sort correctly as text, and Z stands for UTC"], correct: 3, explanation: "Year, month, day, hour: the biggest part comes first. That is ISO 8601."}
   - {id: q5, prompt: "What does a hole in a log tell you?", options: ["Somebody has broken in and deleted lines, for certain", "It is a question: a crash, a pause, or deleted lines", "Nothing at all, because every log has some holes"], correct: 1, explanation: "Compare with other sources before you accuse somebody. Copies on another server show what is missing."}

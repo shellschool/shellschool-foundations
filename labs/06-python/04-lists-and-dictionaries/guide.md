@@ -52,7 +52,7 @@ Compare what is open with what may be open: that is the heart of every port scan
 A **dictionary** has pairs of a key and a value. You ask with the key in square brackets and get the value. It stays fast with a million entries, because Python does not have to search.
 ? Load the data again: `python3 -i inventory.py`. The key is the name of the server.
 ? The key is text, so it needs quotes, and it stands in square brackets.
-? `owners["web01"]` gives **marble**.
+? `owners["web01"]` gives **marcus**.
 ~ ans ops: ops looks after files01 and backup01. Ask for web01.
 ## safe > Dictionaries
 Square brackets insist: no key, then an error. `get()` is polite: you can say what you want to have in that case. Which one is better? For a typing mistake in your own program, the error. For data from outside, `get()`.

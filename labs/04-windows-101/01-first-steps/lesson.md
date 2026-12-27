@@ -19,9 +19,9 @@ This module uses Windows PowerShell 5.1, because it is on every Windows computer
 
 ## Reading the prompt
 ```
-PS C:\Users\miso>
+PS C:\Users\mira>
 ```
-`PS` means PowerShell. Then comes the folder you are in. Windows gives every drive a letter, and writes paths with a backslash: `C:\Users\miso`. Large and small letters are the same in names and commands.
+`PS` means PowerShell. Then comes the folder you are in. Windows gives every drive a letter, and writes paths with a backslash: `C:\Users\mira`. Large and small letters are the same in names and commands.
 
 ## Verb and noun
 Most commands have the form **Verb-Noun**. Such a command is called a **cmdlet** (say "command-let").
@@ -77,7 +77,7 @@ Only the name is the same. The options are those of the PowerShell command: `ls 
 A **variable** keeps a result for later. Its name starts with a dollar sign.
 
 ```
-$name = "Miso"
+$name = "Mira"
 $pc = $env:COMPUTERNAME
 "Hello $name, this is $pc"
 ```

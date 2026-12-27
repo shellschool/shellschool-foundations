@@ -94,7 +94,7 @@ The part before the `@` is the account and the part behind it is the domain. Alm
 ! print("User:", user)
 ! print("Domain:", domain)
 ! EOF
-! echo '  Lens@Harbourline.LAB ' | python3 mail.py
+! echo '  Lena@Harbourline.LAB ' | python3 mail.py
 ~ if failed(mail, capitals and spaces) && !failed(mail, a clean address): The clean address works. Now think of people who type capitals and spaces: `strip()` and `lower()`.
 ~ if failed(mail): The two lines must begin with `User:` and `Domain:`. Look at Testing in the editor for the difference.
 ## disk > Print it nicely

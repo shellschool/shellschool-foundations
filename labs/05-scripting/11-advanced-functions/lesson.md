@@ -10,7 +10,7 @@
 - Background jobs for slow work, and what `Invoke-Command` needs on the other side
 
 ## The job
-Prism from IT keeps typing the same lines: is this port open, who has not signed in for months, copy these files for a ticket. Today you turn those lines into tools in `C:\Scripts\Tools.ps1`, so that the whole team can load them with one line and trust what they do.
+Priya from IT keeps typing the same lines: is this port open, who has not signed in for months, copy these files for a ticket. Today you turn those lines into tools in `C:\Scripts\Tools.ps1`, so that the whole team can load them with one line and trust what they do.
 
 ## From a plain function to an advanced one
 A plain function is a name for a few lines:
@@ -223,7 +223,7 @@ Attackers use the same remoting to move from one computer to the next, which is 
 6. The version with `begin` and `process` from the lesson: three objects
 7. `Get-Content C:\Scripts\hosts.txt | Test-Port -Service rdp | Where-Object Open`: dc01
 8. `$probe = @{ ComputerName = 'mail'; Port = 587 }`, `Test-NetConnection @probe`
-9. `Get-StaleAccount` with `Get-LocalUser` and `(Get-Date).AddDays(-$Days)`: marble
+9. `Get-StaleAccount` with `Get-LocalUser` and `(Get-Date).AddDays(-$Days)`: marcus
 10. `$Error[0].Exception.GetType().FullName`: System.Management.Automation.ItemNotFoundException
 11. `try { Get-Item C:\Evidence\nope.txt -ErrorAction Stop } catch [System.Management.Automation.ItemNotFoundException] { "Missing: $($_.Exception.Message)" }`
 12. `Copy-Evidence` with `try` and `catch` in `process`, then `Get-Content C:\Scripts\evidence.txt | Copy-Evidence -Destination C:\Evidence\2311`: two failures

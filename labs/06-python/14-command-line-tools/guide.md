@@ -323,7 +323,7 @@ Now nobody sees any more that it is a Python program. This is how your collectio
 ? The line becomes `grep WORD logs/auth.log`. Your word may have spaces and special signs, if you put it in quotes.
 ? After `;` a new command begins. A `#` makes a comment of everything behind it.
 ? `python3 look.py 'root logs/auth.log; id #'`.
-! python3 look.py marble
+! python3 look.py marcus
 ! python3 look.py 'root logs/auth.log; id #'
 ~ cmd /look\.py [^'"]*;/: Without quotes, your own shell takes the `;`. Put the whole word in single quotes.
 ~ cmd /look\.py ["'][^;|&$`]*["']\s*$/: Grep only searches for this. Which sign ends a command in the shell and starts a new one?
@@ -341,7 +341,7 @@ Do not search for evil signs in the input. Take the shell away. With a list, the
 ! sys.exit(result.returncode)
 ! EOF
 ! python3 look.py 'root logs/auth.log; id #'
-! python3 look.py marble
+! python3 look.py marcus
 ~ if pyLike(look.py, /shell ?= ?True/): `shell=True` brings the shell back, and the hole too. Leave it out and use a list.
 ~ if pyLike(look.py, /replace\(|in sys\.argv\[1\]/) && failed(look): Filtering signs is a race that you lose: there is also `$( )`, `|` and `&`. Use a list without a shell.
 ~ if failed(look, two words): A text with a space must stay one argument. Give `subprocess.run` a list, not a text.

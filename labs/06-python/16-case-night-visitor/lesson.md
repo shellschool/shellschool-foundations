@@ -95,7 +95,7 @@ Also look at the **size**. Many small connections and suddenly some big ones: so
 }
 ```
 
-A good report separates what you **know** from what you **suppose**. "The account of marble was used" is known. "Marble did it" is not. When personal data has left the house, there are deadlines by law. In the European Union it is 72 hours to the data protection authority. So tell the responsible person at once.
+A good report separates what you **know** from what you **suppose**. "The account of marcus was used" is known. "Marcus did it" is not. When personal data has left the house, there are deadlines by law. In the European Union it is 72 hours to the data protection authority. So tell the responsible person at once.
 
 ## Walkthrough
 1. `cat ticket-2318.txt`, `cd case`, `sha256sum -c manifest.txt`, `cd ..`
