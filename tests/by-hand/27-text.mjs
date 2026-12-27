@@ -8,6 +8,7 @@ const groups = [['alt', 'ERROR|CRIT'], ['grp', '^(ERROR|WARN)'], ['ip', '([0-9]{
 // JSON Explorer: opens the boxes one after the other and clicks on the last one
 const node = async (u, ...keys) => { await u.app('jsontree'); for (const k of keys) { await u.p.locator('.app-jsontree .jt-i.open > .jt-k > .jt-i > .jt-n').filter({ has: u.p.locator('b', { hasText: new RegExp(`^${k}$`) }) }).last().click(); await u.sleep(60); } };
 export default {
+  '13-timeline/view': async (u) => { await u.app('timeline'); await u.p.locator('.app-timeline .btn', { hasText: 'Reload' }).click(); await u.p.locator('.app-timeline select').selectOption('timeline.csv'); await u.sleep(150); },
   '09-jq-first/path': (u) => node(u, 'servers', '3', 'disk', 'used_gb'),
   ...Object.fromEntries(groups.map(([k, p, f], i) => [`03-regex-groups/${k}`, (u) => rx(u, i, p, f)])), '03-regex-groups/bomb': async (u) => { await rx(u, 9, '^(a+)+$', 'pcre'); await u.sleep(200); await rx(u, 9, '^a+$', 'pcre'); },
   ...Object.fromEntries(['word', 'dot', 'set', 'neg', 'esc', 'start', 'end', 'plus', 'opt', 'box'].map((k, i) => [`02-regex-first/${k}`, (u) => rx(u, i, first[i])])),

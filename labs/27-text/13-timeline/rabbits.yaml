@@ -1,0 +1,26 @@
+# Rabbit holes of this lab. They open here and nowhere else.
+# "when" uses the same conditions as lab.yaml.
+
+- id: priestley
+  title: "Two thousand lives on one sheet"
+  story: "In 1765, Joseph Priestley drew about 2,000 famous people as lines on one long sheet, each as long as the life. Suddenly you could see who had lived at the same time. His charts were printed again and again. Your timeline viewer does the same with logs."
+  clue: "The man who drew lives as lines also discovered oxygen. Search for his name, or for oxygen."
+  when: "tried(/priestley|oxygen/i)"
+  try: ["grep -i priestley timeline.csv"]
+  link: ["A Chart of Biography", "https://en.wikipedia.org/wiki/A_Chart_of_Biography"]
+
+- id: rashomon
+  title: "Four witnesses, one forest"
+  story: "In Kurosawa's film Rashomon from 1950, four witnesses describe the same crime, and all four stories contradict each other. Researchers call this the Rashomon effect. Logs are better witnesses, they do not lie on purpose. But each one stood behind its own tree."
+  clue: "A Japanese film tells one crime four times, and never the same way. Search for its title."
+  when: "tried(/rashomon|kurosawa/i)"
+  try: ["grep -ri rashomon logs"]
+  link: ["The Rashomon effect", "https://en.wikipedia.org/wiki/Rashomon_effect"]
+
+- id: supertimeline
+  title: "Plaso wants to collect everything"
+  story: "Professionals build timelines with a tool called Plaso. It reads a whole disk: logs, browser, file times, all of it. The name is Icelandic, Plaso Langar Að Safna Öllu: Plaso wants to collect everything. Such a super timeline easily has millions of lines, and then you need awk again."
+  clue: "The program that builds super timelines is started with `log2timeline`. Try it."
+  when: "tried(/\\b(log2timeline|plaso|psort)\\b/i)"
+  try: ["log2timeline logs"]
+  link: ["Plaso on GitHub", "https://github.com/log2timeline/plaso"]
