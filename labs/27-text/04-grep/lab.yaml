@@ -1,0 +1,41 @@
+schema_version: 1
+id: 04-grep
+title: grep in depth
+summary: The booking service crashed this morning, and there is a stranger in the logs of three servers. Find the cause and every trace, with one tool and the right options.
+track: core
+difficulty: beginner
+estimated_minutes: 50
+tags: [linux, grep, logs, indicators]
+objectives: [Search many files at once, Show what happened before and after a line, Search for a whole list of indicators, Use grep in a script]
+standards: {mitre_attack: [T1078, T1552.001], nist: [SP 800-92, SP 800-61]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [text]
+  data: [srvlogs]
+  start: /home/learner/srv-logs
+  apps: [terminal, files, editor, tester, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "From: Mary", body: "The booking service was down this morning, and Paige saw a strange login last night. All logs are in ~/srv-logs. Can you look?", icon: report}
+checks:
+  - {id: any, title: "How many lines of `app01/booking.log` contain the word error, in any spelling?", type: answer_submitted, prompt: Number of lines, accept: ["53"], verify: "grep -ci error app01/booking.log"}
+  - {id: conf, title: "Show `app01/booking.ini` without comments and empty lines. Which port does the service really use?", detail: "Comments begin with `#` or `;`.", type: answer_submitted, prompt: Port, accept: ["3000"], verify: "grep -vE '^[#;]|^$' app01/booking.ini | grep '^port' | tr -d 'port= '"}
+  - {id: berth, title: "How many lines of `booking.log` mention berth 4? Not berth 41 or 48", type: answer_submitted, prompt: Number of lines, accept: ["27"], verify: "grep -cw 'berth 4' app01/booking.log"}
+  - {id: line, title: "The service stopped with the word `FATAL`. In which line of `booking.log`?", type: answer_submitted, prompt: Line number, accept: ["526"], verify: "grep -n FATAL app01/booking.log | cut -d: -f1"}
+  - {id: before, title: "Look at the three lines before it. Which setting had somebody changed?", type: answer_submitted, prompt: Name of the setting, accept: [pool_size, pool size], verify: "grep -B3 FATAL app01/booking.log | grep -o 'pool_[a-z]*'"}
+  - {id: after, title: "And the lines after it: in which file did the program stop? Give the first one", detail: "Only the name, for example `server.js`.", type: answer_submitted, prompt: File name, accept: [pool.js, "pool.js:118", "/^\\S*\\bpool\\.js\\S*$/"], verify: "grep -A1 FATAL app01/booking.log | grep -o '[a-z]*\\.js'"}
+  - {id: literal, title: "How many lines contain exactly the text `price[eur]`?", detail: "Square brackets mean something in a pattern. Here, they should not.", type: answer_submitted, prompt: Number of lines, accept: ["22"], verify: "grep -cF 'price[eur]' app01/booking.log"}
+  - {id: files, title: "The stranger came from 198.51.100.201. In how many files below `~/srv-logs` does this address appear?", type: answer_submitted, prompt: Number of files, accept: ["4", four], verify: "grep -rlF 198.51.100.201 . | wc -l"}
+  - {id: secret, title: "Paige says that a password lies around in an `.ini` file. Search only files of this kind. What is the active password?", type: answer_submitted, prompt: Password, accept: [Crane-Lantern-58], verify: "grep -rh --include='*.ini' '^password' . | cut -d' ' -f3"}
+  - {id: iocs, title: "`~/iocs.txt` is a list of known bad signs. Search all logs for the whole list at once. How many of the six signs appear?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "grep -rhoaFf ~/iocs.txt . | sort -u | wc -l"}
+  - {id: old, title: "Yesterday's log is packed: `app01/booking.log.1.gz`. How many warnings (`WARN`) does it contain?", type: answer_submitted, prompt: Number of lines, accept: ["28"], verify: "zgrep -c WARN app01/booking.log.1.gz"}
+  - {id: list, title: "Save every line about 198.51.100.201 from the web server's `access.log` to `~/stranger.log`", type: simulated_state, condition: "lines(/home/learner/stranger.log, 84) && has(/home/learner/stranger.log, /export\\/customers\\.csv/) && !has(/home/learner/stranger.log, /^(?!198\\.51\\.100\\.201 |$)/m)"}
+  - {id: script, title: "Write a script `~/check.sh` that prints `ALARM` if the address is in the log that you give it, and `clean` if not. It must not print the lines", detail: "Use `grep -q`. Then run it on `gw01/auth.log` and on `app01/booking.log`.", type: simulated_state, condition: "has(/home/learner/check.sh, /grep\\s+(-\\w+\\s+)*-\\w*q/) && said(/check\\.sh .*auth\\.log/, /^ALARM\\s*$/) && said(/check\\.sh .*booking\\.log/, /^clean\\s*$/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "You see an error and want to know what led to it. Which option helps?", options: ["`-A 5`", "`-B 5`", "`-v`", "`-c`"], correct: 1, explanation: "B means before. `-A` shows lines after the match, `-C` both sides."}
+  - {id: q2, prompt: "Why use `-F` when you search for an address or a file name?", options: ["It searches in several files at once", "It ignores upper and lower case in the whole line", "Dots and brackets are taken as they are", "It prints only the match"], correct: 2, explanation: "F stands for fixed string. Nothing in the text has a special meaning."}
+  - {id: q3, prompt: "`grep -q word file` prints nothing. How does a script know the result?", options: ["From the exit code of grep", "From a file in /tmp", "It cannot know, `-q` is only for people", "From the time that grep took to finish"], correct: 0, explanation: "`if grep -q word file; then ...` uses the exit code. 2 means that there was an error, for example a missing file."}
+  - {id: q4, prompt: "grep says `cache.bin: binary file matches`. What does that mean?", options: ["The file is damaged and should be copied again", "grep cannot open it, because the rights are missing", "The text is not in there, only something similar", "The text is in there, but the file is not text"], correct: 3, explanation: "With `-a`, grep treats the file as text and prints the line. That can fill your screen with strange characters."}
+  - {id: q5, prompt: "Which command lists the names of all `.conf` files below /etc that contain the word password?", options: ["`grep -r password /etc | grep --include='*.conf'`", "`grep -rl --include='*.conf' password /etc`", "`grep -rc '*.conf' password /etc | sort -u -k2`", "`grep -rv password /etc/*.conf /etc/*/*.conf`"], correct: 1, explanation: "`-r` goes into folders, `-l` prints names only, and `--include` limits the files."}

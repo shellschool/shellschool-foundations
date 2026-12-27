@@ -1,0 +1,58 @@
+schema_version: 1
+id: 16-case
+title: "Case file: the empty gift cards"
+summary: Since this morning, gift cards of the shop are empty, and nobody knows why. You have two days of requests, the orders, a list from the warehouse and angry mails. Find out what happened, stop what can be stopped, and write the report.
+track: core
+difficulty: advanced
+estimated_minutes: 75
+tags: [case, logs, jq, csv, awk, fraud, incident report]
+objectives: [Choose the right tool for each kind of file, Find an attack that hides behind many addresses, Join logs and orders and calculate the damage, Share evidence without the data of customers, Write a short report from numbers that you can prove]
+standards: {mitre_attack: [T1110, T1090], nist: [SP 800-61r3, SP 800-86], cwe: [CWE-799, CWE-307]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [text]
+  data: [gift]
+  files:
+    - {path: /home/learner/case, dir: true}
+    - {path: /home/learner/share, dir: true}
+  apps: [terminal, report, timeline, jsontree, editor, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Ticket 2741: empty gift cards", body: "From Paige: a dozen mails in one morning, nearly all about empty gift cards. All we have is in ~/evidence. Put your results into ~/case. Some of the parcels may still be in the warehouse, so please be quick.", icon: report}
+report:
+  title: Incident report, ticket 2741
+  intro: Numbers from your files in ~/case. Times are in UTC.
+  fields:
+    - {label: The device behind the attack, accept: [d-7f3a91c2, 7f3a91c2], wrong: "Which device got most of the 404 answers?"}
+    - {label: Addresses it used, accept: ["41"], wrong: "Count each address of the device once."}
+    - {label: Time of its first check, help: "Hours, minutes and seconds, in UTC.", accept: ["21:41:01", "/^(2026-11-17[t ])?21:41:01z?$/"], wrong: "The first line of your timeline."}
+    - {label: Why did the limit not stop it?, options: ["The limit counts each address alone, and none reached 20", "The limit was switched off during the night", "The device sent no address with its requests"], accept: ["The limit counts each address alone, and none reached 20"], wrong: "Compare the README with the highest number of checks per address and hour."}
+    - {label: Damage in euros, accept: ["994.5", "994.50", "994,50", "994,5"], wrong: "The sum of the amounts in fraud.csv. Mind the decimal comma."}
+    - {label: "One card in the tickets is empty for another reason. Which one?", accept: [HL-ZU7F-YJBA], wrong: "comm shows what stands only in victims.txt."}
+    - {label: What has to happen in the next ten minutes?, options: ["Stop the parcels in the warehouse, and block the cards that still have money", "Delete the requests of the device from the log", "Block the 41 addresses for good, and close the ticket", "Ask the customers to choose longer passwords"], accept: ["Stop the parcels in the warehouse, and block the cards that still have money"], wrong: "What can still be saved? You have two lists for it."}
+    - {label: What would stop the next one?, options: ["Limit failed checks per device and for the whole shop, and raise an alarm", "Allow 10 checks per address and not 20", "Write the codes in small letters", "Keep the log for one day only"], accept: ["Limit failed checks per device and for the whole shop, and raise an alarm"], wrong: "The attacker had 41 addresses and could have had 400. What did not change?"}
+  success: "The warehouse has taken five parcels off the shelf, and three cards with money are blocked before anybody used them. The customers get a mail before they have to write one. Good text work saves real things."
+  flag: "SHELLSCHOOL{forty_one_doors_one_device}"
+checks:
+  - {id: ev, title: "Take a checksum of every file in `~/evidence`, and keep the list as `~/case/SHA256SUMS`", detail: "So you can prove later that nothing was changed.", type: simulated_state, condition: "lines(/home/learner/case/SHA256SUMS, 6) && has(/home/learner/case/SHA256SUMS, /^[0-9a-f]{64} [ *]\\S*api-2026-11-17\\.jsonl\\.gz$/m) && has(/home/learner/case/SHA256SUMS, /^[0-9a-f]{64} [ *]\\S*tickets\\.txt$/m)"}
+  - {id: victims, title: "Every customer writes the card code differently. Bring all codes from `tickets.txt` into the form `HL-XXXX-XXXX`, each once and sorted: `~/case/victims.txt`", type: simulated_state, condition: "lines(/home/learner/case/victims.txt, 10) && sorted(/home/learner/case/victims.txt) && has(/home/learner/case/victims.txt, /^HL-52CY-2VV4\\n(HL-[A-Z0-9]{4}-[A-Z0-9]{4}\\n){8}HL-ZU7F-YJBA\\n?$/)"}
+  - {id: missed, title: "In both days of the requests together: how many checks of a gift card (`/api/giftcard`) ended with 404?", type: answer_submitted, prompt: Checks, accept: ["682"], verify: "(zcat evidence/api-2026-11-17.jsonl.gz; cat evidence/api-2026-11-18.jsonl) | jq -r 'select(.route == \"/api/giftcard\" and .status == 404) | .id' | wc -l"}
+  - {id: device, title: "Some customers mistype a code. One device does nothing else. Which one?", type: answer_submitted, prompt: Device, accept: [d-7f3a91c2, 7f3a91c2], verify: "zcat -f evidence/api-* | jq -r 'select(.route == \"/api/giftcard\" and .status == 404) | .client.device' | sort | uniq -c | sort -rn | awk 'NR == 1 {print $2}'"}
+  - {id: ips, title: "From how many different addresses did this device come?", type: answer_submitted, prompt: Addresses, accept: ["41"], verify: "zcat -f evidence/api-* | jq -r 'select(.client.device == \"d-7f3a91c2\") | .client.ip' | sort -u | wc -l"}
+  - {id: limit, title: "The shop blocks an address that makes 20 checks. What is the highest number of checks that one of these addresses made in one hour of the clock?", type: answer_submitted, prompt: Checks, accept: ["19"], verify: "zcat -f evidence/api-* | jq -r 'select(.client.device == \"d-7f3a91c2\") | .client.ip + \" \" + (.ts / 1000 | strftime(\"%d %H\"))' | sort | uniq -c | sort -rn | awk 'NR == 1 {print $1}'"}
+  - {id: found, title: "Which cards did the device find? Write their codes, sorted, to `~/case/found.txt`", type: simulated_state, condition: "lines(/home/learner/case/found.txt, 14) && sorted(/home/learner/case/found.txt) && has(/home/learner/case/found.txt, /^HL-6K2R-XR4T$/m) && has(/home/learner/case/found.txt, /^HL-W8GX-C9ZW$/m)"}
+  - {id: warn, title: "Some of these customers do not know it yet. Write the found cards that nobody has complained about to `~/case/warn.txt`", type: simulated_state, condition: "lines(/home/learner/case/warn.txt, 5) && has(/home/learner/case/warn.txt, /^HL-6K2R-XR4T$/m) && has(/home/learner/case/warn.txt, /^HL-QVQN-BYP8$/m) && !has(/home/learner/case/warn.txt, /HL-ZU7F-YJBA/)"}
+  - {id: fraud, title: "Which orders did the thief pay with these cards? Write them with the header to `~/case/fraud.csv`", detail: "Two of the cards were also used by their real owners, on Monday and Tuesday. Leave those orders out.", type: simulated_state, condition: "lines(/home/learner/case/fraud.csv, 12) && has(/home/learner/case/fraud.csv, /^\"?order\"?[,;]/) && has(/home/learner/case/fraud.csv, /\\n\"?7764\\b/) && has(/home/learner/case/fraud.csv, /\\n\"?7775\\b/) && !has(/home/learner/case/fraud.csv, /Dale|Cook/)"}
+  - {id: loss, title: "What was bought with the stolen cards, in euros, all together?", type: answer_submitted, prompt: Euros, accept: ["994.5", "994.50", "994,50", "994,5"], verify: "csvformat -d ';' evidence/orders.csv | csvgrep -c ship_to -m 'Locker 14' | csvcut -c amount | tr -d '\".' | tr , . | awk '{s += $1} END {print s}'"}
+  - {id: stop, title: "Which of these orders have **not** left the warehouse? Write only the order numbers, sorted, to `~/case/stop.txt`", type: simulated_state, condition: "has(/home/learner/case/stop.txt, /^7766\\n7769\\n7771\\n7772\\n7775\\n?$/)"}
+  - {id: line, title: "Make `~/case/timeline.csv` with `time,source,host,event`: the first check of the device, the 14 cards that it found, and the 11 orders", detail: "Source `api` or `shop`, host `shop`. All times in UTC, sorted. Look at it in the **Timeline Viewer**.", type: simulated_state, condition: "lines(/home/learner/case/timeline.csv, 27) && has(/home/learner/case/timeline.csv, /^time,source,host,event\\n\"?2026-11-17T21:41:01Z\"?,\"?api/) && has(/home/learner/case/timeline.csv, /\\n\"?2026-11-18T05:31:00Z\"?,\"?shop[^\\n]*7764/) && has(/home/learner/case/timeline.csv, /\\n\"?2026-11-18T06:35:00Z\"?,\"?shop[^\\n]*7775[^\\n]*\\n?$/)"}
+  - {id: share, title: "Other shops want to know what this looks like. Write the requests of the device to `~/share/calls.jsonl`, one object per line with only `time`, `ip`, `status` and `code`, and the code as `HL-****-9QXA`", detail: "The time as text, in UTC.", type: simulated_state, condition: "lines(/home/learner/share/calls.jsonl, 660) && json(/home/learner/share/calls.jsonl) && has(/home/learner/share/calls.jsonl, /\"time\": ?\"2026-11-17T21:41:01/) && has(/home/learner/share/calls.jsonl, /\"code\": ?\"HL-\\*{4}-[A-Z0-9]{4}\"/) && !has(/home/learner/share/calls.jsonl, /HL-[A-Z0-9]{4}-|\"device\"|\"mail\"|\"id\"|\"ts\"/)"}
+  - {id: rep, title: "Submit the incident report", type: simulated_state, condition: report.ok}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why did you look at the device and not at the address?", options: ["Addresses are personal data, so they may not be counted", "A device cannot be changed by an attacker, but an address can", "No address was over the limit. Only the device stayed the same", "jq cannot group by address"], correct: 2, explanation: "Look for the thing that does not change. This time it was the device, because the attacker forgot it. Next time it may be the version of the app or the rhythm."}
+  - {id: q2, prompt: "The monitoring makes more than a hundred checks a day. Why is it not suspicious?", options: ["It always asks for the same card, and always gets 200", "Its address begins with 10, and such addresses are never dangerous", "It has a name that sounds like monitoring", "It only works during the day"], correct: 0, explanation: "The behaviour fits the task. A name or an inner address alone proves nothing: attackers use both."}
+  - {id: q3, prompt: "Why was an order with a found card on Monday not a part of the fraud?", options: ["It was cheaper than the other orders", "The owner made it, before the attack began", "Orders on Mondays are checked by hand in the warehouse", "Its card was not in found.txt"], correct: 1, explanation: "A match in one column is only a beginning. Time, name and delivery address have to fit too."}
+  - {id: q4, prompt: "What do you do with the customer whose card is empty for another reason?", options: ["Leave it out, and answer the customer separately", "Count it as damage, so that the number is on the safe side", "Delete the ticket, because it confuses the case", "Put the card on the list of the found ones"], correct: 0, explanation: "The card was never found by the device. A report that mixes in a case that does not belong to it is wrong, even if it means well."}
+  - {id: q5, prompt: "Why do the other shops get the addresses, but not the full card codes?", options: ["Addresses are always public, and codes never are", "The file would be too large with the full codes in it", "Addresses help them to block, but a full code is money", "The codes contain letters"], correct: 2, explanation: "Share what helps the reader to act. A code with money on it is like a password."}
