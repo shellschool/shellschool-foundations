@@ -6,6 +6,7 @@
 //   times, kitchen, tides, adwave, chat    three sites, the advertising company that sees all of them, and a chat window in a frame
 //   gifts, boat    pages of strangers: a picture from the portal, and forged requests (CSRF) against it
 //   notes     a web app with localStorage, sessionStorage and a token, service notes, /srv/notes/settings.py      widgets   a weather window that collects too much
+//   fleet     an API with JSON Web Tokens and refresh tokens, service fleet, /srv/fleet/settings.py      canteen   a second service with the same secret
 // Every site with settings takes { settings: {NAME: value}, show: [NAMES in the file] }.
 //
 // Commands: jwt decode | encode (like jwt-cli), labclock +20m (moves the clock of the lab). Window: tokens = Token Lens.
@@ -20,9 +21,9 @@
 //   local(origin, key)   the local storage of this origin has the key
 //   setting(site, NAME == value)   what the running service uses (after a restart)           sess(site, field == n)   sessions on the server: all, weak (numbers), or the name of a user
 import { SITES } from '../web/sites/index.js'; import { CSS } from '../web/sites/look.js'; import { shown } from '../web/http.js'; import { py } from './settings.js'; import { jwt, labclock, man } from './commands.js'; import tokens from './apps/tokens.js'; import css from './css.js';
-import ferry from './sites/ferry.js'; import bakery from './sites/bakery.js'; import bridge from './sites/bridge.js'; import { gifts, boat } from './sites/strangers.js'; import { notes, widgets } from './sites/notes.js'; import { times, kitchen, tides, adwave, chat } from './sites/tracking.js';
+import ferry from './sites/ferry.js'; import bakery from './sites/bakery.js'; import bridge from './sites/bridge.js'; import { gifts, boat } from './sites/strangers.js'; import { notes, widgets } from './sites/notes.js'; import { fleet, canteen } from './sites/fleet.js'; import { times, kitchen, tides, adwave, chat } from './sites/tracking.js';
 const styled = (f) => (o, net) => { const d = f(o, net); for (const x of [d].flat()) x.files = { '/style.css': { body: CSS, cache: 'public, max-age=3600' }, ...x.files }; return d; };
-Object.assign(SITES, Object.fromEntries(Object.entries({ ferry, bakery, bridge, gifts, boat, times, kitchen, tides, adwave, chat, notes, widgets }).map(([k, f]) => [k, styled(f)])));
+Object.assign(SITES, Object.fromEntries(Object.entries({ ferry, bakery, bridge, gifts, boat, times, kitchen, tides, adwave, chat, notes, widgets, fleet, canteen }).map(([k, f]) => [k, styled(f)])));
 export const apps = { tokens }, commands = { jwt, labclock }; export { css, man };
 export function setup() {}
 const re = (t) => { const i = t.lastIndexOf('/'); return new RegExp(t.slice(1, i), t.slice(i + 1)); }; const cmp = (v, op, w) => { switch (op) { case '==': return String(v) === w; case '!=': return String(v) !== w; case '~': return String(v).includes(w); case '<=': return +v <= +w; case '>=': return +v >= +w; case '<': return +v < +w; default: return +v > +w; } };
