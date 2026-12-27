@@ -30,7 +30,7 @@ A task has no window, so nobody sees when it fails. Windows keeps the last resul
 Real tasks of Windows are in folders under `\Microsoft\Windows`, and their author is Microsoft. Attackers put theirs into the same place, because nobody reads such a long list. But the **author** often gives them away.
 ? Choose the interesting columns: TaskPath, TaskName, Author.
 ? `Get-ScheduledTask | Select-Object TaskPath, TaskName, Author`. Which one in the folder of Microsoft was not made by Microsoft?
-? It is **Display Driver Check**. The author is Miso's account.
+? It is **Display Driver Check**. The author is Mira's account.
 ~ ans tidebrowser update: That one keeps the browser up to date, and it is not in the folder of Microsoft.
 ~ ans morning report: That is your own. Look into the folder `\Microsoft\Windows\`.
 ## as > What makes a task suspicious?
@@ -38,7 +38,7 @@ A task can run with other rights than the person who made it. The part is called
 ? Look at the property Principal of the task.
 ? `(Get-ScheduledTask "Display Driver Check").Principal`
 ? The UserId is **SYSTEM**, with the highest privileges.
-~ ans miso: She is the author. Under which account does it run? Look at the Principal.
+~ ans mira: She is the author. Under which account does it run? Look at the Principal.
 ## dec > Hidden commands
 The task starts PowerShell with `-w hidden`, so that no window opens, and with `-enc`, so that nobody can read the command. **Base64** is no secret, only another way of writing. Turn it back, and do not run it.
 ? First get the text: `(Get-ScheduledTask "Display Driver Check").Actions.Arguments`. The long part behind `-enc` is the command.
@@ -56,7 +56,7 @@ The task must not run again. But it also tells a story: when it was made, by who
 ## folder > Where programs hide
 Everything in the **Startup** folder starts when the person signs in. It is the oldest place of all, and it still works. A file ending with .vbs is a script.
 ? The folder is deep inside of AppData. In the normal window, start with `cd AppData\Roaming\Microsoft\Windows`, and let Tab help you.
-? `Get-ChildItem "C:\Users\miso\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup"`
+? `Get-ChildItem "C:\Users\mira\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup"`
 ? It is called **welcome.vbs**.
 ~ ans desktop.ini: Not here. List the folder `...\Start Menu\Programs\Startup`.
 ## runk > Where programs hide
@@ -65,18 +65,18 @@ You know the `Run` key of a person. The one in **HKLM** is for everybody who sig
 ? Or all at once: `Get-CimInstance Win32_StartupCommand | Format-List Name, Command`.
 ? **AudioHelper** starts `C:\Users\Public\ah.exe`. Audio has never lived there.
 ~ ans securityhealth: That one belongs to Windows and lives in system32. Which one is in C:\Users\Public?
-~ ans mailbox: That one is in Miso's own key and lives in C:\Program Files. Look for C:\Users\Public.
+~ ans mailbox: That one is in Mira's own key and lives in C:\Program Files. Look for C:\Users\Public.
 ~ ans ah.exe: That is the program. What is the value called?
 ## clean > Clean up
 Remove exactly these two. The value SecurityHealth next to it belongs to Windows and must stay. In a real case, you would export the key and keep a copy of the file first.
 ? A file goes with `Remove-Item`, a value with `Remove-ItemProperty`.
 ? The path of the file has spaces, so put it in quotes.
-? `Remove-Item "C:\Users\miso\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\welcome.vbs"`, `Remove-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run AudioHelper`
-! Remove-Item "C:\Users\miso\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\welcome.vbs"
+? `Remove-Item "C:\Users\mira\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\welcome.vbs"`, `Remove-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run AudioHelper`
+! Remove-Item "C:\Users\mira\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\welcome.vbs"
 ! Remove-ItemProperty HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run AudioHelper
 ~ if noregkey(HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run): The whole key is gone, with the entry of Windows. Press Reset and use `Remove-ItemProperty`.
 ~ if noreg(HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Run, AudioHelper): The value is gone. Now the file in the Startup folder.
-~ if wgone(C:\Users\miso\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\welcome.vbs): The file is gone. Now the value AudioHelper: `Remove-ItemProperty`.
+~ if wgone(C:\Users\mira\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup\welcome.vbs): The file is gone. Now the value AudioHelper: `Remove-ItemProperty`.
 ## shell > Where programs hide
 After the sign-in, Windows starts the program in the value **Shell**. That is the desktop, explorer.exe. If there is a comma, it starts what comes after it as well. Few people look here.
 ? The key is `HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon`. Mind the space, and use quotes.

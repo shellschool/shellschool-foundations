@@ -71,34 +71,34 @@ Somebody has used your public key. You are the only person who can read this. Yo
 ~ cmd /-inkey mine\.pem.*for-me/: That is your new key. The message was locked with the old one, `me.pem`.
 ~ cmd /-decrypt (?!.*oaep)/: Without the right padding, you get an error or rubbish. Add both `-pkeyopt` options.
 ~ cmd /-decrypt .*oaep(?!.*sha256)/: Nearly. The hash must fit too: `-pkeyopt rsa_oaep_md:sha256`.
-# Send something to Miso
+# Send something to Mira
 ## enc > Encrypt with a public key
-Now you are the sender. You have never talked about a password with Miso, and you do not have to. Her public key is enough. After this command, not even you can open the result.
-? The option is `-encrypt`. The key is `miso.pub`, and openssl must know that it is a public one.
-? `-pubin -inkey miso.pub`, and the same padding options as before.
-? `openssl pkeyutl -encrypt -pubin -inkey miso.pub -in reply.txt -out reply.enc -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256`
-! openssl pkeyutl -encrypt -pubin -inkey miso.pub -in reply.txt -out reply.enc -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
+Now you are the sender. You have never talked about a password with Mira, and you do not have to. Her public key is enough. After this command, not even you can open the result.
+? The option is `-encrypt`. The key is `mira.pub`, and openssl must know that it is a public one.
+? `-pubin -inkey mira.pub`, and the same padding options as before.
+? `openssl pkeyutl -encrypt -pubin -inkey mira.pub -in reply.txt -out reply.enc -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256`
+! openssl pkeyutl -encrypt -pubin -inkey mira.pub -in reply.txt -out reply.enc -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
 ~ if made(/home/learner/rsa/reply.enc, kind, rsa) && !made(/home/learner/rsa/reply.enc, pad, oaep): It is encrypted, but with the old padding. Add `-pkeyopt rsa_padding_mode:oaep`.
-~ if made(/home/learner/rsa/reply.enc, kind, rsa) && !made(/home/learner/rsa/reply.enc, for, /home/learner/rsa/miso.pub): You used another key. Then Miso cannot open it. Take `miso.pub`.
-~ cmd /-encrypt (?!.*-pubin).*miso\.pub/: openssl looks for a private key in this file. Tell it with `-pubin` that it is a public one.
+~ if made(/home/learner/rsa/reply.enc, kind, rsa) && !made(/home/learner/rsa/reply.enc, for, /home/learner/rsa/mira.pub): You used another key. Then Mira cannot open it. Take `mira.pub`.
+~ cmd /-encrypt (?!.*-pubin).*mira\.pub/: openssl looks for a private key in this file. Tell it with `-pubin` that it is a public one.
 ## big > Too small for a file
 The manifest has about 400 bytes. That is nothing for AES, but too much for RSA. Try it, and read the error. You will meet this message again when you help somebody.
 ? The same command, with `manifest.csv`.
-? `openssl pkeyutl -encrypt -pubin -inkey miso.pub -in manifest.csv -out manifest.enc -pkeyopt rsa_padding_mode:oaep`
+? `openssl pkeyutl -encrypt -pubin -inkey mira.pub -in manifest.csv -out manifest.enc -pkeyopt rsa_padding_mode:oaep`
 ? The important words are "data too large for key size".
-! openssl pkeyutl -encrypt -pubin -inkey miso.pub -in manifest.csv -out manifest.enc -pkeyopt rsa_padding_mode:oaep
+! openssl pkeyutl -encrypt -pubin -inkey mira.pub -in manifest.csv -out manifest.enc -pkeyopt rsa_padding_mode:oaep
 ~ cmd /-encrypt (?!.*-pubin).*manifest/: First tell openssl that this is a public key, with `-pubin`.
 ~ if made(/home/learner/rsa/manifest.enc, kind, enc): That was AES, which has no such limit. Try it with `openssl pkeyutl -encrypt`.
 ## hybrid > Hybrid: the best of both
-So let each one do what it is good at. AES locks the big file with a random password. RSA locks the small password for Miso. You send both files. This is how nearly all encryption in the world works.
+So let each one do what it is good at. AES locks the big file with a random password. RSA locks the small password for Mira. You send both files. This is how nearly all encryption in the world works.
 ? Three commands: make `session.key`, lock the manifest with it, lock `session.key` with RSA.
 ? The first two: `openssl rand -hex 32 > session.key`, then `openssl enc -aes-256-cbc -pbkdf2 -in manifest.csv -out manifest.enc -pass file:session.key`.
-? The third: `openssl pkeyutl -encrypt -pubin -inkey miso.pub -in session.key -out session.enc -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256`
+? The third: `openssl pkeyutl -encrypt -pubin -inkey mira.pub -in session.key -out session.enc -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256`
 ! openssl rand -hex 32 > session.key
 ! openssl enc -aes-256-cbc -pbkdf2 -in manifest.csv -out manifest.enc -pass file:session.key
-! openssl pkeyutl -encrypt -pubin -inkey miso.pub -in session.key -out session.enc -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
+! openssl pkeyutl -encrypt -pubin -inkey mira.pub -in session.key -out session.enc -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256
 ~ if made(/home/learner/rsa/session.enc, kind, rsa) && !made(/home/learner/rsa/session.enc, plain, /home/learner/rsa/session.key): `session.key` has changed since you locked it. Do the steps again, in the right order.
-~ if made(/home/learner/rsa/manifest.enc, kind, enc) && !exists(/home/learner/rsa/session.enc): The file is locked. Now lock `session.key` with Miso's public key.
+~ if made(/home/learner/rsa/manifest.enc, kind, enc) && !exists(/home/learner/rsa/session.enc): The file is locked. Now lock `session.key` with Mira's public key.
 ~ if exists(/home/learner/rsa/session.key) && !made(/home/learner/rsa/manifest.enc, kind, enc): The password is there. Now lock the manifest, with `-pass file:session.key`.
 ## parcel > Hybrid: the best of both
 The same from the other side. You get two files and one private key. First the small one gives you the password, then the password opens the letter.

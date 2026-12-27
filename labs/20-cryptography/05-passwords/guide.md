@@ -11,35 +11,35 @@ Before you test anything, find out what you have. The old booking system stored 
 You have not broken anything yet, and still you learn something about two people. Without a salt, the same password always gives the same hash. If one of them falls, so does the other.
 ? Look at the hashes, not at the names. Two lines are equal after the colon.
 ? `cut -d: -f2 old/users.txt | sort | uniq -d` prints the hash that comes twice.
-? 08609bcf... belongs to **lens and blu**.
+? 08609bcf... belongs to **lena and zoe**.
 ! cat old/users.txt
-~ ans lens: And who has the same one?
-~ ans blu: And who has the same one?
+~ ans lena: And who has the same one?
+~ ans zoe: And who has the same one?
 ## crack > The attack: guess, hash, compare
 You have written permission for this folder, so test it. `john` hashes every word of a list of common passwords and compares. For MD5, that takes no time at all.
 ? The command needs the format and the file.
 ? `john --format=raw-md5 old/users.txt`
-? The password stands on the left, the name in brackets. marble has **dragon**.
+? The password stands on the left, the name in brackets. marcus has **dragon**.
 ! john --format=raw-md5 old/users.txt
-~ ans sunshine: That one belongs to prism.
-~ ans harbour: That one belongs to lens and blu.
+~ ans sunshine: That one belongs to priya.
+~ ans harbour: That one belongs to lena and zoe.
 ~ cmd /^john --format=(md5|MD5) /: The format for a bare MD5 hash is called `raw-md5`.
 ~ prog john
 ## count > The commands
-john remembers what it found and does not do the work twice. With `--show`, you get the list for your report. For Miso, the number is enough.
+john remembers what it found and does not do the work twice. With `--show`, you get the list for your report. For Mira, the number is enough.
 ? Run it once more, with one more option.
 ? `john --show --format=raw-md5 old/users.txt`
-? The last line says **5** cracked, 1 left. The password of miso was not in the list.
+? The last line says **5** cracked, 1 left. The password of mira was not in the list.
 ! john --show --format=raw-md5 old/users.txt
 ~ ans 6: Read the last line. One is left.
 ~ ans 1: That is the number that is left.
 # Salt and rules
 ## salt > Salt
 The new system does better. Each line says which method was used, and with which **salt**. The salt is not secret. It only has to be different for each user.
-? Show the line of prism: `grep prism new/users.txt`.
+? Show the line of priya: `grep priya new/users.txt`.
 ? The parts are separated by `$`. First the 6 for the method, then the salt, then the hash.
 ? The salt is **z8DLUch4mPMmYXcu**.
-! grep prism new/users.txt | cut -d'$' -f3
+! grep priya new/users.txt | cut -d'$' -f3
 ~ ans 6: That is the method, sha512crypt. The salt comes after it.
 ## twice > Salt
 See it for yourself. Same word, same method, two completely different results. An attacker cannot see that two users share a password any more. A list calculated in advance is useless too.
@@ -54,14 +54,14 @@ See it for yourself. Same word, same method, two completely different results. A
 "One capital and one digit" sounds strict. But nearly everybody puts the capital at the start and the digit at the end. Attackers know that. The option `--rules` makes such changes to every word.
 ? First without rules: `john --wordlist=/usr/share/john/password.lst new/users.txt` finds one of them.
 ? Add the option: `john --wordlist=/usr/share/john/password.lst --rules new/users.txt`
-? lens has **Anchor7**.
+? lena has **Anchor7**.
 ! john --wordlist=/usr/share/john/password.lst --rules new/users.txt
-~ ans starwars: That one belongs to marble. Try again with `--rules`.
+~ ans starwars: That one belongs to marcus. Try again with `--rules`.
 ~ cmd /^john --wordlist\S* new\/users/: The plain word list is not enough. Add `--rules`.
 ~ cmd /^john --rules (?!.*--wordlist)/: `--rules` changes the words of a list, so it needs one: `--wordlist=/usr/share/john/password.lst`.
 # Make it slow
 ## cost > Slow on purpose
-marble has the same weak password here. It still falls, because it is in every list. But look at the time that john needed. **bcrypt** repeats its work for each guess, and the **cost** says how often.
+marcus has the same weak password here. It still falls, because it is in every list. But look at the time that john needed. **bcrypt** repeats its work for each guess, and the **cost** says how often.
 ? Run `john strong/users.txt`, and read the lines before the result.
 ? One line begins with "Cost 1 (iteration count)".
 ? Cost 12 means 2^12, so **4096**.
@@ -96,7 +96,7 @@ Web servers such as nginx and Apache keep names and hashes in a file called `.ht
 ~ cmd /^htpasswd -\w*c/: `-c` creates the file again and throws all other users away. Leave it out.
 # Good habits
 ## leaked > Good rules for people
-Miso asks which of three proposals she should take. One of them is already lost. It does not matter how good it looks. A password that is in the attackers' list is tried in the first second.
+Mira asks which of three proposals she should take. One of them is already lost. It does not matter how good it looks. A password that is in the attackers' list is tried in the first second.
 ? The list is `/usr/share/john/password.lst`. Look for each proposal in it.
 ? `grep -xf proposals.txt /usr/share/john/password.lst` checks all three. `-x` wants whole lines, `-f` reads the words from a file.
 ? The bad one is **lighthouse**.

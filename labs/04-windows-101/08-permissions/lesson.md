@@ -58,7 +58,7 @@ Rights flow from a folder to everything in it. That is comfortable, until one fo
 ```
 icacls C:\Data\Payroll /grant "Payroll:(OI)(CI)M"
 icacls C:\Data\Payroll /remove Users
-icacls C:\Data\Payroll /deny "onyx:R"
+icacls C:\Data\Payroll /deny "omar:R"
 ```
 In PowerShell, put the entry in **quotes**. Otherwise PowerShell tries to run what is in the brackets.
 
@@ -71,7 +71,7 @@ Every file has an **owner**. The owner may always change the permissions, even w
 
 ```
 takeown /f C:\Data\Archive /r /d y
-icacls C:\Data\Archive /grant "miso:(OI)(CI)F" /t
+icacls C:\Data\Archive /grant "mira:(OI)(CI)F" /t
 ```
 First owner, then rights, then open. It leaves traces, and that is good.
 
@@ -107,12 +107,12 @@ Everyone, Users or Authenticated Users with `M`, `W` or `F` is the alarm.
 1. Normal window: `Get-Content C:\Data\Payroll\bonus.txt`
 2. `icacls C:\Data\Payroll`: Users have RX
 3. `(I)` means inherited
-4. Administrator: `New-LocalGroup Payroll`, `Add-LocalGroupMember Payroll prism`
+4. Administrator: `New-LocalGroup Payroll`, `Add-LocalGroupMember Payroll priya`
 5. `icacls C:\Data\Payroll /inheritance:d`
 6. `icacls C:\Data\Payroll /grant "Payroll:(OI)(CI)M"`, `icacls C:\Data\Payroll /remove Users "Authenticated Users"`
 7. Normal window: `Get-Content C:\Data\Payroll\bonus.txt` is denied
-8. `icacls C:\Data\Plans\new-berth.txt`: onyx has DENY
-9. `takeown /f C:\Data\Archive /r /d y`, `icacls C:\Data\Archive /grant "miso:(OI)(CI)F" /t`, `Get-Content C:\Data\Archive\contracts-2019.txt`
+8. `icacls C:\Data\Plans\new-berth.txt`: omar has DENY
+9. `takeown /f C:\Data\Archive /r /d y`, `icacls C:\Data\Archive /grant "mira:(OI)(CI)F" /t`, `Get-Content C:\Data\Archive\contracts-2019.txt`
 10. `Get-SmbShare`: C$
 11. The stricter one counts: Read
 12. `New-SmbShare Timetables C:\Data\Timetables -ReadAccess Users`

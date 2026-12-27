@@ -12,7 +12,7 @@ In PowerShell the registry is a drive, like C:. **HKCU** holds the settings of t
 ? The path has a space in "Windows NT", so it needs quotes.
 ? `Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'`
 ? RegisteredOwner is **Harbourline IT**.
-~ ans miso: She uses it, but the owner is somebody else. Look for the line RegisteredOwner.
+~ ans mira: She uses it, but the owner is somebody else. Look for the line RegisteredOwner.
 ~ cmd /^get-childitem .*windows nt/i: That lists the keys below. The values are shown by `Get-ItemProperty`.
 ## typ > Types
 Every value has a type. Switches are usually numbers: 0 is off, 1 is on. The classic program `reg` shows the type in the middle column.
@@ -23,7 +23,7 @@ Every value has a type. Switches are usually numbers: 0 is off, 1 is on. The cla
 ~ ans 0x1: Those are the data. The type stands in front of them.
 # Change something
 ## ext > Traces of people
-A file called `invoice.pdf.exe` looks like `invoice.pdf` when Windows hides the endings. That trick has worked since the year 2000. So switch the hiding off. This key belongs to Miso, and she may change it.
+A file called `invoice.pdf.exe` looks like `invoice.pdf` when Windows hides the endings. That trick has worked since the year 2000. So switch the hiding off. This key belongs to Mira, and she may change it.
 ? The command is `Set-ItemProperty`: path, name, new data.
 ? The path is `HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced`. Tab completes each part.
 ? `Set-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced HideFileExt 0`
@@ -55,7 +55,7 @@ Every program that was installed properly leaves a key under **Uninstall**, with
 Programs in a **Run** key start when the person signs in. Two of them are here. The mail program lives in `C:\Program Files`, where it belongs. And the other one?
 ? `Get-ItemProperty HKCU:\Software\Microsoft\Windows\CurrentVersion\Run`
 ? AppData is hidden, and every program may write there without asking.
-? The value **TideSync** starts `C:\Users\miso\AppData\Roaming\tsync.exe`.
+? The value **TideSync** starts `C:\Users\mira\AppData\Roaming\tsync.exe`.
 ~ ans mailbox: That one lives in C:\Program Files. Look at the path of the other one.
 ~ ans tsync.exe: That is the program. What is the name of the value, on the left?
 ~ ans securityhealth: That one is in HKLM and belongs to Windows. Look into HKCU.
@@ -85,15 +85,15 @@ With **Remote Desktop**, somebody can work on this computer from another one. It
 There is no undo in the registry. A **.reg file** is a backup of a key as plain text. Make one before every change that you are not sure about.
 ? PowerShell has no command for this, but `reg export` does it.
 ? `reg export`, the key without a colon, then the name of the file.
-? `reg export HKCU\Software\Harbourline C:\Users\miso\harbourline.reg`
-! reg export HKCU\Software\Harbourline C:\Users\miso\harbourline.reg
+? `reg export HKCU\Software\Harbourline C:\Users\mira\harbourline.reg`
+! reg export HKCU\Software\Harbourline C:\Users\mira\harbourline.reg
 ~ cmd /reg export hkcu:/i: `reg` writes the names without a colon: `HKCU\Software\Harbourline`.
 ~ cmd /^reg export \S+\s*$/i: It needs the name of a file as well, for example `harbourline.reg`.
-~ if at(/HKCU): You are still inside the registry. Give the file a full path: `C:\Users\miso\harbourline.reg`.
+~ if at(/HKCU): You are still inside the registry. Give the file a full path: `C:\Users\mira\harbourline.reg`.
 ## imp > With reg
 Only a backup that you have tested is a backup. So delete the key and bring it back.
 ? `Remove-Item` deletes a key. `reg import` reads the file.
 ? `Remove-Item HKCU:\Software\Harbourline`, then `reg import` with the file from the last task.
 ! Remove-Item HKCU:\Software\Harbourline
-! reg import C:\Users\miso\harbourline.reg
-~ if noregkey(HKCU\SOFTWARE\Harbourline): It is gone. Bring it back: `reg import C:\Users\miso\harbourline.reg`.
+! reg import C:\Users\mira\harbourline.reg
+~ if noregkey(HKCU\SOFTWARE\Harbourline): It is gone. Bring it back: `reg import C:\Users\mira\harbourline.reg`.

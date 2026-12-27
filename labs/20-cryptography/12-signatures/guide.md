@@ -25,7 +25,7 @@ Somebody wants the network to go off at another time, and changes one number. Th
 ~ if exists(/home/learner/sign/fake.txt) && !differs(/home/learner/sign/fake.txt, /home/learner/sign/notice.txt): The copy is still equal. Change something in it.
 # Who made it?
 ## update > Sign and verify with openssl
-Lens's problem. All three files could be the update. The maker signed only one of them, and Harbourline has had the public key of the maker for a year. So you do not have to guess.
+Lena's problem. All three files could be the update. The maker signed only one of them, and Harbourline has had the public key of the maker for a year. So you do not have to guess.
 ? Go into the folder `update`, and check each file with `maker.pub` and `update.sig`.
 ? `openssl dgst -sha256 -verify maker.pub -signature update.sig a.run`, then b.run and c.run
 ? Only **b.run** gives "Verified OK". Delete the others before noon.
@@ -35,12 +35,12 @@ Lens's problem. All three files could be the update. The maker signed only one o
 ## who > Sign and verify with openssl
 A confession without a name, but with a signature. A signature fits only one key. So you try the public keys of the three suspects. **Ed25519** hashes by itself, therefore the command is a different one.
 ? The command is in the lesson, under "Ed25519". Use it with each of the three keys.
-? `openssl pkeyutl -verify -pubin -inkey letter/lens.pub -rawin -in letter/letter.txt -sigfile letter/letter.sig`
-? It was **marble**: "Signature Verified Successfully".
-! for p in lens marble prism; do echo $p; openssl pkeyutl -verify -pubin -inkey letter/$p.pub -rawin -in letter/letter.txt -sigfile letter/letter.sig; done
+? `openssl pkeyutl -verify -pubin -inkey letter/lena.pub -rawin -in letter/letter.txt -sigfile letter/letter.sig`
+? It was **marcus**: "Signature Verified Successfully".
+! for p in lena marcus priya; do echo $p; openssl pkeyutl -verify -pubin -inkey letter/$p.pub -rawin -in letter/letter.txt -sigfile letter/letter.sig; done
 ~ cmd /pkeyutl -verify (?!.*-rawin).*letter/: Add `-rawin`, because Ed25519 needs the whole message and not a hash.
-~ ans lens: With her key, the check fails.
-~ ans prism: With her key, the check fails.
+~ ans lena: With her key, the check fails.
+~ ans priya: With her key, the check fails.
 # Software from the internet
 ## import > Check software with gpg
 Many projects sign with **gpg**. It collects public keys on a key ring. Before you can check a signature, you need the key of the one who signed.
@@ -74,9 +74,9 @@ And the newest version, which somebody put on the server two days ago. The name 
 ## own > When do you trust a key?
 To tell gpg what you believe, you need a key of your own. It has a name, an address and a passphrase. The passphrase protects the private key if somebody steals the file.
 ? `gpg --full-generate-key` asks you everything step by step. A shorter way is `--quick-generate-key`.
-? Give name and address in one text: `"Pixel Learner <pixel@harbourline.lab>"`.
-? `gpg --quick-generate-key "Pixel Learner <pixel@harbourline.lab>"`. Confirm, and choose a passphrase.
-! gpg --quick-generate-key "Pixel Learner <pixel@harbourline.lab>"
+? Give name and address in one text: `"Sam Learner <sam@harbourline.lab>"`.
+? `gpg --quick-generate-key "Sam Learner <sam@harbourline.lab>"`. Confirm, and choose a passphrase.
+! gpg --quick-generate-key "Sam Learner <sam@harbourline.lab>"
 ~ cmd /gen(erate)?-key (?!.*harbourline)/: The address must end in `harbourline.lab`.
 ## trust > When do you trust a key?
 You compared the fingerprint with the website. So you may say: this key is genuine. You sign it with your own key, only for this computer. gpg remembers it, and stops warning you.

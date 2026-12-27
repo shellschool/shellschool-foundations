@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, galley, files, editor, guide]
   open: [terminal]
   banner: false
-  notify: {title: "From Prism", body: "The old booking system left a folder full of strange texts. The supplier says that all of it is encrypted. I have my doubts. Can you look?", icon: galley}
+  notify: {title: "From Priya", body: "The old booking system left a folder full of strange texts. The supplier says that all of it is encrypted. I have my doubts. Can you look?", icon: galley}
   crypto:
     make:
       - {file: /home/learner/encoding/note.b64, content: "{{b64 The spare key hangs behind the tide table in the harbour office.}}\n", age: 400}
@@ -24,8 +24,8 @@ desktop:
       - {bin: /home/learner/encoding/upload.dat, hex: "89504e470d0a1a0a0000000d4948445200000002000000020802000000fdd49a730000001649444154789c6310d18b11d18b61386b6770d6ce0000164b03b3cf2c228f0000000049454e44ae426082", age: 90}
       - {file: /home/learner/encoding/request.txt, content: "GET /cranes/status HTTP/1.1\nHost: booking.harbourline.lab\nAuthorization: Basic {{b64 ops:Gangway-Monday}}\nAccept: */*\n", age: 20}
       - {file: /home/learner/encoding/berth.txt, content: "{{b32 Berth 12 opens at 0600}}\n", age: 60}
-      - {file: /home/learner/encoding/form.txt, content: "name=Bl%C3%BC+Fenderby&berth=12&remark=50%25+paid%2C+rest+on+arrival\n", age: 15}
-      - {file: /home/learner/encoding/session.txt, content: "{{jwt harbour-signing-key {\"user\":\"blu\",\"role\":\"planner\",\"berth\":12} }}\n", age: 2}
+      - {file: /home/learner/encoding/form.txt, content: "name=Zo%C3%AB+Lindqvist&berth=12&remark=50%25+paid%2C+rest+on+arrival\n", age: 15}
+      - {file: /home/learner/encoding/session.txt, content: "{{jwt harbour-signing-key {\"user\":\"zoe\",\"role\":\"planner\",\"berth\":12} }}\n", age: 2}
       - {file: /home/learner/encoding/parcel.txt, content: "NDM3NjcyNjUyMDYxNzY2MTcyMmMyMDMyMzEzYTM0MzUyYzIwNmY2NTc2NjE3NDIwNjU2MjYzNzI=\n", age: 9}
       - {bin: /home/learner/encoding/photo.jpg, rand: 3000, age: 33}
       - {file: /home/learner/encoding/protected/a.txt, content: "{{b64 Invoice 2291 for Tidewater Tools is paid. Thank you for the quick answer.}}\n", age: 200}
@@ -36,13 +36,13 @@ checks:
   - {id: make, title: "Turn the word `Harbourline` into Base64. Save the result in `hello.b64`", type: simulated_state, condition: "has(/home/learner/encoding/hello.b64, /SGFyYm91cmxpbm[UV]/)"}
   - {id: note, title: "Decode `note.b64`. Behind what does the spare key hang?", type: answer_submitted, prompt: Behind the..., accept: [tide table, the tide table], verify: "base64 -d note.b64 | grep -o 'tide table'"}
   - {id: newline, title: "The word `ship` has four letters. How many bytes does `echo ship` print?", type: answer_submitted, prompt: Number of bytes, accept: ["5"], verify: "echo ship | wc -c"}
-  - {id: utf, title: "How many bytes does the name `Blü` take?", type: answer_submitted, prompt: Number of bytes, accept: ["4"], verify: "printf 'Blü' | wc -c"}
+  - {id: utf, title: "How many bytes does the name `Zoë` take?", type: answer_submitted, prompt: Number of bytes, accept: ["4"], verify: "printf 'Zoë' | wc -c"}
   - {id: hex, title: "Decode `label.hex`. Which part of crane 7 is due for inspection?", type: answer_submitted, prompt: Part, accept: [brake, brakes, the brake], verify: "xxd -r -p label.hex | grep -o brake"}
   - {id: magic, title: "`upload.dat` has a name that says nothing. Look at its first bytes. What kind of file is it?", type: answer_submitted, prompt: Kind of file, accept: [png, "/^(a )?png( (image|picture|file))?$/"], verify: "head -c 4 upload.dat | tail -c 3"}
   - {id: basic, title: "`request.txt` is a request to a website, copied from the network. What is the password of ops?", type: answer_submitted, prompt: Password, accept: [Gangway-Monday], verify: "grep Basic request.txt | cut -d' ' -f3 | base64 -d | cut -d: -f2"}
   - {id: b32, title: "`berth.txt` has only capitals and digits. Decode it. At what time does the berth open?", type: answer_submitted, prompt: Time, accept: ["0600", "06:00", "6:00", "6"], verify: "base32 -d berth.txt | grep -o '0...'"}
-  - {id: jwt, title: "`session.txt` is a login token with three parts. Which role does it give to blu?", type: answer_submitted, prompt: Role, accept: [planner], verify: "cut -d. -f2 session.txt | tr '_-' '/+' | base64 -d 2>/dev/null | grep -o planner"}
-  - {id: url, title: "Open `form.txt` in the **Galley** and decode it. How much has Blü paid?", type: answer_submitted, prompt: Part that is paid, accept: ["50%", "50 %", "50", "50 percent", half], verify: "grep -o 'remark=...25' form.txt | sed 's/remark=//; s/%25/%/'"}
+  - {id: jwt, title: "`session.txt` is a login token with three parts. Which role does it give to zoe?", type: answer_submitted, prompt: Role, accept: [planner], verify: "cut -d. -f2 session.txt | tr '_-' '/+' | base64 -d 2>/dev/null | grep -o planner"}
+  - {id: url, title: "Open `form.txt` in the **Galley** and decode it. How much has Zoë paid?", type: answer_submitted, prompt: Part that is paid, accept: ["50%", "50 %", "50", "50 percent", half], verify: "grep -o 'remark=...25' form.txt | sed 's/remark=//; s/%25/%/'"}
   - {id: layers, title: "Somebody packed `parcel.txt` three times. Build a recipe in the Galley that opens it completely", type: simulated_state, condition: "galley.n >= 3 && galley.out ~ /pier nine/i"}
   - {id: grow, title: "How many characters do 3000 bytes need in Base64? Try it with `photo.jpg`, without line breaks", type: answer_submitted, prompt: Number of characters, accept: ["4000", "4,000"], verify: "base64 -w0 photo.jpg | wc -c"}
   - {id: real, title: "There are three texts in `protected`. Only one is really encrypted. Which one?", type: answer_submitted, prompt: File, accept: [b.txt, b, protected/b.txt], verify: "base64 -d protected/b.txt > /tmp/b; file /tmp/b | grep -q text || echo b.txt"}

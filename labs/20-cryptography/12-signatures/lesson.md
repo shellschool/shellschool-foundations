@@ -113,12 +113,12 @@ So protect a signing key like nothing else: on a hardware token, or on a compute
 2. `openssl dgst -sha256 -verify my.pub -signature notice.sig notice.txt`
 3. `sed 's/18:00/08:00/' notice.txt > fake.txt`, verify again: Verification failure
 4. Verify a.run, b.run and c.run with maker.pub: b.run
-5. `openssl pkeyutl -verify -rawin` with each of the three keys: marble
+5. `openssl pkeyutl -verify -rawin` with each of the three keys: marcus
 6. `gpg --import gantry/release-key.asc`
 7. `gpg --fingerprint gantry`: 7A00
 8. `gpg --verify gantry/gantry-7.1.tar.gz.asc gantry/gantry-7.1.tar.gz`: Good
 9. The same for 7.2: BAD
-10. `gpg --quick-generate-key "Pixel Learner <pixel@harbourline.lab>"`
+10. `gpg --quick-generate-key "Sam Learner <sam@harbourline.lab>"`
 11. `gpg --lsign-key release@gantry.example`
 12. `gpg --clear-sign statement.txt`
 13. In iso: `gpg --verify SHA256SUMS.asc SHA256SUMS`, then `sha256sum -c SHA256SUMS`

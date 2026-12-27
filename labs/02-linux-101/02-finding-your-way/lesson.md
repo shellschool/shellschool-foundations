@@ -33,7 +33,7 @@ A **relative** path starts from where you are: `log/syslog`, if you are in `/var
 | `.` | This folder |
 | `..` | The folder above |
 | `~` | Your home |
-| `~prism` | Prism's home |
+| `~priya` | Priya's home |
 | `-` | The previous folder, for `cd` |
 
 ## Commands

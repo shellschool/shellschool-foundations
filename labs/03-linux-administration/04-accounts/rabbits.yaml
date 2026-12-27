@@ -21,5 +21,5 @@
   story: "123456 is at the top of the list of leaked passwords nearly every year. A computer guesses it before you have taken your finger off the key. A long sentence would take it longer than your whole life."
   clue: "Give somebody the most popular password in the world. `chpasswd` does not complain."
   when: "tried(/123456/)"
-  try: ["echo prism:123456 | sudo chpasswd"]
+  try: ["echo priya:123456 | sudo chpasswd"]
   link: ["The list", "https://en.wikipedia.org/wiki/List_of_the_most_common_passwords"]

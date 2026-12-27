@@ -15,7 +15,7 @@ desktop:
   apps: [terminal, report, files, editor, guide]
   open: [terminal]
   banner: false
-  notify: {title: "Ticket 2304: strange traffic from web01", body: "From Prism: web01 sent 4.8 MB to an address we do not know at 02:26. Nobody was working. Your turn.", icon: report}
+  notify: {title: "Ticket 2304: strange traffic from web01", body: "From Priya: web01 sent 4.8 MB to an address we do not know at 02:26. Nobody was working. Your turn.", icon: report}
   files:
     - {path: /srv/www/site/index.html, owner: deploy, group: www-data, content: "<h1>Harbourline Logistics</h1>\n", age: 20}
     - {path: /srv/www/site/upload.php, owner: deploy, group: www-data, content: "<?php /* photo upload form. Accepts any file type. TODO: check the type */ ?>\n", age: 20}

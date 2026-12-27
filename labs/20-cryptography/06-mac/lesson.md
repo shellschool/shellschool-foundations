@@ -73,7 +73,7 @@ Read it from left to right: take the first two parts, calculate the HMAC as raw 
 A user can change "guest" to "admin" in the token. But then the signature does not fit, and the server must refuse it. Servers that forget to check are a well-known kind of hole.
 
 ## The same message again
-A right tag says: this message is real. It does not say: this message is **new**. An attacker can record a real message, "pay 100 to Blu", and send it again ten times. That is a **replay attack**.
+A right tag says: this message is real. It does not say: this message is **new**. An attacker can record a real message, "pay 100 to Zoe", and send it again ten times. That is a **replay attack**.
 
 The cure is in the message itself. Add a time and a unique number. The receiver refuses messages that are older than a few minutes, and numbers that it has seen before. Both must be covered by the tag.
 

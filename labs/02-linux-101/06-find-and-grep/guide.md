@@ -31,7 +31,7 @@ When something breaks, ask what changed. `-mtime -7` finds what changed in the l
 Every file has an owner. After somebody leaves, or an account is hacked, this shows you everything that account left behind.
 ? Every file has an owner, and `find` can search for it.
 ? The option is `-user`, followed by the name.
-? `find /srv/share -user marble` shows **draft-budget.txt**.
+? `find /srv/share -user marcus` shows **draft-budget.txt**.
 ## exec > `find`
 `find` can also act on what it finds. Always run it without the action first and read the list. Then add `-delete` at the end.
 ? First make a list of exactly the files you want to delete. Nothing more.

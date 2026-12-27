@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, avalanche, files, editor, guide]
   open: [terminal]
   banner: false
-  notify: {title: "From Marble", body: "Container HLXU 4481 went to the wrong company. The checksums of the orders are all fine, so the order must have been like that. Right?", icon: avalanche}
+  notify: {title: "From Marcus", body: "Container HLXU 4481 went to the wrong company. The checksums of the orders are all fine, so the order must have been like that. Right?", icon: avalanche}
   files:
     - {path: /home/learner/mac/orders/order-1.txt, content: "Release container HLXU 4410 to Tidewater\n", age: 0}
     - {path: /home/learner/mac/orders/order-2.txt, content: "Move container MSKU 9021 to berth 2\n", age: 1}
@@ -31,8 +31,8 @@ desktop:
     - {path: /home/learner/mac/hook/b.json, content: "{\"id\":\"evt_7712\",\"type\":\"payment.ok\",\"invoice\":2304,\"amount\":100}", age: 0}
     - {path: /home/learner/mac/hook/c.json, content: "{\"id\":\"evt_7713\",\"type\":\"payment.failed\",\"invoice\":2310,\"amount\":950}", age: 1}
     - {path: /home/learner/mac/hook/requests.log, content: "09:01:12 evt_7701 payment.ok tag=1507dd593e0dfe50 tag check: OK\n09:01:40 evt_7702 payment.ok tag=07cd8abaccfc4cca tag check: OK\n09:02:05 evt_7703 payment.ok tag=41ad6839c53ef49c tag check: OK\n09:02:31 evt_7704 payment.ok tag=fad701e4faa3a7ce tag check: OK\n09:03:18 evt_7705 payment.ok tag=b2a9f9e92f71d48f tag check: OK\n09:04:02 evt_7706 payment.ok tag=31ff823ef5c5ceec tag check: OK\n09:05:47 evt_7703 payment.ok tag=41ad6839c53ef49c tag check: OK\n09:06:20 evt_7707 payment.ok tag=5314714eae3e27f8 tag check: OK\n", age: 2}
-    - {path: /home/learner/mac/tokens/token-a.txt, content: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjoiYmx1Iiwicm9sZSI6InBsYW5uZXIifQ.wqZ4NdontdFZ2e0IQ9OPkcDKxmUyWsgMPirMHTxvXr8\n", age: 3}
-    - {path: /home/learner/mac/tokens/token-b.txt, content: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjoidG9rIiwicm9sZSI6ImFkbWluIn0.ly0J-aMR2xkCgmpe52QoruxAi1CmRUa6YipYRcMf3pY\n", age: 4}
+    - {path: /home/learner/mac/tokens/token-a.txt, content: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjoiem9lIiwicm9sZSI6InBsYW5uZXIifQ.TsmSY_HyIBNqEzRMfNAaEABi-UQk8vvjKg-PtlbRX1Q\n", age: 3}
+    - {path: /home/learner/mac/tokens/token-b.txt, content: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyIjoidG9tIiwicm9sZSI6ImFkbWluIn0.0KHVw7DhrnH_D74n2BD8oyZcspzDUhIOamRwJjzjtxI\n", age: 4}
     - {path: /home/learner/mac/tokens/jwt.key, content: "harbour-signing-key\n", age: 0}
     - {path: /home/learner/mac/gate/message.txt, content: "gate 3 open 06:00\n", age: 1}
     - {path: /home/learner/mac/gate/tag.txt, content: "92b5785f4f24be6295990b326653dd8f18a6bf574fc77e1201a68ee86820e3b6\n", age: 2}
@@ -53,7 +53,7 @@ checks:
 flags: []
 quiz:
   - {id: q1, prompt: "Why does a plain hash not stop an attacker?", options: ["It is shorter than the message, so it cannot cover all parts of it", "He can calculate the right hash for the changed message", "It was broken in 2004 and is not used any more", "It works for files, but not for messages"], correct: 1, explanation: "Everybody can calculate a hash. For a MAC you need the key, and the attacker does not have it."}
-  - {id: q2, prompt: "Which of these does HMAC give you?", options: ["Secrecy, because the message cannot be read any more", "Proof to a judge that Miso wrote the message", "Proof that nobody without the key changed it", "A shorter message that is sent faster"], correct: 2, explanation: "Both sides have the same key, so each of them could have made the tag. For a proof to others, you need a signature, lab 12."}
+  - {id: q2, prompt: "Which of these does HMAC give you?", options: ["Secrecy, because the message cannot be read any more", "Proof to a judge that Mira wrote the message", "Proof that nobody without the key changed it", "A shorter message that is sent faster"], correct: 2, explanation: "Both sides have the same key, so each of them could have made the tag. For a proof to others, you need a signature, lab 12."}
   - {id: q3, prompt: "An attacker copies a valid message with its tag and sends it again. How do you stop that?", options: ["Add a time and a number, and refuse known ones", "Use a tag that is twice as long as before", "Use SHA-512 in place of SHA-256 for the tag", "Calculate the hash of the message two times"], correct: 0, explanation: "The tag of a copy is still right. The receiver must notice that it has seen this message before."}
   - {id: q4, prompt: "Why do programs compare tags with a special function, and not with `==`?", options: ["`==` compares only numbers, and a tag is a text", "The special function also decrypts the message", "It saves memory when the tags are very long", "The time of a normal comparison tells too much"], correct: 3, explanation: "This is a timing attack. Libraries offer a comparison that always takes the same time, such as `hmac.compare_digest` in Python."}
   - {id: q5, prompt: "What do you do with the key of a webhook?", options: ["Put it into the web page, so that both sides have it", "Treat it like a password: long, random and secret", "Send it in the header of each message", "Use the name of the company, so that nobody forgets it"], correct: 1, explanation: "Whoever has it can make valid messages in your name."}

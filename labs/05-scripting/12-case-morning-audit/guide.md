@@ -22,18 +22,18 @@ A script that others rely on starts with its parameters, then a place to collect
 ## admins > Check 1: administrators
 Every administrator can undo every other check. So the first question is who they are. The list of who should be there is short, and everyone else is a finding.
 ? `Get-LocalGroupMember Administrators` lists them. Their names start with `WS-12\`.
-? `$expected = 'WS-12\Administrator', 'WS-12\miso'`, then a `foreach` with `if ($m.Name -notin $expected)`.
+? `$expected = 'WS-12\Administrator', 'WS-12\mira'`, then a `foreach` with `if ($m.Name -notin $expected)`.
 ? Add the block from "Check 1: administrators" to the end of the script and run it. It finds **tmp_support**.
 ! $b = @'
 ! # 1. Administrators
-! $expected = 'WS-12\Administrator', 'WS-12\miso'
+! $expected = 'WS-12\Administrator', 'WS-12\mira'
 ! foreach ($m in Get-LocalGroupMember Administrators) {
 ! if ($m.Name -notin $expected) { Add-Finding 'Admins' $m.Name 'Not on the list of expected administrators' }
 ! }
 ! '@
 ! Add-Content C:\Scripts\Invoke-MorningAudit.ps1 $b
 ! C:\Scripts\Invoke-MorningAudit.ps1
-~ if said(/Invoke-MorningAudit/i, /WS-12\\miso\b/i): Miso is on the list of expected administrators. Write the names with `WS-12\` in front, as `Get-LocalGroupMember` does.
+~ if said(/Invoke-MorningAudit/i, /WS-12\\mira\b/i): Mira is on the list of expected administrators. Write the names with `WS-12\` in front, as `Get-LocalGroupMember` does.
 ~ cmd /-notin\s+\$expected/i: Run the script after saving, to see what it finds.
 ## svcs > Check 2: services
 A service that is meant to start by itself but is not running is either broken or stopped on purpose. Both are worth a line in the morning.
@@ -74,7 +74,7 @@ Last month the attacker came back through a Run key and a scheduled task. Real p
 ~ if said(/Invoke-MorningAudit/i, /Mailbox|Tidebrowser/i): Mailbox and Tidebrowser live in Program Files. Check your pattern: a backslash must be doubled, and some commands start with a quote, `^"?`.
 ~ cmd /Get-ItemProperty\s.*Run/i: `Get-ItemProperty` mixes the values with PSPath and friends. `(Get-Item $key).Property` gives only the names.
 ## logon > Check 4: failed sign-ins
-This check needs a right that Miso does not have. A good audit says so and carries on with the other checks. That is what `try` with `-ErrorAction Stop` and a `catch` for the exact type are for.
+This check needs a right that Mira does not have. A good audit says so and carries on with the other checks. That is what `try` with `-ErrorAction Stop` and a `catch` for the exact type are for.
 ? `Get-WinEvent -FilterHashtable @{ LogName = 'Security'; Id = 4625; StartTime = (Get-Date).AddDays(-1) } -ErrorAction Stop`, inside `try`.
 ? `catch [System.UnauthorizedAccessException] { Add-Finding 'Sign-ins' 'Security log' 'Could not read the Security log. Run the audit as administrator.' }`
 ? Add the block from "Check 4: failed sign-ins" and run it in the normal window. No red, one finding about the log.
@@ -126,7 +126,7 @@ Last month Defender was told to look away. Two properties of `Get-MpComputerStat
 ! C:\Scripts\Invoke-MorningAudit.ps1
 ~ cmd /Update-MpSignature/i: That fixes the laptop, and you should, after the report. The task is to let the script notice.
 ## out > Results: a CSV and an exit code
-Prism reads the CSV; Task Scheduler and her monitoring read the exit code. Both come from the same list. `exit` ends the whole script, so it is the very last line.
+Priya reads the CSV; Task Scheduler and her monitoring read the exit code. Both come from the same list. `exit` ends the whole script, so it is the very last line.
 ? `$findings | Export-Csv $OutFile -NoTypeInformation`, and make the folder first with `New-Item ... -Force`.
 ? `if ($findings.Count -gt 0) { exit 1 }`, then `exit 0`. Run the script, then `$LASTEXITCODE`.
 ? Add the block from "Results: a CSV and an exit code", run the script, then `$LASTEXITCODE` prints 1.
@@ -164,7 +164,7 @@ A script nobody starts is a script nobody runs. As a task for SYSTEM it runs at 
 ! [psadmin] $t = New-ScheduledTaskTrigger -Daily -At 6:30am
 ! [psadmin] $p = New-ScheduledTaskPrincipal -UserId SYSTEM -RunLevel Highest
 ! [psadmin] Register-ScheduledTask 'Morning audit' -Action $a -Trigger $t -Principal $p
-~ if task(Morning audit) && !task(Morning audit, SYSTEM): The task runs as Miso. Make it again with `-Principal $p` for SYSTEM, and `-Force`.
+~ if task(Morning audit) && !task(Morning audit, SYSTEM): The task runs as Mira. Make it again with `-Principal $p` for SYSTEM, and `-Force`.
 ~ if task(Morning audit) && !taskat(Morning audit, 06:30): The task is there, but at another time. Make it again with `-At 6:30am` and `-Force`.
 ~ cmd /-Argument\s+['"]?C:\\Scripts/i: The program is powershell.exe. The script goes into its argument, after `-File`.
 ## rep > The report

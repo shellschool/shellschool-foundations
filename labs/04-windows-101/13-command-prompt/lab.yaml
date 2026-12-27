@@ -15,26 +15,26 @@ desktop:
   apps: [cmd, editor, files, guide]
   open: [cmd]
   files:
-    - {path: 'C:\Users\miso\Documents\.keys', attr: H, content: "Key box in the office: 4711 is the old code\n", age: 60}
-    - {path: 'C:\Users\miso\Documents\ship1.lst', content: "MV Solveig\n", age: 5}
-    - {path: 'C:\Users\miso\Documents\ship2.lst', content: "MV Aurelia\n", age: 5}
-    - {path: 'C:\Users\miso\Documents\ship3.lst', content: "MV Corvina\n", age: 5}
-    - {path: 'C:\Users\miso\Documents\Notes', dir: true, age: 30}
-    - {path: 'C:\Users\miso\Documents\Notes\router.txt', content: "Router in the north gate\nuser: gate\npassword: (ask Prism, it is no longer written here)\n", age: 30}
-    - {path: 'C:\Users\miso\Documents\Notes\printer.txt', content: "Printer on the 2nd floor\nPaper is in the cupboard\n", age: 30}
+    - {path: 'C:\Users\mira\Documents\.keys', attr: H, content: "Key box in the office: 4711 is the old code\n", age: 60}
+    - {path: 'C:\Users\mira\Documents\ship1.lst', content: "MV Solveig\n", age: 5}
+    - {path: 'C:\Users\mira\Documents\ship2.lst', content: "MV Aurelia\n", age: 5}
+    - {path: 'C:\Users\mira\Documents\ship3.lst', content: "MV Corvina\n", age: 5}
+    - {path: 'C:\Users\mira\Documents\Notes', dir: true, age: 30}
+    - {path: 'C:\Users\mira\Documents\Notes\router.txt', content: "Router in the north gate\nuser: gate\npassword: (ask Priya, it is no longer written here)\n", age: 30}
+    - {path: 'C:\Users\mira\Documents\Notes\printer.txt', content: "Printer on the 2nd floor\nPaper is in the cupboard\n", age: 30}
     - {path: 'C:\Scripts\logon.cmd', content: "@echo off\nrem Runs when somebody signs in\nset SERVER=files01\nnet use S: \\\\%SERVER%\\share\nif not exist C:\\Temp mkdir C:\\Temp\necho %DATE% %USERNAME% >> C:\\Temp\\logon.log\n", age: 400}
 checks:
   - {id: dir, title: "Go to `Documents` and list **all** files, also the hidden ones. Which one is hidden?", type: answer_submitted, prompt: File name, accept: [.keys, keys], verify: ["cd Documents", "dir /a:h /b"]}
-  - {id: type, title: "Show the text of `ship-list.txt`", type: simulated_state, condition: "read(/C/Users/miso/Documents/ship-list.txt)"}
-  - {id: find, title: "In which file below `Documents` does the word `password` appear?", detail: "`findstr` can search subfolders.", type: answer_submitted, prompt: File name, accept: [router.txt, 'notes\router.txt', 'Documents\Notes\router.txt', 'C:\Users\miso\Documents\Notes\router.txt'], verify: ["cd Documents", "findstr /s /i /m password *.txt"]}
-  - {id: ren, title: "Rename all three `.lst` files to `.txt`, with one command", type: simulated_state, condition: "wexists(C:\\Users\\miso\\Documents\\ship1.txt) && wexists(C:\\Users\\miso\\Documents\\ship2.txt) && wexists(C:\\Users\\miso\\Documents\\ship3.txt)"}
-  - {id: red, title: "Save the list of all processes in a file called `procs.txt`", type: simulated_state, condition: "wLike(C:\\Users\\miso\\Documents\\procs.txt, /svchost\\.exe/) || wLike(C:\\Users\\miso\\procs.txt, /svchost\\.exe/)"}
+  - {id: type, title: "Show the text of `ship-list.txt`", type: simulated_state, condition: "read(/C/Users/mira/Documents/ship-list.txt)"}
+  - {id: find, title: "In which file below `Documents` does the word `password` appear?", detail: "`findstr` can search subfolders.", type: answer_submitted, prompt: File name, accept: [router.txt, 'notes\router.txt', 'Documents\Notes\router.txt', 'C:\Users\mira\Documents\Notes\router.txt'], verify: ["cd Documents", "findstr /s /i /m password *.txt"]}
+  - {id: ren, title: "Rename all three `.lst` files to `.txt`, with one command", type: simulated_state, condition: "wexists(C:\\Users\\mira\\Documents\\ship1.txt) && wexists(C:\\Users\\mira\\Documents\\ship2.txt) && wexists(C:\\Users\\mira\\Documents\\ship3.txt)"}
+  - {id: red, title: "Save the list of all processes in a file called `procs.txt`", type: simulated_state, condition: "wLike(C:\\Users\\mira\\Documents\\procs.txt, /svchost\\.exe/) || wLike(C:\\Users\\mira\\procs.txt, /svchost\\.exe/)"}
   - {id: pipe, title: "How many lines with `browser.exe` are in that list?", detail: "Count them with `find /c`.", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "tasklist | find /c \"browser.exe\""}
   - {id: var, title: "Print the variables `%COMPUTERNAME%` and `%USERNAME%` in one line", type: simulated_state, condition: "typed(/^@?echo (?=.*%computername%)(?=.*%username%)/i)"}
   - {id: script, title: "Read `C:\\Scripts\\logon.cmd`. Which server does it connect to?", type: answer_submitted, prompt: Server, accept: [files01, '\\files01', '\\files01\share'], verify: "findstr SERVER= C:\\Scripts\\logon.cmd | for %i in (files01) do @echo %i"}
   - {id: log, title: "Run that script. It writes a line into a log. Show the log", type: simulated_state, condition: "script == /C/Scripts/logon.cmd && read(/C/Temp/logon.log)"}
   - {id: who, title: "Who is an administrator here? Ask with `net localgroup`", type: simulated_state, condition: "net-group == Administrators"}
-  - {id: for, title: "Use a loop to make the folders `week1` to `week4`", type: simulated_state, condition: "typed(/^for .* do /i) && (isdir(/C/Users/miso/Documents/week1) || isdir(/C/Users/miso/week1)) && (isdir(/C/Users/miso/Documents/week4) || isdir(/C/Users/miso/week4))"}
+  - {id: for, title: "Use a loop to make the folders `week1` to `week4`", type: simulated_state, condition: "typed(/^for .* do /i) && (isdir(/C/Users/mira/Documents/week1) || isdir(/C/Users/mira/week1)) && (isdir(/C/Users/mira/Documents/week4) || isdir(/C/Users/mira/week4))"}
   - {id: own, title: "Write your own batch file `C:\\Scripts\\hello.cmd` that prints `Hello`, and the name it gets as its first argument. Run it with your name", type: simulated_state, condition: "script == /C/Scripts/hello.cmd && wLike(C:\\Scripts\\hello.cmd, /%~?1/)"}
 flags: []
 quiz:

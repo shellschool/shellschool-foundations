@@ -16,30 +16,30 @@ desktop:
   apps: [terminal, guess, files, editor, guide]
   open: [terminal]
   banner: false
-  notify: {title: "From Miso", body: "The old booking system must go, and I need a reason that everybody understands. You have my written permission to test the passwords in this folder, and only these.", icon: guess}
+  notify: {title: "From Mira", body: "The old booking system must go, and I need a reason that everybody understands. You have my written permission to test the passwords in this folder, and only these.", icon: guess}
   crypto:
     make:
-      - {pw: /home/learner/passwords/old/users.txt, alg: md5, users: {lens: harbour, marble: dragon, miso: "sPq4-vlZ9-tide", prism: sunshine, tok: password1, blu: harbour}}
-      - {pw: /home/learner/passwords/new/users.txt, alg: sha512crypt, users: {lens: Anchor7, marble: starwars, prism: "kelp-Ninety-otter-4", blu: "9wR!e2mmQ-x"}}
-      - {pw: /home/learner/passwords/strong/users.txt, alg: bcrypt, cost: 12, users: {marble: starwars, blu: "9wR!e2mmQ-x"}}
+      - {pw: /home/learner/passwords/old/users.txt, alg: md5, users: {lena: harbour, marcus: dragon, mira: "sPq4-vlZ9-tide", priya: sunshine, tom: password1, zoe: harbour}}
+      - {pw: /home/learner/passwords/new/users.txt, alg: sha512crypt, users: {lena: Anchor7, marcus: starwars, priya: "kelp-Ninety-otter-4", zoe: "9wR!e2mmQ-x"}}
+      - {pw: /home/learner/passwords/strong/users.txt, alg: bcrypt, cost: 12, users: {marcus: starwars, zoe: "9wR!e2mmQ-x"}}
       - {pw: /home/learner/passwords/web/.htpasswd, alg: apr1, users: {ops: "Quay-Sunday-1"}}
   files:
-    - {path: /home/learner/passwords/permission.txt, content: "Hash audit, 18 November 2026\nScope: the files in this folder. Nothing else.\nAllowed by: Miso Oddley, head of IT\nResults go to Miso only. Delete the found passwords afterwards.\n", age: 0}
+    - {path: /home/learner/passwords/permission.txt, content: "Hash audit, 18 November 2026\nScope: the files in this folder. Nothing else.\nAllowed by: Mira Okafor, head of IT\nResults go to Mira only. Delete the found passwords afterwards.\n", age: 0}
     - {path: /home/learner/passwords/proposals.txt, content: "pier-moss-violin-tuesday-9\nlighthouse\nvR7#kd02!mQp\n", age: 0}
 checks:
   - {id: kind, title: "Look at `old/users.txt`. Which hash is this, without a salt?", type: answer_submitted, prompt: Kind of hash, accept: [md5, raw md5, raw-md5]}
-  - {id: same, title: "Without breaking anything: which two people have the same password?", type: answer_submitted, prompt: Two names, accept: ["lens and blu", "blu and lens", "lens, blu", "blu, lens", "lens blu", "blu lens"], verify: "cut -d: -f2 old/users.txt | sort | uniq -d > /tmp/h; grep -f /tmp/h old/users.txt | cut -d: -f1 | paste -sd' '"}
-  - {id: crack, title: "Test the old list with `john` and its word list. What is the password of marble?", type: answer_submitted, prompt: Password, accept: [dragon], verify: "john --format=raw-md5 old/users.txt 2>/dev/null | awk '/marble/{print $1}'"}
+  - {id: same, title: "Without breaking anything: which two people have the same password?", type: answer_submitted, prompt: Two names, accept: ["lena and zoe", "zoe and lena", "lena, zoe", "zoe, lena", "lena zoe", "zoe lena"], verify: "cut -d: -f2 old/users.txt | sort | uniq -d > /tmp/h; grep -f /tmp/h old/users.txt | cut -d: -f1 | paste -sd' '"}
+  - {id: crack, title: "Test the old list with `john` and its word list. What is the password of marcus?", type: answer_submitted, prompt: Password, accept: [dragon], verify: "john --format=raw-md5 old/users.txt 2>/dev/null | awk '/marcus/{print $1}'"}
   - {id: count, title: "Show the result again with `--show`. How many of the six passwords fell?", type: answer_submitted, prompt: Number, accept: ["5", five], verify: "john --format=raw-md5 old/users.txt >/dev/null 2>&1; john --show --format=raw-md5 old/users.txt | tail -1 | cut -d' ' -f1"}
-  - {id: salt, title: "The new list looks different. What is the salt of prism in `new/users.txt`?", type: answer_submitted, prompt: Salt, accept: ["z8DLUch4mPMmYXcu"], verify: "grep prism new/users.txt | cut -d'$' -f3"}
+  - {id: salt, title: "The new list looks different. What is the salt of priya in `new/users.txt`?", type: answer_submitted, prompt: Salt, accept: ["z8DLUch4mPMmYXcu"], verify: "grep priya new/users.txt | cut -d'$' -f3"}
   - {id: twice, title: "Hash the word `ship` twice with `mkpasswd -m sha512crypt`. Save both results in `twice.txt`", type: simulated_state, condition: "has(/home/learner/passwords/twice.txt, /^(\\$6\\$\\S{40,})\\n(?!\\1)\\$6\\$\\S{40,}/)"}
-  - {id: rules, title: "Lens follows the rule `one capital, one digit`. Try the word list on `new/users.txt`, with `--rules`. What is her password?", type: answer_submitted, prompt: Password, accept: [Anchor7], verify: "john --wordlist=/usr/share/john/password.lst --rules new/users.txt 2>/dev/null | awk '/lens/{print $1}'"}
+  - {id: rules, title: "Lena follows the rule `one capital, one digit`. Try the word list on `new/users.txt`, with `--rules`. What is her password?", type: answer_submitted, prompt: Password, accept: [Anchor7], verify: "john --wordlist=/usr/share/john/password.lst --rules new/users.txt 2>/dev/null | awk '/lena/{print $1}'"}
   - {id: cost, title: "Now `strong/users.txt`, made with bcrypt and cost 12. How many rounds are done for one single guess?", type: answer_submitted, prompt: Rounds, accept: ["4096", "4,096", "2^12"], verify: "john strong/users.txt 2>&1 | awk '/^Cost 1/{print $6}'"}
   - {id: years, title: "Guess Calculator: 8 random small letters fall in a second with MD5. How many years with bcrypt, cost 12?", type: answer_submitted, prompt: Years, accept: ["2.3", "2.3 years", "2", "2,3"]}
   - {id: argon, title: "Store a password with today's best method, Argon2id: 3 rounds, 64 MB. Save the line in `argon.txt`", type: simulated_state, condition: "has(/home/learner/passwords/argon.txt, /\\$argon2id\\$v=19\\$m=65536,t=([3-9]|1\\d),p=\\d+\\$/)"}
   - {id: web, title: "The web server still uses an old hash for `ops`. Set a new password with bcrypt, in `web/.htpasswd`", type: simulated_state, condition: "pwfile(/home/learner/passwords/web/.htpasswd, bcrypt, ops)"}
   - {id: leaked, title: "Three proposals for a new password. Which one is already in the word list of the attackers?", type: answer_submitted, prompt: Password, accept: [lighthouse], verify: "grep -xf proposals.txt /usr/share/john/password.lst"}
-  - {id: clean, title: "The test is over. Delete the file in which john keeps the passwords that it found", type: simulated_state, condition: "gone(/home/learner/.john/john.pot) && (cracked(marble) || typed(/\\brm\\b.*john/))"}
+  - {id: clean, title: "The test is over. Delete the file in which john keeps the passwords that it found", type: simulated_state, condition: "gone(/home/learner/.john/john.pot) && (cracked(marcus) || typed(/\\brm\\b.*john/))"}
 flags: []
 quiz:
   - {id: q1, prompt: "What is a salt?", options: ["A secret key that all users of a system share", "A random value for each user, next to the hash", "A second password that the user must type", "A special sign that a password must contain"], correct: 1, explanation: "It is not secret. It makes equal passwords look different, and it makes lists that were calculated in advance useless."}

@@ -20,13 +20,13 @@ desktop:
   groups:
     Administrators: {members: [helpdesk2]}
   events:
-    - {id: 1102, prov: Microsoft-Windows-Eventlog, at: "2026-11-16T08:20:11", lvl: 4, data: {SubjectUserName: marble, SubjectDomainName: WS-12}}
-    - {id: 4625, at: "2026-11-17T10:12:03", data: {TargetUserName: miso, LogonType: 2, FailureReason: Unknown user name or bad password., Status: "0xC000006D", IpAddress: 127.0.0.1, WorkstationName: WS-12}}
-    - {id: 4625, at: "2026-11-18T02:14:07", repeat: 22, step: 41, data: {TargetUserName: prism, LogonType: 3, FailureReason: Unknown user name or bad password., Status: "0xC000006D", IpAddress: 10.20.4.66, WorkstationName: KIOSK-2}}
-    - {id: 4624, at: "2026-11-18T02:31:48", data: {TargetUserName: prism, LogonType: 3, IpAddress: 10.20.4.66, WorkstationName: KIOSK-2}}
-    - {id: 4672, at: "2026-11-18T02:31:48", data: {SubjectUserName: prism}}
-    - {id: 4720, at: "2026-11-18T02:36:20", data: {SubjectUserName: prism, SubjectDomainName: WS-12, TargetUserName: helpdesk2}}
-    - {id: 4732, at: "2026-11-18T02:36:41", data: {SubjectUserName: prism, SubjectDomainName: WS-12, MemberName: 'WS-12\helpdesk2', TargetUserName: Administrators}}
+    - {id: 1102, prov: Microsoft-Windows-Eventlog, at: "2026-11-16T08:20:11", lvl: 4, data: {SubjectUserName: marcus, SubjectDomainName: WS-12}}
+    - {id: 4625, at: "2026-11-17T10:12:03", data: {TargetUserName: mira, LogonType: 2, FailureReason: Unknown user name or bad password., Status: "0xC000006D", IpAddress: 127.0.0.1, WorkstationName: WS-12}}
+    - {id: 4625, at: "2026-11-18T02:14:07", repeat: 22, step: 41, data: {TargetUserName: priya, LogonType: 3, FailureReason: Unknown user name or bad password., Status: "0xC000006D", IpAddress: 10.20.4.66, WorkstationName: KIOSK-2}}
+    - {id: 4624, at: "2026-11-18T02:31:48", data: {TargetUserName: priya, LogonType: 3, IpAddress: 10.20.4.66, WorkstationName: KIOSK-2}}
+    - {id: 4672, at: "2026-11-18T02:31:48", data: {SubjectUserName: priya}}
+    - {id: 4720, at: "2026-11-18T02:36:20", data: {SubjectUserName: priya, SubjectDomainName: WS-12, TargetUserName: helpdesk2}}
+    - {id: 4732, at: "2026-11-18T02:36:41", data: {SubjectUserName: priya, SubjectDomainName: WS-12, MemberName: 'WS-12\helpdesk2', TargetUserName: Administrators}}
     - {id: 4624, at: "2026-11-18T02:44:10", data: {TargetUserName: helpdesk2, LogonType: 10, IpAddress: 10.20.4.66, WorkstationName: KIOSK-2}}
 checks:
   - {id: list, title: "Which event logs are there? List them", type: simulated_state, condition: "typed(/get-winevent .*-listlog/i) || typed(/^wevtutil (el|enum-logs)/i)"}
@@ -39,7 +39,7 @@ checks:
   - {id: in, title: "Did they get in? At what time did a sign-in from this address succeed for the first time?", detail: "Event 4624, last night.", type: answer_submitted, prompt: "HH:MM", accept: ["02:31", "2:31", "2:31 am", "02:31:48", "2:31:48", "2:31:48 am"], verify: "[psadmin] (Get-WinEvent -FilterHashtable @{LogName='Security'; Id=4624; IpAddress='10.20.4.66'} | Select-Object -Last 1).TimeCreated.ToString('HH:mm')"}
   - {id: acc, title: "Five minutes later, a new account was created. What is it called?", detail: "Event 4720.", type: answer_submitted, prompt: Name, accept: [helpdesk2]}
   - {id: grp, title: "Into which group was it put?", type: answer_submitted, prompt: Group, accept: [administrators, 'builtin\administrators']}
-  - {id: clr, title: "Somebody emptied the Security log on 16 November. Who?", detail: "Even that leaves an event: 1102.", type: answer_submitted, prompt: Account, accept: [marble, 'ws-12\marble'], verify: "[psadmin] (Get-WinEvent -FilterHashtable @{LogName='Security'; Id=1102}).Properties[0].Value"}
+  - {id: clr, title: "Somebody emptied the Security log on 16 November. Who?", detail: "Even that leaves an event: 1102.", type: answer_submitted, prompt: Account, accept: [marcus, 'ws-12\marcus'], verify: "[psadmin] (Get-WinEvent -FilterHashtable @{LogName='Security'; Id=1102}).Properties[0].Value"}
   - {id: aud, title: "Windows does not record which programs are started. Switch it on: `Process Creation`", type: simulated_state, condition: "audited(Process Creation, Success)"}
   - {id: cmdl, title: "Record the command lines as well, start any program, and find its event 4688", detail: "The switch is in the registry. The lesson has the line.", type: simulated_state, condition: "reg(HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit, ProcessCreationIncludeCmdLine_Enabled, 1) && typed(/4688/) || reg(HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Policies\\System\\Audit, ProcessCreationIncludeCmdLine_Enabled, 1) && ev-open == 4688"}
   - {id: sbl, title: "Let PowerShell write down every command it runs: script block logging, event 4104", type: simulated_state, condition: "reg(HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\PowerShell\\ScriptBlockLogging, EnableScriptBlockLogging, 1)"}

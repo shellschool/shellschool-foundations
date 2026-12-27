@@ -16,7 +16,7 @@ desktop:
   apps: [terminal, aesview, files, editor, guide]
   open: [terminal]
   banner: false
-  notify: {title: "From Miso", body: "The offer for the new pier is confidential. Send it to nobody as plain text, please. The old one is still in your folder, locked with Lantern-Pier-9.", icon: aesview}
+  notify: {title: "From Mira", body: "The offer for the new pier is confidential. Send it to nobody as plain text, please. The old one is still in your folder, locked with Lantern-Pier-9.", icon: aesview}
   crypto:
     make:
       - {enc: /home/learner/aes/old-offer.enc, text: "Offer 2025 for the south pier\nPrice: 412,000\nValid until 31 March\n", pass: "Lantern-Pier-9", age: 300}
@@ -27,7 +27,7 @@ desktop:
 checks:
   - {id: enc, title: "Encrypt `offer.txt` with AES-256 in CBC mode and a password of your choice. Call the result `offer.enc`", detail: "Use `-pbkdf2`, so that the password is turned into a key in a good way.", type: simulated_state, condition: "made(/home/learner/aes/offer.enc, cipher, aes-256-cbc) && made(/home/learner/aes/offer.enc, plain, /home/learner/aes/offer.txt) && made(/home/learner/aes/offer.enc, iter, 10000)"}
   - {id: salted, title: "Look at the first bytes of `offer.enc`. Which word does openssl write at the start?", type: answer_submitted, prompt: Word, accept: [salted__, salted, salted_], verify: "head -c 8 old-offer.enc"}
-  - {id: dec, title: "Open `old-offer.enc`. The password is in Miso's message. What was the price?", type: answer_submitted, prompt: Price, accept: ["412,000", "412000", "412.000", "412 000"], verify: "openssl enc -d -aes-256-cbc -pbkdf2 -in old-offer.enc -pass pass:Lantern-Pier-9 | awk '/Price/{print $2}'"}
+  - {id: dec, title: "Open `old-offer.enc`. The password is in Mira's message. What was the price?", type: answer_submitted, prompt: Price, accept: ["412,000", "412000", "412.000", "412 000"], verify: "openssl enc -d -aes-256-cbc -pbkdf2 -in old-offer.enc -pass pass:Lantern-Pier-9 | awk '/Price/{print $2}'"}
   - {id: wrong, title: "Try to open it with a wrong password, and read the error", type: simulated_state, condition: "said(/openssl (enc )?.*-d\\b/, /bad decrypt/)"}
   - {id: twice, title: "Encrypt `offer.txt` once more with the same password, as `offer2.enc`. Check that the two files are different", type: simulated_state, condition: "made(/home/learner/aes/offer2.enc, plain, /home/learner/aes/offer.txt) && differs(/home/learner/aes/offer.enc, /home/learner/aes/offer2.enc) && tried(/^(cmp|diff|sha\\d+sum|md5sum|b2sum|xxd|ls|head|hexdump|od) .*offer/)"}
   - {id: size, title: "`cargo.bin` has 100 bytes. Encrypt it in the same way. How many bytes does the result have?", type: answer_submitted, prompt: Number of bytes, accept: ["128"], verify: "openssl enc -aes-256-cbc -pbkdf2 -in cargo.bin -pass pass:x | wc -c"}
