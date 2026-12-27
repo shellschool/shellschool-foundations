@@ -1,0 +1,42 @@
+schema_version: 1
+id: 02-set-cookie
+title: "Set-Cookie: where and how long"
+summary: In the cookie bakery you write the Set-Cookie line yourself, and the browser is the judge. How long does it live, which pages get it, which hosts get it, and how do you get rid of it again?
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [cookies, set-cookie, domain, path, expires, max-age, devtools]
+objectives: [Set the end of a cookie with Max-Age and Expires, Choose the pages and the hosts that get a cookie, Read in the DevTools why a cookie was refused, Delete a cookie from the server]
+standards: {rfc: [RFC 6265, draft-ietf-httpbis-rfc6265bis], cwe: [CWE-1275]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, cookies]
+  apps: [tide, terminal, files, guide]
+  open: [tide]
+  banner: false
+  notify: {title: "From Martin: my cookie does not arrive", body: "I wrote a cookie for bakery.harbourline.lab. The shop window at window.bakery.harbourline.lab does not get it, and the one for the oven turns up everywhere. The bakery has a test page: it sends any Set-Cookie line that you write. Please find out how these rules work, before I break more.", icon: tide}
+  web:
+    sites: [bakery]
+    start: https://bakery.harbourline.lab/
+checks:
+  - {id: first, title: "Bake your first cookie: name `colour`, value `blue`, for all pages", detail: "`colour=blue; Path=/`", type: simulated_state, condition: "cook(colour, value == blue)"}
+  - {id: session, title: "Find it in the DevTools, `Storage`. What stands in the column `Expires / Max-Age`?", type: answer_submitted, prompt: One word, accept: [Session]}
+  - {id: gone, title: "Close and reopen the browser with the menu of Tidebrowser. The cookie `colour` must be gone", type: simulated_state, condition: "tide.restarts && !cook(colour)", after: first}
+  - {id: maxage, title: "Bake `theme=dark`. It lives exactly **one hour**", type: simulated_state, condition: "cook(theme, life == 3600)"}
+  - {id: clock, title: "Move the clock of the lab until the browser throws `theme` away", detail: "The buttons stand above the list of cookies", type: simulated_state, condition: "clock.skip >= 3600 && !cook(theme) || labclock >= 3600 && !cook(theme)", after: maxage}
+  - {id: both, title: "Bake `race=1; Max-Age=60; Expires=Wed, 01 Jan 2031 00:00:00 GMT`. Which of the two does the browser obey?", type: answer_submitted, prompt: Name of the attribute, accept: [Max-Age, maxage, max age]}
+  - {id: limit, title: "Bake `forever=1` with a `Max-Age` of ten years, 315360000 seconds. How many **days** does the browser really allow?", type: answer_submitted, prompt: Days, accept: ["400", "400 days", "399", "401"]}
+  - {id: path, title: "Bake `oven=hot`, only for the pages under `/oven`. Prove it: open `/oven/show`, and open `/show`", type: simulated_state, condition: "gotcookie(https://bakery.harbourline.lab/oven/show, oven) && nocookie(https://bakery.harbourline.lab/show, oven)"}
+  - {id: default, title: "Open the page `/oven/`, and bake `tray=2` there **without** any `Path`. Which path does the browser give it?", type: answer_submitted, prompt: Path, accept: [/oven, "Path=/oven"]}
+  - {id: host, title: "Bake `sign=open`, so that `window.bakery.harbourline.lab` gets it, too. Prove it with its page `/show`", type: simulated_state, condition: "gotcookie(https://window.bakery.harbourline.lab/, sign)"}
+  - {id: foreign, title: "Try to bake a cookie for somebody else: `Domain=sea-kitchen.example`. Find the reason of the browser in the panel `Network`, tab `Cookies`", type: simulated_state, condition: "refusedLike(/domain=\\.?sea-kitchen\\.example/i)"}
+  - {id: ending, title: "Now greedy: try to bake one for **every** site that ends in `.lab`", type: simulated_state, condition: "refusedLike(/domain=\\.?lab\\b.*public ending/i)"}
+  - {id: remove, title: "Delete the cookie `sign` again, not in the DevTools, but with a line from the server", detail: "The first try usually fails. Compare all columns", type: simulated_state, condition: "!cook(sign) && rawLike(/\\nset-cookie: ?sign=[^\\n]*(max-age=(0|-)|expires=)/i)", after: host}
+flags: []
+quiz:
+  - {id: q1, prompt: "A cookie has the line `cart=7; Path=/shop`. Which address gets it?", options: ["https://quay.example/", "https://quay.example/shopping", "https://quay.example/shop/cart", "https://quay.example/help/shop"], correct: 2, explanation: "The path must be the same, or continue with a slash. `/shopping` only begins with the same letters, so it does not count."}
+  - {id: q2, prompt: "`www.quay.example` sends `id=5; Path=/` without `Domain`. Who gets the cookie?", options: ["All hosts that end in quay.example", "Only www.quay.example", "www.quay.example and the hosts below it", "Only quay.example"], correct: 1, explanation: "Without `Domain` it is a host-only cookie. This is the safest choice. With a `Domain`, all hosts below that name get it as well."}
+  - {id: q3, prompt: "Why does no browser accept `Domain=co.uk`?", options: ["Because the name is too short for a cookie", "Because co.uk has no server of its own", "Because British sites need a special permission for cookies", "Because thousands of strangers share this ending"], correct: 3, explanation: "Such a cookie would go to all British companies with this ending. Browsers know these endings from the Public Suffix List."}
+  - {id: q4, prompt: "The server wants to delete `id`, which was set with `Domain=quay.example; Path=/`. Which line works?", options: ["`id=; Path=/; Domain=quay.example; Max-Age=0`", "`id=; Max-Age=0`", "`Delete-Cookie: id; Domain=quay.example; Path=/`", "`id=deleted; Path=/; Domain=quay.example; Secure`"], correct: 0, explanation: "There is no command for deleting. You set the same cookie again, with an end in the past. Name, domain and path must be the same, otherwise you make a second cookie."}
+  - {id: q5, prompt: "Is `Path` a protection against other pages of the same site?", options: ["Yes, the browser checks it for each script", "Yes, if the path is long enough", "No, it only decides when the cookie is sent", "No, because each cookie has the path /"], correct: 2, explanation: "A page of the same origin can open the other path in a frame and read its cookies. RFC 6265 says it clearly: do not rely on Path for security."}

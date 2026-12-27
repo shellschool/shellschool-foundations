@@ -1,0 +1,4 @@
+// Pages of strangers, made for these labs. gifts.example: a page that links to the portal and shows a picture from it.
+import { doc, head, html } from '../../web/sites/look.js';
+const css = html`<link rel="stylesheet" href="/style.css">`, FOOT = 'A page of a stranger, made for this lab.';
+export function gifts() { return { name: 'gifts', title: 'Gifts, a page of a stranger', hosts: ['gifts.example'], ip: '203.0.113.81', tls: { cn: 'gifts.example' }, rtt: 32, server: 'nginx', routes: [['GET /', (q, r) => r.html(doc({ title: 'Free gifts', header: head('Free gifts', []), head: css, body: html`<h1>Free gifts for people at Harbourline</h1><p>We know who you are:</p><p><img src="https://bridge.harbourline.lab/badge.svg" alt="Your badge" width="220" height="70"></p><p><a href="https://bridge.harbourline.lab/">Open your staff portal</a></p>`, foot: FOOT }))]] }; }

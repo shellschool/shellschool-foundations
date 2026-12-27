@@ -1,0 +1,41 @@
+schema_version: 1
+id: 01-the-web-forgets
+title: The web forgets you
+summary: The ferry greets you by name, and one click later it does not know you any more. Find out why HTTP forgets, how a cookie helps, and why a price should never stand in one.
+track: core
+difficulty: beginner
+estimated_minutes: 40
+tags: [http, cookies, set-cookie, curl, devtools]
+objectives: [Say why HTTP is stateless, Follow a cookie from the server to the browser and back, "Keep, read, change and delete cookies with curl and DevTools", Say what a server may believe and what not]
+standards: {rfc: [RFC 9110, RFC 6265], cwe: [CWE-565, CWE-472], owasp: ["A06:2025"]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [web, cookies]
+  apps: [tide, terminal, lens, files, guide]
+  open: [tide, terminal]
+  banner: false
+  notify: {title: "From Lily: is our ferry page broken?", body: "I told ferry.harbourline.lab my name. It said hello. One click later it called me a stranger! And yesterday somebody bought a ticket for almost nothing. Can you look at how this page remembers things, and how it does not?", icon: tide}
+  web:
+    sites: [ferry]
+    start: https://ferry.harbourline.lab/hello
+checks:
+  - {id: hello, title: "Tell the ferry your name: send the form `name=Lily` to `https://ferry.harbourline.lab/hello`, with curl", type: simulated_state, condition: "handLike(/^POST \\/hello [\\s\\S]*\\n\\n[^\\n]*name=\\w[\\s\\S]*=>\\nHTTP\\/\\S+ 200/)"}
+  - {id: who, title: "Now ask for `/who`, on the same server. What does the page call you?", type: answer_submitted, prompt: One word, accept: [stranger, hello stranger, a stranger], verify: "curl -s https://ferry.harbourline.lab/who | grep -o stranger"}
+  - {id: header, title: "Ask for the start page `/` with its headers. Which header asks the browser to remember something?", type: answer_submitted, prompt: Name of the header, accept: [Set-Cookie, "set-cookie:"], verify: "curl -si https://ferry.harbourline.lab/ | grep -io '^set-cookie' | head -1"}
+  - {id: two, title: "How many cookies does this one answer bring?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "curl -si https://ferry.harbourline.lab/ | grep -ic '^set-cookie:'"}
+  - {id: byhand, title: "Be the browser: ask for `/` once more, and send the cookie `visits=7` along", type: simulated_state, condition: "handLike(/^GET \\/ [\\s\\S]*\\ncookie: ?[^\\n]*visits=7\\b[\\s\\S]*=>\\n[\\s\\S]*set-cookie: ?visits=8/i)"}
+  - {id: jar, title: "Let curl do this work: keep the cookies in the file `jar.txt` and send them back, until the page says that this is your visit number **3**", type: simulated_state, condition: "handLike(/^GET \\/ [\\s\\S]*\\ncookie: ?[^\\n]*visits=2\\b[\\s\\S]*=>\\n[\\s\\S]*set-cookie: ?visits=3\\b/i) && exists(/home/learner/jar.txt)"}
+  - {id: days, title: "The cookie `lang` lives longer than the other one. After how many **days** does it end?", detail: "`Max-Age` counts in seconds", type: answer_submitted, prompt: Days, accept: ["30", "30 days", thirty], verify: "echo $(( $(curl -si https://ferry.harbourline.lab/ | grep -i 'set-cookie: lang' | grep -io 'max-age=[0-9]*' | cut -d= -f2) / 86400 ))"}
+  - {id: browser, title: "Open `https://ferry.harbourline.lab/` in Tidebrowser, and reload it until your visit number is 3 there too", type: simulated_state, condition: "jar(visits, 3) || jar(visits, 4) || jar(visits, 5)"}
+  - {id: change, title: "Open the DevTools, `Storage`, `Cookies`. Change the value of `visits` to **99**, and reload the page", type: simulated_state, condition: "dev.cookie == visits && jar(visits, 100)"}
+  - {id: price, title: "Open `/ticket`. The discount stands in a cookie, too. What does the ticket cost, if you change `discount` to **50**?", type: answer_submitted, prompt: Price, accept: ["£10.00", "£10", "10", "10.00", "10 pounds"], verify: "curl -s -b discount=50 https://ferry.harbourline.lab/ticket | grep -o '£10.00'"}
+  - {id: seal, title: "Open `/points`. This cookie has a **seal**. Give yourself more points, reload, and see what the server does", type: simulated_state, condition: "rawLike(/^GET \\/points [\\s\\S]*\\ncookie: ?[^\\n]*points=[\\s\\S]*=>\\n[\\s\\S]*\\nset-cookie: ?points=/i)"}
+  - {id: reopen, title: "Choose `Close and reopen the browser` in the menu of Tidebrowser. Look at the cookies again. Which cookie of the ferry is still there?", detail: "Open the ferry again to use the DevTools. A cookie that is new shows its first value", type: answer_submitted, prompt: Name, accept: [lang]}
+flags: []
+quiz:
+  - {id: q1, prompt: "HTTP is called **stateless**. What does it mean?", options: ["A server cannot store any data about its visitors", "Each request stands alone, without a past", "A server does not say in which country it stands", "The connection is closed after each picture"], correct: 1, explanation: "A server may store as much as it likes. But the protocol does not tell it that two requests came from the same person."}
+  - {id: q2, prompt: "Who decides if a cookie goes back to the server?", options: ["The server, by asking for it when it needs the value", "The browser, by the rules of the cookie", "The network, because it knows the address", "The person, with a click each time"], correct: 1, explanation: "The server only asks. The browser stores the cookie and adds it to each fitting request, without asking you."}
+  - {id: q3, prompt: "A shop writes `price=20` into a cookie and reads it again when you pay. What is wrong?", options: ["The cookie is too small for a price", "Prices need the header `Authorization`", "The visitor can write any price", "Cookies cannot hold numbers"], correct: 2, explanation: "The cookie lies on the computer of the visitor. A price belongs on the server. In the cookie there should be only a number that nobody can guess, or a sealed value."}
+  - {id: q4, prompt: "What does a seal (signature) on a cookie do?", options: ["It hides the value, so that the visitor cannot read it", "It makes the cookie live longer", "It stops others from copying the cookie", "It shows the server that the value was changed"], correct: 3, explanation: "Everybody can still read a sealed cookie and copy it. But without the secret key of the server, nobody can make a fitting seal for another value."}
+  - {id: q5, prompt: "A cookie came without `Max-Age` and without `Expires`. When does it end?", options: ["When the browser is closed", "After one day", "After one request", "Never"], correct: 0, explanation: "It is called a session cookie. Careful: a browser that opens your old tabs again after the start usually brings these cookies back as well."}
