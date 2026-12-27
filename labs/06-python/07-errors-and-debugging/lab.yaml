@@ -1,0 +1,290 @@
+schema_version: 1
+id: 07-errors-and-debugging
+title: Errors and debugging
+summary: Programs fail, and good programs fail well. Read long tracebacks, catch only what you expect, look inside a running program with the debugger, and never tell a visitor too much.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [python, traceback, exceptions, try, pdb, logging]
+objectives: [Read a traceback with several functions, Catch exactly the errors that you expect, Raise errors of your own, Use the debugger and the logging module]
+standards: {nist: [SP 800-181, SP 800-218], cwe: [CWE-209, CWE-390]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [python]
+  apps: [terminal, pyedit, files, guide]
+  open: [terminal, pyedit]
+  banner: false
+  files:
+    - {path: /home/learner/cargo.txt, age: 1, content: "HLXU-1001 12\nHLXU-1002 8\nHLXU-1003 12t\nHLXU-1004 30\n"}
+    - path: /home/learner/cargo.py
+      age: 3
+      content: |
+        # Adds up the weights of a cargo list. Usage: python3 cargo.py FILE
+        import sys
+
+
+        def parse_weight(text):
+            return int(text)
+
+
+        def parse_line(line):
+            number, weight = line.split()
+            return parse_weight(weight)
+
+
+        def total(path):
+            tons = 0
+            with open(path) as f:
+                for line in f:
+                    tons += parse_line(line)
+            return tons
+
+
+        print("Total:", total(sys.argv[1]))
+    - path: /home/learner/quiet.py
+      age: 3
+      content: |
+        # Says which address a server has
+        SERVERS = {"files01": "10.20.4.17", "web01": "10.20.4.20", "api": "10.20.4.25"}
+
+        name = input("Server: ")
+        try:
+            print(name, "has the address", SERVER[name])
+        except:
+            print("unknown server")
+    - path: /home/learner/times.py
+      age: 3
+      content: |
+        # Average answer time of the web server, in milliseconds
+
+
+        def average(values):
+            total = 0
+            for i in range(1, len(values)):
+                total = total + values[i]
+            return total / len(values)
+
+
+        if __name__ == "__main__":
+            print("Average:", average([120, 80, 95, 105]))
+    - path: /home/learner/sync.py
+      age: 3
+      content: |
+        # Asks all servers whether they are awake. A training version: the times are made up
+        import hashlib
+        import logging
+
+        logging.basicConfig(level=logging.WARNING, format="%(levelname)s: %(message)s")
+
+        late = 0
+        for host in ["files01", "web01", "api", "backup01", "printer"]:
+            ms = int(hashlib.md5(host.encode()).hexdigest()[:3], 16)
+            logging.debug("%s answered after %d ms", host, ms)
+            if ms > 3000:
+                late += 1
+        if late:
+            logging.warning("%d of 5 answered too late", late)
+    - path: /home/learner/gate.py
+      age: 3
+      content: |
+        # Opens the ship database for a visitor. Usage: python3 gate.py HOST
+        import sys
+
+        PASSWORD = "Quay-Lantern-42"
+
+
+        def connect(host):
+            # the database of this training lab is always switched off
+            raise ConnectionError(f"{host}: login as ops with password {PASSWORD} failed")
+
+
+        try:
+            connect(sys.argv[1])
+        except ConnectionError as error:
+            print("Error:", error)
+    - path: /home/learner/berths.py
+      age: 3
+      content: |
+        # Prints the free berths. It has never worked
+        berths = {1: "Northwind", 2: None, 3: "Petrel", 4: None}
+
+
+        def free(berths)
+            found = []
+            for number, ship in berths.items():
+                if ship is None:
+                    found.append(numbr)
+            return found
+
+
+        if __name__ == "__main__":
+            print("Free berths: " + ", ".join(free(berths)))
+  python:
+    tests:
+      cargo:
+        file: cargo.py
+        title: "Skips lines that it cannot read, and says so"
+        solution: |
+          # Adds up the weights of a cargo list. Usage: python3 cargo.py FILE
+          import sys
+
+
+          def parse_weight(text):
+              return int(text)
+
+
+          def parse_line(line):
+              number, weight = line.split()
+              return parse_weight(weight)
+
+
+          def total(path):
+              tons = 0
+              with open(path) as f:
+                  for line in f:
+                      try:
+                          tons += parse_line(line)
+                      except ValueError:
+                          print("skipped:", line.strip())
+              return tons
+
+
+          print("Total:", total(sys.argv[1]))
+        cases:
+          - {name: the list of today, args: [cargo.txt], has: ["/skipped: *HLXU-1003 12t/", "/Total: *50\\b/"], code: 0}
+          - {name: a line with one word, args: [t.txt], files: {t.txt: "A-1 5\nstorm\nA-2 6\n"}, has: ["/skipped: *storm/", "/Total: *11\\b/"], say: "A line without a weight is a ValueError too, but it happens in parse_line. Put the try around the call of parse_line."}
+          - {name: a good list, args: [t.txt], files: {t.txt: "A-1 5\nA-2 6\n"}, has: ["/Total: *11\\b/"], not: [skipped]}
+          - {name: a list that is missing, args: [nothing.txt], code: fail, err: "/FileNotFoundError/", want: "a FileNotFoundError", say: "Skip only what you expect: ValueError. A missing file must not be hidden as if everything was well."}
+      quiet:
+        file: quiet.py
+        title: "Finds servers, and says unknown only when they are unknown"
+        solution: |
+          # Says which address a server has
+          SERVERS = {"files01": "10.20.4.17", "web01": "10.20.4.20", "api": "10.20.4.25"}
+
+          name = input("Server: ")
+          try:
+              print(name, "has the address", SERVERS[name])
+          except KeyError:
+              print("unknown server")
+        cases:
+          - {name: web01, stdin: "web01\n", has: ["web01 has the address 10.20.4.20"], not: [unknown]}
+          - {name: a server that does not exist, stdin: "ghost7\n", has: [unknown server], code: 0}
+      ask:
+        file: ask.py
+        title: "Asks until it gets a port"
+        solution: |
+          while True:
+              try:
+                  port = int(input("Port: "))
+              except ValueError:
+                  print("not a number")
+                  continue
+              if 1 <= port <= 65535:
+                  break
+              print("not a port")
+          print("Using port", port)
+        cases:
+          - {name: right at once, stdin: "22\n", has: ["/Using port *22\\b/"], not: [not a]}
+          - {name: a word first, stdin: "ssh\n22\n", has: ["not a number", "/Using port *22\\b/"], code: 0}
+          - {name: numbers that are no ports, stdin: "0\n70000\n443\n", has: ["not a port", "/Using port *443\\b/"], code: 0, say: "Ports go from 1 to 65535."}
+      ports:
+        file: ports.py
+        title: "parse_port(text) gives a port or raises a ValueError"
+        solution: |
+          def parse_port(text):
+              port = int(text)
+              if not 1 <= port <= 65535:
+                  raise ValueError(f"not a port: {port}")
+              return port
+        cases:
+          - {name: good ports, calls: [["parse_port('22')", "22"], ["parse_port('65535')", "65535"]]}
+          - {name: numbers out of range, calls: [["parse_port('0')", ValueError], ["parse_port('70000')", ValueError], ["parse_port('-5')", ValueError]], say: "The function must stop with a ValueError, not print something or return False."}
+          - {name: words, calls: [["parse_port('ssh')", ValueError]], say: "int() raises the ValueError for you. Do not catch it here."}
+      times:
+        file: times.py
+        title: "average(values) is the real average"
+        solution: |
+          # Average answer time of the web server, in milliseconds
+
+
+          def average(values):
+              total = 0
+              for value in values:
+                  total = total + value
+              return total / len(values)
+
+
+          if __name__ == "__main__":
+              print("Average:", average([120, 80, 95, 105]))
+        cases:
+          - {name: four values, calls: [["average([120, 80, 95, 105])", "100.0"]]}
+          - {name: other values, calls: [["average([10])", "10.0"], ["average([1, 2])", "1.5"]], say: "Every value counts, the first one too."}
+      gate:
+        file: gate.py
+        title: "Tells the visitor little, and the log enough"
+        solution: |
+          # Opens the ship database for a visitor. Usage: python3 gate.py HOST
+          import logging
+          import sys
+
+          logging.basicConfig(filename="gate.log", level=logging.INFO)
+
+          PASSWORD = "Quay-Lantern-42"
+
+
+          def connect(host):
+              # the database of this training lab is always switched off
+              raise ConnectionError(f"{host}: login as ops failed")
+
+
+          try:
+              connect(sys.argv[1])
+          except ConnectionError as error:
+              logging.error("%s", error)
+              sys.exit("The database is not available")
+        cases:
+          - {name: what the visitor sees, args: [db01], not: [Quay, ops, db01], code: fail, noerr: true, want: "no host, no account, no password in the output, and an exit code that is not 0"}
+          - {name: the visitor gets a sentence, args: [db01], err: "/not available/", want: "The database is not available"}
+          - {name: what the log gets, args: [db02], file: {path: gate.log, has: [db02], not: [Quay]}, want: "gate.log with the name of the host and without the password", say: "A password must not be in a log either. Many people and programs read logs."}
+      berths:
+        file: berths.py
+        title: "Prints the free berths"
+        solution: |
+          # Prints the free berths. It has never worked
+          berths = {1: "Northwind", 2: None, 3: "Petrel", 4: None}
+
+
+          def free(berths):
+              found = []
+              for number, ship in berths.items():
+                  if ship is None:
+                      found.append(number)
+              return found
+
+
+          if __name__ == "__main__":
+              print("Free berths: " + ", ".join(str(n) for n in free(berths)))
+        cases:
+          - {name: prints both, has: ["/Free berths: 2, 4\\s*$/"], code: 0}
+checks:
+  - {id: where, title: "Run `python3 cargo.py cargo.txt`. In which function did the error happen?", type: answer_submitted, prompt: Function, accept: [parse_weight, "parse_weight()"], verify: "python3 cargo.py cargo.txt 2>&1 | grep 'in ' | tail -1 | sed 's/.* in //'"}
+  - {id: value, title: "Which text could not become a number? The last line tells you", type: answer_submitted, prompt: Text, accept: ["12t", "'12t'"], verify: "python3 cargo.py cargo.txt 2>&1 | tail -1 | cut -d\"'\" -f2"}
+  - {id: cargo, title: "One bad line should not stop the whole list. Let `cargo.py` print `skipped:` and the line, and go on with the rest", type: simulated_state, condition: passes(cargo)}
+  - {id: hidden, title: "`quiet.py` says `unknown server` for every name, `web01` too. Which error does it hide?", detail: "Change the program so that you can see it.", type: answer_submitted, prompt: Kind of error, accept: [NameError], verify: "sed 's/input(.*)/\"web01\"/; s/except:/except ZeroDivisionError:/' quiet.py > /tmp/q.py; python3 /tmp/q.py 2>&1 | tail -1 | cut -d: -f1"}
+  - {id: quiet, title: "Repair `quiet.py`. It should catch only the error of a server that is not in the list", type: simulated_state, condition: "passes(quiet) && !pyLike(quiet.py, /except\\s*:/) && !pyLike(quiet.py, /except (Base)?Exception/)"}
+  - {id: ask, title: "Write `ask.py`: it asks `Port: ` until it gets a port from 1 to 65535, then prints `Using port` and the number", detail: "For words it says `not a number`, for other numbers `not a port`.", type: simulated_state, condition: passes(ask)}
+  - {id: ports, title: "Write `ports.py` with `parse_port(text)`: it returns the port as a number, or raises a `ValueError` when it is not between 1 and 65535", type: simulated_state, condition: passes(ports)}
+  - {id: debug, title: "`times.py` gives no error, but the result is wrong. Stop it in line 8 with the debugger. What is the value of `total` there?", type: answer_submitted, prompt: total, accept: ["280"], verify: "python3 -c 'print(sum([120, 80, 95, 105][1:]))'"}
+  - {id: times, title: "Now you know which number is missing. Repair `average()` in `times.py`", type: simulated_state, condition: passes(times)}
+  - {id: logs, title: "`sync.py` says that a server answered too late. Switch on its debug messages. Which server was it?", type: answer_submitted, prompt: Server, accept: [files01], verify: "sed 's/WARNING,/DEBUG,/' sync.py > /tmp/s.py; python3 /tmp/s.py 2>&1 | awk '/after/ && $5 > 3000 {print $2}'"}
+  - {id: gate, title: "Run `python3 gate.py db01`. A visitor learns far too much. Show him only `The database is not available`, and write the details into `gate.log`", detail: "The name of the host belongs into the log, the password does not. End with an error code.", type: simulated_state, condition: passes(gate)}
+  - {id: berths, title: "`berths.py` has never worked. Find all three mistakes, one after the other", type: simulated_state, condition: passes(berths)}
+flags: []
+quiz:
+  - {id: q1, prompt: "A traceback has four blocks with `File ... line ...`. Which one is closest to the mistake?", options: ["The first", "The last", "The longest"], correct: 1, explanation: "Python lists the calls from the outside to the inside. The last block is where it stopped. The reason can still be further up."}
+  - {id: q2, prompt: "What is wrong with `except:` without a name?", options: ["It is a syntax error", "It is slow", "It catches only the first error", "It hides every error, your typing mistakes and Ctrl+C too"], correct: 3, explanation: "Catch what you expect and can handle, for example `except ValueError:`. Let everything else be seen."}
+  - {id: q3, prompt: "When does the block `finally:` run?", options: ["Always, with or without an error", "Only after an error", "Only without an error"], correct: 0, explanation: "It is for tidying up. `else:` is the block that runs only when there was no error."}
+  - {id: q4, prompt: "In the debugger, what is the difference between `n` and `s`?", options: ["`n` runs the next line as a whole, `s` steps into the function that it calls", "`n` goes forward, `s` goes back", "`s` stops the program"], correct: 0, explanation: "Use `n` for functions that you trust, and `s` when you want to see what happens inside."}
+  - {id: q5, prompt: "Why should a website not show its tracebacks to visitors?", options: ["They are ugly", "They cost time", "They show file names, versions, accounts and sometimes secrets to an attacker"], correct: 2, explanation: "This is CWE-209. Write details to a log that only you can read, and show a short sentence."}
