@@ -1,0 +1,60 @@
+schema_version: 1
+id: 11-port-scans
+title: Port scans from both sides
+summary: Open, closed, filtered. Scan your own company network with nmap, with permission, see what each scan leaves behind in the logs, and read a scan that somebody else has made at night.
+track: core
+difficulty: intermediate
+estimated_minutes: 65
+tags: [nmap, port scan, firewall, logs, detection]
+objectives: ["Explain open, closed and filtered", Use nmap for hosts ports and versions, Recognise a scan in logs and in a recording, Make a server smaller with a firewall]
+standards: {mitre_attack: [T1046, T1595.001, T1018], nist: [SP 800-115], cis: [Control 1, Control 4, Control 13]}
+lesson: lesson.md
+desktop:
+  machine: net
+  apps: [terminal, web01, packets, netlab, files, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "In writing, please", body: "Martin: you may scan our office network today. The permission is in your home folder, read it first. I want to know what a stranger with a laptop would find here. And ops has a strange recording from last night.", icon: report}
+  files:
+    - {path: /home/learner/permission.txt, content: "PERMISSION FOR A SECURITY TEST\n\nHarbourline allows the owner of the account \"learner\" to scan\nthe following network for open ports and services:\n\n    10.20.4.0/24\n\nTime:       18 November 2026, 08:00 to 18:00\nNot allowed: other networks, other people's data, tests that\n             stop a service\nContact:    Martin Olson, phone 214 (day and night)\n\nSigned: Mary Oakley, head of operations\n", age: 1}
+  net:
+    me: pc1
+    title: The office network
+    about: Everything that stands in 10.20.4.0/24. More or less.
+    lock: true
+    ports: true
+    captures:
+      - path: /srv/captures/last-night.pcap
+        on: "web01:eth0"
+        at: "2026-11-18T02:17:33Z"
+        off: [pc1]
+        run: ["[mail01] curl http://10.20.4.20/", "wait 4", "[kiosk1] ping -c 1 10.20.4.20", "wait 1", "[kiosk1] nmap -sS -Pn -n -p 20-119 10.20.4.20", "wait 6", "[kiosk1] curl http://10.20.4.20/", "wait 3", "[mail01] curl http://10.20.4.20/"]
+    devices:
+      pc1: {type: pc, at: [90, 90], ip: 10.20.4.21/24, gw: 10.20.4.1, info: Your computer, hosts: {web01: 10.20.4.20, mail01: 10.20.4.25, printer1: 10.20.4.50}}
+      web01: {type: server, at: [430, 90], ip: 10.20.4.20/24, gw: 10.20.4.1, info: "The web server", hosts: {pc1: 10.20.4.21}, services: {http: {body: "Harbourline intranet\n"}, ssh: true, 47001: {banner: "220 (vsFTPd 3.0.5)\r\n", reply: "530 Please login with USER and PASS.\r\n", name: vsftpd}}, input: {policy: allow, rules: [{action: deny, from: any, proto: tcp, port: 8443}]}, linux: {world: {admin: true}, files: [{path: /etc/systemd/system/vsftpd-test.service, owner: root, age: 200, content: "[Unit]\nDescription=FTP server for a test in spring\n\n[Service]\nExecStart=/usr/sbin/vsftpd /etc/vsftpd-test.conf\n\n[Install]\nWantedBy=multi-user.target\n"}, {path: /usr/sbin/vsftpd, owner: root, mode: "755", binary: true, content: "\x7fELF%NOISE12%"}], services: [{unit: vsftpd-test, state: active, since: 40d, enabled: true, id: vsftpd, name: vsftpd, ports: [{port: 47001}]}]}}
+      mail01: {type: server, at: [430, 220], ip: 10.20.4.25/24, gw: 10.20.4.1, info: "The mail server", services: {ssh: true, smtp: {banner: "220 mail01.harbourline.lab ESMTP Postfix (Ubuntu)\r\n", reply: "250 Ok\r\n"}, 993: {name: dovecot}}}
+      printer1: {type: printer, at: [430, 350], ip: 10.20.4.50/24, gw: 10.20.4.1, info: "The printer in the hall"}
+      kiosk1: {type: pc, at: [90, 330], ip: 10.20.4.77/24, gw: 10.20.4.1, info: "The computer for visitors at the entrance"}
+      sw1: {type: switch, at: [260, 210]}
+      r1: {type: router, at: [260, 60], ifs: {eth0: {ip: 10.20.4.1/24}}, info: The router}
+    cables: ["pc1 sw1", "web01 sw1", "mail01 sw1", "printer1 sw1", "kiosk1 sw1", "sw1:8 r1:eth0"]
+checks:
+  - {id: allowed, title: "First the paper: `~/permission.txt`. Which network may you scan?", type: answer_submitted, prompt: Network, accept: ["10.20.4.0/24"], verify: "grep -o '10[0-9./]*' ~/permission.txt"}
+  - {id: hosts, title: "Who is there at all? Search this network for computers, without looking at ports: `sudo nmap -sn 10.20.4.0/24`. How many hosts are up?", type: answer_submitted, prompt: Number, accept: ["6", six], verify: "sudo nmap -sn 10.20.4.0/24 | grep -o '[0-9]* hosts up' | cut -d' ' -f1"}
+  - {id: first, title: "Now the ports of `web01`, with the usual settings: `nmap web01`. How many ports are **open**?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "nmap web01 | grep -c '/tcp *open'"}
+  - {id: all, title: "nmap has looked only at the 1000 most common ports. Scan **all** TCP ports of `web01`. Which other port is open?", type: answer_submitted, prompt: Port, accept: ["47001", "47001/tcp"], verify: "sudo nmap -p- web01 | awk '/open/{print $1}' | cut -d/ -f1 | tail -1"}
+  - {id: version, title: "Which software waits there? Let nmap ask with `-sV`", type: answer_submitted, prompt: Program, accept: [vsftpd, "vsftpd 3.0.5"], verify: "nmap -sV -p 47001 web01 | awk '/^47001/{print $4}'"}
+  - {id: reason, title: "Compare the ports 22, 23 and 8443 of `web01` with `--reason`. 8443 is `filtered`. Which reason does nmap give for it?", type: answer_submitted, prompt: Reason, accept: [no-response, "no response"], verify: "sudo nmap -p 22,23,8443 --reason web01 | awk '/^8443/{print $4}'"}
+  - {id: half, title: "Record on `eth0`, and make a SYN scan of one port: `sudo nmap -sS -p 80 web01`. Port 80 answers with SYN-ACK. Which flag does your computer send then, instead of ACK?", type: answer_submitted, prompt: Three letters, accept: [RST, reset]}
+  - {id: traces, title: "Scan port 22 of `web01` once with a full connection, `nmap -sT -p 22 web01`. Then find the trace of it on `web01`, in `/var/log/auth.log`", type: simulated_state, condition: "scanned ~ / T/ && typed(/(auth\\.log|journalctl .*ssh)/)"}
+  - {id: smaller, title: "Make `web01` smaller: with `ufw`, allow only ports 22 and 80, and switch the firewall on", detail: "On web01, with sudo. The password is `shellschool`", type: simulated_state, condition: "reach(pc1, web01, 22) && reach(pc1, web01, 80) && noreach(pc1, web01, 47001) && noreach(pc1, web01, 443)"}
+  - {id: blocked, title: "Scan `web01` again. Then look into `/var/log/ufw.log` there. Which **two words** in square brackets mark a dropped packet?", type: answer_submitted, prompt: "[...]", accept: ["UFW BLOCK", "[UFW BLOCK]"]}
+  - {id: who, title: "The recording of last night, `/srv/captures/last-night.pcap`: somebody has knocked at one port after the other. Which address?", type: answer_submitted, prompt: IP address, accept: ["10.20.4.77"], verify: "tcpdump -n -r /srv/captures/last-night.pcap 'tcp[tcpflags] == tcp-syn' 2>/dev/null | awk '{print $3}' | cut -d. -f1-4 | sort | uniq -c | sort -rn | awk 'NR==1{print $2}'"}
+  - {id: many, title: "At how many **different ports** did it knock?", detail: "`sort -u` and `wc -l` can help", type: answer_submitted, prompt: Number, accept: ["100"], verify: "tcpdump -n -r /srv/captures/last-night.pcap 'src host 10.20.4.77 and tcp[tcpflags] == tcp-syn' 2>/dev/null | awk '{print $5}' | tr -d : | cut -d. -f5 | sort -u | wc -l"}
+flags: []
+quiz:
+  - {id: q1, prompt: "nmap says closed. What has happened?", options: ["The port has answered with SYN-ACK", "The computer has answered with RST, no program is waiting there", "Nothing came back", "The computer is switched off"], correct: 1, explanation: "Closed is a clear answer. It also proves that the computer is there."}
+  - {id: q2, prompt: "Why does a SYN scan often leave no trace in the log of the service?", options: ["The connection is never completed, so the program does not hear of it", "nmap deletes the log", "It is too slow to be noticed", "It uses UDP"], correct: 0, explanation: "The operating system handles the first two steps alone. A firewall or a sensor in the network still sees it."}
+  - {id: q3, prompt: "When may you scan the ports of a computer?", options: ["Always, because it breaks nothing", "If it stands in the internet", "If it is yours, or the owner has allowed it in writing", "At night, when nobody works"], correct: 2, explanation: "In many countries a scan without permission can be a crime, or at least break your contract with the provider."}
+  - {id: q4, prompt: "What is the best protection against port scans?", options: ["Moving all services to high ports", "Blocking ping, so that nobody can find the server", "A scanner of your own that scans back", "Offering only what is needed, and keeping that up to date"], correct: 3, explanation: "Scans cannot be prevented. What matters is what they find."}
+  - {id: q5, prompt: "You find 100 SYNs from one address to 100 ports within a second. What is it?", options: ["A port scan", "A SYN flood", "A normal web page with many pictures", "A broken cable that repeats every packet"], correct: 0, explanation: "One source, one target, many ports. A flood sends many SYNs to one port."}

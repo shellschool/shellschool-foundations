@@ -3,7 +3,7 @@
 The same file lies on two servers. If one is much slower, the reason is the way, not the file. curl can throw the content away and print only the time.
 ? Take the command from the task, once with web01 and once with yard01.
 ? `curl -s -o /dev/null -w '%{time_total}\n' http://yard01/photo.bin`
-? web01 needs less than a tenth of a second, yard01 needs seconds.
+? web01 needs a fraction of a second, yard01 needs seconds.
 ! curl -s -o /dev/null -w '%{time_total}\n' http://web01/photo.bin
 ! curl -s -o /dev/null -w '%{time_total}\n' http://yard01/photo.bin
 ~ if typed(/^curl .*yard01/) && !typed(/^curl .*web01/): And now the same from web01, to compare.
@@ -78,6 +78,6 @@ Damaged frames right at the server: the last cable is the first suspect. In real
 ## proof > Finding it on a running system
 Without a measurement, a repair is only a hope. Use the same command as in the beginning, so that you can compare.
 ? `curl -s -o /dev/null -w '%{time_total}\n' http://yard01/photo.bin`
-? It takes about a tenth of a second now. The rest is the long way to the yard.
+? It takes less than a second now, and most of that is the long way to the yard.
 ? If you like, look at `nstat` on yard01: it does not count any more.
 ! curl -s -o /dev/null -w '%{time_total}\n' http://yard01/photo.bin

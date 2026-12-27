@@ -1,0 +1,21 @@
+- id: trinity
+  title: "The best scene for a port scanner"
+  story: "In The Matrix Reloaded from 2003, Trinity switches off a power station. For once, the hacking in a film is real: she scans a computer with nmap 2.54BETA25, finds port 22 open, and uses a hole in SSH that really existed two years before. The program on her screen is called sshnuke. Security people in the cinema were delighted."
+  clue: "Type the name of the program that Trinity uses after the scan. It has ssh in it, and a very large bomb."
+  when: "tried(/sshnuke/i)"
+  try: ["sshnuke 10.2.2.2 -rootpw=Z1ON0101"]
+  link: ["Nmap in the movies", "https://nmap.org/movies/"]
+- id: kiddie
+  title: "0uTpU+ f0r l33t h4ck3rz"
+  story: "nmap can write its results in several formats: normal, XML, and s|<rIpt kIddi3. The last one is real, and it is a joke about people who look down on nmap because it makes things easy, and who like to write with numbers instead of letters. The manual apologises for it. It has been there for more than 20 years."
+  clue: "nmap -h lists the output formats. One of them is spelled in a strange way. Write to the file - to see it at once."
+  when: "leet"
+  try: ["nmap -oS - -p 80 web01"]
+  link: ["Nmap output formats", "https://nmap.org/book/man-output.html"]
+- id: kamikaze
+  title: "Ten points for a survivor"
+  story: "In the 1980s, the people who wrote TCP met for contests, and Jon Postel wrote down the points: 30 for knocking out your opponent with legal blows, and 10 if you survive the kamikaze packet, with SYN, URG and FIN switched on at once. It is also called nastygram, or Christmas tree packet, because it is lit up from top to bottom."
+  clue: "nmap has a scan that lights up three flags at once, like a tree in December."
+  when: "tried(/^(sudo )?nmap .*-sX/)"
+  try: ["sudo nmap -sX -p 80 web01"]
+  link: ["RFC 1025: TCP and IP bake off", "https://www.rfc-editor.org/rfc/rfc1025.html"]

@@ -110,7 +110,7 @@ export class Conn {
   drop() { this.note(); if (this.sent > (this.T.best?.[this.retr ? 'bad' : 'good'] ?? 0)) (this.T.best ??= {})[this.retr ? 'bad' : 'good'] = this.sent; this.T.sim.cancel(this.timer); this.T.sim.cancel(this.tw); this.T.sim.cancel(this.pt); this.T.sim.cancel(this.et); this.T.conns.delete(this.key); this.state = 'CLOSED'; this.free(); this.h.net.changed('tcp'); }
   free() { const l = this.listener; if (!l || this.freed) return; this.freed = true; const i = l.queue.indexOf(this); if (i >= 0) l.queue.splice(i, 1); else if (this.taken) { l.busy--; const n = l.queue.shift(); if (n) n.take(l); } }
   fail(why) { if (this.state === 'CLOSED') return; const s = this.state; this.drop(); this.T.n.fail++; this.h.net.say(this.h, `TCP: the connection has failed (${why}).`, {}, 'bad'); this.cb.error?.(why, { state: s, soft: this.soft }); }
-  abort() { if (this.state === 'CLOSED') return; this.xmit(RST | ACK); this.drop(); }
+  abort() { if (this.state === 'CLOSED') return; if (this.state === 'ESTABLISHED' && this.segsOut === 1 && !this.listener) this.xmit(ACK); this.xmit(RST | ACK); this.drop(); }
   closed2() { this.cb.close?.(this); if (this.state === 'CLOSE_WAIT' && !this.cb.hold) this.end(); }
   input(t, meta) {
     const S = this.state, sim = this.T.sim; this.acked = false; const { h } = this; this.segsIn++;

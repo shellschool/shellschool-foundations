@@ -91,5 +91,5 @@ Read the note about the tuning. The third number is the largest buffer that Linu
 Measure again with the same command. The first round trips are still slow, because slow start begins with ten segments again. But after that, nobody stops it at 64 KB.
 ? The same command as before.
 ? `curl -s -o /dev/null -w '%{time_total}\n' http://www.example/chart.bin`
-? Less than one second instead of five. In real life, also look into `/etc/sysctl.d/`, or the old value is back after the next start.
+? About one second instead of five. In real life, also look into `/etc/sysctl.d/`, or the old value is back after the next start.
 ! curl -s -o /dev/null -w '%{time_total}\n' http://www.example/chart.bin
