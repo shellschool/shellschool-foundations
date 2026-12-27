@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 22 modules, 316 labs, 3963 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 23 modules, 332 labs, 4164 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 23 | Module 25 | Module 26 | Module 27 | Module 28 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 19 | 19 | 19 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 91 | 92 | 91 | 92 | 90 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 11 | Module 14 | Module 15 | Module 16 | Module 17 | Module 18 | Module 19 | Module 20 | Module 23 | Module 25 | Module 26 | Module 27 | Module 28 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 18 | 19 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 19 | 19 | 19 | 18 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 13 | 13 | 14 | 14 | 14 | 14 | 13 | 14 | 13 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 91 | 93 | 92 | 90 | 90 | 90 | 91 | 92 | 91 | 92 | 91 | 92 | 90 | |
 
 ## 1. How computers work
 
@@ -204,6 +204,27 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 12. Routing in depth | Predict which route a packet takes. Use metric and distance. Build a backup route. Recognise asymmetric ways and loops | SP 800-53 CP-8, NICE K0221, Control 12 |
 | 13. OSPF, BGP and hijacks | Explain why networks need routing protocols. Read OSPF neighbours and costs. Read an AS path. Recognise a hijack and explain how RPKI stops it | T1557, T1583, SP 800-189, Control 12 |
 | 14. Case file: the silent harbour | Search for faults in a fixed order. Tell apart faults of DHCP DNS NAT and routing. Compare a running configuration with a backup. Find out from where changes were made | T1565.001, T1584.002, T1078, SP 800-61, Control 12, Control 17 |
+
+## 11. Common protocols
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. FTP: two connections and a password | Use an FTP server with the usual client and by hand. Tell the control connection from the data connection. Explain active and passive mode. Show what a stranger can read. Close anonymous access and prove it | T1040, T1078, T1105, CWE-319, SP 800-52, Control 3, Control 4 |
+| 2. SFTP and FTPS, files in a closed envelope | Tell SFTP and FTPS apart. Move files with sftp and scp. Demand TLS on an FTP server and test it. Give a partner SFTP without a shell. Retire an old service without locking people out | T1040, T1048, CWE-319, SP 800-52, NISTIR 7966, Control 3, Control 4 |
+| 3. Telnet: a warning from 1969 | Find Telnet in a network. Read a Telnet session in a recording. Explain the options at the beginning. Replace Telnet by SSH without locking anybody out. Isolate a device that cannot be changed. Use telnet as a test tool | T1021, T1040, T1078.001, CWE-319, CWE-1392, SP 800-82, Control 4, Control 12 |
+| 4. SSH: who is at the other end? | Explain what a host key proves. Compare a fingerprint before the first login. Read the key exchange in a recording. Handle a changed host key correctly. Recognise a wrong computer before you type a password | T1557, T1021.004, CWE-322, NISTIR 7966, Control 3, Control 6 |
+| 5. SSH: keys, short names and tunnels | Log in with a key pair. Judge and clean an authorized_keys file. Write a client configuration with a jump host. Explain port forwarding and who can use it. Switch off passwords without locking yourself out | T1098.004, T1572, T1110, CWE-308, NISTIR 7966, Control 5, Control 6 |
+| 6. SMTP: how a mail travels | Speak SMTP by hand. Tell the envelope from the letter. Read Received lines and the mail log. Protect logins and transport with TLS. Find and close an open relay | T1040, T1534, T1566, CWE-319, CWE-290, SP 800-45, SP 800-177, Control 9 |
+| 7. SPF, DKIM and DMARC: is this sender real? | Read an Authentication-Results header. Explain alignment. Say why forwarded mail can break SPF. Let a server refuse forged mail. Sign outgoing mail. Name the limits of all three | T1566, T1672, T1656, CWE-290, SP 800-177, Control 9 |
+| 8. IMAP and POP3: reading the mailbox | Explain the difference between IMAP and POP3. Read a mailbox by hand in both protocols. Use openssl to talk to an encrypted service. Refuse logins without TLS. Find a guessed password in the mail log | T1040, T1110.003, T1114.002, CWE-319, CWE-307, SP 800-45, Control 4, Control 9 |
+| 9. SMB: folders for the whole office | List and use shares from Linux and from Windows. Tell share rights from file rights. Say what a stranger can read on the way. Switch off guests and SMB1. Demand signing and encryption | T1021.002, T1135, T1039, T1557.001, CWE-732, CWE-306, SP 800-123, Control 3, Control 4 |
+| 10. NFS: the server believes your number | Mount an NFS folder and unmount it. Explain how AUTH_SYS trusts user numbers. Read /etc/exports including the space trap. Limit exports by address and rights. Say when Kerberos is needed | T1135, T1039, CWE-290, CWE-732, SP 800-123, Control 3, Control 4 |
+| 11. SNMP: every device tells its story | Query a device with snmpget and snmpwalk. Read OIDs and MIB names. Show that versions 1 and 2c send the password openly. Remove default communities and write access. Set up a user for SNMPv3 | T1602.001, T1046, CWE-1392, CWE-319, SP 800-115, Control 4, Control 12 |
+| 12. LDAP: the address book that opens doors | Read a directory tree and its names. Search with ldapsearch and filters. Tell anonymous and authenticated binds apart. Protect logins with StartTLS or LDAPS. Limit what strangers may read | T1087.002, T1069.002, T1040, T1552, CWE-319, CWE-306, SP 800-63B, Control 5, Control 6 |
+| 13. RDP and VNC: a desktop from far away | Use RDP and VNC with a viewer. Read the warning about a certificate. Explain Network Level Authentication. Limit remote desktops by group and by firewall. Protect VNC with an SSH tunnel | T1021.001, T1021.005, T1110, T1133, CWE-306, CWE-319, SP 800-46, Control 4, Control 12 |
+| 14. NTP and syslog: the right time, in one place | Read the state of a clock with chronyc. Set up several time servers. Send and receive log messages over the network. Compare UDP TCP and TLS for logs. Put events of several computers into one order | T1070.001, T1070.002, T1070.006, CWE-778, CWE-223, SP 800-92, Control 8 |
+| 15. Choosing the safe version | Name the safe version of each protocol and its port. Test TLS with openssl for any service. Read the three classic certificate errors. Recognise a downgrade. Close or limit what has no safe version | T1040, T1557, T1562.010, CWE-319, CWE-295, CWE-757, SP 800-52, SP 800-123, Control 3, Control 4, Control 12 |
+| 16. Case file: Invoice 4518 | Connect traces of several protocols. Build a timeline from logs and a recording. Find what an intruder left behind. Close every door in the right order. Write a short report | T1110.003, T1078, T1114.002, T1021.004, T1135, T1098.004, T1566, CWE-306, CWE-287, SP 800-61, SP 800-92, Control 8, Control 17 |
 
 ## 14. HTTP in depth
 

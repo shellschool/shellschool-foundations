@@ -170,6 +170,25 @@ The complete solution of every lab: each task, why it works, the commands and th
 13. [OSPF, BGP and hijacks](./10-dns-routing/13-ospf-and-bgp.md)
 14. [Case file: the silent harbour](./10-dns-routing/14-case-file.md)
 
+## 11. Common protocols
+
+1. [FTP: two connections and a password](./11-protocols/01-ftp.md)
+2. [SFTP and FTPS, files in a closed envelope](./11-protocols/02-safe-file-transfer.md)
+3. [Telnet: a warning from 1969](./11-protocols/03-telnet.md)
+4. [SSH: who is at the other end?](./11-protocols/04-ssh.md)
+5. [SSH: keys, short names and tunnels](./11-protocols/05-ssh-keys.md)
+6. [SMTP: how a mail travels](./11-protocols/06-smtp.md)
+7. [SPF, DKIM and DMARC: is this sender real?](./11-protocols/07-spf-dkim-dmarc.md)
+8. [IMAP and POP3: reading the mailbox](./11-protocols/08-imap-pop3.md)
+9. [SMB: folders for the whole office](./11-protocols/09-smb.md)
+10. [NFS: the server believes your number](./11-protocols/10-nfs.md)
+11. [SNMP: every device tells its story](./11-protocols/11-snmp.md)
+12. [LDAP: the address book that opens doors](./11-protocols/12-ldap.md)
+13. [RDP and VNC: a desktop from far away](./11-protocols/13-rdp-vnc.md)
+14. [NTP and syslog: the right time, in one place](./11-protocols/14-ntp-syslog.md)
+15. [Choosing the safe version](./11-protocols/15-secure-choices.md)
+16. [Case file: Invoice 4518](./11-protocols/16-case-file.md)
+
 ## 14. HTTP in depth
 
 1. [What happens when you open a page](./14-http/01-opening-a-page.md)
