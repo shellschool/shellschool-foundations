@@ -1,0 +1,51 @@
+schema_version: 1
+id: 09-transactions
+title: Transactions and locks
+summary: Two people change the same data at the same moment. Play both of them in two windows, see what the other one sees, run into a deadlock, and free a table that somebody has blocked for hours.
+track: core
+difficulty: advanced
+estimated_minutes: 50
+tags: [sql, transaction, lock, isolation, deadlock]
+objectives: [Make several changes happen together or not at all, Explain what other sessions see and when, Recognise a waiting session and find who blocks it, Understand and avoid a deadlock]
+standards: {nist: [SP 800-53 SC-5], cwe: [CWE-362, CWE-833]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [sql]
+  world: {host: db01, ip: 10.20.4.30}
+  apps: [terminal, term2, tablewright, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Money moved, but only half of it", body: "Lena: yesterday the program stopped in the middle of a transfer. 500 were gone from one account and never arrived. How can that happen? And why does everything hang since this morning?", icon: report}
+  sql:
+    db: harbour
+    sets: [core]
+    roles: ["CREATE ROLE reports LOGIN"]
+    run: |
+      CREATE TABLE accounts (name text PRIMARY KEY, balance numeric(10,2) NOT NULL CHECK (balance >= 0));
+      INSERT INTO accounts VALUES ('operations', 10000), ('fuel', 2500), ('repairs', 800);
+    admin: "GRANT SELECT, UPDATE ON ships TO reports; GRANT pg_read_all_stats, pg_signal_backend TO learner"
+    ghosts:
+      - {user: reports, app: nightly-report, addr: 10.20.4.66, minutes: 194, sql: [BEGIN, "UPDATE ships SET capacity = capacity WHERE kind = 'ferry'"]}
+checks:
+  - {id: move, title: "Move 500 from `operations` to `fuel`: two updates in one transaction, then keep it", type: simulated_state, condition: "sql(SELECT (SELECT balance FROM accounts WHERE name = 'operations') = 9500 AND (SELECT balance FROM accounts WHERE name = 'fuel') = 3000) && ranLike(/^\\s*(begin|start\\s+transaction)/i)"}
+  - {id: abort, title: "Try to move 900 from `repairs`, which has only 800, inside a transaction. Then type `COMMIT;`. What does the server answer?", type: answer_submitted, prompt: One word, accept: [ROLLBACK], verify: "printf \"BEGIN;\\nUPDATE accounts SET balance = balance - 900 WHERE name = 'repairs';\\nCOMMIT;\\n\" | psql harbour 2>/dev/null | tail -1"}
+  - {id: open, title: "In the first window: begin a transaction and set the balance of `fuel` to 0. Do not end it", type: simulated_state, condition: "sql(SELECT count(*) = 1 FROM pg_stat_activity WHERE state = 'idle in transaction' AND query ~* 'accounts +set +balance *= *0([^0-9.]|$)')"}
+  - {id: see, title: "Open **Terminal 2** and connect to `harbour` as well. Which balance does `fuel` have there?", type: answer_submitted, prompt: Amount, accept: ["3000", "3000.00", "3,000.00"]}
+  - {id: wait, title: "In Terminal 2, add 100 to the balance of `fuel`. Watch what happens to the window", type: simulated_state, condition: "sql(SELECT count(*) > 0 FROM pg_stat_activity WHERE wait_event_type = 'Lock')"}
+  - {id: who, title: "In the first window, look at `pg_stat_activity`. What kind of thing does the stuck session wait for? See `wait_event_type`", type: answer_submitted, prompt: One word, accept: [Lock]}
+  - {id: free, title: "Take back the change in the first window, and see Terminal 2 finish its work", type: simulated_state, condition: "sql(SELECT balance = 3100 FROM accounts WHERE name = 'fuel') && sql(SELECT count(*) = 0 FROM pg_stat_activity WHERE wait_event_type = 'Lock')"}
+  - {id: save, title: "In one transaction: add an account `travel` with 300, set a savepoint, add `party` with 5000, go back to the savepoint, and commit", type: simulated_state, condition: "sql(SELECT count(*) = 1 FROM accounts WHERE name = 'travel' AND balance = 300) && sql(SELECT count(*) = 0 FROM accounts WHERE name = 'party') && ranLike(/rollback\\s+(work\\s+|transaction\\s+)?to/i)"}
+  - {id: iso, title: "First window: open a `REPEATABLE READ` transaction and add up all balances. Terminal 2: add 1000 to `operations`. First window: add up again, then commit", type: simulated_state, condition: "ranLike(/repeatable\\s+read/i) && sql(SELECT balance = 10500 FROM accounts WHERE name = 'operations')"}
+  - {id: sum, title: "Which total did the first window show the second time, inside that transaction?", type: answer_submitted, prompt: Amount, accept: ["13700", "13700.00", "13,700.00"]}
+  - {id: dead, title: "Make a deadlock: each window begins a transaction and changes one of `fuel` and `repairs`, then each wants the other one", type: simulated_state, condition: "failedLike(/deadlock detected/)"}
+  - {id: forup, title: "End both transactions. Then, in the first window, read the row `repairs` in a new transaction and lock it at the same time", type: simulated_state, condition: "ranLike(/accounts[^;]*for\\s+(no\\s+key\\s+)?update/i)"}
+  - {id: time, title: "In Terminal 2, set a lock timeout of 2 seconds, then try to change `repairs`", type: simulated_state, condition: "failedLike(/due to lock timeout/)"}
+  - {id: kill, title: "Somebody has kept a transaction open for hours. Find the session and end it", type: simulated_state, condition: "sql(SELECT count(*) = 0 FROM pg_stat_activity WHERE usename = 'reports')"}
+flags: []
+quiz:
+  - {id: q1, prompt: "A program sends two updates without BEGIN and crashes after the first one. What is in the table?", options: ["Neither change", "Only the first change", "Both changes"], correct: 1, explanation: "Without BEGIN, every statement is a transaction of its own and is kept at once. That is how half a transfer happens."}
+  - {id: q2, prompt: "Session A has changed a row and not committed. What does a SELECT in session B show?", options: ["The new value", "The old value, at once", "It waits until A is done", "An error"], correct: 1, explanation: "Readers never see unfinished work, and they do not wait for it either. Only somebody who wants to change the same row has to wait."}
+  - {id: q3, prompt: "What does the server do about a deadlock?", options: ["Nothing, both wait for ever", "It ends one of the transactions with an error, and the other one goes on", "It restarts"], correct: 1, explanation: "It notices the circle after about a second and picks a victim. The program must be ready to try again."}
+  - {id: q4, prompt: "What is a simple way to avoid deadlocks?", options: ["All programs change the rows in the same order", "Use longer transactions", "Never use a primary key"], correct: 0, explanation: "If everybody takes A before B, no circle can form. Short transactions help as well."}
+  - {id: q5, prompt: "Two people click on the last ticket at the same moment. The program reads the number, then writes it back. What is the danger called?", options: ["SQL injection", "A race condition", "A backup"], correct: 1, explanation: "Both read 1, both sell it. `SELECT ... FOR UPDATE`, or one UPDATE with a condition, makes the second one wait. Attackers send such requests at the same moment on purpose, to use a voucher twice."}
