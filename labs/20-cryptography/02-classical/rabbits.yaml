@@ -1,0 +1,21 @@
+- id: mary
+  title: "The queen in the archive"
+  story: "In 2023, three hobby codebreakers opened more than 50 letters from a French library. The catalogue said Italian matters. In truth, Mary, Queen of Scots had written them in prison, before her cousin had her executed. Another broken cipher had cost her that trial."
+  clue: "Mary, Queen of Scots, sent coded letters. Say her name in the terminal."
+  when: "tried(/\\bmary\\b/i)"
+  try: ["echo Mary"]
+  link: ["Mary's lost letters", "https://en.wikipedia.org/wiki/Mary,_Queen_of_Scots"]
+- id: enigma
+  title: "Never itself"
+  story: "The Enigma machine could turn an A into any letter except A. That sounds harmless. But if codebreakers guessed that a message contained the word for weather report, they could slide it along the text and cross out every place where a letter met itself."
+  clue: "Use the name of the most famous cipher machine as a Vigenère key, or say it in the terminal."
+  when: "tried(/\\benigma\\b/i) || classic.vkey == enigma"
+  try: ["echo enigma"]
+  link: ["How Enigma was broken", "https://en.wikipedia.org/wiki/Cryptanalysis_of_the_Enigma"]
+- id: zodiac
+  title: "51 years for one letter"
+  story: "In 1969, a murderer who called himself Zodiac sent a cipher with 340 signs to a newspaper. It was solved in December 2020, by three people on three continents who had never met. It mixed substitution and transposition. It did not contain his name."
+  clue: "How much is 1969 plus 51? A killer's cipher waited that long."
+  when: "tried(/1969 *\\+ *51/)"
+  try: ["echo $((1969+51))"]
+  link: ["The Zodiac letters", "https://en.wikipedia.org/wiki/Zodiac_Killer"]
