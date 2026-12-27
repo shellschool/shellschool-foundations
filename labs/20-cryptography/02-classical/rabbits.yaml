@@ -1,6 +1,6 @@
 - id: mary
   title: "The queen in the archive"
-  story: "In 2023, three hobby codebreakers opened more than 50 letters from a French library. The catalogue said Italian matters. In truth, Mary, Queen of Scots had written them in prison, before her cousin had her executed. Another broken cipher had cost her that trial."
+  story: "In 2023, three hobby codebreakers opened more than 50 letters from a French library. The catalogue said Italian matters. In truth, Mary, Queen of Scots had written them in prison, before her cousin had her executed. Another broken cipher had been the proof at her trial."
   clue: "Mary, Queen of Scots, sent coded letters. Say her name in the terminal."
   when: "tried(/\\bmary\\b/i)"
   try: ["echo Mary"]

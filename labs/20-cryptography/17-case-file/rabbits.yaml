@@ -1,0 +1,21 @@
+- id: crossword-test
+  title: "A job for people who like crosswords"
+  story: "In January 1942, a London newspaper invited its readers to solve a crossword in 12 minutes. Some of those who managed it got a letter a few weeks later. It asked them to come to a certain office, for a matter of national importance. They became codebreakers."
+  clue: "Where did the British codebreakers of the war work? Bletchley... say the full name."
+  when: "tried(/bletchley/i)"
+  try: ["echo Bletchley Park"]
+  link: ["Bletchley Park", "https://en.wikipedia.org/wiki/Bletchley_Park"]
+- id: printed-code
+  title: "The program that was exported as a book"
+  story: "In 1991, Phil Zimmermann gave PGP away, encryption for everybody. The government of the United States investigated him for exporting weapons. So the source code was printed as a book. A book was not a weapon. In Europe, volunteers scanned it, page by page."
+  clue: "Read the case, and the letters PGP. Where are they in the manual? Try `man gpg`."
+  when: "man(gpg)"
+  try: ["man gpg"]
+  link: ["Pretty Good Privacy", "https://en.wikipedia.org/wiki/Pretty_Good_Privacy"]
+- id: sculpture
+  title: "The secret in the courtyard"
+  story: "In front of the CIA stands a sculpture made of copper, with about 1800 letters cut into it. It is called Kryptos, and was put there in 1990. Codebreakers solved three of its four parts. The last one, with 97 letters, kept them busy for more than 30 years."
+  clue: "Kryptos is Greek for hidden. Say the word."
+  when: "tried(/kryptos/i)"
+  try: ["echo kryptos"]
+  link: ["Kryptos", "https://en.wikipedia.org/wiki/Kryptos"]

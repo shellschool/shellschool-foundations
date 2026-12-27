@@ -32,7 +32,7 @@ Both arrive at 5^(6 × 15) mod 23. The listener knows 23, 5, 8 and 19, and would
 
 Going forwards is easy: a computer calculates such a power in a moment, even for huge numbers. Going back, from 8 to the 6, is called the **discrete logarithm**. For large primes, nobody knows a fast way.
 
-With p = 23, you simply try all possibilities. So the size matters, as in RSA: at least 2048 bits for this kind of exchange.
+With p = 23, you can try all possibilities. So the size matters, as in RSA: at least 2048 bits for this kind of exchange.
 
 ## Real keys with X25519
 Today, most exchanges use a curve instead of a prime with thousands of bits. The idea is the same, and the next lab explains the curves. **X25519** is the usual choice: fast, and with keys of only 32 bytes.

@@ -48,7 +48,7 @@ The second line reads the key from a file. The shell removes the new line at the
 
 A key on the command line can be seen by other users in the list of processes, and it stays in the history. That is fine for a test like this. Programs give the key directly to a library.
 
-Why not simply `sha256(key + message)`? With SHA-256, somebody who knows the tag of a message can calculate the tag of a longer one, without the key. This is called a **length extension attack**. HMAC hashes twice, in a way that prevents it. So use HMAC, and do not invent your own.
+Why not `sha256(key + message)`? With SHA-256, somebody who knows the tag of a message can calculate the tag of a longer one, without the key. This is called a **length extension attack**. HMAC hashes twice, in a way that prevents it. So use HMAC, and do not invent your own.
 
 ## Webhooks
 A **webhook** is a message that one server sends to another one when something happens: "invoice 2291 was paid". The address of the receiver is on the open internet, so everybody can send something to it. How does the receiver know that a message is real?
