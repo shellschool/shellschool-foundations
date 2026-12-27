@@ -46,7 +46,7 @@ This mistake has cost real money. `csvstat` takes the comma for a thousands sepa
 ? `csvstat --sum -c amount -L de_DE orders.csv`, or awk as in the lesson. The sum is **110233.81**.
 ~ ans 11,023,381: Exactly a hundred times too big! The comma was read as a thousands separator. Use awk, or `-L de_DE`.
 ~ ans 11023381: Exactly a hundred times too big! The comma was read as a thousands separator. Use awk, or `-L de_DE`.
-~ ans 110214: awk stopped at the comma and lost the cents. Replace it with a dot first: `sub(/,/, ".", $3)`.
+~ ans 110215: awk stopped at the comma and lost the cents. Replace it with a dot first: `sub(/,/, ".", $3)`.
 # Repair and join
 ## bad > Broken rows
 The program that wrote this file forgot the quotes. Two names contain a comma, so their rows have one column too many, and a part of the name slips into the next column. Counting columns finds them.
@@ -70,7 +70,7 @@ An order without a customer is a mistake or a fraud. `--left` keeps every order,
 ? `csvjoin --left -I -c customer,id ~/orders-std.csv customers.csv`, and then look for an empty company.
 ? `csvjoin --left -I -c customer,id ~/orders-std.csv customers.csv | csvgrep -c company -r '^$'` shows order **7018**.
 ~ ans 3099: That is the number of the customer who does not exist. The order stands in front of it.
-~ cmd /^csvjoin (?!.*--(left|outer))/: Without `--left`, the order without a customer simply disappears.
+~ cmd /^csvjoin (?!.*--(left|outer))/: Without `--left`, the order without a customer disappears.
 # When a table attacks
 ## evil > A table that attacks
 Somebody typed a formula into the field for notes. In a spreadsheet, it looks like a link to an open invoice. It takes the content of another cell with it. Whoever opens the export and clicks sends data to a stranger, from inside of the company.

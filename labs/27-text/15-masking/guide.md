@@ -13,7 +13,7 @@ An old form sent the password in the address of the page. So it landed in the lo
 ~ ans Sail-Away-77&next=/: The `&` begins the next part of the address. The password ends before it.
 # Rules for the log
 ## email > A file with rules
-Begin a file with rules, `~/mask.sed`. You always run it on the original, and the result goes into the folder that will be sent. So you can add a rule at any time and simply run it again.
+Begin a file with rules, `~/mask.sed`. You always run it on the original, and the result goes into the folder that will be sent. So you can add a rule at any time and run it again.
 ? The rule is `s/PATTERN/<email>/g`, with the pattern that you know from grep.
 ? Write it into `~/mask.sed`. Then `sed -E -f ~/mask.sed app.log > ~/share/app.log`.
 ? `echo 's/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+/<email>/g' > ~/mask.sed`, and then the sed command.

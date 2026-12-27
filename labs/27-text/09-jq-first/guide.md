@@ -87,7 +87,7 @@ A service account belongs to a program. This one normally works from inside, fro
 An intruder does not want to depend on a stolen key. So they create an account of their own, with a harmless name. If you only change the stolen key, they are still inside.
 ? Choose the event with this action, and look at all of it.
 ? `jq 'select(.action == "iam.CreateUser")' cloud.json`. The details stand in `request`.
-? The new account is called **support-tmp**. Three events later, it is an administrator.
+? The new account is called **support-tmp**. One event later, it is an administrator.
 ~ ans svc-deploy: That is the account that did it. Which one was created?
 ~ cmd /^grep CreateUser/: Found. Now read it more easily: `jq 'select(.action == "iam.CreateUser")' cloud.json`.
 ## save > One event per line

@@ -26,7 +26,7 @@ desktop:
     - {id: esc, title: "5. A real dot", goal: "Find the address `10.20.4.17`, and nothing that only looks similar. Outside of `[ ]`, a dot means any character, so take away its power with `\\`.", yes: ["from 10.20.4.17 port 22", "10.20.4.17"], no: ["from 10.20.4317 port 22", "10-20-4-17", "10.20.44.17"]}
     - {id: start, title: "6. At the start", goal: "Find lines that **begin** with `ERROR`.", yes: ["ERROR disk full", "ERROR"], no: ["no ERROR here", "2 ERRORS", " ERROR with a space in front"]}
     - {id: end, title: "7. At the end", goal: "Find file names that **end** with `.exe`. Mind the dot.", yes: ["invoice.pdf.exe", "setup.exe"], no: ["setup.exe.txt", "about-exe", "myexe"]}
-    - {id: plus, title: "8. One or more", goal: "Match `badge=` with at least one digit behind it. The numbers have different lengths.", yes: ["badge=4417", "badge=7 name=x", "badge=100233"], no: ["badge=", "badge=none", "badge"]}
+    - {id: plus, title: "8. One or more", goal: "Match `badge=` and the whole number behind it. The numbers have different lengths, but at least one digit.", yes: [{t: "badge=4417", m: "badge=4417"}, {t: "badge=7 name=x", m: "badge=7"}, {t: "badge=100233", m: "badge=100233"}], no: ["badge=", "badge=none", "badge"]}
     - {id: opt, title: "9. Maybe", goal: "Match `http://` and `https://` with one pattern. `?` makes the character before it optional.", yes: ["http://intranet", "see https://intranet"], no: ["ftp://intranet", "httpx://intranet", "http:/intranet"]}
     - {id: box, title: "10. An exact number", goal: "A container number has four capital letters and then seven digits. Match the **whole** line, no more and no less.", yes: ["HLXU1002145", "MSKU0000001"], no: ["HLX1002145", "HLXU100214", "HLXU10021455", "hlxu1002145", "HLXU 1002145"]}
 checks:
@@ -42,7 +42,7 @@ checks:
   - {id: box, title: "Exercise 10: an exact number", type: simulated_state, condition: rx-box}
   - {id: visit, title: "Now in the terminal. The badges of visitors begin with 7. How many lines of `~/door.log` belong to visitors?", detail: "`grep -cE 'pattern' door.log` counts the lines that match.", type: answer_submitted, prompt: Number of lines, accept: ["98"], verify: "grep -cE 'badge=7[0-9]+' ~/door.log"}
   - {id: early, title: "How many events happened between 06:00 and 06:29, on any day?", type: answer_submitted, prompt: Number of lines, accept: ["22"], verify: "grep -cE ' 06:[0-2][0-9]:[0-9]{2} ' ~/door.log"}
-  - {id: who, title: "Somebody was refused at the server room several times on 16 November, in the minute 17:32. Which badge?", type: answer_submitted, prompt: Badge number, accept: ["4431"], verify: "grep -E '11-16 17:32:.*server-room.*DENIED$' ~/door.log | grep -oE 'badge=[0-9]+' | sort -u | cut -d= -f2"}
+  - {id: who, title: "Somebody was refused at the server room several times on 16 November, in the minute 17:32. Which badge?", type: answer_submitted, prompt: Badge number, accept: ["4431", "badge=4431", badge 4431], verify: "grep -E '11-16 17:32:.*server-room.*DENIED$' ~/door.log | grep -oE 'badge=[0-9]+' | sort -u | cut -d= -f2"}
 flags: []
 quiz:
   - {id: q1, prompt: "What does `gate-.` match?", options: [Only the text gate-., "gate- and any one character", gate- at the end of a line, "gate- and any number of characters"], correct: 1, explanation: "A dot stands for exactly one character, whichever it is. It does not match if nothing stands there."}

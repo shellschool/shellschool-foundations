@@ -39,7 +39,7 @@ People write `HL-7K2M-9QXA`, `hl 7k2m 9qxa` and `HL7K2M9QXA`. Do not write three
 5. `sort -u` keeps each one once.
 
 ## Guessing codes
-Nobody has to steal a card if the shop tells everybody who asks whether a code exists. A program tries code after code. Most answers are 404, and a few are 200 with a balance. This is **card cracking**, and it is the same idea as guessing passwords (MITRE ATT&CK T1110).
+Nobody has to steal a card if the shop tells everybody who asks whether a code exists. A program tries code after code. Most answers are 404, and a few are 200 with a balance. This is **card cracking**, and it is the same idea as guessing passwords (MITRE ATT&CK T1110). In 2017, a bot did this to nearly 1,000 shops. Some of them saw four million requests in one hour.
 
 Shops know this, so they limit the number of checks per address. Attackers know that too. They send their requests through many addresses (T1090), and each one stays just below the limit. So you will find nothing if you count per address.
 
@@ -101,4 +101,5 @@ Somebody will read it on a phone, between two meetings. So write: what happened,
 
 ## Further reading
 - [OWASP: Automated threats to web applications](https://owasp.org/www-project-automated-threats-to-web-applications/)
+- [GiftGhostBot, the bot of 2017, by Graham Cluley](https://grahamcluley.com/giftghostbot-malicious-bot-attempting-compromise-gift-cards-across-1000-websites/)
 - [NIST SP 800-61: Incident response](https://csrc.nist.gov/pubs/sp/800/61/r3/final)

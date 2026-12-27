@@ -59,7 +59,7 @@ grep reads several files and prints a number for each. If one piece has thirty t
 ? `grep -cE ' 5[0-9]{2} c-' ~/parts/*` shows by far the most errors for **part_02**.
 ~ cmd /grep -cE? '? ?5[0-9]/: Numbers with a 5 also stand in the time and in the last column. Describe the place: ` 5[0-9]{2} c-`.
 ## hour > Cheap and expensive
-Now one step closer. The hour stands in the first column, from character 12 on. So the users were right: something happened in the evening, and it lasted less than an hour.
+Now one step closer. The hour stands in the first column, from character 12 on. So the users were right: something happened in the evening, and it lasted a little more than an hour.
 ? Condition: `$2 >= 500`. Count per hour.
 ? The hour is `substr($1, 12, 2)`.
 ? `awk '$2 >= 500 {c[substr($1, 12, 2)]++} END {for (h in c) print c[h], h}' requests.log | sort -rn | head` begins with the hour **21**.

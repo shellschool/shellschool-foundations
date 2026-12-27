@@ -80,6 +80,8 @@ A secret value that is mixed in, a **key**, helps: without the key, nobody can c
 ## Anonymous is harder than it looks
 In the 1990s, a researcher showed that date of birth, sex and postal code are enough to name most people in the United States. Each of the three is harmless. The **combination** is unique.
 
+Even what people do can give them away. In 2006, AOL published 20 million searches for researchers, with numbers instead of names. Reporters read what number 4417749 had searched for, and found the woman behind it within days.
+
 So count the combinations. In awk, `c[$1 "," $2 "," $3]++` counts how many people share the same three values. If the answer is 1, this person can be found by everybody who knows the department.
 
 | Remedy | Example |
@@ -122,4 +124,5 @@ Files have more than their content: the name of a file, its owner, and for pictu
 ## Further reading
 - [NIST SP 800-122: protecting personally identifiable information](https://csrc.nist.gov/pubs/sp/800/122/final)
 - [NIST SP 800-188: de-identifying government datasets](https://csrc.nist.gov/pubs/sp/800/188/final)
+- [The AOL search log release](https://en.wikipedia.org/wiki/AOL_search_log_release)
 - [Simple demographics often identify people uniquely, by Latanya Sweeney](https://dataprivacylab.org/projects/identifiability/)
