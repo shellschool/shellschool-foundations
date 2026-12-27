@@ -1,0 +1,21 @@
+- id: git-pi
+  title: "Version 3.14159265"
+  story: "The typesetting program TeX does not count, it approaches. Each repair adds one more digit of pi to its version number. Donald Knuth, who wrote it, has decided that after his death the number becomes pi exactly, and that all remaining mistakes are then features."
+  clue: "Make a tag that is called like a famous number from mathematics."
+  when: "typed(/^git tag .*3\\.14/)"
+  try: ["git tag v3.14"]
+  link: ["The future of TeX, by Donald Knuth", "https://tug.org/TUGboat/tb11-4/tb30knut.pdf"]
+- id: git-xztar
+  title: "The file that was not in Git"
+  story: "When a back door was found in the tool xz in 2024, its trigger was missing in the Git repository. It was only in the release archive that people downloaded. Since then, many projects build their archives from the tag, by machine, so that anybody can compare the two."
+  clue: "List the content of your archive, without unpacking it."
+  when: "typed(/^tar .*t.*berth-board-2/)"
+  try: ["mkdir -p ~/release && git archive -o ~/release/berth-board-2.0.0.tar.gz HEAD", "tar -tzf ~/release/berth-board-2.0.0.tar.gz"]
+  link: ["The message that revealed it", "https://www.openwall.com/lists/oss-security/2024/03/29/4"]
+- id: git-ed25519
+  title: "What does 25519 mean?"
+  story: "The name of your key contains a number: 25519. It comes from a very large prime, 2 to the power of 255, minus 19. A curve over this prime is fast and forgives many mistakes of programmers. It was published by Daniel Bernstein in 2005, with no strange constants to explain."
+  clue: "Ask for the fingerprint of your own key."
+  when: "tried(/^ssh-keygen .*-\\w*l/)"
+  try: ["ssh-keygen -lf ~/.ssh/id_ed25519.pub"]
+  link: ["Ed25519, the home page", "https://ed25519.cr.yp.to/"]

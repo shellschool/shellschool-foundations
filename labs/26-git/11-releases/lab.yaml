@@ -1,0 +1,66 @@
+schema_version: 1
+id: 11-releases
+title: Releases and signatures
+summary: Give a version a name, sign it, publish it with checksums, and unmask a commit that only pretends to be from Mira.
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [git, tags, signing, release, checksum]
+objectives: [Name versions so that others can plan, Sign commits and tags with an SSH key, Check who really made a commit, Build a release from a tag, Verify a download]
+standards: {nist: [SP 800-218], cwe: [CWE-345, CWE-347, CWE-494], mitre_attack: [T1195.002]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [git]
+  world: {host: dev01, ip: 10.20.4.31}
+  start: /home/learner/berth-board
+  apps: [terminal, boatyard, gitgraph, editor, files, guide]
+  open: [boatyard, terminal]
+  banner: false
+  notify: {title: "From: Mira Okafor", body: "We publish the next version today. Please sign it. And one more thing: somebody asked me why I switched off the checks on Sunday. I was on a boat on Sunday.", icon: boatyard}
+  git:
+    ssh: true
+    tab: hist
+    hub:
+      at: /harbourline/berth-board/commits/main
+      users: {learner: {signing: []}}
+      repos:
+        - name: harbourline/berth-board
+          desc: Which ship lies at which berth of Harbourline
+          steps:
+            - {c: "Add the berth list", by: mira, sign: true, days: 60, f: {berths.csv: "berth,ship,since\n1,Albatross,2026-09-01\n2,Sandpiper,2026-10-19\n", README.md: "# Berth board\n\nWhich ship lies at which berth of Harbourline.\n", show.sh: {mode: "100755", data: "#!/usr/bin/env bash\ncolumn -t -s, berths.csv\n"}, check.conf: "check_names=yes\ncheck_berths=yes\n"}}
+            - {t: v1.0.0, msg: "First version", by: mira, sign: true}
+            - {c: "Fix the order of the columns", by: priya, sign: true, days: 40, r: {show.sh: ["column -t -s,", "column -t -s ,"]}}
+            - {t: v1.0.1, msg: "Repairs the order of the columns", by: mira, sign: true}
+            - {c: "Add berth 3", by: priya, sign: true, days: 20, a: {berths.csv: "3,Kestrel,2026-10-29\n"}}
+            - {c: "Print the time below the board", by: lena, sign: true, days: 12, a: {show.sh: "date '+as of %F %T'\n"}}
+            - {c: "Switch off the check of the names", by: mira, days: 2.9, r: {check.conf: ["check_names=yes", "check_names=no"]}}
+            - {c: "Rename the column since to arrival\n\nBREAKING: programs that read the column since must be changed.", by: priya, sign: true, days: 1.5, r: {berths.csv: ["ship,since", "ship,arrival"]}}
+    repos:
+      - {path: /home/learner/berth-board, clone: "hub:harbourline/berth-board", url: "git@boatyard.example:harbourline/berth-board.git"}
+  files:
+    - {path: /home/learner/team-keys.txt, age: 3, content: "# keys of the team, collected in person by Mira\nmira@harbourline.lab ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN2RiMTljZTI3OGE2ZWY4MWFhZDJjNzAwNWEzODI0MTY\npriya@harbourline.lab ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIODcwMWIyYTU0Yjc5YzJmMTFiMGIyYWY1YWE4ZTZlNGQ\nmarcus@harbourline.lab ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIZjdlZjcwOGVhMDUyZTFjY2NiOGY0ZjZiODdmNTVhYzg\nlena@harbourline.lab ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIYmQzYzJkZDNiZDcxMTc3YzQ4OTVlMWMwYjRhM2ZlZGI\nops@harbourline.lab ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIODY3MDczMzQyNDEyOGE2MGJiMWZhMjA1Mjk0MGM4ZDU\n"}
+    - {path: /home/learner/Downloads/pump/pump-1.4.0-linux.bin, age: 1, content: "pump controller 1.4.0\nbuild 2211\n"}
+    - {path: /home/learner/Downloads/pump/pump-1.4.0-arm.bin, age: 1, content: "pump controller 1.4.0\nbuild 2211 arm plus something extra\n"}
+    - {path: /home/learner/Downloads/pump/pump-1.4.0-manual.txt, age: 1, content: "pump controller 1.4.0\nbuild 2211\nmanual\n"}
+    - {path: /home/learner/Downloads/pump/SHA256SUMS, age: 1, content: "34869198fdfa26ef3b56cb4b7a20244af35e4086755d82b2be2b2386035026c4  pump-1.4.0-arm.bin\nda720b73af61b75e9c78e12fe27d6183f8bb3f5cb98a66757cc93a64427ce1ed  pump-1.4.0-linux.bin\nceea12e158286f4ae598b2a055401ebd5f2f385caad16dd345330f88578c3640  pump-1.4.0-manual.txt\n"}
+checks:
+  - {id: desc, title: "How many commits were made since the newest tag? Ask `git describe`", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "git describe | cut -d- -f2"}
+  - {id: sem, title: "One of these commits breaks the programs of others. What is the right number for the next version?", type: answer_submitted, prompt: "x.y.z", accept: ["2.0.0", "v2.0.0"]}
+  - {id: trust, title: "Tell Git which keys belong to whom: the list is `~/team-keys.txt`. Then show the log with signatures", type: simulated_state, condition: "gitconfLike(global, gpg.ssh.allowedsignersfile, /team-keys/) && said(/^git log/, /Good \"git\" signature for/) || gitconfLike(/home/learner/berth-board, gpg.ssh.allowedsignersfile, /team-keys/) && said(/^git log/, /Good \"git\" signature for/)"}
+  - {id: fake, title: "Which commit carries the name of Mira, but not her signature? Give its short hash", type: answer_submitted, prompt: Hash, accept: ["6a012f2", "/^6a012f2[0-9a-f]*$/"], verify: "git config gpg.ssh.allowedSignersFile ~/team-keys.txt; git log --format='%h %G? %an' | grep 'N Mira' | cut -d' ' -f1"}
+  - {id: setup, title: "Set Git up to sign with your SSH key, always", detail: "Three settings: the format, the key, and always.", type: simulated_state, condition: "gitconfLike(global, gpg.format, /^ssh$/) && gitconfLike(global, user.signingkey, /id_ed25519|ssh-ed25519/) && gitconfLike(global, commit.gpgsign, /^(true|yes|on|1)$/)"}
+  - {id: undo, title: "Take back the commit that is not from Mira, with a signed commit of your own", type: simulated_state, condition: "fileLike(/home/learner/berth-board, HEAD, check.conf, /check_names=yes/) && signed(/home/learner/berth-board, HEAD) && anymsgLike(/home/learner/berth-board, HEAD, /^Revert/)"}
+  - {id: badge, title: "Add your key to Boatyard as a signing key, and push. Your commit gets the badge Verified", type: simulated_state, condition: "verifiedhead(harbourline/berth-board, main) && fileLike(hub:harbourline/berth-board, main, check.conf, /check_names=yes/)"}
+  - {id: tag, title: "Make the signed tag `v2.0.0` with a message, and push it", type: simulated_state, condition: "tag(hub:harbourline/berth-board, v2.0.0, annotated) && signedtag(hub:harbourline/berth-board, v2.0.0)"}
+  - {id: arch, title: "Pack exactly this version into `~/release/berth-board-2.0.0.tar.gz`, so that everything lies in a folder `berth-board-2.0.0` inside", type: simulated_state, condition: "exists(/home/learner/release/berth-board-2.0.0.tar.gz) && typed(/^git archive\\b.*--prefix[= ]\\S*berth-board-2\\.0\\.0\\//)"}
+  - {id: sums, title: "Write the SHA-256 checksum of the archive into `~/release/SHA256SUMS`, and test it", type: simulated_state, condition: "has(/home/learner/release/SHA256SUMS, /^[0-9a-f]{64}  \\.?\\/?berth-board-2\\.0\\.0\\.tar\\.gz$/m) && said(/^sha256sum .*(-c|--check)/, /berth-board-2\\.0\\.0\\.tar\\.gz: OK/)"}
+  - {id: pub, title: "Publish the release on Boatyard: tag `v2.0.0`, some notes, and both files", type: simulated_state, condition: "released(harbourline/berth-board, v2.0.0, berth-board-2.0.0.tar.gz, SHA256SUMS)"}
+  - {id: dl, title: "Now you are the customer. In `~/Downloads/pump` lies a release of somebody else. Which file is not the one that was published?", type: answer_submitted, prompt: File name, accept: [pump-1.4.0-arm.bin], verify: "cd ~/Downloads/pump; sha256sum -c SHA256SUMS 2>/dev/null | grep FAILED | cut -d: -f1"}
+flags: []
+quiz:
+  - {id: q1, prompt: "Version 1.4.2 becomes 1.5.0. What does that promise?", options: ["Something new, and nothing that worked before is broken", Only repairs, "Everything is different", Nothing at all], correct: 0, explanation: "In semantic versioning, the three numbers are major, minor and patch. The middle one stands for new functions that stay compatible."}
+  - {id: q2, prompt: "What does the badge Verified on a commit prove?", options: [The code is safe, "The commit was signed with a key that belongs to this account", The author is a good person, The tests have passed], correct: 1, explanation: "It says who, not how good. If somebody steals the key and the account, the badge is still there."}
+  - {id: q3, prompt: "SHA256SUMS lies on the same server as the download. An attacker controls the server. What are the checksums worth?", options: ["Nothing, because he can change both", A lot, "They are still secret", They stop him], correct: 0, explanation: "Checksums find damaged downloads. Against an attacker you need a signature, made with a key that is not on the server."}
+  - {id: q4, prompt: "Why should you never move a tag that is already published?", options: [Git forbids it, "Others would get different code under the same name, and nobody would notice", "It costs money", The tag gets longer], correct: 1, explanation: "A version must stay what it was. If something is wrong with 2.0.0, publish 2.0.1. Attackers move tags on purpose, as you will see in lab 14."}
+  - {id: q5, prompt: "Where does your private signing key belong?", options: [On the hosting site, In the repository, "On your computer or on a hardware key, protected with a passphrase", In an email to the team], correct: 2, explanation: "The site and your colleagues need only the public half."}
