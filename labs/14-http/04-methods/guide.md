@@ -44,7 +44,6 @@ Imagine that the line broke, and you are not sure if your booking arrived. You s
 ? Read the `id` in the second answer.
 ? It is **HL-4410**. Now there are two equal shipments, and one of them is a mistake.
 ~ ans HL-4409: That was the first one. Send the request once more.
-~ ans HL-4411: Then you sent it three times. The second one had the number before.
 ## key > Creating: POST
 Shops and banks solve this with a random text that belongs to one order. If the same text comes twice, the server knows that it is the same order, and it repeats its first answer instead of booking again.
 ? It is a header, so you need `-H`.
