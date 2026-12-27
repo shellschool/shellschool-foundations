@@ -711,7 +711,7 @@ export class Shell {
       if (path === '/dev/stderr') return io.err; if (path === '/dev/stdout' || path === '/dev/tty') return io.out;
       if (!files[path]) { this.vfs.write(path, append ? '' : '', this.who, { append }); files[path] = true; }
       this.note('redirect', append ? '>>' : '>'); this.note('wrote', path);
-      return (s) => this.vfs.write(path, s, this.who, { append: true });
+      const who = this.who; return (s) => this.vfs.write(path, s, who, { append: true }); // opened by the shell, so "sudo -u x cmd > file" writes as the person who typed it
     };
     try {
       for (const r of node.redirs) {
