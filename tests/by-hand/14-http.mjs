@@ -19,6 +19,6 @@ export default {
   '01-opening-a-page/open': (u) => go(u, SHOP + '/'), '01-opening-a-page/tools': (u) => dev(u), '01-opening-a-page/timing': (u) => row(u, 'ship.svg', 'timing'), '01-opening-a-page/slow': async (u) => { await line(u, 'slow'); await tick(u, 'No cache'); await reload(u); },
   '02-urls/enc': async (u) => { await lens(u, 2); await u.p.locator('.app-lens .seg button').first().click(); await u.p.fill('.app-lens [aria-label="Plain text"]', '50% off & more'); },
   '03-the-request/send': (u) => bench(u, G()), '03-the-request/path': (u) => bench(u, G('/products')), '03-the-request/space': (u) => bench(u, G('/search?q=wool%20cap')), '03-the-request/colon': (u) => bench(u, G().replace('Accept:', 'Accept :')), '03-the-request/two': (u) => bench(u, G() + G('/robots.txt')),
-  // 05
+  '07-bodies/browser': async (u) => { await dev(u); await go(u, 'https://drop.harbourline.lab/'); const F = inPage(u); await F.locator('[name=sender]').fill('Marcus'); await F.locator('[name=shipment]').fill('HL-4402'); await F.locator('[name=document]').click(); await u.p.locator(`${T} .td-files button`, { hasText: 'damage.txt' }).click(); await u.sleep(200); await F.locator('button').last().click(); await u.sleep(200); await still(u); await row(u, 'upload', 'payload'); },
 };
 void [report, menu, lens, bench, inPage];
