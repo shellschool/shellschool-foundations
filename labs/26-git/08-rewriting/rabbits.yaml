@@ -1,0 +1,21 @@
+- id: git-lease
+  title: "Force, but polite"
+  story: "In 2013, a developer at a Jenkins company ran a script that force-pushed old versions over 186 repositories of the project. The hosting site found the lost commits in its logs and brought them back. In the same year, Git learned the option --force-with-lease."
+  clue: "Look at what a push would do, without doing it. The option is called dry-run."
+  when: "typed(/^git push .*(--dry-run|-\\w*n\\b)/)"
+  try: ["git push --dry-run --force-with-lease"]
+  link: ["The report of the Jenkins project", "https://www.jenkins.io/blog/2013/11/25/summary-report-git-repository-disruption-incident-of-nov-10th/"]
+- id: git-exec
+  title: "Test every single step"
+  story: "The interactive list knows more words than pick and squash. With exec, Git runs a command after each commit, for example your tests. If one fails, it stops right there. People who send patches to the Linux kernel must do this: every commit has to compile, not only the last one."
+  clue: "Let a rebase run a command after every commit. The option is one letter."
+  when: "typed(/^(\\w+=\\S+ )*git rebase .*(-x|--exec)/)"
+  try: ["git rebase -x 'ls wind.txt' main"]
+  link: ["exec in the manual of git rebase", "https://git-scm.com/docs/git-rebase#Documentation/git-rebase.txt---execcmd"]
+- id: git-coauthor
+  title: "Two names on one commit"
+  story: "A commit has room for one author. When two people work at one keyboard, they add a line at the end of the message: Co-authored-by, with name and address. It is only text, not a function of Git. But all big hosting sites read it and show both faces."
+  clue: "Add a second author to a commit, with the usual line at the end of the message."
+  when: "typed(/^git commit .*Co-authored-by/i)"
+  try: ["git commit --allow-empty -m 'Test' -m 'Co-authored-by: Mira Okafor <mira@harbourline.lab>'"]
+  link: ["Creating a commit with multiple authors", "https://docs.github.com/en/pull-requests/committing-changes-to-your-project/creating-and-editing-commits/creating-a-commit-with-multiple-authors"]

@@ -12,6 +12,7 @@ const A = {
   same: (m, t) => { const [d, a, b] = cut(t); const r = R(m, d); const x = id(r, a); return x && x === id(r, b); }, // two names, one commit
   contains: (m, t) => { const [d, a, b] = cut(t); const r = R(m, d); const x = id(r, a), y = id(r, b); return x && y && r.isAnc(y, x); }, // contains(dir, main, feature): main has everything from feature
   samefile: (m, t) => { const [d, a, b, p] = cut(t); const r = R(m, d); const x = treeMap(r, id(r, a)).get(p), y = treeMap(r, id(r, b)).get(p); return x && y && x.id === y.id; }, // the same content in two commits
+  ahead: (m, t) => { const [d, a, b, n] = cut(t); const r = R(m, d); return r.walk([id(r, b)], { not: [id(r, a)] }).length === +n; }, // ahead(dir, main, feature, 3): feature has 3 commits more than main
   linear: (m, t) => { const [d, rev = 'HEAD'] = cut(t); const r = R(m, d); return r.walk([id(r, rev)]).every((c) => c.parents.length < 2); },
   msgLike: (m, t) => { const [d, rev, re] = like(t); const r = R(m, d); return re.test(r.commit(id(r, rev)).msg); }, anymsgLike: (m, t) => { const [d, rev, re] = like(t); const r = R(m, d); return r.walk([id(r, rev)]).some((c) => re.test(c.msg)); }, authorLike: (m, t) => { const [d, rev, re] = like(t); const r = R(m, d); const a = r.commit(id(r, rev)).author; return re.test(`${a.name} <${a.email}>`); },
   reflogLike: (m, t) => { const [d, re] = like(t); return R(m, d).reflog('HEAD').some((e) => re.test(e.msg)); }, // where HEAD has been
