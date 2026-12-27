@@ -385,19 +385,19 @@ quiz:
 - id: q1
   prompt: Why do you save logs and settings before you remove a container?
   options:
-  - It saves disk space
-  - They are gone together with the container, and you need them to understand what happened
-  - Docker asks for it
-  - To start it again later
+  - To save the disk space that they need
+  - They disappear together with the container
+  - Docker does not remove it before you have done so
+  - To start the same container again later
   correct: 1
   explanation: Evidence first, then clean up. In a serious case, you would also save its files, with docker export.
 - id: q2
   prompt: Which order is right?
   options:
-  - Report, contain, repair, look
-  - Repair everything, then look at the logs
-  - Contain, find all doors, repair the cause, report
-  - Switch off all computers
+  - Report, contain, repair, look for more doors
+  - Repair everything, then read the logs
+  - Contain, find all doors, repair, report
+  - Switch off all computers, then restore the backup
   correct: 2
   explanation: First stop the damage. But do not forget to look for other doors, before you say that it is over.
 - id: q3
@@ -412,18 +412,18 @@ quiz:
 - id: q4
   prompt: Why was it a bad idea to run the strange program on files01?
   options:
-  - It is too slow there
-  - It has no graphics card
-  - The program needs Ubuntu
-  - It could do on files01 whatever your user can do, and nobody can turn that back
+  - Programs run much slower on a busy server
+  - It would need the password of root first
+  - The program was made for another system
+  - It could do everything that your user can do
   correct: 3
   explanation: In an isolated machine with a snapshot, it can talk to nobody, and one click removes all its traces.
 - id: q5
   prompt: A page to manage containers is really needed. What makes it much safer?
   options:
-  - Another port
-  - Only reachable from files01 or the VPN, with a login, and kept up to date
-  - A nicer design
-  - A bigger server
+  - Another port that is hard to guess
+  - A login, and no access from outside
+  - A container without a name and a label
+  - A bigger server with a newer system on it
   correct: 1
   explanation: Whoever reaches such a page is root on the host. So only administrators may reach it, and they have to prove who they are.
