@@ -1,0 +1,61 @@
+schema_version: 1
+id: 06-remotes
+title: Remotes, push and pull
+summary: Connect your repository with a hosting site, exchange commits with colleagues, and get past the famous message "rejected".
+track: core
+difficulty: intermediate
+estimated_minutes: 60
+tags: [git, remote, push, pull, token, ssh]
+objectives: [Clone a repository with a token of the smallest possible size, Push and pull and fetch, Handle a rejected push, Track branches and tidy them up, Use SSH keys for Git]
+standards: {mitre_attack: [T1552.001, T1528, T1213.003], nist: [SP 800-218], cwe: [CWE-522]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [git]
+  world: {host: dev01, ip: 10.20.4.31}
+  apps: [terminal, boatyard, gitgraph, files, guide]
+  open: [terminal, boatyard]
+  banner: false
+  notify: {title: "From: Paige Riley", body: "The berth board now lives on Boatyard, so that we all work on the same history. Your account is learner, the password is shellschool. For Git itself you need a token. Please do not make one that can open everything.", icon: boatyard}
+  files:
+    - {path: /home/learner/boatyard-host-key.txt, age: 3, content: "From the help pages of Boatyard\n\nboatyard.example  ED25519  SHA256:LQXGj0pim/h9GHj2I9wKYs4olSKk1/+u+pBJUNG81XY\n"}
+  git:
+    show: /home/learner/berth-board
+    tab: hist
+    hub:
+      at: /harbourline/berth-board
+      repos:
+        - name: harbourline/berth-board
+          desc: Which ship lies at which berth of Harbourline
+          steps:
+            - {c: "Add the berth list", by: mary, days: 60, f: {berths.csv: "berth,ship,since\n1,Albatross,2026-09-01\n2,Sandpiper,2026-10-19\n3,free,\n4,Cormorant,2026-11-17\n5,Petrel,2026-09-20\n6,Gannet,2026-10-19\n", README.md: "# Berth board\n\nWhich ship lies at which berth of Harbourline.\n"}}
+            - {b: old-map, by: martin}
+            - {c: "Try a map of the harbour", by: martin, days: 50, f: {map.txt: "~~~ 1 2 3 ~~~\n"}}
+            - {sw: main}
+            - {c: "Add the script that prints the board", by: paige, days: 40, f: {show.sh: {mode: "100755", data: "#!/usr/bin/env bash\ncolumn -t -s, berths.csv\n"}}}
+            - {c: "Add opening hours", by: lily, days: 2, a: {README.md: "\nThe harbour office is open from 06:00 to 22:00.\n"}}
+        - {name: harbourline/payroll, desc: "Salaries. Only for people who need it", steps: [{c: "Start", by: mary, days: 90, f: {README.md: "# Payroll\n"}}]}
+        - {name: harbourline/crane-plan, desc: "Shifts of the cranes", steps: [{c: "Start", by: paige, days: 80, f: {README.md: "# Crane plan\n"}}]}
+      script:
+        - {on: push, branch: "/^main$/", by: paige, repo: harbourline/berth-board, steps: [{c: "Tern arrives at berth 5", by: paige, r: {berths.csv: ["5,Petrel,2026-09-20", "5,Tern,2026-11-18"]}}]}
+        - {on: push, branch: "/tides/", by: martin, repo: harbourline/berth-board, steps: [{del: old-map}]}
+checks:
+  - {id: look, title: "Open the repository `harbourline/berth-board` on Boatyard. Who made the newest commit?", type: answer_submitted, prompt: Name or login, accept: [Lily Bright, lily]}
+  - {id: token, title: "Make a personal access token on Boatyard: only for `harbourline/berth-board`, contents read and write, with an end date", detail: "Your picture at the top right, Settings, Personal access tokens.", type: simulated_state, condition: "token(harbourline/berth-board, write)"}
+  - {id: clone, title: "Clone the repository over HTTPS into your home folder. Git asks for your name `learner`, and for the password: that is the token", type: simulated_state, condition: "repo(/home/learner/berth-board) && remoteLike(/home/learner/berth-board, origin, /boatyard/)"}
+  - {id: origin, title: "Under which short name does your copy remember the address?", type: answer_submitted, prompt: Name, accept: [origin], verify: "git init -q x; cd x; git remote add origin https://boatyard.example/a/b.git; git remote"}
+  - {id: push, title: "In `~/berth-board`, add the line `7,free,` to `berths.csv`, commit it, and push it to Boatyard", type: simulated_state, condition: "fileLike(hub:harbourline/berth-board, main, berths.csv, /^7,free/m)"}
+  - {id: rej, title: "The ship `Kestrel` arrives at berth 3. Write that into the file, commit it, and push again. It is rejected", type: simulated_state, condition: "fileLike(/home/learner/berth-board, main, berths.csv, /^3,Kestrel/m) && git-push-rejected ~ /fetch first|fast-forward/"}
+  - {id: news, title: "Somebody was faster. Fetch the news without changing your files. Which ship did Paige add?", type: answer_submitted, prompt: Ship, accept: [Tern]}
+  - {id: pull, title: "Bring her commit in, with yours on top of it, without a merge commit. Then push", type: simulated_state, condition: "fileLike(hub:harbourline/berth-board, main, berths.csv, /^3,Kestrel/m) && fileLike(hub:harbourline/berth-board, main, berths.csv, /^5,Tern/m) && linear(hub:harbourline/berth-board, main) && same(/home/learner/berth-board, main, origin/main)"}
+  - {id: up, title: "Make a branch `notes/tides` with a new file `tides.md`, and push it so that it remembers its partner on the server", type: simulated_state, condition: "tracks(/home/learner/berth-board, notes/tides, origin/notes/tides) && intree(hub:harbourline/berth-board, notes/tides, tides.md)"}
+  - {id: prune, title: "Martin has deleted the branch `old-map` on the server. Your copy still lists it. Fetch in a way that removes it", type: simulated_state, condition: "repo(/home/learner/berth-board) && noref(/home/learner/berth-board, refs/remotes/origin/old-map) && nobranch(hub:harbourline/berth-board, old-map)"}
+  - {id: ssh, title: "Change to SSH: make a key, give the public half to Boatyard, set the new address, and fetch once", detail: "Compare the fingerprint of the server with `~/boatyard-host-key.txt`.", type: simulated_state, condition: "remoteLike(/home/learner/berth-board, origin, /^(ssh:\\/\\/)?git@boatyard\\.example/) && git-auth == key"}
+  - {id: gone, title: "The token is not needed any more. Revoke it on Boatyard, or delete the file in which Git has stored it", detail: "Look at `~/.git-credentials` first, if you have it.", type: simulated_state, condition: "remoteLike(/home/learner/berth-board, origin, /git@/) && git-auth && !token(harbourline/berth-board, write) || remoteLike(/home/learner/berth-board, origin, /git@/) && gitconfLike(global, credential.helper, /store/) && gone(/home/learner/.git-credentials)"}
+flags: []
+quiz:
+  - {id: q1, prompt: What is the difference between `git fetch` and `git pull`?, options: ["`fetch` is for SSH addresses, `pull` is for HTTPS addresses", "`fetch` only downloads, `pull` also merges or rebases", "There is none", "`pull` downloads only the current branch"], correct: 1, explanation: "`git pull` is `git fetch` followed by `git merge` or `git rebase`. Fetch is always safe."}
+  - {id: q2, prompt: "Your push is rejected with fetch first. What do you do?", options: ["`git push --force`, because your work is newer than theirs", "Fetch, join the news with your work, push again", "Clone again and copy your files into it", "Delete the branch on the server"], correct: 1, explanation: "Force would throw away the commits of your colleague. The message means exactly what it says: there is something that you do not have yet."}
+  - {id: q3, prompt: "Which token would you give to a computer that only has to clone one repository?", options: ["All repositories, read and write, no end date", "All repositories, read only", "This repository, contents read-only, 30 days", Your password], correct: 2, explanation: "If it is stolen, the thief can read one repository for a few days. This idea is called least privilege."}
+  - {id: q4, prompt: "What does `credential.helper store` do?", options: ["It writes your token as plain text into a file", "It encrypts your token with the password of your computer", "It asks for the token every time", "It sends the token to the site"], correct: 0, explanation: "Handy, but every program that runs under your account can read it. Malware looks for this file. Better helpers keep it in the password store of the system, and `cache` keeps it in memory for some minutes."}
+  - {id: q5, prompt: What is `origin/main`?, options: ["The branch `main` on the server, as it is at this moment", "A note of where `main` was when you last asked", "A tag for the first commit", "A second repository in your home folder"], correct: 1, explanation: "It moves only with fetch, pull and push. That is why `git status` can say up to date although the server has news."}

@@ -1,0 +1,62 @@
+schema_version: 1
+id: 04-branches
+title: Branches
+summary: Work on several things at once without mixing them, join them again, and tidy up what is finished.
+track: core
+difficulty: beginner
+estimated_minutes: 45
+tags: [git, branch, switch, merge, worktree]
+objectives: [Explain what a branch is, Create and switch and delete branches, Join a branch by fast-forward and by merge commit, Visit an old version without a branch, Use two folders for one repository]
+standards: {nist: [SP 800-218]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [git]
+  world: {host: dev01, ip: 10.20.4.31}
+  start: /home/learner/berth-board
+  apps: [terminal, gitgraph, editor, files, guide]
+  open: [gitgraph, terminal]
+  banner: false
+  notify: {title: "From: Mary Oakley", body: "We get a seventh berth next week, and the hall display must not show it before that. Please prepare it on a branch. And somebody should delete the old branches.", icon: report}
+  git:
+    repos:
+      - path: /home/learner/berth-board
+        steps:
+          - {c: "Add the berth list", by: mary, days: 40, f: {berths.csv: "berth,ship,since\n1,Albatross,2026-09-01\n2,Sandpiper,2026-10-19\n3,free,\n4,free,\n5,Petrel,2026-09-20\n6,Gannet,2026-10-19\n", board.conf: "title=\"Berth board\"\nrefresh=60\ntheme=day\n", README.md: "# Berth board\n\nWich ship lies at wich berth of Harbourline.\n"}}
+          - {c: "Add a script that prints the board", by: paige, days: 38, f: {show.sh: {mode: "100755", data: "#!/usr/bin/env bash\n# Prints the berth board as a table\nset -euo pipefail\ncd \"$(dirname \"$0\")\"\n. ./board.conf\necho \"$title\"\ncolumn -t -s, berths.csv\n"}}}
+          - {t: v1.0, msg: "First version for the harbour office", by: mary}
+          - {b: old-colours, by: martin}
+          - {c: "Use blue for the title", by: martin, days: 30, r: {show.sh: ["echo \"$title\"", "echo -e \"\\e[34m$title\\e[0m\""]}}
+          - {sw: main, by: mary}
+          - {ff: old-colours, by: mary}
+          - {b: night-mode, by: lily}
+          - {c: "Start a dark theme for the night shift", by: lily, days: 22, r: {board.conf: ["theme=day", "theme=night"]}}
+          - {c: "Dim the title at night", by: lily, days: 21, f: {night.conf: "dim=true\n"}}
+          - {sw: main, by: mary}
+          - {c: "Refresh every 30 seconds", by: mary, days: 14, r: {board.conf: ["refresh=60", "refresh=30"]}}
+          - {b: fix-typos, by: martin}
+          - {c: "Correct which in the readme", by: martin, days: 7, r: {README.md: [["Wich", "Which"], ["wich", "which"]]}}
+          - {c: "Say who to ask in the readme", by: martin, days: 6.8, a: {README.md: "\nQuestions: ask the harbour office.\n"}}
+          - {sw: main, by: mary}
+          - {c: "Move Kestrel to berth 3", by: mary, days: 5, r: {berths.csv: ["3,free,", "3,Kestrel,2026-11-13"]}}
+checks:
+  - {id: list, title: "How many branches does this repository have?", type: answer_submitted, prompt: Number, accept: ["4", four], verify: "git branch | wc -l"}
+  - {id: new, title: "Make a branch called `add-berth-7` and switch to it", type: simulated_state, condition: "onbranch(/home/learner/berth-board, add-berth-7)"}
+  - {id: work, title: "On this branch, add the line `7,free,` to `berths.csv` and commit it", type: simulated_state, condition: "fileLike(/home/learner/berth-board, add-berth-7, berths.csv, /^7,free/m) && !fileLike(/home/learner/berth-board, main, berths.csv, /^7,/m)"}
+  - {id: back, title: "Switch back to `main` and look at `berths.csv`. How many berths does the file list here?", type: answer_submitted, prompt: Number, accept: ["6", six], verify: "git show main:berths.csv | grep -c '^[0-9]'"}
+  - {id: ff, title: "The seventh berth is open. Merge `add-berth-7` into `main`", detail: "Be on `main` first.", type: simulated_state, condition: "onbranch(/home/learner/berth-board, main) && fileLike(/home/learner/berth-board, main, berths.csv, /^7,free/m)"}
+  - {id: del, title: "The branch `add-berth-7` has done its job. Delete it", type: simulated_state, condition: "nobranch(/home/learner/berth-board, add-berth-7) && fileLike(/home/learner/berth-board, main, berths.csv, /^7,free/m)"}
+  - {id: range, title: "Martin asks you to take his branch `fix-typos`. How many commits does it have that `main` does not?", type: answer_submitted, prompt: Number, accept: ["2", two], verify: "git log --oneline main..fix-typos | wc -l"}
+  - {id: merge, title: "Merge `fix-typos` into `main`. This time both sides have new commits", type: simulated_state, condition: "contains(/home/learner/berth-board, main, fix-typos) && fileLike(/home/learner/berth-board, main, README.md, /^Which ship/m) || fileLike(/home/learner/berth-board, main, README.md, /^Which ship/m) && nobranch(/home/learner/berth-board, fix-typos)"}
+  - {id: tidy, title: "Delete every branch that is completely merged into `main`. The unfinished `night-mode` must stay", type: simulated_state, condition: "nobranch(/home/learner/berth-board, fix-typos) && nobranch(/home/learner/berth-board, old-colours) && branch(/home/learner/berth-board, night-mode) && fileLike(/home/learner/berth-board, main, README.md, /^Which ship/m)"}
+  - {id: ren, title: "Lily wants a better name for her branch. Rename `night-mode` to `feature/dark-theme`", type: simulated_state, condition: "branch(/home/learner/berth-board, feature/dark-theme) && nobranch(/home/learner/berth-board, night-mode)"}
+  - {id: det, title: "Visit the version `v1.0`, without making a branch", type: simulated_state, condition: "detached(/home/learner/berth-board) && same(/home/learner/berth-board, HEAD, v1.0)"}
+  - {id: hot, title: "The harbour office still uses `v1.0`. Start a branch `hotfix-1.0` at that version", type: simulated_state, condition: "branch(/home/learner/berth-board, hotfix-1.0) && contains(/home/learner/berth-board, hotfix-1.0, v1.0) && !contains(/home/learner/berth-board, hotfix-1.0, main)"}
+  - {id: wt, title: "Go back to `main`. Then open `hotfix-1.0` in a second folder, `~/hotfix`, so that you have both at the same time", type: simulated_state, condition: "onbranch(/home/learner/berth-board, main) && exists(/home/learner/hotfix/berths.csv) && branch(/home/learner/berth-board, hotfix-1.0) && has(/home/learner/hotfix/.git, /worktrees/)"}
+flags: []
+quiz:
+  - {id: q1, prompt: "What is a branch, technically?", options: ["A full copy of all files in a second folder", "A name that points to one commit", "A folder on the server of the team", "A list of the files that you have changed"], correct: 1, explanation: "It is a tiny file with one hash in it. That is why making a branch takes no time and no space."}
+  - {id: q2, prompt: When does Git merge by fast-forward?, options: ["When the current branch has no new commits of its own", "When both branches have changed, but not the same files", "When there are conflicts in only one file", "When you merge on the server"], correct: 0, explanation: "Nothing has to be joined. With `--no-ff` you can ask for a merge commit in any case, so that the branch stays visible in the history."}
+  - {id: q3, prompt: "`git branch -d old` refuses: the branch is not fully merged. What does Git want to tell you?", options: ["You have no permission to delete it on the server", "The branch is protected by a rule", "It has commits that you have not merged here yet", "Somebody else is working on it"], correct: 2, explanation: "Look at them with `git log main..old`. If you really do not need them, `-D` deletes the branch anyway."}
+  - {id: q4, prompt: "You made two commits in detached HEAD state and then switch to main. Are they lost?", options: ["Yes, `main` replaces them at the moment when you switch", "Not at once. You can still make a branch from the hash", "No, they are on `main` now", "Yes, after the next reboot"], correct: 1, explanation: "Git warns you and prints the command. If you missed it, the reflog still knows the hash."}
+  - {id: q5, prompt: Which names are fine for a branch?, options: ["`fix berth 7`", "`fix..berth`", "`feature/berth-7`", "`-berth7`"], correct: 2, explanation: "No spaces, no two dots, no dash at the start. A slash is allowed and is often used to sort branches into groups."}
