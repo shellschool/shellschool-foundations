@@ -16,6 +16,8 @@ Now lock a message. In RSA, a message is a number smaller than n. The sender nee
 ? Look at the box "Encrypt with the public key".
 ? Write 65 as the message.
 ? 65^17 mod 3233 = **2790**.
+~ ans 65: That is the message. Look at the result c below it.
+~ ans 2753: That is the private key d. Look at the box "Encrypt with the public key".
 ## back > The mathematics, in small
 And the other direction, with d. The sender who locked the message cannot open it again, because the sender does not know d. Only the owner can.
 ? Use the box "Decrypt with the private key".
@@ -85,6 +87,8 @@ The manifest has about 400 bytes. That is nothing for AES, but too much for RSA.
 ? `openssl pkeyutl -encrypt -pubin -inkey mira.pub -in manifest.csv -out manifest.enc -pkeyopt rsa_padding_mode:oaep`
 ? The important words are "data too large for key size".
 ! openssl pkeyutl -encrypt -pubin -inkey mira.pub -in manifest.csv -out manifest.enc -pkeyopt rsa_padding_mode:oaep
+~ cmd /-encrypt (?!.*-pubin).*manifest/: First tell openssl that this is a public key, with `-pubin`.
+~ if made(/home/learner/rsa/manifest.enc, kind, enc): That was AES, which has no such limit. Try it with `openssl pkeyutl -encrypt`.
 ## hybrid > Hybrid: the best of both
 So let each one do what it is good at. AES locks the big file with a random password. RSA locks the small password for Mira. You send both files. This is how nearly all encryption in the world works.
 ? Three commands: make `session.key`, lock the manifest with it, lock `session.key` with RSA.

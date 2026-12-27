@@ -4,11 +4,14 @@ On an **elliptic curve**, two points can be added. It is done with a line and a 
 ? Open the **Curve Bench**. P is orange, Q is blue, and the result is green.
 ? Drag P with the mouse or with your finger. The green point follows its own rules.
 ? Move P, and then Q.
+~ if curve.moves == 1: Good. Move one of the points once more, and watch the green one.
+~ if curve.tab == small: That is the next part. Go back to the tab **Adding points**.
 ## double > Adding points
 What if P and Q are the same point? Then there is no line through two points. You take the line that only touches the curve. Doubling is the trick that makes huge multiplications fast.
 ? Above the curve is a button.
 ? Press **Double P instead**.
 ? The line touches the curve at P, and the green point is now 2P.
+~ if curve.tab == small: The button is in the tab **Adding points**.
 # In a cloud of points
 ## two > In whole numbers
 Computers count in whole numbers, and start again after a prime, here 17. The curve becomes a cloud of points. The rule for adding stays the same, only your eye cannot follow it any more.

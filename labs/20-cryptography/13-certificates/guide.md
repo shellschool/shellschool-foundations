@@ -14,6 +14,8 @@ One certificate can be valid for several names. They stand in the field **Subjec
 ? In the terminal: `openssl x509 -in site/harbourline.crt -noout -ext subjectAltName`
 ? The third name is **booking.harbourline.lab**.
 ! openssl x509 -in site/harbourline.crt -noout -ext subjectAltName
+~ ans www.harbourline.lab: That is one of the two that you know. There is a third one.
+~ ans meridian tls ca 3: That is the authority. Look at the names that the certificate is valid for.
 ## root > The chain
 Who vouches for the one who vouches? The chain goes upwards until it reaches a **root**, which is on the list of your computer. This file contains the server and the intermediate certificate, so the viewer can draw the whole tree.
 ? Open `certs/site/fullchain.crt`. The tree has three levels.

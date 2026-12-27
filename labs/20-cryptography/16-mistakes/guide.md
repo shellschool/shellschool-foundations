@@ -38,6 +38,8 @@ Real AES in CTR mode, with a real key. But the programmer used the same nonce fo
 ? 0a xor 54 = 5e. `printf '%x\n' $((0x0a ^ 0x54))` calculates it. For the other letters it is also 5e. So one single byte is the whole key.
 ? Galley: open `review/own/message.hex`, From Hex, XOR with the key `5e` as Hex. The auditors come on **Thursday**.
 ! printf '%x\n' $((0x0a ^ 0x54)) $((0x17 ^ 0x49)) $((0x1a ^ 0x44)) $((0x1b ^ 0x45))
+~ if galley.ops == From Hex: Good. Now XOR, with one byte as the key. The hints show how to find it.
+~ ans tide: That is the known word at the start. What comes after it?
 ## salt > Used twice
 This script locks files for the archive. The method and the key are fine. But one option was added so that "the result is always the same, and easier to compare". Now everybody can see when two files are equal.
 ? `cat scripts/encrypt.sh`. Which option does not belong there?

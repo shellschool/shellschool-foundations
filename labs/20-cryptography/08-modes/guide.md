@@ -4,6 +4,8 @@ Every block of this picture was encrypted with real AES and a random key. No mis
 ? Look at the picture in the middle.
 ? It has the same shape as the one on the left, only in wild colours.
 ? You see a **ship**.
+~ ans penguin: That is the famous example from the textbooks. What is it here?
+~ ans noise: Look at the picture in the middle once more, a little from the side.
 ## cbc > CBC: a chain
 In **CBC**, each block depends on all blocks before it. The first one depends on the **IV**, a random start value. Press "New IV" a few times: the same picture, the same key, and always another result.
 ? The modes are the buttons at the top.
@@ -72,6 +74,7 @@ Now aim. You know what the message looks like, but you do not have the key. The 
 ? Press **GCM**, and click into the encrypted picture.
 ? The right side is empty now, and says why.
 ? One click is enough. Compare it with what happened in CTR.
+~ if modes.mode == gcm && !modes.flip.gcm: GCM is chosen. Now click into the encrypted picture.
 ## gpg > In the terminal
 `openssl enc` cannot do this. For files, take a tool that encrypts and checks in one step. `gpg` does it without being asked. `-c` means: with a passphrase, no key pair needed.
 ? The command is short: the program, the option, the file.

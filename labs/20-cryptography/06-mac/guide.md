@@ -14,6 +14,8 @@ Now sit in the attacker's chair. You can read the message, change it, and calcul
 ? Open the Hash Viewer, tab **With a key**. The lower text box is the message on its way.
 ? Change something in it, for example another company or another number.
 ? As soon as the text is different, the green box shows why the HMAC protects and the plain hash does not.
+~ if hash.tab == mac && !hash.mac: Change the text in the lower box, not the message at the top.
+~ if app(avalanche) && hash.tab != mac: Choose the tab **With a key**.
 # Tags for the orders
 ## tag > HMAC in the terminal
 **HMAC** mixes the key into the hash. The result is called a tag. Only somebody with the key can calculate it, and only somebody with the key can check it.
@@ -77,6 +79,8 @@ HMAC is only as strong as its key. Whoever sees one message with its tag can try
 ? In the loop, calculate the HMAC with `$k`, and let `grep -q $(cat gate/tag.txt)` compare. If it fits, print `$k`.
 ? `for k in $(cat gate/words.txt); do openssl dgst -sha256 -hmac $k gate/message.txt | grep -q $(cat gate/tag.txt) && echo $k; done` prints **compass**.
 ! for k in $(cat gate/words.txt); do openssl dgst -sha256 -hmac $k gate/message.txt | grep -q $(cat gate/tag.txt) && echo $k; done
+~ cmd /-hmac k /: `k` alone is the letter k. Write `$k`, so that the shell puts in the word.
+~ cmd /-hmac \$\(?cat \S*words\.txt/: This uses the whole list as one key. A loop takes the words one after the other: `for k in $(cat gate/words.txt); do`.
 ## key > The key
 A key does not have to be remembered, so it does not have to be a word. Take 32 random bytes. And keep other users out of the file. You know both steps from earlier labs.
 ? `openssl rand` makes the key, `chmod` protects it.

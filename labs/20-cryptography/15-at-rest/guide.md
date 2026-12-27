@@ -23,6 +23,8 @@ Do the same test as with the stick. What would a finder see now? At the start is
 ? The first four bytes are 4c 55 4b 53.
 ? It says **LUKS**. After the header comes only noise.
 ! sudo xxd /dev/vdc | head -3
+~ cmd /^(xxd|head) .*\/dev\/vdc/: Raw disks belong to root. Add `sudo`.
+~ if !luks(vdc): The disk is not encrypted yet. Do the last task first.
 ## open > Encrypt a whole disk
 Now unlock it. You give the open disk a name. A second device with this name appears in `/dev/mapper`. What you write there is encrypted on its way to the real disk.
 ? The action is called `open`. It needs the disk and the new name.
@@ -47,6 +49,8 @@ Use it like any other folder. No program has to know that there is encryption un
 ? `sudo cp customers.csv /srv/vault/`
 ? Then `ls -l /srv/vault`.
 ! sudo cp customers.csv /srv/vault/
+~ cmd /^cp .*vault/: The folder belongs to root, so you need `sudo`.
+~ if !mounted(/srv/vault): The vault is not mounted. A copy would land on the normal disk, unencrypted.
 ## cipher > What is on the disk
 An auditor will ask: how is it encrypted? The answer must not be "somehow". The status of the open disk tells you the method and the size of the key.
 ? cryptsetup has an action for the status of an open disk. It takes the name, not the device.
@@ -68,6 +72,8 @@ All key slots are in the header. If these few megabytes are damaged, the right p
 ? It needs an option for the file: `--header-backup-file`.
 ? `sudo cryptsetup luksHeaderBackup /dev/vdc --header-backup-file vdc-header.img`
 ! sudo cryptsetup luksHeaderBackup /dev/vdc --header-backup-file vdc-header.img
+~ cmd /luksHeaderBackup (?!.*--header-backup-file)/: It needs to know where to: `--header-backup-file vdc-header.img`.
+~ cmd /luksHeaderBackup .*vault/: The header is on the real disk, `/dev/vdc`.
 ## close > Encrypt a whole disk
 As long as the vault is open, it protects nothing. Everybody with rights on this server can read it. Lock it when you do not need it. The order matters: first the file system, then the lock.
 ? First `sudo umount /srv/vault`.

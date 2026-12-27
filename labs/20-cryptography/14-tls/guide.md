@@ -14,6 +14,8 @@ A partner of Harbourline has an older server. The two sides always choose the ne
 ? `openssl s_client -connect old.northgate.example:443 </dev/null 2>/dev/null | grep New`
 ? It is **TLSv1.2**. That is still fine, if the cipher is a good one.
 ! openssl s_client -connect old.northgate.example:443 </dev/null 2>/dev/null | grep New
+~ ans tlsv1.3: That was the server of Tidewater. Ask `old.northgate.example`.
+~ ans ecdhe-rsa-aes256-gcm-sha384: That is the cipher. The version stands before it.
 # Inside the handshake
 ## first > The handshake
 Now slowly, message by message. The **Handshake Viewer** makes a real connection and stops the film. A small lock marks the messages that are encrypted.
@@ -27,6 +29,7 @@ Certificates are public. Anybody could copy the one of Tidewater and show it to 
 ? Look at the messages from the server, after its certificate.
 ? The name says what it does: it verifies the certificate.
 ? Click **CertificateVerify**, and read "Signature over".
+~ if tls.msg == Certificate: That is the certificate itself, which anybody can copy. The proof is one message later.
 ## sni > What a listener still sees
 Change sides. You sit in a café and record the traffic of the Wi-Fi. The first message must be readable, because there is no key yet. It says more than most people think.
 ? Press **A listener** at the top, and click ClientHello.
@@ -109,3 +112,5 @@ Finally, make sure that this never surprises anybody again. The file on the disk
 ? `openssl s_client -connect booking.harbourline.lab:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate`
 ? It ends on **17 Jan** 2027. Put a reminder two weeks earlier, or better, let it renew itself.
 ! openssl s_client -connect booking.harbourline.lab:443 </dev/null 2>/dev/null | openssl x509 -noout -enddate
+~ ans 19 oct: That is the first day. Look at notAfter.
+~ cmd /^openssl x509 -in \/etc/: That is the file on the disk. Ask the running server, with `openssl s_client`.

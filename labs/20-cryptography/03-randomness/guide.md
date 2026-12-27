@@ -37,6 +37,7 @@ Numbers can lie, and a picture helps. In the **Noise Viewer** every byte is a do
 ? Open the Noise Viewer. The first list chooses the file.
 ? Choose `random/samples/b.bin` and stay in the view **Picture**.
 ? You see stripes from black to white. The file only counts 0, 1, 2, 3... up to 255, again and again.
+~ if noise.file == /home/learner/random/samples/b.bin && noise.view != pic: The right file. Now switch to the view **Picture**.
 ## pairs > Entropy
 Two files are left. In the view **Pairs**, each byte and its neighbour make one dot. If the next byte depends on the one before, the dots lie on lines. That is the mark of a simple generator, good for games and bad for keys.
 ? Choose a.bin on the left and c.bin on the right. Then press **Pairs**.

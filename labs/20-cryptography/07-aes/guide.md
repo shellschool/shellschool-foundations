@@ -15,6 +15,8 @@ Encrypted data looks like noise, but the first bytes of this file do not. openss
 ? `xxd offer.enc | head -1`, or `head -c 8 offer.enc`.
 ? It is **Salted__**. The next 8 bytes are the salt.
 ! xxd offer.enc | head -1
+~ ans offer.enc: That is the name of the file. Which word stands at the start of its content?
+~ cmd /^cat offer\.enc/: This is binary data and looks ugly in the terminal. `xxd offer.enc | head -1` shows it cleanly.
 ## dec > Encrypt a file
 Now the other direction, with a file from last year. You need the same method, the same options and the right password. The file does not remember any of them.
 ? The option `-d` stands for decrypt.
@@ -31,6 +33,7 @@ What does it look like when it goes wrong? You will see this message often in yo
 ? The first word of the error is `bad decrypt`. In rare cases you see only rubbish. Then try another wrong password.
 ! openssl enc -d -aes-256-cbc -pbkdf2 -in old-offer.enc -pass pass:wrong
 ! openssl enc -d -aes-256-cbc -pbkdf2 -in old-offer.enc -pass pass:wrong2
+~ cmd /-pass pass:Lantern-Pier-9/: That is the right password. Try a wrong one this time.
 # What the outside shows
 ## twice > The start of the file
 Same file, same password. If the result were the same as well, an observer would know that you sent the same document again. The random **salt** prevents that.

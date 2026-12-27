@@ -4,6 +4,7 @@ Two people make a common secret, and everybody may watch. With paint you can see
 ? Open the **Key Exchange**. Move both sliders to the colours that you like.
 ? Press **Send the mixed colours**. Compare the last circle of Mira with the last circle of Priya.
 ? Both have the same colour. The listener, in the middle, mixes what he has and gets another one.
+~ if app(dhbench) && !dh.paint: Choose the colours, then press **Send the mixed colours**.
 ## a > With numbers
 Now the same with numbers, so that a computer can do it. The common colour becomes p and g. "Mixing" becomes a power and a remainder. The secret stays at home, only the result is sent.
 ? Tab **Numbers**. Write p = 23, g = 5, a = 6 and b = 15.
