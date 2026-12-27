@@ -372,6 +372,7 @@ export function ifsSplit(v, ifs) {
 }
 
 // ---------- interpreter ----------
+const shift = (n, d) => { if (!n || typeof n !== 'object') return; if (Array.isArray(n)) { n.forEach((x) => shift(x, d)); return; } if (n.t) return; if (typeof n.ln === 'number') n.ln += d; for (const k in n) if (k !== 'ln' && n[k] && typeof n[k] === 'object') shift(n[k], d); }; // moves the line numbers of a parsed piece
 export class Shell {
   constructor({ vfs, users, user, host, procs, cmds, now, net = {}, note = () => {}, missing = [] }) {
     Object.assign(this, { vfs, users, host, procs, cmds, now, net, note });
@@ -500,8 +501,9 @@ export class Shell {
   }
   async capture(src) {
     let out = ''; const saved = { cwd: this.cwd, vars: { ...this.vars } };
-    await this.exec(parse(src), { in: null, out: (s) => (out += s), err: this.errTop ?? (() => {}), tty: false, sub: true });
-    this.cwd = saved.cwd; this.vars = saved.vars;
+    const T = parse(src), ln = this.lineNo; if (ln > 1) shift(T, ln - 1);
+    await this.exec(T, { in: null, out: (s) => (out += s), err: this.errTop ?? (() => {}), tty: false, sub: true });
+    this.cwd = saved.cwd; this.vars = saved.vars; if (ln) this.lineNo = ln;
     return out.replace(/\n+$/, '');
   }
   async expandStr(s) { return (await this.expandItems(lex('"' + s.replace(/"/g, '\\"') + '"')[0]?.items ?? [], { split: false })).join(' '); }
@@ -820,7 +822,7 @@ export class Shell {
     this.pos = args; this.scriptName = name; this.aliases = {}; this.flags = { ...flags }; this.traps = {}; this.scopes = []; this.attr = {}; this.shopt = {}; this.optState = null;
     for (const k of Object.keys(this.vars)) if (!this.exported.has(k)) delete this.vars[k];
     this.vars.OPTIND = '1'; this.vars.BASH_SOURCE = Arr.of([name]); this.lineNo = 1; this.note('script', path ?? name);
-    let code = 0; const sio = { ...io, sub: true };
+    let code = 0; const sio = { ...io, sub: true }; const eT = this.errTop; this.errTop = io.err;
     try {
       try { code = await this.runText(text, sio, name); }
       catch (e) {
@@ -832,11 +834,10 @@ export class Shell {
       }
       if (this.traps.EXIT) { this.code = code; try { await this.runTrap('EXIT', sio); } catch (e) { if (e instanceof ExitSig) code = e.code; else if (!(e instanceof Interrupt)) throw e; } }
       return code;
-    } finally { this.flags = s.flags; this.pos = s.pos; this.scriptName = s.sn; this.vars = s.vars; this.cwd = s.cwd; this.funcs = s.funcs; this.aliases = s.aliases; this.traps = s.traps; this.scopes = s.scopes; this.attr = s.attr; this.shopt = s.shopt; this.optState = s.opt; }
+    } finally { this.errTop = eT; this.flags = s.flags; this.pos = s.pos; this.scriptName = s.sn; this.vars = s.vars; this.cwd = s.cwd; this.funcs = s.funcs; this.aliases = s.aliases; this.traps = s.traps; this.scopes = s.scopes; this.attr = s.attr; this.shopt = s.shopt; this.optState = s.opt; }
   }
   async runText(text, io, name) { // like bash: read one complete command, run it, then read the next
     const lines = text.split('\n'); let start = 0, code = 0;
-    const shift = (n, d) => { if (!n || typeof n !== 'object') return; if (Array.isArray(n)) { n.forEach((x) => shift(x, d)); return; } if (n.t) return; if (typeof n.ln === 'number') n.ln += d; for (const k in n) if (k !== 'ln' && n[k] && typeof n[k] === 'object') shift(n[k], d); };
     while (start < lines.length) {
       let ast = null, end = start;
       for (; end < lines.length; end++) { try { ast = parse(lines.slice(start, end + 1).join('\n')); break; } catch (e) { if (e instanceof Incomplete) continue; if (e instanceof SyntaxErr) { e.ln = (e.ln ?? 1) + start; if (/near unexpected token/.test(e.message)) e.extra = `${name}: line ${e.ln}: \`${lines[e.ln - 1] ?? ''}'`; } throw e; } }
