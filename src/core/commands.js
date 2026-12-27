@@ -316,9 +316,9 @@ cmds.type = (c) => { const [o, r] = opts(c, 'at'); let code = 0; for (const a of
 cmds.command = async (c) => { const [o, r] = opts(c, 'vV', {}, { stopAtFirst: true }); if (o.v || o.V) { const h = c.sh.find(r[0]); if (!h) return 1; c.out((h.path ?? r[0]) + '\n'); return 0; } return c.sh.invoke(r, c.io); };
 cmds.which = (c) => { const [, r] = opts(c, 'a'); let code = 0; for (const a of r) { const p = c.sh.vars.PATH.split(':').map((d) => d + '/' + a).find((x) => { const n = c.vfs.tryGet(x); return n?.t === 'f' && c.vfs.can(n, 'x', c.who); }); if (p) c.out(p + '\n'); else code = 1; } return code; };
 cmds.whereis = (c) => { for (const a of c.args) c.out(`${a}:${['/usr/bin/', '/usr/sbin/', '/usr/local/bin/', '/etc/'].map((d) => d + a).filter((x) => c.vfs.exists(x)).map((x) => ' ' + x).join('')}${MAN[a] ? ` /usr/share/man/man1/${a}.1.gz` : ''}\n`); };
-cmds.exit = (c) => c.exit(+(c.args[0] ?? c.sh.code) || 0);
+cmds.exit = (c) => { const a = c.args[0]; if (a !== undefined && !/^-?\d+$/.test(a)) { c.err(`bash: exit: ${a}: numeric argument required\n`); return c.exit(2); } return c.exit(((+(a ?? c.sh.code) || 0) % 256 + 256) % 256); };
 cmds.logout = cmds.exit;
-cmds.return = (c) => c.loop('return', +(c.args[0] ?? c.sh.code)); cmds.break = (c) => c.loop('break'); cmds.continue = (c) => c.loop('continue');
+cmds.return = (c) => c.loop('return', ((+(c.args[0] ?? c.sh.code) || 0) % 256 + 256) % 256); cmds.break = (c) => c.loop('break'); cmds.continue = (c) => c.loop('continue');
 cmds.shift = (c) => { c.sh.pos = c.sh.pos.slice(+(c.args[0] ?? 1)); };
 cmds.eval = (c) => c.sub(c.args.join(' '));
 cmds.source = async (c) => { if (!c.args[0]) { c.err('bash: source: filename argument required\n'); return 2; } const p = c.abs(c.args[0]); const t = c.vfs.read(p, c.who); c.sh.note('sourced', p); return c.sub(t); }; cmds['.'] = cmds.source;
@@ -369,7 +369,7 @@ cmds.whatis = (c) => { let code = 0; for (const a of c.args) if (MAN[a]) c.out(`
 export function withHelp() {
   for (const k of Object.keys(cmds)) {
     const fn = cmds[k]; if (['echo', 'printf', '[', 'test', 'cowsay'].includes(k)) continue;
-    cmds[k] = (c) => { if (c.args.includes('--help') && MAN[k] && c.args.indexOf('--help') === c.args.length - 1 && (k !== 'sudo' && k !== 'xargs' || c.args.length === 1)) { const m = MAN[k]; c.out(`Usage: ${m.syn.replace(/\n/g, '\n  or:  ')}\n${m.sum[0].toUpperCase() + m.sum.slice(1)}.\n\n` + (m.opts ?? []).map(([f, d]) => (f.length > 21 ? `  ${f}\n${' '.repeat(26)}` : `  ${f}`.padEnd(26)) + d + '\n').join('')); c.sh.note('help', k); return 0; } if (c.args[0] === '--version') { c.out(`${k} (Shell School simulation) 1.0\n`); return 0; } return fn(c); };
+    cmds[k] = (c) => { if (c.args.includes('--help') && MAN[k] && c.args.indexOf('--help') === c.args.length - 1 && (k !== 'sudo' && k !== 'xargs' || c.args.length === 1)) { const m = MAN[k]; c.out(`Usage: ${m.syn.replace(/\n/g, '\n  or:  ')}\n${m.sum[0].toUpperCase() + m.sum.slice(1)}.\n\n` + (m.opts ?? []).map(([f, d]) => (f.length > 21 ? `  ${f}\n${' '.repeat(26)}` : `  ${f}`.padEnd(26)) + d + '\n').join('')); c.sh.note('help', k); return 0; } if (c.args[0] === '--version' && !fn.ownVersion) { c.out(`${k} (Shell School simulation) 1.0\n`); return 0; } return fn(c); };
   }
 }
 export { complete };

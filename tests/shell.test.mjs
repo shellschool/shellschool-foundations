@@ -1,6 +1,6 @@
 import { Shell, Incomplete, SyntaxErr, complete } from '../src/core/shell.js';
 import { cmds, withHelp } from '../src/core/commands.js';
-import '../src/core/commands-text.js'; import '../src/core/commands-sys.js';
+import '../src/core/commands-text.js'; import '../src/core/commands-sys.js'; import '../src/core/commands-dev.js';
 import { buildLinux, linuxFor } from '../src/core/world-linux.js';
 withHelp();
 export function make(opt) {

@@ -3,7 +3,7 @@ import { h, clear, calm } from '../ui/dom.js';
 import { Shell, parse, Incomplete, SyntaxErr, Interrupt, complete } from '../core/shell.js';
 import { cmds, columns, withHelp, strftime } from '../core/commands.js';
 import { topText } from '../core/commands-sys.js';
-import '../core/commands-text.js';
+import '../core/commands-text.js'; import '../core/commands-dev.js';
 import { store } from '../core/store.js';
 import { play } from '../ui/sound.js';
 withHelp();
@@ -32,7 +32,7 @@ export class Term {
   }
   note(t, ...a) { const S = this.ctx.state; if (t === 'invoke') return; if (t === 'ran') { if (a[2] === 0 && a[0] !== '[') store.cmd(a[0]); S?.note('ran', a[0], a[1], a[2]); return; } if (t === 'rmroot') { S?.note('egg', 'rmroot'); return; } S?.note(t, ...a); }
   measure() { const p = h('span', { style: { visibility: 'hidden', position: 'absolute' } }, 'M'.repeat(40)); this.out.append(p); const w = p.getBoundingClientRect().width / 40; p.remove(); if (w) { this.cw = w; this.cols = Math.max(24, Math.floor((this.scroll.clientWidth - 24) / w)); this.rows = Math.max(6, Math.floor((this.scroll.clientHeight - 16) / (this.lh = parseFloat(getComputedStyle(this.out).lineHeight) || 19))); } this.mode?.resize?.(); }
-  write(s) { if (!s) return; if (s.includes('\b')) s = s.replace(/[^\n]\x08/g, ''); if (this.out.lastChild?.nodeType === 3 && this.out.childNodes.length > 6000) while (this.out.childNodes.length > 4000) this.out.firstChild.remove(); this.out.append(ansi(s, this.st)); this.pin(); }
+  write(s) { if (!s) return; if (this.said != null && this.said.length < 20000) this.said += String(s).replace(/\x1b\[[\d;]*[A-Za-z]/g, ''); if (s.includes('\b')) s = s.replace(/[^\n]\x08/g, ''); if (this.out.lastChild?.nodeType === 3 && this.out.childNodes.length > 6000) while (this.out.childNodes.length > 4000) this.out.firstChild.remove(); this.out.append(ansi(s, this.st)); this.pin(); }
   pin() { if (this.pinning) return; this.pinning = true; requestAnimationFrame(() => { this.pinning = false; this.scroll.scrollTop = this.scroll.scrollHeight; }); }
   clear() { clear(this.out); this.st = {}; }
   promptNodes() { if (this.asking) return [this.asking.prompt]; if (this.more) return this.lang.cont(this); return this.lang.prompt(this.sh.prompt(), this); }
@@ -67,7 +67,7 @@ export class Term {
     if (!line.trim()) { this.write(this.sh.reap?.() ?? ''); this.showPrompt(); return this.next(); } if (!this.more && this.lang.hist) { const x = this.expandHist(line); if (x === null) { this.showPrompt(); return this.next(); } if (x !== line) { this.write(x + '\n'); line = x; } }
     if (this.lang.hist && /^\s*:\s*\(\)\s*\{\s*:\s*\|\s*:\s*&\s*\}\s*;\s*:/.test(line)) { this.sh.history.push(line); this.ctx.state?.note('egg', 'forkbomb'); this.write('bash: fork: retry: Resource temporarily unavailable\nbash: fork: retry: Resource temporarily unavailable\nbash: fork: nice try. This shell can count.\n'); this.showPrompt(); return this.next(); }
     try { this.lang.parse(line, this); this.more = ''; } catch (e) { if (this.lang.more(e)) { this.more = line; this.showPrompt(); return this.next(); } this.more = ''; if (this.lang.syntax(e, line, this)) { this.push(line); this.ctx.state?.note('line', line, 2); this.showPrompt(); return this.next(); } throw e; }
-    this.push(line); this.busy = true; this.line.hidden = true; try { const code = await this.sh.run(line); this.ctx.state?.note('line', line, code); } catch (e) { console.error(e); this.write(this.lang.crash(e)); } this.busy = false; if (this.dead) return; if (this.out.lastChild && !/\n$/.test(this.out.textContent.slice(-1))) this.write('\n'); this.write(this.sh.reap?.() ?? ''); this.showPrompt(); this.next();
+    this.push(line); this.busy = true; this.line.hidden = true; this.said = ''; try { const code = await this.sh.run(line); this.ctx.state?.note('line', line, code, this.said); } catch (e) { console.error(e); this.write(this.lang.crash(e)); } this.busy = false; if (this.dead) return; if (this.out.lastChild && !/\n$/.test(this.out.textContent.slice(-1))) this.write('\n'); this.write(this.sh.reap?.() ?? ''); this.showPrompt(); this.next();
   }
   push(l) { const H = this.sh.history; if (H.at(-1) !== l) H.push(l); }
   next() { const n = this.queue.shift(); if (n === undefined) return; if (typeof n === 'object') { this.insert(n.rest); return; } this.ta.value = n; this.enter(); }

@@ -896,7 +896,7 @@ export class Shell {
     if (!T.length) throw new SyntaxErr("syntax error near `]]'");
     const r = await or(); if (i < T.length) throw new SyntaxErr(`syntax error in conditional expression: unexpected token \`${raw(T[i])}'`); return r;
   }
-  checkSyntax(text, name, io) { try { parse(text); return 0; } catch (e) { io.err(`${name}: ${e.message || 'syntax error: unexpected end of file'}\n`); return 2; } }
+  checkSyntax(text, name, io) { try { parse(text); return 0; } catch (e) { if (!(e instanceof SyntaxErr || e instanceof Incomplete)) throw e; const L = text.split('\n'); const ln = e instanceof Incomplete ? L.length + (text.endsWith('\n') ? 0 : 1) : e.ln ?? 1; io.err(`${name}: line ${ln}: ${e.message || 'syntax error: unexpected end of file'}\n${/near unexpected token/.test(e.message) ? `${name}: line ${ln}: \`${L[ln - 1] ?? ''}'\n` : ''}`); return 2; } }
   context(name, args, io) {
     const sh = this;
     return {
@@ -950,7 +950,7 @@ export function opts(c, spec, long = {}, { code = 1, stopAtFirst = false } = {})
 
 export const DECL = new Set(['declare', 'typeset', 'local', 'readonly', 'export']);
 export const BUILTINS = new Set(['declare', 'typeset', 'readonly', 'getopts', 'trap', 'let', 'mapfile', 'readarray', 'shopt', 'caller', 'exec', 'builtin', 'hash', 'disown', 'times', 'cd', 'echo', 'pwd', 'export', 'unset', 'alias', 'unalias', 'history', 'type', 'exit', 'logout', 'jobs', 'fg', 'bg', 'set', 'env_', 'read', 'test', '[', 'true', 'false', 'printf', 'source', '.', 'umask', 'wait', 'kill', 'break', 'continue', 'return', 'shift', 'help', 'local', 'pushd', 'popd', 'dirs', 'command', 'eval', ':']);
-export const PACKAGED = { htop: 'htop', nmap: 'nmap', python: 'python3', jq: 'jq', cowsay: 'cowsay', sl: 'sl', ncdu: 'ncdu', tmux: 'tmux' };
+export const PACKAGED = { shellcheck: 'shellcheck', htop: 'htop', nmap: 'nmap', python: 'python3', jq: 'jq', cowsay: 'cowsay', sl: 'sl', ncdu: 'ncdu', tmux: 'tmux' };
 export const PKG_OF = { grep: 'grep', find: 'findutils', ps: 'procps', top: 'procps', less: 'less', nano: 'nano', vim: 'vim', tar: 'tar', curl: 'curl', wget: 'wget', ssh: 'openssh-client', man: 'man-db', sed: 'sed', awk: 'gawk' };
 function suggest(name, list) {
   let best = null, bd = 3; for (const c of list) { if (c.length < 2 || c === 'env_') continue; const d = dist(name, c); if (d < bd && d < Math.max(2, name.length - 0)) { bd = d; best = c; } }
