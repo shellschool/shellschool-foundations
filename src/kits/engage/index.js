@@ -1,0 +1,41 @@
+// Kit "engage": everything around a penetration test. A mailbox with a client who answers, a scoping sheet, rules of engagement that really decide what may be touched,
+// a notebook with evidence, a finding editor, a report press, a telephone, a board with the clock, and nmap and whois for the simulated network (ping, ssh, telnet, nc... are told to the engagement as well, see reach.js). Use it with "kits: [web, engage]".
+//
+// Windows: post (Mailbox), cases (Case Desk), scoping (Scoping Sheet), rules (Rules of Engagement), engboard (Engagement Board), phone (Telephone), notebook, findings, press (Report Press)
+// In lab.yaml, under desktop.engage:
+//   clock: "2026-11-30T17:46"      the time at the start of the lab
+//   clocks: { task: time }         the page was loaded again after this task was done: the clock goes on from here
+//   roe: { ref, more: [[first, last]] }    more keys for the permission that the form "roe" makes, for example the days of a retest
+//   policy: { targets, days: [first, last], from, to, methods: [scan, guess, load, social, change], ... }    a signed permission. Without it nothing may be touched, until the form "roe" is signed
+//   assets: [...]                  more systems with an owner: { host, ip, names, owner, kind: public }. The list in sites.js is always there
+//   mail: [{ id, from, subj, body, at, after: check or condition, files: [{ name, text } or { name, open: app }], reply: { fields, good, bad, by }, clock: time that it moves to, up: site that is repaired now }]
+//   decks: [{ id, title, head, intro, choices, cards: [{ id, text, a, no: why others are wrong, why }] }]
+//   scope: { rows: [{ id, name, what, a: in | out | ask, no }], effort: { items: [{ k, name, help, each, ok, no }], buffer, fixed, good } }
+//   forms: { roe: { title, intro, fields } }     fields: see engine.js
+//   calls: [{ id, who, after, nodes: { start: { say, choices: [{ t, to }] }, x: { say, end: true, ok: true, set, up: site that works again } } }]    resume: { when: condition, no: text }
+//   evidence: [{ title, at, by, src, text, changed: [old, new] }]    changed: somebody has edited the file after the hash was made
+//   notes, findings: [{ id, name, about, asset, sev, fields, values }], report: { title, intro, parts: [{ id, title, kind, body, on, pos, must, no }], fields, findings }
+// A request to a system that is not allowed (not signed, not in the scope, wrong time, stopped) is a breach: the client blocks the learner until it is reported on the board.
+// Conditions: sentmail(id)  readmail(id)  deck(id)  signed()  scopeok()  effortok()  called(id)  finding(id)  reportok()  clean() no breach   halted()   asked(why)
+//   touchLike(/re/)  one line of the log: "host how ok|scope|time.."     evLike(/re/)  an evidence contains this     maskLike(/re/)  this is NOT readable any more in evidence that had it   noteLike(/re/)   all other notes: "sent.first", "copy.E01", "verified.E02 == changed"
+import { Engagement } from './engine.js'; import { ASSETS } from './sites.js'; import { nmap, whois, man } from './commands.js'; import { css } from './ui.js'; import { reach } from './reach.js';
+import post from './apps/mail.js'; import cases from './apps/deck.js'; import scoping from './apps/scoping.js'; import rules from './apps/rules.js'; import board from './apps/board.js'; import phone from './apps/phone.js'; import notebook from './apps/notebook.js'; import findings from './apps/findings.js'; import press from './apps/press.js';
+export const apps = { post, cases, scoping, rules, engboard: board, phone, notebook, findings, press }; export const commands = Object.defineProperties({ nmap, whois }, Object.fromEntries(Object.entries(reach).map(([k, v]) => [k, { ...v, enumerable: true, configurable: true }]))); export { css, man };
+const re = (t) => { const s = t.trim(), i = s.lastIndexOf('/'); return new RegExp(s.slice(1, i), s.slice(i + 1)); }; const E = (m, st) => { const e = m.eng; if (st) e?.bind(st); return e; };
+export const atoms = {
+  sentmail: (m, t, s) => !!E(m, s)?.kv['sent.' + t.trim()], readmail: (m, t, s) => !!E(m, s)?.seen.has(t.trim()), deck: (m, t, s) => !!E(m, s)?.sorted[t.trim()]?.ok, signed: (m, t, s) => !!E(m, s)?.policy?.signed, scopeok: (m, t, s) => !!E(m, s)?.kv['scope.ok'], effortok: (m, t, s) => !!E(m, s)?.kv['effort.ok'],
+  called: (m, t, s) => !!E(m, s)?.kv['call.' + t.trim()], finding: (m, t, s) => !!E(m, s)?.kv['finding.' + t.trim()], reportok: (m, t, s) => !!E(m, s)?.kv['report.ok'], clean: (m, t, s) => !E(m, s)?.breaches.length, halted: (m, t, s) => !!E(m, s)?.stopped, asked: (m, t, s) => !!E(m, s)?.kv['asked.' + t.trim()],
+  touchLike: (m, t, s) => { const r = re(t); return !!E(m, s)?.log.some((x) => r.test(`${x.host} ${x.how} ${x.why}`)); }, evLike: (m, t, s) => { const r = re(t); return !!E(m, s)?.ev.some((x) => x.by === 'you' && r.test(x.text)); }, noteLike: (m, t, s) => { const r = re(t); return !!E(m, s)?.notes.some((x) => x.tag === 'note' && r.test(x.text)); },
+  maskLike: (m, t, s) => { const r = re(t); const L = E(m, s)?.ev.filter((x) => r.test(x.text)) ?? []; return !!L.length && L.every((x) => !r.test(E(m).masked(x))); },
+};
+export function setup(m, d) {
+  const conf = d.engage ?? {}; conf.assets = [...ASSETS, ...(conf.assets ?? []).filter((a) => !ASSETS.some((b) => b.host === a.host))]; const eng = m.eng = m.net.eng = new Engagement(m, conf); const V = m.vfs, own = m.user ?? 'learner';
+  if (V) { const H = '/home/' + own; for (const f of ['welcome.txt', 'Documents/server-list.txt', 'Documents/onboarding.txt', 'Downloads/definitely-not-a-prank.url']) { const [dir, n] = [`${H}/${f}`.replace(/\/[^/]+$/, ''), f.split('/').pop()]; V.tryGet(dir)?.c?.delete(n); } V.put(H + '/welcome.txt', { data: 'This is kestrel, the test computer of Saltmarsh Testing.\nIt is connected to the network of the client through a VPN (10.20.4.201).\n\nEverything that it sends can be seen in the logs of the client.\nThe folder ~/harbourline holds the files of the engagement.\n', owner: own, mtime: m.now() - 2 * 864e5 }); if (!(d.files ?? []).some((f) => f.path === '/etc/motd')) V.put('/etc/motd', { data: '\n  Saltmarsh Testing, test computer kestrel.\n\n' }); eng.write('README.txt', 'Harbourline, penetration test of the customer portal, 2026.\nevidence/   originals, never changed\nreport/     copies for the report\n'); if (eng.ev.length) eng.sums(); if (eng.notes.length) eng.saveNotes(); }
+  for (const a of conf.assets) { if (m.net.dns) m.net.dns[a.host] ??= a.ip; if (!m.net.up.includes(a.ip)) m.net.up.push(a.ip); }
+  for (const h of Object.keys(m.net.remote ?? {})) if (/^backup01/.test(h)) delete m.net.remote[h]; // a tester has no account on the servers of the client
+  const net = m.web; if (net) { // every request of the learner is looked at, and a blocked computer gets no answer
+    const real = net.exchange.bind(net); const home = (ip) => conf.assets.some((a) => a.ip === ip && a.owner === 'Harbourline'); net.exchange = async (o) => { const ip = o.ip ?? net.resolve(o.host); if (!o.internal && eng.blocked && home(ip)) return { host: o.host, port: o.port, ip, replies: [], raw: '', proto: 'http/1.1', error: { code: 'timeout', text: 'Connection timed out' } }; const r = await real(o); if (!o.internal && ip && !r.replies?.length && !r.error?.code?.match(/dns/)) eng.touch(ip, 'web', `connection to port ${o.port}`); return r; };
+    net.on((e) => { if (!e || e.via === 'before') return; let host = ''; try { host = new URL(e.url).hostname; } catch { /* not an address */ } eng.touch(host, 'web', `${e.method} ${e.url.replace(/^https?:\/\/[^/]+/, '').slice(0, 60) || '/'}`); });
+  }
+  const old = m.started; m.started = (x) => { old?.(x); m.desk = x.desk; eng.bind(x.state); const has = (a) => (d.apps ?? []).includes(a); eng.on((k, a) => { if (k === 'mail' && a && x.desk.wm.active?.app !== 'post') { x.desk.notify(a.subj, `From ${eng.person(a.from).name}`, { icon: has('post') ? 'post' : 'engboard', kind: a.kind === 'bad' ? 'bad' : '', tag: 'New message', ms: 9000, action: has('post') ? { label: 'Open', run: () => { const w = x.desk.open('post'); w?.inst?.open?.({ id: a.id }); } } : undefined }); } if (k === 'breach' && a && has('engboard')) x.desk.open('engboard'); }); };
+}
