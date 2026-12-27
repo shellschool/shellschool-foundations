@@ -24,12 +24,12 @@ function leave(g, to) { // what Git says when you walk away from commits that no
   g.err(`Warning: you are leaving ${n} commit${n > 1 ? 's' : ''} behind, not connected to\nany of your branches:\n\n${L.slice(0, 4).map((c) => `  ${g.one(c.id)}\n`).join('')}${n > 4 ? ` ... and ${n - 4} more.\n` : ''}\n${g.advice('detachedHead') ? `If you want to keep ${n > 1 ? 'them' : 'it'} by creating a new branch, this may be a good time\nto do so with:\n\n git branch <new-branch-name> ${R.ab(h)}\n\n` : ''}`);
   g.sh.note('git-left-behind', h);
 }
-function localChanges(g) { const st = W.status(g.R, { renames: false }), M = new Map(); for (const e of st.staged) M.set(e.p, e.st); for (const e of st.work) M.set(e.p, M.get(e.p) === 'A' ? 'A' : e.st); g.out([...M].sort((a, b) => cmp(a[0], b[0])).map(([p, s]) => `${s}\t${p}\n`).join('')); }
+function localChanges(g, id) { const st = W.status(g.R, { renames: false, head: id }), M = new Map(); for (const e of st.staged) M.set(e.p, e.st); for (const e of st.work) M.set(e.p, M.get(e.p) === 'A' ? 'A' : e.st); g.out([...M].sort((a, b) => cmp(a[0], b[0])).map(([p, s]) => `${s}\t${p}\n`).join('')); }
 export async function go(g, { id, branch, name, make, reset, force, quiet, detach }) { // to a branch or to a commit
   const R = g.R, was = R.head(), from = R.branch() ?? was ?? ''; const x = R.index();
   if (x.U.size && !force) throw raw([...x.U.keys()].sort(cmp).map((p) => `${p}: needs merge\n`).join('') + 'error: you need to resolve your current index first\n');
   if (id) W.moveTo(R, treeMap(R, was), treeMap(R, id), { force });
-  if (!quiet && !force && id) localChanges(g);
+  if (!quiet && !force && id) localChanges(g, id);
   if (branch) {
     if (id) leave(g, id);
     if ((make || reset) && id) R.setRef(full(branch), id, `branch: ${R.ref(full(branch)) ? 'Reset to' : 'Created from'} ${name}`);
@@ -80,12 +80,12 @@ USE.checkout = 'checkout [<options>] <branch>\ncheckout [<options>] [<branch>] -
 SUB.checkout = async (g) => {
   const [o, r, dd] = opt(g, 'b=; B=; f force; d detach; t track; guess; q quiet; orphan=; ours; theirs; 2 ours; 3 theirs; p patch; m merge; conflict=; l; ignore-other-worktrees; progress; overlay'); const R = g.need();
   if (o.patch) return pick(g, 'discard', [...r, ...(dd ?? [])]); if (o.orphan) return orphan(g, o.orphan); if (o.b || o.B) { busy(g); return create(g, o.b ?? o.B, r[0], o, !!o.B); }
-  const files = (P, src, label) => { const n = takeFiles(g, P, { src, staged: !!src, work: true, side: o.ours ? 1 : o.theirs ? 2 : 0 }); if (!o.quiet) g.err(`Updated ${n} path${n === 1 ? '' : 's'} from ${label}\n`); g.sh.note('git-restore', P[0]); return 0; };
+  const files = (P, src, label) => { const quiet = o.quiet || !!dd; const n = takeFiles(g, P, { src, staged: !!src, work: true, side: o.ours ? 1 : o.theirs ? 2 : 0 }); if (!quiet) g.err(`Updated ${n} path${n === 1 ? '' : 's'} from ${label}\n`); g.sh.note('git-restore', P[0]); return 0; };
   const from = (e) => { const x = g.rev(e); return [R.files(R.peel(x, 'tree')), R.ab(R.peel(x) ?? x)]; };
   if (dd?.length) { if (r.length > 1) die('only one reference expected, 2 given.'); return r.length ? files(dd, ...from(r[0])) : files(dd, null, 'the index'); }
   if (!r.length && !o.detach) { localChanges(g); if (R.branch()) g.out(track(g, R.branch())); return 0; }
   const n = back(R, r[0] ?? 'HEAD'), on = g.vfs.tryGet(normalize(n, g.cwd), { follow: false }), id = R.rev(n, { cwd: g.cwd });
-  if (r.length > 1) return id && !on ? files(r.slice(1), ...from(n)) : files(r, null, 'the index'); busy(g);
+  if (r.length > 1) return id && !on ? files(r.slice(1), ...from(n)) : files(r, null, 'the index'); if (!id && on) return files(r, null, 'the index'); busy(g);
   if (!o.detach && R.ref(full(n))) return toBranch(g, n, o); const kind = R.dwim(n)[0];
   if (id) { if (o.track && kind?.startsWith('refs/remotes/')) return create(g, kind.split('/').slice(3).join('/'), n, o); return go(g, { id: R.peel(id) ?? die(`Cannot switch branch to a non-commit '${n}'`), name: n, force: o.force, quiet: o.quiet, detach: o.detach }); }
   if (!on && o.guess !== false) { const u = guess(R, n); if (u) return create(g, n, R.shortRef(u), o); } return files(r, null, 'the index');
@@ -98,9 +98,9 @@ function branchDelete(g, r, o) {
   for (const n of r) {
     const f = o.remotes ? 'refs/remotes/' + n : full(n), id = R.ref(f), no = (t) => { g.err(t); code = 1; };
     const w = !o.remotes && inUse(g, n); if (w) { no(`error: Cannot delete branch '${n}' checked out at '${w.path}'\n`); continue; }
-    if (!id) { no(`error: ${o.remotes ? 'remote-tracking ' : ''}branch '${n}' not found.\n`); continue; }
+    if (!id) { no(`error: ${o.remotes ? 'remote-tracking ' : ''}branch '${n}' not found\n`); continue; }
     const u = !o.remotes && R.upstream(n), base = (u && R.ref(u)) || R.head();
-    if (!o.D && !o.force && !o.remotes) { if (!R.isAnc(id, base)) { no(`error: The branch '${n}' is not fully merged.\nIf you are sure you want to delete it, run 'git branch -D ${n}'.\n`); g.sh.note('git-not-merged', n); continue; } if (u && R.ref(u) && R.head() && !R.isAnc(id, R.head())) g.err(`warning: deleting branch '${n}' that has been merged to\n         '${u}', but not yet merged to HEAD\n`); }
+    if (!o.D && !o.force && !o.remotes) { if (!R.isAnc(id, base)) { no(`error: the branch '${n}' is not fully merged.\nIf you are sure you want to delete it, run 'git branch -D ${n}'\n`); g.sh.note('git-not-merged', n); continue; } if (u && R.ref(u) && R.head() && !R.isAnc(id, R.head())) g.err(`warning: deleting branch '${n}' that has been merged to\n         '${u}', but not yet merged to HEAD\n`); }
     R.delRef(f); if (!o.remotes) for (const k of ['remote', 'merge', 'rebase', 'description']) R.setConf(`branch.${n}.${k}`, null, { all: true });
     if (!o.quiet) g.out(`Deleted ${o.remotes ? 'remote-tracking ' : ''}branch ${n} (was ${R.ab(id)}).\n`); g.sh.note('git-branch-deleted', n);
   } return code;
@@ -152,7 +152,7 @@ export const tidy = (R) => ['MERGE_HEAD', 'MERGE_MSG', 'MERGE_MODE', 'SQUASH_MSG
 export function changes(g, a, b) { const D = S.compare(g.R, treeMap(g.R, a), treeMap(g.R, b)); return S.statText(D, { width: g.width, color: g.color }) + S.summary(D); }
 export const conflictNote = (m) => '\n# Conflicts:\n' + [...m.U.keys()].sort(cmp).map((p) => `#\t${p}\n`).join('');
 function mergeName(R, e) { const f = R.dwim(e).filter((x) => x !== 'HEAD')[0]; return f?.startsWith('refs/heads/') ? `branch '${e}'` : f?.startsWith('refs/remotes/') ? `remote-tracking branch '${R.shortRef(f)}'` : f?.startsWith('refs/tags/') ? `tag '${e}'` : `commit '${e}'`; }
-export const intoText = (R) => { const b = R.branch(); return !b ? ' into HEAD' : b === (R.conf('merge.suppressdest') ?? 'master') ? '' : ` into ${b}`; };
+export const intoText = (R) => { const b = R.branch(); return !b ? ' into HEAD' : b === (R.conf('merge.suppressdest') ?? R.conf('init.defaultbranch') ?? 'master') ? '' : ` into ${b}`; };
 export async function doMerge(g, ids, o, { msg, names, verb = 'merge', title: ttl } = {}) { // ids: commits to join with HEAD
   const R = g.R, head = R.head(), id = ids[0], name = names[0], act = `${verb} ${name}`;
   if (!head) { W.moveTo(R, new Map(), treeMap(R, id), { verb: 'merge' }); R.setRef('HEAD', id, 'initial pull'); return 0; }
@@ -196,7 +196,7 @@ export function makeStash(g, { message, untracked, all, spec, picked } = {}) { /
   const R = g.R, head = R.head(); if (!head) throw raw('You do not have the initial commit yet\n'); const st = W.status(R, { all: true, renames: false, spec }); if (st.unmerged.length) throw raw(st.unmerged.map((u) => `${u.p}: needs merge\n`).join('') + 'error: could not write index\n');
   const un = all ? [...st.W.keys()].filter((p) => !st.x.E.has(p)) : untracked ? st.untracked : []; if (!st.staged.length && !st.work.length && !un.length) return null; const br = R.branch() ?? '(no branch)', at = `${br}: ${g.one(head)}`, me = R.me('author', true), co = R.me('committer', true), H = treeMap(R, head); const mk = (T, parents, msg) => R.makeCommit({ tree: R.putTree(T), parents, author: me, committer: co, msg });
   const I = new Map([...st.x.E].filter(([, e]) => !e.ita)), ix = mk(I, [head], `index on ${at}\n`); let T = new Map(I); if (picked) { T = new Map(H); for (const { e, data } of picked) T.set(e.p, { mode: e.b?.mode ?? e.a.mode, id: R.put('blob', data(false)) }); } else { for (const e of st.work) if (e.b) T.set(e.p, { mode: e.b.mode, id: R.put('blob', W.bytesOf(st.W.get(e.p))) }); else T.delete(e.p); if (spec) for (const p of new Set([...T.keys(), ...H.keys()])) if (!spec.test(p)) { if (H.has(p)) T.set(p, H.get(p)); else T.delete(p); } }
-  const P = [head, ix]; if (un.length) P.push(mk(new Map(un.map((p) => [p, { mode: W.nodeMode(st.W.get(p)), id: R.put('blob', W.bytesOf(st.W.get(p))) }])), [], `untracked files on ${at}\n`)); const msg = message ? `On ${br}: ${message}` : `WIP on ${at}`; return { id: mk(T, P, msg + (message ? '' : '\n')), msg, un, H };
+  const P = [head, ix]; if (un.length) P.push(mk(new Map(un.map((p) => [p, { mode: W.nodeMode(st.W.get(p)), id: R.put('blob', W.bytesOf(st.W.get(p))) }])), [], `untracked files on ${at}\n`)); const msg = message ? `On ${br}: ${message}` : `WIP on ${at}`; return { id: mk(T, P, msg), msg, un, H };
 }
 export async function applyStash(g, id, { index, quiet } = {}) {
   const R = g.R, c = R.commit(id), x = R.index(); if (x.U.size) throw raw([...x.U.keys()].sort(cmp).map((p) => `${p}: needs merge\n`).join('') + 'error: could not write index\n'); const cur = new Map([...x.E].filter(([, e]) => !e.ita)), base = R.commit(c.parents[0]).tree, m = W.mergeTrees(R, base, R.putTree(cur), c.tree, { names: ['Updated upstream', 'Stashed changes'], baseName: 'Stash base' }), T = W.scan(R), Hm = treeMap(R, R.head()), U = c.parents[2] ? treeMap(R, c.parents[2]) : new Map();
@@ -212,8 +212,8 @@ SUB.stash = async (g) => {
   if (sub === 'push' || sub === 'save') {
     const [o, r, dd] = opt(g, 'm message=; u include-untracked; a all; k keep-index; p patch; q quiet; S staged'); if (sub === 'save' && r.length) { o.message = r.join(' '); r.length = 0; } const P = [...r, ...(dd ?? [])]; let spec, picked;
     if (P.length) { spec = g.spec(P); for (const p of R.index().E.keys()) spec.test(p); if (o['include-untracked'] || o.all) for (const p of W.scan(R).keys()) spec.test(p); const ms = spec.missed(); if (ms.length) throw raw(ms.map((a) => `error: pathspec ':(prefix:0)${a.a}' did not match any file(s) known to git\n`).join('') + "Did you forget to 'git add'?\n"); }
-    if (o.patch) { picked = (await pick(g, 'stash', P)).picked; if (!picked.length) return 1; } const s = makeStash(g, { message: o.message, untracked: o['include-untracked'], all: o.all, spec, picked }); if (!s) { g.out('No local changes to save\n'); return 0; } storeStash(R, s.id, s.msg); const x = R.index();
-    if (picked) for (const { e, data } of picked) W.put(R, e.p, { mode: e.a.mode }, data(true)); else { for (const p of new Set([...x.E.keys(), ...s.H.keys()])) { if (spec && !spec.test(p)) continue; const t = o['keep-index'] ? x.E.get(p) : s.H.get(p), n = W.nodeAt(R, p); if (!t) { x.E.delete(p); W.drop(R, p); } else x.E.set(p, W.stat({ mode: t.mode, id: t.id }, n && W.same(W.entryOf(R, n), t) ? n : W.put(R, p, t), R.who)); } R.saveIndex(x); for (const p of s.un) W.drop(R, p); }
+    if (o.patch) { picked = (await pick(g, 'stash', P)).picked; if (!picked.length) return 1; } const head0 = R.head(); const s = makeStash(g, { message: o.message, untracked: o['include-untracked'], all: o.all, spec, picked }); if (!s) { g.out('No local changes to save\n'); return 0; } storeStash(R, s.id, s.msg); const x = R.index();
+    if (picked) for (const { e, data } of picked) W.put(R, e.p, { mode: e.a.mode }, data(true)); else { for (const p of new Set([...x.E.keys(), ...s.H.keys()])) { if (spec && !spec.test(p)) continue; const t = o['keep-index'] ? x.E.get(p) : s.H.get(p), n = W.nodeAt(R, p); if (!t) { x.E.delete(p); W.drop(R, p); } else x.E.set(p, W.stat({ mode: t.mode, id: t.id }, n && W.same(W.entryOf(R, n), t) ? n : W.put(R, p, t), R.who)); } R.saveIndex(x); for (const p of s.un) W.drop(R, p); if (!spec) R.setRef('HEAD', head0, 'reset: moving to HEAD'); }
     if (!o.quiet) g.out(`Saved working directory and index state ${s.msg}\n`); g.sh.note('git-stash', 'push'); return 0;
   }
   if (sub === 'list') { g.page(); L.forEach((e, i) => g.out(`stash@{${i}}: ${e.msg}\n`)); g.sh.note('git-stash', 'list'); return 0; } if (sub === 'clear') { if (L.length) R.delRef('refs/stash'); return 0; }

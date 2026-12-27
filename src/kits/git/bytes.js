@@ -54,3 +54,11 @@ export function inflate(b, at = 0) { // returns {data, end}. Throws when the byt
     for (;;) { const s = code(L); if (s < 256) out.push(s); else if (s === 256) break; else { const n = LB[s - 257] + bits(LX[s - 257]); const d = code(D); const back = DB[d] + bits(DX[d]); if (back > out.length) throw new Error('invalid distance too far back'); for (let i = 0; i < n; i++) out.push(out[out.length - back]); } } }
   const data = fromU8(Uint8Array.from(out)); if (rd32(b, p) !== adler(data)) throw new Error('incorrect data check'); return { data, end: p + 4 };
 }
+let K2; export function sha256(b) { // bytes in, bytes out
+  if (!K2) { K2 = []; for (let n = 2; K2.length < 64; n++) { let p = true; for (let i = 2; i * i <= n; i++) if (n % i === 0) { p = false; break; } if (p) K2.push(n); } K2 = { k: K2.map((p) => (Math.cbrt(p) % 1) * 4294967296 | 0), h: K2.slice(0, 8).map((p) => (Math.sqrt(p) % 1) * 4294967296 | 0) }; }
+  const n = b.length; b += '\x80' + '\0'.repeat((119 - (n % 64)) % 64) + be32(Math.floor(n / 536870912)) + be32(n << 3); const H = [...K2.h], w = new Int32Array(64); const r = (x, k) => (x >>> k) | (x << (32 - k));
+  for (let p = 0; p < b.length; p += 64) { for (let i = 0; i < 64; i++) w[i] = i < 16 ? rd32(b, p + i * 4) : (w[i - 16] + (r(w[i - 15], 7) ^ r(w[i - 15], 18) ^ (w[i - 15] >>> 3)) + w[i - 7] + (r(w[i - 2], 17) ^ r(w[i - 2], 19) ^ (w[i - 2] >>> 10))) | 0;
+    let [A, B, C, D, E, F, G, I] = H; for (let i = 0; i < 64; i++) { const t = (I + (r(E, 6) ^ r(E, 11) ^ r(E, 25)) + ((E & F) ^ (~E & G)) + K2.k[i] + w[i]) | 0; const u = ((r(A, 2) ^ r(A, 13) ^ r(A, 22)) + ((A & B) ^ (A & C) ^ (B & C))) | 0; I = G; G = F; F = E; E = (D + t) | 0; D = C; C = B; B = A; A = (t + u) | 0; } [A, B, C, D, E, F, G, I].forEach((x, i) => { H[i] = (H[i] + x) | 0; }); }
+  return H.map(be32).join('');
+}
+export const sshPrint = (blob) => { try { return 'SHA256:' + b64(sha256(atob(blob.padEnd(Math.ceil(blob.length / 4) * 4, '=')))).replace(/=+$/, ''); } catch { return 'SHA256:?'; } }; // the fingerprint of a public key
