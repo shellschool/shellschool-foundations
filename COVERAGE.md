@@ -1,21 +1,21 @@
 # Coverage
 
-What each lab teaches, the standards it maps to, and the result of the quality gate. 18 modules, 256 labs, 3189 tasks.
+What each lab teaches, the standards it maps to, and the result of the quality gate. 19 modules, 269 labs, 3359 tasks.
 
 ## Quality gate
 
 A module needs 85 or more and no hard fail. The scores were given by the build process (automated tests plus a visual and factual review by Claude). They are not an independent audit. The owner review of every module is still open.
 
-| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 14 | Module 15 | Module 18 | Module 19 | Module 20 | Module 23 | Module 26 | Module 27 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 18 | 18 | 19 | 18 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
-| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
-| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
-| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
-| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
-| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
-| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
-| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 93 | 92 | 90 | 91 | 92 | 91 | 91 | 92 | |
+| Category | Weight | Module 1 | Module 2 | Module 3 | Module 4 | Module 5 | Module 6 | Module 7 | Module 8 | Module 9 | Module 10 | Module 14 | Module 15 | Module 18 | Module 19 | Module 20 | Module 23 | Module 25 | Module 26 | Module 27 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Functional completeness | 20 | 19 | 20 | 20 | 20 | 20 | 19 | 19 | 19 | 18 | 18 | 19 | 19 | 18 | 18 | 19 | 18 | 19 | 19 | 19 | Every lab played from start to finish in Chrome at desktop, laptop, tablet and phone size, with wrong answers first |
+| Realism | 20 | 17 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Invented products on purpose, so tools feel familiar but are not copies |
+| Technical accuracy | 20 | 18 | 18 | 17 | 17 | 18 | 19 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | 18 | Answers are recomputed by commands in the tests where a command can do it. Wording and mappings still need an expert reader |
+| UI and UX | 15 | 14 | 14 | 14 | 14 | 14 | 13 | 14 | 14 | 14 | 13 | 14 | 14 | 13 | 14 | 14 | 14 | 14 | 13 | 14 | Screenshots reviewed at desktop and phone size |
+| Learning design | 10 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | Not yet tried by real beginners |
+| Performance and robustness | 10 | 9 | 8 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | 9 | No console errors. Tens of thousands of odd command lines without a crash |
+| Safety and legal | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | 5 | Fictional data, no working malware, no vendor logos |
+| **Total** | 100 | 91 | 92 | 92 | 92 | 93 | 93 | 92 | 92 | 91 | 90 | 93 | 92 | 90 | 91 | 92 | 91 | 92 | 91 | 92 | |
 
 ## 1. How computers work
 
@@ -321,6 +321,24 @@ A module needs 85 or more and no hard fail. The scores were given by the build p
 | 10. Are we getting better? | Set and check repair times. Tell a mean from a median, and know when it matters. Notice when a number changes for the wrong reason. Report to managers so that they can decide | SP 800-40r4, SP 800-55v1, Control 7 |
 | 11. A stranger finds a hole | Answer a report so that the finder stays on your side. Check a report without looking at real data. Publish a security.txt that follows the standard. Report a hole to a maker in a fair way. Apply the rules of a bug bounty | ISO/IEC 29147, ISO/IEC 30111, SP 800-216, CWE-306 |
 | 12. Case file: the long weekend | Decide quickly, with the little that is known. Close a hole without an update and without stopping the work. Find out whether somebody was inside already. Save evidence, throw the intruder out, and then patch. Tell others what they need to know | SP 800-40r4, SP 800-61r3, T1190, T1136, T1078, T1133, CWE-787, Control 7, Control 17 |
+
+## 25. Pentest methodology
+
+| Lab | Objectives | Standards |
+|---|---|---|
+| 1. What a pentest is | Tell a pentest from a scan, a red team, an audit and a bug bounty. Explain what a scanner finds, and what only a person finds. Choose between black, grey and white box. Say honestly what a test can and cannot show | SP 800-115 |
+| 2. Permission, law and ethics | Explain why every test needs a written permission. Find out who may give it. Describe the Computer Misuse Act 1990 and the Computer Fraud and Abuse Act in outline. Ask third parties and cloud providers in the right way | SP 800-115 |
+| 3. Scoping and effort | Ask the questions that decide about the size of a test. Sort systems into in, out and ask first. Estimate the days of a test. Stop a scope that grows by itself | SP 800-115 |
+| 4. Rules of engagement | Write rules of engagement that leave nothing open. Choose a test window that disturbs nobody. Know when to stop and whom to call. Practise the emergency stop before it is needed | SP 800-115 |
+| 5. The phases, in four languages | Name the phases of PTES and of NIST SP 800-115, and match them. Say what the OWASP WSTG and the OSSTMM are good for. Find and quote a test of the WSTG with its number. Make a test plan that begins with the question of the client | SP 800-115 |
+| 6. Reconnaissance inside the scope | Tell passive from active reconnaissance. Collect facts from public sources, with the source. Scan only the targets of the scope. Decide what to do with systems that nobody mentioned | T1593, T1596.003, T1595.001, T1594, SP 800-115, WSTG-v42-INFO-01, WSTG-v42-INFO-02, WSTG-v42-INFO-03 |
+| 7. The smallest proof | Prove a weakness without harming data or people. Use two test accounts to test a wall between customers. Do risky tests on the test system. Report a critical find on the same day | CWE-639, CWE-89, CWE-79, CWE-1004, CWE-530, WSTG-v42-ATHZ-04, WSTG-v42-INPV-05, WSTG-v42-INPV-01, WSTG-v42-SESS-02, WSTG-v42-CONF-04, SP 800-115 |
+| 8. Evidence, notes and client data | Write notes that another person can follow. Take evidence with time and hash and check it later. Black out secrets and personal data for the report. Send, keep and delete the data of a client in the right way | SP 800-115, SP 800-88 |
+| 9. When it goes wrong | React in the right order when a system breaks during a test. Recognise traces of a real attacker, and hand over. Tell your own traces from those of a stranger. Know what to do with illegal material | SP 800-115, SP 800-61r3, T1505.003 |
+| 10. Rating and writing a finding | Rate a finding by likelihood and impact. Say what CVSS is good for and what it leaves out. Write title, description, steps, impact and repair for a developer. Join findings that have one cause | CWE-639, CWE-89, CWE-400, CWE-209, WSTG-v42-ATHZ-04, WSTG-v42-INPV-05, SP 800-115 |
+| 11. The whole report | Put the parts of a report into an order that serves the readers. Write a summary without technical words. Check a report for secrets and for data of other clients. Send a report in a safe way | SP 800-115 |
+| 12. Debrief, retest and closing | Lead a talk about findings without blame. Retest a repair, and check that nothing else broke. Tell fixed, partly fixed, open and accepted risk apart. Close an engagement completely | SP 800-115, WSTG-v42-ATHZ-04, WSTG-v42-INPV-05, WSTG-v42-CONF-04 |
+| 13. Case file: the small engagement | Run a small engagement alone from the first message to the closing. Stay inside your own rules from the first to the last request. Prove an access control weakness without touching real data. Report and retest it | WSTG-v42-ATHZ-04, WSTG-v42-IDNT-04, WSTG-v42-INFO-03, CWE-639, CWE-306, CWE-204, SP 800-115 |
 
 ## 26. Git and GitHub
 

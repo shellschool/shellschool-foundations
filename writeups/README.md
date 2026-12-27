@@ -275,6 +275,22 @@ The complete solution of every lab: each task, why it works, the commands and th
 11. [A stranger finds a hole](./23-vulnerability-management/11-disclosure.md)
 12. [Case file: the long weekend](./23-vulnerability-management/12-long-weekend.md)
 
+## 25. Pentest methodology
+
+1. [What a pentest is](./25-pentest-methodology/01-what-a-pentest-is.md)
+2. [Permission, law and ethics](./25-pentest-methodology/02-permission.md)
+3. [Scoping and effort](./25-pentest-methodology/03-scoping.md)
+4. [Rules of engagement](./25-pentest-methodology/04-rules-of-engagement.md)
+5. [The phases, in four languages](./25-pentest-methodology/05-the-phases.md)
+6. [Reconnaissance inside the scope](./25-pentest-methodology/06-reconnaissance.md)
+7. [The smallest proof](./25-pentest-methodology/07-the-smallest-proof.md)
+8. [Evidence, notes and client data](./25-pentest-methodology/08-evidence.md)
+9. [When it goes wrong](./25-pentest-methodology/09-when-it-goes-wrong.md)
+10. [Rating and writing a finding](./25-pentest-methodology/10-a-good-finding.md)
+11. [The whole report](./25-pentest-methodology/11-the-report.md)
+12. [Debrief, retest and closing](./25-pentest-methodology/12-debrief-and-retest.md)
+13. [Case file: the small engagement](./25-pentest-methodology/13-the-small-engagement.md)
+
 ## 26. Git and GitHub
 
 1. [Your first commits](./26-git/01-first-commits.md)
