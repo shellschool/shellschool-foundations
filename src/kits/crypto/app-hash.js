@@ -26,7 +26,7 @@ export const avalanche = {
   },
 };
 // speeds: one strong graphics card of 2022 and later, rounded from published measurements
-export const SPEED = [['md5', 'MD5', 160e9], ['sha256', 'SHA-256', 22e9], ['sha512crypt', 'sha512crypt, 5000 rounds', 1.2e6], ['bcrypt10', 'bcrypt, cost 10', 5750], ['bcrypt12', 'bcrypt, cost 12', 1440], ['argon2', 'Argon2id, 64 MB, 3 rounds', 900], ['online', 'A website that allows 10 tries a minute', 1 / 6]];
+export const SPEED = [['md5', 'MD5', 160e9], ['sha256', 'SHA-256', 22e9], ['sha512crypt', 'sha512crypt, 5000 rounds', 1.2e6], ['bcrypt10', 'bcrypt, cost 10', 5750], ['bcrypt12', 'bcrypt, cost 12', 1440], ['argon2', 'Argon2id, 64 MB, 3 rounds', 1000], ['online', 'A website that allows 10 tries a minute', 1 / 6]];
 export const span = (s) => { if (s < 1) return 'less than a second'; const U = [[31557600, 'year'], [86400, 'day'], [3600, 'hour'], [60, 'minute'], [1, 'second']]; const [u, n] = U.find(([x]) => s >= x); const v = s / u; if (n === 'year' && v >= 1e6) { const e = Math.floor(Math.log10(v)); const W = [[12, 'trillion'], [9, 'billion'], [6, 'million']].find(([x]) => e >= x && e < x + 3); return W ? `${Math.round(v / 10 ** W[0])} ${W[1]} years` : `about 10^${e} years`; } const r = v < 10 ? Math.round(v * 10) / 10 : Math.round(v); return `${r.toLocaleString('en-GB')} ${n}${r === 1 ? '' : 's'}`; };
 export const guess = {
   title: 'Guess Calculator', w: 680, h: 580, min: [340, 380], desc: 'password strength entropy time to guess',
