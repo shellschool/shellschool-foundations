@@ -1,0 +1,55 @@
+schema_version: 1
+id: 11-container-security
+title: Audit the containers
+summary: Five containers run on files01, and nobody has checked them. Find the ones that give away the whole computer, and replace them with safe ones.
+track: core
+difficulty: intermediate
+estimated_minutes: 55
+tags: [docker, hardening, capabilities, vulnerability-scan, secrets, least-privilege]
+objectives: [Say why a container is a thin wall, Find privileged containers and dangerous mounts, Read the rights of a process from its capabilities, Scan an image for known holes and forgotten secrets, Start a container with as few rights as possible]
+standards: {nist: [SP 800-190], cwe: [CWE-250, CWE-798, CWE-1104], mitre_attack: [T1611, T1552.001], cis: [Control 4, Control 7]}
+lesson: lesson.md
+desktop:
+  machine: linux
+  kits: [containers]
+  world: {admin: true}
+  apps: [terminal, editor, boxview, guide]
+  open: [terminal]
+  banner: false
+  notify: {title: "Audit on Friday", body: "From Priya: the auditors want to see our containers on Friday. Please look at them before they do. Whatever could give a stranger the whole server has to go. You have my written permission for files01.", icon: report}
+  files:
+    - {path: /home/learner/gate/Dockerfile, content: "FROM python:latest\nENV API_TOKEN=hbl_7f3a91c2d8e04b56\nCOPY gate.py requirements.txt /app/\nRUN chmod -R 777 /app\nRUN pip install -r /app/requirements.txt\nEXPOSE 8000\nCMD [\"python\", \"/app/gate.py\"]\n"}
+    - {path: /home/learner/gate/gate.py, content: "import os\nfrom flask import Flask\n\napp = Flask(__name__)\nTOKEN = os.environ.get(\"API_TOKEN\", \"\")\n\n@app.route(\"/\")\ndef home():\n    return \"Gate 1 is open\\n\"\n\nif __name__ == \"__main__\":\n    app.run(host=\"0.0.0.0\", port=8000)\n"}
+    - {path: /home/learner/gate/requirements.txt, content: "flask==3.0.3\n"}
+  docker:
+    images: ["alpine:3.20", "nginx:1.27-alpine", "python:3.12-slim"]
+    run:
+      - docker run -d --name site -p 8090:80 nginx:1.16
+      - docker run -d --name api -p 127.0.0.1:8080:8080 registry.harbourline.lab/berth-api:1.5
+      - docker run -d --name agent --privileged alpine:3.20 sleep 999999
+      - docker run -d --name backup -v /:/host alpine:3.20 sleep 999999
+      - docker run -d --name panel -v /var/run/docker.sock:/var/run/docker.sock alpine:3.20 sleep 999999
+      - docker build -t gate:1 /home/learner/gate
+    ago: 3
+checks:
+  - {id: users, title: "Five containers are running. Only one of them runs its program as a normal user, not as root. Which one?", type: answer_submitted, prompt: Name, accept: [api], verify: "docker inspect -f '{{.Name}} {{.Config.User}}' $(docker ps -q) | grep app | tr -d '/' | cut -d' ' -f1"}
+  - {id: caps, title: "Root in a container is not quite root. Read `CapEff` in `/proc/1/status` of `site`, and decode it. How many capabilities does the program have?", type: answer_submitted, prompt: Number, accept: ["14", fourteen], verify: "capsh --decode=$(docker exec site grep CapEff /proc/1/status | awk '{print $2}') | tr ',' '\\n' | wc -l"}
+  - {id: priv, title: "One container was started with `--privileged`, and has all of them. Which one?", type: answer_submitted, prompt: Name, accept: [agent], verify: "docker inspect -f '{{.Name}} {{.HostConfig.Privileged}}' $(docker ps -q) | grep true | tr -d '/' | cut -d' ' -f1"}
+  - {id: sock, title: "Another one can give orders to docker itself, because `/var/run/docker.sock` is mounted in it. Which one?", type: answer_submitted, prompt: Name, accept: [panel], verify: "docker inspect -f '{{.Name}} {{range .Mounts}}{{.Source}} {{end}}' $(docker ps -q) | grep docker.sock | tr -d '/' | cut -d' ' -f1"}
+  - {id: disk, title: "And `backup` has the whole disk of files01. Prove it: from inside `backup`, read the password file `/etc/shadow` of files01", type: simulated_state, condition: "typed(/docker (container )?exec .*backup .*\\/host\\/etc\\/shadow/)"}
+  - {id: remove, title: "Nobody needs `agent` and `panel`. Remove both", type: simulated_state, condition: "(image(gate:1) || image(gate:2)) && nobox(agent) && nobox(panel)"}
+  - {id: backup, title: "`backup` needs only `/srv/share`, and only to read it. Replace it by a container that has this folder as `/data`, read-only, and nothing else", type: simulated_state, condition: "running(backup) && boxLike(backup, Mounts, /\"\\/srv\\/share\"/) && boxLike(backup, Mounts, /\"RW\":false/) && !boxLike(backup, Mounts, /\"RW\":true/) && !boxLike(backup, Mounts, /\"Source\":\"\\/\"/)"}
+  - {id: scan, title: "`site` uses an image from 2019. Scan it with `hullscan image`. How many holes are CRITICAL?", type: answer_submitted, prompt: Number, accept: ["3", three], verify: "hullscan image --severity CRITICAL nginx:1.16 | grep -c CVE"}
+  - {id: update, title: "Replace `site` by the same service with `nginx:1.27-alpine`, on the same port", type: simulated_state, condition: "running(site) && boxLike(site, Config.Image, /nginx:1\\.27/) && boxLike(site, HostConfig.PortBindings, /8090/)"}
+  - {id: secret, title: "The image `gate:1` was made here. Everybody who can pull it can read a token. Find it", type: answer_submitted, prompt: Token, accept: [hbl_7f3a91c2d8e04b56], verify: "docker history --no-trunc gate:1 | grep -o 'hbl_[0-9a-f]*'"}
+  - {id: gate, title: "`hullscan file ~/gate/Dockerfile` lists the bad habits. Repair the file, until only LOW is left, and build `gate:2`", type: simulated_state, condition: "image(gate:2) && imgLike(gate:2, Config.User, /^(?!root|0(:|$))\\w/) && !imgLike(gate:2, History, /hbl_|chmod -R 777/) && !has(/home/learner/gate/Dockerfile, /:latest|hbl_|777/)"}
+  - {id: harden, title: "Now start `api` again, with as few rights as possible: no capabilities, a read-only file system, `no-new-privileges`, at most 128 MB of memory, and at most 100 processes", detail: "It still needs its port, `127.0.0.1:8080:8080`.", type: simulated_state, condition: "running(api) && boxLike(api, HostConfig.CapDrop, /ALL/i) && boxis(api, HostConfig.ReadonlyRootfs, true) && boxLike(api, HostConfig.SecurityOpt, /no-new-privileges/) && boxis(api, HostConfig.Memory, 134217728) && boxis(api, HostConfig.PidsLimit, 100) && boxLike(api, HostConfig.PortBindings, /127\\.0\\.0\\.1.*8080/)"}
+  - {id: test, title: "Test it. The API must still answer, and `touch /tmp/x` in the container must fail", type: simulated_state, condition: "tried(/docker (container )?exec .*api .*touch/) && web ~ /^200 api/ && boxis(api, HostConfig.ReadonlyRootfs, true)", after: harden}
+flags: []
+quiz:
+  - {id: q1, prompt: "Why is a container a thinner wall than a virtual machine?", options: ["Its image is smaller", "It has no password", "All containers share the kernel of the host", "It runs only for a short time"], correct: 2, explanation: "A hole in the kernel is a hole for all containers. A virtual machine has a kernel of its own, and a hypervisor around it."}
+  - {id: q2, prompt: "A web page to manage containers wants `/var/run/docker.sock`. What do you give it?", options: ["Control over the whole host, as root", "The right to read the list of containers", "Access to its own container", "A faster connection"], correct: 0, explanation: "With the socket, a program can start a container that mounts the whole disk. A mount with `:ro` does not help, because orders can still be sent through it."}
+  - {id: q3, prompt: "A token was in a layer of an image that others have pulled. What do you do first?", options: ["Delete the file in the next layer", "Make the token invalid, and create a new one", "Rename the image", "Make the repository private"], correct: 1, explanation: "Somebody may have copied it already. A secret that has been out is burnt. Clean the image afterwards."}
+  - {id: q4, prompt: "What does `--cap-drop ALL` do?", options: ["It removes the memory limit", "It stops all containers", "It closes all ports", "It takes the special rights of root away from the container"], correct: 3, explanation: "If a program really needs one, give back only that one, for example `--cap-add NET_BIND_SERVICE`."}
+  - {id: q5, prompt: "A scan shows no known holes in your image. Is it safe?", options: ["Yes, for ever", "Only against known holes, and only today", "Yes, if it has fewer than 100 packages", "No, scans are useless"], correct: 1, explanation: "New holes are found every day in old packages. Scan again regularly, and rebuild images often."}
+  - {id: q6, prompt: "Who can become root on a server with docker?", options: ["Only the user root", "Nobody", "Every member of the group `docker`", "Only somebody in the group `sudo`"], correct: 2, explanation: "One command is enough: `docker run -v /:/host ...`. Membership in this group is as powerful as root, without a password."}

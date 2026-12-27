@@ -9,7 +9,7 @@ export const size = (b, p = 3) => { const U = ['B', 'kB', 'MB', 'GB', 'TB']; let
 export const contentOf = (I) => Math.round(I.size * 0.37); // the packed layers, as they came from the registry
 export const diskOf = (I) => I.size + contentOf(I); // packed and unpacked
 export function block(c) { // a part of the screen that is drawn again and again, like the progress of a build. Without a screen it is printed once, at the end
-  const T = c.term; const dom = c.tty && T?.out?.append && T.pin ? document.createElement('span') : null; if (dom) T.out.append(dom); let last = ''; const W = Math.max(60, Math.min(120, (T?.cols ?? 80) - 1)); return { W, set(t) { last = t; if (dom) { dom.replaceChildren(ansi(t)); T.pin(); } }, end() { if (!dom && last) c.err(last); last = ''; } };
+  const T = c.term; const dom = c.tty && T?.out?.append && T.pin ? document.createElement('span') : null; if (dom) T.out.append(dom); let last = ''; const W = Math.max(60, Math.min(120, (T?.cols ?? 80) - 4)); return { W, set(t) { last = t; if (dom) { dom.replaceChildren(ansi(t)); T.pin(); } }, end() { if (!dom && last) c.err(last); last = ''; } };
 }
 export const timed = (l, t, W) => { const s = `${t.toFixed(1)}s`; const w = W - s.length - 2; const raw = l.replace(/\x1b\[[\d;]*m/g, '').length; return (raw > w ? l.slice(0, w + (l.length - raw)) : l + ' '.repeat(w - raw)) + '  ' + s + '\n'; };
 export const bin = (b) => { const U = ['B', 'KiB', 'MiB', 'GiB', 'TiB']; let i = 0; while (b >= 1024 && i < 4) { b /= 1024; i++; } return Number(b.toPrecision(4)) + U[i]; };
