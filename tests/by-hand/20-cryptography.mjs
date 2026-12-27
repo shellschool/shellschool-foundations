@@ -51,5 +51,9 @@ export default {
   '12-signatures/trust': async (u) => { await u.app('terminal'); await u.t('gpg --lsign-key release@gantry.example', 'y'); },
   '13-certificates/issuer': async (u, c) => { await u.app('certview'); await open(u, 'certview', 'certs/site/harbourline.crt'); if (!/Meridian TLS CA 3/.test(await u.text('.app-certview .cy'))) throw new Error('no issuer'); await u.ans('issuer', c.answer.v); },
   '13-certificates/root': async (u, c) => { await u.app('certview'); await open(u, 'certview', 'certs/site/fullchain.crt'); const t = await u.p.locator('.app-certview .ce-t button').first().textContent(); if (!/Global Root G2/.test(t)) throw new Error('top is ' + t); await u.ans('root', c.answer.v); },
+  '14-tls/first': async (u, c) => { await u.app('tlsview'); await u.p.fill('.app-tlsview [aria-label="Server"]', 'portal.tidewater.example'); await u.p.locator('.app-tlsview .btn.pri').click(); if (!/Encrypted ?Extensions/.test(await u.text('.app-tlsview .hs-l'))) throw new Error(await u.text('.app-tlsview .hs')); await u.ans('first', c.answer.v); },
+  '14-tls/proof': async (u) => { await u.app('tlsview'); await u.p.click('.app-tlsview [data-n=CertificateVerify]'); },
+  '14-tls/sni': async (u, c) => { await u.app('tlsview'); await u.p.locator('.app-tlsview .cy-seg button', { hasText: 'A listener' }).click(); await u.p.click('.app-tlsview [data-n=ClientHello]'); if (!/Server name \(SNI\)/.test(await u.text('.app-tlsview .hs'))) throw new Error('no SNI'); await u.ans('sni', c.answer.v); },
+  '14-tls/hidden': async (u) => { await u.app('tlsview'); await u.p.locator('.app-tlsview [data-n="Application data"]').first().click(); if (/session=8f41c2/.test(await u.text('.app-tlsview .hs'))) throw new Error('the listener can read the cookie'); },
 };
 void report;
