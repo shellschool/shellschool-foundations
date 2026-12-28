@@ -26,7 +26,7 @@ export class CookieJar {
   // The cookies for one request. crossSite: another site started it. top: the address in the address bar changes. method matters for Lax.
   match(url, o = {}) {
     this.sweep(); const u = typeof url === 'string' ? parseURL(url) : url; if (!u) return [];
-    return this.list.filter((c) => !this.held(c, u, o)).sort((a, b) => b.path.length - a.path.length || a.n - b.n);
+    return this.list.filter((c) => this.held(c, u, o) === null).sort((a, b) => b.path.length - a.path.length || a.n - b.n);
   }
   // Why a cookie is not sent with a request: null when it is sent. ''  when it belongs to another host
   held(c, u, { crossSite = false, top = false, method = 'GET', script = false, part = null, block = false } = {}) {
