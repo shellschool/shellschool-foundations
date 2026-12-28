@@ -14,7 +14,7 @@ const enc = new TextEncoder();
 // Bytes travel through pipes as texts in which every character is one byte. The newest of them are remembered, so that a pipe or a file knows them again.
 const recent = []; export const noteBin = (s) => { if (s.length < 5e6 && /[\x80-\xff]/.test(s) && recent.at(-1) !== s) { recent.push(s); if (recent.length > 8) recent.shift(); } return s; };
 export const noteText = (s) => { if (recent.length && /[\x80-\xff]/.test(s)) for (let i = recent.length - 1; i >= 0; i--) if (recent[i].includes(s) || s.includes(recent[i])) recent.splice(i, 1); return s; }; // the same characters, but now they are a text
-export const isBin = (s) => /[\x80-\xff]/.test(s) && !/[^\x00-\xff]/.test(s) && (/\x00/.test(s) || recent.some((b) => b.includes(s)));
+export const isBin = (s) => /[\x80-\xff]/.test(s) && !/[^\x00-\xff]/.test(s) && (/[\x00\x80-\x9f]/.test(s) || recent.some((b) => b.includes(s)));
 export const byteLen = (n) => (n.bin ? n.data.length : enc.encode(n.data).length);
 export const stdinBytes = (s) => (isBin(s) ? Uint8Array.from(s, (c) => c.charCodeAt(0)) : enc.encode(s));
 export const toBytes = (n) => (n.bin ? Uint8Array.from(n.data, (c) => c.charCodeAt(0) & 255) : enc.encode(n.data));

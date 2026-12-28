@@ -105,7 +105,7 @@ export function lex(src) {
     const items = []; const start = i;
     while (i < n) {
       const ch = src[i];
-      if (/[\s;|&()<>]/.test(ch)) break;
+      if (/[ \t\n;|&()<>]/.test(ch)) break;
       if (ch === '\\') { if (i + 1 >= n) throw new Incomplete(); items.push({ c: src[i + 1], q: 1 }); i += 2; continue; }
       if (ch === "'") {
         const e = src.indexOf("'", i + 1); if (e < 0) throw new Incomplete();
@@ -406,7 +406,7 @@ export class Shell {
       case '?': return String(this.code); case '#': return String(this.pos.length); case '$': return '2114'; case '!': return String(this.lastBg);
       case '@': case '*': return this.pos.join(name === '*' ? this.ifs()[0] ?? '' : ' '); case '-': return 'himBHs'; case 'RANDOM': return String(Math.floor(Math.random() * 32768));
       case 'SECONDS': return String(Math.floor((this.now() - (this.born ??= this.now())) / 1000)); case 'PWD': return this.cwd; case 'UID': case 'EUID': return String(this.user.uid);
-      case 'BASH_VERSION': return '5.2.21(1)-release'; case 'BASHPID': return '2114'; case 'PPID': return '2098'; case 'LINENO': return String(this.lineNo ?? 1);
+      case 'IFS': return this.ifs(); case 'BASH_VERSION': return '5.2.21(1)-release'; case 'BASHPID': return '2114'; case 'PPID': return '2098'; case 'LINENO': return String(this.lineNo ?? 1);
     }
     const v = this.vars[name]; return v instanceof Arr ? v.toString() : v ?? '';
   }
