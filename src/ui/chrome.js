@@ -3,9 +3,12 @@ import { h } from './dom.js';
 import { line } from './icons.js';
 import { soundOn, setSound } from './sound.js';
 import MODS from '../gen/index.json' with { type: 'json' };
-import { MODULES } from '../gen/load.js';
+import { LABS } from '../gen/load.js';
 export { MODS }; // titles and numbers only. loadModule brings the lessons, tasks and quizzes
-const full = {}; export const loadModule = (id) => (full[id] ??= MODULES[id]().then((x) => x.default, (e) => { delete full[id]; throw e; }));
+// On shellschool.net the data comes through the login server. Without a login it answers 401 or 403 with a reason, and e.need carries it to the page.
+const DATA = location.pathname.startsWith('/tracks/') ? '/labs/foundations/' : 'labs/', full = {};
+async function fetchLabs(id) { const r = await fetch(DATA + LABS[id], { credentials: 'same-origin' }); if (r.ok) return r.json(); const e = new Error(`labs: ${r.status}`); if (r.status === 401 || r.status === 403) e.need = (await r.json().catch(() => ({}))).error ?? 'out'; throw e; }
+export const loadModule = (id) => (full[id] ??= fetchLabs(id).catch((e) => { delete full[id]; throw e; }));
 export const labKey = (l) => `${l.module}/${l.id}`;
 export const findLab = (m, l) => { const M = MODS.find((x) => x.id === m); return M && [M, M.labs.find((x) => x.id === l)]; };
 export const nextLab = (mod, lab) => mod.labs[mod.labs.indexOf(lab) + 1] ?? MODS[MODS.findIndex((m) => m.id === mod.id) + 1]?.labs[0] ?? null;

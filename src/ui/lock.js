@@ -1,0 +1,9 @@
+// Shown instead of a lab when the login server says no: what is inside, and the way in.
+import { h, clear } from './dom.js'; import { nav, foot } from './home.js'; import '../shell/lines.js';
+const back = () => encodeURIComponent(location.pathname + location.hash);
+const SAY = { out: ['Log in to start this lab', 'It is free. Your progress is saved to your account, so you can go on from any device.', [['Log in', '/login/?next=', 'pri'], ['Join free', '/signup/?next=', '']]], agree: ['One last step', 'Tell us your name and accept the terms. Then this lab opens.', [['Finish my account', '/account/?next=', 'pri']]], blocked: ['Your account is paused', 'You cannot open labs with it. Your profile shows the reason.', [['Open my profile', '/account/?next=', 'pri']]] };
+export function lockView(root, M, L, need) {
+  const [t, s, go] = SAY[need] ?? SAY.out, cv = h('canvas', { ariaHidden: 'true' }), n = L.checks.length; document.body.className = '';
+  clear(root).append(nav(), h('main.wrap', {}, h('section.lock', {}, cv, h('img', { src: `badges/${M.id.slice(0, 2)}.svg`, width: 160, height: 148, alt: '' }), h('div.lock-t', {}, h('p.lock-m', {}, `${M.title}, lab ${M.labs.indexOf(L) + 1} of ${M.labs.length}`), h('h1', {}, L.title), h('p.lead', {}, L.summary), h('ul.lock-in', {}, h('li', {}, 'Lesson'), h('li', {}, `${n} ${n === 1 ? 'task' : 'tasks'} on a simulated computer`), h('li', {}, 'Quiz'), h('li', {}, `About ${L.estimated_minutes} minutes`)),
+    h('div.lock-go', {}, h('h2', {}, t), h('p', {}, s), h('div.lock-b', {}, go.map(([x, u, c]) => h(`a.btn${c ? '.' + c : ''}`, { href: u + back() }, x)))), h('p.lock-back', {}, h('a', { href: `#/m/${M.id}` }, `See all labs of ${M.title}`))))), foot()); globalThis.ssLines(cv); scrollTo(0, 0); root.querySelector('.lock .btn.pri')?.focus({ preventScroll: true });
+}

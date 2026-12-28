@@ -4,18 +4,18 @@ import { line, appIcon } from './icons.js';
 import { store } from '../core/store.js';
 import { parts, MODS, brand, themeButton, labKey } from './chrome.js';
 import { PLAN } from '../data/plan.js';
-import FOOT from '../shell/foot.js'; import '../shell/rain.js';
+import FOOT from '../shell/foot.js'; import '../shell/lines.js';
 // On shellschool.net every address starts at /. A copy that runs elsewhere links to the real site.
 const HERE = location.pathname.startsWith('/tracks/foundations/'), U = (p) => (HERE ? '' : 'https://shellschool.net') + p;
 const ALL = MODS.flatMap((m) => m.labs); const prog = (l) => parts(l, store.peek(labKey(l))); const solved = (l) => prog(l).full; const begun = (l) => Object.keys(store.peek(labKey(l))?.done ?? {}).length;
 // On shellschool.net the finder (tracks and modules, press /) sits in the bar too. A copy that runs elsewhere works without it.
 const finder = () => { const s = h('span.find-b'); if (!HERE) return s; const put = () => globalThis.ssFindButton && s.append(globalThis.ssFindButton()); if (globalThis.ssFindButton) put(); else { const x = document.getElementById('find-js') ?? document.head.appendChild(h('script', { id: 'find-js', src: '/assets/find.js' })); x.addEventListener('load', put); } return s; };
 const LINKS = (cur) => [[U('/#tracks'), 'Tracks'], [U('/certifications/'), 'Certifications'], ['#/commands', 'Commands', cur === 'cmds'], ['https://discord.gg/6eKJEcJVRJ', 'Community', false, true]].map(([u, t, on, out]) => h('a', { href: u, class: on ? 'on' : '', target: out ? '_blank' : null, rel: out ? 'noopener' : null }, t));
-const member = () => { try { return !!localStorage.getItem('ss-auth'); } catch { return false; } };
+const member = () => /(?:^|;\s*)ss-in=1/.test(document.cookie); // the session itself is in a cookie that scripts cannot read
 // The same bar as on shellschool.net
 export const nav = (cur) => h('header.top', {}, h('div.wrap', {}, brand(), h('nav', { ariaLabel: 'Main' }, LINKS(cur)), h('div.side', {}, finder(), themeButton(), member() ? h('a.join', { href: U('/account/') }, 'My profile') : [h('a.me', { href: U('/account/'), ariaLabel: 'My profile', title: 'My profile', html: '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-6 7.5-6s6.5 2 7.5 6"/></svg>' }), h('a.login', { href: U('/login/') }, 'Log in'), h('a.join', { href: U('/signup/') }, 'Join free')], h('details.menu', {}, h('summary', { ariaLabel: 'Menu', html: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' }), h('div', {}, LINKS(cur), h('a', { href: U('/account/') }, 'My profile'), member() ? '' : h('a', { href: U('/login/') }, 'Log in'))))));
 // The same footer as every page of shellschool.net. src/shell is made there, by site-src/make.py.
-export const foot = () => { const f = h('div', { html: FOOT.replaceAll('src="/assets/stickers/', 'src="stickers/').replaceAll('href="/', `href="${U('/')}`) }).firstElementChild; queueMicrotask(() => globalThis.ssRain(f.querySelector('canvas'))); return f; };
+export const foot = () => { const f = h('div', { html: FOOT.replaceAll('src="/assets/stickers/', 'src="stickers/').replaceAll('href="/', `href="${U('/')}`) }).firstElementChild; queueMicrotask(() => globalThis.ssLines(f.querySelector('canvas'))); return f; };
 
 const pctOf = (m) => Math.floor(m.labs.reduce((a, l) => a + prog(l).pct, 0) / m.labs.length);
 const badge = (n, size) => h('img', { src: `badges/${String(n).padStart(2, '0')}.svg`, width: size, height: size, alt: '', loading: 'lazy' });
