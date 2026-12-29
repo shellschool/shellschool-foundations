@@ -53,6 +53,7 @@ Every lab opens a complete simulated computer: windows you can drag, snap and re
 
 
 
+
 ## How a lab works
 
 - **Mission** shows one task at a time, in small groups. Each task has a short explanation and a link to the right part of the lesson, and ticks itself off when you do the work.
